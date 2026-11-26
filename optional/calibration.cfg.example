@@ -1,0 +1,42 @@
+# Tier 3 — advanced calibration hooks.
+#
+# These need EXTRA HARDWARE and/or custom Klipper Python modules. Enable only
+# after you have installed the relevant project. Rename to .cfg and add an
+# explicit [include ...] to printer.cfg.
+#
+#   XY offset calibration : NUDGE contact probe, or kTAMV camera alignment
+#   Z offset calibration  : Beacon contact probe / load-cell probing
+#   Rounded dock paths    : rounded_path.py (StealthChanger / toolchanger-extended)
+#
+# The core YUDX macros do not depend on any of these. Without them, use
+# SAVE_TOOL_OFFSET / SET_TOOL_Z_ADJUST / TOOL_ALIGN_* from the active files.
+
+[gcode_macro _TCH_CALIBRATE_XY]
+description: Hook for an external XY tool-offset calibration system.
+gcode:
+  {% if 'gcode_macro TOOLS_CALIBRATE' in printer %}
+    TOOLS_CALIBRATE
+  {% elif 'gcode_macro NUDGE_CALIBRATE' in printer %}
+    NUDGE_CALIBRATE
+  {% else %}
+    {action_respond_info("No XY calibration system installed. Use SAVE_TOOL_OFFSET and TOOL_ALIGN_* instead.")}
+  {% endif %}
+
+[gcode_macro _TCH_CALIBRATE_Z]
+description: Hook for an external Z offset calibration system.
+gcode:
+  {% if 'gcode_macro TOOL_Z_CALIBRATE' in printer %}
+    TOOL_Z_CALIBRATE
+  {% elif 'gcode_macro BEACON_CALIBRATE' in printer %}
+    BEACON_CALIBRATE
+  {% else %}
+    {action_respond_info("No automatic Z calibration installed. Use SAVE_TOOL_OFFSET / SET_TOOL_Z_ADJUST.")}
+  {% endif %}
+
+[gcode_macro _TCH_THERMAL_COMP]
+description: Placeholder for per-tool thermal expansion compensation.
+gcode:
+  {action_respond_info("Thermal expansion compensation requires a custom calibration module. Not configured.")}
+
+# NOTE: ROUNDED_G0 requires the rounded_path.py Klipper module from the
+# toolchanger projects. The active YUDX macros intentionally use plain G0.

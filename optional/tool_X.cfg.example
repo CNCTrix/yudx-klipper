@@ -1,0 +1,46 @@
+# Template for an additional tool. Rename to tool_8.cfg, replace every X
+# with the new tool ID, put it in toolchanger/ and update variable_tool_count
+# in 00_config.cfg. Remember to add the new extruder to [heater_fan hotend_fan].
+
+[gcode_macro _VARS_TX]                                # <== replace X with tool ID
+variable_dock_position:       {'x': 330.0, 'y': 0.0}  # EDIT: dock centre
+variable_nozzle_offset_x:     0.0                     # relative to T0
+variable_nozzle_offset_y:     0.0
+variable_nozzle_offset_z:     0.0
+variable_has_hall_sensor:     False
+gcode:
+
+[extruderX]                                          # <== replace X (no step pins)
+nozzle_diameter: 0.400
+filament_diameter: 1.75
+max_extrude_cross_section: 5.0
+max_extrude_only_distance: 101.0
+heater_pin: Hydra:__HEATER_PIN_X__
+sensor_pin: Hydra:__SENSOR_PIN_X__
+sensor_type: Generic 3950
+min_temp: 0.0
+max_temp: 270
+max_power: 0.20                # cold-start safety cap — see README
+min_extrude_temp: 170
+control: pid
+pid_kp: 25.0
+pid_ki: 7.0
+pid_kd: 25.0
+
+[heater_fan dock_fan_tX]                             # <== replace X
+pin: Hydra:__DOCK_FAN_PIN_X__
+heater: extruderX                                    # <== replace X
+heater_temp: 50.0
+max_power: 1.0
+shutdown_speed: 0.0
+kick_start_time: 0.10
+off_below: 0.1
+
+[gcode_macro TX]                                     # <== replace X
+variable_spool_id: None                              # Spoolman spool per tool
+variable_color: ''                                   # fallback tool colour
+gcode:
+  CHANGE_TOOL TOOL=X                                 # <== replace X
+  {% if printer['gcode_macro TX'].spool_id is not none %}   # <== replace X
+    SET_ACTIVE_SPOOL ID={printer['gcode_macro TX'].spool_id} # <== replace X
+  {% endif %}

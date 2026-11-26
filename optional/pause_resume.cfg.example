@@ -1,0 +1,39 @@
+# Optional basic print-pause integration. Rename to .cfg and add an explicit
+# [include optional/pause_resume.cfg] in printer.cfg to enable.
+# EDIT the park coordinates to a safe spot for your machine.
+#
+# NOTE: toolchanger/07_recovery.cfg already provides PAUSE / RESUME /
+# CLEAR_PAUSE with tool-temperature capture. Enable ONLY ONE of the two —
+# defining both will cause a duplicate gcode_macro error.
+
+[gcode_macro PAUSE]
+rename_existing: BASE_PAUSE
+description: Lift Z and park the toolhead before pausing
+gcode:
+  {% set cfg = printer['gcode_macro _TOOLHEAD_CFG'] %}
+  SAVE_GCODE_STATE NAME=YUDX_PAUSE_STATE
+  BASE_PAUSE
+  G91
+  G1 Z5 F3000
+  G90
+  G0 X0 Y0 F{cfg.travel_speed * 60}       # EDIT: safe park X/Y
+  RESPOND MSG="YUDX: paused, toolhead parked"
+
+[gcode_macro RESUME]
+rename_existing: BASE_RESUME
+description: Return to the saved position and resume
+gcode:
+  {% set cfg = printer['gcode_macro _TOOLHEAD_CFG'] %}
+  BASE_RESUME
+  RESTORE_GCODE_STATE NAME=YUDX_PAUSE_STATE MOVE=1 MOVE_SPEED={cfg.travel_speed * 60}
+  RESPOND MSG="YUDX: resumed"
+
+[gcode_macro CANCEL_PRINT]
+rename_existing: BASE_CANCEL_PRINT
+description: Heaters off, tool parked, print cancelled
+gcode:
+  SET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=0
+  COOL_ALL
+  M106 S0
+  PARK_TOOL
+  BASE_CANCEL_PRINT

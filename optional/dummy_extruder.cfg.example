@@ -1,0 +1,33 @@
+# Optional "no tool mounted" extruder.
+#
+# The YUDX gear open/close uses E-moves, which Klipper blocks while the
+# active extruder is below min_extrude_temp. A dummy extruder lets you
+# operate the gears with no tool attached.
+#
+# All 8 Hydra heater outputs are used by the hotends, so this needs a
+# spare heater-capable GPIO on the toolhead board or the mainboard.
+#
+# To enable:
+#   1. Rename to .cfg and add an explicit [include ...]
+#   2. In 00_config.cfg set variable_use_dummy_extruder: True
+#   3. Replace __DUMMY_HEATER_PIN__ with an UNUSED, UNCONNECTED pin
+#   4. Do NOT attach a real heater or tune its PID
+
+[extruder8]
+nozzle_diameter: 0.400
+filament_diameter: 1.75
+max_extrude_cross_section: 5.0
+max_extrude_only_distance: 601.0
+heater_pin: __DUMMY_HEATER_PIN__     # e.g. toolhead:PA? — unused output
+sensor_type: temperature_combined
+sensor_list: extruder
+combination_method: min
+maximum_deviation: 500
+min_temp: 0.0
+max_temp: 300
+max_power: 1.0
+min_extrude_temp: 0
+control: pid                        # leave at 0 — do NOT PID tune
+pid_kp: 0.0
+pid_ki: 0.0
+pid_kd: 0.0

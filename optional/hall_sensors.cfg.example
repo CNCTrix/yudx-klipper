@@ -1,0 +1,32 @@
+# Optional hall-effect / microswitch dock sensors.
+#
+# IMPORTANT: the current YUDX macros do NOT use these for tool detection.
+# The config check only verifies the sections exist when the matching
+# variable_has_hall_sensor is True. Wiring them up here gives you a
+# queryable sensor; you still need custom gcode to act on it.
+#
+# To enable one dock sensor:
+#   1. Rename this file to .cfg and add an explicit [include ...]
+#   2. Set variable_has_hall_sensor: True in that tool's _VARS_Tn
+#   3. Set the real pin below
+
+[gcode_button dock_hall_sensor_t0]
+pin: Hydra:__DOCK_SENSOR_T0_PIN__
+debounce_delay: 0.2
+press_gcode:
+release_gcode:
+
+[gcode_button dock_hall_sensor_t1]
+pin: Hydra:__DOCK_SENSOR_T1_PIN__
+debounce_delay: 0.2
+press_gcode:
+release_gcode:
+
+# ... repeat for t2 .. t7 with Hydra's remaining aux/endstop GPIO pins.
+# Hydra provides 8 aux ports; example pins from the hardware reference are
+# PC3, PC2, PC1, PC0, PC4, PC5, PC10, PC11 (verify against your board).
+
+[gcode_macro QUERY_DOCK_SENSORS]
+description: Print the state of every configured dock sensor
+gcode:
+  RESPOND MSG="Dock sensors are queryable in Mainsail/WebInterface. Tool-detection logic is not implemented."

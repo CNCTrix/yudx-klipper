@@ -1,0 +1,34 @@
+# Optional M104 / M109 overrides with the T=<tool> parameter.
+#
+# Modern Klipper already supports M104/M109 T=<index> natively. Only enable
+# this file if your slicer emits T-based temperature commands that Klipper
+# does not handle the way you want. Rename to .cfg and add an explicit
+# [include ...] to printer.cfg. Do not enable both overrides together.
+
+[gcode_macro M104]
+rename_existing: M104.9999
+description: Set a tool's heater target. Usage: M104 T=2 S=220
+gcode:
+  {% if params.T is defined %}
+    {% set t = params.T|int %}
+    {% set name = "extruder" if t == 0 else "extruder" ~ t %}
+    SET_HEATER_TEMPERATURE HEATER={{ name }} TARGET={{ params.S|default(0)|float }}
+  {% else %}
+    M104.9999 {rawparams}
+  {% endif %}
+
+[gcode_macro M109]
+rename_existing: M109.9999
+description: Set and wait for a tool's temperature. Usage: M109 T=2 S=220
+gcode:
+  {% if params.T is defined %}
+    {% set t = params.T|int %}
+    {% set name = "extruder" if t == 0 else "extruder" ~ t %}
+    {% set target = params.S|default(0)|float %}
+    SET_HEATER_TEMPERATURE HEATER={{ name }} TARGET={{ target }}
+    {% if target > 0 %}
+      TEMPERATURE_WAIT SENSOR={{ name }} TARGET={{ target }}
+    {% endif %}
+  {% else %}
+    M109.9999 {rawparams}
+  {% endif %}

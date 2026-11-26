@@ -1,0 +1,29 @@
+# Copy this section into ~/printer_data/config/moonraker.conf
+# (NOT printer.cfg). Restart Moonraker after editing.
+
+[spoolman]
+server: http://__SPOOLMAN_IP__:7912
+#   URL of your Spoolman instance. Required.
+sync_rate: 5
+#   Seconds between filament-usage syncs. Default is 5.
+
+# ----------------------------------------------------------------------
+# How the toolchanger uses this:
+#
+# 1. Each Tn macro in toolchanger/ has a "spool_id" variable. Mainsail and
+#    Fluidd detect these and show a spool picker for every hotend.
+# 2. Assigning a spool in the UI issues:
+#      SET_GCODE_VARIABLE MACRO=T0 VARIABLE=spool_id VALUE=<id>
+#      SAVE_VARIABLE VARIABLE=T0__SPOOL_ID VALUE=<id>
+#    so the assignment survives a restart (restored by _TCH_RESTORE_STATE).
+# 3. The UI reads the material name and colour from Spoolman and displays
+#    them on that tool's button/colour dot.
+# 4. Selecting Tn runs SET_ACTIVE_SPOOL ID=<id>, which calls Moonraker's
+#    spoolman_set_active_spool so usage is tracked against the right spool.
+#
+# You can also assign spools from gcode / the slicer:
+#      SET_TOOL_SPOOL TOOL=0 ID=12
+#      CLEAR_TOOL_SPOOL TOOL=0
+#      SET_ACTIVE_SPOOL ID=12
+#      CLEAR_ACTIVE_SPOOL
+# ----------------------------------------------------------------------

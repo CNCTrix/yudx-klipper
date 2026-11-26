@@ -1,0 +1,351 @@
+# YUDX 8-Tool Changer — Klipper configuration
+
+Example configuration: an 8-hotend YUDX changer with a Hydra and a generic
+toolhead board. Tool count and board types are open choices — the included
+files use that hardware as the worked example, and all per-printer values
+are left in the files for the end user to modify.
+
+| Board | Connection | What it owns |
+|---|---|---|
+| Pulsar3D **Hydra** | CAN (`can0`, via BTT U2C) or USB | 8 hotend heaters, 8 thermistors, 8 frame/dock fans, controller fan |
+| **Toolhead board** (e.g. EBB36 v1.2) | CAN or USB; **24 V power from the mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan |
+| Mainboard | USB to Pi, separate 24 V PSU | X/Y/Z motion, frame fans, LEDs |
+
+The toolhead board is referred to generically as `[mcu toolhead]` with
+`toolhead:`-prefixed pins. Any board can be used — enable the matching CAN or
+USB firmware and replace the pin names with the board's actual pins.
+
+## CAN or USB — choose one
+
+Both the Hydra and the toolhead board can be connected over **CAN** (the
+default) or **USB**. This is a firmware-level choice: Klipper's MCU firmware
+is built for one interface, and the `[mcu ...]` section in `00_config.cfg`
+must match it. Switching interfaces requires a firmware reflash; changing
+only the config is not sufficient.
+
+| | CAN (default) | USB |
+|---|---|---|
+| Host hardware | BTT U2C, `can0`, 120 Ω termination at bus ends | Plain USB cable, no bus or termination |
+| Board firmware | CAN at 1 Mbps, UUID lookup | USB firmware, `/dev/serial/by-id/` path |
+| `[mcu ...]` setting | `canbus_uuid: __..._CAN_UUID__` | `serial: /dev/serial/by-id/__..._USB_ID__` |
+| Moving harness | Thin — preferred for a moving toolhead board | Adds a USB cable to the drag chain |
+
+CAN config (active in `00_config.cfg`):
+
+```ini
+[mcu Hydra]
+canbus_uuid: __HYDRA_CAN_UUID__
+
+[mcu toolhead]
+canbus_uuid: __TOOLHEAD_CAN_UUID__
+```
+
+USB alternative (from `optional/usb_config.cfg.example`):
+
+```ini
+[mcu Hydra]
+serial: /dev/serial/by-id/__HYDRA_USB_ID__
+
+[mcu toolhead]
+serial: /dev/serial/by-id/__TOOLHEAD_USB_ID__
+```
+
+A **mixed setup is fine** — for example Hydra on USB (frame-mounted, so an
+extra cable is harmless) and the toolhead board on CAN (keeps the toolhead
+harness thin). Change only the `[mcu]` block for the board being moved to USB.
+Firmware/menuconfig details are in **Firmware reminder** below.
+
+> The YUDX itself has no firmware — the tool heads are passive. The only
+> "conversion" from RepRapFirmware is replacing the RRF `tfree/tpost` files
+> with these Klipper macros. The Hydra is a **native Klipper** board.
+
+## ⚠️ Read before starting Klipper
+
+1. **Replace every `__PLACEHOLDER__` token** with a real pin, UUID or USB ID.
+   The placeholders are intentionally invalid so Klipper refuses to boot
+   until they have all been edited — that is a safety feature.
+2. `Hydra:...` pins are filled in from Pulsar3D's `Hydra_example.cfg` and are
+   a known-good starting point. Verify against the actual board revision and
+   wiring before energising anything.
+3. **All hotends on the Hydra share one 5 A heater fuse (~120 W aggregate).**
+   Two protections are built in: every hotend is capped at `max_power: 0.20`
+   (8 × ~65 W × 0.2 ≈ 104 W), and `START_PRINT` brings only the tools the
+   slicer needs up to standby, staggered 120 s apart via a non-blocking
+   delayed-gcode chain. `STAGGER_HEAT` is the blocking version for
+   commissioning. Raise `max_power` only after confirming the heater wattage
+   and that the combined draw stays under the fuse rating.
+4. The YUDX gear open/close is done by **E-moves** on the shared stepper.
+   Klipper blocks E-moves below `min_extrude_temp`, so keep tools at standby
+   temperature before a swap, or configure the optional dummy extruder.
+5. Hall sensors / dock switches are **not implemented** by the YUDX macros.
+   The placeholders are commented out in `02_setup.cfg` / `optional/`.
+
+## Files
+
+```
+yudx-klipper/
+├── README.md                 this file
+├── printer_snippet.cfg       add these lines to printer.cfg
+├── toolchanger/              ← include with: [include toolchanger/*.cfg]
+│   ├── 00_config.cfg         MCUs, save_variables, shared config, all 8 extruders' shared settings
+│   ├── 01_core.cfg           config check, CHANGE_TOOL, PARK_TOOL, SET_CURRENT_TOOL (upstream YUDX)
+│   ├── 02_setup.cfg          setup/calibration/status + Spoolman macros
+│   ├── 03_print.cfg          START_PRINT / END_PRINT
+│   ├── 04_nozzle.cfg          Tier 1: CLEAN_NOZZLE / PRIME_LINES
+│   ├── 05_test.cfg            Tier 1: TOOLCHANGE_DEMO / TEST_ALL_TOOLS / TOOL_ALIGN_*
+│   ├── 06_maintenance.cfg     Tier 2: per-tool PA / Z trim / LEDs / filament handling
+│   ├── 07_recovery.cfg        Tier 1: PAUSE / RESUME / CLEAR_PAUSE with state capture
+│   ├── tool_0.cfg            T0 + [extruder] (owns the shared toolhead stepper)
+│   ├── tool_1.cfg … tool_7.cfg
+└── optional/
+    ├── pause_resume.cfg.example        basic PAUSE/RESUME (alternative to 07_recovery)
+    ├── hall_sensors.cfg.example        dock/toolhead sensor stubs
+    ├── dummy_extruder.cfg.example      no-tool extruder (needs a spare GPIO)
+    ├── tool_X.cfg.example              template for a 9th tool
+    ├── spoolman_moonraker.conf.example [spoolman] section for moonraker.conf
+    ├── calibration.cfg.example         Tier 3: NUDGE / Beacon / thermal hooks
+    ├── m104_m109_override.cfg.example  Tier 3: M104/M109 T overrides
+    └── usb_config.cfg.example          USB alternative to the CAN MCU blocks
+```
+
+Files in `optional/` end in `.example` so Klipper's wildcard include ignores
+them. Rename Klipper ones to `.cfg` and add an explicit `[include ...]`.
+`spoolman_moonraker.conf.example` goes in **moonraker.conf**, not printer.cfg.
+
+`07_recovery.cfg` and `pause_resume.cfg.example` both define PAUSE/RESUME —
+enable **only one**.
+
+## Installation
+
+1. Copy the whole `toolchanger/` directory into `~/printer_data/config/`.
+2. Add the contents of `printer_snippet.cfg` to `printer.cfg`.
+3. Replace every placeholder (`__...__`) with the actual pin, UUID or USB
+   device ID (see the CAN-or-USB section above).
+4. Set real dock coordinates in each `tool_N.cfg` (they currently contain
+   example values) and real nozzle offsets after calibration.
+5. Restart Klipper and check the console for `Config Check [OK]`. Any
+   `Toolchanger: Error:` line must be fixed before attempting a tool change.
+6. Commission with `TEST_DOCK TOOL=0 DRY=1` at low speed, then
+   `CHANGE_TOOL TOOL=1` while supervising, before running a print.
+
+## Disabling features (commenting out sections)
+
+Any section, option or macro in these files can be taken out of service by
+commenting it out. Prefix **every line of the block** with `#`, including the
+section header, its options, and each line of a `gcode:` body. Leave the
+indentation in place. Commenting only the header leaves orphaned options and
+causes a Klipper config error.
+
+To disable a whole optional file, comment out its `[include ...]` line in
+`printer.cfg`:
+
+```ini
+# [include toolchanger/pause_resume.cfg]
+```
+
+To disable a single section inside an included file, comment the entire
+block:
+
+```ini
+# [heater_fan hotend_fan]
+# pin: toolhead:__HOTEND_FAN_PIN__
+# heater: extruder, extruder1, extruder2, extruder3, extruder4, extruder5, extruder6, extruder7
+# heater_temp: 50.0
+# max_power: 1.0
+```
+
+The same applies to a macro — comment the header, its `description:`, and
+every indented gcode line:
+
+```ini
+# [gcode_macro STAGGER_HEAT]
+# description: Heat all tools with a delay between each.
+# gcode:
+#   {% set cfg = printer['gcode_macro _TOOLHEAD_CFG'] %}
+#   {% set temp = params.TEMP|default(180)|float %}
+#   SET_HEATER_TEMPERATURE HEATER=extruder TARGET={temp}
+```
+
+Files inside `toolchanger/` are loaded by the wildcard include
+`[include toolchanger/*.cfg]`. To disable one of those files entirely,
+rename it so it no longer ends in `.cfg`, for example `05_test.cfg.disabled`.
+Klipper's wildcard will skip it. Renaming `tool_X.cfg.example` already uses
+this mechanism.
+
+**Check references before commenting.** Other sections may call the macro
+being disabled. Common dependencies in this package:
+
+- `cmd_after_docking: _APPLY_TOOL_SETTINGS` in `00_config.cfg` — if
+  `_APPLY_TOOL_SETTINGS` is disabled, remove or replace that setting.
+- `START_PRINT` calls `PRIME_LINES`, `CLEAN_NOZZLE` and `START_STANDBY`.
+- `PRIME_LINES` reads `_TCH_PRINT_STATE`.
+- `Tn` macros call `SET_ACTIVE_SPOOL` when a `spool_id` is assigned.
+- `01_core.cfg`'s startup check expects one `[extruder]`, `_VARS_Tn`,
+  `dock_fan_tn` and `Tn` per tool; reduce `variable_tool_count` when
+  removing a tool, and remove references to that tool from the `heater:`
+  lists and macros.
+
+After commenting anything out, run `FIRMWARE_RESTART` and confirm
+`Config Check [OK]` before moving the printer.
+
+## Useful setup macros (in `02_setup.cfg`)
+
+| Command | Purpose |
+|---|---|
+| `_TCH_HELP` | Print the command list |
+| `TOOLCHANGER_STATUS` | Show dock positions, offsets and current tool |
+| `SET_DOCK TOOL=n X=… Y=…` | Set/save a tool's dock coordinates |
+| `SAVE_TOOL_OFFSET TOOL=n X=… Y=… Z=…` | Save nozzle offsets after calibration |
+| `TEST_DOCK TOOL=n [DRY=1]` | Exercise a single dock move |
+| `OPEN_GEARS` / `CLOSE_GEARS` | Manually open/close the extruder gears |
+| `START_STANDBY TOOLS=1,2 TEMP=180 DELAY=120` | Non-blocking staggered standby heating |
+| `STOP_STANDBY` | Cancel the standby chain |
+| `STAGGER_HEAT [TEMP=180] [DELAY=120]` | Blocking staggered heating (commissioning) |
+| `COOL_ALL` | Turn all tool heaters off |
+| `RESET_TOOL_STATE` | Declare "no tool mounted" without moving |
+| `SET_TOOL_SPOOL TOOL=n ID=ID` | Assign a Spoolman spool to a hotend |
+| `CLEAR_TOOL_SPOOL TOOL=n` | Remove a spool assignment |
+| `SET_ACTIVE_SPOOL ID=ID` / `CLEAR_ACTIVE_SPOOL` | Set / clear Spoolman tracking |
+
+Dock positions and offsets saved with `SET_DOCK` / `SAVE_TOOL_OFFSET` are
+persisted in `save_variables` and restored automatically on startup.
+
+## START_PRINT: how many hotends get heated
+
+`START_PRINT` works out which tools the print actually uses:
+
+1. Per-tool slicer temperatures — `EXTRUDER_TEMP`, `EXTRUDER1_TEMP` … and
+   `T0_TEMP`, `T1_TEMP` … — a tool counts as used when its value is > 0.
+2. If none are supplied, `TOOLS=n`, `FILAMENTS=n` or `COLORS=n` is used.
+3. Otherwise only the `INITIAL_TOOL` is heated. Pass `STANDBY_ALL=1` to
+   heat every tool regardless.
+
+The initial tool goes straight to print temperature. The other used tools
+are brought to standby by `START_STANDBY`, 120 s apart by default
+(`STAGGER_DELAY=` to change), so all hotends are never cold-started at once.
+Each heater is also capped at `max_power: 0.20` in the tool files.
+
+## Spoolman: material and colour per hotend
+
+Every `Tn` macro has a `variable_spool_id` and a `variable_color`. With
+Spoolman enabled in `moonraker.conf` (see
+`optional/spoolman_moonraker.conf.example`), Mainsail and Fluidd detect those
+variables and offer a spool picker **per hotend**. The spool's filament name
+(material) and colour are then shown on that tool's button — no hard-coded
+colours needed.
+
+- Selecting `Tn` calls `SET_ACTIVE_SPOOL ID=<spool_id>` so filament usage is
+  tracked against the correct spool.
+- Spool assignments are saved as `Tn__SPOOL_ID` and restored on startup.
+- Spools can also be assigned from gcode or the slicer with
+  `SET_TOOL_SPOOL TOOL=n ID=<spool_id>`.
+
+When Spoolman is not used, leave `spool_id` as `None` — the tool-change
+macros simply skip the Spoolman call. Set `variable_color` manually if
+coloured tool buttons are desired.
+
+## Additional macro suites
+
+### Tier 1 — daily use
+
+| Command | Purpose |
+|---|---|
+| `CLEAN_NOZZLE [TEMP=150]` | Wipe the active nozzle on the dock wiper. Edit `clean_x/clean_y/clean_z` in `_TCH_NOZZLE_CFG` first. |
+| `PRIME_LINES [TOOLS=0,2] [INITIAL_TOOL=0]` | Prime the tools the print uses; the initial tool is primed last. Edit `prime_x/prime_y` in `_TCH_NOZZLE_CFG`. |
+| `TOOLCHANGE_DEMO [SAMPLES=20]` | Random tool-change stress test. |
+| `TEST_ALL_TOOLS [PAUSE_MS=500]` | Pick up every tool in order, then park. |
+| `TOOL_ALIGN_START TOOL=n` | Park and travel to a dock for manual jogging. |
+| `TOOL_ALIGN_DONE TOOL=n` | Save the current X/Y as that dock's position. |
+| `TOOL_ALIGN_TEST TOOL=n` | Dry-run the dock path after alignment. |
+| `PAUSE` / `RESUME` | Save active tool + all heater targets, turn heaters off, then restore them. Defined in `07_recovery.cfg`. |
+
+`CLEAN_NOZZLE` and `PRIME_LINES` are **opt-in from `START_PRINT`**:
+`START_PRINT ... CLEAN=1 PRIME=1`. Both need printer-specific coordinates.
+
+### Tier 2 — after calibration
+
+| Command | Purpose |
+|---|---|
+| `SET_TOOL_Z_ADJUST TOOL=n DELTA=0.05` | Add a Z trim to one tool and persist it. |
+| `SET_TOOL_PA TOOL=n ADVANCE=0.04` | Set per-tool pressure advance; applied after every tool change. |
+| `SET_TOOL_LED TOOL=n [R= G= B=]` | Light only the active tool's Hydra dock LED. |
+| `LOAD_FILAMENT [TOOL=n] [TEMP=220]` | Heat and load filament. |
+| `UNLOAD_FILAMENT [TOOL=n]` | Heat and unload filament. |
+| `UNLOAD_ALL_FILAMENT` | Unload all tools sequentially. |
+
+`cmd_after_docking` calls `_APPLY_TOOL_SETTINGS`, which applies the stored
+pressure advance and dock LED on every tool change. PA values are saved and
+restored on startup. **Note:** retracting more than ~5 mm opens the YUDX
+gears — intentional when unloading.
+
+### Tier 3 — hardware-dependent (optional examples)
+
+`optional/calibration.cfg.example` provides guarded hooks for NUDGE/kTAMV XY
+calibration, Beacon Z calibration and thermal expansion compensation. They
+report "not installed" unless the corresponding external macro exists.
+`optional/m104_m109_override.cfg.example` adds `M104/M109 T=<tool>` wrappers —
+enable only if the Klipper/slicer combination requires them. Rounded dock
+paths require `rounded_path.py` from the toolchanger projects and are not
+used here; the active macros use plain `G0`.
+
+## What to verify for a specific printer
+
+The package defines **no printer motion configuration**: there is no
+`[printer]`, no kinematics, no X/Y/Z steppers, no bed heater, no endstops and
+no probing setup. Those stay in each machine's own `printer.cfg`. The add-on
+only owns the toolchanger hardware. The example files assume 8 hotends with
+a Hydra + a toolhead board on CAN or USB; adapt the quantity and board types
+as needed.
+
+Verify and edit these values for each machine:
+
+- `__HYDRA_CAN_UUID__`, `__TOOLHEAD_CAN_UUID__` and the toolhead board pin
+  names. For USB, use the `__..._USB_ID__` placeholders instead (see below).
+- Dock X/Y coordinates, nozzle offsets, `dock_direction`,
+  `dock_fixed_to_gantry`, clearance/push distances and travel speeds
+  (speeds must be within the machine's `max_velocity` / `max_accel`).
+- Safe park coordinates in `START_PRINT` / `END_PRINT` (default `X0 Y0`) and
+  in `optional/pause_resume.cfg.example`.
+- The bed-leveling macro names: `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST` and
+  `BED_CALIBRATION` are auto-detected, so a machine without one of them
+  simply skips that step.
+- `rotation_distance`, PID values and `sensor_type` per tool/hotend.
+
+**Conflicts to remove from each base `printer.cfg`** (Klipper rejects
+duplicate section names):
+
+- Any existing `[extruder]` and its TMC section — this set supplies all
+  eight, with the stepper on the toolhead board.
+- `[fan]` and `[heater_fan hotend_fan]` — supplied by `00_config.cfg`.
+- `[save_variables]` — keep only one copy.
+- Existing `START_PRINT`, `END_PRINT`, and `T0`–`T7` macros.
+- `PAUSE`, `RESUME`, `CANCEL_PRINT` if the optional file is enabled.
+
+## Firmware reminder
+
+**CAN firmware**
+- **Hydra:** STM32F446, 32 KiB bootloader offset, 8 MHz crystal,
+  CAN bus (PB8/PB9), 1,000,000 baud. Flash Katapult first, then Klipper with
+  `flashtool.py`.
+- **Toolhead board:** use the board vendor's recommended Klipper settings,
+  with CAN at the same 1,000,000 baud (for EBB36 v1.2, BigTreeTech's).
+- Terminate the CAN bus with 120 Ω at the two **physical ends** only.
+- Get UUIDs with `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.
+
+**USB firmware**
+- **Hydra:** STM32F446, **no bootloader**, 8 MHz crystal,
+  **Communication interface: USB (on PA11/PA12)**. Flash with
+  `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB).
+- **Toolhead board:** use the board vendor's USB firmware variant (for EBB36
+  v1.2, BigTreeTech's).
+- Find the stable device names with `ls /dev/serial/by-id/` after plugging in.
+
+## Attribution
+
+`01_core.cfg` is derived from dumplinglab's YUDX Klipper macros
+(GPL-3.0, https://github.com/dumplinglab/YUDX-tool-changer). The setup macros
+were inspired by Irbis3D's MedusaHC configuration layout
+(https://github.com/Irbis3D/MedusaHC), re-implemented here without its custom
+Python module so this set is pure Klipper gcode.
+
+**Work in progress — test at low speed and supervise initial tool changes.**
