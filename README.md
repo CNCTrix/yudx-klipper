@@ -15,45 +15,32 @@ The toolhead board is referred to generically as `[mcu toolhead]` with
 `toolhead:`-prefixed pins. Any board can be used — enable the matching CAN or
 USB firmware and replace the pin names with the board's actual pins.
 
-## CAN or USB — choose one
+## CAN, USB, or mixed — choose one
 
-Both the Hydra and the toolhead board can be connected over **CAN** (the
-default) or **USB**. This is a firmware-level choice: Klipper's MCU firmware
-is built for one interface, and the `[mcu ...]` section in `00_config.cfg`
-must match it. Switching interfaces requires a firmware reflash; changing
-only the config is not sufficient.
+Klipper's MCU firmware decides the interface at build time; changing only the
+config is not enough. Pick one option and copy its `[mcu]` blocks into
+`toolchanger/00_config.cfg`, replacing the CAN blocks that ship there:
 
-| | CAN (default) | USB |
+- **[CAN only](mcu/canbus.cfg.example)** — both boards on `can0` via BTT U2C; thin moving harness.
+- **[USB only](mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring.
+- **[Mixed CAN + USB](mcu/mixed.cfg.example)** — e.g. frame-mounted Hydra on USB and the moving toolhead board on CAN, or the inverse.
+
+See [mcu/README.md](mcu/README.md) for UUID/device-path lookup, firmware notes,
+and exactly which blocks to copy.
+
+| | CAN | USB |
 |---|---|---|
 | Host hardware | BTT U2C, `can0`, 120 Ω termination at bus ends | Plain USB cable, no bus or termination |
 | Board firmware | CAN at 1 Mbps, UUID lookup | USB firmware, `/dev/serial/by-id/` path |
 | `[mcu ...]` setting | `canbus_uuid: __..._CAN_UUID__` | `serial: /dev/serial/by-id/__..._USB_ID__` |
 | Moving harness | Thin — preferred for a moving toolhead board | Adds a USB cable to the drag chain |
 
-CAN config (active in `00_config.cfg`):
+`00_config.cfg` ships with the CAN blocks active. If you choose USB or mixed,
+replace **both** `[mcu]` blocks — do not leave a CAN and a USB block for the
+same board active at once. All other files are communication-agnostic.
 
-```ini
-[mcu Hydra]
-canbus_uuid: __HYDRA_CAN_UUID__
-
-[mcu toolhead]
-canbus_uuid: __TOOLHEAD_CAN_UUID__
-```
-
-USB alternative (from `optional/usb_config.cfg.example`):
-
-```ini
-[mcu Hydra]
-serial: /dev/serial/by-id/__HYDRA_USB_ID__
-
-[mcu toolhead]
-serial: /dev/serial/by-id/__TOOLHEAD_USB_ID__
-```
-
-A **mixed setup is fine** — for example Hydra on USB (frame-mounted, so an
-extra cable is harmless) and the toolhead board on CAN (keeps the toolhead
-harness thin). Change only the `[mcu]` block for the board being moved to USB.
-Firmware/menuconfig details are in **Firmware reminder** below.
+Mixed setups are fully supported: only the `[mcu]` block for the board you move
+changes. Everything else — pin names, heaters, fans, macros — stays the same.
 
 > The YUDX itself has no firmware — the tool heads are passive. The only
 > "conversion" from RepRapFirmware is replacing the RRF `tfree/tpost` files
@@ -97,6 +84,11 @@ yudx-klipper/
 │   ├── 07_recovery.cfg        Tier 1: PAUSE / RESUME / CLEAR_PAUSE with state capture
 │   ├── tool_0.cfg            T0 + [extruder] (owns the shared toolhead stepper)
 │   ├── tool_1.cfg … tool_7.cfg
+├── mcu/                      ← pick CAN, USB, or mixed MCU blocks here
+│   ├── README.md             decision guide, firmware notes, how to find IDs
+│   ├── canbus.cfg.example    CAN only
+│   ├── usb.cfg.example       USB only
+│   └── mixed.cfg.example     one board on CAN, the other on USB
 └── optional/
     ├── pause_resume.cfg.example        basic PAUSE/RESUME (alternative to 07_recovery)
     ├── hall_sensors.cfg.example        dock/toolhead sensor stubs
@@ -104,13 +96,16 @@ yudx-klipper/
     ├── tool_X.cfg.example              template for a 9th tool
     ├── spoolman_moonraker.conf.example [spoolman] section for moonraker.conf
     ├── calibration.cfg.example         Tier 3: NUDGE / Beacon / thermal hooks
-    ├── m104_m109_override.cfg.example  Tier 3: M104/M109 T overrides
-    └── usb_config.cfg.example          USB alternative to the CAN MCU blocks
+    └── m104_m109_override.cfg.example  Tier 3: M104/M109 T overrides
 ```
 
 Files in `optional/` end in `.example` so Klipper's wildcard include ignores
 them. Rename Klipper ones to `.cfg` and add an explicit `[include ...]`.
 `spoolman_moonraker.conf.example` goes in **moonraker.conf**, not printer.cfg.
+
+Files in `mcu/` are also `.example`: open the one for your interface and copy
+its `[mcu]` blocks into `toolchanger/00_config.cfg`. Do not rename them to
+`.cfg` inside `toolchanger/` — that would create duplicate `[mcu]` sections.
 
 `07_recovery.cfg` and `pause_resume.cfg.example` both define PAUSE/RESUME —
 enable **only one**.
@@ -119,8 +114,10 @@ enable **only one**.
 
 1. Copy the whole `toolchanger/` directory into `~/printer_data/config/`.
 2. Add the contents of `printer_snippet.cfg` to `printer.cfg`.
-3. Replace every placeholder (`__...__`) with the actual pin, UUID or USB
-   device ID (see the CAN-or-USB section above).
+3. Pick your interface in the [CAN/USB decision guide](mcu/README.md) and copy
+   the matching `[mcu]` blocks from `mcu/` into `toolchanger/00_config.cfg`.
+   Then replace every placeholder (`__...__`) with the actual pin, UUID or USB
+   device ID.
 4. Set real dock coordinates in each `tool_N.cfg` (they currently contain
    example values) and real nozzle offsets after calibration.
 5. Restart Klipper and check the console for `Config Check [OK]`. Any
@@ -299,8 +296,10 @@ as needed.
 
 Verify and edit these values for each machine:
 
-- `__HYDRA_CAN_UUID__`, `__TOOLHEAD_CAN_UUID__` and the toolhead board pin
-  names. For USB, use the `__..._USB_ID__` placeholders instead (see below).
+- The MCU placeholders for your chosen interface in
+  [mcu/](mcu/README.md): `__HYDRA_CAN_UUID__` / `__TOOLHEAD_CAN_UUID__` for CAN,
+  or `__HYDRA_USB_ID__` / `__TOOLHEAD_USB_ID__` for USB. A mixed setup uses one
+  of each. Also verify the toolhead board pin names.
 - Dock X/Y coordinates, nozzle offsets, `dock_direction`,
   `dock_fixed_to_gantry`, clearance/push distances and travel speeds
   (speeds must be within the machine's `max_velocity` / `max_accel`).
@@ -322,6 +321,9 @@ duplicate section names):
 - `PAUSE`, `RESUME`, `CANCEL_PRINT` if the optional file is enabled.
 
 ## Firmware reminder
+
+See [mcu/README.md](mcu/README.md) for the interface decision guide and which
+MCU blocks to copy into `00_config.cfg`.
 
 **CAN firmware**
 - **Hydra:** STM32F446, 32 KiB bootloader offset, 8 MHz crystal,

@@ -1,0 +1,16 @@
+# =====================================================================
+#  OPTION A — CAN only
+#  Copy these [mcu] blocks into toolchanger/00_config.cfg, replacing the
+#  default blocks there. Do not leave duplicate [mcu] sections.
+# =====================================================================
+
+[mcu Hydra]
+canbus_uuid: __HYDRA_CAN_UUID__
+# restart_method: command   # uncomment if Katapult supports it on your build
+
+[mcu toolhead]
+canbus_uuid: __TOOLHEAD_CAN_UUID__
+
+# CAN firmware: 1,000,000 baud for both boards; 120 Ω termination at each
+# physical end of the bus. Get UUIDs with:
+#   ~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
