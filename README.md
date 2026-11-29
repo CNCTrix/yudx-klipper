@@ -56,12 +56,25 @@ the same.
    a known-good starting point. Verify against the actual board revision and
    wiring before energising anything.
 3. **All hotends on the Hydra share one 5 A heater fuse (~120 W aggregate).**
-   Two protections are built in: every hotend is capped at `max_power: 0.20`
-   (8 × ~65 W × 0.2 ≈ 104 W), and `START_PRINT` brings only the tools the
-   slicer needs up to standby, staggered 120 s apart via a non-blocking
-   delayed-gcode chain. `STAGGER_HEAT` is the blocking version for
-   commissioning. Raise `max_power` only after confirming the heater wattage
-   and that the combined draw stays under the fuse rating.
+   Pulsar3D's hardware reference notes that the board survived roughly
+   **700 W (29.2 A at 24 V)** during development, but explicitly states that
+   this was a test of the PCB's power-handling capability, **not a published
+   continuous operating rating**. The 5 A fuse remains the governing
+   protection: it is a time-delay overcurrent device, so brief overloads may
+   pass before it opens, and sustained overload will still blow it. The
+   700 W test also exceeds the board's published 20.5 A aggregate input limit.
+
+   The settings in this package are deliberately conservative for that
+   reason. Every hotend is capped at `max_power: 0.20`, giving roughly
+   104 W aggregate with eight ~65 W heaters — comfortably under the published
+   120 W. `START_PRINT` heats only the tools the slicer requests and brings
+   the remaining ones up to standby 120 s apart through a non-blocking
+   delayed-gcode chain; this reduces the *duration* of overlapping high-duty
+   heating, which is what a time-delay fuse responds to. `STAGGER_HEAT` is
+   the blocking equivalent for commissioning. If warm-up is too slow, add
+   staggering rather than raising `max_power`. Any increase must be based on
+   the actual heater wattage and must keep combined demand within the
+   published limits. Never bypass or replace the factory fuse.
 4. The YUDX gear open/close is done by **E-moves** on the shared stepper.
    Klipper blocks E-moves below `min_extrude_temp`, so keep tools at standby
    temperature before a swap, or configure the optional dummy extruder.
