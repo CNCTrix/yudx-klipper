@@ -35,12 +35,13 @@ and exactly which blocks to copy.
 | `[mcu ...]` setting | `canbus_uuid: __..._CAN_UUID__` | `serial: /dev/serial/by-id/__..._USB_ID__` |
 | Moving harness | Thin — preferred for a moving toolhead board | Adds a USB cable to the drag chain |
 
-`00_config.cfg` ships with the CAN blocks active. If you choose USB or mixed,
+`00_config.cfg` ships with the CAN blocks active. If USB or mixed is chosen,
 replace **both** `[mcu]` blocks — do not leave a CAN and a USB block for the
 same board active at once. All other files are communication-agnostic.
 
-Mixed setups are fully supported: only the `[mcu]` block for the board you move
-changes. Everything else — pin names, heaters, fans, macros — stays the same.
+Mixed setups are fully supported: only the `[mcu]` block for the board being
+moved changes. Everything else — pin names, heaters, fans, macros — stays
+the same.
 
 > The YUDX itself has no firmware — the tool heads are passive. The only
 > "conversion" from RepRapFirmware is replacing the RRF `tfree/tpost` files
@@ -103,7 +104,7 @@ Files in `optional/` end in `.example` so Klipper's wildcard include ignores
 them. Rename Klipper ones to `.cfg` and add an explicit `[include ...]`.
 `spoolman_moonraker.conf.example` goes in **moonraker.conf**, not printer.cfg.
 
-Files in `mcu/` are also `.example`: open the one for your interface and copy
+Files in `mcu/` are also `.example`: open the one for the chosen interface and copy
 its `[mcu]` blocks into `toolchanger/00_config.cfg`. Do not rename them to
 `.cfg` inside `toolchanger/` — that would create duplicate `[mcu]` sections.
 
@@ -114,7 +115,7 @@ enable **only one**.
 
 1. Copy the whole `toolchanger/` directory into `~/printer_data/config/`.
 2. Add the contents of `printer_snippet.cfg` to `printer.cfg`.
-3. Pick your interface in the [CAN/USB decision guide](mcu/README.md) and copy
+3. Pick the interface in the [CAN/USB decision guide](mcu/README.md) and copy
    the matching `[mcu]` blocks from `mcu/` into `toolchanger/00_config.cfg`.
    Then replace every placeholder (`__...__`) with the actual pin, UUID or USB
    device ID.
@@ -285,6 +286,128 @@ enable only if the Klipper/slicer combination requires them. Rounded dock
 paths require `rounded_path.py` from the toolchanger projects and are not
 used here; the active macros use plain `G0`.
 
+## Nozzle offset calibration — XY (and Z)
+
+The YUDX docking mechanism is self-aligning, so nozzle-to-nozzle offsets are
+usually small, but they are never assumed to be zero. T0 is the reference
+tool; every other tool carries `variable_nozzle_offset_x/y/z` in its
+`_VARS_Tn` block, applied with `SET_GCODE_OFFSET` on each tool change. XY
+offsets align the nozzles laterally; Z offsets align them vertically. Some
+systems below measure both, some only Z, and some only XY.
+
+None of these systems is wired into the active config. A given printer adds
+the one matching its hardware; `optional/calibration.cfg.example` provides
+guarded hooks, and manual calibration uses `SET_DOCK`, `SAVE_TOOL_OFFSET`,
+`SET_TOOL_Z_ADJUST` and `TOOL_ALIGN_*` from the active files. Only **one**
+offset-calibration system should be active at a time.
+
+### Camera-assisted XY
+
+**Axiscope** — [github.com/nic335/Axiscope](https://github.com/nic335/Axiscope)
+A web-based alignment interface for printers running the Klipper Tool
+Changer plugin. A camera pointing up at the nozzle shows a live crosshair;
+T0 is captured as the reference, then each Tn is aligned over the crosshair
+and Axiscope computes the XY offset automatically, with no manual math.
+Optional automatic Z alignment uses a fixed or portable endstop switch.
+It also supports PWM control of the Ember Prototypes CXC V2 camera LED.
+Requirements: Klipper Tool Changer, Moonraker, a camera in Crowsnest and
+Mainsail. Reference: [StealthChanger calibration tools](https://stealthchanger.com/hardware/calibration_tools).
+**Compatibility note:** Axiscope and the Toolchanger `calibrate_offsets.cfg`
+both register the `probe_multi_axis` chip name; only one may be enabled.
+
+**kTAMV** — [github.com/TypQxQ/kTAMV](https://github.com/TypQxQ/kTAMV)
+"Klipper Tool Alignment (using) Machine Vision." An upward-facing nozzle
+camera plus a separate Flask/Waitress server running OpenCV. The server
+performs the CPU-heavy image recognition off the Klipper MCU, avoiding
+Klipper timing overruns. XY offsets are derived by finding the nozzle centre
+in the image and comparing tools against a set origin; camera calibration
+uses ten probe positions and filters out outliers. Commands added to
+Klipper include `KTAMV_CALIB_CAMERA`, `KTAMV_FIND_NOZZLE_CENTER`,
+`KTAMV_SET_ORIGIN`, `KTAMV_GET_OFFSET` and `KTAMV_START_PREVIEW`. An
+automation example is included. Intended for advanced users; supervision
+and a hand on emergency stop are advised.
+
+### Contact / nozzle-touch probes (XY and Z)
+
+**Nudge** — [github.com/zruncho3d/nudge](https://github.com/zruncho3d/nudge)
+A low-cost (~US$10), printable, multi-axis contact probe. A metal shaft is
+held in a "wobbler" by magnets and screws; nudging the nozzle against the
+tip in Z, then X and Y, breaks an electrical path and registers a hit.
+Repeated nudges let `tools_calibrate` compute offsets between any number of
+toolheads. XY repeatability is at the single-microstep level; Z is less
+precise, so retaining the normal Z endstop is recommended. No electronics
+near the bed, so it can stay mounted in a hot chamber.
+
+**Sexball probe** — [StealthChanger calibration tools](https://stealthchanger.com/hardware/calibration_tools)
+A derivative of hartk's Sexbolt Z endstop: the shaft is replaced with an
+M5 threaded shaft and a 12 mm threaded ball, giving XYZ contact probing.
+Only Z endstops with a bushing are recommended; the deflanged-pulley style
+is unsuitable. Normally-open wiring, so the signal pin needs inversion in
+`tools_calibrate` (`!PG11` style). Hardware is included in LDO's Base
+StealthChanger Kit.
+
+**`tools_calibrate` (viesturz/klipper-toolchanger)** — [tools_calibrate.md](https://github.com/viesturz/klipper-toolchanger/blob/main/tools_calibrate.md)
+The Klipper plugin that drives contact probes such as Nudge and Sexball.
+It bumps the nozzle into the probe from multiple angles to pinpoint the
+nozzle location. Workflow: `TOOL_LOCATE_SENSOR` to find the probe centre
+with T0, then `TOOL_CALIBRATE_TOOL_OFFSET` for each other tool, and
+`TOOL_CALIBRATE_PROBE_OFFSET` to relate nozzle contact to the bed probe Z
+offset. Accuracy depends on clean nozzles.
+
+### Eddy-current / bed probes (mainly Z and bed mesh)
+
+**Beacon (Beacon3D)** — [docs.beacon3d.com/contact](https://docs.beacon3d.com/contact)
+An eddy-current sensor with a **Contact** mode: physical nozzle touch is
+detected through high-resolution induction as the nozzle loads the Z axis.
+"TrueZero" gives automatic Z offset with no manual paper method, and models
+can be regenerated every print, which suits nozzle swaps and different bed
+plates. Also provides fast scan-mode bed meshes. Requirements: a metallic
+target under the nozzle, Beacon mounted close to and rigidly coupled with
+the hotend, and careful first-time testing with `BEACON_POKE`. XY offsets
+between tools still come from a separate XY method.
+
+**Cartographer (Cartographer3D)** — [github.com/Cartographer3D/cartographer3d-plugin](https://github.com/Cartographer3D/cartographer3d-plugin)
+An eddy-current probe with both scan and touch modes. Z calibration uses
+`CARTOGRAPHER_SCAN_CALIBRATE` and `CARTOGRAPHER_TOUCH_CALIBRATE`; bed mesh
+uses `BED_MESH_CALIBRATE PROBE=cartographer METHOD=scan`. Supports Kalico's
+central probe registry for multi-probe setups. Primarily a Z/bed-mesh
+solution; XY tool-to-tool offsets are handled elsewhere.
+
+**BTT Eddy (BigTreeTech)** — [Klipper Eddy_Probe.md](https://github.com/Klipper3d/klipper/blob/master/docs/Eddy_Probe.md)
+A compact, inexpensive eddy-current sensor using the LDC1612 chip, available
+as a USB unit or a bare coil. Proximity scanning produces very fast bed
+meshes; the coil is typically mounted roughly 2.95 mm above the nozzle tip.
+Z offset is established through calibration macros such as `LDC_CALIBRATE_DRIVE_CURRENT`
+and Eddy-specific homing workflows rather than a mechanical trigger. Z/bed
+mesh only — no native XY tool-offset measurement.
+
+**Klicky probe** — [github.com/jlas1/Klicky-Probe](https://github.com/jlas1/Klicky-Probe)
+A printable, magnetically attached microswitch bed probe aimed at CoreXY
+machines, originally Voron. It docks and attaches automatically, detects
+all print surfaces, and is cheap and temperature-tolerant. It pairs with
+`klipper_z_calibration` to derive a Z offset from a nozzle-triggered Z
+endstop. Typical accuracy is better than 0.025 mm range and 0.01 mm standard
+deviation. Primarily bed probing / QGL / Z, not XY tool offsets.
+
+**BL Touch** — [Klipper BLTouch docs](https://www.klipper3d.org/BLTouch.html)
+The widely used retractable-pin bed probe from Creality/ANTLABS: a 5 V
+servo deploys a pin carrying a microswitch. Provides a single Z probe point
+for homing, mesh and Z offset; no XY tool-offset capability.
+
+**CR Touch** — [Creality](https://www.creality.com/)
+Creality's solid-state successor to the BL Touch. The probe pin is moved by
+a magnetic mechanism rather than an external servo arm, making it more
+compact and resistant to physical knocks. Functionally the same in Klipper:
+a deployable Z bed probe, with no XY tool-offset measurement.
+
+### Manual fallback
+
+**Calibration prints** — [StealthChanger calibration tools](https://stealthchanger.com/hardware/calibration_tools)
+When no alignment aid is available, printing a two-or-more-tool test pattern
+and adjusting offsets from the measured mismatch is simple and reliable.
+Repeat print → measure → adjust until aligned. The `SAVE_TOOL_OFFSET` macro
+persists the result.
+
 ## What to verify for a specific printer
 
 The package defines **no printer motion configuration**: there is no
@@ -296,7 +419,7 @@ as needed.
 
 Verify and edit these values for each machine:
 
-- The MCU placeholders for your chosen interface in
+- The MCU placeholders for the chosen interface in
   [mcu/](mcu/README.md): `__HYDRA_CAN_UUID__` / `__TOOLHEAD_CAN_UUID__` for CAN,
   or `__HYDRA_USB_ID__` / `__TOOLHEAD_USB_ID__` for USB. A mixed setup uses one
   of each. Also verify the toolhead board pin names.
@@ -342,12 +465,75 @@ MCU blocks to copy into `00_config.cfg`.
   v1.2, BigTreeTech's).
 - Find the stable device names with `ls /dev/serial/by-id/` after plugging in.
 
-## Attribution
+## References and acknowledgements
 
-`01_core.cfg` is derived from dumplinglab's YUDX Klipper macros
-(GPL-3.0, https://github.com/dumplinglab/YUDX-tool-changer). The setup macros
-were inspired by Irbis3D's MedusaHC configuration layout
-(https://github.com/Irbis3D/MedusaHC), re-implemented here without its custom
-Python module so this set is pure Klipper gcode.
+This configuration is a synthesis of work from many projects and companies.
+Recognition is due to all of them; the licences of the original works remain
+with their respective authors.
+
+### Core toolchanger and macros
+
+- **dumplinglab** — YUDX tool changer and the upstream Klipper macros that
+  `01_core.cfg` is derived from. GPL-3.0.
+  https://github.com/dumplinglab/YUDX-tool-changer
+- **Irbis3D** — MedusaHC configuration layout that inspired the setup,
+  calibration and per-tool variable macros. GPL-3.0.
+  https://github.com/Irbis3D/MedusaHC
+- **viesturz** — klipper-toolchanger plugin (`tools_calibrate`,
+  `tool_probe`, rounded paths) used as the reference for the contact-probe
+  calibration section. GPL-3.0.
+  https://github.com/viesturz/klipper-toolchanger
+- **DraftShift / StealthChanger** — calibration-tool documentation and
+  toolchanger macro patterns (clean, prime, alignment, crash recovery).
+  https://stealthchanger.com/ and https://github.com/DraftShift/klipper-toolchanger
+- **PrintStructor** — klipper-toolchanger-extended safety and recovery
+  concepts. GPL-3.0.
+  https://github.com/PrintStructor/klipper-toolchanger-extended
+- **TypQxQ** — Klipper_ToolChanger macro ecosystem.
+  https://github.com/TypQxQ/Klipper_ToolChanger
+- **Klipper3D / OpenNept4une** — firmware, config reference and G-code
+  command definitions. GPL-3.0.
+  https://www.klipper3d.org/ and https://github.com/Klipper3d/klipper
+
+### Calibration tools and probes
+
+- **nic335 and N3MI-DG** — Axiscope camera-assisted tool alignment. MIT.
+  https://github.com/nic335/Axiscope
+- **TypQxQ** — kTAMV machine-vision tool alignment. GPL-3.0.
+  https://github.com/TypQxQ/kTAMV
+- **zruncho3d / jkutianski** — Nudge multi-axis contact probe.
+  https://github.com/zruncho3d/nudge
+- **hartk** — Sexbolt Z endstop, from which the Sexball probe is derived.
+  https://github.com/hartk096/sexbolt
+- **LDO Motors** — Sexball probe hardware in the Base StealthChanger Kit and
+  thermistor guidance. https://docs.ldomotors.com/
+- **Ember Prototypes** — CXC V2 alignment camera with PWM LED.
+  https://emberprototypes.com/
+- **Beacon3D** — Beacon eddy-current probe and Contact/TrueZero technology.
+  https://docs.beacon3d.com/
+- **Cartographer3D** — Cartographer eddy-current probe and plugin. GPL-3.0.
+  https://docs.cartographer3d.com/ and
+  https://github.com/Cartographer3D/cartographer3d-plugin
+- **BigTreeTech** — Eddy probe and EBB36 toolhead board.
+  https://github.com/bigtreetech/Eddy and https://bttwiki.com/
+- **jlas1** — Klicky magnetic microswitch probe.
+  https://github.com/jlas1/Klicky-Probe
+- **Creality / ANTLABS** — BL Touch and CR Touch bed probes.
+  https://www.creality.com/
+
+### Software and services
+
+- **Donkie** — Spoolman filament inventory and Moonraker integration. MIT.
+  https://github.com/Donkie/Spoolman
+- **Mainsail Crew** — Mainsail UI, including per-tool Spoolman support.
+  https://github.com/mainsail-crew/mainsail
+- **Fluidd Core** — Fluidd UI, including per-tool Spoolman support.
+  https://github.com/fluidd-core/fluidd
+- **Arksine** — Katapult bootloader for CAN/USB flashing. GPL-3.0.
+  https://github.com/Arksine/katapult
+- **Pulsar3D** — Hydra multi-hotend controller and its example config.
+  https://github.com/Pulsar3D-Official/Hydra
+- **Moonraker** — host API and Spoolman bridge.
+  https://moonraker.readthedocs.io/
 
 **Work in progress — test at low speed and supervise initial tool changes.**
