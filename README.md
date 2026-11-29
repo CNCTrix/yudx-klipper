@@ -5,11 +5,18 @@ toolhead board. Tool count and board types are open choices — the included
 files use that hardware as the worked example, and all per-printer values
 are left in the files for the end user to modify.
 
-| Board | Connection | What it owns |
+| Component | Connection | What it owns |
 |---|---|---|
-| Pulsar3D **Hydra** | CAN (`can0`, via BTT U2C) or USB | 8 hotend heaters, 8 thermistors, 8 frame/dock fans, controller fan |
-| **Toolhead board** (e.g. EBB36 v1.2) | CAN or USB; **24 V power from the mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan |
-| Mainboard | USB to Pi, separate 24 V PSU | X/Y/Z motion, frame fans, LEDs |
+| Pulsar3D **Hydra** | CAN (`can0`, via BTT U2C) or USB to the host | 8 hotend heaters, 8 thermistors, 8 frame/dock fans, controller fan |
+| **Toolhead board** (e.g. EBB36 v1.2) | CAN or USB to the host; **24 V power from the printer mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan |
+| **Klipper host** — Raspberry Pi, CB1, CB2, CM4, CM5 or Linux PC | USB to the printer mainboard; CAN/USB to Hydra and the toolhead board | Runs Klipper (klippy) and Moonraker; holds the configuration files |
+| **Printer mainboard** (motion MCU) | USB to the host; its own 24 V PSU | X/Y/Z motion, endstops, bed heater, frame fans, LEDs |
+
+The **host** is the computer running Klipper — a Raspberry Pi, CB1, CB2, CM4,
+CM5 or a Linux PC. It is not a printer mainboard and not an MCU; it talks to
+the printer mainboard over USB and to Hydra and the toolhead board over CAN or
+USB. The printer mainboard is the separate motion-controller MCU that drives
+X/Y/Z and the bed.
 
 The toolhead board is referred to generically as `[mcu toolhead]` with
 `toolhead:`-prefixed pins. Any board can be used — enable the matching CAN or
@@ -114,7 +121,11 @@ yudx-klipper/
 ```
 
 Files in `optional/` end in `.example` so Klipper's wildcard include ignores
-them. Rename Klipper ones to `.cfg` and add an explicit `[include ...]`.
+them. To enable one, copy it into the active config folder as `.cfg` —
+`cp optional/pause_resume.cfg.example ~/printer_data/config/toolchanger/pause_resume.cfg`
+— and the wildcard include picks it up. Alternatively, leave it where it is
+and add one explicit `[include path/to/file.cfg]` line to printer.cfg. Do not
+do both; that would define the same sections twice.
 `spoolman_moonraker.conf.example` goes in **moonraker.conf**, not printer.cfg.
 
 Files in `mcu/` are also `.example`: open the one for the chosen interface and copy
@@ -124,10 +135,31 @@ its `[mcu]` blocks into `toolchanger/00_config.cfg`. Do not rename them to
 `07_recovery.cfg` and `pause_resume.cfg.example` both define PAUSE/RESUME —
 enable **only one**.
 
+## Where the files go
+
+- The **`toolchanger/` directory** goes next to `printer.cfg` in Klipper's
+  config folder — normally `~/printer_data/config/toolchanger/` on any of the
+  hosts listed above. Klipper resolves relative include paths from the folder
+  containing `printer.cfg`, so keep them together unless an absolute path is
+  used.
+- The **include directive** goes **inside `printer.cfg`**, as a single line:
+  `[include toolchanger/*.cfg]`. It is not a section of its own and does not
+  need a separate file. Adding it to a different file is only useful if that
+  file is itself included from `printer.cfg`.
+- Files in **`mcu/`** are never included directly. Copy the `[mcu]` blocks
+  from the chosen example into `toolchanger/00_config.cfg`.
+- Files in **`optional/`** are not picked up by the wildcard. Enable one by
+  copying it into `toolchanger/` with a `.cfg` extension, or by adding one
+  explicit `[include ...]` line to `printer.cfg` pointing at its location.
+- The Spoolman section goes in **`moonraker.conf`**, which is a different
+  configuration file on the same host.
+
 ## Installation
 
-1. Copy the whole `toolchanger/` directory into `~/printer_data/config/`.
-2. Add the contents of `printer_snippet.cfg` to `printer.cfg`.
+1. Copy the whole `toolchanger/` directory into `~/printer_data/config/`,
+   next to `printer.cfg`.
+2. Add the contents of `printer_snippet.cfg` to `printer.cfg`. The only active
+   line needed is the wildcard include; the rest are comments.
 3. Pick the interface in the [CAN/USB decision guide](mcu/README.md) and copy
    the matching `[mcu]` blocks from `mcu/` into `toolchanger/00_config.cfg`.
    Then replace every placeholder (`__...__`) with the actual pin, UUID or USB
