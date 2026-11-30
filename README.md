@@ -116,7 +116,7 @@ yudx-klipper/
     ├── dummy_extruder.cfg.example      no-tool extruder (needs a spare GPIO)
     ├── tool_X.cfg.example              template for a 9th tool
     ├── spoolman_moonraker.conf.example [spoolman] section for moonraker.conf
-    ├── calibration.cfg.example         Tier 3: NUDGE / Beacon / thermal hooks
+    ├── calibration.cfg.example         Tier 3: external alignment hooks
     └── m104_m109_override.cfg.example  Tier 3: M104/M109 T overrides
 ```
 
@@ -323,13 +323,33 @@ gears — intentional when unloading.
 
 ### Tier 3 — hardware-dependent (optional examples)
 
-`optional/calibration.cfg.example` provides guarded hooks for NUDGE/kTAMV XY
-calibration, Beacon Z calibration and thermal expansion compensation. They
-report "not installed" unless the corresponding external macro exists.
+`optional/calibration.cfg.example` provides guarded hooks for external
+tool-offset alignment systems. They report "not installed" unless the
+corresponding external macro exists.
 `optional/m104_m109_override.cfg.example` adds `M104/M109 T=<tool>` wrappers —
 enable only if the Klipper/slicer combination requires them. Rounded dock
 paths require `rounded_path.py` from the toolchanger projects and are not
 used here; the active macros use plain `G0`.
+
+## Z zero, leveling and bed mesh
+
+The YUDX **Omron D2F-01 microswitch** is the Z probe. It is mounted under the
+model-cooling-fan part (`#404`) on the moving carriage, and the nozzle
+triggers it by contact. It provides:
+
+- **Z homing / Z zero**
+- **QGL or Z_TILT_ADJUST** (gantry leveling)
+- **BED_MESH_CALIBRATE** (bed mesh)
+
+No Beacon, Cartographer, Eddy, Klicky, BL Touch, CR Touch or similar bed
+probe is needed or mounted. The `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST` and
+`BED_CALIBRATION` macros detected by `START_PRINT` all use this switch through
+the printer's Z endstop / probe configuration. The switch wiring runs in the
+moving harness to the toolhead board. Per-tool nozzle offsets are applied by
+the `Tn` macros, so the single switch serves all eight tools.
+
+Note: the optional `#226` hall sensor detects tool-change failure — it is not
+a bed probe.
 
 ## Nozzle offset calibration — XY (and Z)
 
@@ -337,8 +357,11 @@ The YUDX docking mechanism is self-aligning, so nozzle-to-nozzle offsets are
 usually small, but they are never assumed to be zero. T0 is the reference
 tool; every other tool carries `variable_nozzle_offset_x/y/z` in its
 `_VARS_Tn` block, applied with `SET_GCODE_OFFSET` on each tool change. XY
-offsets align the nozzles laterally; Z offsets align them vertically. Some
-systems below measure both, some only Z, and some only XY.
+offsets align the nozzles laterally; Z offsets align them vertically.
+
+Three alignment aids are documented here: **Axiscope**, **Nudge** and the
+**Sexball probe**. Z zero and bed mesh are handled by the Omron bed switch
+above, not by these tools.
 
 None of these systems is wired into the active config. A given printer adds
 the one matching its hardware; `optional/calibration.cfg.example` provides
@@ -360,98 +383,24 @@ Mainsail. Reference: [StealthChanger calibration tools](https://stealthchanger.c
 **Compatibility note:** Axiscope and the Toolchanger `calibrate_offsets.cfg`
 both register the `probe_multi_axis` chip name; only one may be enabled.
 
-**kTAMV** — [github.com/TypQxQ/kTAMV](https://github.com/TypQxQ/kTAMV)
-"Klipper Tool Alignment (using) Machine Vision." An upward-facing nozzle
-camera plus a separate Flask/Waitress server running OpenCV. The server
-performs the CPU-heavy image recognition off the Klipper MCU, avoiding
-Klipper timing overruns. XY offsets are derived by finding the nozzle centre
-in the image and comparing tools against a set origin; camera calibration
-uses ten probe positions and filters out outliers. Commands added to
-Klipper include `KTAMV_CALIB_CAMERA`, `KTAMV_FIND_NOZZLE_CENTER`,
-`KTAMV_SET_ORIGIN`, `KTAMV_GET_OFFSET` and `KTAMV_START_PREVIEW`. An
-automation example is included. Intended for advanced users; supervision
-and a hand on emergency stop are advised.
-
 ### Contact / nozzle-touch probes (XY and Z)
 
 **Nudge** — [github.com/zruncho3d/nudge](https://github.com/zruncho3d/nudge)
 A low-cost (~US$10), printable, multi-axis contact probe. A metal shaft is
 held in a "wobbler" by magnets and screws; nudging the nozzle against the
 tip in Z, then X and Y, breaks an electrical path and registers a hit.
-Repeated nudges let `tools_calibrate` compute offsets between any number of
-toolheads. XY repeatability is at the single-microstep level; Z is less
-precise, so retaining the normal Z endstop is recommended. No electronics
-near the bed, so it can stay mounted in a hot chamber.
+Repeated nudges let a contact-probe calibration plugin compute offsets
+between any number of toolheads. XY repeatability is at the single-microstep
+level; Z is less precise, so the Omron bed switch remains the Z reference.
+No electronics near the bed, so it can stay mounted in a hot chamber.
 
 **Sexball probe** — [StealthChanger calibration tools](https://stealthchanger.com/hardware/calibration_tools)
 A derivative of hartk's Sexbolt Z endstop: the shaft is replaced with an
 M5 threaded shaft and a 12 mm threaded ball, giving XYZ contact probing.
 Only Z endstops with a bushing are recommended; the deflanged-pulley style
-is unsuitable. Normally-open wiring, so the signal pin needs inversion in
-`tools_calibrate` (`!PG11` style). Hardware is included in LDO's Base
-StealthChanger Kit.
-
-**`tools_calibrate` (viesturz/klipper-toolchanger)** — [tools_calibrate.md](https://github.com/viesturz/klipper-toolchanger/blob/main/tools_calibrate.md)
-The Klipper plugin that drives contact probes such as Nudge and Sexball.
-It bumps the nozzle into the probe from multiple angles to pinpoint the
-nozzle location. Workflow: `TOOL_LOCATE_SENSOR` to find the probe centre
-with T0, then `TOOL_CALIBRATE_TOOL_OFFSET` for each other tool, and
-`TOOL_CALIBRATE_PROBE_OFFSET` to relate nozzle contact to the bed probe Z
-offset. Accuracy depends on clean nozzles.
-
-### Eddy-current / bed probes (mainly Z and bed mesh)
-
-**Beacon (Beacon3D)** — [docs.beacon3d.com/contact](https://docs.beacon3d.com/contact)
-An eddy-current sensor with a **Contact** mode: physical nozzle touch is
-detected through high-resolution induction as the nozzle loads the Z axis.
-"TrueZero" gives automatic Z offset with no manual paper method, and models
-can be regenerated every print, which suits nozzle swaps and different bed
-plates. Also provides fast scan-mode bed meshes. Requirements: a metallic
-target under the nozzle, Beacon mounted close to and rigidly coupled with
-the hotend, and careful first-time testing with `BEACON_POKE`. XY offsets
-between tools still come from a separate XY method.
-
-**Cartographer (Cartographer3D)** — [github.com/Cartographer3D/cartographer3d-plugin](https://github.com/Cartographer3D/cartographer3d-plugin)
-An eddy-current probe with both scan and touch modes. Z calibration uses
-`CARTOGRAPHER_SCAN_CALIBRATE` and `CARTOGRAPHER_TOUCH_CALIBRATE`; bed mesh
-uses `BED_MESH_CALIBRATE PROBE=cartographer METHOD=scan`. Supports Kalico's
-central probe registry for multi-probe setups. Primarily a Z/bed-mesh
-solution; XY tool-to-tool offsets are handled elsewhere.
-
-**BTT Eddy (BigTreeTech)** — [Klipper Eddy_Probe.md](https://github.com/Klipper3d/klipper/blob/master/docs/Eddy_Probe.md)
-A compact, inexpensive eddy-current sensor using the LDC1612 chip, available
-as a USB unit or a bare coil. Proximity scanning produces very fast bed
-meshes; the coil is typically mounted roughly 2.95 mm above the nozzle tip.
-Z offset is established through calibration macros such as `LDC_CALIBRATE_DRIVE_CURRENT`
-and Eddy-specific homing workflows rather than a mechanical trigger. Z/bed
-mesh only — no native XY tool-offset measurement.
-
-**Klicky probe** — [github.com/jlas1/Klicky-Probe](https://github.com/jlas1/Klicky-Probe)
-A printable, magnetically attached microswitch bed probe aimed at CoreXY
-machines, originally Voron. It docks and attaches automatically, detects
-all print surfaces, and is cheap and temperature-tolerant. It pairs with
-`klipper_z_calibration` to derive a Z offset from a nozzle-triggered Z
-endstop. Typical accuracy is better than 0.025 mm range and 0.01 mm standard
-deviation. Primarily bed probing / QGL / Z, not XY tool offsets.
-
-**BL Touch** — [Klipper BLTouch docs](https://www.klipper3d.org/BLTouch.html)
-The widely used retractable-pin bed probe from Creality/ANTLABS: a 5 V
-servo deploys a pin carrying a microswitch. Provides a single Z probe point
-for homing, mesh and Z offset; no XY tool-offset capability.
-
-**CR Touch** — [Creality](https://www.creality.com/)
-Creality's solid-state successor to the BL Touch. The probe pin is moved by
-a magnetic mechanism rather than an external servo arm, making it more
-compact and resistant to physical knocks. Functionally the same in Klipper:
-a deployable Z bed probe, with no XY tool-offset measurement.
-
-### Manual fallback
-
-**Calibration prints** — [StealthChanger calibration tools](https://stealthchanger.com/hardware/calibration_tools)
-When no alignment aid is available, printing a two-or-more-tool test pattern
-and adjusting offsets from the measured mismatch is simple and reliable.
-Repeat print → measure → adjust until aligned. The `SAVE_TOOL_OFFSET` macro
-persists the result.
+is unsuitable. Normally-open wiring, so the signal pin needs inversion
+(`!PG11` style). Hardware is included in LDO's Base StealthChanger Kit.
+A dedicated reference is pending.
 
 ## What to verify for a specific printer
 
@@ -475,7 +424,8 @@ Verify and edit these values for each machine:
   in `optional/pause_resume.cfg.example`.
 - The bed-leveling macro names: `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST` and
   `BED_CALIBRATION` are auto-detected, so a machine without one of them
-  simply skips that step.
+  simply skips that step. Where present, they use the Omron D2F-01 bed
+  switch, with no separate bed probe.
 - `rotation_distance`, PID values and `sensor_type` per tool/hotend.
 
 **Conflicts to remove from each base `printer.cfg`** (Klipper rejects
@@ -524,9 +474,8 @@ with their respective authors.
 - **Irbis3D** — MedusaHC configuration layout that inspired the setup,
   calibration and per-tool variable macros. GPL-3.0.
   https://github.com/Irbis3D/MedusaHC
-- **viesturz** — klipper-toolchanger plugin (`tools_calibrate`,
-  `tool_probe`, rounded paths) used as the reference for the contact-probe
-  calibration section. GPL-3.0.
+- **viesturz** — klipper-toolchanger plugin (`tool_probe`, rounded paths)
+  used as a general reference for toolchanger concepts. GPL-3.0.
   https://github.com/viesturz/klipper-toolchanger
 - **DraftShift / StealthChanger** — calibration-tool documentation and
   toolchanger macro patterns (clean, prime, alignment, crash recovery).
@@ -544,8 +493,6 @@ with their respective authors.
 
 - **nic335 and N3MI-DG** — Axiscope camera-assisted tool alignment. MIT.
   https://github.com/nic335/Axiscope
-- **TypQxQ** — kTAMV machine-vision tool alignment. GPL-3.0.
-  https://github.com/TypQxQ/kTAMV
 - **zruncho3d / jkutianski** — Nudge multi-axis contact probe.
   https://github.com/zruncho3d/nudge
 - **hartk** — Sexbolt Z endstop, from which the Sexball probe is derived.
@@ -554,17 +501,6 @@ with their respective authors.
   thermistor guidance. https://docs.ldomotors.com/
 - **Ember Prototypes** — CXC V2 alignment camera with PWM LED.
   https://emberprototypes.com/
-- **Beacon3D** — Beacon eddy-current probe and Contact/TrueZero technology.
-  https://docs.beacon3d.com/
-- **Cartographer3D** — Cartographer eddy-current probe and plugin. GPL-3.0.
-  https://docs.cartographer3d.com/ and
-  https://github.com/Cartographer3D/cartographer3d-plugin
-- **BigTreeTech** — Eddy probe and EBB36 toolhead board.
-  https://github.com/bigtreetech/Eddy and https://bttwiki.com/
-- **jlas1** — Klicky magnetic microswitch probe.
-  https://github.com/jlas1/Klicky-Probe
-- **Creality / ANTLABS** — BL Touch and CR Touch bed probes.
-  https://www.creality.com/
 
 ### Software and services
 

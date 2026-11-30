@@ -4,8 +4,8 @@
 # after you have installed the relevant project. Rename to .cfg and add an
 # explicit [include ...] to printer.cfg.
 #
-#   XY offset calibration : NUDGE contact probe, or kTAMV camera alignment
-#   Z offset calibration  : Beacon contact probe / load-cell probing
+#   XY offset calibration : Nudge or Sexball contact probe, or Axiscope camera
+#   Z zero / bed mesh      : Omron D2F-01 nozzle-contact bed switch (see README)
 #   Rounded dock paths    : rounded_path.py (StealthChanger / toolchanger-extended)
 #
 # The core YUDX macros do not depend on any of these. Without them, use
@@ -23,14 +23,12 @@ gcode:
   {% endif %}
 
 [gcode_macro _TCH_CALIBRATE_Z]
-description: Hook for an external Z offset calibration system.
+description: Z zero, leveling and bed mesh use the Omron D2F-01 bed switch.
 gcode:
   {% if 'gcode_macro TOOL_Z_CALIBRATE' in printer %}
     TOOL_Z_CALIBRATE
-  {% elif 'gcode_macro BEACON_CALIBRATE' in printer %}
-    BEACON_CALIBRATE
   {% else %}
-    {action_respond_info("No automatic Z calibration installed. Use SAVE_TOOL_OFFSET / SET_TOOL_Z_ADJUST.")}
+    {action_respond_info("Z zero, QGL/Z_TILT and bed mesh use the Omron D2F-01 bed switch. Use SAVE_TOOL_OFFSET / SET_TOOL_Z_ADJUST for per-tool offsets.")}
   {% endif %}
 
 [gcode_macro _TCH_THERMAL_COMP]
