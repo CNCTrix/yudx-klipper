@@ -128,47 +128,41 @@ Hydra 120 W aggregate heater limit). Five commits:
 
 ---
 
-*Entries are appended at the bottom as new revisions land. R7's five
-commits are listed above in landing order.*
-
 ## R8 — Mounted-plus-next heating model (2026-12-01)
 
 Corrects two R7 items that were documented but not implemented
-(just-in-time preheat), and closes a power-budget gap.
+(just-in-time preheat), and closes a power-budget gap. Seven commits:
 
-- `START_PRINT` heats the initial tool and starts the NEXT tool's heater
-  at the same time (2 x 48 W = 96 W, inside the 120 W limit); every other
-  used tool stays cold until it becomes the next tool.
-- `CHANGE_TOOL` preheats the next tool in `TOOLS_ORDER` after every pickup
-  (`_TCH_PREHEAT_NEXT`) and cools a docked tool that `TOOLS_ORDER` shows
-  is not used again (`_TCH_POST_DOCK_COOL`).
-- `RESUME` restores heater targets for tools that were hot at pause and
-  re-triggers the JIT preheat instead of re-heating everything.
-- Fixes R7 item 1: the scheduler's "max 2 ramping" rule did not account
-  for holding power; with all used tools hot, holding alone could exceed
-  the Hydra's 120 W aggregate limit.
-- R8.1 (`216429f`): mounted-plus-next heating model; `_TCH_PREHEAT_NEXT`
-  / `_TCH_POST_DOCK_COOL` wired into `CHANGE_TOOL`; `START_PRINT` heats
-  initial + next concurrently.
-- R8.2 (`46e3e22`): `UNLOAD_FILAMENT` reworked - 40-59 mm configurable
-  (default 50 mm), staged retract by default so the one-way bearing never
-  trips the gear clamp; new `FILAMENT_REMOVE` macro for explicit full
-  filament removal.
-- R8.3 (`98f12a3`): wipe on every pickup - `CHANGE_TOOL` calls
+- **R8.1 (`216429f`) — heating model.** Only the MOUNTED tool and the
+  NEXT tool are ever powered. `START_PRINT` heats the initial tool and
+  starts the next tool's heater at the same time (2 × 48 W = 96 W,
+  inside the 120 W limit); every other used tool stays cold until it
+  becomes the next tool.
+- **R8.2 (`46e3e22`) — unload redesign.** `UNLOAD_FILAMENT` now retracts
+  40–59 mm (default 50) using a staged retract (small pull + short
+  forward reset) so the one-way bearing never trips the gear clamp; new
+  `FILAMENT_REMOVE` macro for explicit full-filament removal.
+- **R8.3 (`98f12a3`) — wipe on every pickup.** `CHANGE_TOOL` calls
   `_TCH_WIPE_AT_DOCK` after mounting (`wipe_on_pickup: True`), then
   restores the carriage to the pre-change position.
-- R8.4 (`ded0c22`): the Omron D2F-01 bed switch is now a real
-  `[probe]` (NC, pull-up, `toolhead:__PROBE_PIN__`); `printer_snippet.cfg`
-  shows the `[stepper_z] endstop_pin: probe:z_virtual_endstop` lines. New
-  `_TCH_ENSURE_GEAR_TEMP` heats the active extruder to min_extrude_temp on
-  cold dock/pickup, so alignment, tests and parking work on a cold machine.
-- R8.5 (`5d0db92`): `CANCEL_PRINT` added (stop queue, park, cool,
-  reset state); `PAUSE` guarded against double-pause; `START_PRINT` resets
-  the crash flag; `COOL_ALL` stops queued heating; `STAGGER_HEAT` marked
-  commissioning-only.
-- R8.6 (`b004d41` + `1523993` + this commit): documentation and repo
-  cleanup - 5 V budget arithmetic corrected, 24 V toolhead fans / NC
-  Omron wiring / umbilical connector options documented, Fly Lite pin map
-  and the pending unload retract test added to the verification list,
-  hall sensors deprioritised in favour of Omron switches, and the
-  GPL-3.0 `LICENSE` file added and referenced in the README.
+- **R8.4 (`ded0c22`) — Omron probe made real.** The bed switch is now a
+  proper `[probe]` (NC wiring, pull-up, `toolhead:__PROBE_PIN__`);
+  `printer_snippet.cfg` shows the `[stepper_z]
+  endstop_pin: probe:z_virtual_endstop` lines. New
+  `_TCH_ENSURE_GEAR_TEMP` heats the active extruder on cold dock/pickup,
+  so alignment, tests and parking work on a cold machine.
+- **R8.5 (`5d0db92`) — cancel and pause hardening.** New `CANCEL_PRINT`
+  (stop queue, park, cool, reset state); `PAUSE` guarded against
+  double-pause; `START_PRINT` resets the crash flag; `COOL_ALL` stops
+  queued heating; `STAGGER_HEAT` marked commissioning-only.
+- **R8.6 (`b004d41` + `1523993` + `e486bf9`) — docs and repo cleanup.**
+  5 V budget arithmetic corrected; 24 V toolhead fans, NC Omron wiring
+  and umbilical connector options documented; Fly Lite pin map and the
+  pending unload retract test added to the verification list; hall
+  sensors deprioritised in favour of Omron switches; GPL-3.0 `LICENSE`
+  added and referenced in the README.
+- **Fixes R7 item 1:** the scheduler's "max 2 ramping" rule did not
+  account for holding power — with all used tools hot, holding alone
+  could exceed the 120 W aggregate limit.
+
+*Entries are appended at the bottom as new revisions land.*
