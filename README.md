@@ -96,7 +96,9 @@ the same.
    the incoming tool hot before a swap, and the optional dummy extruder
    covers cold manual operations.
 5. Hall sensors / dock switches are **not implemented** by the YUDX macros.
-   The placeholders are commented out in `02_setup.cfg` / `optional/`.
+   The placeholders are commented out in `02_setup.cfg` / `optional/`, and
+   the design prefers Omron D2F switches over hall sensors for any future
+   tool-presence detection.
 
 ## Files
 
@@ -339,12 +341,13 @@ coloured tool buttons are desired.
 | `hotend_fan` (toolhead board) | the **mounted** tool's heater > 50 °C | Driven by the `_TCH_HOTEND_FAN_TICK` watcher (45 °C hysteresis, 2 s poll). Follows the active tool only — parked hotends are covered by their dock fans. The 2510/5020 toolhead fans are 24 V, powered from the toolhead board's supply. |
 | `hydra_fan` (9th Hydra output) | any heater active (`controller_fan`) | Provisional — confirm with Pulsar3D whether the Hydra needs forced board cooling. Tach lines are commented out pending confirmation of that fan's wiring. |
 
-The Hydra's shared 5 V rail is rated 5 A continuous. Eight dock fans
-(~0.12 A each) plus eight single WS2812B dock LEDs (~60 mA each at full
-white; only one dock is lit at a time) total roughly 1.5 A, leaving
-~3.5 A for the Hydra electronics. Verify actual fan and LED currents
-against Pulsar3D's documentation, mind startup inrush, and **never
-backfeed the 5 V rail from another supply**.
+The Hydra's shared 5 V rail is rated 5 A continuous. Eight 5 V dock
+fans (~0.12 A each) total ~1 A, and the dock LEDs are dark except the
+active one (`SET_TOOL_LED`), adding ~60 mA; even with all eight LEDs
+lit the total stays ~1.4 A, leaving ~3.5 A for the Hydra electronics.
+Verify actual fan and LED currents against Pulsar3D's documentation,
+mind startup inrush, and **never backfeed the 5 V rail from another
+supply**.
 
 ## Electrical power distribution
 
@@ -355,6 +358,15 @@ Machine-build guidance — the package itself defines no power wiring:
   the actual motor, heater, controller, fan and accessory loads.
 - The Klipper host (Raspberry Pi 5 or similar) runs on its own USB-C
   supply.
+- The Omron D2F-01 bed switch is wired **normally closed** (fail-safe):
+  common + NC terminals, pull-up on the probe pin, no inversion.
+- Each hotend umbilical carries only 4 conductors (2 heater + 2
+  thermistor) plus the PTFE tube. A 4-wire connector at the tool end
+  (USB-C style or Micro-Fit 3.0) keeps hotend swaps serviceable; the
+  heater pair should be 20 AWG high-temp silicone, the thermistor pair
+  twisted 24 AWG.
+- The moving-toolhead fans (2510 heatsink, 5020 part cooling) are 24 V,
+  powered from the toolhead board's supply.
 - The 120 V AC bed circuit is fully independent of the 24 V DC system
   and requires its own protection and safety control.
 - Never parallel the positive outputs of separate DC supplies.
@@ -518,6 +530,13 @@ Verify and edit these values for each machine:
 - `variable_max_ramping` in `_TCH_HEAT_STATE` (`02_setup.cfg`) — two
   simultaneous 48 W ramps fit the 120 W aggregate limit; change it only
   after confirming the limits with Pulsar3D.
+- **Unload retract test (pending):** with a tool mounted, retract
+  5/10/20/40 mm manually and confirm the gear clamp does not release.
+  Until then `UNLOAD_FILAMENT` uses the staged retract by default, and
+  `FILAMENT_REMOVE` is the explicit full-pull operation.
+- The Mellow Fly Lite pin map for `toolhead:__E_STEP_PIN__`,
+  `__E_DIR_PIN__`, `__E_ENABLE_PIN__`, `__E_UART_PIN__`,
+  `__PART_FAN_PIN__`, `__HOTEND_FAN_PIN__` and `__PROBE_PIN__`.
 - Safe park coordinates in `START_PRINT` / `END_PRINT` (default `X0 Y0`) and
   in `optional/pause_resume.cfg.example`.
 - The bed-leveling macro names: `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST` and
