@@ -8,7 +8,7 @@ are left in the files for the end user to modify.
 | Component | Connection | What it owns |
 |---|---|---|
 | Pulsar3D **Hydra** | CAN (`can0`, via BTT U2C) or USB to the host | 8 hotend heaters, 8 thermistors, 8 frame/dock fans, controller fan |
-| **Toolhead board** (e.g. EBB36 v1.2) | CAN or USB to the host; **24 V power from the printer mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan |
+| **Toolhead board** (e.g. Mellow Fly Lite CAN — the only board that fits the YUDX rear access) | CAN (or USB) to the host; **24 V power from the printer mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan |
 | **Klipper host** — Raspberry Pi, CB1, CB2, CM4, CM5 or Linux PC | USB to the printer mainboard; CAN/USB to Hydra and the toolhead board | Runs Klipper (klippy) and Moonraker; holds the configuration files |
 | **Printer mainboard** (motion MCU) | USB to the host; its own 24 V PSU | X/Y/Z motion, endstops, bed heater, frame fans, LEDs |
 
@@ -20,17 +20,24 @@ X/Y/Z and the bed.
 
 The toolhead board is referred to generically as `[mcu toolhead]` with
 `toolhead:`-prefixed pins. Any board can be used — enable the matching CAN or
-USB firmware and replace the pin names with the board's actual pins.
+USB firmware and replace the pin names with the board's actual pins. A direct
+umbilical with no toolhead board (pins on the printer mainboard) is also
+supported — see [mcu/](mcu/README.md).
 
-## CAN, USB, or mixed — choose one
+Every revision of this package is documented in
+[CHANGELOG.md](CHANGELOG.md).
+
+## CAN, USB, mixed, or direct — choose one
 
 Klipper's MCU firmware decides the interface at build time; changing only the
 config is not enough. Pick one option and copy its `[mcu]` blocks into
-`toolchanger/00_config.cfg`, replacing the CAN blocks that ship there:
+`toolchanger/00_config.cfg`, replacing the CAN blocks that ship there
+(for the direct umbilical, delete the `[mcu toolhead]` block instead):
 
 - **[CAN only](mcu/canbus.cfg.example)** — both boards on `can0` via BTT U2C; thin moving harness.
 - **[USB only](mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring.
 - **[Mixed CAN + USB](mcu/mixed.cfg.example)** — e.g. frame-mounted Hydra on USB and the moving toolhead board on CAN, or the inverse.
+- **[Direct umbilical](mcu/direct.cfg.example)** — no toolhead board: the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard through the umbilical.
 
 See [mcu/README.md](mcu/README.md) for UUID/device-path lookup, firmware notes,
 and exactly which blocks to copy.
@@ -71,17 +78,18 @@ the same.
    pass before it opens, and sustained overload will still blow it. The
    700 W test also exceeds the board's published 20.5 A aggregate input limit.
 
-   The settings in this package are deliberately conservative for that
-   reason. Every hotend is capped at `max_power: 0.20`, giving roughly
-   104 W aggregate with eight ~65 W heaters — comfortably under the published
-   120 W. `START_PRINT` heats only the tools the slicer requests and brings
-   the remaining ones up to standby 120 s apart through a non-blocking
-   delayed-gcode chain; this reduces the *duration* of overlapping high-duty
-   heating, which is what a time-delay fuse responds to. `STAGGER_HEAT` is
-   the blocking equivalent for commissioning. If warm-up is too slow, add
-   staggering rather than raising `max_power`. Any increase must be based on
-   the actual heater wattage and must keep combined demand within the
-   published limits. Never bypass or replace the factory fuse.
+   With the example's 48 W heaters this limit is a hard constraint: two
+   heaters at full PWM draw 96 W (4 A) — inside the limit — while three
+   would draw 144 W (6 A) and eventually blow the fuse. Klipper's
+   `max_power` is a static per-heater PWM cap and cannot enforce a shared
+   budget, so the package ships `max_power: 1.0` per heater (a 48 W heater
+   needs full power to reach printing temperature) plus a **power-aware
+   heating scheduler** (`_TCH_HEAT_TICK` in `02_setup.cfg`) that never lets
+   more than **two heaters ramp at once**. The scheduler replaces any fixed
+   heating delay: queued tools start as ramp slots free up, regardless of
+   elapsed time. Do not raise `variable_max_ramping` or heat tools outside
+   the scheduler without confirming the 120 W aggregate interpretation and
+   acceptable duty with Pulsar3D. Never bypass or replace the factory fuse.
 4. The YUDX gear open/close is done by **E-moves** on the shared stepper.
    Klipper blocks E-moves below `min_extrude_temp`, so keep tools at standby
    temperature before a swap, or configure the optional dummy extruder.
@@ -93,6 +101,7 @@ the same.
 ```
 yudx-klipper/
 ├── README.md                 this file
+├── CHANGELOG.md              revision reference chart — every change, in order
 ├── printer_snippet.cfg       add these lines to printer.cfg
 ├── toolchanger/              ← include with: [include toolchanger/*.cfg]
 │   ├── 00_config.cfg         MCUs, save_variables, shared config, all 8 extruders' shared settings
@@ -105,11 +114,12 @@ yudx-klipper/
 │   ├── 07_recovery.cfg        Tier 1: PAUSE / RESUME / CLEAR_PAUSE with state capture
 │   ├── tool_0.cfg            T0 + [extruder] (owns the shared toolhead stepper)
 │   ├── tool_1.cfg … tool_7.cfg
-├── mcu/                      ← pick CAN, USB, or mixed MCU blocks here
+├── mcu/                      ← pick CAN, USB, mixed, or direct here
 │   ├── README.md             decision guide, firmware notes, how to find IDs
 │   ├── canbus.cfg.example    CAN only
 │   ├── usb.cfg.example       USB only
-│   └── mixed.cfg.example     one board on CAN, the other on USB
+│   ├── mixed.cfg.example     one board on CAN, the other on USB
+│   └── direct.cfg.example    umbilical: no toolhead board, mainboard pins
 └── optional/
     ├── pause_resume.cfg.example        basic PAUSE/RESUME (alternative to 07_recovery)
     ├── hall_sensors.cfg.example        dock/toolhead sensor stubs
@@ -160,8 +170,10 @@ enable **only one**.
    next to `printer.cfg`.
 2. Add the contents of `printer_snippet.cfg` to `printer.cfg`. The only active
    line needed is the wildcard include; the rest are comments.
-3. Pick the interface in the [CAN/USB decision guide](mcu/README.md) and copy
-   the matching `[mcu]` blocks from `mcu/` into `toolchanger/00_config.cfg`.
+3. Pick the interface in the [decision guide](mcu/README.md) and copy
+   the matching `[mcu]` blocks from `mcu/` into `toolchanger/00_config.cfg`
+   (or, for the direct umbilical, delete the `[mcu toolhead]` block and
+   re-pin the toolhead references to mainboard pins).
    Then replace every placeholder (`__...__`) with the actual pin, UUID or USB
    device ID.
 4. Set real dock coordinates in each `tool_N.cfg` (they currently contain
@@ -190,10 +202,8 @@ To disable a single section inside an included file, comment the entire
 block:
 
 ```ini
-# [heater_fan hotend_fan]
+# [fan_generic hotend_fan]
 # pin: toolhead:__HOTEND_FAN_PIN__
-# heater: extruder, extruder1, extruder2, extruder3, extruder4, extruder5, extruder6, extruder7
-# heater_temp: 50.0
 # max_power: 1.0
 ```
 
@@ -241,11 +251,14 @@ After commenting anything out, run `FIRMWARE_RESTART` and confirm
 | `SAVE_TOOL_OFFSET TOOL=n X=… Y=… Z=…` | Save nozzle offsets after calibration |
 | `TEST_DOCK TOOL=n [DRY=1]` | Exercise a single dock move |
 | `OPEN_GEARS` / `CLOSE_GEARS` | Manually open/close the extruder gears |
-| `START_STANDBY TOOLS=1,2 TEMP=180 DELAY=120` | Non-blocking staggered standby heating |
-| `STOP_STANDBY` | Cancel the standby chain |
-| `STAGGER_HEAT [TEMP=180] [DELAY=120]` | Blocking staggered heating (commissioning) |
+| `START_STANDBY TOOLS=1,2 [TARGETS=…\|TEMP=180]` | Queue used tools for standby heating; the power-aware scheduler ramps at most two heaters at once |
+| `STOP_STANDBY` | Cancel the heating queue (started heaters keep their targets) |
+| `HEAT_STATUS` | Show ramping/holding/queued heaters and the scheduler state |
+| `PREHEAT_TOOL TOOL=n [TEMP=…]` | Just-in-time preheat of one tool (used by the JIT scheduler and by slicer gcode lines) |
+| `STAGGER_HEAT [TEMP=180] [DELAY=120]` | Blocking staggered heating — commissioning only |
 | `COOL_ALL` | Turn all tool heaters off |
 | `RESET_TOOL_STATE` | Declare "no tool mounted" without moving |
+| `SET_WIPE_POS TOOL=n X=… Y=…` | Set/save a tool's dock wiper position (used after every pickup and on RESUME) |
 | `SET_TOOL_SPOOL TOOL=n ID=ID` | Assign a Spoolman spool to a hotend |
 | `CLEAR_TOOL_SPOOL TOOL=n` | Remove a spool assignment |
 | `SET_ACTIVE_SPOOL ID=ID` / `CLEAR_ACTIVE_SPOOL` | Set / clear Spoolman tracking |
@@ -253,20 +266,46 @@ After commenting anything out, run `FIRMWARE_RESTART` and confirm
 Dock positions and offsets saved with `SET_DOCK` / `SAVE_TOOL_OFFSET` are
 persisted in `save_variables` and restored automatically on startup.
 
-## START_PRINT: how many hotends get heated
+## START_PRINT: heating policy and just-in-time preheat
 
 `START_PRINT` works out which tools the print actually uses:
 
 1. Per-tool slicer temperatures — `EXTRUDER_TEMP`, `EXTRUDER1_TEMP` … and
    `T0_TEMP`, `T1_TEMP` … — a tool counts as used when its value is > 0.
-2. If none are supplied, `TOOLS=n`, `FILAMENTS=n` or `COLORS=n` is used.
+   These per-tool values are recorded and reused for priming and JIT
+   preheat, so every tool is always heated to *its own* slicer
+   temperature — never a guessed fixed value.
+2. If none are supplied, `TOOLS=n`, `FILAMENTS=n` or `COLORS=n` is used
+   (those tools then fall back to `STANDBY_TEMP`).
 3. Otherwise only the `INITIAL_TOOL` is heated. Pass `STANDBY_ALL=1` to
    heat every tool regardless.
 
-The initial tool goes straight to print temperature. The other used tools
-are brought to standby by `START_STANDBY`, 120 s apart by default
-(`STAGGER_DELAY=` to change), so all hotends are never cold-started at once.
-Each heater is also capped at `max_power: 0.20` in the tool files.
+The initial tool goes straight to its print temperature and is picked up.
+Every other used tool is queued for standby heating: `_TCH_HEAT_TICK`
+polls every few seconds and starts queued heaters only while fewer than
+two are ramping, so the Hydra is never asked for more than 2 × 48 W = 96 W
+of simultaneous heater ramp.
+
+**Just-in-time preheat:** pass the print's tool sequence in the start
+gcode with `TOOLS_ORDER=0,2,1`. After every tool change the next-in-line
+tool is preheated to its own slicer temperature, so it is ready by the
+time the slicer reaches that change. Slicers do not announce when the
+next change will happen, so the default is swap-time preheat (heating
+overlaps the dock and prime sequence); for a longer lead, insert
+`PREHEAT_TOOL TOOL=<n>` lines in OrcaSlicer's custom gcode (e.g. "before
+layer change") a few layers early. Without `TOOLS_ORDER`, used tools
+simply hold standby until selected.
+
+Example start gcode (verify OrcaSlicer placeholder names against your
+version's documentation before wiring them in):
+
+```text
+START_PRINT BED_TEMP=60 INITIAL_TOOL=0 TOOLS_ORDER=0,2,1 PRIME=1
+```
+
+`END_PRINT` parks the mounted tool **first** — the gear E-moves need a
+hot extruder — then cancels the heating queue and only then turns the
+heaters and fans off.
 
 ## Spoolman: material and colour per hotend
 
@@ -287,23 +326,62 @@ When Spoolman is not used, leave `spool_id` as `None` — the tool-change
 macros simply skip the Spoolman call. Set `variable_color` manually if
 coloured tool buttons are desired.
 
+## Fans and the Hydra 5 V rail
+
+| Fan | Trigger | Notes |
+|---|---|---|
+| `dock_fan_t0..t7` (Hydra outputs) | its own tool's heater > 50 °C | Cools parked hotends — one fan per dock, each triggered only by its own tool. 2-wire 5 V fans: set each Hydra output's voltage selector to 5 V; JST-XH 3-pos housings with two contacts populated. No tachometer. |
+| `hotend_fan` (toolhead board) | the **mounted** tool's heater > 50 °C | Driven by the `_TCH_HOTEND_FAN_TICK` watcher (45 °C hysteresis, 2 s poll). Follows the active tool only — parked hotends are covered by their dock fans. |
+| `hydra_fan` (9th Hydra output) | any heater active (`controller_fan`) | Provisional — confirm with Pulsar3D whether the Hydra needs forced board cooling. Tach lines are commented out pending confirmation of that fan's wiring. |
+
+The Hydra's shared 5 V rail is rated 5 A continuous. Eight dock fans
+(~0.12 A each) plus eight single WS2812B dock LEDs (~60 mA each at full
+white; only one dock is lit at a time) total roughly 1.5 A, leaving
+~3.5 A for the Hydra electronics. Verify actual fan and LED currents
+against Pulsar3D's documentation, mind startup inrush, and **never
+backfeed the 5 V rail from another supply**.
+
+## Electrical power distribution
+
+Machine-build guidance — the package itself defines no power wiring:
+
+- Two separate 24 V supplies remain the preferred architecture
+  (motion mainboard vs Hydra/heaters). Final ratings must come from
+  the actual motor, heater, controller, fan and accessory loads.
+- The Klipper host (Raspberry Pi 5 or similar) runs on its own USB-C
+  supply.
+- The 120 V AC bed circuit is fully independent of the 24 V DC system
+  and requires its own protection and safety control.
+- Never parallel the positive outputs of separate DC supplies.
+- Fuse each distribution branch individually; size branch fuses to the
+  wire, not the load.
+- Establish deliberate DC return, protective-earth, USB and CAN
+  grounding arrangements; ground cable shields at one end only.
+- The Hydra's 20.5 A board-input limit is separate from its 5 A
+  aggregate heater limit — budget for both.
+
 ## Additional macro suites
 
 ### Tier 1 — daily use
 
 | Command | Purpose |
 |---|---|
-| `CLEAN_NOZZLE [TEMP=150]` | Wipe the active nozzle on the dock wiper. Edit `clean_x/clean_y/clean_z` in `_TCH_NOZZLE_CFG` first. |
-| `PRIME_LINES [TOOLS=0,2] [INITIAL_TOOL=0]` | Prime the tools the print uses; the initial tool is primed last. Edit `prime_x/prime_y` in `_TCH_NOZZLE_CFG`. |
+| `CLEAN_NOZZLE` | Wipe the mounted nozzle on its dock wiper strip. No heating logic — wiping hot or cold is the operator's call. |
+| `PRIME_LINES [TOOLS=0,2] [INITIAL_TOOL=0] [TEMP=…]` | Mount, wipe at the dock wiper, and prime each tool at its own slicer temperature; the initial tool is primed last. |
 | `TOOLCHANGE_DEMO [SAMPLES=20]` | Random tool-change stress test. |
 | `TEST_ALL_TOOLS [PAUSE_MS=500]` | Pick up every tool in order, then park. |
 | `TOOL_ALIGN_START TOOL=n` | Park and travel to a dock for manual jogging. |
 | `TOOL_ALIGN_DONE TOOL=n` | Save the current X/Y as that dock's position. |
 | `TOOL_ALIGN_TEST TOOL=n` | Dry-run the dock path after alignment. |
-| `PAUSE` / `RESUME` | Save active tool + all heater targets, turn heaters off, then restore them. Defined in `07_recovery.cfg`. |
+| `PAUSE` / `RESUME` | PAUSE lifts Z, moves aside and **docks the still-hot tool** (the dock's silicone leakage blocker catches ooze; the nozzle never hovers over the part). RESUME re-mounts it, wipes and purges at the dock wiper, restores the other heater targets through the scheduler and returns to the exact paused position. Defined in `07_recovery.cfg`. |
 
-`CLEAN_NOZZLE` and `PRIME_LINES` are **opt-in from `START_PRINT`**:
-`START_PRINT ... CLEAN=1 PRIME=1`. Both need printer-specific coordinates.
+Wiping is automatic: **every pickup is followed by a wipe at that dock's
+wiper strip** (per-tool positions, `SET_WIPE_POS TOOL=n X=… Y=…`; wiper Z
+in `04_nozzle.cfg`). `PRIME_LINES` is opt-in from `START_PRINT` with
+`PRIME=1`, and primes at the shared prime tower — a start-of-print
+device at bed height. Mid-print purges (e.g. after RESUME) happen at
+the dock wiper instead, never over the part. All coordinates need
+printer-specific values.
 
 ### Tier 2 — after calibration
 
@@ -312,9 +390,8 @@ coloured tool buttons are desired.
 | `SET_TOOL_Z_ADJUST TOOL=n DELTA=0.05` | Add a Z trim to one tool and persist it. |
 | `SET_TOOL_PA TOOL=n ADVANCE=0.04` | Set per-tool pressure advance; applied after every tool change. |
 | `SET_TOOL_LED TOOL=n [R= G= B=]` | Light only the active tool's Hydra dock LED. |
-| `LOAD_FILAMENT [TOOL=n] [TEMP=220]` | Heat and load filament. |
-| `UNLOAD_FILAMENT [TOOL=n]` | Heat and unload filament. |
-| `UNLOAD_ALL_FILAMENT` | Unload all tools sequentially. |
+| `LOAD_FILAMENT [TOOL=n] [TEMP=220] [AMOUNT=50]` | Heat and load filament. If TOOL=n is not mounted, a real tool change is performed first. |
+| `UNLOAD_FILAMENT [TOOL=n] [TEMP=220]` | Heat and unload filament (mounts the tool first if needed). Retracting >~5 mm opens the YUDX gears — intentional when unloading. |
 
 `cmd_after_docking` calls `_APPLY_TOOL_SETTINGS`, which applies the stored
 pressure advance and dock LED on every tool change. PA values are saved and
@@ -420,6 +497,12 @@ Verify and edit these values for each machine:
 - Dock X/Y coordinates, nozzle offsets, `dock_direction`,
   `dock_fixed_to_gantry`, clearance/push distances and travel speeds
   (speeds must be within the machine's `max_velocity` / `max_accel`).
+- Dock wiper positions for every tool (`SET_WIPE_POS TOOL=n X=… Y=…`),
+  the wiper Z (`variable_wipe_z` in `04_nozzle.cfg`) and the prime-tower
+  coordinates (`prime_x/y/z`).
+- `variable_max_ramping` in `_TCH_HEAT_STATE` (`02_setup.cfg`) — two
+  simultaneous 48 W ramps fit the 120 W aggregate limit; change it only
+  after confirming the limits with Pulsar3D.
 - Safe park coordinates in `START_PRINT` / `END_PRINT` (default `X0 Y0`) and
   in `optional/pause_resume.cfg.example`.
 - The bed-leveling macro names: `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST` and
@@ -433,7 +516,7 @@ duplicate section names):
 
 - Any existing `[extruder]` and its TMC section — this set supplies all
   eight, with the stepper on the toolhead board.
-- `[fan]` and `[heater_fan hotend_fan]` — supplied by `00_config.cfg`.
+- `[fan]` and `[fan_generic hotend_fan]` — supplied by `00_config.cfg`.
 - `[save_variables]` — keep only one copy.
 - Existing `START_PRINT`, `END_PRINT`, and `T0`–`T7` macros.
 - `PAUSE`, `RESUME`, `CANCEL_PRINT` if the optional file is enabled.
@@ -448,7 +531,8 @@ MCU blocks to copy into `00_config.cfg`.
   CAN bus (PB8/PB9), 1,000,000 baud. Flash Katapult first, then Klipper with
   `flashtool.py`.
 - **Toolhead board:** use the board vendor's recommended Klipper settings,
-  with CAN at the same 1,000,000 baud (for EBB36 v1.2, BigTreeTech's).
+  with CAN at the same 1,000,000 baud (for the Mellow Fly Lite, Mellow's
+  documented CAN firmware and settings).
 - Terminate the CAN bus with 120 Ω at the two **physical ends** only.
 - Get UUIDs with `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.
 
@@ -456,8 +540,8 @@ MCU blocks to copy into `00_config.cfg`.
 - **Hydra:** STM32F446, **no bootloader**, 8 MHz crystal,
   **Communication interface: USB (on PA11/PA12)**. Flash with
   `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB).
-- **Toolhead board:** use the board vendor's USB firmware variant (for EBB36
-  v1.2, BigTreeTech's).
+- **Toolhead board:** use the board vendor's USB firmware variant (for the
+  Mellow Fly Lite, Mellow's documented USB firmware and settings).
 - Find the stable device names with `ls /dev/serial/by-id/` after plugging in.
 
 ## References and acknowledgements
@@ -471,6 +555,10 @@ with their respective authors.
 - **dumplinglab** — YUDX tool changer and the upstream Klipper macros that
   `01_core.cfg` is derived from. GPL-3.0.
   https://github.com/dumplinglab/YUDX-tool-changer
+- **Mellow** — Mellow Fly Lite CAN toolhead board, the example toolhead
+  board for this package and the only one that fits the YUDX rear access
+  under the cover.
+  https://mellow.knotlogic.com/
 - **Irbis3D** — MedusaHC configuration layout that inspired the setup,
   calibration and per-tool variable macros. GPL-3.0.
   https://github.com/Irbis3D/MedusaHC

@@ -13,7 +13,7 @@ decision can be traced back to the revision that introduced it.
 | R4 | 2026-11-29 | `972f53f` | Hydra fuse clarification and conservative power rationale |
 | R5 | 2026-11-29 | `6845261` | Host terminology and config-file placement clarifications |
 | R6 | 2026-11-30 | `a8cf6e1` | Omron D2F-01 Z probe documentation, calibration hooks simplified |
-| R7 | 2026-11-30 | *(this revision)* | Comprehensive technical revision — heaters, heating scheduler, fans, print flow, nozzle prep, filament handling, pause/resume, wiring |
+| R7 | 2026-11-30 → 12-01 | `66b18d9` `ef841a2` `e4a8e15` `e149b3c` `2d8bd47` | Comprehensive technical revision — heaters, heating scheduler, fans, print flow, nozzle prep, filament handling, pause/resume, wiring |
 
 ---
 
@@ -78,7 +78,7 @@ A full review of the package against the real hardware (48 W 24 V
 hotends, 2-wire 5 V dock fans, Mellow Fly Lite CAN toolhead board,
 Hydra 120 W aggregate heater limit). Five commits:
 
-1. **48 W heater policy and power-aware heating scheduler** —
+1. **48 W heater policy and power-aware heating scheduler** (`66b18d9`) —
    `max_power` raised from 0.20 to 1.0 in all eight tool files (the
    old value assumed ~65 W heaters and left only 9.6 W per hotend —
    not enough to reach printing temperature). The 120 W aggregate
@@ -88,14 +88,14 @@ Hydra 120 W aggregate heater limit). Five commits:
    admission control; `START_PRINT` records each used tool's own
    slicer temperature and `TOOLS_ORDER`; the next-in-line tool is
    preheated just-in-time at tool changes.
-2. **Fan rework** — dock fans confirmed 2-wire 5 V: tachometer lines
+2. **Fan rework** (`ef841a2`) — dock fans confirmed 2-wire 5 V: tachometer lines
    removed from all eight `dock_fan_tN` fans (per-hotend temperature
    triggering kept — each parked hotend still gets its own fan). The
    moving toolhead hotend fan becomes `[fan_generic hotend_fan]`
    driven by a temperature watcher for the *mounted* tool only,
    instead of reacting to all eight heaters. Hydra controller fan
    tach lines commented pending confirmation of that fan's wiring.
-3. **Print flow fixes** — `END_PRINT` now parks the tool *first*
+3. **Print flow fixes** (`e4a8e15`) — `END_PRINT` now parks the tool *first*
    (gear E-moves need a hot extruder), then stops the standby chain
    and only then turns heaters off (the old order could strand the
    final tool mounted). The standby chain is explicitly stopped in
@@ -103,7 +103,7 @@ Hydra 120 W aggregate heater limit). Five commits:
    heaters after both. `CHANGE_TOOL` keeps the docked tool's (still
    hot) extruder active when parking so a resume pickup is never
    blocked by a cold T0.
-4. **Nozzle prep and filament handling** — fixed-temperature logic
+4. **Nozzle prep and filament handling** (`e149b3c`) — fixed-temperature logic
    removed (no 150 °C wipe hold, no 180 °C priming): priming uses
    each tool's own slicer temperature. New flow after every pickup:
    wipe at that dock's wiper strip (per-tool `wipe_x/y`, set with
@@ -116,7 +116,7 @@ Hydra 120 W aggregate heater limit). Five commits:
    tool is not mounted and restore extruder state;
    `UNLOAD_ALL_FILAMENT` removed (it heated parked hotends while
    pushing filament through whichever tool was mounted).
-5. **Documentation and wiring** — README rewritten for the 48 W
+5. **Documentation and wiring** (`2d8bd47`) — README rewritten for the 48 W
    policy, the scheduler, the fan architecture, the 5 V budget,
    dock wipers/leakage blockers, electrical guidance (two 24 V
    supplies, branch fusing, independent 120 V AC bed) and an
@@ -125,4 +125,7 @@ Hydra 120 W aggregate heater limit). Five commits:
    YUDX rear access; new `mcu/direct.cfg.example` documents the
    umbilical option (no toolhead MCU, pins on the mainboard).
 
-*(Commit hashes for R7 are appended as the commits land.)*
+---
+
+*Entries are appended at the bottom as new revisions land. R7's five
+commits are listed above in landing order.*
