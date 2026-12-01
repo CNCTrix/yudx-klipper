@@ -14,7 +14,7 @@ decision can be traced back to the revision that introduced it.
 | R5 | 2026-11-29 | `6845261` | Host terminology and config-file placement clarifications |
 | R6 | 2026-11-30 | `a8cf6e1` | Omron D2F-01 Z probe documentation, calibration hooks simplified |
 | R7 | 2026-11-30 → 12-01 | `66b18d9` `ef841a2` `e4a8e15` `e149b3c` `7ed1cdc` | Comprehensive technical revision — heaters, heating scheduler, fans, print flow, nozzle prep, filament handling, pause/resume, wiring |
-| R8 | 2026-12-01 | `(this commit)` | Heating model corrected: mounted + next tool only; JIT preheat wired into CHANGE_TOOL |
+| R8 | 2026-12-01 | `216429f` `46e3e22` `98f12a3` `ded0c22` `5d0db92` `b004d41` `1523993` | Heating model corrected: mounted + next tool only; JIT preheat wired into `CHANGE_TOOL`; staged-retract unload; wipe on pickup; Omron probe config; cancel/pause state handling; docs + LICENSE |
 
 ---
 
@@ -147,19 +147,28 @@ Corrects two R7 items that were documented but not implemented
 - Fixes R7 item 1: the scheduler's "max 2 ramping" rule did not account
   for holding power; with all used tools hot, holding alone could exceed
   the Hydra's 120 W aggregate limit.
+- R8.1 (`216429f`): mounted-plus-next heating model; `_TCH_PREHEAT_NEXT`
+  / `_TCH_POST_DOCK_COOL` wired into `CHANGE_TOOL`; `START_PRINT` heats
+  initial + next concurrently.
 - R8.2 (`46e3e22`): `UNLOAD_FILAMENT` reworked - 40-59 mm configurable
   (default 50 mm), staged retract by default so the one-way bearing never
   trips the gear clamp; new `FILAMENT_REMOVE` macro for explicit full
   filament removal.
-- R8.3 (`(this commit)`): wipe on every pickup - `CHANGE_TOOL` calls
+- R8.3 (`98f12a3`): wipe on every pickup - `CHANGE_TOOL` calls
   `_TCH_WIPE_AT_DOCK` after mounting (`wipe_on_pickup: True`), then
   restores the carriage to the pre-change position.
-- R8.4 (`(this commit)`): the Omron D2F-01 bed switch is now a real
+- R8.4 (`ded0c22`): the Omron D2F-01 bed switch is now a real
   `[probe]` (NC, pull-up, `toolhead:__PROBE_PIN__`); `printer_snippet.cfg`
   shows the `[stepper_z] endstop_pin: probe:z_virtual_endstop` lines. New
   `_TCH_ENSURE_GEAR_TEMP` heats the active extruder to min_extrude_temp on
   cold dock/pickup, so alignment, tests and parking work on a cold machine.
-- R8.5 (`(this commit)`): `CANCEL_PRINT` added (stop queue, park, cool,
+- R8.5 (`5d0db92`): `CANCEL_PRINT` added (stop queue, park, cool,
   reset state); `PAUSE` guarded against double-pause; `START_PRINT` resets
   the crash flag; `COOL_ALL` stops queued heating; `STAGGER_HEAT` marked
   commissioning-only.
+- R8.6 (`b004d41` + `1523993` + this commit): documentation and repo
+  cleanup - 5 V budget arithmetic corrected, 24 V toolhead fans / NC
+  Omron wiring / umbilical connector options documented, Fly Lite pin map
+  and the pending unload retract test added to the verification list,
+  hall sensors deprioritised in favour of Omron switches, and the
+  GPL-3.0 `LICENSE` file added and referenced in the README.
