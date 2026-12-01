@@ -20,113 +20,128 @@ decision can be traced back to the revision that introduced it.
 
 ## R1 — Initial commit (`6026681`, 2026-11-26 18:57)
 
-The complete first release of the package.
+The complete first release of the package — the working baseline ported
+from dumplinglab's RepRapFirmware macros to Klipper.
 
-- Full `toolchanger/` suite: `00_config.cfg` (MCUs, fans, dock LEDs,
-  heater verification), `01_core.cfg` (config check, `CHANGE_TOOL`,
-  `PARK_TOOL` — derived from dumplinglab's upstream YUDX macros),
-  `02_setup.cfg` (setup/status/Spoolman macros, staggered standby
-  heating), `03_print.cfg` (`START_PRINT`/`END_PRINT`),
-  `04_nozzle.cfg` (clean/prime), `05_test.cfg` (dock and tool-change
-  tests), `06_maintenance.cfg` (per-tool PA/Z trim/LEDs/filament),
-  `07_recovery.cfg` (PAUSE/RESUME with state capture) and
-  `tool_0.cfg`–`tool_7.cfg` (T0 owns the shared `[extruder]`).
-- `optional/` Tier-3 examples: calibration hooks, dummy extruder, hall
-  sensors, M104/M109 overrides, basic pause/resume, Spoolman
-  moonraker section, 9th-tool template, USB config.
-- 27 files, 2542 lines.
+- **R1.1 — full `toolchanger/` suite (`00_config.cfg`-`07_recovery.cfg`).**
+  MCUs, fans and dock LEDs in `00_config.cfg`; config check, `CHANGE_TOOL`
+  and `PARK_TOOL` in `01_core.cfg` (derived from upstream YUDX macros);
+  setup/status/Spoolman macros in `02_setup.cfg`; `START_PRINT`/`END_PRINT`
+  in `03_print.cfg`; clean/prime in `04_nozzle.cfg`; dock and tool-change
+  tests in `05_test.cfg`; per-tool PA/Z trim/LEDs/filament in
+  `06_maintenance.cfg`; PAUSE/RESUME with state capture in
+  `07_recovery.cfg`; and `tool_0.cfg`-`tool_7.cfg`, where T0 owns the
+  shared `[extruder]` and T1-T7 borrow it via `SYNC_EXTRUDER_MOTION`.
+  Why: one physical extruder stepper serves all eight tools.
+- **R1.2 — `optional/` Tier-3 examples.** Calibration hooks, dummy
+  extruder, hall sensors, M104/M109 overrides, basic pause/resume,
+  Spoolman Moonraker section, 9th-tool template and USB config. Why:
+  features that need extra hardware or decisions stay optional.
+- **R1.3 — scale.** 27 files, 2542 lines.
 
 ## R2 — Dedicated `mcu/` folder (`b928bcd`, 2026-11-26 19:25)
 
-- Added `mcu/README.md` decision guide plus `canbus.cfg.example`,
-  `usb.cfg.example` and `mixed.cfg.example`.
-- Removed the earlier single `optional/usb_config.cfg.example`.
-- README restructured around the CAN / USB / mixed choice;
-  `00_config.cfg` header explains how to swap the `[mcu]` blocks.
+- **R2.1 — connection choice made explicit.** Added `mcu/README.md`
+  decision guide plus `canbus.cfg.example`, `usb.cfg.example` and
+  `mixed.cfg.example`; the `[mcu]` blocks are copied into `00_config.cfg`
+  rather than included. Why: Klipper firmware is built for one
+  interface, so the choice is board-level, not a runtime toggle.
+- **R2.2 — removed `optional/usb_config.cfg.example`** (superseded by the
+  new folder) and restructured the README around the CAN / USB / mixed
+  choice.
 
 ## R3 — Calibration documentation (`4a741ac`, 2026-11-29 17:37)
 
-- README: documented Axiscope (camera), kTAMV (machine vision), Nudge
-  and Sexball (contact probes), `tools_calibrate` (viesturz) and
-  Beacon (eddy-current) alignment systems; expanded the references and
-  acknowledgements section.
+- **R3.1 — nozzle-offset alignment paths documented.** Axiscope (camera),
+  kTAMV (machine vision), Nudge and Sexball (contact probes),
+  `tools_calibrate` (viesturz) and Beacon (eddy-current), each noting
+  what it measures (XY, Z or both) with reference links. Why: the docking
+  mechanism is self-aligning, but nozzle-to-nozzle offsets still need a
+  measurement path.
+- **R3.2 — references and acknowledgements expanded** to credit every
+  project and company used as reference. (Later trimmed by R6.)
 
 ## R4 — Hydra fuse clarification (`972f53f`, 2026-11-29 17:56)
 
-- README: separated the 5 A time-delay heater fuse (~120 W aggregate)
-  from the board's 20.5 A input limit and the 700 W development test;
-  documented why heater settings were kept conservative.
+- **R4.1 — power-safety documentation.** Separated the 5 A time-delay
+  heater fuse (~120 W aggregate) from the board's 20.5 A input limit and
+  the 700 W development test (a capability demonstration, not a
+  continuous rating), and documented why heater settings were kept
+  conservative. Why: the fuse governs the standard production
+  configuration and must not be bypassed.
 
 ## R5 — Host terminology (`6845261`, 2026-11-29 18:11)
 
-- README and `printer_snippet.cfg`: clarified that the "host" is the
-  computer running Klipper/Moonraker (Pi, CB1/CB2, CM4/CM5, PC), not a
-  mainboard; clarified where each file belongs and how the include
-  directive works.
+- **R5.1 — "host" defined.** Clarified that the host is the computer
+  running Klipper/Moonraker (Raspberry Pi, CB1/CB2, CM4/CM5, Linux PC),
+  not a printer mainboard, and that it talks to the mainboard over USB
+  and to Hydra and the toolhead board over CAN or USB.
+- **R5.2 — file placement clarified.** Where `toolchanger/` lives, that
+  the include directive goes inside `printer.cfg`, and how `mcu/` and
+  `optional/` files are enabled.
 
 ## R6 — Omron D2F-01 Z probe (`a8cf6e1`, 2026-11-30 17:18)
 
-- README: new "Z zero, leveling and bed mesh" section — the YUDX
-  Omron D2F-01 nozzle-contact microswitch serves Z homing, QGL/Z-tilt
-  and bed mesh; no Beacon/Cartographer/Klicky-class probe.
-- Trimmed the calibration-tool write-ups to Axiscope / Nudge /
-  Sexball; `optional/calibration.cfg.example` hooks simplified to
-  guarded external-system calls.
+- **R6.1 — Z zero, leveling and bed mesh via the bed switch.** New README
+  section: the YUDX Omron D2F-01 nozzle-contact microswitch serves Z
+  homing, QGL/Z-tilt and bed mesh; no Beacon/Cartographer/Klicky-class
+  probe. Why: bed-mounted eddy sensors measure proximity, not contact.
+- **R6.2 — calibration write-ups trimmed** to Axiscope / Nudge / Sexball,
+  and `optional/calibration.cfg.example` hooks simplified to guarded
+  external-system calls.
 
-## R7 — Comprehensive technical revision (2026-11-30)
+## R7 — Comprehensive technical revision (2026-11-30 to 12-01)
 
 A full review of the package against the real hardware (48 W 24 V
 hotends, 2-wire 5 V dock fans, Mellow Fly Lite CAN toolhead board,
 Hydra 120 W aggregate heater limit). Five commits:
 
-1. **48 W heater policy and power-aware heating scheduler** (`66b18d9`) —
-   `max_power` raised from 0.20 to 1.0 in all eight tool files (the
-   old value assumed ~65 W heaters and left only 9.6 W per hotend —
-   not enough to reach printing temperature). The 120 W aggregate
-   limit is now enforced by `_TCH_HEAT_TICK`, a scheduler that never
-   lets more than two heaters ramp simultaneously (2 × 48 W = 96 W;
-   three would draw 144 W). Fixed-delay staggering is replaced by
-   admission control; `START_PRINT` records each used tool's own
-   slicer temperature and `TOOLS_ORDER`; the next-in-line tool is
-   preheated just-in-time at tool changes.
-2. **Fan rework** (`ef841a2`) — dock fans confirmed 2-wire 5 V: tachometer lines
-   removed from all eight `dock_fan_tN` fans (per-hotend temperature
-   triggering kept — each parked hotend still gets its own fan). The
-   moving toolhead hotend fan becomes `[fan_generic hotend_fan]`
-   driven by a temperature watcher for the *mounted* tool only,
-   instead of reacting to all eight heaters. Hydra controller fan
-   tach lines commented pending confirmation of that fan's wiring.
-3. **Print flow fixes** (`e4a8e15`) — `END_PRINT` now parks the tool *first*
-   (gear E-moves need a hot extruder), then stops the standby chain
-   and only then turns heaters off (the old order could strand the
-   final tool mounted). The standby chain is explicitly stopped in
-   `END_PRINT` and on `PAUSE` — it previously kept re-igniting
-   heaters after both. `CHANGE_TOOL` keeps the docked tool's (still
-   hot) extruder active when parking so a resume pickup is never
-   blocked by a cold T0.
-4. **Nozzle prep and filament handling** (`e149b3c`) — fixed-temperature logic
-   removed (no 150 °C wipe hold, no 180 °C priming): priming uses
-   each tool's own slicer temperature. New flow after every pickup:
-   wipe at that dock's wiper strip (per-tool `wipe_x/y`, set with
-   `SET_WIPE_POS`), then prime tower, then print. Docks carry
-   silicone leakage blockers, so hot docking is safe. `PAUSE` now
-   docks the hot tool (ooze lands on the blocker, not the print) and
-   `RESUME` picks it up, wipes, optionally purges at the wiper and
-   returns to the exact paused position. `LOAD_FILAMENT` /
-   `UNLOAD_FILAMENT` perform a real tool change when the requested
-   tool is not mounted and restore extruder state;
-   `UNLOAD_ALL_FILAMENT` removed (it heated parked hotends while
-   pushing filament through whichever tool was mounted).
-5. **Documentation and wiring** (`7ed1cdc`) — README rewritten for the 48 W
-   policy, the scheduler, the fan architecture, the 5 V budget,
-   dock wipers/leakage blockers, electrical guidance (two 24 V
-   supplies, branch fusing, independent 120 V AC bed) and an
-   OrcaSlicer integration template. Mellow Fly Lite (CAN) replaces
-   EBB36 as the example toolhead board — the only board that fits the
-   YUDX rear access; new `mcu/direct.cfg.example` documents the
-   umbilical option (no toolhead MCU, pins on the mainboard).
+- **R7.1 (`66b18d9`) — 48 W heater policy and power-aware heating
+  scheduler.** `max_power` raised from 0.20 to 1.0 in all eight tool
+  files (the old value assumed ~65 W heaters and left only 9.6 W per
+  hotend - not enough to reach printing temperature). The 120 W
+  aggregate limit is now enforced by `_TCH_HEAT_TICK`, a scheduler that
+  never lets more than two heaters ramp simultaneously (2 x 48 W = 96 W;
+  three would draw 144 W). Fixed-delay staggering replaced by admission
+  control; `START_PRINT` records each used tool's own slicer temperature
+  and `TOOLS_ORDER`. Why: `max_power` is a static PWM cap and cannot
+  enforce a shared budget.
+- **R7.2 (`ef841a2`) — fan rework.** Dock fans confirmed 2-wire 5 V:
+  tachometer lines removed from all eight `dock_fan_tN` fans (per-hotend
+  temperature triggering kept). The moving toolhead hotend fan becomes
+  `[fan_generic hotend_fan]` driven by a temperature watcher for the
+  mounted tool only, instead of reacting to all eight heaters. Hydra
+  controller fan tach lines commented pending confirmation of that
+  fan's wiring. Why: only one hotend is physically mounted at a time.
+- **R7.3 (`e4a8e15`) — print flow fixes.** `END_PRINT` now parks the
+  tool first (gear E-moves need a hot extruder), then stops the standby
+  chain and only then turns heaters off (the old order could strand the
+  final tool mounted). The standby chain is explicitly stopped in
+  `END_PRINT` and on `PAUSE` - it previously kept re-igniting heaters
+  after both. `CHANGE_TOOL` keeps the docked tool's (still hot)
+  extruder active when parking so a resume pickup is never blocked by a
+  cold T0.
+- **R7.4 (`e149b3c`) — nozzle prep and filament handling.** Fixed-
+  temperature logic removed (no 150 C wipe hold, no 180 C priming):
+  priming uses each tool's own slicer temperature. New flow after every
+  pickup: wipe at that dock's wiper strip, then prime tower, then
+  print. Docks carry silicone leakage blockers, so hot docking is safe.
+  `PAUSE` docks the hot tool (ooze lands on the blocker, not the print)
+  and `RESUME` picks it up, wipes, optionally purges at the wiper and
+  returns to the exact paused position. `LOAD_FILAMENT` /
+  `UNLOAD_FILAMENT` perform a real tool change when the requested tool
+  is not mounted; `UNLOAD_ALL_FILAMENT` removed (it heated parked
+  hotends while pushing filament through whichever tool was mounted).
+- **R7.5 (`7ed1cdc`) — documentation and wiring.** README rewritten for
+  the 48 W policy, the scheduler, the fan architecture, the 5 V budget,
+  dock wipers/leakage blockers, electrical guidance (two 24 V supplies,
+  branch fusing, independent 120 V AC bed) and an OrcaSlicer integration
+  template. Mellow Fly Lite (CAN) replaces EBB36 as the example toolhead
+  board - the only board that fits the YUDX rear access; new
+  `mcu/direct.cfg.example` documents the umbilical option (no toolhead
+  MCU, pins on the mainboard).
 
----
+
 
 ## R8 — Mounted-plus-next heating model (2026-12-01)
 
