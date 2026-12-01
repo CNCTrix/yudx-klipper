@@ -154,3 +154,8 @@ Corrects two R7 items that were documented but not implemented
 - R8.3 (`(this commit)`): wipe on every pickup - `CHANGE_TOOL` calls
   `_TCH_WIPE_AT_DOCK` after mounting (`wipe_on_pickup: True`), then
   restores the carriage to the pre-change position.
+- R8.4 (`(this commit)`): the Omron D2F-01 bed switch is now a real
+  `[probe]` (NC, pull-up, `toolhead:__PROBE_PIN__`); `printer_snippet.cfg`
+  shows the `[stepper_z] endstop_pin: probe:z_virtual_endstop` lines. New
+  `_TCH_ENSURE_GEAR_TEMP` heats the active extruder to min_extrude_temp on
+  cold dock/pickup, so alignment, tests and parking work on a cold machine.

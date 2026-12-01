@@ -336,7 +336,7 @@ coloured tool buttons are desired.
 | Fan | Trigger | Notes |
 |---|---|---|
 | `dock_fan_t0..t7` (Hydra outputs) | its own tool's heater > 50 °C | Cools parked hotends — one fan per dock, each triggered only by its own tool. 2-wire 5 V fans: set each Hydra output's voltage selector to 5 V; JST-XH 3-pos housings with two contacts populated. No tachometer. |
-| `hotend_fan` (toolhead board) | the **mounted** tool's heater > 50 °C | Driven by the `_TCH_HOTEND_FAN_TICK` watcher (45 °C hysteresis, 2 s poll). Follows the active tool only — parked hotends are covered by their dock fans. |
+| `hotend_fan` (toolhead board) | the **mounted** tool's heater > 50 °C | Driven by the `_TCH_HOTEND_FAN_TICK` watcher (45 °C hysteresis, 2 s poll). Follows the active tool only — parked hotends are covered by their dock fans. The 2510/5020 toolhead fans are 24 V, powered from the toolhead board's supply. |
 | `hydra_fan` (9th Hydra output) | any heater active (`controller_fan`) | Provisional — confirm with Pulsar3D whether the Hydra needs forced board cooling. Tach lines are commented out pending confirmation of that fan's wiring. |
 
 The Hydra's shared 5 V rail is rated 5 A continuous. Eight dock fans
@@ -426,11 +426,13 @@ triggers it by contact. It provides:
 - **BED_MESH_CALIBRATE** (bed mesh)
 
 No Beacon, Cartographer, Eddy, Klicky, BL Touch, CR Touch or similar bed
-probe is needed or mounted. The `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST` and
-`BED_CALIBRATION` macros detected by `START_PRINT` all use this switch through
-the printer's Z endstop / probe configuration. The switch wiring runs in the
-moving harness to the toolhead board. Per-tool nozzle offsets are applied by
-the `Tn` macros, so the single switch serves all eight tools.
+probe is needed or mounted. The `[probe]` section in `00_config.cfg` defines
+the switch (`^toolhead:__PROBE_PIN__`, NC with pull-up), and the printer's own
+`[stepper_z]` section must set `endstop_pin: probe:z_virtual_endstop` —
+`printer_snippet.cfg` shows the exact lines. Calibrate the switch height with
+`PROBE_CALIBRATE`. The switch wiring runs in the moving harness to the
+toolhead board. Per-tool nozzle offsets are applied by the `Tn` macros, so
+the single switch serves all eight tools.
 
 Note: the optional `#226` hall sensor detects tool-change failure — it is not
 a bed probe.
