@@ -1,9 +1,12 @@
 # Template for an additional tool. Rename to tool_8.cfg, replace every X
 # with the new tool ID, put it in toolchanger/ and update variable_tool_count
-# in 00_config.cfg. Remember to add the new extruder to [heater_fan hotend_fan].
+# in 00_config.cfg. The tool's dock fan triggers on its own heater — nothing
+# else needs updating for the fans.
 
 [gcode_macro _VARS_TX]                                # <== replace X with tool ID
 variable_dock_position:       {'x': 330.0, 'y': 0.0}  # EDIT: dock centre
+variable_wipe_x:              0.0                     # EDIT: dock wiper position (SET_WIPE_POS)
+variable_wipe_y:              0.0
 variable_nozzle_offset_x:     0.0                     # relative to T0
 variable_nozzle_offset_y:     0.0
 variable_nozzle_offset_z:     0.0
@@ -20,7 +23,10 @@ sensor_pin: Hydra:__SENSOR_PIN_X__
 sensor_type: Generic 3950
 min_temp: 0.0
 max_temp: 270
-max_power: 0.20                # cold-start safety cap — see README
+max_power: 1.0                 # 48 W heater at full PWM. Hydra aggregate limit is 120 W (5 A):
+                               # the heating scheduler (_TCH_HEAT_TICK) allows at most TWO
+                               # heaters ramping at once (2 x 48 W = 96 W). Three ramping
+                               # heaters would draw 144 W and exceed the limit.
 min_extrude_temp: 170
 control: pid
 pid_kp: 25.0

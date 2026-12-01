@@ -13,7 +13,7 @@ decision can be traced back to the revision that introduced it.
 | R4 | 2026-11-29 | `972f53f` | Hydra fuse clarification and conservative power rationale |
 | R5 | 2026-11-29 | `6845261` | Host terminology and config-file placement clarifications |
 | R6 | 2026-11-30 | `a8cf6e1` | Omron D2F-01 Z probe documentation, calibration hooks simplified |
-| R7 | 2026-11-30 → 12-01 | `66b18d9` `ef841a2` `e4a8e15` `e149b3c` `2d8bd47` | Comprehensive technical revision — heaters, heating scheduler, fans, print flow, nozzle prep, filament handling, pause/resume, wiring |
+| R7 | 2026-11-30 → 12-01 | `66b18d9` `ef841a2` `e4a8e15` `e149b3c` `7ed1cdc` | Comprehensive technical revision — heaters, heating scheduler, fans, print flow, nozzle prep, filament handling, pause/resume, wiring |
 
 ---
 
@@ -116,7 +116,7 @@ Hydra 120 W aggregate heater limit). Five commits:
    tool is not mounted and restore extruder state;
    `UNLOAD_ALL_FILAMENT` removed (it heated parked hotends while
    pushing filament through whichever tool was mounted).
-5. **Documentation and wiring** (`2d8bd47`) — README rewritten for the 48 W
+5. **Documentation and wiring** (`7ed1cdc`) — README rewritten for the 48 W
    policy, the scheduler, the fan architecture, the 5 V budget,
    dock wipers/leakage blockers, electrical guidance (two 24 V
    supplies, branch fusing, independent 120 V AC bed) and an

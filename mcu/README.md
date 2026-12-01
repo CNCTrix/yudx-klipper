@@ -45,7 +45,7 @@ ls /dev/serial/by-id/
 ```
 
 Replace `__HYDRA_USB_ID__` and `__TOOLHEAD_USB_ID__` with those full paths
-(example: `usb-BigTreeTech_EBB36_V1.2_1234567890-if00`).
+(example: `usb-Mellow_Fly_Lite_1234567890-if00`).
 
 ## Firmware reminders
 
