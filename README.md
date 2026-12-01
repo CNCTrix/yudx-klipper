@@ -85,14 +85,16 @@ the same.
    budget, so the package ships `max_power: 1.0` per heater (a 48 W heater
    needs full power to reach printing temperature) plus a **power-aware
    heating scheduler** (`_TCH_HEAT_TICK` in `02_setup.cfg`) that never lets
-   more than **two heaters ramp at once**. The scheduler replaces any fixed
-   heating delay: queued tools start as ramp slots free up, regardless of
-   elapsed time. Do not raise `variable_max_ramping` or heat tools outside
+   more than **two heaters ramp at once**, and only the **mounted tool** and
+   the **next tool** are ever hot — every other used tool stays cold, so
+   holding power stays low. Queued tools start as ramp slots free up,
+   regardless of elapsed time. Do not raise `variable_max_ramping` or heat tools outside
    the scheduler without confirming the 120 W aggregate interpretation and
    acceptable duty with Pulsar3D. Never bypass or replace the factory fuse.
 4. The YUDX gear open/close is done by **E-moves** on the shared stepper.
-   Klipper blocks E-moves below `min_extrude_temp`, so keep tools at standby
-   temperature before a swap, or configure the optional dummy extruder.
+   Klipper blocks E-moves below `min_extrude_temp`; the JIT preheater keeps
+   the incoming tool hot before a swap, and the optional dummy extruder
+   covers cold manual operations.
 5. Hall sensors / dock switches are **not implemented** by the YUDX macros.
    The placeholders are commented out in `02_setup.cfg` / `optional/`.
 
@@ -251,6 +253,7 @@ After commenting anything out, run `FIRMWARE_RESTART` and confirm
 | `SAVE_TOOL_OFFSET TOOL=n X=… Y=… Z=…` | Save nozzle offsets after calibration |
 | `TEST_DOCK TOOL=n [DRY=1]` | Exercise a single dock move |
 | `OPEN_GEARS` / `CLOSE_GEARS` | Manually open/close the extruder gears |
+| `SCHEDULE_HEAT TOOLS=1,2 [TARGETS=…\|TEMP=…]` | Queue tools for power-aware heating with explicit targets (the scheduler's underlying command) |
 | `START_STANDBY TOOLS=1,2 [TARGETS=…\|TEMP=180]` | Queue used tools for standby heating; the power-aware scheduler ramps at most two heaters at once |
 | `STOP_STANDBY` | Cancel the heating queue (started heaters keep their targets) |
 | `HEAT_STATUS` | Show ramping/holding/queued heaters and the scheduler state |
@@ -278,23 +281,25 @@ persisted in `save_variables` and restored automatically on startup.
 2. If none are supplied, `TOOLS=n`, `FILAMENTS=n` or `COLORS=n` is used
    (those tools then fall back to `STANDBY_TEMP`).
 3. Otherwise only the `INITIAL_TOOL` is heated. Pass `STANDBY_ALL=1` to
-   heat every tool regardless.
+   also heat every other used tool (WARNING: many holding heaters can
+   exceed the Hydra's 120 W aggregate limit).
 
-The initial tool goes straight to its print temperature and is picked up.
-Every other used tool is queued for standby heating: `_TCH_HEAT_TICK`
-polls every few seconds and starts queued heaters only while fewer than
-two are ramping, so the Hydra is never asked for more than 2 × 48 W = 96 W
-of simultaneous heater ramp.
+**Only two hotends are ever powered at once:**
 
-**Just-in-time preheat:** pass the print's tool sequence in the start
-gcode with `TOOLS_ORDER=0,2,1`. After every tool change the next-in-line
-tool is preheated to its own slicer temperature, so it is ready by the
-time the slicer reaches that change. Slicers do not announce when the
-next change will happen, so the default is swap-time preheat (heating
-overlaps the dock and prime sequence); for a longer lead, insert
-`PREHEAT_TOOL TOOL=<n>` lines in OrcaSlicer's custom gcode (e.g. "before
-layer change") a few layers early. Without `TOOLS_ORDER`, used tools
-simply hold standby until selected.
+- The **mounted tool**, at its print temperature.
+- The **next tool** in `TOOLS_ORDER`, which starts heating at full power
+  (1.0) the moment the previous tool change finishes. It reaches
+  temperature in about three minutes and then holds at low current until
+  it is picked up — no waiting at the change.
+- A docked tool stays hot only if `TOOLS_ORDER` shows it is used again
+  later in the print; otherwise its heater turns off when it docks.
+
+Every other used tool stays cold until it becomes the next tool. The
+scheduler (`_TCH_HEAT_TICK`) still caps ramping at two heaters.
+
+**Optional exact timing:** instead of heating the next tool immediately,
+OrcaSlicer custom gcode can call `PREHEAT_TOOL TOOL=<n>` a few layers
+before a change for a true 3-minute lead.
 
 Example start gcode (verify OrcaSlicer placeholder names against your
 version's documentation before wiring them in):
@@ -373,7 +378,7 @@ Machine-build guidance — the package itself defines no power wiring:
 | `TOOL_ALIGN_START TOOL=n` | Park and travel to a dock for manual jogging. |
 | `TOOL_ALIGN_DONE TOOL=n` | Save the current X/Y as that dock's position. |
 | `TOOL_ALIGN_TEST TOOL=n` | Dry-run the dock path after alignment. |
-| `PAUSE` / `RESUME` | PAUSE lifts Z, moves aside and **docks the still-hot tool** (the dock's silicone leakage blocker catches ooze; the nozzle never hovers over the part). RESUME re-mounts it, wipes and purges at the dock wiper, restores the other heater targets through the scheduler and returns to the exact paused position. Defined in `07_recovery.cfg`. |
+| `PAUSE` / `RESUME` | PAUSE lifts Z, moves aside and **docks the still-hot tool** (the dock's silicone leakage blocker catches ooze; the nozzle never hovers over the part). RESUME re-mounts it, wipes and purges at the dock wiper, restores heater targets through the scheduler and restarts the JIT preheat, then returns to the exact paused position. Defined in `07_recovery.cfg`. |
 
 Wiping is automatic: **every pickup is followed by a wipe at that dock's
 wiper strip** (per-tool positions, `SET_WIPE_POS TOOL=n X=… Y=…`; wiper Z

@@ -14,6 +14,7 @@ decision can be traced back to the revision that introduced it.
 | R5 | 2026-11-29 | `6845261` | Host terminology and config-file placement clarifications |
 | R6 | 2026-11-30 | `a8cf6e1` | Omron D2F-01 Z probe documentation, calibration hooks simplified |
 | R7 | 2026-11-30 → 12-01 | `66b18d9` `ef841a2` `e4a8e15` `e149b3c` `7ed1cdc` | Comprehensive technical revision — heaters, heating scheduler, fans, print flow, nozzle prep, filament handling, pause/resume, wiring |
+| R8 | 2026-12-01 | `(this commit)` | Heating model corrected: mounted + next tool only; JIT preheat wired into CHANGE_TOOL |
 
 ---
 
@@ -129,3 +130,20 @@ Hydra 120 W aggregate heater limit). Five commits:
 
 *Entries are appended at the bottom as new revisions land. R7's five
 commits are listed above in landing order.*
+
+## R8 — Mounted-plus-next heating model (2026-12-01)
+
+Corrects two R7 items that were documented but not implemented
+(just-in-time preheat), and closes a power-budget gap.
+
+- `START_PRINT` heats the initial tool and starts the NEXT tool's heater
+  at the same time (2 x 48 W = 96 W, inside the 120 W limit); every other
+  used tool stays cold until it becomes the next tool.
+- `CHANGE_TOOL` preheats the next tool in `TOOLS_ORDER` after every pickup
+  (`_TCH_PREHEAT_NEXT`) and cools a docked tool that `TOOLS_ORDER` shows
+  is not used again (`_TCH_POST_DOCK_COOL`).
+- `RESUME` restores heater targets for tools that were hot at pause and
+  re-triggers the JIT preheat instead of re-heating everything.
+- Fixes R7 item 1: the scheduler's "max 2 ramping" rule did not account
+  for holding power; with all used tools hot, holding alone could exceed
+  the Hydra's 120 W aggregate limit.
