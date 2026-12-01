@@ -639,4 +639,7 @@ with their respective authors.
 - **Moonraker** — host API and Spoolman bridge.
   https://moonraker.readthedocs.io/
 
+**License:** `01_core.cfg` is derived from dumplinglab's GPL-3.0 YUDX
+macros, so this package is licensed **GPL-3.0** — see `LICENSE`.
+
 **Work in progress — test at low speed and supervise initial tool changes.**
