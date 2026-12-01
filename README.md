@@ -379,6 +379,7 @@ Machine-build guidance — the package itself defines no power wiring:
 | `TOOL_ALIGN_DONE TOOL=n` | Save the current X/Y as that dock's position. |
 | `TOOL_ALIGN_TEST TOOL=n` | Dry-run the dock path after alignment. |
 | `PAUSE` / `RESUME` | PAUSE lifts Z, moves aside and **docks the still-hot tool** (the dock's silicone leakage blocker catches ooze; the nozzle never hovers over the part). RESUME re-mounts it, wipes and purges at the dock wiper, restores heater targets through the scheduler and restarts the JIT preheat, then returns to the exact paused position. Defined in `07_recovery.cfg`. |
+| `CANCEL_PRINT` | Stop the heating queue, park the tool (cold tools are heated to the gear minimum first), cool every heater and reset the print/crash state. Defined in `07_recovery.cfg`. |
 
 Wiping is automatic: **every pickup is followed by a wipe at that dock's
 wiper strip** (per-tool positions, `SET_WIPE_POS TOOL=n X=… Y=…`; wiper Z
@@ -506,6 +507,11 @@ Verify and edit these values for each machine:
 - Dock X/Y coordinates, nozzle offsets, `dock_direction`,
   `dock_fixed_to_gantry`, clearance/push distances and travel speeds
   (speeds must be within the machine's `max_velocity` / `max_accel`).
+- The Omron probe pin (`toolhead:__PROBE_PIN__`) and its `z_offset`
+  (`PROBE_CALIBRATE`), plus `[stepper_z] endstop_pin: probe:z_virtual_endstop`
+  in `printer.cfg`.
+- Safe park/cancel coordinates for `END_PRINT`, `PAUSE` and
+  `CANCEL_PRINT` (they default to `X0 Y0`).
 - Dock wiper positions for every tool (`SET_WIPE_POS TOOL=n X=… Y=…`),
   the wiper Z (`variable_wipe_z` in `04_nozzle.cfg`) and the prime-tower
   coordinates (`prime_x/y/z`).

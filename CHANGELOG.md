@@ -159,3 +159,7 @@ Corrects two R7 items that were documented but not implemented
   shows the `[stepper_z] endstop_pin: probe:z_virtual_endstop` lines. New
   `_TCH_ENSURE_GEAR_TEMP` heats the active extruder to min_extrude_temp on
   cold dock/pickup, so alignment, tests and parking work on a cold machine.
+- R8.5 (`(this commit)`): `CANCEL_PRINT` added (stop queue, park, cool,
+  reset state); `PAUSE` guarded against double-pause; `START_PRINT` resets
+  the crash flag; `COOL_ALL` stops queued heating; `STAGGER_HEAT` marked
+  commissioning-only.
