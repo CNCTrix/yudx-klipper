@@ -382,11 +382,12 @@ Machine-build guidance — the package itself defines no power wiring:
 
 Wiping is automatic: **every pickup is followed by a wipe at that dock's
 wiper strip** (per-tool positions, `SET_WIPE_POS TOOL=n X=… Y=…`; wiper Z
-in `04_nozzle.cfg`). `PRIME_LINES` is opt-in from `START_PRINT` with
-`PRIME=1`, and primes at the shared prime tower — a start-of-print
-device at bed height. Mid-print purges (e.g. after RESUME) happen at
-the dock wiper instead, never over the part. All coordinates need
-printer-specific values.
+in `04_nozzle.cfg`). Disable it with `wipe_on_pickup: False` in
+`_TOOLHEAD_CFG` if the dock approach is not clear on a given machine.
+`PRIME_LINES` is opt-in from `START_PRINT` with `PRIME=1`, and primes at
+the shared prime tower — a start-of-print device at bed height.
+Mid-print purges (e.g. after RESUME) happen at the dock wiper instead,
+never over the part. All coordinates need printer-specific values.
 
 ### Tier 2 — after calibration
 
@@ -396,7 +397,8 @@ printer-specific values.
 | `SET_TOOL_PA TOOL=n ADVANCE=0.04` | Set per-tool pressure advance; applied after every tool change. |
 | `SET_TOOL_LED TOOL=n [R= G= B=]` | Light only the active tool's Hydra dock LED. |
 | `LOAD_FILAMENT [TOOL=n] [TEMP=220] [AMOUNT=50]` | Heat and load filament. If TOOL=n is not mounted, a real tool change is performed first. |
-| `UNLOAD_FILAMENT [TOOL=n] [TEMP=220]` | Heat and unload filament (mounts the tool first if needed). Retracting >~5 mm opens the YUDX gears — intentional when unloading. |
+| `UNLOAD_FILAMENT [TOOL=n] [TEMP=220] [DISTANCE=50]` | Heat and unload filament; 40-59 mm. Staged retract (default) keeps the gear clamp engaged; `STAGED=0` does one continuous pull. |
+| `FILAMENT_REMOVE [TOOL=n] [TEMP=220] [DISTANCE=150]` | Explicit full-filament removal for spool replacement/hotend service - a different operation from a normal unload. |
 
 `cmd_after_docking` calls `_APPLY_TOOL_SETTINGS`, which applies the stored
 pressure advance and dock LED on every tool change. PA values are saved and

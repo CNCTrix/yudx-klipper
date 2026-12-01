@@ -147,3 +147,10 @@ Corrects two R7 items that were documented but not implemented
 - Fixes R7 item 1: the scheduler's "max 2 ramping" rule did not account
   for holding power; with all used tools hot, holding alone could exceed
   the Hydra's 120 W aggregate limit.
+- R8.2 (`46e3e22`): `UNLOAD_FILAMENT` reworked - 40-59 mm configurable
+  (default 50 mm), staged retract by default so the one-way bearing never
+  trips the gear clamp; new `FILAMENT_REMOVE` macro for explicit full
+  filament removal.
+- R8.3 (`(this commit)`): wipe on every pickup - `CHANGE_TOOL` calls
+  `_TCH_WIPE_AT_DOCK` after mounting (`wipe_on_pickup: True`), then
+  restores the carriage to the pre-change position.
