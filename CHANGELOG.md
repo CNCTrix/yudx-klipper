@@ -20,6 +20,7 @@ decision can be traced back to the revision that introduced it.
 | R11 | 2026-12-02 | `7a99a6f` | Conversion guide for existing Klipper printers; stock config snapshots stay untouched in `tests/virtual/examples/`, with SV08 and Voron worked examples |
 | R12 | 2026-12-02 | `d42861e` | Virtual tests numbered 1-3; unified Linux/Windows setup; bring-your-own-config folder with download and conflict-report steps |
 | R13 | 2026-12-02 | `b9d52ff` | All virtual test guides rewritten in plain English with word-by-word explanations, exact commands, where to paste files, and what to expect |
+| R14 | 2026-12-02 | `52fd695` | Test guides expanded to absolute-beginner level: terminal basics, where to click, how to paste, when to press Enter, and expected screen output at each step |
 
 ---
 
@@ -397,5 +398,27 @@ computer jargon can follow them:
   which files matter, and why originals are never edited.
 - `examples/SOURCES.md` — plain description of the three snapshots and why
   the SV08 still shows its factory toolhead MCU.
+
+## R14 — Absolute-beginner test instructions (2026-12-02)
+
+One commit, `52fd695`.
+
+The four main test guides were rewritten again after feedback that they were
+still too vague. They now start with "Part 0 — how to use this guide": what a
+terminal is, what the `$` prompt means, how to copy from GitHub, which paste
+keys work in Ubuntu versus PowerShell, why Enter must be pressed, what a sudo
+password prompt looks like, and what "one command at a time" means.
+
+Every step now says:
+
+- which window to click,
+- what to copy,
+- what to paste,
+- which key to press,
+- what the screen should show afterwards.
+
+`make menuconfig` includes arrow-key/Space/Enter/Q/Y instructions. Docker
+includes File Explorer/Notepad editing steps and complete files to paste.
+Test 3 includes shifting-click instructions for deleting config blocks.
 
 *Entries are appended at the bottom as new revisions land.*
