@@ -1,129 +1,139 @@
-# Test 3 — Integration with an existing printer config
+# Test 3 — Add our files to a real printer setup
 
-This is **Test 3**. Tests 1 and 2 check the package in isolation; this one
-answers: **"what happens when we add this repo to a printer that already has a
-working Klipper config?"**
+This is the test that most resembles what a real person does: take a working
+printer configuration, remove the stock single-tool parts, and add our YUDX
+files.
 
-Any existing Klipper machine works for this — a Voron, a Tronxy, a factory
-printer that has been converted, or an SV08 running on a Pi 5. Those names are
-just examples of **a host plus an existing set of config files**. The procedure
-below is the same for all of them.
+You need the same Linux setup as Test 1. If Test 1 worked, you are ready.
 
-To get started quickly, three ready-made snapshots are included in
-[`examples/`](examples/SOURCES.md): Voron 2.4, Voron Trident and SV08. They are
-test fixtures only, not production configs and not the latest upstream files —
-re-fetch them if you need current versions. Copy one folder into
-`real_host/` to try the procedure below without supplying your own config.
+## Step 1 — Pick a starting config
 
-## What it tests
+Choose one:
 
-| Tested | Not tested |
-|---|---|
-| Duplicate sections between your config and the package | Real motion, heating or endstops |
-| Duplicate `T0`–`T7` / `START_PRINT` / `END_PRINT` macros | Real pin electrical behaviour |
-| Missing sections our config check expects | CAN bus, wiring, fuse limits |
-| Whether our package can be included alongside your motion config | Real tool-change timing and mechanics |
-| Pin names that exist in your MCU's dictionary | Third-party plugin runtime behaviour |
+- one of the ready-made snapshots in `tests/virtual/examples/`
+- or your own files from `tests/virtual/my_printer/`
 
-## 1. Copy your existing config into the test folder
+Make a **copy** into this folder:
 
-Make a **copy** — never edit the config on your real machine during this test.
-
-```
+```text
 tests/virtual/real_host/
-    printer.cfg
-    ...all files that printer.cfg includes...
 ```
 
-The SV08/Pi 5 case is simply one concrete example of such a folder.
+If the folder does not exist, create it. Everything you edit in `real_host/` is
+a copy — the original stock snapshot or your own downloaded files stay safe.
 
-## 2. Find the conflicts
+Example using Linux commands:
 
-From the repo root:
+```bash
+cd ~/yudx-klipper
+mkdir -p tests/virtual/real_host
+cp -r tests/virtual/examples/voron2_octopus/* tests/virtual/real_host/
+```
+
+Replace `voron2_octopus` with `trident_octopus` or `sv08`, or copy from
+`my_printer/config/` instead.
+
+## Step 2 — See what clashes
+
+Type:
 
 ```bash
 python tests/virtual/check_conflicts.py tests/virtual/real_host
 ```
 
-The script reports section names and macro names that both your config and
-`toolchanger/` define. It edits nothing. Typical removals from your copy:
+You will see a list like this:
 
-- `[extruder]` and any `[extruder1]`…`[extruder7]`
-- `[fan]`, `[fan_generic hotend_fan]`, dock fans
-- `[probe]`
-- `[save_variables]`
-- `[verify_heater extruder...]`
-- `START_PRINT`, `END_PRINT`, `T0`–`T7`
-- `PAUSE`, `RESUME`, `CANCEL_PRINT`, `CLEAR_PAUSE` if using our recovery file
-- any `[mcu Hydra]` or `[mcu toolhead]` you may already have added
+```text
+Sections defined by both your config and this package:
+  [extruder]  yours: printer.cfg  package: tool_0.cfg
+  [fan]       yours: printer.cfg  package: 00_config.cfg
+  [probe]     yours: printer.cfg  package: 00_config.cfg
+```
 
-Keep the motion side: `[mcu]` for your mainboard, `[printer]`, steppers,
-TMC drivers, bed heater, endstops, QGL/Z-tilt, `[virtual_sdcard]`,
-`[pause_resume]`, `[respond]`, and so on.
+This is just reporting. It changes nothing. Each listed item is something that
+must be dealt with in your copied `printer.cfg`.
 
-Third-party modules (timelapse plugins, cameras, custom UI macros) may need
-their Klipper extras installed in the test environment. If they cause errors,
-remove their sections from the copy for this test — they are not part of the
-YUDX package.
+## Step 3 — Edit the copy
 
-## 3. Point the copy at our generated files
+Open `tests/virtual/real_host/printer.cfg` in a text editor (Notepad is fine).
 
-At the end of `real_host/printer.cfg`, add:
+For **each** section the report listed, delete that whole block from the copy.
+A block starts with a line like `[extruder]` and ends when the next `[section]`
+starts. Be careful not to delete neighbouring sections.
+
+Also delete or change these common items:
+
+- the old extruder macro and its TMC driver section
+- the old `START_PRINT` and `END_PRINT` macros — ours replace them
+- `T0`, `T1`, … up to the number of tools the stock printer had
+- `PAUSE`, `RESUME`, `CANCEL_PRINT` if your stock macros define them
+- `CLEAN_NOZZLE`, `LOAD_FILAMENT`, `UNLOAD_FILAMENT`
+- the stock toolhead MCU section and its `extra_mcu:` pins, if your printer has
+  one (the SV08 does)
+- `[probe]` — our package supplies its own Omron probe
+
+**Keep** the printer's motion setup: `[printer]`, X/Y/Z steppers, bed heater,
+endstops, `QUAD_GANTRY_LEVEL` or `Z_TILT_ADJUST`, `BED_MESH_CALIBRATE`,
+`[virtual_sdcard]`, `[pause_resume]`, display and fan sections that are not
+toolhead parts.
+
+For `[save_variables]`, keep exactly one copy. Either keep yours and delete the
+one in our `00_config.cfg`, or delete yours and keep ours.
+
+Detailed, printer-specific lists are in:
+
+- [SV08 conversion example](../../conversion/sv08.md)
+- [Voron conversion example](../../conversion/voron.md)
+- [Generic conversion procedure](../../conversion/README.md)
+
+## Step 4 — Add our files to the copy
+
+At the **bottom** of the copied `printer.cfg`, add exactly this line:
 
 ```ini
 [include ../generated/*.cfg]
 ```
 
-Generate those files first with:
+This tells Klipper to read the generated copy of our `toolchanger/` files.
+Those were made in Test 1 by `prepare.py`. If you changed anything in
+`toolchanger/`, run `prepare.py` again before doing this test.
 
-```bash
-python tests/virtual/prepare.py
-```
+## Step 5 — Make the test script
 
-## 4. Generate a dictionary for your mainboard
+In `tests/virtual/real_host/`, make a new text file called `yudx.test` with
+these two lines:
 
-The example in `README.md` uses an STM32F103 mainboard. If your real machine
-uses a different MCU, run `make menuconfig` in the Klipper source, select that
-architecture/processor, `make`, and copy `out/klipper.dict` into
-`tests/virtual/dict/` under a name you choose, for example `mainboard.dict`.
-
-The Hydra and toolhead dictionaries are still `stm32f446.dict` and
-`rp2040.dict` as in the other tests. No dictionary is needed for the host
-computer.
-
-For the bundled examples: the two Voron configs use an STM32F446 Octopus, so
-their `[mcu]` can use `stm32f446.dict`. The SV08 example has two STM32F103
-MCUs (`[mcu]` and `[mcu extra_mcu]`), so its `DICTIONARY` line needs
-`extra_mcu=<same-f103-dict>` as well as the default dictionary.
-
-## 5. Create a test script and run it
-
-Copy `yudx.test` to `real_host/yudx.test` and change its first dictionary line:
-
-```
-DICTIONARY mainboard.dict Hydra=stm32f446.dict toolhead=rp2040.dict
+```text
+DICTIONARY stm32f103.dict Hydra=stm32f446.dict toolhead=rp2040.dict
 CONFIG printer.cfg
 ```
 
-Then:
+The first line says which pretend boards to use. Change the first name if your
+printer's mainboard is not STM32F103:
+
+- BTT Octopus / Hydra-style boards → `stm32f446.dict`
+- SV08 mainboard → `stm32f103.dict`
+
+If you are testing **direct wiring** with no Fly Lite board, remove
+`toolhead=rp2040.dict` from that line.
+
+Below those two lines you can add the same commands as the normal Test 1 script
+(`TEST_DOCK TOOL=0 DRY=1`, `CHANGE_TOOL TOOL=1`, `PAUSE`, `RESUME`,
+`CANCEL_PRINT`). If you leave them out, the test only checks that the config
+loads.
+
+## Step 6 — Run it
 
 ```bash
 cd ~/klipper
-~/klippy-env/bin/python scripts/test_klippy.py \
-    -d ~/yudx-klipper/tests/virtual/dict \
-    ~/yudx-klipper/tests/virtual/real_host/yudx.test -v
+~/klippy-env/bin/python scripts/test_klippy.py -d ~/yudx-klipper/tests/virtual/dict ~/yudx-klipper/tests/virtual/real_host/yudx.test -v
 ```
 
-`All 1 test cases passed` means our package loads cleanly on top of your
-existing motion configuration. Errors point to the conflicting line.
+`All 1 test cases passed` means our files loaded cleanly on top of that printer
+config. An error message points to the exact line that still needs fixing.
 
-## Why this is worth doing before sharing the repo
+## Step 7 — What this proves
 
-This is the test that most closely resembles what a user will do: take a
-working printer, remove the stock extruder/macros, drop in `toolchanger/`, and
-restart Klipper. It catches the class of problem that shows up in Mainsail or
-Fluidd as "Klipper has encountered an error" before anyone touches hardware.
-
-It still does not prove the machine prints. Docking, offsets, heating, the
-power budget and extrusion calibration need a real printer — see the main
-README's commissioning steps.
+It proves the **configuration** works together. It does not prove the printer
+will heat, move or dock correctly. Those checks need the real machine and are
+covered by the commissioning steps in the main README.

@@ -1,185 +1,267 @@
-# Virtual tests — start here
+# Virtual tests — plain-English start here
 
-This folder has **three tests**. They run without a printer and without any
-YUDX hardware. Work through them in order.
+## What this is really about
 
-| # | Guide | What it checks | What it needs |
-|---|---|---|---|
-| **Test 1** | [README.md](README.md) (this file) | Do our config files load, and do the macros run without errors? | A Linux shell (native Linux, VM, or Windows WSL2) |
-| **Test 2** | [DOCKER_UI.md](DOCKER_UI.md) | Do Moonraker and Mainsail start, connect and accept console commands? | Docker Desktop (Windows) or Docker (Linux) |
-| **Test 3** | [REAL_PRINTER.md](REAL_PRINTER.md) | Can our package be added on top of an existing printer config? | Test 1 setup, plus a copy of a real printer config |
+These tests let you check our configuration files **without owning any of the
+hardware**. Nothing is connected to your real printer. We are only asking:
 
-If you are converting an existing printer, the loop is:
+- "Will Klipper read these files without complaining?"
+- "Will the macros run without an error?"
+- "Will this config drop onto an existing printer's setup?"
 
-```
-stock config (before)  ->  conversion/ guide (how)  ->  Test 3 (verify)
-```
+Think of it like proof-reading a recipe before you cook. It does not prove the
+cake will taste good, but it catches missing ingredients and nonsense
+instructions.
 
-Stock config snapshots for three printers are in [examples/](examples/SOURCES.md).
+## The three tests
+
+| Test | What it does | Where the instructions are |
+|---|---|---|
+| **Test 1** | Loads our config and runs the main macros | This file, Part B |
+| **Test 2** | Starts the Mainsail web page and Moonraker | [DOCKER_UI.md](DOCKER_UI.md) |
+| **Test 3** | Adds our files on top of a real printer's config | [REAL_PRINTER.md](REAL_PRINTER.md) |
+
+Do **Test 1 first**. It catches the most errors.
+
+## A few words you will see
+
+| Word | Plain meaning |
+|---|---|
+| Terminal / console | A text window where you type commands and press Enter |
+| Linux | An operating system, like Windows. Klipper's test tool is made for Linux |
+| WSL2 | A way to run Linux *inside* Windows 11, without deleting Windows |
+| Repo / repository | A folder holding the project (we call it `yudx-klipper`) |
+| Dictionary | A small file describing a pretend circuit board so Klipper knows what pins exist |
+| Macro | A saved Klipper command, like a custom button |
+| `~` | Shortcut for your home folder in Linux (for example `/home/robert`) |
+
+After every command below, **press Enter**.
 
 ---
 
-## Step 1 — Get a Linux environment
+# Part A — Set up your computer
 
-Klipper's test harness is Linux software. Choose **one** of these options.
+## If your computer already uses Linux
 
-### Option A — Linux computer or VM
+1. Open a terminal (the black text window).
+2. Copy and paste this, then press Enter:
 
-Use Ubuntu or Debian. Install the prerequisites:
+   ```bash
+   sudo apt update
+   ```
 
-```bash
-sudo apt update
-sudo apt install -y git python3 python3-virtualenv python3-serial make gcc libncurses-dev
-```
+   It refreshes the list of available programs. Type your password if asked.
 
-### Option B — Windows 11 with WSL2
+3. Copy and paste this, then press Enter:
 
-In **PowerShell as Administrator**:
+   ```bash
+   sudo apt install -y git python3 python3-virtualenv python3-serial make gcc libncurses-dev
+   ```
 
-```powershell
-wsl --install -d Ubuntu-24.04
-```
+   This installs the tools we need. It may take a few minutes.
 
-Reboot if asked, open **Ubuntu** from the Start menu and create a Linux
-username/password. Inside that Ubuntu terminal, run the same command as
-Option A:
+4. Continue with "Steps both computers do" below.
 
-```bash
-sudo apt update
-sudo apt install -y git python3 python3-virtualenv python3-serial make gcc libncurses-dev
-```
+## If your computer uses Windows 11
 
-### Steps common to both options
+1. Click the **Start** button, type **PowerShell**, right-click it, choose
+   **Run as administrator**.
+2. Copy and paste this, then press Enter:
 
-Clone Klipper and this repository **inside the Linux home directory**, not
-under `/mnt/c/...` on Windows (that filesystem is case-insensitive and slow):
+   ```powershell
+   wsl --install -d Ubuntu-24.04
+   ```
+
+3. Restart the computer if it asks.
+4. After restarting, click Start, type **Ubuntu**, and open it.
+5. It will ask you to make a Linux username and password. Write them down.
+6. You now have a Linux terminal. Copy and paste this, then press Enter:
+
+   ```bash
+   sudo apt update
+   sudo apt install -y git python3 python3-virtualenv python3-serial make gcc libncurses-dev
+   ```
+
+## Steps both computers do
+
+You will end up with **two folders inside your Linux home folder**:
+
+- `~/klipper` — the Klipper program
+- `~/yudx-klipper` — our project
+
+Copy these commands one line at a time:
 
 ```bash
 git clone https://github.com/Klipper3d/klipper.git ~/klipper
 virtualenv -p python3 ~/klippy-env
 ~/klippy-env/bin/pip install -r ~/klipper/scripts/klippy-requirements.txt
-
 git clone https://github.com/CNCTrix/yudx-klipper.git ~/yudx-klipper
 ```
 
-You can open these files from Windows at
-`\\wsl$\Ubuntu\home\<your-user>\yudx-klipper`, or with VS Code's Remote-WSL
-extension.
+What each line does:
 
-No printer, USB cable, Moonraker service or firmware flashing is needed for
-Test 1.
+1. Downloads Klipper into a folder called `klipper`.
+2. Makes a private Python workspace for Klipper (called `klippy-env`).
+3. Installs the Python pieces Klipper needs into that workspace.
+4. Downloads our project into a folder called `yudx-klipper`.
+
+On Windows/WSL, do **not** put these folders in `C:\...`. Keep them in Linux,
+which is what `~` means. You can still see them from Windows at
+`\\wsl$\Ubuntu\home\<your-name>\yudx-klipper`.
 
 ---
 
-## Test 1 — Klippy config and macro check
+# Part B — Test 1, step by step
 
-### 1. Generate three MCU data dictionaries
+## Step 1 — Make three pretend boards
 
-A "dictionary" describes a simulated microcontroller. Compile one for each
-board type; nothing is flashed.
+Klipper needs to know what kind of circuit boards it is talking to. We give it
+three descriptions (dictionaries). We are **not** flashing anything to real
+boards.
 
-```bash
-cd ~/klipper
-mkdir -p ~/yudx-klipper/tests/virtual/dict
+### Make the first description
 
-# Mainboard example: STM32F103
-make menuconfig
-#   [*] Enable extra low-level configuration options
-#   Architecture: STMicroelectronics STM32
-#   Processor: STM32F103
-#   Bootloader: No bootloader
-#   Clock: 8 MHz crystal
-#   Communication: USB (on PA11/PA12)
-make clean && make
-cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/stm32f103.dict
-make clean
+1. In the terminal, type:
 
-# Hydra: STM32F446
-make menuconfig
-#   Architecture: STMicroelectronics STM32
-#   Processor: STM32F446
-#   Bootloader: No bootloader (fine for a dictionary)
-#   Clock: 8 MHz crystal
-#   Communication: CAN bus or USB
-make clean && make
-cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/stm32f446.dict
-make clean
+   ```bash
+   cd ~/klipper
+   mkdir -p ~/yudx-klipper/tests/virtual/dict
+   make menuconfig
+   ```
 
-# Toolhead board: RP2040
-make menuconfig
-#   Architecture: Raspberry Pi RP2040/RP235x
-#   Processor: rp2040
-#   Bootloader: 16KiB bootloader
-#   Communication: CAN bus
-make clean && make
-cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/rp2040.dict
-make clean
-```
+2. A blue menu appears. Use the arrow keys to move. Use **Space** to tick a
+   box. Use **Enter** to open a menu. Set these exactly:
 
-The exact communication/bootloader choices do not matter for a dictionary;
-they only affect which pins are listed.
+   - tick **Enable extra low-level configuration options**
+   - **Micro-controller Architecture** → STMicroelectronics STM32
+   - **Processor model** → STM32F103
+   - **Bootloader offset** → No bootloader
+   - **Clock Reference** → 8 MHz crystal
+   - **Communication interface** → USB (on PA11/PA12)
 
-### 2. Prepare the toolchanger config
+3. Press **Q** to leave the menu, then **Y** to save.
 
-`prepare.py` copies `toolchanger/*.cfg` into `generated/` and substitutes test
-values: CAN MCUs become `serial: /dev/null`, toolhead placeholders become real
-Fly Lite pin names, and `min_extrude_temp` becomes 0 so no macro waits for a
-hotend. Your real config files are never modified.
+4. Build it and copy the description:
+
+   ```bash
+   make clean
+   make
+   cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/stm32f103.dict
+   ```
+
+   `make` prints lots of text for a minute. That is normal.
+
+### Make the second description
+
+1. Type `make menuconfig`.
+2. Set:
+
+   - Architecture → STMicroelectronics STM32
+   - Processor model → STM32F446
+   - Bootloader offset → No bootloader
+   - Clock Reference → 8 MHz crystal
+   - Communication interface → CAN bus (or USB, either is fine)
+
+3. Press **Q**, then **Y**.
+4. Type:
+
+   ```bash
+   make clean
+   make
+   cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/stm32f446.dict
+   ```
+
+### Make the third description
+
+1. Type `make menuconfig`.
+2. Set:
+
+   - Architecture → Raspberry Pi RP2040/RP235x
+   - Processor model → rp2040
+   - Bootloader offset → 16KiB bootloader
+   - Communication interface → CAN bus
+
+3. Press **Q**, then **Y**.
+4. Type:
+
+   ```bash
+   make clean
+   make
+   cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/rp2040.dict
+   ```
+
+You should now have three files in
+`~/yudx-klipper/tests/virtual/dict/`: `stm32f103.dict`, `stm32f446.dict`,
+`rp2040.dict`.
+
+## Step 2 — Prepare our config for testing
+
+Our real config contains placeholders like `__PROBE_PIN__` that must be real
+pins before Klipper will read them. The preparation script makes **test copies**
+with safe values. It never changes the real files.
+
+Type:
 
 ```bash
 cd ~/yudx-klipper
 python tests/virtual/prepare.py
 ```
 
-Re-run this after any change under `toolchanger/`.
+It prints a line for every file it copies. A new folder called `generated/`
+appears inside `tests/virtual/`. That folder is ignored by Git.
 
-### 3. Run the test
+If you later change anything in `toolchanger/`, run this command again.
+
+## Step 3 — Run Test 1
+
+Type these three lines, one at a time:
 
 ```bash
 cd ~/klipper
-~/klippy-env/bin/python scripts/test_klippy.py \
-    -d ~/yudx-klipper/tests/virtual/dict \
-    ~/yudx-klipper/tests/virtual/yudx.test -v
+~/klippy-env/bin/python scripts/test_klippy.py -d ~/yudx-klipper/tests/virtual/dict ~/yudx-klipper/tests/virtual/yudx.test -v
 ```
 
-`All 1 test cases passed` means the config loaded and every macro in the
-sequence ran without an error. A failure prints the exact offending line.
-Add `-k` to keep `_test_.log` and the other generated files for inspection.
+What that long line does: it starts Klipper with the pretend boards, reads our
+config, and runs a short list of commands (dock test, tool change, pause,
+resume, cancel).
 
-### What Test 1 does not cover
+### What you should see
 
-Real temperatures, heaters, motors, endstops, CAN bus, fuse limits, gear and
-dock mechanics, or timing. It does not start Moonraker or a web UI.
+At the end:
 
----
+```text
+All 1 test cases passed
+```
 
-## Using your own printer's config
+That means the config loaded and the macros ran without errors.
 
-This is the most useful check if you are converting a machine. Put your real
-config files into [`my_printer/`](my_printer/README.md) — that folder has its
-own step-by-step instructions for downloading them from your host and running
-the conflict report. Then continue with Test 3.
+### If it fails
 
----
+The screen will show the exact line that broke. Copy the **whole** output into
+a text file and send it to me. Do not try to guess the fix alone.
 
-## Test 2 — Moonraker and Mainsail UI
+## What Test 1 cannot tell you
 
-See [DOCKER_UI.md](DOCKER_UI.md). It runs a simulated Klipper + Moonraker in
-Docker, adds Mainsail, and gives you a browser console at
-`http://localhost:8081`. It validates the web UI stack, not our config files.
-
-## Test 3 — Integration with an existing printer config
-
-See [REAL_PRINTER.md](REAL_PRINTER.md). It takes a stock config (your own, or
-one of the bundled examples), removes the conflicting sections, adds the
-toolchanger include, and runs `test_klippy.py` against the result.
+Nothing here gets hot, moves, or talks to a real CAN bus. It only checks the
+instruction files. Real heaters, wires, docking and timing are checked later
+on the actual machine.
 
 ---
 
-## Summary of limitations
+# Where your own printer's files go
 
-Together the three tests cover the software sides: Klippy config/macros,
-Moonraker/Mainsail, and integration with a real-world config. None of them
-tests physical hardware: wiring, power, heaters, thermistors, probe, docking,
-nozzle offsets, extrusion calibration or tool-change speed. Those remain the
-commissioning steps in the main README.
+If you are converting a real printer, use the folder
+[`my_printer/`](my_printer/README.md). It explains, very slowly, how to copy
+`printer.cfg` and its included files from your printer into that folder, and
+how to see which parts of your config clash with ours.
+
+Then follow [Test 3](REAL_PRINTER.md).
+
+---
+
+# Part C — Tests 2 and 3
+
+- [Test 2 — Mainsail and Moonraker](DOCKER_UI.md): completely different; it is
+  about the web page, not our config. Use Docker.
+- [Test 3 — Your printer's config](REAL_PRINTER.md): uses the same Linux setup
+  as Test 1, plus a copy of a real config.

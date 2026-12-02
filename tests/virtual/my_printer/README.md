@@ -1,92 +1,96 @@
-# Bring your own printer config
+# Your own printer's files go here
 
-This folder is a **working area for your own files**. Copy in the Klipper
-configuration from the printer you want to convert, then use it with
-`check_conflicts.py` and Test 3.
+This folder is for **you**. Copy the configuration from the printer you want to
+convert into here. Nothing in this folder is saved to GitHub, so your device
+IDs and Wi-Fi names stay private.
 
-The contents of this folder are ignored by Git (except this README), so your
-personal config, Wi-Fi names and device IDs will not be committed.
+Think of it as a tray labelled "before I changed anything".
 
-## Step 1 — Copy the files from your Klipper host
+## Step 1 — Download from Mainsail or Fluidd
 
-You need `printer.cfg` **and every file it includes**. Which files matter:
+1. Open the web page you normally use to control your printer.
+2. Find **Machine → Configuration files** (Mainsail) or the configuration icon
+   (Fluidd).
+3. Click `printer.cfg`, then click the **Download** button.
+4. Save it in this folder:
+
+   ```text
+   G:\Projects\yudx-klipper\tests\virtual\my_printer\
+   ```
+
+5. Now look at the top of `printer.cfg`. You will see lines like:
+
+   ```ini
+   [include macros.cfg]
+   [include options/lcd.cfg]
+   ```
+
+   Every one of those is a separate file. Download each one too, and put it in
+   the same folder. If it lives in a subfolder on the printer, make the same
+   subfolder here.
+
+## Step 2 — Download from a computer instead (alternative)
+
+If you can use SSH, open a terminal and type this, replacing the user and host
+with your printer's details:
+
+```bash
+scp -r <user>@<printer-host>:~/printer_data/config/* tests/virtual/my_printer/
+```
+
+This copies the whole configuration folder into this folder. If you only want
+the main file, use:
+
+```bash
+scp <user>@<printer-host>:~/printer_data/config/printer.cfg tests/virtual/my_printer/
+```
+
+## Step 3 — Check which files you need
+
+Open `printer.cfg` in Notepad and search for the word `include`. Every line
+that starts with `[include` names another file you need. Without those files
+the test cannot read the whole configuration.
+
+Files you usually need:
 
 | File | Why |
 |---|---|
-| `printer.cfg` | Always needed — motion, steppers, bed, endstops, includes |
-| Any `[include ...]` file | Macros often define `START_PRINT`, `PAUSE`, `T0`, fans, probe |
-| MCU/config include files | Pin definitions for your boards |
-| `moonraker.conf` | Only if you are checking `[spoolman]`; keep it in a separate subfolder |
+| `printer.cfg` | Main configuration: motion, bed, endstops |
+| Macro files | Often contain `START_PRINT`, `PAUSE`, `T0`, fans and probe settings |
+| MCU / pin files | Define which pins belong to which board |
 
-### From Mainsail or Fluidd
+You do **not** need G-code files, slicer profiles or webcam settings for this
+test.
 
-1. Open **Machine → Configuration files**.
-2. Open `printer.cfg` and use **Download**.
-3. Read the top of the file for lines like `[include macros.cfg]` and download
-   each included file.
-4. Save them all into this folder, keeping any subfolder names used by the
-   includes.
+## Step 4 — Run the clash report
 
-### From a Linux shell / SSH
+From the repo root, type:
 
 ```bash
-mkdir -p tests/virtual/my_printer/config
-scp -r <user>@<printer-host>:~/printer_data/config/* tests/virtual/my_printer/config/
+python tests/virtual/check_conflicts.py tests/virtual/my_printer
 ```
 
-If you only want the relevant files:
+This reads your files and prints a list of things both your config and our
+package define. It does not change anything. Write the list down or leave the
+window open.
 
-```bash
-grep -n '^\[include' tests/virtual/my_printer/config/printer.cfg
-```
+Typical results are `[extruder]`, `[fan]`, `[probe]`, `[save_variables]` and
+macros like `START_PRINT`, `END_PRINT`, `T0`, `PAUSE`, `RESUME`, `CANCEL_PRINT`.
 
-That list tells you which other files to copy.
+## Step 5 — Work on a copy
 
-## Step 2 — Run the conflict report
+Do **not** edit the files in this folder. Copy them into:
 
-From the repo root:
-
-```bash
-python tests/virtual/check_conflicts.py tests/virtual/my_printer/config
-```
-
-The report lists:
-
-- section names both your config and `toolchanger/` define — typically
-  `[extruder]`, `[fan]`, `[probe]`, `[save_variables]`, `[verify_heater ...]`
-- macro names both define — typically `START_PRINT`, `END_PRINT`, `T0`–`T7`,
-  `PAUSE`, `RESUME`, `CANCEL_PRINT`, `CLEAN_NOZZLE`, `LOAD_FILAMENT`,
-  `UNLOAD_FILAMENT`
-- include lines found in your config
-
-It never edits anything. "None" for a category means nothing to resolve there.
-
-## Step 3 — Work on a copy, not on these originals
-
-Copy this folder into the Test 3 workspace:
-
-```
+```text
 tests/virtual/real_host/
 ```
 
-Make all edits there. Your copy in `my_printer/` stays as the untouched
-"before" snapshot, so you can always compare or start over.
+Make all changes there, following:
 
-## Step 4 — What to do with the results
-
-For each reported clash, follow the conversion guide:
-
-- [Generic conversion procedure](../../conversion/README.md)
+- [Test 3 instructions](../REAL_PRINTER.md)
 - [SV08 worked example](../../conversion/sv08.md)
 - [Voron worked example](../../conversion/voron.md)
+- [Generic conversion guide](../../conversion/README.md)
 
-The usual pattern is: delete the stock extruder/fan/probe/macros and the stock
-toolhead MCU, keep the motion config, then add `[mcu Hydra]` and optionally
-`[mcu toolhead]`. For `[save_variables]`, keep exactly one copy.
-
-## Step 5 — Run Test 3
-
-Once your edited copy is in `real_host/`, follow
-[REAL_PRINTER.md](../REAL_PRINTER.md). A pass means our package loads cleanly
-on top of your machine's configuration. It does not mean the machine will work
-without the hardware commissioning steps in the main README.
+Then Test 3 checks the result. Your originals stay in this folder so you can
+always start again.

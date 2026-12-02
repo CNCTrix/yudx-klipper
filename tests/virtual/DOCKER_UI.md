@@ -1,51 +1,66 @@
-# Test 2 — UI-side virtual test (Docker Klipper + Moonraker + Mainsail)
+# Test 2 — Mainsail and Moonraker (the web page)
 
-This is **Test 2**. Test 1 (`README.md` in this folder) checks our Klipper
-config and macros. Test 2 checks the **web UI stack**: Moonraker, Mainsail and
-the console. Test 3 (`REAL_PRINTER.md`) checks integration with a real printer
-config.
+This test has **nothing to do with the YUDX files**. It checks that the normal
+Klipper web interface works on your computer. Think of it as a pretend printer
+running inside a box on your computer.
 
-It runs on Windows 11 with Docker Desktop (WSL2 backend), or on any Linux
-machine with Docker. It does not touch any physical printer or Klipper host.
+- **Moonraker** is the behind-the-scenes server that talks to Klipper.
+- **Mainsail** is the web page you open in a browser to control the printer.
+- **Docker** is a program that runs that pretend box. Nothing is installed on
+  a real printer and nothing is flashed.
 
-## What this container actually is
+## Step 1 — Install Docker
 
-`mainsail-crew/virtual-klipper-printer` is one Docker container holding:
+On Windows 11:
 
-- a simulated Klipper printer (a real `klippy.py` talking to a simulated AVR
-  MCU via `simulavr`)
-- **Moonraker** on port **7125** — the actual API Mainsail/Fluidd talk to
-- a dummy webcam on port **8110**
+1. Search the web for **Docker Desktop download** and install it.
+2. Accept the default options. It may ask you to restart.
+3. After restarting, open Docker Desktop once and leave it running.
 
-It does **not** include Mainsail itself. We add a small Mainsail container
-alongside it.
+On Linux, install Docker and Docker Compose from your package manager, then
+make sure your user can run docker commands.
 
-## What it tests, and what it does not
+## Step 2 — Get the pretend-printer project
 
-| Tested | Not tested |
-|---|---|
-| Moonraker starts and parses `moonraker.conf` | Our `toolchanger/` config files (the container uses its own AVR-based config) |
-| Mainsail loads and connects to Moonraker | Real STM32/RP2040 pins, CAN, Hydra, Fly Lite |
-| Console commands and macro buttons work | Real heaters, thermistors, endstops, docking |
-| Spoolman connection and spool picker (if Spoolman is also run) | 120 W power, gear mechanics, tool-change timing |
-| Webcam URLs respond | Any physical condition |
+This is a separate project made by the Mainsail team, not ours.
 
-So this validates the **UI/Moonraker side**, while `test_klippy.py` validates
-the **Klippy config/macros side**. Neither replaces a real printer.
-
-## Setup on Windows 11
-
-1. Install **Docker Desktop** with the WSL2 backend. Reboot if asked.
-2. Clone the virtual printer repo and add a Mainsail service:
+On Windows, open **PowerShell** (Start → type PowerShell → press Enter) and
+type:
 
 ```powershell
 git clone https://github.com/mainsail-crew/virtual-klipper-printer.git
 cd virtual-klipper-printer
 ```
 
-3. Edit `docker-compose.yml` and add this service under `services:`:
+If `git` is not installed, go to the GitHub page in a browser, click the green
+**Code** button, choose **Download ZIP**, unzip it, and open a PowerShell window
+inside the unzipped folder. On Linux, use the same commands as above.
+
+## Step 3 — Replace one file with the exact text below
+
+In File Explorer, open the folder you just downloaded. Find the file called
+`docker-compose.yml`.
+
+1. Right-click it → **Open with** → **Notepad**.
+2. Press **Ctrl+A** to select everything.
+3. Paste this text exactly:
 
 ```yaml
+services:
+  printer:
+    container_name: printer
+    image: ghcr.io/mainsail-crew/virtual-klipper-printer:latest
+    volumes:
+      - ./printer_data:/home/printer/printer_data:delegated,Z
+    ports:
+      - "7125:7125"
+      - "8110:8080"
+    networks:
+      - dev_net
+    tmpfs:
+      - /tmp:noexec
+      - /home/printer/printer_data/comms:noexec
+
   mainsail:
     image: ghcr.io/mainsail-crew/mainsail
     container_name: mainsail
@@ -55,9 +70,28 @@ cd virtual-klipper-printer
       - "./mainsail/config.json:/usr/share/nginx/html/config.json"
     networks:
       - dev_net
+
+networks:
+  dev_net:
+    driver: bridge
 ```
 
-4. Create `mainsail/config.json` in the same folder:
+4. Press **Ctrl+S** to save, then close Notepad.
+
+What this file does: it tells Docker to start two pretend machines — one with
+Klipper + Moonraker, and one with the Mainsail web page.
+
+## Step 4 — Create the Mainsail settings file
+
+Still inside the `virtual-klipper-printer` folder:
+
+1. Make a new folder called `mainsail`.
+2. Inside it, make a new text file called `config.json`.
+
+   On Windows, make sure it is really called `config.json`, not
+   `config.json.txt`. In Notepad, choose **Save as type: All files**.
+
+3. Open it and paste:
 
 ```json
 {
@@ -68,59 +102,50 @@ cd virtual-klipper-printer
 }
 ```
 
-5. Start both containers:
+4. Save and close.
+
+This tells Mainsail where to find the pretend printer.
+
+## Step 5 — Start it
+
+In PowerShell, make sure you are still inside the `virtual-klipper-printer`
+folder, then type:
 
 ```powershell
 docker compose up -d
-docker ps
 ```
 
-6. Open in a browser:
+Docker will download the pieces the first time. This can take several minutes.
 
-- **Mainsail:** `http://localhost:8081`
-- **Moonraker API:** `http://localhost:7125`
-- **Webcam stream:** `http://localhost:8110/?action=stream`
+`up` means start. `-d` means "run in the background", so you can close the
+window.
 
-In Mainsail, open the Console tab. You should see a connected printer with
-the simulated MCU. This is where you would confirm that console commands and
-macro buttons behave normally in the UI.
+## Step 6 — Open the web page
 
-To stop everything: `docker compose down`.
+Open your browser and type these addresses:
 
-## Important limitation: this is not our config
+| What | Address |
+|---|---|
+| Mainsail web page | `http://localhost:8081` |
+| Moonraker behind-the-scenes API | `http://localhost:7125` |
+| Pretend webcam | `http://localhost:8110/?action=stream` |
 
-The container's `printer.cfg` is the project's own AVR/simulavr example. It
-does **not** contain our `toolchanger/` files, and you cannot drop those files
-in unchanged — they use STM32 and RP2040 pin names (`Hydra:PE9`,
-`toolhead:gpio24`) that do not exist on the simulated AVR MCU.
+In Mainsail, look for a **Console** tab. Click it. It should behave like a
+normal Klipper console. Type `STATUS` and press Enter — the pretend printer
+should answer.
 
-That is why two tests are needed:
+## Step 7 — Stop it
 
-- **`test_klippy.py`** validates our actual config files with the right MCU
-  dictionaries.
-- **This container** validates that Moonraker/Mainsail and the console work.
+When you are finished, in PowerShell in the same folder, type:
 
-If you later want our macros visible in Mainsail, the next step would be a
-separate AVR-pin-adapted copy of the config for this container. That is extra
-work and is not done here.
-
-## Spoolman (optional)
-
-To check the spool UI, run Spoolman separately (for example with Docker on
-port 7912) and put this in the container's `moonraker.conf`:
-
-```ini
-[spoolman]
-server: http://host.docker.internal:7912
+```powershell
+docker compose down
 ```
 
-(`host.docker.internal` reaches a service running on the Windows host from
-inside Docker. On Linux use the host's actual IP or `network_mode: host`.)
-Restart the container, then Mainsail should offer the spool picker. Our
-`SET_TOOL_SPOOL` / `SET_ACTIVE_SPOOL` macros still live in Klippy, not here.
+That turns everything off. Nothing on your computer is damaged.
 
-## Sources
+## What Test 2 proves, and what it does not
 
-- [virtual-klipper-printer](https://github.com/mainsail-crew/virtual-klipper-printer)
-- [Mainsail Docker setup](https://docs.mainsail.xyz/setup/getting-started/docker)
-- [Spoolman](https://github.com/Donkie/Spoolman)
+It proves the web page and Moonraker work. It does **not** load our YUDX files.
+The pretend printer uses its own example configuration. Our files are checked
+in Test 1 and Test 3.
