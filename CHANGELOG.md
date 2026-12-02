@@ -21,6 +21,7 @@ decision can be traced back to the revision that introduced it.
 | R12 | 2026-12-02 | `d42861e` | Virtual tests numbered 1-3; unified Linux/Windows setup; bring-your-own-config folder with download and conflict-report steps |
 | R13 | 2026-12-02 | `b9d52ff` | All virtual test guides rewritten in plain English with word-by-word explanations, exact commands, where to paste files, and what to expect |
 | R14 | 2026-12-02 | `52fd695` | Test guides expanded to absolute-beginner level: terminal basics, where to click, how to paste, when to press Enter, and expected screen output at each step |
+| R15 | 2026-12-02 | `4543165` | Added `tests/virtual/GETTING_HELP.md` with GitHub Issues instructions; removed wording that assumed the reader could contact the author directly |
 
 ---
 
@@ -420,5 +421,17 @@ Every step now says:
 `make menuconfig` includes arrow-key/Space/Enter/Q/Y instructions. Docker
 includes File Explorer/Notepad editing steps and complete files to paste.
 Test 3 includes shifting-click instructions for deleting config blocks.
+
+## R15 — Getting help (2026-12-02)
+
+One commit, `4543165`.
+
+- `tests/virtual/GETTING_HELP.md` (new): explains how any user can report a
+  failed test through GitHub Issues — how to copy or screenshot the error,
+  which page to open, what to put in the title and body, and what private
+  information to remove.
+- The test guides no longer say "send it to me". They link to the help guide
+  instead, so the instructions work for everyone, not just the repository
+  owner.
 
 *Entries are appended at the bottom as new revisions land.*
