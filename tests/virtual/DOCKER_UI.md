@@ -1,8 +1,9 @@
-# UI-side virtual test: Docker Klipper + Moonraker + Mainsail
+# Test 2 — UI-side virtual test (Docker Klipper + Moonraker + Mainsail)
 
-This is the **second** virtual test. The first (`README.md` in this folder)
-checks our Klipper config and macros. This one checks the **web UI stack**:
-Moonraker, Mainsail and the console.
+This is **Test 2**. Test 1 (`README.md` in this folder) checks our Klipper
+config and macros. Test 2 checks the **web UI stack**: Moonraker, Mainsail and
+the console. Test 3 (`REAL_PRINTER.md`) checks integration with a real printer
+config.
 
 It runs on Windows 11 with Docker Desktop (WSL2 backend), or on any Linux
 machine with Docker. It does not touch any physical printer or Klipper host.

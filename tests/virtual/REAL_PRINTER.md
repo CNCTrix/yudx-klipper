@@ -1,8 +1,8 @@
-# Integration test with an existing printer config
+# Test 3 — Integration with an existing printer config
 
-This is the third virtual test. The first two check the package in isolation;
-this one answers: **"what happens when we add this repo to a printer that
-already has a working Klipper config?"**
+This is **Test 3**. Tests 1 and 2 check the package in isolation; this one
+answers: **"what happens when we add this repo to a printer that already has a
+working Klipper config?"**
 
 Any existing Klipper machine works for this — a Voron, a Tronxy, a factory
 printer that has been converted, or an SV08 running on a Pi 5. Those names are
