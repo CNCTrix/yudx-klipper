@@ -1,28 +1,24 @@
-# Test 3 — Add our files to a real printer setup
+# Test 3 — adding our files to a real printer config, step by step
 
-This is the test that most resembles what a real person does: take a working
-printer configuration, remove the stock single-tool parts, and add our YUDX
-files.
+Read [Part 0 of Test 1](README.md#part-0--how-to-use-this-guide) first. It explains
+copying, pasting and pressing Enter. Use the same rules here.
 
-You need the same Linux setup as Test 1. If Test 1 worked, you are ready.
+This test answers one question: **"Will our files load when they are added to
+an existing printer configuration?"** No hardware is involved.
 
-## Step 1 — Pick a starting config
+---
 
-Choose one:
+## Step 1 — Choose a starting configuration
 
-- one of the ready-made snapshots in `tests/virtual/examples/`
-- or your own files from `tests/virtual/my_printer/`
+Pick one of these:
 
-Make a **copy** into this folder:
+- a ready-made snapshot in `tests/virtual/examples/`
+- your own files in `tests/virtual/my_printer/`
 
-```text
-tests/virtual/real_host/
-```
+We will work on a **copy**. The original stays untouched.
 
-If the folder does not exist, create it. Everything you edit in `real_host/` is
-a copy — the original stock snapshot or your own downloaded files stay safe.
-
-Example using Linux commands:
+Open the Linux terminal and type these commands **one at a time** (copy, paste,
+Enter, wait):
 
 ```bash
 cd ~/yudx-klipper
@@ -30,18 +26,28 @@ mkdir -p tests/virtual/real_host
 cp -r tests/virtual/examples/voron2_octopus/* tests/virtual/real_host/
 ```
 
-Replace `voron2_octopus` with `trident_octopus` or `sv08`, or copy from
-`my_printer/config/` instead.
+The last command copies the Voron 2.4 example. If you want a different one,
+replace `voron2_octopus` with `trident_octopus` or `sv08`.
 
-## Step 2 — See what clashes
+To use your own files instead, the last command becomes:
 
-Type:
+```bash
+cp -r tests/virtual/my_printer/* tests/virtual/real_host/
+```
+
+No text appears after `cp` — that means success.
+
+---
+
+## Step 2 — See which parts clash
+
+Copy this line, paste it, press Enter:
 
 ```bash
 python tests/virtual/check_conflicts.py tests/virtual/real_host
 ```
 
-You will see a list like this:
+You will see a report like:
 
 ```text
 Sections defined by both your config and this package:
@@ -50,90 +56,144 @@ Sections defined by both your config and this package:
   [probe]     yours: printer.cfg  package: 00_config.cfg
 ```
 
-This is just reporting. It changes nothing. Each listed item is something that
-must be dealt with in your copied `printer.cfg`.
+Nothing is changed by this report. It is only a list.
 
-## Step 3 — Edit the copy
+Write down or remember every name it prints.
 
-Open `tests/virtual/real_host/printer.cfg` in a text editor (Notepad is fine).
+---
 
-For **each** section the report listed, delete that whole block from the copy.
-A block starts with a line like `[extruder]` and ends when the next `[section]`
-starts. Be careful not to delete neighbouring sections.
+## Step 3 — Open the copied config in Notepad
 
-Also delete or change these common items:
+The file we edit is:
 
-- the old extruder macro and its TMC driver section
-- the old `START_PRINT` and `END_PRINT` macros — ours replace them
-- `T0`, `T1`, … up to the number of tools the stock printer had
-- `PAUSE`, `RESUME`, `CANCEL_PRINT` if your stock macros define them
+```text
+tests/virtual/real_host/printer.cfg
+```
+
+**On Windows:** open File Explorer and paste this into the address bar:
+
+```text
+\\wsl$\Ubuntu\home\<your-name>\yudx-klipper\tests\virtual\real_host
+```
+
+Replace `<your-name>` with your Linux username. Right-click `printer.cfg` →
+**Open with** → **Notepad**.
+
+**On Linux:** you can use a text editor such as `nano`, or open the file from
+your file manager. If you want, tell me which editor you have and I will give
+exact key presses.
+
+---
+
+## Step 4 — Delete the clashing blocks
+
+A "block" starts with a line in square brackets, like `[extruder]`, and ends
+just before the next line that also starts with `[`.
+
+For **every** section name the report printed in Step 2:
+
+1. Scroll to that `[name]` line in Notepad.
+2. Click at the start of that line.
+3. Hold down **Shift** and click at the start of the next `[name]` line.
+4. Press **Delete**.
+
+That removes the whole block. Do this one block at a time, then save with
+**Ctrl + S**.
+
+Also remove these even if the report did not list them, because they do the
+same job as our files:
+
+- old `START_PRINT` and `END_PRINT` macros
+- `T0`, `T1`, `T2` … up to the number of tools the stock printer had
+- `PAUSE`, `RESUME`, `CANCEL_PRINT`
 - `CLEAN_NOZZLE`, `LOAD_FILAMENT`, `UNLOAD_FILAMENT`
-- the stock toolhead MCU section and its `extra_mcu:` pins, if your printer has
-  one (the SV08 does)
-- `[probe]` — our package supplies its own Omron probe
+- the stock toolhead MCU section and any `extra_mcu:` pin lines (SV08 has this)
+- the old `[probe]` section
 
-**Keep** the printer's motion setup: `[printer]`, X/Y/Z steppers, bed heater,
-endstops, `QUAD_GANTRY_LEVEL` or `Z_TILT_ADJUST`, `BED_MESH_CALIBRATE`,
-`[virtual_sdcard]`, `[pause_resume]`, display and fan sections that are not
-toolhead parts.
+**Keep** all motion settings: `[printer]`, steppers, bed heater, endstops,
+`QUAD_GANTRY_LEVEL` or `Z_TILT_ADJUST`, `BED_MESH_CALIBRATE`,
+`[virtual_sdcard]`, `[pause_resume]`, display and electronics fans.
 
-For `[save_variables]`, keep exactly one copy. Either keep yours and delete the
-one in our `00_config.cfg`, or delete yours and keep ours.
+For `[save_variables]`, keep only one: either yours or ours. If you keep yours,
+delete the block from our `00_config.cfg`.
 
-Detailed, printer-specific lists are in:
+More detail for specific printers:
 
-- [SV08 conversion example](../../conversion/sv08.md)
-- [Voron conversion example](../../conversion/voron.md)
-- [Generic conversion procedure](../../conversion/README.md)
+- [SV08 example](../../conversion/sv08.md)
+- [Voron example](../../conversion/voron.md)
+- [Generic conversion guide](../../conversion/README.md)
 
-## Step 4 — Add our files to the copy
+---
 
-At the **bottom** of the copied `printer.cfg`, add exactly this line:
+## Step 5 — Add the include line
+
+Scroll to the **very bottom** of the copied `printer.cfg`, click at the end,
+press Enter to make a new line, and type exactly:
 
 ```ini
 [include ../generated/*.cfg]
 ```
 
-This tells Klipper to read the generated copy of our `toolchanger/` files.
-Those were made in Test 1 by `prepare.py`. If you changed anything in
-`toolchanger/`, run `prepare.py` again before doing this test.
+Press **Ctrl + S** to save.
 
-## Step 5 — Make the test script
+This line makes Klipper read the test copies of our files that Test 1 created.
+If you changed anything in `toolchanger/`, run `prepare.py` again (Test 1,
+Step B8) before continuing.
 
-In `tests/virtual/real_host/`, make a new text file called `yudx.test` with
-these two lines:
+---
+
+## Step 6 — Create the test script
+
+In the same folder, make a new text file called `yudx.test`.
+
+**On Windows:** right-click in the folder → **New** → **Text Document** → name
+it `yudx.test`. Open it in Notepad and paste:
 
 ```text
 DICTIONARY stm32f103.dict Hydra=stm32f446.dict toolhead=rp2040.dict
 CONFIG printer.cfg
+TEST_DOCK TOOL=0 DRY=1
+CHANGE_TOOL TOOL=1
+PAUSE
+RESUME
+CANCEL_PRINT
 ```
 
-The first line says which pretend boards to use. Change the first name if your
-printer's mainboard is not STM32F103:
+Save with **Ctrl + S**.
 
-- BTT Octopus / Hydra-style boards → `stm32f446.dict`
+The first line says which pretend boards to use. Change the first name if your
+mainboard is not STM32F103:
+
+- BTT Octopus or Hydra-style board → `stm32f446.dict`
 - SV08 mainboard → `stm32f103.dict`
 
-If you are testing **direct wiring** with no Fly Lite board, remove
-`toolhead=rp2040.dict` from that line.
+If testing **direct wiring** without a Fly Lite board, remove
+`toolhead=rp2040.dict` from that first line.
 
-Below those two lines you can add the same commands as the normal Test 1 script
-(`TEST_DOCK TOOL=0 DRY=1`, `CHANGE_TOOL TOOL=1`, `PAUSE`, `RESUME`,
-`CANCEL_PRINT`). If you leave them out, the test only checks that the config
-loads.
+---
 
-## Step 6 — Run it
+## Step 7 — Run Test 3
+
+Copy this whole line, paste it into the terminal, press Enter, and wait:
 
 ```bash
-cd ~/klipper
 ~/klippy-env/bin/python scripts/test_klippy.py -d ~/yudx-klipper/tests/virtual/dict ~/yudx-klipper/tests/virtual/real_host/yudx.test -v
 ```
 
-`All 1 test cases passed` means our files loaded cleanly on top of that printer
-config. An error message points to the exact line that still needs fixing.
+### Success
 
-## Step 7 — What this proves
+The last lines include:
 
-It proves the **configuration** works together. It does not prove the printer
-will heat, move or dock correctly. Those checks need the real machine and are
-covered by the commissioning steps in the main README.
+```text
+All 1 test cases passed
+```
+
+### Failure
+
+You will see the exact line that still needs fixing. Copy all the text and send
+it to me.
+
+## What this proves
+
+It proves the configuration files work together. It does not prove the printer
+will heat, move or dock correctly. Those checks need the real machine.

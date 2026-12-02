@@ -1,95 +1,163 @@
-# Virtual tests — plain-English start here
+# Test 1 — from zero, one key at a time
 
-## What this is really about
+This guide assumes you have **never** used a terminal before. Read Part 0 first.
+Part 0 teaches you how to type commands. Part A sets up the computer. Part B runs
+the test.
 
-These tests let you check our configuration files **without owning any of the
-hardware**. Nothing is connected to your real printer. We are only asking:
-
-- "Will Klipper read these files without complaining?"
-- "Will the macros run without an error?"
-- "Will this config drop onto an existing printer's setup?"
-
-Think of it like proof-reading a recipe before you cook. It does not prove the
-cake will taste good, but it catches missing ingredients and nonsense
-instructions.
-
-## The three tests
-
-| Test | What it does | Where the instructions are |
-|---|---|---|
-| **Test 1** | Loads our config and runs the main macros | This file, Part B |
-| **Test 2** | Starts the Mainsail web page and Moonraker | [DOCKER_UI.md](DOCKER_UI.md) |
-| **Test 3** | Adds our files on top of a real printer's config | [REAL_PRINTER.md](REAL_PRINTER.md) |
-
-Do **Test 1 first**. It catches the most errors.
-
-## A few words you will see
-
-| Word | Plain meaning |
-|---|---|
-| Terminal / console | A text window where you type commands and press Enter |
-| Linux | An operating system, like Windows. Klipper's test tool is made for Linux |
-| WSL2 | A way to run Linux *inside* Windows 11, without deleting Windows |
-| Repo / repository | A folder holding the project (we call it `yudx-klipper`) |
-| Dictionary | A small file describing a pretend circuit board so Klipper knows what pins exist |
-| Macro | A saved Klipper command, like a custom button |
-| `~` | Shortcut for your home folder in Linux (for example `/home/robert`) |
-
-After every command below, **press Enter**.
+There are three tests in this folder. This file explains **Test 1** — the most
+important one. The other two are [Test 2](DOCKER_UI.md) and
+[Test 3](REAL_PRINTER.md).
 
 ---
 
-# Part A — Set up your computer
+# Part 0 — How to use this guide
 
-## If your computer already uses Linux
+## What a terminal is
 
-1. Open a terminal (the black text window).
-2. Copy and paste this, then press Enter:
+A terminal is a plain text window. You type a command, press **Enter**, and the
+computer replies with text. It does not look like a normal app. It does not
+have buttons.
+
+A typical prompt looks like this:
+
+```text
+robert@mycomputer:~$
+```
+
+That `$` is the cursor. It means "type here now".
+
+## The two golden rules
+
+1. **Click inside the terminal window first** before typing or pasting.
+2. **Press Enter after every command.** Nothing happens until you press Enter.
+
+## How to copy a command from this page
+
+Every command is inside a dark box like this:
+
+```bash
+sudo apt update
+```
+
+On GitHub, look at the top-right corner of that dark box. There is a small
+**copy icon** (two little rectangles). Click it. The command is now on your
+clipboard.
+
+If there is no copy icon (for example in the GitHub phone app), press and hold
+on the text, choose **Select all**, then **Copy**.
+
+## How to paste into the terminal
+
+| Computer | How to paste |
+|---|---|
+| Ubuntu terminal (Linux) | Press **Ctrl + Shift + V**, or right-click and choose **Paste** |
+| Windows PowerShell | Right-click and choose **Paste**, or press **Ctrl + V** in newer Windows Terminal |
+
+Do **not** use plain **Ctrl + V** in the Ubuntu terminal — it does not work
+there. Use Ctrl + Shift + V or right-click.
+
+## What "one command at a time" means
+
+This block has two commands:
+
+```bash
+sudo apt update
+sudo apt install -y git python3
+```
+
+You do this:
+
+1. Click in the terminal.
+2. Copy the **first line only**.
+3. Paste it.
+4. Press **Enter**.
+5. Wait until the `$` prompt comes back. It may print lots of text.
+6. Then copy the **second line only**, paste it, press **Enter**, wait again.
+
+Never paste two lines at once unless this guide says so.
+
+## If a password is asked for
+
+Some commands start with `sudo`. The computer may ask:
+
+```text
+[sudo] password for robert:
+```
+
+Type your Linux password and press Enter. While you type, **nothing appears on
+the screen** — not even dots. That is normal. Keep typing, then press Enter.
+
+---
+
+# Part A — Set up the computer
+
+## Option A — Your computer already runs Linux
+
+1. Open a terminal. On most Linux systems press **Ctrl + Alt + T**, or find
+   "Terminal" in the applications menu.
+2. Click inside the terminal window.
+3. Copy this single line, paste it, press Enter, and wait for the prompt to
+   return:
 
    ```bash
    sudo apt update
    ```
 
-   It refreshes the list of available programs. Type your password if asked.
-
-3. Copy and paste this, then press Enter:
+4. Copy this single line, paste it, press Enter, and wait. It installs the
+   programs we need and can take several minutes:
 
    ```bash
    sudo apt install -y git python3 python3-virtualenv python3-serial make gcc libncurses-dev
    ```
 
-   This installs the tools we need. It may take a few minutes.
+5. Go to "Steps both computers do" below.
 
-4. Continue with "Steps both computers do" below.
+## Option B — Your computer runs Windows 11
 
-## If your computer uses Windows 11
+We will install a Linux system *inside* Windows. Windows stays installed.
+Nothing is deleted.
 
-1. Click the **Start** button, type **PowerShell**, right-click it, choose
-   **Run as administrator**.
-2. Copy and paste this, then press Enter:
+1. Click the **Start** button (the Windows logo, bottom middle of the screen).
+2. Type the word **PowerShell**.
+3. In the search results, find **Windows PowerShell** or **PowerShell**.
+4. **Right-click** it and choose **Run as administrator**. A window opens.
+5. Click inside that window.
+6. Copy this line, paste it (right-click → Paste), press Enter:
 
    ```powershell
    wsl --install -d Ubuntu-24.04
    ```
 
-3. Restart the computer if it asks.
-4. After restarting, click Start, type **Ubuntu**, and open it.
-5. It will ask you to make a Linux username and password. Write them down.
-6. You now have a Linux terminal. Copy and paste this, then press Enter:
+7. Wait. It may say it is installing. If it asks you to restart, restart.
+8. After the restart, click **Start**, type **Ubuntu**, and press Enter.
+9. A new window opens and asks for a **username**. Type a name in lowercase
+   letters, for example `robert`, then press Enter.
+10. It asks for a **password**. Type one, press Enter, type it again to
+    confirm. While typing you will see nothing — that is normal.
+11. You now have a Linux terminal. Copy this line, paste it with
+    **Ctrl + Shift + V**, press Enter:
 
-   ```bash
-   sudo apt update
-   sudo apt install -y git python3 python3-virtualenv python3-serial make gcc libncurses-dev
-   ```
+    ```bash
+    sudo apt update
+    ```
+
+12. Copy this line, paste it, press Enter, and wait several minutes:
+
+    ```bash
+    sudo apt install -y git python3 python3-virtualenv python3-serial make gcc libncurses-dev
+    ```
 
 ## Steps both computers do
 
-You will end up with **two folders inside your Linux home folder**:
+You are now in a Linux terminal. We will create two folders:
 
 - `~/klipper` — the Klipper program
-- `~/yudx-klipper` — our project
+- `~/yudx-klipper` — our YUDX project
 
-Copy these commands one line at a time:
+The symbol `~` means "your home folder". You do not need to type your username.
+
+Do these **four commands one at a time**. For each: copy one line → click the
+terminal → paste → Enter → wait for the `$` prompt to return.
 
 ```bash
 git clone https://github.com/Klipper3d/klipper.git ~/klipper
@@ -98,72 +166,111 @@ virtualenv -p python3 ~/klippy-env
 git clone https://github.com/CNCTrix/yudx-klipper.git ~/yudx-klipper
 ```
 
-What each line does:
+### How to know it worked
 
-1. Downloads Klipper into a folder called `klipper`.
-2. Makes a private Python workspace for Klipper (called `klippy-env`).
-3. Installs the Python pieces Klipper needs into that workspace.
-4. Downloads our project into a folder called `yudx-klipper`.
+Type this command, press Enter:
 
-On Windows/WSL, do **not** put these folders in `C:\...`. Keep them in Linux,
-which is what `~` means. You can still see them from Windows at
-`\\wsl$\Ubuntu\home\<your-name>\yudx-klipper`.
+```bash
+ls
+```
+
+You should see `klipper` and `yudx-klipper` in the list of names printed. If one
+is missing, stop and tell me what the screen says.
 
 ---
 
 # Part B — Test 1, step by step
 
-## Step 1 — Make three pretend boards
+We will now make three small files. Each one describes a pretend circuit board.
+Klipper needs them because there is no real board plugged in.
 
-Klipper needs to know what kind of circuit boards it is talking to. We give it
-three descriptions (dictionaries). We are **not** flashing anything to real
-boards.
+## Step B1 — Move into the Klipper folder
 
-### Make the first description
+Copy this line, paste it, press Enter:
 
-1. In the terminal, type:
+```bash
+cd ~/klipper
+```
 
-   ```bash
-   cd ~/klipper
-   mkdir -p ~/yudx-klipper/tests/virtual/dict
-   make menuconfig
-   ```
+The prompt changes so it shows you are in `klipper`. That is how you know it
+worked.
 
-2. A blue menu appears. Use the arrow keys to move. Use **Space** to tick a
-   box. Use **Enter** to open a menu. Set these exactly:
+## Step B2 — Make a folder for the pretend boards
 
-   - tick **Enable extra low-level configuration options**
+Copy this line, paste it, press Enter:
+
+```bash
+mkdir -p ~/yudx-klipper/tests/virtual/dict
+```
+
+No text appears. That means success. The folder was created.
+
+## Step B3 — Open the settings screen for the first pretend board
+
+Copy this line, paste it, press Enter:
+
+```bash
+make menuconfig
+```
+
+A blue-grey menu appears. **Use the keyboard, not the mouse.**
+
+### How to move in this menu
+
+| Key | What it does |
+|---|---|
+| Up / Down arrow | Move the highlight |
+| Enter | Open a menu or choose an item |
+| Space | Tick or untick a checkbox |
+| Q | Leave the menu |
+| Y | Save after leaving |
+
+### Set these exactly
+
+1. Use the down arrow until **Enable extra low-level configuration options**
+   is highlighted. Press **Space**. A `*` appears. That means ticked.
+2. Move to **Micro-controller Architecture** and press **Enter**. A list opens.
+   Choose **STMicroelectronics STM32** with the arrow keys and press Enter.
+3. Move to **Processor model**, press Enter, choose **STM32F103**, press Enter.
+4. Move to **Bootloader offset**, press Enter, choose **No bootloader**, press
+   Enter.
+5. Move to **Clock Reference**, press Enter, choose **8 MHz crystal**, press
+   Enter.
+6. Move to **Communication interface**, press Enter, choose **USB (on
+   PA11/PA12)**, press Enter.
+7. Press **Q**. It asks to save. Press **Y**.
+
+You are back at the `$` prompt.
+
+## Step B4 — Build it and save its description
+
+Do these three commands one at a time — copy, paste, Enter, wait:
+
+```bash
+make clean
+make
+cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/stm32f103.dict
+```
+
+`make clean` removes old leftovers. `make` builds the description file and
+prints a lot of text for about a minute. That is normal. `cp` copies the
+finished description into the folder we made in B2.
+
+## Step B5 — Second pretend board
+
+1. Type `make menuconfig` and press Enter.
+2. Set only these items:
+
    - **Micro-controller Architecture** → STMicroelectronics STM32
-   - **Processor model** → STM32F103
+   - **Processor model** → STM32F446
    - **Bootloader offset** → No bootloader
    - **Clock Reference** → 8 MHz crystal
-   - **Communication interface** → USB (on PA11/PA12)
+   - **Communication interface** → CAN bus (USB is also fine)
 
-3. Press **Q** to leave the menu, then **Y** to save.
-
-4. Build it and copy the description:
-
-   ```bash
-   make clean
-   make
-   cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/stm32f103.dict
-   ```
-
-   `make` prints lots of text for a minute. That is normal.
-
-### Make the second description
-
-1. Type `make menuconfig`.
-2. Set:
-
-   - Architecture → STMicroelectronics STM32
-   - Processor model → STM32F446
-   - Bootloader offset → No bootloader
-   - Clock Reference → 8 MHz crystal
-   - Communication interface → CAN bus (or USB, either is fine)
+   Leave the "Enable extra low-level configuration options" box ticked.
 
 3. Press **Q**, then **Y**.
-4. Type:
+4. Do these three commands one at a time:
 
    ```bash
    make clean
@@ -171,18 +278,18 @@ boards.
    cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/stm32f446.dict
    ```
 
-### Make the third description
+## Step B6 — Third pretend board
 
-1. Type `make menuconfig`.
-2. Set:
+1. Type `make menuconfig` and press Enter.
+2. Set only these items:
 
-   - Architecture → Raspberry Pi RP2040/RP235x
-   - Processor model → rp2040
-   - Bootloader offset → 16KiB bootloader
-   - Communication interface → CAN bus
+   - **Micro-controller Architecture** → Raspberry Pi RP2040/RP235x
+   - **Processor model** → rp2040
+   - **Bootloader offset** → 16KiB bootloader
+   - **Communication interface** → CAN bus
 
 3. Press **Q**, then **Y**.
-4. Type:
+4. Do these three commands one at a time:
 
    ```bash
    make clean
@@ -190,78 +297,70 @@ boards.
    cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/rp2040.dict
    ```
 
-You should now have three files in
-`~/yudx-klipper/tests/virtual/dict/`: `stm32f103.dict`, `stm32f446.dict`,
-`rp2040.dict`.
+## Step B7 — Check the three files exist
 
-## Step 2 — Prepare our config for testing
+Copy this line, paste it, press Enter:
 
-Our real config contains placeholders like `__PROBE_PIN__` that must be real
-pins before Klipper will read them. The preparation script makes **test copies**
-with safe values. It never changes the real files.
+```bash
+ls ~/yudx-klipper/tests/virtual/dict
+```
 
-Type:
+You should see exactly:
+
+```text
+rp2040.dict  stm32f103.dict  stm32f446.dict
+```
+
+If one is missing, go back to that step.
+
+## Step B8 — Make test copies of our config
+
+Our real config has placeholders like `__PROBE_PIN__`. Klipper will not read
+them. The preparation script makes **copies** with safe values. It never
+changes the real files.
+
+Do these two commands one at a time:
 
 ```bash
 cd ~/yudx-klipper
 python tests/virtual/prepare.py
 ```
 
-It prints a line for every file it copies. A new folder called `generated/`
-appears inside `tests/virtual/`. That folder is ignored by Git.
+You will see a line for each file it copies, each ending in `.cfg`. That is
+success. A new folder called `generated/` now exists.
 
-If you later change anything in `toolchanger/`, run this command again.
+## Step B9 — Run the test
 
-## Step 3 — Run Test 1
-
-Type these three lines, one at a time:
+Copy this **whole line** (it is one command), paste it, and press Enter:
 
 ```bash
-cd ~/klipper
 ~/klippy-env/bin/python scripts/test_klippy.py -d ~/yudx-klipper/tests/virtual/dict ~/yudx-klipper/tests/virtual/yudx.test -v
 ```
 
-What that long line does: it starts Klipper with the pretend boards, reads our
-config, and runs a short list of commands (dock test, tool change, pause,
-resume, cancel).
+It may print many lines. Wait for it to finish.
 
-### What you should see
+### What success looks like
 
-At the end:
+The last lines include:
 
 ```text
 All 1 test cases passed
 ```
 
-That means the config loaded and the macros ran without errors.
-
 ### If it fails
 
-The screen will show the exact line that broke. Copy the **whole** output into
-a text file and send it to me. Do not try to guess the fix alone.
+You will see a line describing the error. Copy **everything** on the screen
+into a text file and send it to me. I will tell you exactly what to change.
 
-## What Test 1 cannot tell you
+## What Test 1 does not check
 
-Nothing here gets hot, moves, or talks to a real CAN bus. It only checks the
-instruction files. Real heaters, wires, docking and timing are checked later
-on the actual machine.
-
----
-
-# Where your own printer's files go
-
-If you are converting a real printer, use the folder
-[`my_printer/`](my_printer/README.md). It explains, very slowly, how to copy
-`printer.cfg` and its included files from your printer into that folder, and
-how to see which parts of your config clash with ours.
-
-Then follow [Test 3](REAL_PRINTER.md).
+No heat, no motors, no real wiring, no CAN bus, no fuse limits. It only checks
+that the instruction files make sense and the macros run.
 
 ---
 
-# Part C — Tests 2 and 3
+# Next
 
-- [Test 2 — Mainsail and Moonraker](DOCKER_UI.md): completely different; it is
-  about the web page, not our config. Use Docker.
-- [Test 3 — Your printer's config](REAL_PRINTER.md): uses the same Linux setup
-  as Test 1, plus a copy of a real config.
+- [Test 2 — Mainsail web page](DOCKER_UI.md)
+- [Test 3 — your own printer config](REAL_PRINTER.md)
+- [Where to put your own printer files](my_printer/README.md)
