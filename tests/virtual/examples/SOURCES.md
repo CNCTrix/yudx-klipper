@@ -22,9 +22,11 @@ Fetched 2026-12-02.
 - The Voron 2.4 and Trident examples are self-contained single-file configs for
   a BigTreeTech Octopus (STM32F446). They therefore need an `stm32f446.dict`
   data dictionary for `[mcu]` in the integration test.
-- The SV08 example has two MCUs: `[mcu]` and `[mcu extra_mcu]`. Both are
-  STM32F103, so the `DICTIONARY` line needs `extra_mcu=<same-f103-dict>` in
-  addition to the default dictionary.
+- The SV08 example shows the **stock** machine: two STM32F103 MCUs, `[mcu]` and
+  `[mcu extra_mcu]`. The YUDX conversion removes that factory toolhead board,
+  so delete `[mcu extra_mcu]` and its pin references. What remains is the
+  mainboard `[mcu]` (STM32F103), plus Hydra and optionally the Mellow Fly Lite.
+  Do not add an `extra_mcu` dictionary for a converted machine.
 - `sv08/timelapse.cfg` in this fixture is a **stub**. The upstream file is a
   symlink target string (`/home/sovol/moonraker-timelapse/klipper_macro/timelapse.cfg`),
   which is not a parseable Klipper config. The stub keeps the include line

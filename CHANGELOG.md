@@ -325,7 +325,9 @@ One commit, `36823eb`.
   - `tests/virtual/examples/` (new): three third-party config snapshots —
     Voron 2.4 (Octopus), Voron Trident (Octopus) and SV08 (two STM32F103 MCUs)
     — used strictly as test fixtures for the integration test. `SOURCES.md`
-    records upstream URLs, branches and the SV08 timelapse stub.
+    records upstream URLs, branches and the SV08 timelapse stub. Corrected
+    the MCU count for a converted machine: the stock factory toolhead MCU is
+    removed, leaving mainboard + Hydra, plus the Fly Lite only when fitted.
   - `tests/virtual/DOCKER_UI.md` (new): second virtual test covering the
     Moonraker/Mainsail side with the `mainsail-crew/virtual-klipper-printer`
     Docker container plus a Mainsail service on port 8081. Documents Windows
