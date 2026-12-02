@@ -286,5 +286,12 @@ Two commits:
   - `wiring/README.md`: added `toolhead:__E_UART_PIN__` to the moving-toolhead
     parts table, and noted that it belongs to the commented `[tmc2209
     extruder]` example in `tool_0.cfg`.
+  - `README.md`: new "Spoolman and touch-screen choices" section. Explains
+    that Mainsail/Fluidd consoles run the `SET_TOOL_SPOOL` /
+    `SET_ACTIVE_SPOOL` macros regardless of touch screen, gives install
+    commands for HelixScreen, GuppyScreen and KlipperScreen, compares their
+    Spoolman support, and explains in plain terms why Helix's per-tool
+    mapping panel may not appear on a macro-based changer while Spoolman
+    tracking still works.
 
 *Entries are appended at the bottom as new revisions land.*

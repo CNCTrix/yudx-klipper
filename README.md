@@ -674,6 +674,73 @@ When Spoolman is not used, leave `spool_id` as `None` — the tool-change
 macros simply skip the Spoolman call. Set `variable_color` manually if
 coloured tool buttons are desired.
 
+## Spoolman and touch-screen choices
+
+Spoolman is a small server that holds your spool inventory — material, colour,
+brand and remaining weight. It runs on the Klipper host or another computer on
+your network (default port **7912**). Moonraker is the bridge between Spoolman
+and Klipper; enable it with the three lines in
+[optional/spoolman_moonraker.conf.example](optional/spoolman_moonraker.conf.example)
+and restart Moonraker. Links to the Spoolman install docs are at the end.
+
+### Using the Klipper console
+
+**Mainsail and Fluidd both have a Console tab.** Commands typed there run
+inside Klipper, so they call our macros. This works no matter which touch
+screen you use — and you don't need a touch screen at all.
+
+```text
+SET_TOOL_SPOOL TOOL=2 ID=15     ; assign Spoolman spool 15 to T2
+CLEAR_TOOL_SPOOL TOOL=2         ; remove the assignment
+SET_ACTIVE_SPOOL ID=15          ; make spool 15 the active spool
+CLEAR_ACTIVE_SPOOL              ; clear the active spool
+_TCH_HELP                       ; list the available macros
+```
+
+Assignments are saved in `variables.cfg` and restored on startup. Every `Tn`
+macro calls `SET_ACTIVE_SPOOL`, so the active spool changes with every tool
+change and Spoolman charges the filament to the right spool.
+
+### Touch-screen options (optional)
+
+A browser-based Mainsail or Fluidd already gives you the console and spool
+assignment. A local touch screen is a convenience, not a requirement.
+
+| Screen | Spoolman support | Per-tool spool assignment in the screen UI | Notes |
+|---|---|---|---|
+| **HelixScreen** | Yes — deep integration. Connects from Settings → Devices → Spoolman and configures Moonraker for you. Inventory, weights, active spool, labels. | Its per-tool "filament mapping" panel only appears for toolchanger systems it recognises (the viesturz `[toolchanger]` object or MedusaHC). This package uses plain `T0`–`T7` macros, so that panel may not appear — use `SET_TOOL_SPOOL` from a console. Helix leaves active-spool switching to macros like ours, so there is no conflict. | Installer turns off other screen programs, e.g. KlipperScreen |
+| **GuppyScreen** | Yes — Spoolman panel with inventory, set active, archive and reload. | No per-tool spool mapping (still an open feature request). Use `SET_TOOL_SPOOL`. | Installer changes init scripts and `printer.cfg` — back up first |
+| **KlipperScreen** | Yes — dedicated Spoolman panel. | No per-tool spool support. Use `SET_TOOL_SPOOL`. | Install from KIAUH or the KlipperScreen docs |
+
+**Install commands** (run on the host that drives the display):
+
+```bash
+# HelixScreen
+curl -sSL https://releases.helixscreen.org/install.sh | sh
+# update later: ... | sh -s -- --update
+
+# GuppyScreen on a Raspberry Pi / Debian host
+wget -O - https://raw.githubusercontent.com/ballaswag/guppyscreen/main/installer-deb.sh | bash
+
+# KlipperScreen — install from KIAUH (Extensions / Screen), not a shell command here
+```
+
+Only one of these screen programs should drive a given display at a time. They
+all talk to the same Moonraker, and Mainsail/Fluidd in a browser keep working
+alongside them.
+
+**What still works if Helix's per-tool panel doesn't appear:** the actual
+tracking. Spoolman/Moonraker is the ledger; the touch screen is only a window
+onto it. Our `Tn` macros still call `SET_ACTIVE_SPOOL`, so filament is charged
+to the assigned spool at every tool change, and Helix's own docs say they leave
+active-spool switching alone on printers whose macros do it. You lose a
+convenience screen, not the function.
+
+Links: [Spoolman](https://github.com/Donkie/Spoolman) ·
+[HelixScreen](https://helixscreen.org/guide/filament-tracking/) ·
+[GuppyScreen](https://github.com/ballaswag/guppyscreen) ·
+[KlipperScreen docs](https://klipperscreen.readthedocs.io/)
+
 ## Fans and the Hydra 5 V rail
 
 | Fan | Trigger | Notes |
