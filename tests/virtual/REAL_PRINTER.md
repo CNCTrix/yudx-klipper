@@ -92,19 +92,9 @@ The Hydra and toolhead dictionaries are still `stm32f446.dict` and
 computer.
 
 For the bundled examples: the two Voron configs use an STM32F446 Octopus, so
-their `[mcu]` can use `stm32f446.dict`. The SV08 snapshot still shows the
-**stock** machine's two STM32F103 MCUs (`[mcu]` and `[mcu extra_mcu]`), but the
-YUDX conversion **removes the factory toolhead board**: delete `[mcu extra_mcu]`
-and every `extra_mcu:` pin reference that belonged to it (extruder, fans,
-probe, sensor, TMC UART). The remaining mainboard is `[mcu]` with the
-`stm32f103.dict` dictionary.
-
-Final MCU count for a converted machine:
-
-- **Direct wiring to the mainboard:** mainboard `[mcu]` + Hydra `[mcu Hydra]` — two MCUs.
-- **With the Mellow Fly Lite:** add `[mcu toolhead]` — three MCUs.
-
-There is no `extra_mcu` in either case.
+their `[mcu]` can use `stm32f446.dict`. The SV08 example has two STM32F103
+MCUs (`[mcu]` and `[mcu extra_mcu]`), so its `DICTIONARY` line needs
+`extra_mcu=<same-f103-dict>` as well as the default dictionary.
 
 ## 5. Create a test script and run it
 
@@ -114,9 +104,6 @@ Copy `yudx.test` to `real_host/yudx.test` and change its first dictionary line:
 DICTIONARY mainboard.dict Hydra=stm32f446.dict toolhead=rp2040.dict
 CONFIG printer.cfg
 ```
-
-For direct wiring without a Fly Lite, drop `toolhead=rp2040.dict` and delete
-`[mcu toolhead]` from the config copy.
 
 Then:
 
