@@ -315,6 +315,9 @@ One commit, `36823eb`.
     user's SV08; the CB1/eMMC is not involved. Documents generating three
     MCU data dictionaries (STM32F103 mainboard, STM32F446 Hydra, RP2040 Fly
     Lite), running `test_klippy.py`, and what simulation cannot test.
+    Added a note that the BTT U2C and Mellow FLY-UTOC-1 contain their own
+    bridge microcontroller but are not Klipper MCUs: no `[mcu]` section and
+    no dictionary, and the virtual test bypasses CAN entirely.
   - `.gitignore` ignores generated config copies and dictionary files.
 
 *Entries are appended at the bottom as new revisions land.*

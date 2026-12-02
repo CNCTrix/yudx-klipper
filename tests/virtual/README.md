@@ -137,6 +137,28 @@ Klipper names an extra MCU from its section header:
 
 The Pi 5 is the host, not an MCU, so it needs no dictionary.
 
+## The USB-to-CAN adapters (BTT U2C / Mellow FLY-UTOC-1)
+
+These **do contain a microcontroller** — the FLY-UTOC-1 uses an
+STM32F072/APM32F072, and the U2C is a similar dedicated bridge chip — but it
+runs **bridge firmware, not Klipper**. From Klipper's point of view the
+adapter is not an MCU:
+
+- There is **no `[mcu ...]` section** for it in `printer.cfg`.
+- It needs **no data dictionary** in this test.
+- On a real machine it appears to Linux as a CAN interface (`can0`), and the
+  Klipper MCUs on the bus (`Hydra`, `toolhead`) carry the `[mcu]` sections.
+
+The virtual harness does not simulate a CAN bus at all. It bypasses the bus by
+giving the Hydra and toolhead MCUs `serial: /dev/null` plus dictionaries, so
+the U2C/UTOC is invisible to this test. Nothing needs to be added to
+`printer.cfg`, `yudx.test` or the dictionary list for it.
+
+What also cannot be tested virtually: `canbus_query.py can0`, UUID discovery,
+bus termination (the 60 Ω check) and the UTOC's 12–24 V power distribution.
+Those need the real adapter, a real CAN bus and the real boards. See
+[`wiring/README.md`](../../wiring/README.md) for that side of the setup.
+
 ## Adding more checks
 
 Edit `yudx.test` and add any command that does not block on a real sensor or
