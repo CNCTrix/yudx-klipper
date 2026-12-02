@@ -32,6 +32,88 @@ Every revision of this package is documented in
 Everything after this section is reference material. Follow these steps
 first, then use the later sections to look things up.
 
+### Step 0 — Set up the host
+
+The **host** is a Linux computer; it is not flashed with Klipper firmware.
+You write an OS image to its storage, then install Klipper, Moonraker and
+Mainsail as software. The printer mainboard, Hydra and toolhead board are
+**separate MCUs** and do get firmware flashed — see "MCU firmware" below.
+
+| Host | What to write/install | Difficulty |
+|---|---|---|
+| Raspberry Pi 4/5 | MainsailOS 64-bit on a quality 32 GB microSD | Easiest — recommended |
+| BTT CB1 / CB2 | BTT's own image (standard Pi images will not boot) | Moderate |
+| CM4 / CM5 | MainsailOS / Raspberry Pi OS to microSD or onboard eMMC | Moderate |
+| Linux PC | Ubuntu/Debian, then Klipper + Moonraker + Mainsail via KIAUH | Easy if you already run Linux |
+
+**Raspberry Pi 4/5**
+
+1. Install [Raspberry Pi Imager](https://www.raspberrypi.com/software/).
+2. Choose **Other specific-purpose OS → 3D printing → MainsailOS (64-bit)**;
+   see the [MainsailOS installation guide](https://docs.mainsail.xyz/mainsailos/getting-started/raspberry-pi/).
+3. In the Imager's advanced settings, set hostname, Wi-Fi, username/password
+   and enable SSH. Write the image to a good 32 GB microSD card.
+4. Boot the Pi, open `http://mainsailos.local` in a browser and SSH in to
+   configure it.
+
+**BTT CB1 / CB2**
+
+These are Allwinner-based boards and need BTT's custom image:
+
+1. Download the image from
+   [CB1 releases](https://github.com/bigtreetech/CB1/releases) or
+   [CB2 releases](https://github.com/bigtreetech/CB2/releases).
+2. Write it to microSD with balenaEtcher, or with Raspberry Pi Imager using
+   **Use Custom**. Before booting, edit `system.cfg` in the `BOOT` partition
+   to add Wi-Fi credentials, or use Ethernet.
+3. Boot, SSH in as `biqu` / `biqu` and change the password immediately.
+4. To move the OS to onboard eMMC, run `sudo nand-sata-install` and choose
+   **Boot From eMMC**. Direct PC flashing (sunxi-fel for CB1, RKDevTool for
+   CB2) is documented in the
+   [BTT CB1/CB2 firmware guides](https://global.bttwiki.com/Software%20Installation.html).
+
+**CM4 / CM5 (Compute Modules)**
+
+A Compute Module needs a carrier/IO board:
+
+- **Lite variants** have no eMMC — write the image to a microSD card on the
+  carrier and boot as with a normal Pi.
+- **eMMC variants** — follow the
+  [official Raspberry Pi flashing guide](https://www.raspberrypi.com/documentation/computers/compute-module.html#flashing-the-compute-module-emmc):
+  seat the module on its IO board, fit the `nRPI_BOOT` ("disable eMMC boot")
+  jumper **before powering on**, connect the USB-slave port to a PC, run
+  [`rpiboot`](https://github.com/raspberrypi/usbboot) so the eMMC appears as
+  a USB drive, flash it with Raspberry Pi Imager (or `dd`), then remove the
+  jumper and power-cycle.
+
+**Linux PC**
+
+Install Ubuntu/Debian normally, then use
+[KIAUH](https://github.com/th33xitus/kiauh) (or the manual steps in the
+[Klipper installation docs](https://www.klipper3d.org/Installation.html)) to
+install Klipper, Moonraker and Mainsail. There is no image to flash.
+
+**MCU firmware (the actual flashing)**
+
+Each MCU is built and flashed separately on the host:
+See the [Klipper firmware instructions](https://www.klipper3d.org/Installation.html#building-and-flashing-the-micro-controller).
+
+```bash
+cd ~/klipper
+make menuconfig   # architecture, processor, clock, CAN or USB
+make
+```
+
+- **USB/DFU boards:** `make flash FLASH_DEVICE=/dev/serial/by-id/...`
+- **SD-card boards:** copy `out/klipper.bin` to a FAT32 card as `firmware.bin`,
+  insert it in the *board's* slot and power-cycle (it becomes `FIRMWARE.CUR`).
+- **CAN boards** (Hydra and toolhead board here): flash
+  [Katapult](https://github.com/Arksine/katapult) first, then use `flashtool.py`
+  as described in the "Firmware reminder" section below.
+
+For this printer that means **three** firmware builds: the printer mainboard,
+the Hydra, and the toolhead board.
+
 1. **Get the files.** Open the repository in a normal web browser — the
    GitHub mobile app does not show the desktop download controls:
    `https://github.com/CNCTrix/yudx-klipper`

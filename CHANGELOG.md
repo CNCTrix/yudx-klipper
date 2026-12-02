@@ -220,6 +220,9 @@ Two commits:
   - `README.md`: added a linear "Start here — install in this order"
     checklist at the top with direct download and mobile-browser
     instructions, so the install flow no longer requires jumping between
-    sections.
+    sections. Includes "Step 0 — Set up the host" covering Raspberry Pi,
+    BTT CB1/CB2, CM4/CM5 and Linux PC, with links to the official BTT,
+    Raspberry Pi and Klipper flashing guides, plus a separate MCU firmware
+    note so host OS installation is not confused with firmware flashing.
 
 *Entries are appended at the bottom as new revisions land.*
