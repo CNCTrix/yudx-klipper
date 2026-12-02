@@ -311,9 +311,9 @@ One commit, `36823eb`.
     simulated heater.
   - `yudx.test` — smoke test running `TEST_DOCK`, `CHANGE_TOOL`, `PAUSE`,
     `RESUME`, `CANCEL_PRINT`, `HEAT_STATUS` and `_TCH_POWER_STATUS`.
-  - `README.md` — assumes the host is a Raspberry Pi 5 (8 GB), as on the
-    user's SV08; the CB1/eMMC is not involved. Documents generating three
-    MCU data dictionaries (STM32F103 mainboard, STM32F446 Hydra, RP2040 Fly
+  - `README.md` — the harness runs on a separate Linux laptop/VM/WSL2 and
+    never touches the user's Pi 5 or SV08. Documents generating three MCU
+    data dictionaries (STM32F103 mainboard, STM32F446 Hydra, RP2040 Fly
     Lite), running `test_klippy.py`, and what simulation cannot test.
     Added a note that the BTT U2C and Mellow FLY-UTOC-1 contain their own
     bridge microcontroller but are not Klipper MCUs: no `[mcu]` section and
