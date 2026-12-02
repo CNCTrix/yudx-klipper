@@ -283,5 +283,8 @@ Two commits:
     because the board only feeds the stepper and two fans — the hotend heater
     stays on Hydra. Kept ≥26 AWG twisted pair for CAN and reserved 18 AWG
     for the case where the hotend is moved onto the toolhead board.
+  - `wiring/README.md`: added `toolhead:__E_UART_PIN__` to the moving-toolhead
+    parts table, and noted that it belongs to the commented `[tmc2209
+    extruder]` example in `tool_0.cfg`.
 
 *Entries are appended at the bottom as new revisions land.*
