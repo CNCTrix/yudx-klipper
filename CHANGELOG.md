@@ -18,6 +18,7 @@ decision can be traced back to the revision that introduced it.
 | R9 | 2026-12-01 | `62e9295` `1da3aea` | Staged unload correction fixed; used tools pre-staged to 170 C idle, JIT preheat from `TOOLS_ORDER`, Orca post-processor generates the order, scheduler gated by estimated watts |
 | R10 | 2026-12-02 | `36823eb` | Virtual Klipper test harness: simulate the config without a printer; MCU dictionaries for mainboard, Hydra and Fly Lite; macro smoke test |
 | R11 | 2026-12-02 | `7a99a6f` | Conversion guide for existing Klipper printers; stock config snapshots stay untouched in `tests/virtual/examples/`, with SV08 and Voron worked examples |
+| R12 | 2026-12-02 | `d42861e` | Virtual tests numbered 1-3; unified Linux/Windows setup; bring-your-own-config folder with download and conflict-report steps |
 
 ---
 
@@ -359,5 +360,21 @@ One commit, `7a99a6f`.
 - The stock snapshots in `tests/virtual/examples/` were restored unmodified —
   they are the "before" inputs. The conversion folder is the "after" procedure,
   and the integration test validates the result.
+
+## R12 — Virtual test restructure (2026-12-02)
+
+One commit, `d42861e`.
+
+- `tests/virtual/README.md` rewritten as a single step-by-step guide. The
+  three tests are now explicitly numbered (Test 1 Klippy config/macros, Test 2
+  Moonraker/Mainsail, Test 3 integration). Linux and Windows 11/WSL2 setup are
+  presented together as alternative routes into the same commands, instead of
+  as separate narratives.
+- `DOCKER_UI.md` and `REAL_PRINTER.md` retitled as Test 2 and Test 3.
+- `tests/virtual/my_printer/README.md` (new, git-ignored working folder): how
+  to download `printer.cfg` and every included file from Mainsail/Fluidd or by
+  `scp`, which files matter, how to run `check_conflicts.py`, and how to work
+  on a copy in `real_host/`. Personal config files are excluded from Git.
+- `.gitignore` ignores `my_printer/*` (except its README) and `real_host/`.
 
 *Entries are appended at the bottom as new revisions land.*
