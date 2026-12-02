@@ -7,13 +7,15 @@ It uses Klipper's own `test_klippy.py` harness. Klippy runs against three
 simulated MCUs described by "data dictionaries" instead of real hardware.
 
 **This test runs on a separate Linux machine — an old laptop is ideal.** It
-does **not** touch your Raspberry Pi 5, your Sovol SV08, or any printer
-hardware. No Moonraker, Mainsail or Klipper service is needed, and nothing is
-flashed. Only the Klipper host source, a Python virtual environment and three
-generated data dictionaries are required.
+does **not** touch any real printer, host or hardware. No Moonraker, Mainsail
+or Klipper service is needed, and nothing is flashed. Only the Klipper host
+source, a Python virtual environment and three generated data dictionaries are
+required.
 
-The SV08 mainboard is represented by a simulated STM32F103 `[mcu]`; the
-Pi 5 that normally runs Klipper on your printer plays no part in this test.
+The three simulated MCUs are generic examples used by the test config: a
+motion mainboard (`[mcu]`), a Hydra (`[mcu Hydra]`) and a toolhead board
+(`[mcu toolhead]`). The specific board types below are just the ones chosen
+for the example dictionaries; they are not requirements for this test.
 
 ## What about Mainsail, Fluidd and Moonraker?
 
@@ -73,8 +75,9 @@ git clone https://github.com/CNCTrix/yudx-klipper.git ~/yudx-klipper
 
 ### On a Windows 11 PC (WSL2)
 
-Klipper's test harness is Linux software, so run it inside **Windows Subsystem
-for Linux 2**. The Pi 5 stays connected to the SV08 and is never used.
+Klipper's test harness is Linux software, so on Windows 11 run it inside
+**Windows Subsystem for Linux 2**. No physical printer or Klipper host is
+involved.
 
 In **PowerShell as Administrator** on the Windows PC:
 
@@ -114,7 +117,7 @@ Run these on the **laptop**, from the Klipper source directory:
 cd ~/klipper
 mkdir -p ~/yudx-klipper/tests/virtual/dict
 
-# 1) SV08 mainboard: STM32F103  (becomes the default [mcu])
+# 1) Example motion mainboard: STM32F103  (becomes the default [mcu])
 make menuconfig
 #   [*] Enable extra low-level configuration options
 #   Micro-controller Architecture: STMicroelectronics STM32
@@ -186,18 +189,18 @@ Klipper log with the exact line that broke.
 To keep the generated files for inspection, add `-k`; output lands in the
 Klipper source directory as `_test_.gcode`, `_test_.log` and `_test_output`.
 
-## Why the base config is not your full SV08 config
+## Why the base config is minimal
 
-`printer.cfg` here is a minimal CoreXY machine: X/Y/Z plus three extra Z
-steppers, a bed, QGL, and plain endstops. It uses the STM32F103 pin names from
-an SV08-style board. It deliberately leaves out everything our package owns
-(`[extruder]`, the seven other extruders, `[fan]`, `hotend_fan`, `[probe]`,
-`[save_variables]`) to avoid duplicate-section errors.
+`printer.cfg` here is an example CoreXY machine: X/Y/Z plus three extra Z
+steppers, a bed, QGL, and plain endstops, using STM32F103-style pin names so
+the example dictionary can satisfy them. It deliberately leaves out everything
+our package owns (`[extruder]`, the seven other extruders, `[fan]`,
+`hotend_fan`, `[probe]`, `[save_variables]`) to avoid duplicate-section errors.
 
-If you want a closer match to your real printer, copy your SV08 `printer.cfg`
-into this folder and remove those conflicting sections and the SV08 macros,
-then keep the `[include generated/*.cfg]` line at the end. The test will then
-use your actual motion settings.
+If you want the test to use a specific machine's motion settings, copy that
+machine's `printer.cfg` into this folder, remove those conflicting sections and
+any extra macros, then keep the `[include generated/*.cfg]` line at the end.
+No particular printer is assumed.
 
 ## Multiple MCU dictionaries
 
@@ -209,9 +212,8 @@ Klipper names an extra MCU from its section header:
 | `[mcu Hydra]` | `Hydra` | `Hydra=stm32f446.dict` |
 | `[mcu toolhead]` | `toolhead` | `toolhead=rp2040.dict` |
 
-The laptop running the test is the host, not an MCU, so it needs no
-dictionary. The Pi 5 remains physically connected to your SV08 and is not
-part of this test.
+The machine running the test is the host, not an MCU, so it needs no
+dictionary. No physical printer or host is part of this test.
 
 ## The USB-to-CAN adapters (BTT U2C / Mellow FLY-UTOC-1)
 

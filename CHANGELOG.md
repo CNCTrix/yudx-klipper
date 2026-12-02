@@ -315,6 +315,8 @@ One commit, `36823eb`.
     WSL2 and never touches the user's Pi 5 or SV08; WSL2 setup is documented.
     Added a scope note: the harness tests Klippy, not Moonraker or the web
     UIs, and why most Mainsail/Fluidd config errors originate in Klippy.
+    Test hardware is described generically: the board types in the example
+    dictionaries and base config are examples only, not requirements.
   - `tests/virtual/DOCKER_UI.md` (new): second virtual test covering the
     Moonraker/Mainsail side with the `mainsail-crew/virtual-klipper-printer`
     Docker container plus a Mainsail service on port 8081. Documents Windows

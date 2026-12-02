@@ -5,7 +5,7 @@ checks our Klipper config and macros. This one checks the **web UI stack**:
 Moonraker, Mainsail and the console.
 
 It runs on Windows 11 with Docker Desktop (WSL2 backend), or on any Linux
-machine with Docker. It does not touch your Pi 5 or SV08.
+machine with Docker. It does not touch any physical printer or Klipper host.
 
 ## What this container actually is
 
