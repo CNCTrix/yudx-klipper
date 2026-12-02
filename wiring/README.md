@@ -6,9 +6,26 @@ which `[mcu]` blocks to copy into the config.
 
 **The toolhead MCU is optional.** The stock YUDX wires the shared extruder
 stepper, hotend fan, part fan and Z probe directly to the printer mainboard —
-that is the `mcu/direct.cfg.example` scheme. A CAN/USB toolhead board such as
-the Mellow Fly Lite is an upgrade that replaces those individual wires with a
+that is the `mcu/direct.cfg.example` scheme. A CAN toolhead board such as the
+Mellow Fly Lite is an upgrade that replaces those individual wires with a
 four-wire harness; the Fly Lite fits in the YUDX rear cavity under the rear cap.
+USB is only possible with a board that supports USB Klipper firmware — the Fly
+Lite is CAN/RS232 and its Type-C port is for flashing, not runtime communication.
+
+## What is wired on the moving toolhead
+
+| Item | Config pin | Notes |
+|---|---|---|
+| Shared extruder stepper | `toolhead:__E_STEP_PIN__`, `__E_DIR_PIN__`, `__E_ENABLE_PIN__` | Onboard TMC2209 on the Fly Lite |
+| Part cooling fan | `toolhead:__PART_FAN_PIN__` | `[fan]` |
+| Gantry hotend fan | `toolhead:__HOTEND_FAN_PIN__` | `[fan_generic hotend_fan]` |
+| **Omron D2F-01 Z probe** | `toolhead:__PROBE_PIN__` | NC switch, pull-up (`^`), no inversion. Used for Z home, QGL/Z-tilt and bed mesh |
+| 24 V power | Fly Lite XT30/KF input | Travels with CAN in the four-wire harness when using a UTOC |
+
+The hotend heater and thermistor are **dock-side** on the Hydra
+(`heater_pin: Hydra:...` in each `tool_N.cfg`), not on the toolhead board. Dock
+fans and dock LEDs are also on the Hydra. Leave the Fly Lite's `HEAT0`/`TH0`
+unconnected unless you deliberately move the hotend onto it.
 
 ---
 

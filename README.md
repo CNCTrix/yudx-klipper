@@ -8,7 +8,7 @@ are left in the files for the end user to modify.
 | Component | Connection | What it owns |
 |---|---|---|
 | Pulsar3D **Hydra** | CAN (`can0`, via BTT U2C or Mellow FLY-UTOC) or USB to the host | 8 hotend heaters, 8 thermistors, 8 frame/dock fans, controller fan |
-| **Toolhead board — OPTIONAL** (e.g. Mellow Fly Lite CAN, which fits the YUDX rear cavity under the rear cap) | CAN (or USB) to the host; **24 V power from the printer mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan |
+| **Toolhead board — OPTIONAL** (e.g. Mellow Fly Lite CAN, which fits the YUDX rear cavity under the rear cap) | CAN to the host via UTOC/U2C. USB only with a board that supports USB Klipper firmware — the Fly Lite is CAN/RS232, its Type-C is for flashing. **24 V power from the printer mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan, **Omron D2F-01 Z probe** |
 | **Klipper host** — Raspberry Pi, CB1, CB2, CM4, CM5 or Linux PC | USB to the printer mainboard; CAN/USB to Hydra and the toolhead board | Runs Klipper (klippy) and Moonraker; holds the configuration files |
 | **Printer mainboard** (motion MCU) | USB to the host; its own 24 V PSU | X/Y/Z motion, endstops, bed heater, frame fans, LEDs |
 
@@ -20,7 +20,7 @@ X/Y/Z and the bed.
 
 **The toolhead board is optional.** The stock YUDX is wired directly from the
 toolhead to the printer mainboard pins — there is no toolhead MCU. Adding a
-CAN/USB toolhead board is an upgrade that replaces those individual wires
+CAN toolhead board is an upgrade that replaces those individual wires
 with a bus connection; the Mellow Fly Lite is the board we researched as
 fitting in the rear cavity under the rear cap. When fitted, the toolhead
 board is referred to generically as `[mcu toolhead]` with `toolhead:`-prefixed
@@ -825,7 +825,7 @@ The package defines **no printer motion configuration**: there is no
 `[printer]`, no kinematics, no X/Y/Z steppers, no bed heater, no endstops and
 no probing setup. Those stay in each machine's own `printer.cfg`. The add-on
 only owns the toolchanger hardware. The example files assume 8 hotends with
-a Hydra, and show a CAN/USB toolhead board as an optional upgrade — the stock
+a Hydra, and show a CAN toolhead board as an optional upgrade — the stock
 YUDX wires the toolhead directly to the mainboard (`direct.cfg.example`).
 Adapt the quantity and board types as needed.
 

@@ -248,5 +248,10 @@ Two commits:
     Hydra-over-USB option, fuse/wire sizes, single-ground rule, 60 Ω
     termination check and power-on sequence. Linked from the install
     checklist, the CAN/USB section and the README file tree.
+  - `README.md` / `wiring/README.md`: added the Omron D2F-01 Z probe to the
+    toolhead parts list, and corrected "CAN or USB" where it implied the
+    Mellow Fly Lite supports USB runtime — it is CAN/RS232, with Type-C used
+    for flashing only. USB toolhead boards remain covered generically in
+    `mcu/usb.cfg.example`.
 
 *Entries are appended at the bottom as new revisions land.*
