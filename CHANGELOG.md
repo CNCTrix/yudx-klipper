@@ -312,7 +312,9 @@ One commit, `36823eb`.
   - `yudx.test` — smoke test running `TEST_DOCK`, `CHANGE_TOOL`, `PAUSE`,
     `RESUME`, `CANCEL_PRINT`, `HEAT_STATUS` and `_TCH_POWER_STATUS`.
   - `README.md` — the harness runs on a separate Linux laptop/VM or Windows 11
-    WSL2 and never touches the user's Pi 5 or SV08; WSL2 setup is documented. Documents generating three MCU
+    WSL2 and never touches the user's Pi 5 or SV08; WSL2 setup is documented.
+    Added a scope note: the harness tests Klippy, not Moonraker or the web
+    UIs, and why most Mainsail/Fluidd config errors originate in Klippy. Documents generating three MCU
     data dictionaries (STM32F103 mainboard, STM32F446 Hydra, RP2040 Fly
     Lite), running `test_klippy.py`, and what simulation cannot test.
     Added a note that the BTT U2C and Mellow FLY-UTOC-1 contain their own

@@ -15,6 +15,25 @@ generated data dictionaries are required.
 The SV08 mainboard is represented by a simulated STM32F103 `[mcu]`; the
 Pi 5 that normally runs Klipper on your printer plays no part in this test.
 
+## What about Mainsail, Fluidd and Moonraker?
+
+This harness tests **Klippy only**. It does not start Moonraker or a web UI,
+so it cannot show you web-interface errors directly.
+
+- Most of the errors you would see in Mainsail/Fluidd come from Klippy failing
+  to load a config — duplicate sections, bad pins, broken macros. That is
+  exactly what this harness checks. If it passes here, Klippy will load on a
+  real host with the same config, provided the real pins and MCUs match.
+- Moonraker-specific errors come from `moonraker.conf`. This package only
+  supplies `optional/spoolman_moonraker.conf.example` (the `[spoolman]`
+  section). Nothing else here changes Moonraker, so there is very little to
+  conflict with.
+- If you also want to click around a web UI, that is a **separate** tool: the
+  `mainsail-crew/virtual-klipper-printer` Docker container runs a fake Klipper
+  + Moonraker + Mainsail. It uses its own simulated AVR MCU and its own base
+  config, so it will not validate these config files unless you copy them in
+  and adapt them. It is useful for UI/console behaviour, not for our config.
+
 ## What this tests, and what it does not
 
 | Tested | Not tested |
