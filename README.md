@@ -84,13 +84,15 @@ the same.
    `max_power` is a static per-heater PWM cap and cannot enforce a shared
    budget, so the package ships `max_power: 1.0` per heater (a 48 W heater
    needs full power to reach printing temperature) plus a **power-aware
-   heating scheduler** (`_TCH_HEAT_TICK` in `02_setup.cfg`) that never lets
-   more than **two heaters ramp at once**, and only the **mounted tool** and
-   the **next tool** are ever hot — every other used tool stays cold, so
-   holding power stays low. Queued tools start as ramp slots free up,
-   regardless of elapsed time. Do not raise `variable_max_ramping` or heat tools outside
-   the scheduler without confirming the 120 W aggregate interpretation and
-   acceptable duty with Pulsar3D. Never bypass or replace the factory fuse.
+   heating scheduler** (`_TCH_HEAT_TICK` in `02_setup.cfg`). It estimates
+   the live draw from each heater's PWM and only starts a queued heater
+   while the total stays under `variable_max_watts` (100 W by default),
+   with a hard cap of two simultaneous ramps. Tools used by a print are
+   held at `idle_temp` (170 °C) between passes; only the mounted tool and
+   the next tool in `TOOLS_ORDER` run at slicer temperature. Do not raise
+   `variable_max_watts` or heat tools outside the scheduler without
+   confirming the 120 W aggregate interpretation with Pulsar3D. Never
+   bypass or replace the factory fuse.
 4. The YUDX gear open/close is done by **E-moves** on the shared stepper.
    Klipper blocks E-moves below `min_extrude_temp`; the JIT preheater keeps
    the incoming tool hot before a swap, and the optional dummy extruder
@@ -131,7 +133,8 @@ yudx-klipper/
     ├── tool_X.cfg.example              template for a 9th tool
     ├── spoolman_moonraker.conf.example [spoolman] section for moonraker.conf
     ├── calibration.cfg.example         Tier 3: external alignment hooks
-    └── m104_m109_override.cfg.example  Tier 3: M104/M109 T overrides
+    ├── m104_m109_override.cfg.example  Tier 3: M104/M109 T overrides
+    └── orca_tools_order.py             Orca post-processor: writes TOOLS_ORDER into START_PRINT
 ```
 
 Files in `optional/` end in `.example` so Klipper's wildcard include ignores
@@ -255,10 +258,11 @@ After commenting anything out, run `FIRMWARE_RESTART` and confirm
 | `SAVE_TOOL_OFFSET TOOL=n X=… Y=… Z=…` | Save nozzle offsets after calibration |
 | `TEST_DOCK TOOL=n [DRY=1]` | Exercise a single dock move |
 | `OPEN_GEARS` / `CLOSE_GEARS` | Manually open/close the extruder gears |
-| `SCHEDULE_HEAT TOOLS=1,2 [TARGETS=…\|TEMP=…]` | Queue tools for power-aware heating with explicit targets (the scheduler's underlying command) |
-| `START_STANDBY TOOLS=1,2 [TARGETS=…\|TEMP=180]` | Queue used tools for standby heating; the power-aware scheduler ramps at most two heaters at once |
+| `SCHEDULE_HEAT TOOLS=1,2 [TARGETS=…\|TEMP=…] [PRIORITY=1]` | Queue tools for power-aware heating; `PRIORITY=1` puts them at the front (used by JIT preheat) |
+| `START_STANDBY TOOLS=1,2 [TARGETS=…\|TEMP=180]` | Queue tools for heating; the scheduler enforces the watt budget |
 | `STOP_STANDBY` | Cancel the heating queue (started heaters keep their targets) |
-| `HEAT_STATUS` | Show ramping/holding/queued heaters and the scheduler state |
+| `HEAT_STATUS` | Show estimated watts, ramping/holding/queued heaters and scheduler state |
+| `_TCH_POWER_STATUS` | Read-only: per-heater PWM, estimated watts and total — use to verify the real draw |
 | `PREHEAT_TOOL TOOL=n [TEMP=…]` | Just-in-time preheat of one tool (used by the JIT scheduler and by slicer gcode lines) |
 | `STAGGER_HEAT [TEMP=180] [DELAY=120]` | Blocking staggered heating — commissioning only |
 | `COOL_ALL` | Turn all tool heaters off |
@@ -271,48 +275,95 @@ After commenting anything out, run `FIRMWARE_RESTART` and confirm
 Dock positions and offsets saved with `SET_DOCK` / `SAVE_TOOL_OFFSET` are
 persisted in `save_variables` and restored automatically on startup.
 
-## START_PRINT: heating policy and just-in-time preheat
+## START_PRINT: idle staging and just-in-time preheat
 
 `START_PRINT` works out which tools the print actually uses:
 
 1. Per-tool slicer temperatures — `EXTRUDER_TEMP`, `EXTRUDER1_TEMP` … and
    `T0_TEMP`, `T1_TEMP` … — a tool counts as used when its value is > 0.
-   These per-tool values are recorded and reused for priming and JIT
-   preheat, so every tool is always heated to *its own* slicer
-   temperature — never a guessed fixed value.
+   These are recorded and reused for priming and JIT preheat, so every
+   tool is heated to *its own* slicer temperature.
 2. If none are supplied, `TOOLS=n`, `FILAMENTS=n` or `COLORS=n` is used
    (those tools then fall back to `STANDBY_TEMP`).
-3. Otherwise only the `INITIAL_TOOL` is heated. Pass `STANDBY_ALL=1` to
-   also heat every other used tool (WARNING: many holding heaters can
-   exceed the Hydra's 120 W aggregate limit).
+3. `TOOLS_ORDER=0,2,1,…` gives the real sequence so the next tool can be
+   preheated ahead of its `T` command. The included OrcaSlicer script
+   generates this automatically — see the next section.
 
-**Only two hotends are ever powered at once:**
+**Heater state during a print:**
 
-- The **mounted tool**, at its print temperature.
-- The **next tool** in `TOOLS_ORDER`, which starts heating at full power
-  (1.0) the moment the previous tool change finishes. It reaches
-  temperature in about three minutes and then holds at low current until
-  it is picked up — no waiting at the change.
-- A docked tool stays hot only if `TOOLS_ORDER` shows it is used again
-  later in the print; otherwise its heater turns off when it docks.
+| Hotend state | Target |
+|---|---|
+| Not used in this print | Off |
+| Used, waiting between passes | `idle_temp` (170 °C) |
+| Next in `TOOLS_ORDER` | Its slicer print temperature |
+| Currently mounted | Its slicer print temperature |
 
-Every other used tool stays cold until it becomes the next tool. The
-scheduler (`_TCH_HEAT_TICK`) still caps ramping at two heaters.
+`START_PRINT` queues every used tool up to 170 °C, staggered by the power
+scheduler, then brings the initial tool to its slicer temperature. 170 °C
+is also `min_extrude_temp`, so the gear E-moves on pickup stay legal even
+though the tool has been idle in its dock.
 
-**Optional exact timing:** instead of heating the next tool immediately,
-OrcaSlicer custom gcode can call `PREHEAT_TOOL TOOL=<n>` a few layers
-before a change for a true 3-minute lead.
+After **every** tool change, `_TCH_PREHEAT_NEXT` promotes the next tool in
+`TOOLS_ORDER` to its slicer temperature at the **front** of the heating
+queue. It starts as soon as the previous change finishes, so the incoming
+tool is ready when its `T` command arrives — no waiting at the swap. The
+just-docked tool drops back to 170 °C (unless it is itself the next tool).
+Unused tools remain off.
 
-Example start gcode (verify OrcaSlicer placeholder names against your
-version's documentation before wiring them in):
+The scheduler (`_TCH_HEAT_TICK`) estimates live draw from each heater's
+reported PWM and caps it at `max_watts` (100 W by default), with a hard
+`max_ramping` cap of two. With all tools cold, two can ramp at once; once
+several are holding at idle, typically only one ramps at a time. Check
+`_TCH_POWER_STATUS` to see the actual figures on your machine.
+
+`STANDBY_ALL=1` is an opt-in override that heats every used tool to print
+temperature from the start. WARNING: holding many hotends at print temp
+can exceed the Hydra's 120 W aggregate limit — check with
+`_TCH_POWER_STATUS` before using it.
+
+Example machine start G-code (the post-processor appends `TOOLS_ORDER` and
+per-tool temperatures):
 
 ```text
-START_PRINT BED_TEMP=60 INITIAL_TOOL=0 TOOLS_ORDER=0,2,1 PRIME=1
+START_PRINT BED_TEMP={bed_temperature_initial_layer_single} INITIAL_TOOL={initial_extruder} EXTRUDER_TEMP={first_layer_temperature[initial_extruder]}
 ```
 
 `END_PRINT` parks the mounted tool **first** — the gear E-moves need a
 hot extruder — then cancels the heating queue and only then turns the
 heaters and fans off.
+
+## OrcaSlicer 2.5.3: automatic `TOOLS_ORDER`
+
+OrcaSlicer has no placeholder for "the tool used N layers from now", and
+`next_extruder` is only available in Change Filament G-code — at the swap
+itself, too late to start heating. `optional/orca_tools_order.py` solves
+this by reading the exported G-code:
+
+1. It scans the `T` commands to recover the real tool sequence.
+2. It reads the `M104`/`M109` lines around each change to recover that
+   tool's slicer temperature.
+3. It rewrites the `START_PRINT` line to add `TOOLS_ORDER=…` and
+   `T<n>_TEMP=…`. Nothing else in the file is touched.
+
+Setup:
+
+1. In OrcaSlicer, go to **Print settings → Others → Post-processing scripts**
+   (Advanced mode) and add one entry with both quoted paths:
+
+   ```text
+   "C:\Path\To\python.exe" "G:\Projects\yudx-klipper\optional\orca_tools_order.py"
+   ```
+
+2. Put the `START_PRINT` line above in **Printer settings → Machine start
+   G-code**. Do not type `TOOLS_ORDER` yourself — the script adds it.
+3. Export the G-code. For non-Bambu printers the script runs on export, so
+   the preview/3MF shows the unprocessed file but the exported `.gcode`
+   contains the added parameters. Check the `START_PRINT` line near the
+   top; it should end with `TOOLS_ORDER=0,2,1,… T0_TEMP=… …`.
+
+Without the script you can pass `TOOLS_ORDER` by hand. If it is missing,
+`_TCH_PREHEAT_NEXT` falls back to the first used tool that is not mounted,
+which may preheat the wrong tool on prints with more than two tools.
 
 ## Spoolman: material and colour per hotend
 
@@ -527,9 +578,17 @@ Verify and edit these values for each machine:
 - Dock wiper positions for every tool (`SET_WIPE_POS TOOL=n X=… Y=…`),
   the wiper Z (`variable_wipe_z` in `04_nozzle.cfg`) and the prime-tower
   coordinates (`prime_x/y/z`).
-- `variable_max_ramping` in `_TCH_HEAT_STATE` (`02_setup.cfg`) — two
-  simultaneous 48 W ramps fit the 120 W aggregate limit; change it only
-  after confirming the limits with Pulsar3D.
+- `variable_max_watts` and `variable_heater_watts` in `_TCH_HEAT_STATE`
+  (`02_setup.cfg`) — the scheduler's estimate of the Hydra's 120 W
+  aggregate heater budget. Run `_TCH_POWER_STATUS` with all used tools at
+  target and confirm the measured total before changing these.
+- `variable_idle_temp` in `_TOOLHEAD_CFG` (`00_config.cfg`) — 170 °C by
+  default. Keep it at or above `min_extrude_temp` so docked tools can
+  still perform the gear E-moves on pickup.
+- The OrcaSlicer post-processing script in
+  [`optional/orca_tools_order.py`](optional/orca_tools_order.py) — confirm
+  the exported `.gcode` has a `TOOLS_ORDER=…` parameter on its
+  `START_PRINT` line and that per-tool `Tn_TEMP` values look right.
 - **Unload retract test (pending):** with a tool mounted, retract
   5/10/20/40 mm manually and confirm the gear clamp does not release.
   Until then `UNLOAD_FILAMENT` uses the staged retract by default, and
