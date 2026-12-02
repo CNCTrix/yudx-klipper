@@ -95,8 +95,8 @@ install Klipper, Moonraker and Mainsail. There is no image to flash.
 
 **MCU firmware (the actual flashing)**
 
-Each MCU is built and flashed separately on the host:
-See the [Klipper firmware instructions](https://www.klipper3d.org/Installation.html#building-and-flashing-the-micro-controller).
+Each MCU is built and flashed separately on the host. See the
+[Klipper firmware instructions](https://www.klipper3d.org/Installation.html#building-and-flashing-the-micro-controller).
 
 ```bash
 cd ~/klipper
@@ -113,6 +113,8 @@ make
 
 For this printer that means **three** firmware builds: the printer mainboard,
 the Hydra, and the toolhead board.
+
+Once the host is running, continue with the install:
 
 1. **Get the files.** Open the repository in a normal web browser — the
    GitHub mobile app does not show the desktop download controls:
