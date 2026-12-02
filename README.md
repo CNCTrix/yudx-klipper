@@ -291,10 +291,10 @@ Once the host is running, continue with the install:
     `TEST_DOCK`, `TOOL_ALIGN_*`, nozzle-offset and Z-trim calibration —
     enable the optional dummy extruder first (see below) so the gear
     E-moves are legal without heating a hotend. Then run
-   `TEST_DOCK TOOL=0 DRY=1`, then `CHANGE_TOOL TOOL=1` while supervising,
-   and finally a short print. Run
-   `_TCH_POWER_STATUS` once the used tools are at target to check the
-   real heater wattage against the 120 W limit.
+    `TEST_DOCK TOOL=0 DRY=1`, then `CHANGE_TOOL TOOL=1` while supervising,
+    and finally a short print. Run
+    `_TCH_POWER_STATUS` once the used tools are at target to check the
+    real heater wattage against the 120 W limit.
 
 Files in `mcu/` and `optional/` are examples and are not installed as-is —
 see the "Files" section below for what each one is for.
