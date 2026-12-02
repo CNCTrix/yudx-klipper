@@ -5,6 +5,15 @@ repeating the same command. Report it so the exact line can be corrected.
 
 This repository uses **GitHub Issues** for questions and bug reports.
 
+### What this is, and is not
+
+GitHub Issues is just a public message board on the GitHub website, like a
+forum post. It is **not** connected to any AI, to this chat, to OpenCode, or to
+the repository owner's computer. Opening an issue does not run any software and
+does not give anyone access to anyone's machine or AI account. The repository
+owner simply sees a message on the GitHub website and can choose whether to
+reply.
+
 ## Step 1 — Capture the error
 
 You have two choices.
