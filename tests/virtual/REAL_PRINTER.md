@@ -9,6 +9,12 @@ printer that has been converted, or an SV08 running on a Pi 5. Those names are
 just examples of **a host plus an existing set of config files**. The procedure
 below is the same for all of them.
 
+To get started quickly, three ready-made snapshots are included in
+[`examples/`](examples/SOURCES.md): Voron 2.4, Voron Trident and SV08. They are
+test fixtures only, not production configs and not the latest upstream files —
+re-fetch them if you need current versions. Copy one folder into
+`real_host/` to try the procedure below without supplying your own config.
+
 ## What it tests
 
 | Tested | Not tested |
@@ -84,6 +90,11 @@ architecture/processor, `make`, and copy `out/klipper.dict` into
 The Hydra and toolhead dictionaries are still `stm32f446.dict` and
 `rp2040.dict` as in the other tests. No dictionary is needed for the host
 computer.
+
+For the bundled examples: the two Voron configs use an STM32F446 Octopus, so
+their `[mcu]` can use `stm32f446.dict`. The SV08 example has two STM32F103
+MCUs (`[mcu]` and `[mcu extra_mcu]`), so its `DICTIONARY` line needs
+`extra_mcu=<same-f103-dict>` as well as the default dictionary.
 
 ## 5. Create a test script and run it
 
