@@ -287,9 +287,7 @@ Once the host is running, continue with the install:
 
 9. **First power-on.** Restart Klipper and confirm `Config Check [OK]` in
    the console. Fix any `Toolchanger: Error:` line before moving the
-   machine. If you want to catch syntax/macro errors before powering any
-   hardware, run the virtual harness in
-   [`tests/virtual/`](tests/virtual/README.md) on a Klipper host first.
+   machine.
 
 10. **Commission at low speed.** For cold setup work — dock alignment,
     `TEST_DOCK`, `TOOL_ALIGN_*`, nozzle-offset and Z-trim calibration —
@@ -423,8 +421,6 @@ yudx-klipper/
 │   └── direct.cfg.example    umbilical: no toolhead board, mainboard pins
 ├── wiring/                   ← 24 V distribution and CAN wiring diagrams
 │   └── README.md             PSU/UTOC/U2C/Hydra/Fly Lite routing, grounding, termination
-├── tests/virtual/            ← simulate Klipper to check the config without hardware
-│   └── README.md             Pi 5 host setup, MCU dictionaries, macro smoke test
 └── optional/
     ├── pause_resume.cfg.example        basic PAUSE/RESUME (alternative to 07_recovery)
     ├── hall_sensors.cfg.example        dock/toolhead sensor stubs

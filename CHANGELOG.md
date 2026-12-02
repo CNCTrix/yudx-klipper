@@ -16,6 +16,7 @@ decision can be traced back to the revision that introduced it.
 | R7 | 2026-11-30 → 12-01 | `66b18d9` `ef841a2` `e4a8e15` `e149b3c` `7ed1cdc` | Comprehensive technical revision — heaters, heating scheduler, fans, print flow, nozzle prep, filament handling, pause/resume, wiring |
 | R8 | 2026-12-01 | `216429f` `46e3e22` `98f12a3` `ded0c22` `5d0db92` `b004d41` `1523993` | Heating model corrected: mounted + next tool only; JIT preheat wired into `CHANGE_TOOL`; staged-retract unload; wipe on pickup; Omron probe config; cancel/pause state handling; docs + LICENSE |
 | R9 | 2026-12-01 | `62e9295` `1da3aea` | Staged unload correction fixed; used tools pre-staged to 170 C idle, JIT preheat from `TOOLS_ORDER`, Orca post-processor generates the order, scheduler gated by estimated watts |
+| R10 | 2026-12-02 | `36823eb` | Virtual Klipper test harness: simulate the config on a Pi 5 host without a printer; MCU dictionaries for SV08 mainboard, Hydra and Fly Lite; macro smoke test |
 
 ---
 
@@ -293,5 +294,27 @@ Two commits:
     Spoolman support, and explains in plain terms why Helix's per-tool
     mapping panel may not appear on a macro-based changer while Spoolman
     tracking still works.
+
+## R10 — Virtual test harness (2026-12-02)
+
+One commit, `36823eb`.
+
+- **`tests/virtual/`** (new folder, with its own `README.md` so the main
+  README stays focused on installation and operation). Lets the whole config
+  be loaded and the main macros exercised on a Klipper host without a printer.
+  - `printer.cfg` — minimal CoreXY base using an SV08-style STM32F103
+    mainboard, QGL, bed and plain endstops. Conflicting sections are left to
+    the toolchanger files.
+  - `prepare.py` — copies `toolchanger/*.cfg` into `generated/` and swaps the
+    CAN MCUs for `/dev/null` serial MCUs, the toolhead placeholders for real
+    Fly Lite RP2040 pins, and `min_extrude_temp` to 0 so no macro blocks on a
+    simulated heater.
+  - `yudx.test` — smoke test running `TEST_DOCK`, `CHANGE_TOOL`, `PAUSE`,
+    `RESUME`, `CANCEL_PRINT`, `HEAT_STATUS` and `_TCH_POWER_STATUS`.
+  - `README.md` — assumes the host is a Raspberry Pi 5 (8 GB), as on the
+    user's SV08; the CB1/eMMC is not involved. Documents generating three
+    MCU data dictionaries (STM32F103 mainboard, STM32F446 Hydra, RP2040 Fly
+    Lite), running `test_klippy.py`, and what simulation cannot test.
+  - `.gitignore` ignores generated config copies and dictionary files.
 
 *Entries are appended at the bottom as new revisions land.*
