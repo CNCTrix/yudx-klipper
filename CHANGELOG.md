@@ -16,7 +16,8 @@ decision can be traced back to the revision that introduced it.
 | R7 | 2026-11-30 → 12-01 | `66b18d9` `ef841a2` `e4a8e15` `e149b3c` `7ed1cdc` | Comprehensive technical revision — heaters, heating scheduler, fans, print flow, nozzle prep, filament handling, pause/resume, wiring |
 | R8 | 2026-12-01 | `216429f` `46e3e22` `98f12a3` `ded0c22` `5d0db92` `b004d41` `1523993` | Heating model corrected: mounted + next tool only; JIT preheat wired into `CHANGE_TOOL`; staged-retract unload; wipe on pickup; Omron probe config; cancel/pause state handling; docs + LICENSE |
 | R9 | 2026-12-01 | `62e9295` `1da3aea` | Staged unload correction fixed; used tools pre-staged to 170 C idle, JIT preheat from `TOOLS_ORDER`, Orca post-processor generates the order, scheduler gated by estimated watts |
-| R10 | 2026-12-02 | `36823eb` | Virtual Klipper test harness: simulate the config on a Pi 5 host without a printer; MCU dictionaries for SV08 mainboard, Hydra and Fly Lite; macro smoke test |
+| R10 | 2026-12-02 | `36823eb` | Virtual Klipper test harness: simulate the config without a printer; MCU dictionaries for mainboard, Hydra and Fly Lite; macro smoke test |
+| R11 | 2026-12-02 | `7a99a6f` | Conversion guide for existing Klipper printers; stock config snapshots stay untouched in `tests/virtual/examples/`, with SV08 and Voron worked examples |
 
 ---
 
@@ -338,5 +339,25 @@ One commit, `36823eb`.
     bridge microcontroller but are not Klipper MCUs: no `[mcu]` section and
     no dictionary, and the virtual test bypasses CAN entirely.
   - `.gitignore` ignores generated config copies and dictionary files.
+
+## R11 — Conversion guide (2026-12-02)
+
+One commit, `7a99a6f`.
+
+- **`conversion/`** (new folder): a practical guide for adding YUDX to an
+  existing, working Klipper printer.
+  - `README.md` — generic procedure: back up, inventory conflicts with
+    `check_conflicts.py`, remove stock extruder/fan/probe/macros and the factory
+    toolhead MCU, add `[mcu Hydra]` and optional `[mcu toolhead]`, replace
+    placeholders, set machine values, wire/flash, then commission.
+  - `sv08.md` — worked example from the bundled stock snapshot, including the
+    exact `[mcu extra_mcu]` and `extra_mcu:` pin references to remove and the
+    final two- or three-MCU map.
+  - `voron.md` — Voron 2.4 / Trident example: Octopus mainboard, replacement of
+    physical Z endstops with the YUDX probe, and removal of `PRINT_START` /
+    `PRINT_END`.
+- The stock snapshots in `tests/virtual/examples/` were restored unmodified —
+  they are the "before" inputs. The conversion folder is the "after" procedure,
+  and the integration test validates the result.
 
 *Entries are appended at the bottom as new revisions land.*
