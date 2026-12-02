@@ -15,6 +15,7 @@ decision can be traced back to the revision that introduced it.
 | R6 | 2026-11-30 | `a8cf6e1` | Omron D2F-01 Z probe documentation, calibration hooks simplified |
 | R7 | 2026-11-30 → 12-01 | `66b18d9` `ef841a2` `e4a8e15` `e149b3c` `7ed1cdc` | Comprehensive technical revision — heaters, heating scheduler, fans, print flow, nozzle prep, filament handling, pause/resume, wiring |
 | R8 | 2026-12-01 | `216429f` `46e3e22` `98f12a3` `ded0c22` `5d0db92` `b004d41` `1523993` | Heating model corrected: mounted + next tool only; JIT preheat wired into `CHANGE_TOOL`; staged-retract unload; wipe on pickup; Omron probe config; cancel/pause state handling; docs + LICENSE |
+| R9 | 2026-12-01 | `62e9295` `1da3aea` | Staged unload correction fixed; used tools pre-staged to 170 C idle, JIT preheat from `TOOLS_ORDER`, Orca post-processor generates the order, scheduler gated by estimated watts |
 
 ---
 
@@ -179,5 +180,42 @@ Corrects two R7 items that were documented but not implemented
 - **Fixes R7 item 1:** the scheduler's "max 2 ramping" rule did not
   account for holding power — with all used tools hot, holding alone
   could exceed the 120 W aggregate limit.
+
+## R9 — Idle staging and automatic tool order (2026-12-01)
+
+Two commits:
+
+- **R9.1 (`62e9295`) — staged unload correction fixed.** The final
+  correction in `UNLOAD_FILAMENT` / `FILAMENT_REMOVE` was retracting the
+  over-pull a second time, so odd distances came out long (45 -> 47 mm,
+  59 -> 61 mm). It now extrudes the small remainder back, giving exactly
+  the requested distance for every value in the 40-59 mm range.
+- **R9.2 (`1da3aea`) — idle-staged heating model.** Replaces the R8
+  "only mounted + next hot, others off" model with a four-state model:
+  unused tools off, tools used by the print held at `idle_temp` (170 C),
+  the next tool in `TOOLS_ORDER` at its slicer temperature, and the
+  mounted tool at its slicer temperature. Why: 170 C equals
+  `min_extrude_temp`, so docked tools can still perform the gear E-moves,
+  and holding eight tools at idle costs far less than holding them at
+  print temperature. Specific changes:
+  - `00_config.cfg`: new `variable_idle_temp` in `_TOOLHEAD_CFG`.
+  - `03_print.cfg`: `START_PRINT` queues all used tools up to idle_temp,
+    then heats the initial tool to its slicer temperature. `_TCH_PREHEAT_NEXT`
+    promotes the next tool to print temp at the front of the queue.
+    `STANDBY_ALL=1` becomes an explicit opt-in to heat every used tool.
+  - `02_setup.cfg`: `SCHEDULE_HEAT` gains `PRIORITY=1`; `_TCH_POST_DOCK_COOL`
+    returns a docked tool to idle_temp instead of off (unless it is the
+    next tool); `_TCH_HEAT_TICK` now gates starts on estimated watts
+    (PWM x 48 W, `max_watts: 100`) in addition to the ramp cap; new
+    `_TCH_POWER_STATUS` read-only diagnostic.
+  - `07_recovery.cfg`: on PAUSE, tools used by the print drop to idle_temp
+    rather than off, so RESUME does not reheat from cold.
+  - `optional/orca_tools_order.py` (new): OrcaSlicer post-processing
+    script that reads the exported G-code, recovers the real tool order
+    and per-tool temperatures, and writes `TOOLS_ORDER` / `Tn_TEMP` into
+    the `START_PRINT` line. Why: Orca has no forward-looking tool-order
+    placeholder; `next_extruder` is only available at the swap itself.
+  - `README.md`: documents the state table, the script setup, the watt
+    budget and the `_TCH_POWER_STATUS` diagnostic.
 
 *Entries are appended at the bottom as new revisions land.*
