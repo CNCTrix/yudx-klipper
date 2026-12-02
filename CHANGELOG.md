@@ -258,5 +258,12 @@ Two commits:
     nozzle/Z-offset calibration, with the enable procedure and the note
     that it can be disabled for normal printing once 170 °C idle staging
     covers gear moves.
+  - `README.md`: new "Extruder calibration — rotation_distance" commissioning
+    section. Records the upstream YUDX `gear_ratio: 46:10, 21:24` and the
+    CAD part names confirming the tooth counts, keeps the ratio fixed,
+    explains that only one calibration is needed because all tools share
+    the stepper, warns against copying the stock Flashforge AD5X
+    rotation_distance, and gives the hot extrusion test procedure with
+    `SET_ROTATION_DISTANCE`. Linked from Step 7 and the verification list.
 
 *Entries are appended at the bottom as new revisions land.*

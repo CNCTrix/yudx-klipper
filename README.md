@@ -274,8 +274,10 @@ Once the host is running, continue with the install:
    to boot until all of them are filled in.
 
 7. **Set the machine-specific numbers.** In each `tool_N.cfg`: real dock
-   X/Y, nozzle offsets, PID values and `rotation_distance`. Set the wiper
-   positions with `SET_WIPE_POS TOOL=n X=… Y=…`. In the printer's own
+   X/Y and nozzle offsets, and tune PID values. Calibrate the shared
+   extruder's `rotation_distance` as described in "Extruder calibration"
+   below. Then set the wiper positions with `SET_WIPE_POS TOOL=n X=… Y=…`.
+   In the printer's own
    `[stepper_z]`, set `endstop_pin: probe:z_virtual_endstop` (see
    `printer_snippet.cfg`).
 
@@ -840,6 +842,53 @@ is unsuitable. Normally-open wiring, so the signal pin needs inversion
 (`!PG11` style). Hardware is included in LDO's Base StealthChanger Kit.
 A dedicated reference is pending.
 
+## Extruder calibration — `rotation_distance`
+
+Klipper does not use a separate "E-steps/mm" setting. Filament feed is set by
+`gear_ratio` plus `rotation_distance` (and the stepper microsteps). The
+gear ratio is a hardware fact; `rotation_distance` is the number you must
+measure on your own assembled extruder.
+
+The upstream YUDX Klipper example (`Gcode/Klipper/tool_0.cfg`) gives:
+
+```ini
+rotation_distance: 10.0           # calibrate rotation_distance
+gear_ratio: 46:10, 21:24
+microsteps: 32
+```
+
+The CAD parts confirm those tooth counts — a 10-tooth pinion driving a
+46-tooth gear, and a 24-tooth gear driving a 21-tooth one, on an HGX Lite-style
+drive wheel. **Keep `gear_ratio` as shipped.** The `rotation_distance: 10.0`
+is only a starting value the author explicitly marks for calibration.
+
+All eight tools share the **one** physical extruder stepper (T1–T7 borrow it
+via `SYNC_EXTRUDER_MOTION`), so you calibrate it **once** — the value lives in
+`[extruder]` in `tool_0.cfg`.
+
+Do **not** copy the Flashforge AD5X stock `rotation_distance` values you may
+find online (e.g. 21.9). Those belong to the stock printer's own extruder and
+gear train, not the YUDX double-reduction mechanism.
+
+Procedure:
+
+1. Mount a tool and heat its hotend to normal printing temperature. The dummy
+   extruder lets you do gear work cold, but filament will not move through a
+   cold nozzle — this test must be hot.
+2. Disable pressure advance for the test (`SET_PRESSURE_ADVANCE
+   EXTRUDER=<extruder> ADVANCE=0`) and put a mark on the filament 100–150 mm
+   above the extruder inlet.
+3. Put the extruder in relative mode (`M83`) and command a known move, e.g.
+   `G1 E100 F300`.
+4. Measure the distance the filament actually travelled (`measured` mm).
+5. Compute `new_rotation_distance = old_rotation_distance × (100 / measured)`.
+6. Try the new value live with `SET_ROTATION_DISTANCE EXTRUDER=extruder
+   DISTANCE=<new>`, repeat the test, then save the final number in
+   `tool_0.cfg` and restore your pressure advance value.
+
+Full background and alternative methods are in the
+[Ellis 3D Print Tuning Guide](https://ellis3dp.com/Print-Tuning-Guide/articles/extruder_calibration.html).
+
 ## What to verify for a specific printer
 
 The package defines **no printer motion configuration**: there is no
@@ -894,7 +943,9 @@ Verify and edit these values for each machine:
   `BED_CALIBRATION` are auto-detected, so a machine without one of them
   simply skips that step. Where present, they use the Omron D2F-01 bed
   switch, with no separate bed probe.
-- `rotation_distance`, PID values and `sensor_type` per tool/hotend.
+- Calibrate `rotation_distance` once for the shared extruder — see
+  "Extruder calibration — `rotation_distance`" above. Then tune PID values
+  and verify `sensor_type` per tool/hotend.
 
 **Conflicts to remove from each base `printer.cfg`** (Klipper rejects
 duplicate section names):
