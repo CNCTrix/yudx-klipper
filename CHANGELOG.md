@@ -19,6 +19,7 @@ decision can be traced back to the revision that introduced it.
 | R10 | 2026-12-02 | `36823eb` | Virtual Klipper test harness: simulate the config without a printer; MCU dictionaries for mainboard, Hydra and Fly Lite; macro smoke test |
 | R11 | 2026-12-02 | `7a99a6f` | Conversion guide for existing Klipper printers; stock config snapshots stay untouched in `tests/virtual/examples/`, with SV08 and Voron worked examples |
 | R12 | 2026-12-02 | `d42861e` | Virtual tests numbered 1-3; unified Linux/Windows setup; bring-your-own-config folder with download and conflict-report steps |
+| R13 | 2026-12-02 | `b9d52ff` | All virtual test guides rewritten in plain English with word-by-word explanations, exact commands, where to paste files, and what to expect |
 
 ---
 
@@ -376,5 +377,25 @@ One commit, `d42861e`.
   `scp`, which files matter, how to run `check_conflicts.py`, and how to work
   on a copy in `real_host/`. Personal config files are excluded from Git.
 - `.gitignore` ignores `my_printer/*` (except its README) and `real_host/`.
+
+## R13 — Plain-English test guides (2026-12-02)
+
+One commit, `b9d52ff`.
+
+All five documents inside `tests/virtual/` were rewritten so a person with no
+computer jargon can follow them:
+
+- `README.md` — explains what a terminal, repo, dictionary and macro are;
+  Linux and Windows/WSL2 setup side by side; `make menuconfig` key presses;
+  each command's purpose, where to type it, and what success looks like.
+- `DOCKER_UI.md` — exact `docker-compose.yml` and `config.json` contents to
+  paste, which browser addresses to open, what to click, and how to stop.
+- `REAL_PRINTER.md` — how to copy a stock config into `real_host/`, read the
+  clash report, edit the copy, add the include line, write the test script and
+  run it.
+- `my_printer/README.md` — step-by-step download from Mainsail/Fluidd or `scp`,
+  which files matter, and why originals are never edited.
+- `examples/SOURCES.md` — plain description of the three snapshots and why
+  the SV08 still shows its factory toolhead MCU.
 
 *Entries are appended at the bottom as new revisions land.*
