@@ -57,8 +57,8 @@ PSU1 (24 V)
 
 UTOC KF128 #2:  VCC, GND, CAN_H, CAN_L
           └── 4-wire harness ──> Fly Lite KF (order differs!)
-                  UTOC VCC   ──> Fly Lite VCC / VIN+     (18 AWG)
-                  UTOC GND   ──> Fly Lite GND / VIN-     (18 AWG)
+                  UTOC VCC   ──> Fly Lite VCC / VIN+     (20 AWG typical)
+                  UTOC GND   ──> Fly Lite GND / VIN-     (20 AWG typical)
                   UTOC CAN_H ──> Fly Lite OUT/H          (twisted pair)
                   UTOC CAN_L ──> Fly Lite IN/L           (twisted pair)
 
@@ -82,9 +82,17 @@ the positive outputs of two separate supplies.
 | Connection | Carries | Notes |
 |---|---|---|
 | PSU1 → UTOC KF128 #1 | +24 V, GND | Fuse this branch. Pin order: `VCC, GND, CAN_H, CAN_L` |
-| UTOC KF128 #2 → Fly Lite | +24 V, GND, CAN_H, CAN_L | Four wires, but **match by label, not by position**: UTOC order is `VCC, GND, CAN_H, CAN_L`; Fly Lite order is `OUT/H, IN/L, GND, VCC/VIN+`. 18 AWG for power, ≥26 AWG twisted pair for CAN |
+| UTOC KF128 #2 → Fly Lite | +24 V, GND, CAN_H, CAN_L | Four wires, but **match by label, not by position**: UTOC order is `VCC, GND, CAN_H, CAN_L`; Fly Lite order is `OUT/H, IN/L, GND, VCC/VIN+`. **20 AWG** is ample for the power pair (the board only feeds the stepper and two fans, not the hotend); 22 AWG is fine for a short harness at low current. Use ≥26 AWG twisted pair for CAN. Step up to 18 AWG only if you later move the hotend heater onto the Fly Lite |
 | PSU2 → Hydra | +24 V, GND | Fuse sized to the cable; Hydra has its own internal 5 A heater fuse |
 | Hydra 4-pin CAN header → UTOC (XH2.54 or KF128 #1) | CH, CL, GND | Three wires only. Leave the Hydra header's `+24V` pin and the UTOC's +5 V pin unconnected |
+
+On this package the Fly Lite's power pair only feeds the shared stepper and
+the two fans — a few amps at most, typically far less. At 24 V, 20 AWG over a
+1–2 m umbilical drops well under half a volt, so it is comfortably sized; 22
+AWG is acceptable for a short harness. The CAN pair is differential signalling
+and does not carry heater current, so ≥26 AWG twisted pair is plenty. The
+Fly Lite's 10 A heater output stays unused, which is why the heavy 18 AWG
+recommendation from Mellow's generic harness guidance does not apply here.
 
 The UTOC's **XH2.54-4P** sockets output 5 V on one pin — they cannot power the
 Fly Lite, which needs 12–24 V. Use the **KF128 screw terminals** for the

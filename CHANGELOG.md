@@ -278,5 +278,10 @@ Two commits:
     the 5-pin Probe header's io22 with pull-up (not the 24 V io19 input).
     Confirmed the Fly Lite has its own 120 Ω terminator, so UTOC + Fly Lite
     make exactly two.
+  - `wiring/README.md`: reduced the recommended Fly Lite umbilical power
+    conductors from 18 AWG to 20 AWG (22 AWG acceptable on short harnesses)
+    because the board only feeds the stepper and two fans — the hotend heater
+    stays on Hydra. Kept ≥26 AWG twisted pair for CAN and reserved 18 AWG
+    for the case where the hotend is moved onto the toolhead board.
 
 *Entries are appended at the bottom as new revisions land.*
