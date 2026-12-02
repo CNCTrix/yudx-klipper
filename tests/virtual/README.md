@@ -6,6 +6,14 @@ macros **run without errors**, without a printer or a YUDX changer attached.
 It uses Klipper's own `test_klippy.py` harness. Klippy runs against three
 simulated MCUs described by "data dictionaries" instead of real hardware.
 
+There are three virtual tests in this folder:
+
+1. **`README.md`** (this file) — load our config and run the macros.
+2. **`DOCKER_UI.md`** — run Moonraker + Mainsail to check the web UI side.
+3. **`REAL_PRINTER.md`** — add the package on top of a copy of an existing
+   printer config, to check integration and conflicts. `check_conflicts.py`
+   reports section/macro clashes before you run that test.
+
 **This test runs on a separate Linux machine — an old laptop is ideal.** It
 does **not** touch any real printer, host or hardware. No Moonraker, Mainsail
 or Klipper service is needed, and nothing is flashed. Only the Klipper host

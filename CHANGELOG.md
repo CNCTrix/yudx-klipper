@@ -317,6 +317,11 @@ One commit, `36823eb`.
     UIs, and why most Mainsail/Fluidd config errors originate in Klippy.
     Test hardware is described generically: the board types in the example
     dictionaries and base config are examples only, not requirements.
+  - `tests/virtual/REAL_PRINTER.md` and `check_conflicts.py` (new): third
+    virtual test for integrating the package on top of a copy of an existing
+    Klipper printer config. The existing printer/host is treated as an example
+    of any running Klipper machine; the script reports duplicate sections and
+    macros without editing files.
   - `tests/virtual/DOCKER_UI.md` (new): second virtual test covering the
     Moonraker/Mainsail side with the `mainsail-crew/virtual-klipper-printer`
     Docker container plus a Mainsail service on port 8081. Documents Windows
