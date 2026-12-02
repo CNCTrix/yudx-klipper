@@ -52,9 +52,40 @@ Copy this repository to the laptop as well (USB stick, `scp`, or clone it):
 git clone https://github.com/CNCTrix/yudx-klipper.git ~/yudx-klipper
 ```
 
-If the laptop has Windows instead, enable WSL2 with Ubuntu and run the same
-commands inside that Ubuntu shell. The Pi 5 stays connected to the SV08 and is
-never used.
+### On a Windows 11 PC (WSL2)
+
+Klipper's test harness is Linux software, so run it inside **Windows Subsystem
+for Linux 2**. The Pi 5 stays connected to the SV08 and is never used.
+
+In **PowerShell as Administrator** on the Windows PC:
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+Reboot if prompted. Launch **Ubuntu** from the Start menu and create a Linux
+username/password when asked. Then, inside that Ubuntu terminal, run the same
+setup commands as above:
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-virtualenv python3-serial make gcc libncurses-dev
+
+git clone https://github.com/Klipper3d/klipper.git ~/klipper
+virtualenv -p python3 ~/klippy-env
+~/klippy-env/bin/pip install -r ~/klipper/scripts/klippy-requirements.txt
+
+git clone https://github.com/CNCTrix/yudx-klipper.git ~/yudx-klipper
+```
+
+Then follow sections 2–4 unchanged (dictionary generation, `prepare.py`,
+`test_klippy.py`).
+
+**Important:** keep both repositories inside the WSL Linux home directory
+(`~/klipper`, `~/yudx-klipper`). Do not clone them under `/mnt/c/...` —
+Windows filesystems are case-insensitive and much slower for this work. You
+can still open the files from Windows via `\\wsl$\Ubuntu\home\<your-user>\yudx-klipper`
+in File Explorer or VS Code's Remote-WSL extension.
 
 ## 2. Generate the three MCU data dictionaries
 
