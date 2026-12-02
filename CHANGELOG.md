@@ -229,5 +229,10 @@ Two commits:
     firmware config, Moonraker databases, full SD/eMMC image and OrcaSlicer
     profiles) and an "If the printer is already running" path covering
     MCU reflash decisions, config merging and preserving `variables.cfg`.
+  - `README.md`: added a new numbered install step for collecting and
+    recording CAN UUIDs and USB device paths (with `canbus_query.py` and
+    `ls /dev/serial/by-id/` commands, a note template, and the mainboard
+    path for the user's own `printer.cfg`); renumbered the checklist 1-10
+    and cross-linked the interface choice with the Step 0 firmware build.
 
 *Entries are appended at the bottom as new revisions land.*

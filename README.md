@@ -35,10 +35,10 @@ first, then use the later sections to look things up.
 **Which starting point are you in?**
 
 - **Fresh hardware / no OS on the host** → do the backup below if there is
-  anything on the storage worth keeping, then Step 0, then steps 1–9.
+  anything on the storage worth keeping, then Step 0, then steps 1–10.
 - **Existing working printer** (host already runs Klipper/Moonraker/Mainsail
   and the printer moves and heats) → do the backup below, then **skip Step 0**
-  and go straight to steps 1–9. Only reflash MCU firmware if you are
+  and go straight to steps 1–10. Only reflash MCU firmware if you are
   changing the CAN/USB interface.
 
 ### ⚠️ Back up the existing printer first
@@ -99,6 +99,10 @@ filesystem or a bad firmware flash.
   `FIRMWARE_RESTART` and confirm `Config Check [OK]` before moving anything.
 
 ### Step 0 — Set up the host (fresh installs only)
+
+Before building the MCU firmware below, decide which interface you want using
+step 2 of this checklist — the firmware is built for one interface only and
+cannot be changed later without reflashing.
 
 The **host** is a Linux computer; it is not flashed with Klipper firmware.
 You write an OS image to its storage, then install Klipper, Moonraker and
@@ -191,17 +195,62 @@ Once the host is running, continue with the install:
    the macros. There is no separate macro download.
 
 2. **Choose the MCU interface.** Decide CAN, USB, mixed, or direct using
-   [mcu/README.md](mcu/README.md). Copy the `[mcu]` blocks from the
-   matching example in `mcu/` into `toolchanger/00_config.cfg`, replacing
-   the CAN blocks already there. For a direct umbilical, delete the
+   [mcu/README.md](mcu/README.md). On a fresh install, flash the matching
+   firmware as described in Step 0 before continuing. Copy the `[mcu]` blocks
+   from the matching example in `mcu/` into `toolchanger/00_config.cfg`,
+   replacing the CAN blocks already there. For a direct umbilical, delete the
    `[mcu toolhead]` block instead.
 
-3. **Put the files on the Klipper host.** Copy the whole `toolchanger/`
+3. **Collect and record the MCU IDs.** Write every identifier down in a note
+   on your PC before editing any config. Do not rely on remembering them.
+
+   | ID | Where it comes from | Where it goes |
+   |---|---|---|
+   | Hydra CAN UUID or USB path | commands below | `[mcu Hydra]` in `00_config.cfg` |
+   | Toolhead CAN UUID or USB path | commands below | `[mcu toolhead]` in `00_config.cfg` |
+   | Printer mainboard USB path | `ls /dev/serial/by-id/` | `[mcu]` in your own `printer.cfg` |
+
+   **CAN** — with both boards flashed for CAN, `can0` up and 120 Ω termination
+   at each physical end of the bus:
+
+   ```bash
+   ~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
+   ```
+
+   Run it once with both boards powered, then again with one board unplugged,
+   so you know which UUID belongs to which board. If it prints nothing, check
+   `sudo ip link show can0`, the termination, the 1,000,000 baud setting and
+   the wiring.
+
+   **USB** — with each board flashed for USB and plugged in:
+
+   ```bash
+   ls /dev/serial/by-id/
+   ```
+
+   Run it, plug in one board, run it again — the new line is that board's
+   path. Copy the **full** path; never use `/dev/ttyUSB0`, which can change
+   after a reboot.
+
+   **Mixed:** use the CAN command for the CAN board and `ls` for the USB
+   board. **Direct umbilical:** you only need the mainboard USB path.
+
+   Keep the results with your backup, in a note like this:
+
+   ```text
+   Hydra      CAN UUID: ____________________   USB path: ____________________
+   Toolhead   CAN UUID: ____________________   USB path: ____________________
+   Mainboard  USB path: ____________________
+   ```
+
+   More detail is in [mcu/README.md](mcu/README.md).
+
+4. **Put the files on the Klipper host.** Copy the whole `toolchanger/`
    folder into `~/printer_data/config/` next to `printer.cfg` on the
    Raspberry Pi / CB1 / CM4 / PC running Klipper. That is the install —
    nothing else from this repo goes on the host yet.
 
-4. **Wire up `printer.cfg`.** Add the contents of `printer_snippet.cfg`
+5. **Wire up `printer.cfg`.** Add the contents of `printer_snippet.cfg`
    into `printer.cfg`. The only active line is:
 
    ```ini
@@ -211,26 +260,26 @@ Once the host is running, continue with the install:
    If `printer.cfg` already has `[save_variables]`, delete the one in
    `00_config.cfg` rather than keeping two copies.
 
-5. **Replace every placeholder.** Search `toolchanger/` for `__` and
-   replace each `__...__` token with a real pin, CAN UUID or USB ID. They
-   are intentionally invalid so Klipper refuses to boot until all of them
-   are filled in.
+6. **Replace every placeholder.** Search `toolchanger/` for `__` and
+   replace each `__...__` token with a real pin, CAN UUID or USB ID from the
+   note you made in step 3. They are intentionally invalid so Klipper refuses
+   to boot until all of them are filled in.
 
-6. **Set the machine-specific numbers.** In each `tool_N.cfg`: real dock
+7. **Set the machine-specific numbers.** In each `tool_N.cfg`: real dock
    X/Y, nozzle offsets, PID values and `rotation_distance`. Set the wiper
    positions with `SET_WIPE_POS TOOL=n X=… Y=…`. In the printer's own
    `[stepper_z]`, set `endstop_pin: probe:z_virtual_endstop` (see
    `printer_snippet.cfg`).
 
-7. **Configure OrcaSlicer.** Add the post-processing script and the
+8. **Configure OrcaSlicer.** Add the post-processing script and the
    `START_PRINT` line from the "OrcaSlicer 2.5.3: automatic TOOLS_ORDER"
    section below. Skip this only if you supply `TOOLS_ORDER` by hand.
 
-8. **First power-on.** Restart Klipper and confirm `Config Check [OK]` in
+9. **First power-on.** Restart Klipper and confirm `Config Check [OK]` in
    the console. Fix any `Toolchanger: Error:` line before moving the
    machine.
 
-9. **Commission at low speed.** Run `TEST_DOCK TOOL=0 DRY=1`, then
+10. **Commission at low speed.** Run `TEST_DOCK TOOL=0 DRY=1`, then
    `CHANGE_TOOL TOOL=1` while supervising, then a short print. Run
    `_TCH_POWER_STATUS` once the used tools are at target to check the
    real heater wattage against the 120 W limit.
