@@ -234,5 +234,13 @@ Two commits:
     `ls /dev/serial/by-id/` commands, a note template, and the mainboard
     path for the user's own `printer.cfg`); renumbered the checklist 1-10
     and cross-linked the interface choice with the Step 0 firmware build.
+  - `README.md` / `mcu/README.md`: made the toolhead MCU explicitly
+    optional — the stock YUDX wires the toolhead directly to the mainboard
+    (`direct.cfg.example`), and the Mellow Fly Lite is an optional upgrade
+    that fits the rear cavity. Added the Mellow FLY-UTOC-1 USB-to-CAN
+    adapter as an alternative to the BTT U2C, with its built-in 120 Ω
+    termination, 5 V / 12–24 V power pins and common-ground guidance
+    (link to Mellow's wiring documentation). Firmware count corrected to
+    two builds for stock, three only with a toolhead board.
 
 *Entries are appended at the bottom as new revisions land.*

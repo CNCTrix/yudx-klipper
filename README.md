@@ -7,8 +7,8 @@ are left in the files for the end user to modify.
 
 | Component | Connection | What it owns |
 |---|---|---|
-| Pulsar3D **Hydra** | CAN (`can0`, via BTT U2C) or USB to the host | 8 hotend heaters, 8 thermistors, 8 frame/dock fans, controller fan |
-| **Toolhead board** (e.g. Mellow Fly Lite CAN — the only board that fits the YUDX rear access) | CAN (or USB) to the host; **24 V power from the printer mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan |
+| Pulsar3D **Hydra** | CAN (`can0`, via BTT U2C or Mellow FLY-UTOC) or USB to the host | 8 hotend heaters, 8 thermistors, 8 frame/dock fans, controller fan |
+| **Toolhead board — OPTIONAL** (e.g. Mellow Fly Lite CAN, which fits the YUDX rear cavity under the rear cap) | CAN (or USB) to the host; **24 V power from the printer mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan |
 | **Klipper host** — Raspberry Pi, CB1, CB2, CM4, CM5 or Linux PC | USB to the printer mainboard; CAN/USB to Hydra and the toolhead board | Runs Klipper (klippy) and Moonraker; holds the configuration files |
 | **Printer mainboard** (motion MCU) | USB to the host; its own 24 V PSU | X/Y/Z motion, endstops, bed heater, frame fans, LEDs |
 
@@ -18,11 +18,15 @@ the printer mainboard over USB and to Hydra and the toolhead board over CAN or
 USB. The printer mainboard is the separate motion-controller MCU that drives
 X/Y/Z and the bed.
 
-The toolhead board is referred to generically as `[mcu toolhead]` with
-`toolhead:`-prefixed pins. Any board can be used — enable the matching CAN or
-USB firmware and replace the pin names with the board's actual pins. A direct
-umbilical with no toolhead board (pins on the printer mainboard) is also
-supported — see [mcu/](mcu/README.md).
+**The toolhead board is optional.** The stock YUDX is wired directly from the
+toolhead to the printer mainboard pins — there is no toolhead MCU. Adding a
+CAN/USB toolhead board is an upgrade that replaces those individual wires
+with a bus connection; the Mellow Fly Lite is the board we researched as
+fitting in the rear cavity under the rear cap. When fitted, the toolhead
+board is referred to generically as `[mcu toolhead]` with `toolhead:`-prefixed
+pins — enable the matching CAN or USB firmware and replace the pin names with
+the board's actual pins. The direct-umbilical option (no toolhead MCU, pins on
+the mainboard) is described in [mcu/](mcu/README.md).
 
 Every revision of this package is documented in
 [CHANGELOG.md](CHANGELOG.md).
@@ -106,8 +110,9 @@ cannot be changed later without reflashing.
 
 The **host** is a Linux computer; it is not flashed with Klipper firmware.
 You write an OS image to its storage, then install Klipper, Moonraker and
-Mainsail as software. The printer mainboard, Hydra and toolhead board are
-**separate MCUs** and do get firmware flashed — see "MCU firmware" below.
+Mainsail as software. The printer mainboard and Hydra are **separate MCUs**
+and do get firmware flashed — see "MCU firmware" below. A toolhead board is
+optional; only flash one if you have fitted it.
 
 | Host | What to write/install | Difficulty |
 |---|---|---|
@@ -177,12 +182,13 @@ make
 - **USB/DFU boards:** `make flash FLASH_DEVICE=/dev/serial/by-id/...`
 - **SD-card boards:** copy `out/klipper.bin` to a FAT32 card as `firmware.bin`,
   insert it in the *board's* slot and power-cycle (it becomes `FIRMWARE.CUR`).
-- **CAN boards** (Hydra and toolhead board here): flash
+- **CAN boards** (Hydra, and the toolhead board if fitted): flash
   [Katapult](https://github.com/Arksine/katapult) first, then use `flashtool.py`
   as described in the "Firmware reminder" section below.
 
-For this printer that means **three** firmware builds: the printer mainboard,
-the Hydra, and the toolhead board.
+For the stock direct-wired printer that means **two** firmware builds: the
+printer mainboard and the Hydra. Add a third for the toolhead board only if
+you have installed one.
 
 Once the host is running, continue with the install:
 
@@ -207,7 +213,7 @@ Once the host is running, continue with the install:
    | ID | Where it comes from | Where it goes |
    |---|---|---|
    | Hydra CAN UUID or USB path | commands below | `[mcu Hydra]` in `00_config.cfg` |
-   | Toolhead CAN UUID or USB path | commands below | `[mcu toolhead]` in `00_config.cfg` |
+   | Toolhead CAN UUID or USB path — **only if fitted** | commands below | `[mcu toolhead]` in `00_config.cfg` |
    | Printer mainboard USB path | `ls /dev/serial/by-id/` | `[mcu]` in your own `printer.cfg` |
 
    **CAN** — with both boards flashed for CAN, `can0` up and 120 Ω termination
@@ -294,7 +300,7 @@ config is not enough. Pick one option and copy its `[mcu]` blocks into
 `toolchanger/00_config.cfg`, replacing the CAN blocks that ship there
 (for the direct umbilical, delete the `[mcu toolhead]` block instead):
 
-- **[CAN only](mcu/canbus.cfg.example)** — both boards on `can0` via BTT U2C; thin moving harness.
+- **[CAN only](mcu/canbus.cfg.example)** — both boards on `can0` via BTT U2C or Mellow FLY-UTOC; thin moving harness.
 - **[USB only](mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring.
 - **[Mixed CAN + USB](mcu/mixed.cfg.example)** — e.g. frame-mounted Hydra on USB and the moving toolhead board on CAN, or the inverse.
 - **[Direct umbilical](mcu/direct.cfg.example)** — no toolhead board: the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard through the umbilical.
@@ -304,7 +310,7 @@ and exactly which blocks to copy.
 
 | | CAN | USB |
 |---|---|---|
-| Host hardware | BTT U2C, `can0`, 120 Ω termination at bus ends | Plain USB cable, no bus or termination |
+| Host hardware | BTT U2C or Mellow FLY-UTOC, `can0`, 120 Ω termination at bus ends | Plain USB cable, no bus or termination |
 | Board firmware | CAN at 1 Mbps, UUID lookup | USB firmware, `/dev/serial/by-id/` path |
 | `[mcu ...]` setting | `canbus_uuid: __..._CAN_UUID__` | `serial: /dev/serial/by-id/__..._USB_ID__` |
 | Moving harness | Thin — preferred for a moving toolhead board | Adds a USB cable to the drag chain |
@@ -813,15 +819,19 @@ The package defines **no printer motion configuration**: there is no
 `[printer]`, no kinematics, no X/Y/Z steppers, no bed heater, no endstops and
 no probing setup. Those stay in each machine's own `printer.cfg`. The add-on
 only owns the toolchanger hardware. The example files assume 8 hotends with
-a Hydra + a toolhead board on CAN or USB; adapt the quantity and board types
-as needed.
+a Hydra, and show a CAN/USB toolhead board as an optional upgrade — the stock
+YUDX wires the toolhead directly to the mainboard (`direct.cfg.example`).
+Adapt the quantity and board types as needed.
 
 Verify and edit these values for each machine:
 
 - The MCU placeholders for the chosen interface in
   [mcu/](mcu/README.md): `__HYDRA_CAN_UUID__` / `__TOOLHEAD_CAN_UUID__` for CAN,
   or `__HYDRA_USB_ID__` / `__TOOLHEAD_USB_ID__` for USB. A mixed setup uses one
-  of each. Also verify the toolhead board pin names.
+  of each. If you have no toolhead board, delete `[mcu toolhead]` and re-pin
+  the `toolhead:` references to mainboard pins — see
+  [direct.cfg.example](mcu/direct.cfg.example). Otherwise verify the
+  toolhead board pin names.
 - Dock X/Y coordinates, nozzle offsets, `dock_direction`,
   `dock_fixed_to_gantry`, clearance/push distances and travel speeds
   (speeds must be within the machine's `max_velocity` / `max_accel`).
@@ -863,7 +873,8 @@ Verify and edit these values for each machine:
 duplicate section names):
 
 - Any existing `[extruder]` and its TMC section — this set supplies all
-  eight, with the stepper on the toolhead board.
+  eight, with the stepper on the toolhead board if fitted, otherwise on the
+  printer mainboard.
 - `[fan]` and `[fan_generic hotend_fan]` — supplied by `00_config.cfg`.
 - `[save_variables]` — keep only one copy.
 - Existing `START_PRINT`, `END_PRINT`, and `T0`–`T7` macros.
