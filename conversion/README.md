@@ -1,0 +1,119 @@
+# Converting an existing Klipper printer to YUDX
+
+This guide is for someone who **already has a working Klipper printer**. It
+keeps the machine's motion system, bed, endstops and leveling, and replaces the
+single stock extruder/toolhead with the YUDX 8-tool changer.
+
+It is deliberately separate from `tests/`: the test fixtures under
+`tests/virtual/examples/` stay as **unmodified stock snapshots**. Those are the
+"before" pictures. This folder describes the "after" — the changes a person
+actually makes to their own config.
+
+## The two possible end states
+
+| | Direct wiring (stock YUDX style) | With Mellow Fly Lite |
+|---|---|---|
+| Toolhead MCU | None | `[mcu toolhead]` (RP2040) |
+| Extruder stepper, fans, Z probe | Wired to printer mainboard | Wired to Fly Lite |
+| Hotend heaters / thermistors | Hydra docks | Hydra docks |
+| Final MCU count | Mainboard + Hydra | Mainboard + Hydra + Fly Lite |
+
+The factory toolhead board of a donor printer is **removed** in both cases. Do
+not leave its `[mcu ...]` section or its pin references in the final config.
+
+## Step 0 — Back up
+
+Make a dated archive of the host's `printer_data/config/` and `klipper/.config`
+and copy it to your PC. See the backup section in the main README. Do not start
+editing until the copy is verified.
+
+## Step 1 — Inventory what must change
+
+Run the conflict checker against your existing config folder:
+
+```bash
+python tests/virtual/check_conflicts.py /path/to/your/printer_data/config
+```
+
+It lists sections and macro names that both your config and `toolchanger/`
+define. Everything it reports must be removed or merged from your config.
+
+Typical removals:
+
+- `[extruder]` and its TMC section (plus any extra extruders)
+- `[fan]`, `[fan_generic hotend_fan]`, dock/fan `multi_pin` blocks
+- `[probe]` — YUDX supplies its own Omron `[probe]`
+- `[save_variables]` — keep **exactly one**: either the stock block (then
+  delete ours in `00_config.cfg`) or ours (then delete the stock one)
+- `[verify_heater extruder...]`
+- `START_PRINT`, `END_PRINT`, `T0`–`T7`, `CLEAN_NOZZLE`, `LOAD_FILAMENT`,
+  `UNLOAD_FILAMENT`, and the `PAUSE` / `RESUME` / `CANCEL_PRINT` / `CLEAR_PAUSE`
+  group if you use `07_recovery.cfg`
+
+Keep:
+
+- `[mcu]` for the mainboard and all motion sections
+- `[printer]`, steppers, TMC drivers, bed heater, endstops
+- `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST`, `BED_MESH_CALIBRATE`, `[bed_mesh]`,
+  `[homing_override]`, `[input_shaper]`, `[virtual_sdcard]`, `[pause_resume]`
+- UI/LED/display sections that do not belong to the removed toolhead
+
+If a kept section uses a pin from the removed toolhead MCU (for example an
+ADXL345 `cs_pin:`), either re-pin it to the mainboard/Fly Lite or remove that
+section. It will not survive as-is.
+
+## Step 2 — Install the package
+
+1. Copy the `toolchanger/` folder next to `printer.cfg` on the host.
+2. Add `[include toolchanger/*.cfg]` to `printer.cfg`.
+3. Copy the `[mcu]` blocks from the chosen example in `mcu/` into
+   `toolchanger/00_config.cfg`. Keep exactly one `[mcu Hydra]` and, for the
+   Fly Lite option, one `[mcu toolhead]`.
+4. Replace every `__PLACEHOLDER__` with real pins, UUIDs or USB paths. Record
+   them in a note.
+
+## Step 3 — Machine-specific values
+
+Set, then verify on the real machine:
+
+- Dock X/Y coordinates in each `tool_N.cfg`
+- Nozzle X/Y/Z offsets relative to T0
+- Wiper positions: `SET_WIPE_POS TOOL=n X=… Y=…`
+- Wiper Z in `04_nozzle.cfg`, prime-tower coordinates
+- Safe park coordinates for `END_PRINT`, `PAUSE`, `CANCEL_PRINT`
+- Omron probe pin and `PROBE_CALIBRATE` Z offset; set
+  `endstop_pin: probe:z_virtual_endstop` in the printer's own `[stepper_z]`
+- Extruder `rotation_distance` (see the calibration section in the main README)
+- PID values per hotend
+
+## Step 4 — Power, wiring, flashing
+
+Follow `wiring/README.md` for:
+
+- 24 V distribution to the Hydra and, if fitted, the Fly Lite
+- UTOC/U2C CAN bus wiring, 60 Ω termination check and grounding
+- The Hydra CAN header pinout (`CH`, `CL`, `+24V`, `GND`)
+- Fly Lite pin map and the fact that its `+24V` CAN pin order differs from UTOC
+
+Flash the mainboard and Hydra with the interface you chose; flash the Fly Lite
+only if it is fitted. Do not reflash a board whose firmware already matches.
+
+## Step 5 — First power-on and commissioning
+
+1. `FIRMWARE_RESTART` → confirm `Config Check [OK]`; fix every
+   `Toolchanger: Error:` line first.
+2. Enable the dummy extruder for cold gear work during dock alignment and
+   offset calibration.
+3. `TEST_DOCK TOOL=0 DRY=1`, then `CHANGE_TOOL TOOL=1` while supervising.
+4. Run `_TCH_POWER_STATUS` with all used tools at target and confirm the
+   estimated watts fit the budget.
+5. Calibrate extrusion hot, then run a short supervised print.
+
+## Worked examples
+
+- [SV08](sv08.md) — the bundled stock snapshot, including removal of the
+  factory toolhead MCU and its `extra_mcu:` pins
+- [Voron 2.4 and Trident](voron.md) — single-Octopus configs
+
+These examples use the snapshots in `tests/virtual/examples/`. They are
+instructional: always work from a copy of your own config.

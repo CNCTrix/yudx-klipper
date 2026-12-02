@@ -265,8 +265,10 @@ Once the host is running, continue with the install:
    [include toolchanger/*.cfg]
    ```
 
-   If `printer.cfg` already has `[save_variables]`, delete the one in
-   `00_config.cfg` rather than keeping two copies.
+   Keep exactly one `[save_variables]`: either your existing one (delete the
+   block in `00_config.cfg`) or ours (remove the stock one). If you are
+   converting an existing printer rather than starting fresh, follow the
+   worked procedures in [`conversion/`](conversion/README.md).
 
 6. **Replace every placeholder.** Search `toolchanger/` for `__` and
    replace each `__...__` token with a real pin, CAN UUID or USB ID from the
@@ -421,6 +423,10 @@ yudx-klipper/
 │   └── direct.cfg.example    umbilical: no toolhead board, mainboard pins
 ├── wiring/                   ← 24 V distribution and CAN wiring diagrams
 │   └── README.md             PSU/UTOC/U2C/Hydra/Fly Lite routing, grounding, termination
+├── conversion/               ← converting an existing Klipper printer to YUDX
+│   ├── README.md             generic conversion procedure
+│   ├── sv08.md               worked example from the stock config snapshot
+│   └── voron.md              Voron 2.4 / Trident worked example
 └── optional/
     ├── pause_resume.cfg.example        basic PAUSE/RESUME (alternative to 07_recovery)
     ├── hall_sensors.cfg.example        dock/toolhead sensor stubs
