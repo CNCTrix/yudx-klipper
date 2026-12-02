@@ -190,8 +190,8 @@ All 1 test cases passed
 
 ### Failure
 
-You will see the exact line that still needs fixing. Copy all the text and send
-it to me.
+You will see the exact line that still needs fixing. Copy all the text and
+follow [Getting help](GETTING_HELP.md) to report it on GitHub.
 
 ## What this proves
 

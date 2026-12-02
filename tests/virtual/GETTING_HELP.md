@@ -43,7 +43,7 @@ Title: Test 1 failed at make menuconfig
 Body:
 Which test? Test 1
 Which step? Step B3
-What I expected: the blue settings menu to open
+What you expected: the blue settings menu to open
 What happened: the screen showed "command not found"
 
 Computer: Windows 11 with WSL2 Ubuntu
