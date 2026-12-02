@@ -24,6 +24,7 @@ decision can be traced back to the revision that introduced it.
 | R15 | 2026-12-02 | `4543165` | Added `tests/virtual/GETTING_HELP.md` with GitHub Issues instructions; removed wording that assumed the reader could contact the author directly |
 | R16 | 2026-12-02 | `6996b38` | Final sweep of the tests folder: removed the last remaining direct-to-author wording and made the help template use neutral language |
 | R17 | 2026-12-02 | `9388522` | Clarified in the help guide that GitHub Issues is a public message board, not an AI or remote-access channel |
+| R18 | 2026-12-02 | `6f381f2` | Optional KAMP adaptive mesh hook, `[exclude_object]` guidance, per-tool filament motion sensor example, and the config conflict/modification helper |
 
 ---
 
@@ -455,5 +456,29 @@ One commit, `9388522`.
   board on the GitHub website. It does not contact any AI, this chat, OpenCode,
   or the repository owner's computer, and it grants no access to anyone's
   machine or account.
+
+## R18 — Optional integrations and config converter (2026-12-02)
+
+One commit, `6f381f2`.
+
+- `integrations/README.md` (new): opt-in KAMP adaptive bed mesh
+  (`ADAPTIVE_MESH=1` on `START_PRINT`), `[exclude_object]`, confirmation that
+  per-tool pressure advance is already built into `06_maintenance.cfg`, and
+  the per-tool inline filament motion sensor option. KAMP is linked, not
+  copied; its code stays under GPL-3.0 with its author.
+- `toolchanger/03_print.cfg`: added a guarded KAMP `BED_MESH_CALIBRATE` call
+  that only runs when `ADAPTIVE_MESH=1` and the KAMP macro exists; otherwise
+  `BED_CALIBRATION` is used as before.
+- `toolchanger/06_maintenance.cfg`: `_APPLY_TOOL_SETTINGS` now calls
+  `_TCH_SET_FILAMENT_SENSOR` if that optional macro is loaded, so only the
+  mounted tool's inline sensor is enabled.
+- `optional/filament_motion.cfg.example` (new): eight per-tool motion sensors,
+  a guarded enable macro, and `_TCH_FILAMENT_RUNOUT` as a customisable hook.
+- `printer_snippet.cfg`: commented `[exclude_object]` example.
+- `tests/virtual/convert_config.py` and `AUTO_CONVERT.md` (new): read a copy
+  of a user's config, comment out clashing sections/MCUs rather than deleting
+  them, add the generated include line, and write a change report.
+- `tests/virtual/check_conflicts.py`: accepts `../generated/*.cfg` as a valid
+  include line. `.gitignore` ignores generated `converted/` output.
 
 *Entries are appended at the bottom as new revisions land.*
