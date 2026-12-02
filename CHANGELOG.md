@@ -23,6 +23,7 @@ decision can be traced back to the revision that introduced it.
 | R14 | 2026-12-02 | `52fd695` | Test guides expanded to absolute-beginner level: terminal basics, where to click, how to paste, when to press Enter, and expected screen output at each step |
 | R15 | 2026-12-02 | `4543165` | Added `tests/virtual/GETTING_HELP.md` with GitHub Issues instructions; removed wording that assumed the reader could contact the author directly |
 | R16 | 2026-12-02 | `6996b38` | Final sweep of the tests folder: removed the last remaining direct-to-author wording and made the help template use neutral language |
+| R17 | 2026-12-02 | `9388522` | Clarified in the help guide that GitHub Issues is a public message board, not an AI or remote-access channel |
 
 ---
 
@@ -445,5 +446,14 @@ One commit, `6996b38`.
   of first-person wording.
 
 No functional changes.
+
+## R17 — Help channel clarification (2026-12-02)
+
+One commit, `9388522`.
+
+- `GETTING_HELP.md` now states that GitHub Issues is only a public message
+  board on the GitHub website. It does not contact any AI, this chat, OpenCode,
+  or the repository owner's computer, and it grants no access to anyone's
+  machine or account.
 
 *Entries are appended at the bottom as new revisions land.*
