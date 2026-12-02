@@ -80,8 +80,8 @@ Replace `<your-name>` with your Linux username. Right-click `printer.cfg` →
 **Open with** → **Notepad**.
 
 **On Linux:** you can use a text editor such as `nano`, or open the file from
-your file manager. If you want, tell me which editor you have and I will give
-exact key presses.
+your file manager. If you need exact key presses for your editor, use
+[Getting help](GETTING_HELP.md) and say which editor you have.
 
 ---
 

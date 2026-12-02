@@ -33,7 +33,7 @@ Nothing is connected to a real printer.
 
 Install Docker and Docker Compose using your system's package manager, then
 make sure your user is allowed to run docker commands. If you are not sure,
-tell me which Linux version you have and I will give you the exact commands.
+follow [Getting help](GETTING_HELP.md) and include your Linux version.
 
 ---
 

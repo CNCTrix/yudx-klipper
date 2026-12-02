@@ -8,6 +8,9 @@ There are three tests in this folder. This file explains **Test 1** — the most
 important one. The other two are [Test 2](DOCKER_UI.md) and
 [Test 3](REAL_PRINTER.md).
 
+If anything fails, follow [Getting help](GETTING_HELP.md). It explains exactly
+how to report the problem on GitHub so it can be fixed.
+
 ---
 
 # Part 0 — How to use this guide
@@ -175,7 +178,7 @@ ls
 ```
 
 You should see `klipper` and `yudx-klipper` in the list of names printed. If one
-is missing, stop and tell me what the screen says.
+is missing, stop and follow [Getting help](GETTING_HELP.md).
 
 ---
 
@@ -350,7 +353,7 @@ All 1 test cases passed
 ### If it fails
 
 You will see a line describing the error. Copy **everything** on the screen
-into a text file and send it to me. I will tell you exactly what to change.
+and follow [Getting help](GETTING_HELP.md) to open an issue on GitHub.
 
 ## What Test 1 does not check
 
