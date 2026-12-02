@@ -6,6 +6,7 @@ Thumbs.db
 
 # Virtual test artifacts
 tests/virtual/generated/
+tests/virtual/converted/
 tests/virtual/dict/*.dict
 tests/virtual/my_printer/*
 !tests/virtual/my_printer/README.md

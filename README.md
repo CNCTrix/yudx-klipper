@@ -427,9 +427,12 @@ yudx-klipper/
 │   ├── README.md             generic conversion procedure
 │   ├── sv08.md               worked example from the stock config snapshot
 │   └── voron.md              Voron 2.4 / Trident worked example
+├── integrations/             ← optional KAMP / mesh / sensor features
+│   └── README.md             adaptive mesh, exclude_object, per-tool PA, filament sensors
 └── optional/
     ├── pause_resume.cfg.example        basic PAUSE/RESUME (alternative to 07_recovery)
     ├── hall_sensors.cfg.example        dock/toolhead sensor stubs
+    ├── filament_motion.cfg.example     one inline motion sensor per tool (opt-in)
     ├── dummy_extruder.cfg.example      no-tool extruder (recommended for cold commissioning; needs a spare GPIO)
     ├── tool_X.cfg.example              template for a 9th tool
     ├── spoolman_moonraker.conf.example [spoolman] section for moonraker.conf
@@ -831,6 +834,11 @@ never over the part. All coordinates need printer-specific values.
 pressure advance and dock LED on every tool change. PA values are saved and
 restored on startup. **Note:** retracting more than ~5 mm opens the YUDX
 gears — intentional when unloading.
+
+See [`integrations/README.md`](integrations/README.md) for optional KAMP
+adaptive bed mesh (`ADAPTIVE_MESH=1` on `START_PRINT`), `[exclude_object]`,
+and per-tool inline filament motion sensors. Per-tool pressure advance above
+is already built in and needs no extra files.
 
 ### Tier 3 — hardware-dependent (optional examples)
 

@@ -1,0 +1,92 @@
+# Optional: one filament motion / runout sensor per tool.
+#
+# Only enable this if every tool has its OWN sensor placed INLINE in the
+# filament path - upstream of the shared extruder, not right at the hotend.
+# A single sensor at the extruder cannot tell which tool ran out.
+#
+# Rename to .cfg and add an explicit [include ...] to printer.cfg.
+# Replace Hydra:SW1..SW8 with the GPIO actually wired to each sensor.
+# If you also use dock hall sensors, choose different pins.
+#
+# The active tool's sensor is enabled after every tool change by the guarded
+# call in 06_maintenance.cfg. All others stay disabled so a parked spool
+# cannot pause the print.
+
+[filament_motion_sensor filament_t0]
+switch_pin: Hydra:SW1
+detection_length: 7.0
+extruder: extruder
+pause_on_runout: False
+runout_gcode:
+  _TCH_FILAMENT_RUNOUT TOOL=0
+
+[filament_motion_sensor filament_t1]
+switch_pin: Hydra:SW2
+detection_length: 7.0
+extruder: extruder1
+pause_on_runout: False
+runout_gcode:
+  _TCH_FILAMENT_RUNOUT TOOL=1
+
+[filament_motion_sensor filament_t2]
+switch_pin: Hydra:SW3
+detection_length: 7.0
+extruder: extruder2
+pause_on_runout: False
+runout_gcode:
+  _TCH_FILAMENT_RUNOUT TOOL=2
+
+[filament_motion_sensor filament_t3]
+switch_pin: Hydra:SW4
+detection_length: 7.0
+extruder: extruder3
+pause_on_runout: False
+runout_gcode:
+  _TCH_FILAMENT_RUNOUT TOOL=3
+
+[filament_motion_sensor filament_t4]
+switch_pin: Hydra:SW5
+detection_length: 7.0
+extruder: extruder4
+pause_on_runout: False
+runout_gcode:
+  _TCH_FILAMENT_RUNOUT TOOL=4
+
+[filament_motion_sensor filament_t5]
+switch_pin: Hydra:SW6
+detection_length: 7.0
+extruder: extruder5
+pause_on_runout: False
+runout_gcode:
+  _TCH_FILAMENT_RUNOUT TOOL=5
+
+[filament_motion_sensor filament_t6]
+switch_pin: Hydra:SW7
+detection_length: 7.0
+extruder: extruder6
+pause_on_runout: False
+runout_gcode:
+  _TCH_FILAMENT_RUNOUT TOOL=6
+
+[filament_motion_sensor filament_t7]
+switch_pin: Hydra:SW8
+detection_length: 7.0
+extruder: extruder7
+pause_on_runout: False
+runout_gcode:
+  _TCH_FILAMENT_RUNOUT TOOL=7
+
+[gcode_macro _TCH_SET_FILAMENT_SENSOR]
+description: Enable only the filament sensor for the mounted tool.
+gcode:
+  {% set t = params.TOOL|default(-1)|int %}
+  {% for i in range(8) %}
+    SET_FILAMENT_SENSOR SENSOR=filament_t{i} ENABLE={1 if i == t else 0}
+  {% endfor %}
+
+[gcode_macro _TCH_FILAMENT_RUNOUT]
+description: Runout/clog hook for one tool. Override this if you have a custom action.
+gcode:
+  {% set t = params.TOOL|default(-1)|int %}
+  RESPOND MSG="YUDX: possible runout or clog on T{t}"
+  PAUSE
