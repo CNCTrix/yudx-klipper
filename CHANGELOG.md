@@ -314,7 +314,13 @@ One commit, `36823eb`.
   - `README.md` — the harness runs on a separate Linux laptop/VM or Windows 11
     WSL2 and never touches the user's Pi 5 or SV08; WSL2 setup is documented.
     Added a scope note: the harness tests Klippy, not Moonraker or the web
-    UIs, and why most Mainsail/Fluidd config errors originate in Klippy. Documents generating three MCU
+    UIs, and why most Mainsail/Fluidd config errors originate in Klippy.
+  - `tests/virtual/DOCKER_UI.md` (new): second virtual test covering the
+    Moonraker/Mainsail side with the `mainsail-crew/virtual-klipper-printer`
+    Docker container plus a Mainsail service on port 8081. Documents Windows
+    11 Docker Desktop setup, ports 7125/8110/8081, the spool picker, and the
+    limitation that the container uses its own AVR config rather than our
+    toolchanger files. Documents generating three MCU
     data dictionaries (STM32F103 mainboard, STM32F446 Hydra, RP2040 Fly
     Lite), running `test_klippy.py`, and what simulation cannot test.
     Added a note that the BTT U2C and Mellow FLY-UTOC-1 contain their own
