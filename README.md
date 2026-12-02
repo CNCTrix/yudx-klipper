@@ -907,7 +907,9 @@ Verify and edit these values for each machine:
   of each. If you have no toolhead board, delete `[mcu toolhead]` and re-pin
   the `toolhead:` references to mainboard pins — see
   [direct.cfg.example](mcu/direct.cfg.example). Otherwise verify the
-  toolhead board pin names.
+  toolhead board pin names. For the Mellow Fly Lite CAN, the pin map and the
+  UTOC-to-Fly-Lite wiring order are in [wiring/README.md](wiring/README.md) —
+  note that the two 4-pin connectors have different pin orders.
 - Dock X/Y coordinates, nozzle offsets, `dock_direction`,
   `dock_fixed_to_gantry`, clearance/push distances and travel speeds
   (speeds must be within the machine's `max_velocity` / `max_accel`).

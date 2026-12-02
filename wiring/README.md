@@ -56,8 +56,11 @@ PSU1 (24 V)
  └── fused branch ──> UTOC KF128 #1:  VCC(+24 V), GND
 
 UTOC KF128 #2:  VCC, GND, CAN_H, CAN_L
-          └── 4-wire harness ──> Fly Lite XT30/KF
-                                  (VCC, GND, CAN_H, CAN_L)
+          └── 4-wire harness ──> Fly Lite KF (order differs!)
+                  UTOC VCC   ──> Fly Lite VCC / VIN+     (18 AWG)
+                  UTOC GND   ──> Fly Lite GND / VIN-     (18 AWG)
+                  UTOC CAN_H ──> Fly Lite OUT/H          (twisted pair)
+                  UTOC CAN_L ──> Fly Lite IN/L           (twisted pair)
 
 PSU2 (24 V)
  └── fused branch ──> Hydra 24 V main input
@@ -79,7 +82,7 @@ the positive outputs of two separate supplies.
 | Connection | Carries | Notes |
 |---|---|---|
 | PSU1 → UTOC KF128 #1 | +24 V, GND | Fuse this branch. Pin order: `VCC, GND, CAN_H, CAN_L` |
-| UTOC KF128 #2 → Fly Lite | +24 V, GND, CAN_H, CAN_L | Four wires. 18 AWG for power, ≥26 AWG twisted pair for CAN. Confirm the Fly Lite pin order against Mellow's pinout diagram before plugging in |
+| UTOC KF128 #2 → Fly Lite | +24 V, GND, CAN_H, CAN_L | Four wires, but **match by label, not by position**: UTOC order is `VCC, GND, CAN_H, CAN_L`; Fly Lite order is `OUT/H, IN/L, GND, VCC/VIN+`. 18 AWG for power, ≥26 AWG twisted pair for CAN |
 | PSU2 → Hydra | +24 V, GND | Fuse sized to the cable; Hydra has its own internal 5 A heater fuse |
 | Hydra 4-pin CAN header → UTOC (XH2.54 or KF128 #1) | CH, CL, GND | Three wires only. Leave the Hydra header's `+24V` pin and the UTOC's +5 V pin unconnected |
 
@@ -110,6 +113,31 @@ the CAN header. The other silkscreen labels (FAN0–FAN8, TH0–TH7, HE0–HE7,
 PE9 for T0's heater, and the selectable 3.3 V / 5 V sensor headers) match the
 pin names used in `toolchanger/00_config.cfg` and `tool_0.cfg`.
 
+### Fly Lite CAN board pinout (from Mellow's board diagram)
+
+| Connector / pin | Meaning | Use in this package |
+|---|---|---|
+| KF `OUT/H` | CAN_H | From UTOC `CAN_H` |
+| KF `IN/L` | CAN_L | From UTOC `CAN_L` |
+| KF `GND` / `VIN-` | Ground | From UTOC `GND` |
+| KF `VCC` / `VIN+` | 12–24 V input | From UTOC `VCC` (24 V) |
+| E-MOT `STEP` | gpio24 | `toolhead:__E_STEP_PIN__` |
+| E-MOT `DIR` | gpio23 | `toolhead:__E_DIR_PIN__` (add `!` if reversed) |
+| E-MOT `EN` | gpio29 | `toolhead:__E_ENABLE_PIN__` (add `!` if needed) |
+| E-MOT `UART` | gpio25 | `toolhead:__E_UART_PIN__` for the TMC2209 |
+| FAN0 | io13, 24 V | `toolhead:__PART_FAN_PIN__` |
+| FAN1 | io14, 24 V | `toolhead:__HOTEND_FAN_PIN__` |
+| Probe/servo 5-pin: `io22` + adjacent `GND` | GPIO with pull-up | `toolhead:__PROBE_PIN__` for the Omron D2F-01 (`^toolhead:gpio22`) |
+| Probe 3-pin: `24V / io19 / GND` | 24 V sensor input | **Not for the Omron** — that header is for 24 V inductive sensors |
+| TEMP | io28 | Unused — the thermistor is on Hydra |
+| OUT (HEAT0) | io6 / VCC | Unused — the hotend heater is on Hydra |
+| ENDSTOP | io16, io17, io20, GND, 5 V | Available for future use |
+| LIS2DW | CS gpio9, SCLK gpio10, MOSI gpio11, MISO gpio8 | Onboard accelerometer; no wiring |
+
+The board has an **onboard 120 Ω** CAN termination resistor. Together with
+the UTOC's always-on 120 Ω, that gives exactly two terminators — do not add a
+third. Verify with the powered-off 60 Ω measurement below.
+
 ### Grounding — pick one reference
 
 - Either the 3-wire Hydra CAN cable provides the common ground between PSU1
@@ -119,9 +147,10 @@ pin names used in `toolchanger/00_config.cfg` and `tool_0.cfg`.
 
 ### CAN termination
 
-The UTOC's 120 Ω resistor is **always enabled**. Exactly one more 120 Ω must
-be present at the far physical end of the bus (the Fly Lite, or the Hydra if
-it is the far end). With all power off, measure across CAN_H and CAN_L:
+The UTOC's 120 Ω resistor is **always enabled** and the Fly Lite CAN board has
+an **onboard 120 Ω** resistor. That is exactly two terminators — the correct
+setup. Do not add a third at the Hydra or anywhere else. With all power off,
+measure across CAN_H and CAN_L:
 
 | Reading | Meaning |
 |---|---|

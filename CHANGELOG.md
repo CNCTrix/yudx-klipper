@@ -270,5 +270,13 @@ Two commits:
     UTOC and leave the header's +24 V unconnected when the Hydra is powered
     through its main screw terminal; don't feed both. Replaced the earlier
     note that the pinout was unpublished.
+  - `wiring/README.md`: added the Mellow Fly Lite CAN pin map from Mellow's
+    board diagram — the KF power/CAN order is `OUT/H, IN/L, GND, VCC/VIN+`,
+    which differs from the UTOC's `VCC, GND, CAN_H, CAN_L`, so the harness
+    must be matched by label rather than position; E-MOT STEP/DIR/EN/UART
+    map to gpio24/23/29/25, FAN0/FAN1 to io13/io14, the Omron probe goes on
+    the 5-pin Probe header's io22 with pull-up (not the 24 V io19 input).
+    Confirmed the Fly Lite has its own 120 Ω terminator, so UTOC + Fly Lite
+    make exactly two.
 
 *Entries are appended at the bottom as new revisions land.*
