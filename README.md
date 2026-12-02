@@ -32,7 +32,73 @@ Every revision of this package is documented in
 Everything after this section is reference material. Follow these steps
 first, then use the later sections to look things up.
 
-### Step 0 — Set up the host
+**Which starting point are you in?**
+
+- **Fresh hardware / no OS on the host** → do the backup below if there is
+  anything on the storage worth keeping, then Step 0, then steps 1–9.
+- **Existing working printer** (host already runs Klipper/Moonraker/Mainsail
+  and the printer moves and heats) → do the backup below, then **skip Step 0**
+  and go straight to steps 1–9. Only reflash MCU firmware if you are
+  changing the CAN/USB interface.
+
+### ⚠️ Back up the existing printer first
+
+Do this before editing a single file, even if you think nothing can break.
+Take the backup **while the printer is idle and not printing**.
+
+1. SSH into the host and make a dated archive of the config, saved state,
+   firmware configuration and any built firmware:
+
+   ```bash
+   mkdir -p ~/yudx-backup
+   tar -czf ~/yudx-backup/printer-backup-$(date +%Y%m%d-%H%M).tar.gz \
+       ~/printer_data ~/klipper/.config ~/klipper/out
+   ```
+
+   `~/printer_data` contains `printer.cfg`, `moonraker.conf`, `variables.cfg`
+   (saved dock positions, tool offsets, pressure advance, current tool) and
+   the Moonraker databases. Exclude `printer_data/gcodes` from the archive if
+   it is large.
+
+2. Copy the archive to your PC and keep it somewhere safe:
+
+   ```bash
+   scp <user>@<host>:~/yudx-backup/printer-backup-*.tar.gz .
+   ```
+
+   You can also download it from the Mainsail/Fluidd file manager, or use
+   WinSCP. Verify the copied file exists on the PC before continuing.
+
+3. **Belt-and-braces:** for a Raspberry Pi or other SD/eMMC host, power the
+   host down, remove the SD card (or use `rpiboot` for a Compute Module) and
+   make a full image copy with Raspberry Pi Imager's SD-copy tool or `dd`.
+   Store it next to the archive.
+
+4. On the PC, also back up the **OrcaSlicer configuration folder** — printer,
+   process and filament profiles, plus any custom G-code you are about to
+   replace. The new `START_PRINT` line and post-processing script change
+   those settings.
+
+If something goes wrong, restore the archive rather than trying to unpick
+half-finished edits. A full image is the only way back from a corrupted
+filesystem or a bad firmware flash.
+
+### If the printer is already running
+
+- **Do not reflash the MCUs just because you are installing this package.**
+  If the existing firmware already matches the interface you want (CAN or
+  USB), leave it alone. Reflash only when changing the interface, and keep
+  the old `out/klipper.bin` from your backup.
+- **Merge, don't replace, `printer.cfg`.** Add the include line from
+  `printer_snippet.cfg` and remove the conflicting sections listed in the
+  "Conflicts to remove from each base `printer.cfg`" section below. Keep your
+  existing motion, bed, endstop and probe settings.
+- **Preserve `variables.cfg`.** Saved dock positions, nozzle offsets, Z trims
+  and pressure advance live there. Do not let a fresh install overwrite it.
+- Check that the installed Klipper version is reasonably current, then run
+  `FIRMWARE_RESTART` and confirm `Config Check [OK]` before moving anything.
+
+### Step 0 — Set up the host (fresh installs only)
 
 The **host** is a Linux computer; it is not flashed with Klipper firmware.
 You write an OS image to its storage, then install Klipper, Moonraker and

@@ -224,5 +224,10 @@ Two commits:
     BTT CB1/CB2, CM4/CM5 and Linux PC, with links to the official BTT,
     Raspberry Pi and Klipper flashing guides, plus a separate MCU firmware
     note so host OS installation is not confused with firmware flashing.
+  - `README.md`: clarified that Step 0 is for fresh installs only; added a
+    mandatory pre-install backup procedure (configs, saved variables,
+    firmware config, Moonraker databases, full SD/eMMC image and OrcaSlicer
+    profiles) and an "If the printer is already running" path covering
+    MCU reflash decisions, config merging and preserving `variables.cfg`.
 
 *Entries are appended at the bottom as new revisions land.*
