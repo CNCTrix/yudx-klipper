@@ -22,6 +22,7 @@ decision can be traced back to the revision that introduced it.
 | R13 | 2026-12-02 | `b9d52ff` | All virtual test guides rewritten in plain English with word-by-word explanations, exact commands, where to paste files, and what to expect |
 | R14 | 2026-12-02 | `52fd695` | Test guides expanded to absolute-beginner level: terminal basics, where to click, how to paste, when to press Enter, and expected screen output at each step |
 | R15 | 2026-12-02 | `4543165` | Added `tests/virtual/GETTING_HELP.md` with GitHub Issues instructions; removed wording that assumed the reader could contact the author directly |
+| R16 | 2026-12-02 | `6996b38` | Final sweep of the tests folder: removed the last remaining direct-to-author wording and made the help template use neutral language |
 
 ---
 
@@ -433,5 +434,16 @@ One commit, `4543165`.
 - The test guides no longer say "send it to me". They link to the help guide
   instead, so the instructions work for everyone, not just the repository
   owner.
+
+## R16 — Tests documentation sweep (2026-12-02)
+
+One commit, `6996b38`.
+
+- `REAL_PRINTER.md` — the final "send it to me" phrase now points to the
+  GitHub Issues help guide.
+- `GETTING_HELP.md` — the example bug report uses "What you expected" instead
+  of first-person wording.
+
+No functional changes.
 
 *Entries are appended at the bottom as new revisions land.*
