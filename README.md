@@ -287,13 +287,34 @@ Once the host is running, continue with the install:
    the console. Fix any `Toolchanger: Error:` line before moving the
    machine.
 
-10. **Commission at low speed.** Run `TEST_DOCK TOOL=0 DRY=1`, then
-   `CHANGE_TOOL TOOL=1` while supervising, then a short print. Run
+10. **Commission at low speed.** For cold setup work — dock alignment,
+    `TEST_DOCK`, `TOOL_ALIGN_*`, nozzle-offset and Z-trim calibration —
+    enable the optional dummy extruder first (see below) so the gear
+    E-moves are legal without heating a hotend. Then run
+   `TEST_DOCK TOOL=0 DRY=1`, then `CHANGE_TOOL TOOL=1` while supervising,
+   and finally a short print. Run
    `_TCH_POWER_STATUS` once the used tools are at target to check the
    real heater wattage against the 120 W limit.
 
 Files in `mcu/` and `optional/` are examples and are not installed as-is —
 see the "Files" section below for what each one is for.
+
+**During commissioning, enable the dummy extruder.** The YUDX opens and
+closes its gears with E-moves, and Klipper blocks E-moves while the active
+extruder is below `min_extrude_temp`. Without the dummy, every cold gear move
+first heats a hotend to 170 °C — slow, and awkward while measuring dock
+positions or nozzle offsets. To enable it:
+
+1. Copy `optional/dummy_extruder.cfg.example` into `toolchanger/` as
+   `dummy_extruder.cfg` (the wildcard include picks it up).
+2. Set `variable_use_dummy_extruder: True` in `00_config.cfg`.
+3. Replace `__DUMMY_HEATER_PIN__` with an unused GPIO on the toolhead board
+   or mainboard. Connect **nothing** to that pin and do not PID-tune it.
+
+It defines a ninth logical extruder with `min_extrude_temp: 0`, so gear moves
+stay legal with everything cold. You can disable it again for normal printing
+once docking and offsets are dialed in — the 170 °C idle staging covers gear
+moves during prints.
 
 ## CAN, USB, mixed, or direct — choose one
 
@@ -401,7 +422,7 @@ yudx-klipper/
 └── optional/
     ├── pause_resume.cfg.example        basic PAUSE/RESUME (alternative to 07_recovery)
     ├── hall_sensors.cfg.example        dock/toolhead sensor stubs
-    ├── dummy_extruder.cfg.example      no-tool extruder (needs a spare GPIO)
+    ├── dummy_extruder.cfg.example      no-tool extruder (recommended for cold commissioning; needs a spare GPIO)
     ├── tool_X.cfg.example              template for a 9th tool
     ├── spoolman_moonraker.conf.example [spoolman] section for moonraker.conf
     ├── calibration.cfg.example         Tier 3: external alignment hooks

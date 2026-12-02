@@ -253,5 +253,10 @@ Two commits:
     Mellow Fly Lite supports USB runtime — it is CAN/RS232, with Type-C used
     for flashing only. USB toolhead boards remain covered generically in
     `mcu/usb.cfg.example`.
+  - `README.md`: commissioning step now recommends enabling the optional
+    dummy extruder for cold dock alignment, `TEST_DOCK`, `TOOL_ALIGN_*` and
+    nozzle/Z-offset calibration, with the enable procedure and the note
+    that it can be disabled for normal printing once 170 °C idle staging
+    covers gear moves.
 
 *Entries are appended at the bottom as new revisions land.*
