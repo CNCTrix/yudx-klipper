@@ -205,7 +205,9 @@ Once the host is running, continue with the install:
    firmware as described in Step 0 before continuing. Copy the `[mcu]` blocks
    from the matching example in `mcu/` into `toolchanger/00_config.cfg`,
    replacing the CAN blocks already there. For a direct umbilical, delete the
-   `[mcu toolhead]` block instead.
+   `[mcu toolhead]` block instead. For actual 24 V and CAN wiring — including
+   the optional Fly Lite, UTOC-1/U2C and Hydra — see
+   [wiring/README.md](wiring/README.md).
 
 3. **Collect and record the MCU IDs.** Write every identifier down in a note
    on your PC before editing any config. Do not rely on remembering them.
@@ -306,7 +308,9 @@ config is not enough. Pick one option and copy its `[mcu]` blocks into
 - **[Direct umbilical](mcu/direct.cfg.example)** — no toolhead board: the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard through the umbilical.
 
 See [mcu/README.md](mcu/README.md) for UUID/device-path lookup, firmware notes,
-and exactly which blocks to copy.
+and exactly which blocks to copy. For how the 24 V power and CAN wiring is
+routed between the supplies, mainboard, Hydra, UTOC/U2C and optional toolhead
+board, see [wiring/README.md](wiring/README.md).
 
 | | CAN | USB |
 |---|---|---|
@@ -392,6 +396,8 @@ yudx-klipper/
 │   ├── usb.cfg.example       USB only
 │   ├── mixed.cfg.example     one board on CAN, the other on USB
 │   └── direct.cfg.example    umbilical: no toolhead board, mainboard pins
+├── wiring/                   ← 24 V distribution and CAN wiring diagrams
+│   └── README.md             PSU/UTOC/U2C/Hydra/Fly Lite routing, grounding, termination
 └── optional/
     ├── pause_resume.cfg.example        basic PAUSE/RESUME (alternative to 07_recovery)
     ├── hall_sensors.cfg.example        dock/toolhead sensor stubs

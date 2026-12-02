@@ -1,0 +1,154 @@
+# Power and CAN wiring — YUDX with Hydra, optional toolhead board
+
+This folder documents how 24 V is distributed and how the CAN bus is wired.
+It supplements the [MCU interface guide](../mcu/README.md), which covers
+which `[mcu]` blocks to copy into the config.
+
+**The toolhead MCU is optional.** The stock YUDX wires the shared extruder
+stepper, hotend fan, part fan and Z probe directly to the printer mainboard —
+that is the `mcu/direct.cfg.example` scheme. A CAN/USB toolhead board such as
+the Mellow Fly Lite is an upgrade that replaces those individual wires with a
+four-wire harness; the Fly Lite fits in the YUDX rear cavity under the rear cap.
+
+---
+
+## Scheme A — stock direct wiring (no toolhead board)
+
+```
+Pi  ──USB──> printer mainboard (motion MCU: X/Y/Z, bed, endstops)
+Pi  ──USB──> Hydra                     (USB option)
+                  or
+Pi  ──USB──> BTT U2C / Mellow UTOC ──CAN──> Hydra   (CAN option)
+
+Toolhead wires (stepper, hotend fan, part fan, probe)
+    ──> printer mainboard pins          (direct umbilical)
+```
+
+- Delete `[mcu toolhead]` from `00_config.cfg` and re-pin the `toolhead:`
+  references to mainboard pins — see [direct.cfg.example](../mcu/direct.cfg.example).
+- Only **two** MCU firmwares are needed: mainboard and Hydra.
+- No UTOC is needed unless you choose CAN for the Hydra.
+
+---
+
+## Scheme B — with Mellow Fly Lite + Mellow FLY-UTOC-1
+
+```
+PSU1 (24 V)
+ ├── fused branch ──> printer mainboard  (+24 V / GND)
+ └── fused branch ──> UTOC KF128 #1:  VCC(+24 V), GND
+
+UTOC KF128 #2:  VCC, GND, CAN_H, CAN_L
+          └── 4-wire harness ──> Fly Lite XT30/KF
+                                  (VCC, GND, CAN_H, CAN_L)
+
+PSU2 (24 V)
+ └── fused branch ──> Hydra 24 V main input
+
+Hydra microfit CAN connector ── 3-wire ──> UTOC
+      CAN_H ──> CAN_H
+      CAN_L ──> CAN_L
+      GND   ──> GND        (+5 V / VCC pin left unconnected)
+```
+
+**Why two supplies:** the Hydra heaters share a 5 A / ~120 W fuse and its
+board input can draw up to 20.5 A; the motion side is a separate load. Keeping
+them on separate supplies (or separate fused branches of one suitably large
+supply) prevents heater current surges from affecting motion. Never parallel
+the positive outputs of two separate supplies.
+
+### What each connector does
+
+| Connection | Carries | Notes |
+|---|---|---|
+| PSU1 → UTOC KF128 #1 | +24 V, GND | Fuse this branch. Pin order: `VCC, GND, CAN_H, CAN_L` |
+| UTOC KF128 #2 → Fly Lite | +24 V, GND, CAN_H, CAN_L | Four wires. 18 AWG for power, ≥26 AWG twisted pair for CAN. Confirm the Fly Lite pin order against Mellow's pinout diagram before plugging in |
+| PSU2 → Hydra | +24 V, GND | Fuse sized to the cable; Hydra has its own internal 5 A heater fuse |
+| Hydra → UTOC (microfit → XH2.54 or KF128 #1) | CAN_H, CAN_L, GND | Three wires only. Leave the UTOC's +5 V pin and the Hydra's VCC pin unconnected |
+
+The UTOC's **XH2.54-4P** sockets output 5 V on one pin — they cannot power the
+Fly Lite, which needs 12–24 V. Use the **KF128 screw terminals** for the
+Fly Lite. The XH socket is fine for the Hydra CAN connection as long as you
+only use CAN_H, CAN_L and GND.
+
+You may land the Hydra's three wires in the same KF128 #1 that carries PSU1's
+24 V: keep PSU1 on `VCC`, and share `GND`, `CAN_H` and `CAN_L` with the Hydra.
+The terminal block accepts two wires per position.
+
+### Grounding — pick one reference
+
+- Either the 3-wire Hydra CAN cable provides the common ground between PSU1
+  and PSU2, **or** the two supply negatives are bonded at a single star point
+  (frame or PSU ground lug) — **not both**, or you create a ground loop.
+- Ground cable shields at one end only.
+
+### CAN termination
+
+The UTOC's 120 Ω resistor is **always enabled**. Exactly one more 120 Ω must
+be present at the far physical end of the bus (the Fly Lite, or the Hydra if
+it is the far end). With all power off, measure across CAN_H and CAN_L:
+
+| Reading | Meaning |
+|---|---|
+| ~60 Ω | Correct — two terminators |
+| ~120 Ω | Only one terminator enabled |
+| ~40 Ω | Three terminators — remove one |
+
+All nodes must run at 1,000,000 baud.
+
+### Fly Lite heater — important
+
+In this package the eight hotend heaters and thermistors remain on the
+**Hydra docks**. Leave the Fly Lite's `HEAT0` / `TH0` unconnected. If you move
+a heater onto the Fly Lite you must also edit the matching `tool_N.cfg`
+`heater_pin:` / `sensor_pin:` and redo the power budget.
+
+---
+
+## Using a BTT U2C instead of the UTOC-1
+
+The U2C is a USB-to-CAN adapter **without the UTOC's power distribution**.
+Wire it like this:
+
+- USB-C from the U2C to the Pi.
+- CAN_H / CAN_L from the U2C to the Hydra and (if fitted) the Fly Lite.
+- Power each CAN device **locally** from a fused 24 V branch of its own supply
+  (Fly Lite from the motion supply, Hydra from the heater supply).
+- Bond the device grounds to the U2C ground for a common reference.
+- The U2C has a selectable 120 Ω terminator — enable it at the host end and
+  put the second at the far end, as above.
+
+---
+
+## Hydra over USB instead of CAN
+
+You can power the Hydra from PSU2 and connect it by USB to the **host running
+Klipper**:
+
+- If the printer mainboard carries the host (CB1/CB2/CM4/CM5 on the board),
+  plug the Hydra's USB into that host's USB port.
+- If the host is a separate Raspberry Pi, plug the Hydra into the Pi — **not**
+  into the mainboard, which is only an MCU in that case.
+
+In USB mode the Hydra is not on the CAN bus, so only the Fly Lite (if fitted)
+is a CAN node. No CAN termination is needed for the Hydra.
+
+---
+
+## Power-on sequence
+
+1. Power the Pi / host first and let it boot.
+2. Power PSU1 and PSU2.
+3. Check `ls /dev/serial/by-id/` and
+   `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.
+4. Confirm one UUID per CAN node; use the unplug-one-board trick in the main
+   README to label them, and record them in your notes.
+5. Only then energize heaters, watching `HEAT_STATUS` / `_TCH_POWER_STATUS`.
+
+## References
+
+- [Mellow FLY-UTOC wiring](https://mellow.klipper.cn/en/docs/ProductDoc/ExtensionBoard/fly-utoc/wiring)
+- [Mellow FLY-UTOC pin diagram](https://mellow-3d.github.io/fly-utoc_pins.html)
+- [Mellow FLY-UTOC termination](https://mellow-3d.github.io/fly-utoc_120r.html)
+- [Pulsar3D Hydra hardware reference](https://github.com/Pulsar3D-Official/Hydra/blob/main/Hardware%20Reference.md)
+- [Esoterical's CAN bus guide](https://canbus.esoterical.online/)

@@ -242,5 +242,11 @@ Two commits:
     termination, 5 V / 12–24 V power pins and common-ground guidance
     (link to Mellow's wiring documentation). Firmware count corrected to
     two builds for stock, three only with a toolhead board.
+  - `wiring/README.md` (new): dedicated folder and guide for 24 V power
+    routing and CAN wiring — stock direct scheme, Fly Lite + UTOC-1 power
+    distribution, Hydra-to-UTOC three-wire connection, U2C alternative,
+    Hydra-over-USB option, fuse/wire sizes, single-ground rule, 60 Ω
+    termination check and power-on sequence. Linked from the install
+    checklist, the CAN/USB section and the README file tree.
 
 *Entries are appended at the bottom as new revisions land.*
