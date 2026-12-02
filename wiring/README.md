@@ -62,10 +62,10 @@ UTOC KF128 #2:  VCC, GND, CAN_H, CAN_L
 PSU2 (24 V)
  └── fused branch ──> Hydra 24 V main input
 
-Hydra microfit CAN connector ── 3-wire ──> UTOC
-      CAN_H ──> CAN_H
-      CAN_L ──> CAN_L
-      GND   ──> GND        (+5 V / VCC pin left unconnected)
+Hydra 4-pin CAN header ── 3-wire ──> UTOC
+      CH (CAN_H) ──> CAN_H
+      CL (CAN_L) ──> CAN_L
+      GND        ──> GND        (+24 V pin on the header left unconnected)
 ```
 
 **Why two supplies:** the Hydra heaters share a 5 A / ~120 W fuse and its
@@ -81,7 +81,7 @@ the positive outputs of two separate supplies.
 | PSU1 → UTOC KF128 #1 | +24 V, GND | Fuse this branch. Pin order: `VCC, GND, CAN_H, CAN_L` |
 | UTOC KF128 #2 → Fly Lite | +24 V, GND, CAN_H, CAN_L | Four wires. 18 AWG for power, ≥26 AWG twisted pair for CAN. Confirm the Fly Lite pin order against Mellow's pinout diagram before plugging in |
 | PSU2 → Hydra | +24 V, GND | Fuse sized to the cable; Hydra has its own internal 5 A heater fuse |
-| Hydra → UTOC (microfit → XH2.54 or KF128 #1) | CAN_H, CAN_L, GND | Three wires only. Leave the UTOC's +5 V pin and the Hydra's VCC pin unconnected |
+| Hydra 4-pin CAN header → UTOC (XH2.54 or KF128 #1) | CH, CL, GND | Three wires only. Leave the Hydra header's `+24V` pin and the UTOC's +5 V pin unconnected |
 
 The UTOC's **XH2.54-4P** sockets output 5 V on one pin — they cannot power the
 Fly Lite, which needs 12–24 V. Use the **KF128 screw terminals** for the
@@ -91,6 +91,24 @@ only use CAN_H, CAN_L and GND.
 You may land the Hydra's three wires in the same KF128 #1 that carries PSU1's
 24 V: keep PSU1 on `VCC`, and share `GND`, `CAN_H` and `CAN_L` with the Hydra.
 The terminal block accepts two wires per position.
+
+### Hydra CAN header (board revision 1.2)
+
+The Hydra's silkscreen (printed on the back of the PCB) labels its 4-pin CAN
+header as:
+
+| Pin | Meaning | Use here |
+|---|---|---|
+| `CH` | CAN_H | Connect to UTOC `CAN_H` |
+| `CL` | CAN_L | Connect to UTOC `CAN_L` |
+| `+24V` | Bus power | **Leave unconnected** — Hydra is powered through its main 24 V screw terminal |
+| `GND` | Ground | Connect to the UTOC/common ground |
+
+The board also has a separate large 24 V screw-terminal input for main power;
+that is the one PSU2 feeds. Do not feed 24 V into both the screw terminal and
+the CAN header. The other silkscreen labels (FAN0–FAN8, TH0–TH7, HE0–HE7,
+PE9 for T0's heater, and the selectable 3.3 V / 5 V sensor headers) match the
+pin names used in `toolchanger/00_config.cfg` and `tool_0.cfg`.
 
 ### Grounding — pick one reference
 

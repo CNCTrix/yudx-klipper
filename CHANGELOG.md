@@ -265,5 +265,10 @@ Two commits:
     the stepper, warns against copying the stock Flashforge AD5X
     rotation_distance, and gives the hot extrusion test procedure with
     `SET_ROTATION_DISTANCE`. Linked from Step 7 and the verification list.
+  - `wiring/README.md`: confirmed the Hydra rev 1.2 CAN header pinout from
+    the board silkscreen — `CH`, `CL`, `+24V`, `GND`. Use CH/CL/GND to the
+    UTOC and leave the header's +24 V unconnected when the Hydra is powered
+    through its main screw terminal; don't feed both. Replaced the earlier
+    note that the pinout was unpublished.
 
 *Entries are appended at the bottom as new revisions land.*
