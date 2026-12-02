@@ -217,5 +217,9 @@ Two commits:
     placeholder; `next_extruder` is only available at the swap itself.
   - `README.md`: documents the state table, the script setup, the watt
     budget and the `_TCH_POWER_STATUS` diagnostic.
+  - `README.md`: added a linear "Start here — install in this order"
+    checklist at the top with direct download and mobile-browser
+    instructions, so the install flow no longer requires jumping between
+    sections.
 
 *Entries are appended at the bottom as new revisions land.*

@@ -27,6 +27,67 @@ supported — see [mcu/](mcu/README.md).
 Every revision of this package is documented in
 [CHANGELOG.md](CHANGELOG.md).
 
+## ⭐ Start here — install in this order
+
+Everything after this section is reference material. Follow these steps
+first, then use the later sections to look things up.
+
+1. **Get the files.** Open the repository in a normal web browser — the
+   GitHub mobile app does not show the desktop download controls:
+   `https://github.com/CNCTrix/yudx-klipper`
+   Tap **Code → Download ZIP**, or open this direct link on the phone:
+   `https://github.com/CNCTrix/yudx-klipper/archive/refs/heads/main.zip`
+   Unzip it. The folder you need is **`toolchanger/`** — that folder *is*
+   the macros. There is no separate macro download.
+
+2. **Choose the MCU interface.** Decide CAN, USB, mixed, or direct using
+   [mcu/README.md](mcu/README.md). Copy the `[mcu]` blocks from the
+   matching example in `mcu/` into `toolchanger/00_config.cfg`, replacing
+   the CAN blocks already there. For a direct umbilical, delete the
+   `[mcu toolhead]` block instead.
+
+3. **Put the files on the Klipper host.** Copy the whole `toolchanger/`
+   folder into `~/printer_data/config/` next to `printer.cfg` on the
+   Raspberry Pi / CB1 / CM4 / PC running Klipper. That is the install —
+   nothing else from this repo goes on the host yet.
+
+4. **Wire up `printer.cfg`.** Add the contents of `printer_snippet.cfg`
+   into `printer.cfg`. The only active line is:
+
+   ```ini
+   [include toolchanger/*.cfg]
+   ```
+
+   If `printer.cfg` already has `[save_variables]`, delete the one in
+   `00_config.cfg` rather than keeping two copies.
+
+5. **Replace every placeholder.** Search `toolchanger/` for `__` and
+   replace each `__...__` token with a real pin, CAN UUID or USB ID. They
+   are intentionally invalid so Klipper refuses to boot until all of them
+   are filled in.
+
+6. **Set the machine-specific numbers.** In each `tool_N.cfg`: real dock
+   X/Y, nozzle offsets, PID values and `rotation_distance`. Set the wiper
+   positions with `SET_WIPE_POS TOOL=n X=… Y=…`. In the printer's own
+   `[stepper_z]`, set `endstop_pin: probe:z_virtual_endstop` (see
+   `printer_snippet.cfg`).
+
+7. **Configure OrcaSlicer.** Add the post-processing script and the
+   `START_PRINT` line from the "OrcaSlicer 2.5.3: automatic TOOLS_ORDER"
+   section below. Skip this only if you supply `TOOLS_ORDER` by hand.
+
+8. **First power-on.** Restart Klipper and confirm `Config Check [OK]` in
+   the console. Fix any `Toolchanger: Error:` line before moving the
+   machine.
+
+9. **Commission at low speed.** Run `TEST_DOCK TOOL=0 DRY=1`, then
+   `CHANGE_TOOL TOOL=1` while supervising, then a short print. Run
+   `_TCH_POWER_STATUS` once the used tools are at target to check the
+   real heater wattage against the 120 W limit.
+
+Files in `mcu/` and `optional/` are examples and are not installed as-is —
+see the "Files" section below for what each one is for.
+
 ## CAN, USB, mixed, or direct — choose one
 
 Klipper's MCU firmware decides the interface at build time; changing only the
@@ -173,22 +234,17 @@ enable **only one**.
 
 ## Installation
 
-1. Copy the whole `toolchanger/` directory into `~/printer_data/config/`,
-   next to `printer.cfg`.
-2. Add the contents of `printer_snippet.cfg` to `printer.cfg`. The only active
-   line needed is the wildcard include; the rest are comments.
-3. Pick the interface in the [decision guide](mcu/README.md) and copy
-   the matching `[mcu]` blocks from `mcu/` into `toolchanger/00_config.cfg`
-   (or, for the direct umbilical, delete the `[mcu toolhead]` block and
-   re-pin the toolhead references to mainboard pins).
-   Then replace every placeholder (`__...__`) with the actual pin, UUID or USB
-   device ID.
-4. Set real dock coordinates in each `tool_N.cfg` (they currently contain
-   example values) and real nozzle offsets after calibration.
-5. Restart Klipper and check the console for `Config Check [OK]`. Any
-   `Toolchanger: Error:` line must be fixed before attempting a tool change.
-6. Commission with `TEST_DOCK TOOL=0 DRY=1` at low speed, then
-   `CHANGE_TOOL TOOL=1` while supervising, before running a print.
+See **"Start here — install in this order"** at the top of this file for
+the full step-by-step install, including how to download the files. The
+short version:
+
+1. Copy `toolchanger/` into `~/printer_data/config/` next to `printer.cfg`.
+2. Add `[include toolchanger/*.cfg]` to `printer.cfg` (from
+   `printer_snippet.cfg`).
+3. Copy the `[mcu]` blocks from the chosen example in `mcu/` into
+   `toolchanger/00_config.cfg`, then replace every `__...__` placeholder.
+4. Set real dock coordinates and nozzle offsets, then restart Klipper and
+   confirm `Config Check [OK]` before moving the machine.
 
 ## Disabling features (commenting out sections)
 
