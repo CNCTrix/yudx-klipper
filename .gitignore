@@ -3,3 +3,7 @@
 Thumbs.db
 *.swp
 .vscode/
+
+# Virtual test artifacts
+tests/virtual/generated/
+tests/virtual/dict/*.dict
