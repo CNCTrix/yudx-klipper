@@ -110,7 +110,7 @@ the screen** — not even dots. That is normal. Keep typing, then press Enter.
    programs we need and can take several minutes:
 
    ```bash
-   sudo apt install -y git python3 python3-virtualenv python3-serial make gcc libncurses-dev
+   sudo apt install -y git python3 python3-virtualenv python3-serial make gcc gcc-arm-none-eabi libncurses-dev
    ```
 
 5. Go to "Steps both computers do" below.
@@ -147,7 +147,7 @@ Nothing is deleted.
 12. Copy this line, paste it, press Enter, and wait several minutes:
 
     ```bash
-    sudo apt install -y git python3 python3-virtualenv python3-serial make gcc libncurses-dev
+    sudo apt install -y git python3 python3-virtualenv python3-serial make gcc gcc-arm-none-eabi libncurses-dev
     ```
 
 ### Steps both computers do

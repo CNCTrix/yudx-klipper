@@ -19,7 +19,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-venv python3-serial make gcc libncurses-dev
+          sudo apt-get install -y python3-venv python3-serial make gcc gcc-arm-none-eabi libncurses-dev
 
       - name: Clone Klipper and create its Python environment
         run: |
