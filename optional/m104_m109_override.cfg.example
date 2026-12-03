@@ -12,7 +12,7 @@ gcode:
   {% if params.T is defined %}
     {% set t = params.T|int %}
     {% set name = "extruder" if t == 0 else "extruder" ~ t %}
-    SET_HEATER_TEMPERATURE HEATER={{ name }} TARGET={{ params.S|default(0)|float }}
+    SET_HEATER_TEMPERATURE HEATER={ name } TARGET={ params.S|default(0)|float }
   {% else %}
     M104.9999 {rawparams}
   {% endif %}
@@ -25,9 +25,9 @@ gcode:
     {% set t = params.T|int %}
     {% set name = "extruder" if t == 0 else "extruder" ~ t %}
     {% set target = params.S|default(0)|float %}
-    SET_HEATER_TEMPERATURE HEATER={{ name }} TARGET={{ target }}
+    SET_HEATER_TEMPERATURE HEATER={ name } TARGET={ target }
     {% if target > 0 %}
-      TEMPERATURE_WAIT SENSOR={{ name }} TARGET={{ target }}
+      TEMPERATURE_WAIT SENSOR={ name } TARGET={ target }
     {% endif %}
   {% else %}
     M109.9999 {rawparams}
