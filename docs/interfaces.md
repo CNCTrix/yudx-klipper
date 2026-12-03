@@ -1,0 +1,101 @@
+# MCU interfaces and firmware
+
+## CAN, USB, mixed, or direct — choose one
+
+Klipper's MCU firmware decides the interface at build time; changing only the
+config is not enough. Pick one option and copy its `[mcu]` blocks into
+`toolchanger/00_config.cfg`, replacing the CAN blocks that ship there
+(for the direct umbilical, delete the `[mcu toolhead]` block instead):
+
+- **[CAN only](../mcu/canbus.cfg.example)** — both boards on `can0` via BTT U2C or Mellow FLY-UTOC; thin moving harness.
+- **[USB only](../mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring. Not with the Fly Lite.
+- **[Mixed CAN + USB](../mcu/mixed.cfg.example)** — e.g. frame-mounted Hydra on USB and the moving toolhead board on CAN, or the inverse. With a Fly Lite, use the first arrangement.
+- **[Direct umbilical](../mcu/direct.cfg.example)** — no toolhead board: the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard through the umbilical.
+
+See [mcu/README.md](../mcu/README.md) for UUID/device-path lookup, firmware notes,
+and exactly which blocks to copy. For how the 24 V power and CAN wiring is
+routed between the supplies, mainboard, Hydra, UTOC/U2C and optional toolhead
+board, see [wiring/README.md](../wiring/README.md).
+
+| | CAN | USB |
+|---|---|---|
+| Host hardware | BTT U2C or Mellow FLY-UTOC, `can0`, 120 Ω termination at bus ends | Plain USB cable, no bus or termination |
+| Board firmware | CAN at 1 Mbps, UUID lookup | USB firmware, `/dev/serial/by-id/` path |
+| `[mcu ...]` setting | `canbus_uuid: __..._CAN_UUID__` | `serial: /dev/serial/by-id/__..._USB_ID__` |
+| Moving harness | Thin — preferred for a moving toolhead board | Adds a USB cable to the drag chain |
+
+`00_config.cfg` ships with the CAN blocks active. If USB or mixed is chosen,
+replace the `[mcu]` blocks for the boards in USB mode. Do not leave a CAN and
+a USB block for the same board active at once. All other files are
+communication-agnostic.
+
+Mixed setups are fully supported: only the `[mcu]` block for the board being
+moved changes. Everything else — pin names, heaters, fans, macros — stays
+the same.
+
+> The YUDX itself has no firmware — the tool heads are passive. The only
+> "conversion" from RepRapFirmware is replacing the RRF `tfree/tpost` files
+> with these Klipper macros. The Hydra is a **native Klipper** board.
+
+## ⚠️ Read before starting Klipper
+
+1. **Replace every `__PLACEHOLDER__` token** with a real pin, UUID or USB ID.
+   The placeholders are intentionally invalid so Klipper refuses to boot
+   until they have all been edited — that is a safety feature.
+2. `Hydra:...` pins are filled in from Pulsar3D's `Hydra_example.cfg` and are
+   a known-good starting point. Verify against the actual board revision and
+   wiring before energising anything.
+3. **All hotends on the Hydra share one 5 A heater fuse (~120 W aggregate).**
+   Pulsar3D's hardware reference notes that the board survived roughly
+   **700 W (29.2 A at 24 V)** during development, but explicitly states that
+   this was a test of the PCB's power-handling capability, **not a published
+   continuous operating rating**. The 5 A fuse remains the governing
+   protection: it is a time-delay overcurrent device, so brief overloads may
+   pass before it opens, and sustained overload will still blow it. The
+   700 W test also exceeds the board's published 20.5 A aggregate input limit.
+
+   With the example's 48 W heaters this limit is a hard constraint: two
+   heaters at full PWM draw 96 W (4 A) — inside the limit — while three
+   would draw 144 W (6 A) and eventually blow the fuse. Klipper's
+   `max_power` is a static per-heater PWM cap and cannot enforce a shared
+   budget, so the package ships `max_power: 1.0` per heater (a 48 W heater
+   needs full power to reach printing temperature) plus a **power-aware
+   heating scheduler** (`_TCH_HEAT_TICK` in `02_setup.cfg`). It estimates
+   the live draw from each heater's PWM and only starts a queued heater
+   while the total stays under `variable_max_watts` (100 W by default),
+   with a hard cap of two simultaneous ramps. Tools used by a print are
+   held at `idle_temp` (170 °C) between passes; only the mounted tool and
+   the next tool in `TOOLS_ORDER` run at slicer temperature. Do not raise
+   `variable_max_watts` or heat tools outside the scheduler without
+   confirming the 120 W aggregate interpretation with Pulsar3D. Never
+   bypass or replace the factory fuse.
+4. The YUDX gear open/close is done by **E-moves** on the shared stepper.
+   Klipper blocks E-moves below `min_extrude_temp`; the JIT preheater keeps
+   the incoming tool hot before a swap, and the optional dummy extruder
+   covers cold manual operations.
+5. Hall sensors / dock switches are **not implemented** by the YUDX macros.
+   The placeholders are commented out in `02_setup.cfg` / `optional/`, and
+   the design prefers Omron D2F switches over hall sensors for any future
+   tool-presence detection.
+
+## Firmware reminder
+
+See [mcu/README.md](../mcu/README.md) for the interface decision guide and which
+MCU blocks to copy into `00_config.cfg`.
+
+### CAN firmware
+- **Hydra:** STM32F446, 32 KiB bootloader offset, 8 MHz crystal,
+  CAN bus (PB8/PB9), 1,000,000 baud. Flash Katapult first, then Klipper with
+  `flashtool.py`.
+- **Toolhead board:** use the board vendor's recommended Klipper settings,
+  with CAN at the same 1,000,000 baud (for the Mellow Fly Lite, Mellow's
+  documented CAN firmware and settings).
+- Terminate the CAN bus with 120 Ω at the two **physical ends** only.
+- Get UUIDs with `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.
+
+### USB firmware
+- **Hydra:** STM32F446, **no bootloader**, 8 MHz crystal,
+  **Communication interface: USB (on PA11/PA12)**. Flash with
+  `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB).
+- **Toolhead board:** use the board vendor's USB firmware variant.
+- Find the stable device names with `ls /dev/serial/by-id/` after plugging in.

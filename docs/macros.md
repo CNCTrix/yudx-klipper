@@ -1,0 +1,84 @@
+# Macro reference
+
+## Useful setup macros (in `02_setup.cfg`)
+
+| Command | Purpose |
+|---|---|
+| `_TCH_HELP` | Print the command list |
+| `TOOLCHANGER_STATUS` | Show dock positions, offsets and current tool |
+| `SET_DOCK TOOL=n X=… Y=…` | Set/save a tool's dock coordinates |
+| `SAVE_TOOL_OFFSET TOOL=n X=… Y=… Z=…` | Save nozzle offsets after calibration |
+| `TEST_DOCK TOOL=n [DRY=1]` | Exercise a single dock move |
+| `OPEN_GEARS` / `CLOSE_GEARS` | Manually open/close the extruder gears |
+| `SCHEDULE_HEAT TOOLS=1,2 [TARGETS=…\|TEMP=…] [PRIORITY=1]` | Queue tools for power-aware heating; `PRIORITY=1` puts them at the front (used by JIT preheat) |
+| `START_STANDBY TOOLS=1,2 [TARGETS=…\|TEMP=180]` | Queue tools for heating; the scheduler enforces the watt budget |
+| `STOP_STANDBY` | Cancel the heating queue (started heaters keep their targets) |
+| `HEAT_STATUS` | Show estimated watts, ramping/holding/queued heaters and scheduler state |
+| `_TCH_POWER_STATUS` | Read-only: per-heater PWM, estimated watts and total — use to verify the real draw |
+| `PREHEAT_TOOL TOOL=n [TEMP=…]` | Just-in-time preheat of one tool (used by the JIT scheduler and by slicer gcode lines) |
+| `STAGGER_HEAT [TEMP=180] [DELAY=120]` | Blocking staggered heating — commissioning only |
+| `COOL_ALL` | Turn all tool heaters off |
+| `RESET_TOOL_STATE` | Declare "no tool mounted" without moving |
+| `SET_WIPE_POS TOOL=n X=… Y=…` | Set/save a tool's dock wiper position (used after every pickup and on RESUME) |
+| `SET_TOOL_SPOOL TOOL=n ID=ID` | Assign a Spoolman spool to a hotend |
+| `CLEAR_TOOL_SPOOL TOOL=n` | Remove a spool assignment |
+| `SET_ACTIVE_SPOOL ID=ID` / `CLEAR_ACTIVE_SPOOL` | Set / clear Spoolman tracking |
+
+Dock positions and offsets saved with `SET_DOCK` / `SAVE_TOOL_OFFSET` are
+persisted in `save_variables` and restored automatically on startup.
+
+## Additional macro suites
+
+### Tier 1 — daily use
+
+| Command | Purpose |
+|---|---|
+| `CLEAN_NOZZLE` | Wipe the mounted nozzle on its dock wiper strip. No heating logic — wiping hot or cold is the operator's call. |
+| `PRIME_LINES [TOOLS=0,2] [INITIAL_TOOL=0] [TEMP=…]` | Mount, wipe at the dock wiper, and prime each tool at its own slicer temperature; the initial tool is primed last. |
+| `TOOLCHANGE_DEMO [SAMPLES=20]` | Random tool-change stress test. |
+| `TEST_ALL_TOOLS [PAUSE_MS=500]` | Pick up every tool in order, then park. |
+| `TOOL_ALIGN_START TOOL=n` | Park and travel to a dock for manual jogging. |
+| `TOOL_ALIGN_DONE TOOL=n` | Save the current X/Y as that dock's position. |
+| `TOOL_ALIGN_TEST TOOL=n` | Dry-run the dock path after alignment. |
+| `PAUSE` / `RESUME` | PAUSE lifts Z, moves aside and **docks the still-hot tool** (the dock's silicone leakage blocker catches ooze; the nozzle never hovers over the part). RESUME re-mounts it, wipes and purges at the dock wiper, restores heater targets through the scheduler and restarts the JIT preheat, then returns to the exact paused position. Defined in `07_recovery.cfg`. |
+| `CANCEL_PRINT` | Stop the heating queue, park the tool (cold tools are heated to the gear minimum first), cool every heater and reset the print/crash state. Defined in `07_recovery.cfg`. |
+
+Wiping is automatic: **every pickup is followed by a wipe at that dock's
+wiper strip** (per-tool positions, `SET_WIPE_POS TOOL=n X=… Y=…`; wiper Z
+in `04_nozzle.cfg`). Disable it with `wipe_on_pickup: False` in
+`_TOOLHEAD_CFG` if the dock approach is not clear on a given machine.
+`PRIME_LINES` is opt-in from `START_PRINT` with `PRIME=1`, and primes at
+the shared prime tower — a start-of-print device at bed height.
+Mid-print purges (e.g. after RESUME) happen at the dock wiper instead,
+never over the part. All coordinates need printer-specific values.
+
+### Tier 2 — after calibration
+
+| Command | Purpose |
+|---|---|
+| `SET_TOOL_Z_ADJUST TOOL=n DELTA=0.05` | Add a Z trim to one tool and persist it. |
+| `SET_TOOL_PA TOOL=n ADVANCE=0.04` | Set per-tool pressure advance; applied after every tool change. |
+| `SET_TOOL_LED TOOL=n [R= G= B=]` | Light only the active tool's Hydra dock LED. |
+| `LOAD_FILAMENT [TOOL=n] [TEMP=220] [AMOUNT=50]` | Heat and load filament. If TOOL=n is not mounted, a real tool change is performed first. |
+| `UNLOAD_FILAMENT [TOOL=n] [TEMP=220] [DISTANCE=50]` | Heat and unload filament; 40-59 mm. Staged retract (default) keeps the gear clamp engaged; `STAGED=0` does one continuous pull. |
+| `FILAMENT_REMOVE [TOOL=n] [TEMP=220] [DISTANCE=150]` | Explicit full-filament removal for spool replacement/hotend service - a different operation from a normal unload. |
+
+`cmd_after_docking` calls `_APPLY_TOOL_SETTINGS`, which applies the stored
+pressure advance and dock LED on every tool change. PA values are saved and
+restored on startup. **Note:** retracting more than ~5 mm opens the YUDX
+gears — intentional when unloading.
+
+See [`integrations/README.md`](../integrations/README.md) for optional KAMP
+adaptive bed mesh (`ADAPTIVE_MESH=1` on `START_PRINT`), `[exclude_object]`,
+and per-tool inline filament motion sensors. Per-tool pressure advance above
+is already built in and needs no extra files.
+
+### Tier 3 — hardware-dependent (optional examples)
+
+`optional/calibration.cfg.example` provides guarded hooks for external
+tool-offset alignment systems. They report "not installed" unless the
+corresponding external macro exists.
+`optional/m104_m109_override.cfg.example` adds `M104/M109 T=<tool>` wrappers —
+enable only if the Klipper/slicer combination requires them. Rounded dock
+paths require `rounded_path.py` from the toolchanger projects and are not
+used here; the active macros use plain `G0`.

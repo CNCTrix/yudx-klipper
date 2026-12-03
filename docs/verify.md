@@ -1,0 +1,73 @@
+# Per-printer verification
+
+## What to verify for a specific printer
+
+The package defines **no printer motion configuration**: there is no
+`[printer]`, no kinematics, no X/Y/Z steppers, no bed heater, no endstops and
+no probing setup. Those stay in each machine's own `printer.cfg`. The add-on
+only owns the toolchanger hardware. The example files assume 8 hotends with
+a Hydra, and show a CAN toolhead board as an optional upgrade — the stock
+YUDX wires the toolhead directly to the mainboard (`direct.cfg.example`).
+Adapt the quantity and board types as needed.
+
+Verify and edit these values for each machine:
+
+- The MCU placeholders for the chosen interface in
+  [mcu/](../mcu/README.md): `__HYDRA_CAN_UUID__` / `__TOOLHEAD_CAN_UUID__` for CAN,
+  or `__HYDRA_USB_ID__` / `__TOOLHEAD_USB_ID__` for USB. A mixed setup uses one
+  of each. If you have no toolhead board, delete the `[mcu toolhead]` block and
+  re-pin the `toolhead:` references to mainboard pins — see
+  [direct.cfg.example](../mcu/direct.cfg.example). Otherwise verify the
+  toolhead board pin names. For the Mellow Fly Lite CAN, the pin map and the
+  UTOC-to-Fly-Lite wiring order are in [wiring/README.md](../wiring/README.md) —
+  note that the two 4-pin connectors have different pin orders.
+- Dock X/Y coordinates, nozzle offsets, `dock_direction`,
+  `dock_fixed_to_gantry`, clearance/push distances and travel speeds
+  (speeds must be within the machine's `max_velocity` / `max_accel`).
+- The Omron probe pin (`toolhead:__PROBE_PIN__`) and its `z_offset`
+  (`PROBE_CALIBRATE`), plus `[stepper_z] endstop_pin: probe:z_virtual_endstop`
+  in `printer.cfg`.
+- Safe park/cancel coordinates for `END_PRINT`, `PAUSE` and
+  `CANCEL_PRINT` (they default to `X0 Y0`).
+- Dock wiper positions for every tool (`SET_WIPE_POS TOOL=n X=… Y=…`),
+  the wiper Z (`variable_wipe_z` in `04_nozzle.cfg`) and the prime-tower
+  coordinates (`prime_x/y/z`).
+- `variable_max_watts` and `variable_heater_watts` in `_TCH_HEAT_STATE`
+  (`02_setup.cfg`) — the scheduler's estimate of the Hydra's 120 W
+  aggregate heater budget. Run `_TCH_POWER_STATUS` with all used tools at
+  target and confirm the measured total before changing these.
+- `variable_idle_temp` in `_TOOLHEAD_CFG` (`00_config.cfg`) — 170 °C by
+  default. Keep it at or above `min_extrude_temp` so docked tools can
+  still perform the gear E-moves on pickup.
+- The OrcaSlicer post-processing script in
+  [`optional/orca_tools_order.py`](../optional/orca_tools_order.py) — confirm
+  the exported `.gcode` has a `TOOLS_ORDER=…` parameter on its
+  `START_PRINT` line and that per-tool `Tn_TEMP` values look right.
+- **Unload retract test (pending):** with a tool mounted, retract
+  5/10/20/40 mm manually and confirm the gear clamp does not release.
+  Until then `UNLOAD_FILAMENT` uses the staged retract by default, and
+  `FILAMENT_REMOVE` is the explicit full-pull operation.
+- The Mellow Fly Lite pin map for `toolhead:__E_STEP_PIN__`,
+  `__E_DIR_PIN__`, `__E_ENABLE_PIN__`, `__E_UART_PIN__`,
+  `__PART_FAN_PIN__`, `__HOTEND_FAN_PIN__` and `__PROBE_PIN__`.
+- Safe park coordinates in `START_PRINT` / `END_PRINT` (default `X0 Y0`) and
+  in `optional/pause_resume.cfg.example`.
+- The bed-leveling macro names: `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST` and
+  `BED_CALIBRATION` are auto-detected, so a machine without one of them
+  simply skips that step. Where present, they use the Omron D2F-01 bed
+  switch, with no separate bed probe.
+- Calibrate `rotation_distance` once for the shared extruder — see
+  "Extruder calibration — `rotation_distance`" above. Then tune PID values
+  and verify `sensor_type` per tool/hotend.
+
+### Conflicts to remove from each base `printer.cfg`
+
+Klipper rejects duplicate section names:
+
+- Any existing `[extruder]` and its TMC section — this set supplies all
+  eight, with the stepper on the toolhead board if fitted, otherwise on the
+  printer mainboard.
+- `[fan]` and `[fan_generic hotend_fan]` — supplied by `00_config.cfg`.
+- `[save_variables]` — keep only one copy.
+- Existing `START_PRINT`, `END_PRINT`, and `T0`–`T7` macros.
+- `PAUSE`, `RESUME`, `CANCEL_PRINT` if the optional file is enabled.
