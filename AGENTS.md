@@ -30,7 +30,14 @@ These rules are mandatory for every OpenCode session in this repository.
   configs from `Printer Config Converter/my_printer/`.
 - If a push fails, report the exact error and retry once only if it is safe.
 
-## 4. Code and verification rules
+## 4. Working alongside other agents
+
+- Pull from `origin` before starting any task so you work on the latest shared state.
+- Keep one topic per commit. Do not mix unrelated changes into a single commit.
+- Never force-push. If a push is rejected, stop and report it; do not rewrite shared history.
+- Treat `PROGRESS.md` as the shared handoff between agents. Record what you verified, what changed, and the exact next step there before finishing.
+
+## 5. Code and verification rules
 
 - Do not change source or config files unless the user asks.
 - Do not claim physical validation from simulation. Say what was and was not
