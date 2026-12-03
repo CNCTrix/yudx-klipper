@@ -25,6 +25,7 @@ decision can be traced back to the revision that introduced it.
 | R16 | 2026-12-02 | `6996b38` | Final sweep of the tests folder: removed the last remaining direct-to-author wording and made the help template use neutral language |
 | R17 | 2026-12-02 | `9388522` | Clarified in the help guide that GitHub Issues is a public message board, not an AI or remote-access channel |
 | R18 | 2026-12-02 | `6f381f2` | Optional KAMP adaptive mesh hook, `[exclude_object]` guidance, per-tool filament motion sensor example, and the config conflict/modification helper |
+| R19 | 2026-12-03 | `ebd0dc6` | Reorganized into top-level `Printer Config Converter/` and `Virtual Testing/`; main README gained a full order-of-operations table |
 
 ---
 
@@ -480,5 +481,22 @@ One commit, `6f381f2`.
   them, add the generated include line, and write a change report.
 - `Printer Config Converter/check_conflicts.py`: accepts `../generated/*.cfg` as a valid
   include line. `.gitignore` ignores generated `converted/` output.
+
+## R19 — Folder reorganization (2026-12-03)
+
+One commit, `ebd0dc6`.
+
+- `tests/virtual/` was renamed to **`Virtual Testing/`** and flattened so its
+  guides and test files sit directly in that folder.
+- `convert_config.py`, `check_conflicts.py`, `my_printer/` and the full guide
+  moved out of the test folder into a new top-level
+  **`Printer Config Converter/`**. `AUTO_CONVERT.md` was replaced by a complete
+  `README.md` in that folder.
+- All documentation and shell commands were updated for the new folder names,
+  including quoting paths that contain spaces.
+- The main README gained a **Full order of operations — read this first**
+  table linking the backup, host setup, converter, conversion guide,
+  integrations, virtual tests and commissioning in the correct sequence.
+- `.gitignore` now ignores generated output in both new folders.
 
 *Entries are appended at the bottom as new revisions land.*
