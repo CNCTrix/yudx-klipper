@@ -26,7 +26,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Link audit: 70 relative links across 17 Markdown files checked; 0 broken after fixing four stale paths in `Virtual Testing/` left by the R19 folder move. 0 broken heading anchors. Re-run after the docs split: 25 Markdown files, 77 links, 0 broken links or anchors.
 - README split: landing page reduced from ~1,170 to 358 lines; seven reference pages added under `docs/` (interfaces, files, macros, printing, hardware, verify, references). All links rebased and audited. Recorded in `CHANGELOG.md` as R22.
 - `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — drafts only, not published.
-- `.github/workflows/virtual-test.yml` (new): runs Test 1 on Ubuntu on push, PR and manual dispatch — clones Klipper, builds three dictionaries from direct `.config` files, runs `prepare.py` and `test_klippy.py`. First CI run not yet observed.
+- `.github/workflows/virtual-test.yml` (new): runs Test 1 on Ubuntu on push, PR and manual dispatch — clones Klipper, builds three dictionaries from direct `.config` files, runs `prepare.py` and `test_klippy.py`. Run #1 (`7108eaa`) failed with `make` exit code 2 in the dictionary build; full logs are sign-in gated, so the workflow now emits `::error::` annotations and run #2 (`c7c48c9`) was started to expose the failing line.
 
 ## Known limits / bugs
 
@@ -40,4 +40,4 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Exact next step
 
-Watch the first run of `.github/workflows/virtual-test.yml` and fix any Kconfig symbol or dictionary error from its log. If a Linux/WSL2 host becomes available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` or a token is available. Report failures through GitHub Issues using `Virtual Testing/GETTING_HELP.md`; change this repo only from verified logs.
+Read the annotations from CI run #2 (`47210822825`), fix the `make` failure in the dictionary build, and confirm a green run. If a Linux/WSL2 host becomes available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` or a token is available. Report failures through GitHub Issues using `Virtual Testing/GETTING_HELP.md`; change this repo only from verified logs.
