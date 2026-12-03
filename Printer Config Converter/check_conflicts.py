@@ -4,8 +4,8 @@
 This is advisory, not automatic: it never edits your files. Point it at your
 existing printer.cfg, or at a directory containing your config files:
 
-    python tests/virtual/check_conflicts.py /path/to/printer.cfg
-    python tests/virtual/check_conflicts.py /path/to/config/
+    python "Printer Config Converter/check_conflicts.py" /path/to/printer.cfg
+    python "Printer Config Converter/check_conflicts.py" /path/to/config/
 
 It lists section names and Tn/gcode macro names that both your config and the
 toolchanger/ files define. Those are the things to remove or merge before
@@ -20,7 +20,7 @@ SECTION = re.compile(r"^\s*\[([^\]]+)\]")
 INCLUDE = re.compile(r"^\s*\[include\s+([^\]]+)\]", re.IGNORECASE)
 
 HERE = Path(__file__).resolve().parent
-PACKAGE = HERE.parent.parent / "toolchanger"
+PACKAGE = HERE.parent / "toolchanger"
 
 
 def collect(files):

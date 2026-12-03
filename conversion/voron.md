@@ -1,7 +1,7 @@
 # Worked example: Voron 2.4 / Trident → YUDX
 
-Starting points: `tests/virtual/examples/voron2_octopus/printer.cfg` and
-`tests/virtual/examples/trident_octopus/printer.cfg`. Both are single-file
+Starting points: `Virtual Testing/examples/voron2_octopus/printer.cfg` and
+`Virtual Testing/examples/trident_octopus/printer.cfg`. Both are single-file
 configs for a BigTreeTech Octopus (STM32F446). Work on a copy.
 
 ## 1. Remove the stock extruder side
@@ -69,6 +69,6 @@ DICTIONARY stm32f446.dict Hydra=stm32f446.dict toolhead=rp2040.dict
 
 ## 6. Verify
 
-Run `python tests/virtual/check_conflicts.py <your-copy>` — it should report
-no clashes. Then follow `tests/virtual/REAL_PRINTER.md` and the hardware
+Run `python "Printer Config Converter/check_conflicts.py" <your-copy>` — it should report
+no clashes. Then follow `Virtual Testing/REAL_PRINTER.md` and the hardware
 commissioning steps in the main README.

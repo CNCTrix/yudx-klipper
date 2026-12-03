@@ -5,7 +5,7 @@ keeps the machine's motion system, bed, endstops and leveling, and replaces the
 single stock extruder/toolhead with the YUDX 8-tool changer.
 
 It is deliberately separate from `tests/`: the test fixtures under
-`tests/virtual/examples/` stay as **unmodified stock snapshots**. Those are the
+`Virtual Testing/examples/` stay as **unmodified stock snapshots**. Those are the
 "before" pictures. This folder describes the "after" — the changes a person
 actually makes to their own config.
 
@@ -32,7 +32,7 @@ editing until the copy is verified.
 Run the conflict checker against your existing config folder:
 
 ```bash
-python tests/virtual/check_conflicts.py /path/to/your/printer_data/config
+python "Printer Config Converter/check_conflicts.py" /path/to/your/printer_data/config
 ```
 
 It lists sections and macro names that both your config and `toolchanger/`
@@ -115,5 +115,5 @@ only if it is fitted. Do not reflash a board whose firmware already matches.
   factory toolhead MCU and its `extra_mcu:` pins
 - [Voron 2.4 and Trident](voron.md) — single-Octopus configs
 
-These examples use the snapshots in `tests/virtual/examples/`. They are
+These examples use the snapshots in `Virtual Testing/examples/`. They are
 instructional: always work from a copy of your own config.

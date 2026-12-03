@@ -34,11 +34,11 @@ Downloaded on 2026-12-02.
 
 ## How to use them
 
-1. Copy one whole folder into `tests/virtual/real_host/`.
+1. Copy one whole folder into `Virtual Testing/real_host/`.
 2. Run the clash report:
 
    ```bash
-   python tests/virtual/check_conflicts.py tests/virtual/real_host
+   python "Printer Config Converter/check_conflicts.py" "Virtual Testing/real_host"
    ```
 
 3. Follow [Test 3](../REAL_PRINTER.md) and the matching page in

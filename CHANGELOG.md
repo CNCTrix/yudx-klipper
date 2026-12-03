@@ -17,11 +17,11 @@ decision can be traced back to the revision that introduced it.
 | R8 | 2026-12-01 | `216429f` `46e3e22` `98f12a3` `ded0c22` `5d0db92` `b004d41` `1523993` | Heating model corrected: mounted + next tool only; JIT preheat wired into `CHANGE_TOOL`; staged-retract unload; wipe on pickup; Omron probe config; cancel/pause state handling; docs + LICENSE |
 | R9 | 2026-12-01 | `62e9295` `1da3aea` | Staged unload correction fixed; used tools pre-staged to 170 C idle, JIT preheat from `TOOLS_ORDER`, Orca post-processor generates the order, scheduler gated by estimated watts |
 | R10 | 2026-12-02 | `36823eb` | Virtual Klipper test harness: simulate the config without a printer; MCU dictionaries for mainboard, Hydra and Fly Lite; macro smoke test |
-| R11 | 2026-12-02 | `7a99a6f` | Conversion guide for existing Klipper printers; stock config snapshots stay untouched in `tests/virtual/examples/`, with SV08 and Voron worked examples |
+| R11 | 2026-12-02 | `7a99a6f` | Conversion guide for existing Klipper printers; stock config snapshots stay untouched in `Virtual Testing/examples/`, with SV08 and Voron worked examples |
 | R12 | 2026-12-02 | `d42861e` | Virtual tests numbered 1-3; unified Linux/Windows setup; bring-your-own-config folder with download and conflict-report steps |
 | R13 | 2026-12-02 | `b9d52ff` | All virtual test guides rewritten in plain English with word-by-word explanations, exact commands, where to paste files, and what to expect |
 | R14 | 2026-12-02 | `52fd695` | Test guides expanded to absolute-beginner level: terminal basics, where to click, how to paste, when to press Enter, and expected screen output at each step |
-| R15 | 2026-12-02 | `4543165` | Added `tests/virtual/GETTING_HELP.md` with GitHub Issues instructions; removed wording that assumed the reader could contact the author directly |
+| R15 | 2026-12-02 | `4543165` | Added `Virtual Testing/GETTING_HELP.md` with GitHub Issues instructions; removed wording that assumed the reader could contact the author directly |
 | R16 | 2026-12-02 | `6996b38` | Final sweep of the tests folder: removed the last remaining direct-to-author wording and made the help template use neutral language |
 | R17 | 2026-12-02 | `9388522` | Clarified in the help guide that GitHub Issues is a public message board, not an AI or remote-access channel |
 | R18 | 2026-12-02 | `6f381f2` | Optional KAMP adaptive mesh hook, `[exclude_object]` guidance, per-tool filament motion sensor example, and the config conflict/modification helper |
@@ -307,7 +307,7 @@ Two commits:
 
 One commit, `36823eb`.
 
-- **`tests/virtual/`** (new folder, with its own `README.md` so the main
+- **`Virtual Testing/`** (new folder, with its own `README.md` so the main
   README stays focused on installation and operation). Lets the whole config
   be loaded and the main macros exercised on a Klipper host without a printer.
   - `printer.cfg` — minimal CoreXY base using an SV08-style STM32F103
@@ -325,16 +325,16 @@ One commit, `36823eb`.
     UIs, and why most Mainsail/Fluidd config errors originate in Klippy.
     Test hardware is described generically: the board types in the example
     dictionaries and base config are examples only, not requirements.
-  - `tests/virtual/REAL_PRINTER.md` and `check_conflicts.py` (new): third
+  - `Virtual Testing/REAL_PRINTER.md` and `check_conflicts.py` (new): third
     virtual test for integrating the package on top of a copy of an existing
     Klipper printer config. The existing printer/host is treated as an example
     of any running Klipper machine; the script reports duplicate sections and
     macros without editing files.
-  - `tests/virtual/examples/` (new): three third-party config snapshots —
+  - `Virtual Testing/examples/` (new): three third-party config snapshots —
     Voron 2.4 (Octopus), Voron Trident (Octopus) and SV08 (two STM32F103 MCUs)
     — used strictly as test fixtures for the integration test. `SOURCES.md`
     records upstream URLs, branches and the SV08 timelapse stub.
-  - `tests/virtual/DOCKER_UI.md` (new): second virtual test covering the
+  - `Virtual Testing/DOCKER_UI.md` (new): second virtual test covering the
     Moonraker/Mainsail side with the `mainsail-crew/virtual-klipper-printer`
     Docker container plus a Mainsail service on port 8081. Documents Windows
     11 Docker Desktop setup, ports 7125/8110/8081, the spool picker, and the
@@ -363,7 +363,7 @@ One commit, `7a99a6f`.
   - `voron.md` — Voron 2.4 / Trident example: Octopus mainboard, replacement of
     physical Z endstops with the YUDX probe, and removal of `PRINT_START` /
     `PRINT_END`.
-- The stock snapshots in `tests/virtual/examples/` were restored unmodified —
+- The stock snapshots in `Virtual Testing/examples/` were restored unmodified —
   they are the "before" inputs. The conversion folder is the "after" procedure,
   and the integration test validates the result.
 
@@ -371,13 +371,13 @@ One commit, `7a99a6f`.
 
 One commit, `d42861e`.
 
-- `tests/virtual/README.md` rewritten as a single step-by-step guide. The
+- `Virtual Testing/README.md` rewritten as a single step-by-step guide. The
   three tests are now explicitly numbered (Test 1 Klippy config/macros, Test 2
   Moonraker/Mainsail, Test 3 integration). Linux and Windows 11/WSL2 setup are
   presented together as alternative routes into the same commands, instead of
   as separate narratives.
 - `DOCKER_UI.md` and `REAL_PRINTER.md` retitled as Test 2 and Test 3.
-- `tests/virtual/my_printer/README.md` (new, git-ignored working folder): how
+- `Printer Config Converter/my_printer/README.md` (new, git-ignored working folder): how
   to download `printer.cfg` and every included file from Mainsail/Fluidd or by
   `scp`, which files matter, how to run `check_conflicts.py`, and how to work
   on a copy in `real_host/`. Personal config files are excluded from Git.
@@ -387,7 +387,7 @@ One commit, `d42861e`.
 
 One commit, `b9d52ff`.
 
-All five documents inside `tests/virtual/` were rewritten so a person with no
+All five documents inside `Virtual Testing/` were rewritten so a person with no
 computer jargon can follow them:
 
 - `README.md` — explains what a terminal, repo, dictionary and macro are;
@@ -429,7 +429,7 @@ Test 3 includes shifting-click instructions for deleting config blocks.
 
 One commit, `4543165`.
 
-- `tests/virtual/GETTING_HELP.md` (new): explains how any user can report a
+- `Virtual Testing/GETTING_HELP.md` (new): explains how any user can report a
   failed test through GitHub Issues — how to copy or screenshot the error,
   which page to open, what to put in the title and body, and what private
   information to remove.
@@ -475,10 +475,10 @@ One commit, `6f381f2`.
 - `optional/filament_motion.cfg.example` (new): eight per-tool motion sensors,
   a guarded enable macro, and `_TCH_FILAMENT_RUNOUT` as a customisable hook.
 - `printer_snippet.cfg`: commented `[exclude_object]` example.
-- `tests/virtual/convert_config.py` and `AUTO_CONVERT.md` (new): read a copy
+- `Printer Config Converter/convert_config.py` and `AUTO_CONVERT.md` (new): read a copy
   of a user's config, comment out clashing sections/MCUs rather than deleting
   them, add the generated include line, and write a change report.
-- `tests/virtual/check_conflicts.py`: accepts `../generated/*.cfg` as a valid
+- `Printer Config Converter/check_conflicts.py`: accepts `../generated/*.cfg` as a valid
   include line. `.gitignore` ignores generated `converted/` output.
 
 *Entries are appended at the bottom as new revisions land.*

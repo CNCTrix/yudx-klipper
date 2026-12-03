@@ -12,8 +12,8 @@ an existing printer configuration?"** No hardware is involved.
 
 Pick one of these:
 
-- a ready-made snapshot in `tests/virtual/examples/`
-- your own files in `tests/virtual/my_printer/`
+- a ready-made snapshot in `Virtual Testing/examples/`
+- your own files in `Printer Config Converter/my_printer/`
 
 We will work on a **copy**. The original stays untouched.
 
@@ -22,8 +22,8 @@ Enter, wait):
 
 ```bash
 cd ~/yudx-klipper
-mkdir -p tests/virtual/real_host
-cp -r tests/virtual/examples/voron2_octopus/* tests/virtual/real_host/
+mkdir -p "Virtual Testing/real_host"
+cp -r "Virtual Testing/examples/voron2_octopus/"* "Virtual Testing/real_host/"
 ```
 
 The last command copies the Voron 2.4 example. If you want a different one,
@@ -32,7 +32,7 @@ replace `voron2_octopus` with `trident_octopus` or `sv08`.
 To use your own files instead, the last command becomes:
 
 ```bash
-cp -r tests/virtual/my_printer/* tests/virtual/real_host/
+cp -r "Printer Config Converter/my_printer/"* "Virtual Testing/real_host/"
 ```
 
 No text appears after `cp` — that means success.
@@ -44,7 +44,7 @@ No text appears after `cp` — that means success.
 Copy this line, paste it, press Enter:
 
 ```bash
-python tests/virtual/check_conflicts.py tests/virtual/real_host
+python "Printer Config Converter/check_conflicts.py" "Virtual Testing/real_host"
 ```
 
 You will see a report like:
@@ -67,13 +67,13 @@ Write down or remember every name it prints.
 The file we edit is:
 
 ```text
-tests/virtual/real_host/printer.cfg
+Virtual Testing/real_host/printer.cfg
 ```
 
 **On Windows:** open File Explorer and paste this into the address bar:
 
 ```text
-\\wsl$\Ubuntu\home\<your-name>\yudx-klipper\tests\virtual\real_host
+\\wsl$\Ubuntu\home\<your-name>\yudx-klipper\Virtual Testing\real_host
 ```
 
 Replace `<your-name>` with your Linux username. Right-click `printer.cfg` →
@@ -177,7 +177,7 @@ If testing **direct wiring** without a Fly Lite board, remove
 Copy this whole line, paste it into the terminal, press Enter, and wait:
 
 ```bash
-~/klippy-env/bin/python scripts/test_klippy.py -d ~/yudx-klipper/tests/virtual/dict ~/yudx-klipper/tests/virtual/real_host/yudx.test -v
+~/klippy-env/bin/python scripts/test_klippy.py -d "$HOME/yudx-klipper/Virtual Testing/dict" "$HOME/yudx-klipper/Virtual Testing/real_host/yudx.test" -v
 ```
 
 ### Success

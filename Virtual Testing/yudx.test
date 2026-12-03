@@ -2,7 +2,7 @@
 #
 # Run from the Klipper source directory:
 #   ~/klippy-env/bin/python scripts/test_klippy.py \
-#       -d <repo>/tests/virtual/dict <repo>/tests/virtual/yudx.test -v
+#       -d <repo>/Virtual Testing/dict <repo>/Virtual Testing/yudx.test -v
 #
 # The first dictionary is the default [mcu] (SV08 mainboard, STM32F103).
 # The named dictionaries are [mcu Hydra] and [mcu toolhead].

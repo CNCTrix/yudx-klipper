@@ -31,6 +31,30 @@ the mainboard) is described in [mcu/](mcu/README.md).
 Every revision of this package is documented in
 [CHANGELOG.md](CHANGELOG.md).
 
+## Full order of operations — read this first
+
+This is the whole journey in plain language. Each link goes to a folder with
+its own step-by-step instructions.
+
+| Step | What you do | Where the instructions are |
+|---|---|---|
+| 1 | **Back up** your current printer host and slicer settings | [Back up below](#️-back-up-the-existing-printer-first) |
+| 2 | **Choose your starting point**: fresh host, or existing working printer | [Start here](#-start-here--install-in-this-order) |
+| 3 | **Set up the host** (fresh installs only) and install Klipper/Moonraker/Mainsail | [Step 0 below](#step-0--set-up-the-host-fresh-installs-only) |
+| 4 | **Choose the interface**: direct wiring, CAN or USB, with or without a Fly Lite | [mcu/](mcu/README.md) |
+| 5 | **Flash firmware** for the mainboard, Hydra and optional toolhead board | [wiring/](wiring/README.md) and [Firmware reminder](#firmware-reminder) |
+| 6 | **Existing printer only:** download your config into the converter, check it, and make a converted copy | [Printer Config Converter/](Printer%20Config%20Converter/README.md) |
+| 7 | **Convert** the stock config using the worked examples and manual values | [conversion/](conversion/README.md) |
+| 8 | **Install** `toolchanger/`, add the include line, replace placeholders, set dock/offset/wiper values | [Steps 5–7 below](#-start-here--install-in-this-order) |
+| 9 | **Optional features**: KAMP adaptive mesh, exclude object, inline filament sensors | [integrations/](integrations/README.md) |
+| 10 | **Validate virtually** with Test 1 (config/macros), Test 2 (UI), Test 3 (your config) | [Virtual Testing/](Virtual%20Testing/README.md) |
+| 11 | **Power on and commission** on the real machine: Config Check, dock tests, offsets, extrusion calibration, short print | [First power-on below](#-start-here--install-in-this-order) |
+
+The two preparation folders are separate on purpose:
+
+- **Printer Config Converter** prepares a draft from a printer that already works.
+- **Virtual Testing** proves the draft loads before you touch hardware.
+
 ## ⭐ Start here — install in this order
 
 Everything after this section is reference material. Follow these steps
@@ -427,6 +451,17 @@ yudx-klipper/
 │   ├── README.md             generic conversion procedure
 │   ├── sv08.md               worked example from the stock config snapshot
 │   └── voron.md              Voron 2.4 / Trident worked example
+├── Printer Config Converter/ ← prepare a converted copy of an existing config
+│   ├── README.md             full beginner guide
+│   ├── check_conflicts.py    report clashing sections/macros
+│   ├── convert_config.py     make a reversible converted copy
+│   └── my_printer/           your private downloaded files (Git-ignored)
+├── Virtual Testing/          ← prove the config loads without hardware
+│   ├── README.md             Test 1 — Klippy config and macros
+│   ├── DOCKER_UI.md          Test 2 — Moonraker and Mainsail
+│   ├── REAL_PRINTER.md       Test 3 — integration with a real config
+│   ├── GETTING_HELP.md       how to report a failed test
+│   └── examples/             stock config snapshots
 ├── integrations/             ← optional KAMP / mesh / sensor features
 │   └── README.md             adaptive mesh, exclude_object, per-tool PA, filament sensors
 └── optional/

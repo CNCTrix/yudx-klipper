@@ -3,9 +3,9 @@
 
 Run from anywhere:
 
-    python tests/virtual/prepare.py
+    python "Virtual Testing/prepare.py"
 
-It copies every toolchanger/*.cfg into tests/virtual/generated/ and applies
+It copies every toolchanger/*.cfg into "Virtual Testing/generated/" and applies
 test-only substitutions:
 
   * CAN MCUs become /dev/null serial MCUs (batch mode uses data dictionaries)
@@ -23,7 +23,7 @@ import re
 PLACEHOLDER = re.compile(r"__[A-Z][A-Z0-9_]*__")
 
 HERE = Path(__file__).resolve().parent
-SOURCE = HERE.parent.parent / "toolchanger"
+SOURCE = HERE.parent / "toolchanger"
 DEST = HERE / "generated"
 
 CONFIG_REPLACEMENTS = {

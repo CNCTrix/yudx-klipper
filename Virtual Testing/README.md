@@ -203,7 +203,7 @@ worked.
 Copy this line, paste it, press Enter:
 
 ```bash
-mkdir -p ~/yudx-klipper/tests/virtual/dict
+mkdir -p "$HOME/yudx-klipper/Virtual Testing/dict"
 ```
 
 No text appears. That means success. The folder was created.
@@ -252,7 +252,7 @@ Do these three commands one at a time — copy, paste, Enter, wait:
 ```bash
 make clean
 make
-cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/stm32f103.dict
+cp out/klipper.dict "$HOME/yudx-klipper/Virtual Testing/dict/stm32f103.dict"
 ```
 
 `make clean` removes old leftovers. `make` builds the description file and
@@ -278,7 +278,7 @@ finished description into the folder we made in B2.
    ```bash
    make clean
    make
-   cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/stm32f446.dict
+   cp out/klipper.dict "$HOME/yudx-klipper/Virtual Testing/dict/stm32f446.dict"
    ```
 
 ## Step B6 — Third pretend board
@@ -297,7 +297,7 @@ finished description into the folder we made in B2.
    ```bash
    make clean
    make
-   cp out/klipper.dict ~/yudx-klipper/tests/virtual/dict/rp2040.dict
+   cp out/klipper.dict "$HOME/yudx-klipper/Virtual Testing/dict/rp2040.dict"
    ```
 
 ## Step B7 — Check the three files exist
@@ -305,7 +305,7 @@ finished description into the folder we made in B2.
 Copy this line, paste it, press Enter:
 
 ```bash
-ls ~/yudx-klipper/tests/virtual/dict
+ls "$HOME/yudx-klipper/Virtual Testing/dict"
 ```
 
 You should see exactly:
@@ -326,7 +326,7 @@ Do these two commands one at a time:
 
 ```bash
 cd ~/yudx-klipper
-python tests/virtual/prepare.py
+python "Virtual Testing/prepare.py"
 ```
 
 You will see a line for each file it copies, each ending in `.cfg`. That is
@@ -337,7 +337,7 @@ success. A new folder called `generated/` now exists.
 Copy this **whole line** (it is one command), paste it, and press Enter:
 
 ```bash
-~/klippy-env/bin/python scripts/test_klippy.py -d ~/yudx-klipper/tests/virtual/dict ~/yudx-klipper/tests/virtual/yudx.test -v
+~/klippy-env/bin/python scripts/test_klippy.py -d "$HOME/yudx-klipper/Virtual Testing/dict" "$HOME/yudx-klipper/Virtual Testing/yudx.test" -v
 ```
 
 It may print many lines. Wait for it to finish.

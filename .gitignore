@@ -4,10 +4,12 @@ Thumbs.db
 *.swp
 .vscode/
 
-# Virtual test artifacts
-tests/virtual/generated/
-tests/virtual/converted/
-tests/virtual/dict/*.dict
-tests/virtual/my_printer/*
-!tests/virtual/my_printer/README.md
-tests/virtual/real_host/
+# Virtual Testing artifacts
+Virtual Testing/generated/
+Virtual Testing/dict/*.dict
+Virtual Testing/real_host/
+
+# Printer Config Converter artifacts
+Printer Config Converter/my_printer/*
+!Printer Config Converter/my_printer/README.md
+Printer Config Converter/converted/

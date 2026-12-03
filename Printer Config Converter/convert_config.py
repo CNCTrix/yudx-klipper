@@ -5,11 +5,11 @@ The original files are never touched. Conflicting sections are commented out
 rather than deleted, so everything can be restored. A report lists every change.
 
 Usage:
-    python tests/virtual/convert_config.py tests/virtual/my_printer/config
+    python "Printer Config Converter/convert_config.py" "Printer Config Converter/my_printer"
 
 Output:
-    tests/virtual/converted/        (generated, ignored by Git)
-    tests/virtual/converted/CONVERSION_REPORT.txt
+    Printer Config Converter/converted/        (generated, ignored by Git)
+    Printer Config Converter/converted/CONVERSION_REPORT.txt
 """
 
 import re
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
+ROOT = HERE.parent
 PACKAGE = ROOT / "toolchanger"
 OUTPUT = HERE / "converted"
 
@@ -122,7 +122,7 @@ def convert_file(src, dest, targets, report):
 def main():
     if len(sys.argv) < 2:
         raise SystemExit(
-            "Usage: python tests/virtual/convert_config.py <config-directory-or-file>"
+            'Usage: python "Printer Config Converter/convert_config.py" <config-directory-or-file>'
         )
     source = Path(sys.argv[1]).resolve()
     if not source.exists():
@@ -149,8 +149,8 @@ def main():
     report.insert(3, "The converted copy is NOT finished: set pins, dock positions,")
     report.insert(4, "offsets, wipers and park coordinates before testing.")
     report.append("")
-    report.append("Next: python tests/virtual/check_conflicts.py tests/virtual/converted")
-    report.append("Then: follow tests/virtual/REAL_PRINTER.md")
+    report.append('Next: python "Printer Config Converter/check_conflicts.py" "Printer Config Converter/converted"')
+    report.append("Then: follow Virtual Testing/REAL_PRINTER.md")
     report_path.write_text("\n".join(report) + "\n", encoding="utf-8")
 
     print("Converted {} file(s) into {}".format(len(files), OUTPUT))
