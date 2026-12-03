@@ -8,7 +8,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 - Klipper host with Moonraker and Mainsail/Fluidd; OrcaSlicer 2.5.3 with post-processing.
 - Python 3 helpers; MCU data dictionaries for simulated boards; Docker for UI testing.
-- Hardware examples: Hydra STM32F446, optional Fly Lite RP2040 (CAN/RS232 only — Type-C is for flashing, no USB runtime), mainboard STM32F103; CAN/USB/direct wiring.
+- Hardware examples: Hydra STM32F446, optional Fly Lite RP2040, mainboard STM32F103; CAN/USB/direct wiring.
 - Licence: GPL-3.0. KAMP is linked, not copied.
 
 ## What works now
@@ -20,8 +20,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Verified locally: `prepare.py`, converter and conflict checker exit 0 on the SV08 example; converted copy reports zero clashes.
 - `AGENTS.md` now includes multi-agent rules: pull first, one topic per commit, never force-push, and use `PROGRESS.md` as the shared handoff.
 - All five owned repositories now have `AGENTS.md` and `PROGRESS.md`; `corexy-klipper-config-gen` was verified and its `PROGRESS.md` now under 80 lines.
-- Documentation audit: every statement implying the Mellow Fly Lite can run as a USB-mode toolhead MCU was corrected in `README.md`, `mcu/README.md`, `mcu/usb.cfg.example` and `mcu/mixed.cfg.example`. USB options now explicitly require a different, USB-capable board; no config behaviour changed. Recorded in `CHANGELOG.md` as R20.
-- README component table simplified: the toolhead-board connection cell now states only the real connection — CAN via a UTOC/U2C USB-to-CAN adapter, no USB runtime mode (Type-C is for flashing), 24 V from the mainboard PSU.
+- Documentation audit: statements implying Fly Lite USB mode were removed from `README.md`, `mcu/README.md`, `mcu/usb.cfg.example`, `mcu/mixed.cfg.example` and `wiring/README.md`; short "not with the Fly Lite" restrictions kept where needed. No config behaviour changed. Recorded in `CHANGELOG.md` as R20.
+- README component table: the toolhead connection cell lists only the CAN-via-UTOC/U2C connection and the 24 V source.
 
 ## Known limits / bugs
 

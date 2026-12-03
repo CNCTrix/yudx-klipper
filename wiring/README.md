@@ -9,8 +9,6 @@ stepper, hotend fan, part fan and Z probe directly to the printer mainboard —
 that is the `mcu/direct.cfg.example` scheme. A CAN toolhead board such as the
 Mellow Fly Lite is an upgrade that replaces those individual wires with a
 four-wire harness; the Fly Lite fits in the YUDX rear cavity under the rear cap.
-USB is only possible with a board that supports USB Klipper firmware — the Fly
-Lite is CAN/RS232 and its Type-C port is for flashing, not runtime communication.
 
 ## What is wired on the moving toolhead
 

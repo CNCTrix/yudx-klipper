@@ -261,9 +261,8 @@ Two commits:
     checklist, the CAN/USB section and the README file tree.
   - `README.md` / `wiring/README.md`: added the Omron D2F-01 Z probe to the
     toolhead parts list, and corrected "CAN or USB" where it implied the
-    Mellow Fly Lite supports USB runtime — it is CAN/RS232, with Type-C used
-    for flashing only. USB toolhead boards remain covered generically in
-    `mcu/usb.cfg.example`.
+    Mellow Fly Lite supports USB. USB toolhead boards remain covered
+    generically in `mcu/usb.cfg.example`.
   - `README.md`: commissioning step now recommends enabling the optional
     dummy extruder for cold dock alignment, `TEST_DOCK`, `TOOL_ALIGN_*` and
     nozzle/Z-offset calibration, with the enable procedure and the note
@@ -502,23 +501,21 @@ One commit, `ebd0dc6`.
 
 ## R20 — Fly Lite USB-mode statements corrected (2026-12-03)
 
-One commit, `8dd6027`.
+Started in `8dd6027`; wording refined in later commits.
 
-- `README.md`: the host/toolhead connection description, install checklist
-  (MCU-ID table, USB and mixed lookup, note template), interface-choice
-  table, MCU-block instructions and USB firmware reminder now state that the
-  Fly Lite is CAN/RS232 only at runtime and that USB mode needs a different,
-  USB-capable toolhead board. Removed the example that showed a Fly Lite USB
-  device path and the claim that Mellow documents USB firmware/settings for
-  the Fly Lite.
+- `README.md`: removed the Fly Lite USB device-path example and the claim
+  that Mellow documents USB firmware/settings for it. Simplified the host
+  and toolhead connection descriptions, install checklist, interface-choice
+  bullets and USB firmware reminder; kept short "not with the Fly Lite"
+  restrictions and the 24 V power note.
 - `mcu/README.md`: USB-only and mixed options, the device-path example and
-  the firmware reminder now exclude the Fly Lite from USB mode.
-- `mcu/usb.cfg.example` and `mcu/mixed.cfg.example`: warning headers added;
-  Variant C2 (toolhead on USB) marked as requiring a different board.
-- `PROGRESS.md`: recorded the CAN-only Fly Lite fact and the completed audit.
-- Documentation-only — no config or macro behaviour changed. Why: the Fly
-  Lite's Type-C port is for flashing, not runtime communication, so calling
-  it USB-capable was wrong. Historical entries above are left as a record of
-  the earlier wording.
+  the toolhead firmware reminder no longer imply Fly Lite USB support.
+- `mcu/usb.cfg.example` and `mcu/mixed.cfg.example`: brief warnings added to
+  the USB options; Variant C2 marked as not for the Fly Lite.
+- `wiring/README.md`: removed the duplicate explanation about the Fly Lite
+  and USB.
+- `PROGRESS.md`: recorded the audit and the simplified wording policy.
+- Documentation-only — no config or macro behaviour changed. Historical
+  entries above are left as a record of the earlier wording.
 
 *Entries are appended at the bottom as new revisions land.*
