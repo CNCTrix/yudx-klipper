@@ -366,4 +366,4 @@ that the instruction files make sense and the macros run.
 
 - [Test 2 — Mainsail web page](DOCKER_UI.md)
 - [Test 3 — your own printer config](REAL_PRINTER.md)
-- [Where to put your own printer files](my_printer/README.md)
+- [Where to put your own printer files](../Printer%20Config%20Converter/my_printer/README.md)

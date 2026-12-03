@@ -23,9 +23,11 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Documentation audit: statements implying Fly Lite USB mode were removed from `README.md`, `mcu/README.md`, `mcu/usb.cfg.example`, `mcu/mixed.cfg.example` and `wiring/README.md`; short "not with the Fly Lite" restrictions kept where needed. No config behaviour changed. Recorded in `CHANGELOG.md` as R20.
 - README component table: the toolhead connection cell lists only the CAN-via-UTOC/U2C connection and the 24 V source.
 - Formatting sweep: one H1 per Markdown file, no skipped heading levels, standalone label pseudo-headings converted to real headings, and peer table labels given consistent bold emphasis across `README.md`, `mcu/`, `wiring/` and all `Virtual Testing/` guides. Script check: 0 heading-level skips across 17 Markdown files. Recorded in `CHANGELOG.md` as R21.
+- Link audit: 70 relative links across 17 Markdown files checked; 0 broken after fixing four stale paths in `Virtual Testing/` left by the R19 folder move. 0 broken heading anchors.
 
 ## Known limits / bugs
 
+- This workspace has Python 3.15 but no WSL, Docker, gcc/make, `gh` CLI or GitHub token, so the virtual tests and issue creation cannot run locally — a Linux host, WSL install, or CI workflow is needed.
 - No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests.
 - KAMP adaptive mesh and inline filament motion sensors are opt-in and untested on hardware.
 - HelixScreen may not show per-tool mapping for a macro-based changer; Spoolman tracking still works.

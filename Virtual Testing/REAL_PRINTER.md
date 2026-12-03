@@ -123,9 +123,9 @@ delete the block from our `00_config.cfg`.
 
 More detail for specific printers:
 
-- [SV08 example](../../conversion/sv08.md)
-- [Voron example](../../conversion/voron.md)
-- [Generic conversion guide](../../conversion/README.md)
+- [SV08 example](../conversion/sv08.md)
+- [Voron example](../conversion/voron.md)
+- [Generic conversion guide](../conversion/README.md)
 
 ---
 
