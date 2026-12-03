@@ -9,14 +9,16 @@ are left in the files for the end user to modify.
 |---|---|---|
 | Pulsar3D **Hydra** | CAN (`can0`, via BTT U2C or Mellow FLY-UTOC) or USB to the host | 8 hotend heaters, 8 thermistors, 8 frame/dock fans, controller fan |
 | **Toolhead board — OPTIONAL** (e.g. Mellow Fly Lite CAN, which fits the YUDX rear cavity under the rear cap) | CAN to the host via UTOC/U2C. USB only with a board that supports USB Klipper firmware — the Fly Lite is CAN/RS232, its Type-C is for flashing. **24 V power from the printer mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan, **Omron D2F-01 Z probe** |
-| **Klipper host** — Raspberry Pi, CB1, CB2, CM4, CM5 or Linux PC | USB to the printer mainboard; CAN/USB to Hydra and the toolhead board | Runs Klipper (klippy) and Moonraker; holds the configuration files |
+| **Klipper host** — Raspberry Pi, CB1, CB2, CM4, CM5 or Linux PC | USB to the printer mainboard; CAN/USB to Hydra; CAN to the Fly Lite toolhead board (USB needs a different board) | Runs Klipper (klippy) and Moonraker; holds the configuration files |
 | **Printer mainboard** (motion MCU) | USB to the host; its own 24 V PSU | X/Y/Z motion, endstops, bed heater, frame fans, LEDs |
 
 The **host** is the computer running Klipper — a Raspberry Pi, CB1, CB2, CM4,
 CM5 or a Linux PC. It is not a printer mainboard and not an MCU; it talks to
-the printer mainboard over USB and to Hydra and the toolhead board over CAN or
-USB. The printer mainboard is the separate motion-controller MCU that drives
-X/Y/Z and the bed.
+the printer mainboard over USB, to Hydra over CAN or USB, and to the toolhead
+board over CAN (the Mellow Fly Lite is CAN/RS232 only — its Type-C port is for
+flashing, not runtime USB). A toolhead board in USB mode must be a different,
+USB-capable board. The printer mainboard is the separate motion-controller MCU
+that drives X/Y/Z and the bed.
 
 **The toolhead board is optional.** The stock YUDX is wired directly from the
 toolhead to the printer mainboard pins — there is no toolhead MCU. Adding a
@@ -24,8 +26,9 @@ CAN toolhead board is an upgrade that replaces those individual wires
 with a bus connection; the Mellow Fly Lite is the board we researched as
 fitting in the rear cavity under the rear cap. When fitted, the toolhead
 board is referred to generically as `[mcu toolhead]` with `toolhead:`-prefixed
-pins — enable the matching CAN or USB firmware and replace the pin names with
-the board's actual pins. The direct-umbilical option (no toolhead MCU, pins on
+pins — enable the matching firmware (CAN for the Fly Lite; USB only if you
+fitted a different, USB-capable board) and replace the pin names with the
+board's actual pins. The direct-umbilical option (no toolhead MCU, pins on
 the mainboard) is described in [mcu/](mcu/README.md).
 
 Every revision of this package is documented in
@@ -41,7 +44,7 @@ its own step-by-step instructions.
 | 1 | **Back up** your current printer host and slicer settings | [Back up below](#️-back-up-the-existing-printer-first) |
 | 2 | **Choose your starting point**: fresh host, or existing working printer | [Start here](#-start-here--install-in-this-order) |
 | 3 | **Set up the host** (fresh installs only) and install Klipper/Moonraker/Mainsail | [Step 0 below](#step-0--set-up-the-host-fresh-installs-only) |
-| 4 | **Choose the interface**: direct wiring, CAN or USB, with or without a Fly Lite | [mcu/](mcu/README.md) |
+| 4 | **Choose the interface**: direct wiring, CAN, or USB for the Hydra (the Fly Lite toolhead board is CAN-only), with or without a Fly Lite | [mcu/](mcu/README.md) |
 | 5 | **Flash firmware** for the mainboard, Hydra and optional toolhead board | [wiring/](wiring/README.md) and [Firmware reminder](#firmware-reminder) |
 | 6 | **Existing printer only:** download your config into the converter, check it, and make a converted copy | [Printer Config Converter/](Printer%20Config%20Converter/README.md) |
 | 7 | **Convert** the stock config using the worked examples and manual values | [conversion/](conversion/README.md) |
@@ -239,7 +242,7 @@ Once the host is running, continue with the install:
    | ID | Where it comes from | Where it goes |
    |---|---|---|
    | Hydra CAN UUID or USB path | commands below | `[mcu Hydra]` in `00_config.cfg` |
-   | Toolhead CAN UUID or USB path — **only if fitted** | commands below | `[mcu toolhead]` in `00_config.cfg` |
+   | Toolhead CAN UUID — **only if fitted** (USB path only for a different, USB-capable board) | commands below | `[mcu toolhead]` in `00_config.cfg` |
    | Printer mainboard USB path | `ls /dev/serial/by-id/` | `[mcu]` in your own `printer.cfg` |
 
    **CAN** — with both boards flashed for CAN, `can0` up and 120 Ω termination
@@ -254,7 +257,9 @@ Once the host is running, continue with the install:
    `sudo ip link show can0`, the termination, the 1,000,000 baud setting and
    the wiring.
 
-   **USB** — with each board flashed for USB and plugged in:
+   **USB** — with the Hydra (or a USB-capable toolhead board) flashed for USB
+   and plugged in. The Mellow Fly Lite is **not** a USB device at runtime — its
+   Type-C port is for flashing only; keep it on CAN:
 
    ```bash
    ls /dev/serial/by-id/
@@ -265,15 +270,20 @@ Once the host is running, continue with the install:
    after a reboot.
 
    **Mixed:** use the CAN command for the CAN board and `ls` for the USB
-   board. **Direct umbilical:** you only need the mainboard USB path.
+   board. With a Fly Lite fitted, the toolhead board stays on CAN and only the
+   Hydra can be the USB board. **Direct umbilical:** you only need the mainboard
+   USB path.
 
    Keep the results with your backup, in a note like this:
 
    ```text
    Hydra      CAN UUID: ____________________   USB path: ____________________
-   Toolhead   CAN UUID: ____________________   USB path: ____________________
+   Toolhead   CAN UUID: ____________________   USB path: ________ (non-Fly board only)
    Mainboard  USB path: ____________________
    ```
+
+   The Fly Lite has no USB path — leave that field blank unless you fitted a
+   different, USB-capable toolhead board.
 
    More detail is in [mcu/README.md](mcu/README.md).
 
@@ -352,8 +362,8 @@ config is not enough. Pick one option and copy its `[mcu]` blocks into
 (for the direct umbilical, delete the `[mcu toolhead]` block instead):
 
 - **[CAN only](mcu/canbus.cfg.example)** — both boards on `can0` via BTT U2C or Mellow FLY-UTOC; thin moving harness.
-- **[USB only](mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring.
-- **[Mixed CAN + USB](mcu/mixed.cfg.example)** — e.g. frame-mounted Hydra on USB and the moving toolhead board on CAN, or the inverse.
+- **[USB only](mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring. **Not with the Mellow Fly Lite** — it has no USB runtime mode; this needs a different, USB-capable toolhead board.
+- **[Mixed CAN + USB](mcu/mixed.cfg.example)** — e.g. frame-mounted Hydra on USB and the moving toolhead board on CAN. With the Fly Lite, only this arrangement works; the inverse (Fly Lite on USB) does not.
 - **[Direct umbilical](mcu/direct.cfg.example)** — no toolhead board: the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard through the umbilical.
 
 See [mcu/README.md](mcu/README.md) for UUID/device-path lookup, firmware notes,
@@ -368,9 +378,15 @@ board, see [wiring/README.md](wiring/README.md).
 | `[mcu ...]` setting | `canbus_uuid: __..._CAN_UUID__` | `serial: /dev/serial/by-id/__..._USB_ID__` |
 | Moving harness | Thin — preferred for a moving toolhead board | Adds a USB cable to the drag chain |
 
+**The Mellow Fly Lite is CAN-only at runtime** (CAN/RS232; its Type-C port is
+for flashing). The USB column above applies to the Hydra or to a different,
+USB-capable toolhead board — never to the Fly Lite.
+
 `00_config.cfg` ships with the CAN blocks active. If USB or mixed is chosen,
-replace **both** `[mcu]` blocks — do not leave a CAN and a USB block for the
-same board active at once. All other files are communication-agnostic.
+replace the `[mcu Hydra]` block — and the `[mcu toolhead]` block too **only if
+you fitted a USB-capable toolhead board**. The Fly Lite must keep its CAN
+block. Do not leave a CAN and a USB block for the same board active at once.
+All other files are communication-agnostic.
 
 Mixed setups are fully supported: only the `[mcu]` block for the board being
 moved changes. Everything else — pin names, heaters, fans, macros — stays
@@ -1019,9 +1035,11 @@ Verify and edit these values for each machine:
 
 - The MCU placeholders for the chosen interface in
   [mcu/](mcu/README.md): `__HYDRA_CAN_UUID__` / `__TOOLHEAD_CAN_UUID__` for CAN,
-  or `__HYDRA_USB_ID__` / `__TOOLHEAD_USB_ID__` for USB. A mixed setup uses one
-  of each. If you have no toolhead board, delete `[mcu toolhead]` and re-pin
-  the `toolhead:` references to mainboard pins — see
+  or `__HYDRA_USB_ID__` for USB (plus `__TOOLHEAD_USB_ID__` only with a
+  different, USB-capable toolhead board — the Fly Lite has no USB path). A
+  mixed setup uses one of each. If you have no toolhead board, delete the
+  `[mcu toolhead]` block and re-pin the `toolhead:` references to mainboard
+  pins — see
   [direct.cfg.example](mcu/direct.cfg.example). Otherwise verify the
   toolhead board pin names. For the Mellow Fly Lite CAN, the pin map and the
   UTOC-to-Fly-Lite wiring order are in [wiring/README.md](wiring/README.md) —
@@ -1095,8 +1113,10 @@ MCU blocks to copy into `00_config.cfg`.
 - **Hydra:** STM32F446, **no bootloader**, 8 MHz crystal,
   **Communication interface: USB (on PA11/PA12)**. Flash with
   `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB).
-- **Toolhead board:** use the board vendor's USB firmware variant (for the
-  Mellow Fly Lite, Mellow's documented USB firmware and settings).
+- **Toolhead board:** the Mellow Fly Lite **cannot** run in USB mode — it is
+  CAN/RS232, and its Type-C port is for flashing only. Use Mellow's CAN
+  firmware for it (see above). USB mode requires a different toolhead board
+  that supports USB Klipper firmware; use that board vendor's USB firmware.
 - Find the stable device names with `ls /dev/serial/by-id/` after plugging in.
 
 ## References and acknowledgements

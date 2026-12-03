@@ -2,6 +2,11 @@
 #  OPTION B — USB only
 #  Copy these [mcu] blocks into toolchanger/00_config.cfg, replacing the
 #  default CAN blocks there. Do not leave duplicate [mcu] sections.
+#
+#  NOT for the Mellow Fly Lite toolhead board: the Fly Lite is CAN/RS232
+#  only at runtime (its Type-C port is for flashing). Use
+#  canbus.cfg.example for it. This option needs a different toolhead board
+#  that supports USB Klipper firmware.
 # =====================================================================
 
 [mcu Hydra]
@@ -12,5 +17,6 @@ serial: /dev/serial/by-id/__TOOLHEAD_USB_ID__
 
 # USB firmware: Hydra = STM32F446, no bootloader, 8 MHz crystal,
 # Communication interface USB (PA11/PA12).
-# Toolhead board: use your vendor's USB firmware variant.
+# Toolhead board: use that board vendor's USB firmware variant — not the
+# Mellow Fly Lite, which has no USB runtime mode.
 # Find stable paths with: ls /dev/serial/by-id/
