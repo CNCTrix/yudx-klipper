@@ -21,7 +21,7 @@ These rules are mandatory for every OpenCode session in this repository.
 ## 3. End every turn by updating and publishing
 
 - Update `PROGRESS.md` in place with any new verified facts, decisions, bugs,
-  or next steps. Keep it under 60 lines.
+  or next steps. Keep it under 80 lines.
 - Stage all changed tracked files, commit with a clear descriptive message,
   and push to `origin` on the current branch.
 - If nothing changed, verify the tree is clean and do not create an empty
