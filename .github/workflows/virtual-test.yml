@@ -74,6 +74,14 @@ jobs:
       - name: Run the Klippy config smoke test
         run: |
           cd "$HOME/klipper"
+          set +e
           "$HOME/klippy-env/bin/python" scripts/test_klippy.py \
             -d "$GITHUB_WORKSPACE/Virtual Testing/dict" \
-            "$GITHUB_WORKSPACE/Virtual Testing/yudx.test" -v
+            "$GITHUB_WORKSPACE/Virtual Testing/yudx.test" -v \
+            > /tmp/test_klippy.log 2>&1
+          rc=$?
+          if [ "$rc" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done \
+              < <(tail -n 40 /tmp/test_klippy.log)
+          fi
+          exit "$rc"
