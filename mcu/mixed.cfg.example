@@ -2,6 +2,10 @@
 #  OPTION C — Mixed CAN + USB
 #  Copy ONE pair of blocks into toolchanger/00_config.cfg. Both boards can
 #  use different interfaces; only the [mcu] sections change.
+#
+#  With the Mellow Fly Lite fitted, use Variant C1 only: the Fly Lite is
+#  CAN/RS232 only at runtime (Type-C is for flashing), so the toolhead must
+#  stay on CAN. Variant C2 needs a different, USB-capable toolhead board.
 # =====================================================================
 
 # --- Variant C1: Hydra on USB (frame-mounted), toolhead on CAN (moving) ---
@@ -11,7 +15,7 @@ serial: /dev/serial/by-id/__HYDRA_USB_ID__
 [mcu toolhead]
 canbus_uuid: __TOOLHEAD_CAN_UUID__
 
-# --- Variant C2: inverse — Hydra on CAN, toolhead on USB -----------------
+# --- Variant C2: inverse — Hydra on CAN, toolhead on USB (NOT with Fly Lite) ---
 # [mcu Hydra]
 # canbus_uuid: __HYDRA_CAN_UUID__
 #
