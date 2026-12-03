@@ -17,6 +17,7 @@ Published state before this file: commit `f9c497d`, clean tree, local tree match
 - Virtual helpers exist: `prepare.py`, `yudx.test`, `check_conflicts.py`, `convert_config.py`, Docker UI guide.
 - Verified locally: `prepare.py`, converter and conflict checker exit 0 on the SV08 example; converted copy reports zero clashes.
 - `AGENTS.md` now includes multi-agent rules: pull first, one topic per commit, never force-push, and use `PROGRESS.md` as the shared handoff.
+- All five owned repositories now have `AGENTS.md` and `PROGRESS.md`; `corexy-klipper-config-gen` was verified and its `PROGRESS.md` trimmed under 60 lines.
 
 ## Known limits / bugs
 
