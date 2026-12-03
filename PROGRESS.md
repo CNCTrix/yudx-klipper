@@ -23,11 +23,14 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Documentation audit: statements implying Fly Lite USB mode were removed from `README.md`, `mcu/README.md`, `mcu/usb.cfg.example`, `mcu/mixed.cfg.example` and `wiring/README.md`; short "not with the Fly Lite" restrictions kept where needed. No config behaviour changed. Recorded in `CHANGELOG.md` as R20.
 - README component table: the toolhead connection cell lists only the CAN-via-UTOC/U2C connection and the 24 V source.
 - Formatting sweep: one H1 per Markdown file, no skipped heading levels, standalone label pseudo-headings converted to real headings, and peer table labels given consistent bold emphasis across `README.md`, `mcu/`, `wiring/` and all `Virtual Testing/` guides. Script check: 0 heading-level skips across 17 Markdown files. Recorded in `CHANGELOG.md` as R21.
-- Link audit: 70 relative links across 17 Markdown files checked; 0 broken after fixing four stale paths in `Virtual Testing/` left by the R19 folder move. 0 broken heading anchors.
+- Link audit: 70 relative links across 17 Markdown files checked; 0 broken after fixing four stale paths in `Virtual Testing/` left by the R19 folder move. 0 broken heading anchors. Re-run after the docs split: 25 Markdown files, 77 links, 0 broken links or anchors.
+- README split: landing page reduced from ~1,170 to 358 lines; seven reference pages added under `docs/` (interfaces, files, macros, printing, hardware, verify, references). All links rebased and audited. Recorded in `CHANGELOG.md` as R22.
+- `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — drafts only, not published.
+- `.github/workflows/virtual-test.yml` (new): runs Test 1 on Ubuntu on push, PR and manual dispatch — clones Klipper, builds three dictionaries from direct `.config` files, runs `prepare.py` and `test_klippy.py`. First CI run not yet observed.
 
 ## Known limits / bugs
 
-- This workspace has Python 3.15 but no WSL, Docker, gcc/make, `gh` CLI or GitHub token, so the virtual tests and issue creation cannot run locally — a Linux host, WSL install, or CI workflow is needed.
+- This workspace has Python 3.15 but no WSL, Docker, gcc/make, `gh` CLI or GitHub token. `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs and issue publishing are unavailable — CI or a Linux host is needed.
 - No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests.
 - KAMP adaptive mesh and inline filament motion sensors are opt-in and untested on hardware.
 - HelixScreen may not show per-tool mapping for a macro-based changer; Spoolman tracking still works.
@@ -37,4 +40,4 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Exact next step
 
-Run Test 1 end-to-end from `Virtual Testing/README.md` in a Linux/WSL2 shell, then Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Report failures through GitHub Issues using `Virtual Testing/GETTING_HELP.md`; change this repo only from verified logs.
+Watch the first run of `.github/workflows/virtual-test.yml` and fix any Kconfig symbol or dictionary error from its log. If a Linux/WSL2 host becomes available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` or a token is available. Report failures through GitHub Issues using `Virtual Testing/GETTING_HELP.md`; change this repo only from verified logs.
