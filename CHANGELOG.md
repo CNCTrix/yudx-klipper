@@ -27,6 +27,7 @@ decision can be traced back to the revision that introduced it.
 | R18 | 2026-12-02 | `6f381f2` | Optional KAMP adaptive mesh hook, `[exclude_object]` guidance, per-tool filament motion sensor example, and the config conflict/modification helper |
 | R19 | 2026-12-03 | `ebd0dc6` | Reorganized into top-level `Printer Config Converter/` and `Virtual Testing/`; main README gained a full order-of-operations table |
 | R20 | 2026-12-03 | `8dd6027` | Corrected every statement implying the Mellow Fly Lite toolhead board can run in USB mode |
+| R21 | 2026-12-03 | `8f0373f` | Standardized heading hierarchy and bold emphasis across all Markdown docs |
 
 ---
 
@@ -517,5 +518,25 @@ Started in `8dd6027`; wording refined in later commits.
 - `PROGRESS.md`: recorded the audit and the simplified wording policy.
 - Documentation-only — no config or macro behaviour changed. Historical
   entries above are left as a record of the earlier wording.
+
+## R21 — Formatting consistency sweep (2026-12-03)
+
+One commit, `8f0373f`.
+
+- `README.md`: bold pseudo-headings in "Start here" and "Firmware reminder"
+  are now real `###`/`####` headings; component and MCU-ID tables give every
+  peer row label the same bold treatment, and stray bold was removed from
+  body cells.
+- `mcu/README.md`: `### CAN`, `### USB-to-CAN adapters` and `### USB` replace
+  bold labels under "Finding your values".
+- `wiring/README.md`: the probe row label now matches the other plain labels.
+- `Virtual Testing/README.md`: one H1 only — Parts and Next demoted to `##`,
+  their children shifted down a level.
+- `Virtual Testing/GETTING_HELP.md`: fixed a `###` before any `##`; the
+  Option A/B labels are now `###`.
+- `Virtual Testing/DOCKER_UI.md` and `REAL_PRINTER.md`: platform labels are
+  real `###` headings.
+- Verified: every Markdown file has one H1 and no skipped heading levels.
+  Documentation-only — no config or macro behaviour changed.
 
 *Entries are appended at the bottom as new revisions land.*
