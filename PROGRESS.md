@@ -2,7 +2,7 @@
 
 Agent rule: keep `PROGRESS.md` under 80 lines.
 
-Published state before this file: commit `f9c497d`, clean tree, local tree matched GitHub 58/58.
+State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Tech stack
 
