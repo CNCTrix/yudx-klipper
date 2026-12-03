@@ -13,9 +13,9 @@ how to report the problem on GitHub so it can be fixed.
 
 ---
 
-# Part 0 — How to use this guide
+## Part 0 — How to use this guide
 
-## What a terminal is
+### What a terminal is
 
 A terminal is a plain text window. You type a command, press **Enter**, and the
 computer replies with text. It does not look like a normal app. It does not
@@ -29,12 +29,12 @@ robert@mycomputer:~$
 
 That `$` is the cursor. It means "type here now".
 
-## The two golden rules
+### The two golden rules
 
 1. **Click inside the terminal window first** before typing or pasting.
 2. **Press Enter after every command.** Nothing happens until you press Enter.
 
-## How to copy a command from this page
+### How to copy a command from this page
 
 Every command is inside a dark box like this:
 
@@ -49,7 +49,7 @@ clipboard.
 If there is no copy icon (for example in the GitHub phone app), press and hold
 on the text, choose **Select all**, then **Copy**.
 
-## How to paste into the terminal
+### How to paste into the terminal
 
 | Computer | How to paste |
 |---|---|
@@ -59,7 +59,7 @@ on the text, choose **Select all**, then **Copy**.
 Do **not** use plain **Ctrl + V** in the Ubuntu terminal — it does not work
 there. Use Ctrl + Shift + V or right-click.
 
-## What "one command at a time" means
+### What "one command at a time" means
 
 This block has two commands:
 
@@ -79,7 +79,7 @@ You do this:
 
 Never paste two lines at once unless this guide says so.
 
-## If a password is asked for
+### If a password is asked for
 
 Some commands start with `sudo`. The computer may ask:
 
@@ -92,9 +92,9 @@ the screen** — not even dots. That is normal. Keep typing, then press Enter.
 
 ---
 
-# Part A — Set up the computer
+## Part A — Set up the computer
 
-## Option A — Your computer already runs Linux
+### Option A — Your computer already runs Linux
 
 1. Open a terminal. On most Linux systems press **Ctrl + Alt + T**, or find
    "Terminal" in the applications menu.
@@ -115,7 +115,7 @@ the screen** — not even dots. That is normal. Keep typing, then press Enter.
 
 5. Go to "Steps both computers do" below.
 
-## Option B — Your computer runs Windows 11
+### Option B — Your computer runs Windows 11
 
 We will install a Linux system *inside* Windows. Windows stays installed.
 Nothing is deleted.
@@ -150,7 +150,7 @@ Nothing is deleted.
     sudo apt install -y git python3 python3-virtualenv python3-serial make gcc libncurses-dev
     ```
 
-## Steps both computers do
+### Steps both computers do
 
 You are now in a Linux terminal. We will create two folders:
 
@@ -169,7 +169,7 @@ virtualenv -p python3 ~/klippy-env
 git clone https://github.com/CNCTrix/yudx-klipper.git ~/yudx-klipper
 ```
 
-### How to know it worked
+#### How to know it worked
 
 Type this command, press Enter:
 
@@ -182,12 +182,12 @@ is missing, stop and follow [Getting help](GETTING_HELP.md).
 
 ---
 
-# Part B — Test 1, step by step
+## Part B — Test 1, step by step
 
 We will now make three small files. Each one describes a pretend circuit board.
 Klipper needs them because there is no real board plugged in.
 
-## Step B1 — Move into the Klipper folder
+### Step B1 — Move into the Klipper folder
 
 Copy this line, paste it, press Enter:
 
@@ -198,7 +198,7 @@ cd ~/klipper
 The prompt changes so it shows you are in `klipper`. That is how you know it
 worked.
 
-## Step B2 — Make a folder for the pretend boards
+### Step B2 — Make a folder for the pretend boards
 
 Copy this line, paste it, press Enter:
 
@@ -208,7 +208,7 @@ mkdir -p "$HOME/yudx-klipper/Virtual Testing/dict"
 
 No text appears. That means success. The folder was created.
 
-## Step B3 — Open the settings screen for the first pretend board
+### Step B3 — Open the settings screen for the first pretend board
 
 Copy this line, paste it, press Enter:
 
@@ -218,7 +218,7 @@ make menuconfig
 
 A blue-grey menu appears. **Use the keyboard, not the mouse.**
 
-### How to move in this menu
+#### How to move in this menu
 
 | Key | What it does |
 |---|---|
@@ -228,7 +228,7 @@ A blue-grey menu appears. **Use the keyboard, not the mouse.**
 | Q | Leave the menu |
 | Y | Save after leaving |
 
-### Set these exactly
+#### Set these exactly
 
 1. Use the down arrow until **Enable extra low-level configuration options**
    is highlighted. Press **Space**. A `*` appears. That means ticked.
@@ -245,7 +245,7 @@ A blue-grey menu appears. **Use the keyboard, not the mouse.**
 
 You are back at the `$` prompt.
 
-## Step B4 — Build it and save its description
+### Step B4 — Build it and save its description
 
 Do these three commands one at a time — copy, paste, Enter, wait:
 
@@ -259,7 +259,7 @@ cp out/klipper.dict "$HOME/yudx-klipper/Virtual Testing/dict/stm32f103.dict"
 prints a lot of text for about a minute. That is normal. `cp` copies the
 finished description into the folder we made in B2.
 
-## Step B5 — Second pretend board
+### Step B5 — Second pretend board
 
 1. Type `make menuconfig` and press Enter.
 2. Set only these items:
@@ -281,7 +281,7 @@ finished description into the folder we made in B2.
    cp out/klipper.dict "$HOME/yudx-klipper/Virtual Testing/dict/stm32f446.dict"
    ```
 
-## Step B6 — Third pretend board
+### Step B6 — Third pretend board
 
 1. Type `make menuconfig` and press Enter.
 2. Set only these items:
@@ -300,7 +300,7 @@ finished description into the folder we made in B2.
    cp out/klipper.dict "$HOME/yudx-klipper/Virtual Testing/dict/rp2040.dict"
    ```
 
-## Step B7 — Check the three files exist
+### Step B7 — Check the three files exist
 
 Copy this line, paste it, press Enter:
 
@@ -316,7 +316,7 @@ rp2040.dict  stm32f103.dict  stm32f446.dict
 
 If one is missing, go back to that step.
 
-## Step B8 — Make test copies of our config
+### Step B8 — Make test copies of our config
 
 Our real config has placeholders like `__PROBE_PIN__`. Klipper will not read
 them. The preparation script makes **copies** with safe values. It never
@@ -332,7 +332,7 @@ python "Virtual Testing/prepare.py"
 You will see a line for each file it copies, each ending in `.cfg`. That is
 success. A new folder called `generated/` now exists.
 
-## Step B9 — Run the test
+### Step B9 — Run the test
 
 Copy this **whole line** (it is one command), paste it, and press Enter:
 
@@ -342,7 +342,7 @@ Copy this **whole line** (it is one command), paste it, and press Enter:
 
 It may print many lines. Wait for it to finish.
 
-### What success looks like
+#### What success looks like
 
 The last lines include:
 
@@ -350,19 +350,19 @@ The last lines include:
 All 1 test cases passed
 ```
 
-### If it fails
+#### If it fails
 
 You will see a line describing the error. Copy **everything** on the screen
 and follow [Getting help](GETTING_HELP.md) to open an issue on GitHub.
 
-## What Test 1 does not check
+### What Test 1 does not check
 
 No heat, no motors, no real wiring, no CAN bus, no fuse limits. It only checks
 that the instruction files make sense and the macros run.
 
 ---
 
-# Next
+## Next
 
 - [Test 2 — Mainsail web page](DOCKER_UI.md)
 - [Test 3 — your own printer config](REAL_PRINTER.md)

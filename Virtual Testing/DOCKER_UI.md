@@ -20,7 +20,7 @@ Nothing is connected to a real printer.
 
 ## Step 1 — Install Docker
 
-**Windows 11:**
+### Windows 11
 
 1. Open your browser and go to `https://www.docker.com/products/docker-desktop/`.
 2. Click **Download for Windows**.
@@ -29,7 +29,7 @@ Nothing is connected to a real printer.
 5. After restarting, click Start, type **Docker**, and open Docker Desktop.
    Leave it running in the background.
 
-**Linux:**
+### Linux
 
 Install Docker and Docker Compose using your system's package manager, then
 make sure your user is allowed to run docker commands. If you are not sure,
@@ -39,7 +39,7 @@ follow [Getting help](GETTING_HELP.md) and include your Linux version.
 
 ## Step 2 — Download the pretend-printer project
 
-**On Windows:**
+### On Windows
 
 1. Click Start, type **PowerShell**, press Enter. A blue or black text window
    opens. Click inside it.
@@ -71,7 +71,9 @@ follow [Getting help](GETTING_HELP.md) and include your Linux version.
    and press Enter. That opens PowerShell already inside the folder. Continue
    at Step 3.
 
-**On Linux:** use the two commands from Step 2 in a terminal.
+### On Linux
+
+Use the two commands from Step 2 in a terminal.
 
 ---
 

@@ -5,7 +5,7 @@ repeating the same command. Report it so the exact line can be corrected.
 
 This repository uses **GitHub Issues** for questions and bug reports.
 
-### What this is, and is not
+## What this is, and is not
 
 GitHub Issues is just a public message board on the GitHub website, like a
 forum post. It is **not** connected to any AI, to this chat, to OpenCode, or to
@@ -18,7 +18,7 @@ reply.
 
 You have two choices.
 
-**Option A — copy the text**
+### Option A — copy the text
 
 1. Click inside the black terminal window.
 2. Select the text with your mouse by clicking and dragging over it.
@@ -27,7 +27,7 @@ You have two choices.
 4. Open Notepad, right-click and **Paste**, then save the file somewhere you can
    find it.
 
-**Option B — take a screenshot**
+### Option B — take a screenshot
 
 Press **Windows key + Shift + S** (Windows) or your system's screenshot shortcut
 (Linux), select the terminal window, and save the image.
