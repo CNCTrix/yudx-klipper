@@ -41,7 +41,11 @@ jobs:
             printf '%s\n' "$@" > .config
             make olddefconfig
             make clean
-            make
+            if ! make > /tmp/klipper-make.log 2>&1; then
+              while IFS= read -r line; do echo "::error::$name: $line"; done \
+                < <(tail -n 25 /tmp/klipper-make.log)
+              return 1
+            fi
             cp out/klipper.dict "$GITHUB_WORKSPACE/Virtual Testing/dict/$name.dict"
           }
           build_dict stm32f103 \
