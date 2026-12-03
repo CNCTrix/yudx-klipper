@@ -26,7 +26,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Link audit: 70 relative links across 17 Markdown files checked; 0 broken after fixing four stale paths in `Virtual Testing/` left by the R19 folder move. 0 broken heading anchors. Re-run after the docs split: 25 Markdown files, 77 links, 0 broken links or anchors.
 - README split: landing page reduced from ~1,170 to 358 lines; seven reference pages added under `docs/` (interfaces, files, macros, printing, hardware, verify, references). All links rebased and audited. Recorded in `CHANGELOG.md` as R22.
 - `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — drafts only, not published.
-- `.github/workflows/virtual-test.yml` (new): runs Test 1 on Ubuntu on push, PR and manual dispatch — clones Klipper, builds three dictionaries from direct `.config` files, runs `prepare.py` and `test_klippy.py`. Run #1 (`7108eaa`) failed with `make` exit code 2 in the dictionary build; full logs are sign-in gated, so the workflow now emits `::error::` annotations and run #2 (`c7c48c9`) was started to expose the failing line.
+- `.github/workflows/virtual-test.yml` (new): runs Test 1 on Ubuntu on push, PR and manual dispatch — clones Klipper, builds three dictionaries from direct `.config` files, runs `prepare.py` and `test_klippy.py`. Run #1 failed with `make` exit 2; run #2 annotations gave the real cause: `arm-none-eabi-gcc: No such file or directory`, so `make` could not compile `out/src/sched.o`. Fixed by adding `gcc-arm-none-eabi` to the workflow and to both install commands in `Virtual Testing/README.md`; new run queued at `17ed17a`.
 
 ## Known limits / bugs
 
@@ -40,4 +40,4 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Exact next step
 
-Read the annotations from CI run #2 (`47210822825`), fix the `make` failure in the dictionary build, and confirm a green run. If a Linux/WSL2 host becomes available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` or a token is available. Report failures through GitHub Issues using `Virtual Testing/GETTING_HELP.md`; change this repo only from verified logs.
+Confirm the new CI run after `17ed17a` is green; if it fails, read the annotations and fix from the verified error. Then update `CHANGELOG.md` with the result. If a Linux/WSL2 host becomes available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` or a token is available. Report failures through GitHub Issues using `Virtual Testing/GETTING_HELP.md`; change this repo only from verified logs.
