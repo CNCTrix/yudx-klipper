@@ -8,7 +8,7 @@ are left in the files for the end user to modify.
 | Component | Connection | What it owns |
 |---|---|---|
 | Pulsar3D **Hydra** | CAN (`can0`, via BTT U2C or Mellow FLY-UTOC) or USB to the host | 8 hotend heaters, 8 thermistors, 8 frame/dock fans, controller fan |
-| **Toolhead board — OPTIONAL** (e.g. Mellow Fly Lite CAN, which fits the YUDX rear cavity under the rear cap) | CAN to the host via UTOC/U2C. USB only with a board that supports USB Klipper firmware — the Fly Lite is CAN/RS232, its Type-C is for flashing. **24 V power from the printer mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan, **Omron D2F-01 Z probe** |
+| **Toolhead board — OPTIONAL** (e.g. Mellow Fly Lite CAN, which fits the YUDX rear cavity under the rear cap) | CAN to the host via a UTOC/U2C USB-to-CAN adapter. The Fly Lite has no USB runtime mode — its Type-C port is for flashing only. **24 V power from the printer mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan, **Omron D2F-01 Z probe** |
 | **Klipper host** — Raspberry Pi, CB1, CB2, CM4, CM5 or Linux PC | USB to the printer mainboard; CAN/USB to Hydra; CAN to the Fly Lite toolhead board (USB needs a different board) | Runs Klipper (klippy) and Moonraker; holds the configuration files |
 | **Printer mainboard** (motion MCU) | USB to the host; its own 24 V PSU | X/Y/Z motion, endstops, bed heater, frame fans, LEDs |
 
