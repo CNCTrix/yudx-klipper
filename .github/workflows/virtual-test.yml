@@ -1,0 +1,75 @@
+name: Virtual config test
+
+# Runs Test 1 from Virtual Testing/README.md on a clean Ubuntu runner:
+# three Klipper MCU dictionaries, prepare.py, then scripts/test_klippy.py.
+# No printer hardware is involved; this checks that the config loads and the
+# smoke-test macros run. It does not validate heat, motion, CAN wiring or fuses.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-klippy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv python3-serial make gcc libncurses-dev
+
+      - name: Clone Klipper and create its Python environment
+        run: |
+          git clone --depth=1 https://github.com/Klipper3d/klipper.git "$HOME/klipper"
+          python3 -m venv "$HOME/klippy-env"
+          "$HOME/klippy-env/bin/pip" install -r "$HOME/klipper/scripts/klippy-requirements.txt"
+
+      # Direct .config files replace the interactive "make menuconfig" steps
+      # B3/B5/B6 of the guide. See src/Kconfig, src/stm32/Kconfig and
+      # src/rp2040/Kconfig in the Klipper repository for the symbol names.
+      - name: Build the three MCU dictionaries
+        run: |
+          set -e
+          cd "$HOME/klipper"
+          mkdir -p "$GITHUB_WORKSPACE/Virtual Testing/dict"
+          build_dict() {
+            name="$1"
+            shift
+            printf '%s\n' "$@" > .config
+            make olddefconfig
+            make clean
+            make
+            cp out/klipper.dict "$GITHUB_WORKSPACE/Virtual Testing/dict/$name.dict"
+          }
+          build_dict stm32f103 \
+            CONFIG_LOW_LEVEL_OPTIONS=y \
+            CONFIG_MACH_STM32=y \
+            CONFIG_MACH_STM32F103=y \
+            CONFIG_STM32_FLASH_START_0000=y \
+            CONFIG_STM32_CLOCK_REF_8M=y \
+            CONFIG_STM32_USB_PA11_PA12=y
+          build_dict stm32f446 \
+            CONFIG_LOW_LEVEL_OPTIONS=y \
+            CONFIG_MACH_STM32=y \
+            CONFIG_MACH_STM32F446=y \
+            CONFIG_STM32_FLASH_START_0000=y \
+            CONFIG_STM32_CLOCK_REF_8M=y \
+            CONFIG_STM32_MMENU_CANBUS_PB8_PB9=y
+          build_dict rp2040 \
+            CONFIG_MACH_RPXXXX=y \
+            CONFIG_MACH_RP2040=y \
+            CONFIG_RPXXXX_FLASH_START_4000=y \
+            CONFIG_RPXXXX_CANBUS=y
+
+      - name: Generate test copies of the config
+        run: python3 "Virtual Testing/prepare.py"
+
+      - name: Run the Klippy config smoke test
+        run: |
+          cd "$HOME/klipper"
+          "$HOME/klippy-env/bin/python" scripts/test_klippy.py \
+            -d "$GITHUB_WORKSPACE/Virtual Testing/dict" \
+            "$GITHUB_WORKSPACE/Virtual Testing/yudx.test" -v
