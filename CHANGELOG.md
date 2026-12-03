@@ -26,6 +26,7 @@ decision can be traced back to the revision that introduced it.
 | R17 | 2026-12-02 | `9388522` | Clarified in the help guide that GitHub Issues is a public message board, not an AI or remote-access channel |
 | R18 | 2026-12-02 | `6f381f2` | Optional KAMP adaptive mesh hook, `[exclude_object]` guidance, per-tool filament motion sensor example, and the config conflict/modification helper |
 | R19 | 2026-12-03 | `ebd0dc6` | Reorganized into top-level `Printer Config Converter/` and `Virtual Testing/`; main README gained a full order-of-operations table |
+| R20 | 2026-12-03 | `8dd6027` | Corrected every statement implying the Mellow Fly Lite toolhead board can run in USB mode |
 
 ---
 
@@ -498,5 +499,26 @@ One commit, `ebd0dc6`.
   table linking the backup, host setup, converter, conversion guide,
   integrations, virtual tests and commissioning in the correct sequence.
 - `.gitignore` now ignores generated output in both new folders.
+
+## R20 — Fly Lite USB-mode statements corrected (2026-12-03)
+
+One commit, `8dd6027`.
+
+- `README.md`: the host/toolhead connection description, install checklist
+  (MCU-ID table, USB and mixed lookup, note template), interface-choice
+  table, MCU-block instructions and USB firmware reminder now state that the
+  Fly Lite is CAN/RS232 only at runtime and that USB mode needs a different,
+  USB-capable toolhead board. Removed the example that showed a Fly Lite USB
+  device path and the claim that Mellow documents USB firmware/settings for
+  the Fly Lite.
+- `mcu/README.md`: USB-only and mixed options, the device-path example and
+  the firmware reminder now exclude the Fly Lite from USB mode.
+- `mcu/usb.cfg.example` and `mcu/mixed.cfg.example`: warning headers added;
+  Variant C2 (toolhead on USB) marked as requiring a different board.
+- `PROGRESS.md`: recorded the CAN-only Fly Lite fact and the completed audit.
+- Documentation-only — no config or macro behaviour changed. Why: the Fly
+  Lite's Type-C port is for flashing, not runtime communication, so calling
+  it USB-capable was wrong. Historical entries above are left as a record of
+  the earlier wording.
 
 *Entries are appended at the bottom as new revisions land.*
