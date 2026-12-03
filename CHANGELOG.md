@@ -28,6 +28,7 @@ decision can be traced back to the revision that introduced it.
 | R19 | 2026-12-03 | `ebd0dc6` | Reorganized into top-level `Printer Config Converter/` and `Virtual Testing/`; main README gained a full order-of-operations table |
 | R20 | 2026-12-03 | `8dd6027` | Corrected every statement implying the Mellow Fly Lite toolhead board can run in USB mode |
 | R21 | 2026-12-03 | `8f0373f` | Standardized heading hierarchy and bold emphasis across all Markdown docs |
+| R22 | 2026-12-03 | `95f2a97` `9fe2d17` `0856960` | Issue drafts, CI virtual test workflow, and README split into `docs/` |
 
 ---
 
@@ -538,5 +539,29 @@ One commit, `8f0373f`.
   real `###` headings.
 - Verified: every Markdown file has one H1 and no skipped heading levels.
   Documentation-only — no config or macro behaviour changed.
+
+## R22 — Issue drafts, CI and docs split (2026-12-03)
+
+Three commits, `95f2a97`, `9fe2d17` and `0856960`.
+
+- `Virtual Testing/KNOWN_LIMITS_ISSUES.md` (new): four draft issues for
+  hardware validation, opt-in features, HelixScreen mapping and converter
+  scope. Drafts only — no `gh` CLI or token was available, so they were not
+  published.
+- `.github/workflows/virtual-test.yml` (new): pushes, pull requests and
+  manual dispatch run Test 1 on Ubuntu — clone Klipper, build three MCU
+  dictionaries from direct `.config` files, run `prepare.py` and
+  `test_klippy.py`. The first run has not been observed yet, so the Kconfig
+  symbols are unverified.
+- `README.md` reduced from roughly 1,170 to 358 lines: intro, component
+  table, order-of-operations and install steps, plus a "Reference guides"
+  index. Seven new pages under `docs/` hold the reference sections; all
+  relative links were rebased. Link audit: 25 Markdown files, 77 relative
+  links, 0 broken links and 0 broken anchors.
+- `docs/printing.md`: replaced a machine-specific example path with a
+  generic one.
+- Documentation and CI only — no config or macro behaviour changed. WSL
+  could not be installed in the authoring environment, so local Test 1/3
+  runs remain unavailable.
 
 *Entries are appended at the bottom as new revisions land.*
