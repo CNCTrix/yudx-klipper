@@ -28,7 +28,9 @@ safety limits — is communication-agnostic.
 
 ## Finding your values
 
-**CAN:** flash CAN firmware at 1,000,000 baud, terminate the bus with 120 Ω at
+### CAN
+
+Flash CAN firmware at 1,000,000 baud, terminate the bus with 120 Ω at
 the two physical ends, then get UUIDs with:
 
 ```bash
@@ -38,7 +40,9 @@ the two physical ends, then get UUIDs with:
 Replace `__HYDRA_CAN_UUID__` and `__TOOLHEAD_CAN_UUID__` with the reported IDs
 (the toolhead one only applies if a toolhead board is fitted).
 
-**USB-to-CAN adapters:** the BTT U2C and the Mellow FLY-UTOC are equivalent
+### USB-to-CAN adapters
+
+The BTT U2C and the Mellow FLY-UTOC are equivalent
 choices here. The FLY-UTOC-1 connects to the host by USB-C and offers two
 XH2.54-4P CAN sockets (CAN_H, CAN_L, 5 V, GND) and two KF128 screw terminals
 (12–24 V, GND, CAN_H, CAN_L) for powering CAN devices. It has a built-in
@@ -48,7 +52,9 @@ own supply instead of the adapter, tie that supply's GND to the adapter's GND
 for a common signal reference, and ground any cable shield at one end only.
 Wiring details: [Mellow FLY-UTOC wiring](https://mellow.klipper.cn/en/docs/ProductDoc/ExtensionBoard/fly-utoc/wiring).
 
-**USB:** flash the USB firmware variant for each board, plug them in, then
+### USB
+
+Flash the USB firmware variant for each board, plug them in, then
 list stable device paths with:
 
 ```bash

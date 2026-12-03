@@ -7,8 +7,8 @@ are left in the files for the end user to modify.
 
 | Component | Connection | What it owns |
 |---|---|---|
-| Pulsar3D **Hydra** | CAN (`can0`, via BTT U2C or Mellow FLY-UTOC) or USB to the host | 8 hotend heaters, 8 thermistors, 8 frame/dock fans, controller fan |
-| **Toolhead board — OPTIONAL** (e.g. Mellow Fly Lite CAN, which fits the YUDX rear cavity under the rear cap) | CAN to the host via a UTOC/U2C USB-to-CAN adapter. **24 V power from the printer mainboard PSU** | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan, **Omron D2F-01 Z probe** |
+| **Pulsar3D Hydra** | CAN (`can0`, via BTT U2C or Mellow FLY-UTOC) or USB to the host | 8 hotend heaters, 8 thermistors, 8 frame/dock fans, controller fan |
+| **Toolhead board — OPTIONAL** (e.g. Mellow Fly Lite CAN, which fits the YUDX rear cavity under the rear cap) | CAN to the host via a UTOC/U2C USB-to-CAN adapter. 24 V power from the printer mainboard PSU | Shared YUDX extruder stepper, gantry hotend fan, part cooling fan, Omron D2F-01 Z probe |
 | **Klipper host** — Raspberry Pi, CB1, CB2, CM4, CM5 or Linux PC | USB to the printer mainboard; CAN/USB to Hydra; CAN to the toolhead board | Runs Klipper (klippy) and Moonraker; holds the configuration files |
 | **Printer mainboard** (motion MCU) | USB to the host; its own 24 V PSU | X/Y/Z motion, endstops, bed heater, frame fans, LEDs |
 
@@ -60,7 +60,7 @@ The two preparation folders are separate on purpose:
 Everything after this section is reference material. Follow these steps
 first, then use the later sections to look things up.
 
-**Which starting point are you in?**
+### Which starting point are you in?
 
 - **Fresh hardware / no OS on the host** → do the backup below if there is
   anything on the storage worth keeping, then Step 0, then steps 1–10.
@@ -145,7 +145,7 @@ optional; only flash one if you have fitted it.
 | CM4 / CM5 | MainsailOS / Raspberry Pi OS to microSD or onboard eMMC | Moderate |
 | Linux PC | Ubuntu/Debian, then Klipper + Moonraker + Mainsail via KIAUH | Easy if you already run Linux |
 
-**Raspberry Pi 4/5**
+#### Raspberry Pi 4/5
 
 1. Install [Raspberry Pi Imager](https://www.raspberrypi.com/software/).
 2. Choose **Other specific-purpose OS → 3D printing → MainsailOS (64-bit)**;
@@ -155,7 +155,7 @@ optional; only flash one if you have fitted it.
 4. Boot the Pi, open `http://mainsailos.local` in a browser and SSH in to
    configure it.
 
-**BTT CB1 / CB2**
+#### BTT CB1 / CB2
 
 These are Allwinner-based boards and need BTT's custom image:
 
@@ -171,7 +171,7 @@ These are Allwinner-based boards and need BTT's custom image:
    CB2) is documented in the
    [BTT CB1/CB2 firmware guides](https://global.bttwiki.com/Software%20Installation.html).
 
-**CM4 / CM5 (Compute Modules)**
+#### CM4 / CM5 (Compute Modules)
 
 A Compute Module needs a carrier/IO board:
 
@@ -185,14 +185,14 @@ A Compute Module needs a carrier/IO board:
   a USB drive, flash it with Raspberry Pi Imager (or `dd`), then remove the
   jumper and power-cycle.
 
-**Linux PC**
+#### Linux PC
 
 Install Ubuntu/Debian normally, then use
 [KIAUH](https://github.com/th33xitus/kiauh) (or the manual steps in the
 [Klipper installation docs](https://www.klipper3d.org/Installation.html)) to
 install Klipper, Moonraker and Mainsail. There is no image to flash.
 
-**MCU firmware (the actual flashing)**
+#### MCU firmware (the actual flashing)
 
 Each MCU is built and flashed separately on the host. See the
 [Klipper firmware instructions](https://www.klipper3d.org/Installation.html#building-and-flashing-the-micro-controller).
@@ -238,9 +238,9 @@ Once the host is running, continue with the install:
 
    | ID | Where it comes from | Where it goes |
    |---|---|---|
-   | Hydra CAN UUID or USB path | commands below | `[mcu Hydra]` in `00_config.cfg` |
-   | Toolhead CAN UUID — **only if fitted** | commands below | `[mcu toolhead]` in `00_config.cfg` |
-   | Printer mainboard USB path | `ls /dev/serial/by-id/` | `[mcu]` in your own `printer.cfg` |
+   | **Hydra** CAN UUID or USB path | commands below | `[mcu Hydra]` in `00_config.cfg` |
+   | **Toolhead** CAN UUID — only if fitted | commands below | `[mcu toolhead]` in `00_config.cfg` |
+   | **Printer mainboard** USB path | `ls /dev/serial/by-id/` | `[mcu]` in your own `printer.cfg` |
 
    **CAN** — with both boards flashed for CAN, `can0` up and 120 Ω termination
    at each physical end of the bus:
@@ -624,7 +624,7 @@ persisted in `save_variables` and restored automatically on startup.
    preheated ahead of its `T` command. The included OrcaSlicer script
    generates this automatically — see the next section.
 
-**Heater state during a print:**
+### Heater state during a print
 
 | Hotend state | Target |
 |---|---|
@@ -757,7 +757,9 @@ assignment. A local touch screen is a convenience, not a requirement.
 | **GuppyScreen** | Yes — Spoolman panel with inventory, set active, archive and reload. | No per-tool spool mapping (still an open feature request). Use `SET_TOOL_SPOOL`. | Installer changes init scripts and `printer.cfg` — back up first |
 | **KlipperScreen** | Yes — dedicated Spoolman panel. | No per-tool spool support. Use `SET_TOOL_SPOOL`. | Install from KIAUH or the KlipperScreen docs |
 
-**Install commands** (run on the host that drives the display):
+#### Install commands
+
+Run these on the host that drives the display:
 
 ```bash
 # HelixScreen
@@ -1066,8 +1068,9 @@ Verify and edit these values for each machine:
   "Extruder calibration — `rotation_distance`" above. Then tune PID values
   and verify `sensor_type` per tool/hotend.
 
-**Conflicts to remove from each base `printer.cfg`** (Klipper rejects
-duplicate section names):
+### Conflicts to remove from each base `printer.cfg`
+
+Klipper rejects duplicate section names:
 
 - Any existing `[extruder]` and its TMC section — this set supplies all
   eight, with the stepper on the toolhead board if fitted, otherwise on the
@@ -1082,7 +1085,7 @@ duplicate section names):
 See [mcu/README.md](mcu/README.md) for the interface decision guide and which
 MCU blocks to copy into `00_config.cfg`.
 
-**CAN firmware**
+### CAN firmware
 - **Hydra:** STM32F446, 32 KiB bootloader offset, 8 MHz crystal,
   CAN bus (PB8/PB9), 1,000,000 baud. Flash Katapult first, then Klipper with
   `flashtool.py`.
@@ -1092,7 +1095,7 @@ MCU blocks to copy into `00_config.cfg`.
 - Terminate the CAN bus with 120 Ω at the two **physical ends** only.
 - Get UUIDs with `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.
 
-**USB firmware**
+### USB firmware
 - **Hydra:** STM32F446, **no bootloader**, 8 MHz crystal,
   **Communication interface: USB (on PA11/PA12)**. Flash with
   `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB).

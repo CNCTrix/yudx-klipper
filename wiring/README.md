@@ -17,7 +17,7 @@ four-wire harness; the Fly Lite fits in the YUDX rear cavity under the rear cap.
 | Shared extruder stepper | `toolhead:__E_STEP_PIN__`, `__E_DIR_PIN__`, `__E_ENABLE_PIN__`, `toolhead:__E_UART_PIN__` | Onboard TMC2209 on the Fly Lite. The UART pin is used by the commented `[tmc2209 extruder]` example in `tool_0.cfg` — uncomment it to set run current |
 | Part cooling fan | `toolhead:__PART_FAN_PIN__` | `[fan]` |
 | Gantry hotend fan | `toolhead:__HOTEND_FAN_PIN__` | `[fan_generic hotend_fan]` |
-| **Omron D2F-01 Z probe** | `toolhead:__PROBE_PIN__` | NC switch, pull-up (`^`), no inversion. Used for Z home, QGL/Z-tilt and bed mesh |
+| Omron D2F-01 Z probe | `toolhead:__PROBE_PIN__` | NC switch, pull-up (`^`), no inversion. Used for Z home, QGL/Z-tilt and bed mesh |
 | 24 V power | Fly Lite XT30/KF input | Travels with CAN in the four-wire harness when using a UTOC |
 
 The hotend heater and thermistor are **dock-side** on the Hydra

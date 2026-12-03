@@ -70,7 +70,9 @@ The file we edit is:
 Virtual Testing/real_host/printer.cfg
 ```
 
-**On Windows:** open File Explorer and paste this into the address bar:
+### On Windows
+
+Open File Explorer and paste this into the address bar:
 
 ```text
 \\wsl$\Ubuntu\home\<your-name>\yudx-klipper\Virtual Testing\real_host
@@ -79,7 +81,9 @@ Virtual Testing/real_host/printer.cfg
 Replace `<your-name>` with your Linux username. Right-click `printer.cfg` →
 **Open with** → **Notepad**.
 
-**On Linux:** you can use a text editor such as `nano`, or open the file from
+### On Linux
+
+You can use a text editor such as `nano`, or open the file from
 your file manager. If you need exact key presses for your editor, use
 [Getting help](GETTING_HELP.md) and say which editor you have.
 
@@ -146,7 +150,9 @@ Step B8) before continuing.
 
 In the same folder, make a new text file called `yudx.test`.
 
-**On Windows:** right-click in the folder → **New** → **Text Document** → name
+### On Windows
+
+Right-click in the folder → **New** → **Text Document** → name
 it `yudx.test`. Open it in Notepad and paste:
 
 ```text
