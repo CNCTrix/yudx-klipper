@@ -31,6 +31,12 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 - End-of-session status: CI run `c0f503e` still fails with exit 255 in `test_klippy.py`; the filtered annotations show only `Test case ... FAILED` and the startup tail, so the remaining Klippy error is still unidentified. Dictionary builds, `prepare.py`, Jinja compilation and virtual config/MCU setup all pass; the failure is in the smoke-test commands.
 
+## REA trial (2026-12-04)
+
+- `reverse-engineer-anything` skill loaded; REA MCP server registered for OpenCode with a config backup. `binary_session` confirms 263 tools live in this session — no client restart was needed.
+- No native engines (Ghidra, IDA, JADX, Kuna) installed. Browser/JS and artifact inspection tools are available; Chrome is installed on this host for launch-mode browser scenarios.
+- Trial target pending: user will supply a public webpage URL. Nothing has been analyzed yet, and no repo source/config was changed for this setup.
+
 ## Known limits / bugs
 
 - CI Test 1 is still red (exit 255). Do not claim a verified config pass until a run is green.
