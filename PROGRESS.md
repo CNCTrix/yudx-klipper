@@ -37,7 +37,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - No native engines (Ghidra, IDA, JADX, Kuna) installed. Browser/JS and artifact inspection tools are available; Chrome is installed on this host for launch-mode browser scenarios.
 - Verified on Windows: launched Chrome with loopback CDP, REA `list_browser_targets` and `inspect_web_page` worked passively on the supplied public page (2,213 DOM nodes, 14 Next.js chunks, storage key names, no network/console events before attach). Evidence `ev_9ba3b18c5b...`.
 - `analyze_web_bundle` also ran on this host (`ev_4bc21ac854...`); it reported bounded unknowns: 30 s per-script deadline on one script and the 512-state alias budget on two others. Static findings are observations/inferences, not observed execution.
-- Temporary debug browser was closed afterwards. No clicks, navigation by REA, or form input were performed. Specific investigation goal from the user is still pending.
+- Temporary debug browser was closed afterwards. No clicks, navigation by REA, or form input were performed.
+- Target identified: the page is a commercial cloud service for iOS simulators, Android emulators and Xcode builds aimed at AI agents, driven by API/SDK/CLI/MCP with browser screen streaming and per-minute billing. User wants an equivalent site published on GitHub Pages in a new repository.
+- Blockers for that request: GitHub Pages is static-only (no backend, simulator fleet, streaming server, auth or billing); `gh` CLI is absent so a remote repo cannot be created here, though git credentials work for the existing CNCTrix repo. Do not copy the target's branding, text or code — build an original equivalent. Scope and empty repo URL await user decision.
 
 ## Known limits / bugs
 
