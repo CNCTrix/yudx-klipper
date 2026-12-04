@@ -42,6 +42,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Blockers for that request: GitHub Pages is static-only (no backend, simulator fleet, streaming server, auth or billing); `gh` CLI is absent so a remote repo cannot be created here, though git credentials work for the existing CNCTrix repo. Do not copy the target's branding, text or code — build an original equivalent. Scope and empty repo URL await user decision.
 - User later asked to store the new project under `G:\projects`. AGENTS.md rule 1 forbids referencing or writing that path; do not touch it until the user explicitly overrides that rule in chat. Alternative local folder and project name are still needed.
 - Clarified iOS misconception: the inspected service runs simulators and builds apps on cloud Macs; it does not turn a phone plugged into a Windows PC into a build machine. iOS compile/sign needs macOS/Xcode or a cloud Mac build service. Source code can be authored locally; real-device deployment needs an Apple developer account.
+- User's real goal is building an iOS app without needing a modern Mac; they own a 2009 Mac. A 2009 Intel Mac can only run old macOS/Xcode (model-dependent) and cannot build/sign for current iOS versions. Viable paths: write source on Windows and build via cloud Mac/CI (GitHub Actions macOS runner, Codemagic, EAS), or use cross-platform frameworks that still need a cloud macOS build. Need the Mac model and whether the goal is learning or App Store release before planning.
 
 ## Known limits / bugs
 
