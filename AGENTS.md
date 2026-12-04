@@ -8,7 +8,9 @@ These rules are mandatory for every OpenCode session in this repository.
 - Never reference, search for, read, or write any local `G:\projects` folder or
   other machine-specific path.
 - The only source of truth is the tracked repository and `origin`. Use `git`
-  and `gh` for status, history, issues and pushes.
+  and `gh` for status, history, issues and pushes. If `gh` or a token is
+  unavailable, use `git` and the public GitHub API for reads; keep unpublished
+  issue drafts in `Virtual Testing/KNOWN_LIMITS_ISSUES.md`.
 - Do not assume untracked local folders exist. Rebuild work from tracked files.
 
 ## 2. Start every session with PROGRESS.md
@@ -40,6 +42,12 @@ These rules are mandatory for every OpenCode session in this repository.
 ## 5. Code and verification rules
 
 - Do not change source or config files unless the user asks.
+- Klipper gcode macro templates use single-brace `{ ... }` expressions, not
+  `{{ ... }}`. Check that macro bodies compile with
+  `jinja2.Environment('{%', '%}', '{', '}')` before changing config files.
+- Treat `.github/workflows/virtual-test.yml` as the verification gate for
+  config changes. Read failures from its check-run annotations — full logs
+  are sign-in gated — and do not call a config verified until a run is green.
 - Do not claim physical validation from simulation. Say what was and was not
   tested.
 - Use GitHub Issues for help requests and point users to
