@@ -35,7 +35,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 - `reverse-engineer-anything` skill loaded; REA MCP server registered for OpenCode with a config backup. `binary_session` confirms 263 tools live in this session — no client restart was needed.
 - No native engines (Ghidra, IDA, JADX, Kuna) installed. Browser/JS and artifact inspection tools are available; Chrome is installed on this host for launch-mode browser scenarios.
-- Trial target pending: user will supply a public webpage URL. Nothing has been analyzed yet, and no repo source/config was changed for this setup.
+- Verified on Windows: launched Chrome with loopback CDP, REA `list_browser_targets` and `inspect_web_page` worked passively on the supplied public page (2,213 DOM nodes, 14 Next.js chunks, storage key names, no network/console events before attach). Evidence `ev_9ba3b18c5b...`.
+- `analyze_web_bundle` also ran on this host (`ev_4bc21ac854...`); it reported bounded unknowns: 30 s per-script deadline on one script and the 512-state alias budget on two others. Static findings are observations/inferences, not observed execution.
+- Temporary debug browser was closed afterwards. No clicks, navigation by REA, or form input were performed. Specific investigation goal from the user is still pending.
 
 ## Known limits / bugs
 
