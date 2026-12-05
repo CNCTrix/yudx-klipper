@@ -84,9 +84,11 @@ def main():
         print("  none")
     for filename, line in includes:
         print("  {}: [include {}]".format(filename, line))
-    if not any("toolchanger" in line or "generated/*.cfg" in line
-               for _, line in includes):
-        print("  -> add [include ../generated/*.cfg] after removing clashes")
+        if "generated" in line:
+            print("     -> this points at the VIRTUAL TEST copy; an install")
+            print("        uses [include toolchanger/*.cfg]")
+    if not any("toolchanger" in line for _, line in includes):
+        print("  -> add [include toolchanger/*.cfg] after removing clashes")
 
     print("\nThis is advisory only. Review each item before editing.")
 

@@ -31,7 +31,10 @@ EXTRA_TARGETS = {
     "gcode_macro PRINT_END",
 }
 
-INCLUDE_MARKER = "[include ../generated/*.cfg]"
+# The include the finished install needs. The old value pointed at
+# Virtual Testing/generated/ (the simulated copy), which does not exist on
+# a real printer and made Klipper fail on the first start.
+INCLUDE_MARKER = "[include toolchanger/*.cfg]"
 
 
 def our_section_names():
@@ -100,10 +103,12 @@ def convert_file(src, dest, targets, report):
         else:
             out.extend(block)
 
-    # Replace any include of the original toolchanger with our generated copy.
+    # Comment out any include of a toolchanger folder or of a Virtual Testing
+    # "generated" copy: that path does not exist on a printer, and leaving it
+    # in made Klipper fail on the first start.
     cleaned = []
     for line in out:
-        if re.match(r"^\s*\[include\s+[^\]]*toolchanger", line, re.IGNORECASE):
+        if re.match(r"^\s*\[include\s+[^\]]*(toolchanger|generated)", line, re.IGNORECASE):
             cleaned.append("# YUDX converter: replaced include\n")
             cleaned.append("# " + line.rstrip("\n") + "\n")
         else:
