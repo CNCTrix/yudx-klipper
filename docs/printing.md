@@ -19,14 +19,20 @@
 | Hotend state | Target |
 |---|---|
 | Not used in this print | Off |
-| Used, waiting between passes | `idle_temp` (170 °C) |
+| Used, waiting between passes | Its own `standby_temp`, else `idle_temp` (170 °C) |
 | Next in `TOOLS_ORDER` | Its slicer print temperature |
 | Currently mounted | Its slicer print temperature |
 
-`START_PRINT` queues every used tool up to 170 °C, staggered by the power
-scheduler, then brings the initial tool to its slicer temperature. 170 °C
-is also `min_extrude_temp`, so the gear E-moves on pickup stay legal even
-though the tool has been idle in its dock.
+`START_PRINT` queues every used tool to its standby temperature, staggered
+by the power scheduler, then brings the initial tool to its slicer
+temperature. The standby temperature is the tool's own
+`variable_standby_temp` in `_VARS_Tn` when it is above 0, otherwise
+`idle_temp` (170 °C). Set one with `SET_STANDBY_TEMP TOOL=n TEMP=150` and
+it is persisted; `TEMP=0` restores the global fallback. A lower standby
+keeps a parked tool further from oozing (PLA at 150 °C), a higher one
+shortens the next reheat. 170 °C is also `min_extrude_temp`, so the gear
+E-moves on pickup stay legal even though the tool has been idle in its
+dock.
 
 After **every** tool change, `_TCH_PREHEAT_NEXT` promotes the next tool in
 `TOOLS_ORDER` to its slicer temperature at the **front** of the heating
@@ -89,6 +95,33 @@ Setup:
 Without the script you can pass `TOOLS_ORDER` by hand. If it is missing,
 `_TCH_PREHEAT_NEXT` falls back to the first used tool that is not mounted,
 which may preheat the wrong tool on prints with more than two tools.
+
+### Preheat lead time
+
+`TOOLS_ORDER` starts the next tool heating at the *previous* change, so
+the tool gets only the duration of one pass to climb. From a 170 °C
+standby to 230–260 °C that is roughly 30–55 s at 48 W, which a short pass
+does not cover.
+
+The script therefore also inserts a `PREHEAT_TOOL TOOL=n TEMP=…` line
+ahead of each tool change. The lead is measured in estimated print
+seconds: the script times every `G0`/`G1` from its length and feedrate,
+adds dwells and a small per-command cost, then multiplies motion time by
+`--time-scale` (default 1.6) to allow for acceleration. It never inserts
+a line before `START_PRINT`, so the initial tool is still handled by
+`START_PRINT` itself.
+
+To change the lead, add the option before the file path in the
+post-processing entry:
+
+```text
+"C:\Path\To\python.exe" "C:\Path\To\yudx-klipper\optional\orca_tools_order.py" --lead 60
+```
+
+`--lead 0` disables the inserted lines and leaves `TOOLS_ORDER` only. A
+larger lead preheats earlier but holds the tool hot on its dock for
+longer; a smaller lead risks arriving cold. 45–60 s covers the
+170 → 250 °C range at 48 W.
 
 ## Spoolman: material and colour per hotend
 

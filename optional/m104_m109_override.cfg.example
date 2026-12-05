@@ -27,7 +27,7 @@ gcode:
     {% set target = params.S|default(0)|float %}
     SET_HEATER_TEMPERATURE HEATER={ name } TARGET={ target }
     {% if target > 0 %}
-      TEMPERATURE_WAIT SENSOR={ name } TARGET={ target }
+      TEMPERATURE_WAIT SENSOR={ name } MINIMUM={ target }
     {% endif %}
   {% else %}
     M109.9999 {rawparams}
