@@ -61,7 +61,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Free-account limits (Apple, checked 2026-12-04): 7-day profile expiry, 3 apps per device, 3 devices, 10 App IDs per 7 days. No push, iCloud, IAP, Sign in with Apple, associated domains, TestFlight or App Store.
 - Needs Developer Mode on iOS 16+ and trusting the certificate. AltStore/SideStore auto-refresh avoids manual weekly re-signing. Paid $99/yr is only required to distribute or stay installed longer than a year.
 
-## 2026-12-05 review fixes (local, not pushed)
+## 2026-12-05 review fixes (branch fix/toolchange-wipe-standby-preheat, PR #1)
 
 - Four changes applied: per-tool wipe direction (`_VARS_Tn.wipe_dir`, 18 mm /
   3 passes, raise-Z-first), `wipe_set` guard, per-tool `standby_temp` with
