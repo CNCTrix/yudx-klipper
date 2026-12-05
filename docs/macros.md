@@ -6,7 +6,8 @@
 |---|---|
 | `_TCH_HELP` | Print the command list |
 | `TOOLCHANGER_STATUS` | Show dock positions, offsets and current tool |
-| `SET_DOCK TOOL=n X=… Y=…` | Set/save a tool's dock coordinates |
+| `SET_DOCK_ROW X=… Y=… [PITCH=40]` | Set/save all eight docks from T0's centre plus the row spacing |
+| `SET_DOCK TOOL=n X=… Y=…` | Set/save one tool's dock, overriding the row |
 | `SAVE_TOOL_OFFSET TOOL=n X=… Y=… Z=…` | Save nozzle offsets after calibration |
 | `TEST_DOCK TOOL=n [DRY=1]` | Exercise a single dock move |
 | `OPEN_GEARS` / `CLOSE_GEARS` | Manually open/close the extruder gears |
