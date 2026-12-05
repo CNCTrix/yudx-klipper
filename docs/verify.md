@@ -34,10 +34,13 @@ Verify and edit these values for each machine:
   Z (`variable_wipe_dist` / `_times` / `_z` in `04_nozzle.cfg`) and the
   prime-tower coordinates (`prime_x/y/z`). Until a tool's wiper is saved,
   its pickup wipe is skipped rather than run at an unset coordinate.
-- `variable_max_watts` and `variable_heater_watts` in `_TCH_HEAT_STATE`
-  (`02_setup.cfg`) — the scheduler's estimate of the Hydra's 120 W
-  aggregate heater budget. Run `_TCH_POWER_STATUS` with all used tools at
-  target and confirm the measured total before changing these.
+- `variable_max_watts`, `variable_hard_watts` and `variable_heater_watts`
+  in `_TCH_HEAT_STATE` (`02_setup.cfg`) — the scheduler's estimate of the
+  Hydra's 120 W aggregate heater budget. `max_watts` (100 W) is the soft
+  budget for concurrent ramps; `hard_watts` (115 W) is the ceiling one
+  ramp may still start under when several tools are already holding.
+  Run `_TCH_POWER_STATUS` with all used tools at target and confirm the
+  measured total before changing these.
 - `variable_idle_temp` in `_TOOLHEAD_CFG` (`00_config.cfg`) — 170 °C by
   default, used when a tool has no `variable_standby_temp` of its own.
   Set a per-tool value with `SET_STANDBY_TEMP TOOL=n TEMP=…` (`0` clears

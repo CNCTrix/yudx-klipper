@@ -44,8 +44,17 @@ Unused tools remain off.
 The scheduler (`_TCH_HEAT_TICK`) estimates live draw from each heater's
 reported PWM and caps it at `max_watts` (100 W by default), with a hard
 `max_ramping` cap of two. With all tools cold, two can ramp at once; once
-several are holding at idle, typically only one ramps at a time. Check
-`_TCH_POWER_STATUS` to see the actual figures on your machine.
+several are holding at idle, typically only one ramps at a time. A ramp is
+charged only for the extra it adds — a tool holding at standby is already
+drawing part of its heater wattage. If holding draw alone leaves no room
+under `max_watts`, the first ramp may still start while the total stays under
+`hard_watts` (115 W, below the fuse limit), so a many-tool print never leaves
+its preheat queue stuck. Check `_TCH_POWER_STATUS` to see the actual figures
+on your machine.
+
+`START_PRINT` heats the initial tool through the same scheduler
+(`SCHEDULE_HEAT … PRIORITY=1`) rather than setting its target directly, so a
+cold start cannot run three heaters at full power at once.
 
 `STANDBY_ALL=1` is an opt-in override that heats every used tool to print
 temperature from the start. WARNING: holding many hotends at print temp
