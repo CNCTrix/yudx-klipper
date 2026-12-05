@@ -75,6 +75,11 @@ Verify and edit these values for each machine:
   "Extruder calibration — `rotation_distance`" in [hardware.md](hardware.md).
   Then tune PID values and verify `sensor_type` per tool/hotend.
 
+Once those values are set, run the
+[hardware validation runbook](validation.md) from the beginning: it is the
+sequence that turns "configured" into "validated", and it names the expected
+reading at every step.
+
 ### Conflicts to remove from each base `printer.cfg`
 
 Klipper rejects duplicate section names:
@@ -83,6 +88,6 @@ Klipper rejects duplicate section names:
   eight, with the stepper on the toolhead board if fitted, otherwise on the
   printer mainboard.
 - `[fan]` and `[fan_generic hotend_fan]` — supplied by `00_config.cfg`.
-- `[save_variables]` — keep only one copy.
+- `[save_iner]` — keep only one copy.
 - Existing `START_PRINT`, `END_PRINT`, and `T0`–`T7` macros.
 - `PAUSE`, `RESUME`, `CANCEL_PRINT` if the optional file is enabled.
