@@ -49,12 +49,17 @@ State when these agent files were added: `main` at commit `f9c497d`.
 ## Craft Anything install (2026-12-04)
 
 - Official repo `storytold/craft-anything` (Apache-2.0, Rust, v0.6.1). Host is Windows x64.
-- CLI installed at `%LOCALAPPDATA%\CraftAnything\0.6.1\craft-anything-cli.exe` from the portable zip; SHA-256 matched the release `SHA256SUMS.txt` (`bd370fba…de54`). `doctor` reports `healthy: true`.
-- Skill installed to `%USERPROFILE%\.agents\skills\craft-anything\` (`SKILL.md` + `references/recovery.md`); OpenCode picks it up globally without a restart.
-- MCP entry added by hand to `%USERPROFILE%\.config\opencode\opencode.jsonc` as `craft-anything` with `mcp --all-tools`; backup at `opencode.jsonc.craft-anything.backup`. `opencode mcp list` shows both `craft-anything` and `rea` connected.
-- 108 tools are exposed of 323 (`craft-anything-cli capabilities`): the rest are gated by Clean room, which refuses anything that reads inside a target. `list_toolsets`/`enable_toolset` from the server instructions do not exist in v0.6.1. Full list needs Deep mode: `settings_set deep_mode true` or `--deep` on the MCP command.
-- Overlap with REA is large (same evidence-first inspection space). Either server can be disabled live by setting `"enabled": false` on its `opencode.jsonc` entry; no restart needed.
-- Optional engines missing on this host: Ghidra, adb, JADX, apktool, Frida, GDB, LLDB, mitmdump, binwalk, unblob, ilspycmd, tshark, objdump, rizin, rtl_433, Vineflower. Chrome and Java are found.
+- CLI at `%LOCALAPPDATA%\CraftAnything\0.6.1\craft-anything-cli.exe`; zip SHA-256 matched `SHA256SUMS.txt`; `doctor` healthy. Skill at `%USERPROFILE%\.agents\skills\craft-anything\`.
+- MCP entry added by hand to `opencode.jsonc` (`mcp --all-tools`); backup `opencode.jsonc.craft-anything.backup`. Only 108 of 323 tools list because Clean room gates everything that reads inside a target; `list_toolsets`/`enable_toolset` do not exist in v0.6.1, Deep mode needs `settings_set deep_mode true` or `--deep`.
+- Decision: REA is the tool of record. `craft-anything` MCP entry is disabled (`"enabled": false`); `opencode mcp list` shows `craft-anything disabled`, `rea connected`. Skill folder left in place for the day it is re-enabled.
+- Missing optional engines: Ghidra, adb, JADX, apktool, Frida, GDB, LLDB, mitmdump, binwalk, unblob, ilspycmd, tshark, objdump, rizin, rtl_433, Vineflower. Chrome and Java found.
+
+## iOS without a new Mac or developer fee (2026-12-04)
+
+- 2009 iMac is a hard ceiling: iMac 9,1 (early/mid 2009) stops at El Capitan 10.11.6; iMac 10,1/11,1 (late 2009) at High Sierra 10.13.6. Best Xcode there is 10.1 (Swift 4.2.1, iOS 12.1 SDK): no SwiftUI, cannot deploy to or provision a modern iPhone. Community Catalina patches reach Xcode 12.4 but the GPU is non-Metal and Xcode is unlikely to be usable on 4 GB.
+- Recommended path, no fee and no Mac: author Swift/SwiftUI on Windows, build an unsigned `.ipa` on GitHub's macOS runner, then Sideloadly on Windows signs it with a free Apple ID over USB. Free unlimited macOS minutes only on public repos (private = 10x minutes, ~200 macOS min/month on Free plan).
+- Free-account limits (Apple, checked 2026-12-04): 7-day profile expiry, 3 apps per device, 3 devices, 10 App IDs per 7 days. No push, iCloud, IAP, Sign in with Apple, associated domains, TestFlight or App Store.
+- Needs Developer Mode on iOS 16+ and trusting the certificate. AltStore/SideStore auto-refresh avoids manual weekly re-signing. Paid $99/yr is only required to distribute or stay installed longer than a year.
 
 ## Known limits / bugs
 
