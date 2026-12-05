@@ -67,6 +67,7 @@ DWELL_S = re.compile(r"\bS(\d+(?:\.\d+)?)")
 MOVE_WORDS = ("G0", "G1", "G00", "G01")
 DEFAULT_FEED = 3000.0  # mm/min
 LINE_OVERHEAD = 0.005  # seconds per non-motion command
+MAX_ORDER = 200  # cap on TOOLS_ORDER entries written to START_PRINT
 
 
 def strip_comment(line):
@@ -98,7 +99,10 @@ def scan_export(text):
         match = T_CMD.match(code)
         if match:
             tool = int(match.group(1))
-            if tool not in order:
+            # Keep every occurrence: TOOLS_ORDER is a sequence, not a set.
+            # De-duplicating made a print that revisits a tool (0,1,2,1)
+            # promote the wrong hotend for the one-ahead preheat.
+            if len(order) < MAX_ORDER:
                 order.append(tool)
             if tool not in temps:
                 for previous in reversed(recent[-4:]):
