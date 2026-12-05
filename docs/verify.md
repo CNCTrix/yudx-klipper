@@ -75,6 +75,11 @@ Verify and edit these values for each machine:
   "Extruder calibration — `rotation_distance`" in [hardware.md](hardware.md).
   Then tune PID values and verify `sensor_type` per tool/hotend.
 
+Once those values are set, run the
+[hardware validation runbook](validation.md) from the beginning: it is the
+sequence that turns "configured" into "validated", and it names the expected
+reading at every step.
+
 ### Conflicts to remove from each base `printer.cfg`
 
 Klipper rejects duplicate section names:

@@ -179,4 +179,5 @@ Files in `mcu/` and `optional/` are examples and are not installed as-is — see
 - [Hardware, wiring and calibration](docs/hardware.md) — fans, power distribution, Z probe, nozzle offsets, extruder calibration.
 - [Per-printer verification](docs/verify.md) — values to check before first power-on.
 - [First tool change](docs/first-change.md) — the cold, one-dock-at-a-time checklist for a new machine.
+- [Hardware validation runbook](docs/validation.md) — the power-on-to-endurance sequence for issue #7, with the expected reading at every step.
 - [References and acknowledgements](docs/references.md) — upstream projects and licences.
