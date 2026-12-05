@@ -88,6 +88,6 @@ Klipper rejects duplicate section names:
   eight, with the stepper on the toolhead board if fitted, otherwise on the
   printer mainboard.
 - `[fan]` and `[fan_generic hotend_fan]` — supplied by `00_config.cfg`.
-- `[save_iner]` — keep only one copy.
+- `[save_variables]` — keep only one copy.
 - Existing `START_PRINT`, `END_PRINT`, and `T0`–`T7` macros.
 - `PAUSE`, `RESUME`, `CANCEL_PRINT` if the optional file is enabled.
