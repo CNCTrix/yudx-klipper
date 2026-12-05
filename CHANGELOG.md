@@ -30,6 +30,7 @@ decision can be traced back to the revision that introduced it.
 | R21 | 2026-12-03 | `8f0373f` | Standardized heading hierarchy and bold emphasis across all Markdown docs |
 | R22 | 2026-12-03 | `95f2a97` `9fe2d17` `0856960` | Issue drafts, CI virtual test workflow, and README split into `docs/` |
 | R23 | 2026-12-05 | (local branch) | Wipe direction and guard, per-tool standby temperature, preheat lead time |
+| R24 | 2026-12-05 | (local branch) | Heater budget: initial tool through the scheduler, incremental ramp accounting |
 
 ---
 
@@ -600,5 +601,36 @@ has been run on hardware.
 Why: at 48 W a swap from a 170 °C floor to 230–260 °C needs 30–55 s, while
 the change mechanics take 4–6 s. The one-change-ahead preheat only gets one
 pass of printing, so it arrived cold on short passes.
+
+---
+
+## R24 — Heater budget accounting (`fix/heat-budget-accounting`, 2026-12-05)
+
+Two fixes to the heating scheduler. Both are software-only and independent
+of the thermal tuning constants.
+
+- **Initial tool goes through the scheduler.** `START_PRINT` set the
+  initial tool's target with a direct `SET_HEATER_TEMPERATURE`, after
+  queuing the other used tools to standby. The scheduler's two-ramp cap
+  never saw that heater, so a cold start could run three heaters at 100 %
+  at once — 144 W nominal against the Hydra's ~120 W (5 A) heater budget.
+  The initial tool is now queued with `PRIORITY=1`, after
+  `_TCH_PREHEAT_NEXT` so it lands at the front, and `START_PRINT` waits on
+  it. Cost: up to one scheduler tick (1 s) of extra delay before the ramp
+  begins.
+- **Incremental ramp accounting.** `_TCH_HEAT_TICK` added a full
+  `heater_watts` per ramp it started, even though a tool holding at
+  standby already draws part of that wattage and was already counted. A
+  ramp now costs `(1 - power) * heater_watts`, and a new
+  `variable_hard_watts` (default 115 W) lets the first ramp start when
+  several tools are holding and `max_watts` alone is unreachable. Without
+  this, a six-to-eight tool print could estimate 100+ W of holds, refuse
+  every queued preheat on every tick, and leave the next tool cold at the
+  swap.
+
+Why: the preheat only makes a change instant if the ramp actually starts.
+The 100 W soft budget still governs concurrent ramps; `hard_watts` only
+covers the case where holding draw alone leaves no headroom under it, and
+stays below the 120 W fuse.
 
 *Entries are appended at the bottom as new revisions land.*
