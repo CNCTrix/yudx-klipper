@@ -29,6 +29,7 @@ decision can be traced back to the revision that introduced it.
 | R20 | 2026-12-03 | `8dd6027` | Corrected every statement implying the Mellow Fly Lite toolhead board can run in USB mode |
 | R21 | 2026-12-03 | `8f0373f` | Standardized heading hierarchy and bold emphasis across all Markdown docs |
 | R22 | 2026-12-03 | `95f2a97` `9fe2d17` `0856960` | Issue drafts, CI virtual test workflow, and README split into `docs/` |
+| R23 | 2026-12-05 | (local branch) | Wipe direction and guard, per-tool standby temperature, preheat lead time |
 
 ---
 
@@ -563,5 +564,41 @@ Three commits, `95f2a97`, `9fe2d17` and `0856960`.
 - Documentation and CI only — no config or macro behaviour changed. WSL
   could not be installed in the authoring environment, so local Test 1/3
   runs remain unavailable.
+
+## R23 — Wiper direction, per-tool standby and preheat lead (2026-12-05)
+
+Four changes to the change/print path. Config and post-processor only; none
+has been run on hardware.
+
+- **Wipe geometry.** `_TCH_WIPE_AT_DOCK` no longer wipes 40 mm along −X.
+  The YUDX docks sit on a 40 mm pitch, so that sweep crossed the
+  neighbouring dock and its blocker, and the first move happened sideways
+  at dock height before Z was raised. Each tool now carries
+  `variable_wipe_dir` (`X+`/`X-`/`Y+`/`Y-`, default `Y-`), the wipe is
+  18 mm, three passes at 250 mm/s, the nozzle raises to `raise_z` before
+  any lateral move, and `SET_WIPE_POS` takes `DIR=` and persists it.
+- **Wipe guard.** New per-tool `variable_wipe_set` (default `False`).
+  Until a wiper is saved with `SET_WIPE_POS` (or restored from
+  `variables.cfg`), the pickup and RESUME wipes are skipped with a console
+  message instead of driving the nozzle to the 0/0 default. Existing
+  installs that set `wipe_x`/`wipe_y` by hand must also set
+  `variable_wipe_set: True` or run `SET_WIPE_POS` once.
+- **Per-tool standby temperature.** New `variable_standby_temp` in every
+  `_VARS_Tn` (0 = use `_TOOLHEAD_CFG.idle_temp`) and a persisted
+  `SET_STANDBY_TEMP TOOL=n TEMP=…` macro. `START_PRINT` staging,
+  `_TCH_POST_DOCK_COOL` and the PAUSE path use it, so a PLA tool can idle
+  at 150 °C while a PETG/ABS tool holds 170 °C. A value below
+  `min_extrude_temp` only affects parked tools: a change's gear E-moves run
+  on the still-hot mounted tool (or the dummy extruder).
+- **Preheat lead time.** `optional/orca_tools_order.py` now estimates print
+  time per line and inserts `PREHEAT_TOOL TOOL=n TEMP=…` a configurable
+  `--lead` seconds (default 45) before each `Tn`, on top of the existing
+  `TOOLS_ORDER` one-change-ahead preheat. It never inserts a line before
+  `START_PRINT`, so the initial tool is unchanged. `--time-scale`
+  (default 1.6) biases the estimate for acceleration.
+
+Why: at 48 W a swap from a 170 °C floor to 230–260 °C needs 30–55 s, while
+the change mechanics take 4–6 s. The one-change-ahead preheat only gets one
+pass of printing, so it arrived cold on short passes.
 
 *Entries are appended at the bottom as new revisions land.*
