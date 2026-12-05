@@ -32,8 +32,9 @@ Verify and edit these values for each machine:
 - The Omron probe pin (`toolhead:__PROBE_PIN__`) and its `z_offset`
   (`PROBE_CALIBRATE`), plus `[stepper_z] endstop_pin: probe:z_virtual_endstop`
   in `printer.cfg`.
-- Safe park/cancel coordinates for `END_PRINT`, `PAUSE` and
-  `CANCEL_PRINT` (they default to `X0 Y0`).
+- Safe park/cancel coordinates for `START_PRINT`, `END_PRINT`, `PAUSE` and
+  `CANCEL_PRINT` (they default to `X0 Y0`), and the same in
+  `optional/pause_resume.cfg.example` if that file is enabled.
 - Dock wiper point and wipe direction for every tool
   (`SET_WIPE_POS TOOL=n X=… Y=… DIR=Y-`), the wipe travel, pass count and
   Z (`variable_wipe_dist` / `_times` / `_z` in `04_nozzle.cfg`) and the
@@ -49,9 +50,10 @@ Verify and edit these values for each machine:
 - `variable_idle_temp` in `_TOOLHEAD_CFG` (`00_config.cfg`) — 170 °C by
   default, used when a tool has no `variable_standby_temp` of its own.
   Set a per-tool value with `SET_STANDBY_TEMP TOOL=n TEMP=…` (`0` clears
-  it). Parked tools use no power, so a low value mostly buys ooze control;
-  it does not block a change, because the latch E-moves are not
-  temperature-gated.
+  it). During a print a used tool is held at this temperature, so it does
+  draw power; a tool the print does not use stays off. A low value buys
+  ooze control and heater headroom, and it does not block a change,
+  because the latch E-moves are not temperature-gated.
 - The OrcaSlicer post-processing script in
   [`optional/orca_tools_order.py`](../optional/orca_tools_order.py) — confirm
   the exported `.gcode` has a `TOOLS_ORDER=…` parameter on its
@@ -65,15 +67,13 @@ Verify and edit these values for each machine:
 - The Mellow Fly Lite pin map for `toolhead:__E_STEP_PIN__`,
   `__E_DIR_PIN__`, `__E_ENABLE_PIN__`, `__E_UART_PIN__`,
   `__PART_FAN_PIN__`, `__HOTEND_FAN_PIN__` and `__PROBE_PIN__`.
-- Safe park coordinates in `START_PRINT` / `END_PRINT` (default `X0 Y0`) and
-  in `optional/pause_resume.cfg.example`.
 - The bed-leveling macro names: `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST` and
   `BED_CALIBRATION` are auto-detected, so a machine without one of them
   simply skips that step. Where present, they use the Omron D2F-01 bed
   switch, with no separate bed probe.
 - Calibrate `rotation_distance` once for the shared extruder — see
-  "Extruder calibration — `rotation_distance`" above. Then tune PID values
-  and verify `sensor_type` per tool/hotend.
+  "Extruder calibration — `rotation_distance`" in [hardware.md](hardware.md).
+  Then tune PID values and verify `sensor_type` per tool/hotend.
 
 ### Conflicts to remove from each base `printer.cfg`
 
