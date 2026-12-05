@@ -46,6 +46,16 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - User confirmed PWA route and said they already have a project on GitHub called CNC-Pendant; no new local folder is needed. `CNCTrix/CNC-Pendant` (and lowercase variant) return 404 on the public GitHub API, and a name search found no such repo under that account. Need the exact repo URL/owner to read it — it may be private or under a different account.
 - Still unresolved: what the user wants changed/added in CNC-Pendant, and whether GitHub Pages is already enabled for it.
 
+## Craft Anything install (2026-12-04)
+
+- Official repo `storytold/craft-anything` (Apache-2.0, Rust, v0.6.1). Host is Windows x64.
+- CLI installed at `%LOCALAPPDATA%\CraftAnything\0.6.1\craft-anything-cli.exe` from the portable zip; SHA-256 matched the release `SHA256SUMS.txt` (`bd370fba…de54`). `doctor` reports `healthy: true`.
+- Skill installed to `%USERPROFILE%\.agents\skills\craft-anything\` (`SKILL.md` + `references/recovery.md`); OpenCode picks it up globally without a restart.
+- MCP entry added by hand to `%USERPROFILE%\.config\opencode\opencode.jsonc` as `craft-anything` with `mcp --all-tools`; backup at `opencode.jsonc.craft-anything.backup`. `opencode mcp list` shows both `craft-anything` and `rea` connected.
+- 108 tools are exposed of 323 (`craft-anything-cli capabilities`): the rest are gated by Clean room, which refuses anything that reads inside a target. `list_toolsets`/`enable_toolset` from the server instructions do not exist in v0.6.1. Full list needs Deep mode: `settings_set deep_mode true` or `--deep` on the MCP command.
+- Overlap with REA is large (same evidence-first inspection space). Either server can be disabled live by setting `"enabled": false` on its `opencode.jsonc` entry; no restart needed.
+- Optional engines missing on this host: Ghidra, adb, JADX, apktool, Frida, GDB, LLDB, mitmdump, binwalk, unblob, ilspycmd, tshark, objdump, rizin, rtl_433, Vineflower. Chrome and Java are found.
+
 ## Known limits / bugs
 
 - CI Test 1 is still red (exit 255). Do not claim a verified config pass until a run is green.
