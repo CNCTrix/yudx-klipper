@@ -1,19 +1,24 @@
-# Draft issues for known limits
+# Known limits and open issues
 
-Drafts, not published issues. There is no `gh` CLI or token in the authoring
-environment, so paste them into <https://github.com/CNCTrix/yudx-klipper/issues>
-by hand. Keep the "what to report" line — it is what makes a report useful.
+These four limits are now published on the repository issue tracker, so anyone
+can report against them. The text below is kept as the record of what each one
+covers and what a useful report contains.
+
+- [#7 Hardware validation: no live heat, motion, CAN or docking test yet](https://github.com/CNCTrix/yudx-klipper/issues/7)
+- [#6 KAMP adaptive mesh and inline filament sensors need hardware reports](https://github.com/CNCTrix/yudx-klipper/issues/6)
+- [#5 Converter cannot choose pins, offsets, interface or firmware](https://github.com/CNCTrix/yudx-klipper/issues/5)
+- [#4 HelixScreen: per-tool filament mapping may not show for macro-based changers](https://github.com/CNCTrix/yudx-klipper/issues/4)
 
 ## 1 — Hardware validation not yet performed
 
-**Title:** Hardware validation: no live heat, motion, CAN or docking test yet
+**Issue:** [#7](https://github.com/CNCTrix/yudx-klipper/issues/7)
 
-**Body:** Only the virtual harness (Test 1) and the example configurations
-(Test 3) have been checked. Unverified on a physical machine: hotend heating and
-PID with all eight tools, the shared 5 A / ~120 W heater budget and
-`_TCH_POWER_STATUS`, CAN discovery and UUID labelling, dock alignment and
-`TEST_DOCK`, gear E-moves and nozzle offsets, tool-change timing and the JIT
-preheat, and probe homing / QGL / bed mesh.
+Only the virtual harness (Test 1) and the example configurations (Test 3) have
+been checked. Unverified on a physical machine: hotend heating and PID with all
+eight tools, the shared 5 A / ~120 W heater budget and `_TCH_POWER_STATUS`, CAN
+discovery and UUID labelling, dock alignment and `TEST_DOCK`, gear E-moves and
+nozzle offsets, tool-change timing and the JIT preheat, and probe homing / QGL /
+bed mesh.
 
 **What to report:** which item, your board set and firmware, the exact command,
 expected vs actual, and the full console output. Do not report a simulated
@@ -21,10 +26,10 @@ result as a hardware result.
 
 ## 2 — Opt-in features untested on hardware
 
-**Title:** KAMP adaptive mesh and inline filament sensors need hardware reports
+**Issue:** [#6](https://github.com/CNCTrix/yudx-klipper/issues/6)
 
-**Body:** `integrations/README.md` documents KAMP adaptive mesh
-(`ADAPTIVE_MESH=1` on `START_PRINT`) and per-tool inline motion/runout sensors
+`integrations/README.md` documents KAMP adaptive mesh (`ADAPTIVE_MESH=1` on
+`START_PRINT`) and per-tool inline motion/runout sensors
 (`optional/filament_motion.cfg.example`). Both are inert unless enabled, but
 neither can be called supported without a real report.
 
@@ -33,24 +38,24 @@ output, and whether it matched the guide.
 
 ## 3 — HelixScreen per-tool mapping may not appear
 
-**Title:** HelixScreen: per-tool filament mapping may not show for macro-based changers
+**Issue:** [#4](https://github.com/CNCTrix/yudx-klipper/issues/4)
 
-**Body:** HelixScreen's per-tool filament panel appears only for changers it
-recognises (the viesturz `[toolchanger]` object or MedusaHC). This package uses
-plain `T0`–`T7` macros, so the panel may be absent. Spoolman tracking still
-works through `SET_ACTIVE_SPOOL` and `SET_TOOL_SPOOL`.
+HelixScreen's per-tool filament panel appears only for changers it recognises
+(the viesturz `[toolchanger]` object or MedusaHC). This package uses plain
+`T0`–`T7` macros, so the panel may be absent. Spoolman tracking still works
+through `SET_ACTIVE_SPOOL` and `SET_TOOL_SPOOL`.
 
 **What to report:** HelixScreen version, whether the panel appeared, and whether
 `SET_TOOL_SPOOL` changed the active spool.
 
 ## 4 — Converter scope
 
-**Title:** Converter cannot choose pins, offsets, interface or firmware
+**Issue:** [#5](https://github.com/CNCTrix/yudx-klipper/issues/5)
 
-**Body:** `Printer Config Converter/` prepares a reversible copy of an existing
-config and comments out clashing sections. It deliberately does not choose pin
-names or MCU IDs, dock coordinates or offsets, the CAN/USB/direct interface, or
-which firmware to flash — still the most common source of confusion on a first
+`Printer Config Converter/` prepares a reversible copy of an existing config and
+comments out clashing sections. It deliberately does not choose pin names or MCU
+IDs, dock coordinates or offsets, the CAN/USB/direct interface, or which
+firmware to flash — still the most common source of confusion on a first
 conversion.
 
 **What to report:** which decision was unclear, the config you started from, and

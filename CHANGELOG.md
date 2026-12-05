@@ -5,6 +5,11 @@ chronological order. New entries are appended at the bottom. Each entry
 records the commit, the files touched, what changed and why, so any
 decision can be traced back to the revision that introduced it.
 
+A revision is listed by the commit that carried it into `main`. R23 arrived
+in `b72e062` (PR #1). R24-R27 were squashed into `7af4e4e` (PR #3); the
+branches they were written on are gone, and every change listed there is in
+that commit.
+
 | Rev | Date | Commit | Title |
 |---|---|---|---|
 | R1 | 2026-11-26 | `6026681` | Initial commit — complete 8-tool config package |
@@ -29,11 +34,11 @@ decision can be traced back to the revision that introduced it.
 | R20 | 2026-12-03 | `8dd6027` | Corrected every statement implying the Mellow Fly Lite toolhead board can run in USB mode |
 | R21 | 2026-12-03 | `8f0373f` | Standardized heading hierarchy and bold emphasis across all Markdown docs |
 | R22 | 2026-12-03 | `95f2a97` `9fe2d17` `0856960` | Issue drafts, CI virtual test workflow, and README split into `docs/` |
-| R23 | 2026-12-05 | (local branch) | Wipe direction and guard, per-tool standby temperature, preheat lead time |
-| R24 | 2026-12-05 | (local branch) | Heater budget: initial tool through the scheduler, incremental ramp accounting |
-| R25 | 2026-12-05 | (local branch) | First-use correctness: dock calibration gate, path bounds check, TOOLS_ORDER repeats, converter include |
-| R26 | 2026-12-05 | (local branch) | One dock row (`SET_DOCK_ROW`), cold-capable latch (`min_extrude_temp: 0`), dummy extruder removed |
-| R27 | 2026-12-05 | (local branch) | Nozzle offsets survive the change, `configure.py` installer, unit + scheduler tests, docs cut |
+| R23 | 2026-12-05 | `b72e062` | Wipe direction and guard, per-tool standby temperature, preheat lead time |
+| R24 | 2026-12-05 | `7af4e4e` | Heater budget: initial tool through the scheduler, incremental ramp accounting |
+| R25 | 2026-12-05 | `7af4e4e` | First-use correctness: dock calibration gate, path bounds check, TOOLS_ORDER repeats, converter include |
+| R26 | 2026-12-05 | `7af4e4e` | One dock row (`SET_DOCK_ROW`), cold-capable latch (`min_extrude_temp: 0`), dummy extruder removed |
+| R27 | 2026-12-05 | `7af4e4e` | Nozzle offsets survive the change, `configure.py` installer, unit + scheduler tests, docs cut |
 
 ---
 
@@ -569,7 +574,7 @@ Three commits, `95f2a97`, `9fe2d17` and `0856960`.
   could not be installed in the authoring environment, so local Test 1/3
   runs remain unavailable.
 
-## R23 — Wiper direction, per-tool standby and preheat lead (2026-12-05)
+## R23 — Wiper direction, per-tool standby and preheat lead (`b72e062`, PR #1, 2026-12-05)
 
 Four changes to the change/print path. Config and post-processor only; none
 has been run on hardware.
@@ -607,7 +612,7 @@ pass of printing, so it arrived cold on short passes.
 
 ---
 
-## R24 — Heater budget accounting (`fix/heat-budget-accounting`, 2026-12-05)
+## R24 — Heater budget accounting (`7af4e4e`, PR #3, 2026-12-05)
 
 Two fixes to the heating scheduler. Both are software-only and independent
 of the thermal tuning constants.
@@ -638,7 +643,7 @@ stays below the 120 W fuse.
 
 ---
 
-## R25 — First-use correctness (`fix/first-use-correctness`, 2026-12-05)
+## R25 — First-use correctness (`7af4e4e`, PR #3, 2026-12-05)
 
 Fixes for defects that would stop a new install, found by a full read of the
 package. Follows R24 (the heat budget fixes); no behaviour below depends on
@@ -685,7 +690,7 @@ tool change.
 
 ---
 
-## R26 — One dock row and a cold-capable latch (`fix/first-use-correctness`, 2026-12-05)
+## R26 — One dock row and a cold-capable latch (`7af4e4e`, PR #3, 2026-12-05)
 
 Two changes that remove the two things every new user had to work out by hand.
 
@@ -718,7 +723,7 @@ the row.
 
 ---
 
-## R27 — Offsets survive, one-command install, real tests (`fix/first-use-correctness`, 2026-12-05)
+## R27 — Offsets survive, one-command install, real tests (`7af4e4e`, PR #3, 2026-12-05)
 
 - **Fixed: the new tool's nozzle offsets were thrown away.** `CHANGE_TOOL`
   applies them inside `_TOOLCHANGER_DOCK_LOAD_TOOL`, then ends with
@@ -750,7 +755,7 @@ the row.
   so the harness, which never advances the clock, can run them.
 - **The converter also disables stale `[include ../generated/*.cfg]` lines**
   instead of leaving a path that does not exist on a printer.
-- **Docs cut again:** `docs/files.md` 161 → 116, `docs/hardware.md` 164 → 75,
+- **Docs cut again:** `docs/files.md` 161 → 116, `docs/hardware.md` 164 → 93,
   the converter README 175 → 98, `wiring/README.md` trimmed of duplicated
   harness sizing. The file tree now lists `configure.py` and the tests.
 
