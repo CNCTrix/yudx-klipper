@@ -84,13 +84,8 @@ the positive outputs of two separate supplies.
 | PSU2 → Hydra | +24 V, GND | Fuse sized to the cable; Hydra has its own internal 5 A heater fuse |
 | Hydra 4-pin CAN header → UTOC (XH2.54 or KF128 #1) | CH, CL, GND | Three wires only. Leave the Hydra header's `+24V` pin and the UTOC's +5 V pin unconnected |
 
-On this package the Fly Lite's power pair only feeds the shared stepper and
-the two fans — a few amps at most, typically far less. At 24 V, 20 AWG over a
-1–2 m umbilical drops well under half a volt, so it is comfortably sized; 22
-AWG is acceptable for a short harness. The CAN pair is differential signalling
-and does not carry heater current, so ≥26 AWG twisted pair is plenty. The
-Fly Lite's 10 A heater output stays unused, which is why the heavy 18 AWG
-recommendation from Mellow's generic harness guidance does not apply here.
+The Fly Lite's 10 A heater output stays unused, which is why Mellow's generic
+18 AWG harness recommendation does not apply here.
 
 The UTOC's **XH2.54-4P** sockets output 5 V on one pin — they cannot power the
 Fly Lite, which needs 12–24 V. Use the **KF128 screw terminals** for the
@@ -165,13 +160,6 @@ measure across CAN_H and CAN_L:
 | ~40 Ω | Three terminators — remove one |
 
 All nodes must run at 1,000,000 baud.
-
-### Fly Lite heater — important
-
-In this package the eight hotend heaters and thermistors remain on the
-**Hydra docks**. Leave the Fly Lite's `HEAT0` / `TH0` unconnected. If you move
-a heater onto the Fly Lite you must also edit the matching `tool_N.cfg`
-`heater_pin:` / `sensor_pin:` and redo the power budget.
 
 ---
 
