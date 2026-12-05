@@ -4,7 +4,7 @@ This guide is for someone who **already has a working Klipper printer**. It
 keeps the machine's motion system, bed, endstops and leveling, and replaces the
 single stock extruder/toolhead with the YUDX 8-tool changer.
 
-It is deliberately separate from `tests/`: the test fixtures under
+It is deliberately separate from `Virtual Testing/`: the test fixtures under
 `Virtual Testing/examples/` stay as **unmodified stock snapshots**. Those are the
 "before" pictures. This folder describes the "after" — the changes a person
 actually makes to their own config.
@@ -102,8 +102,8 @@ only if it is fitted. Do not reflash a board whose firmware already matches.
 
 1. `FIRMWARE_RESTART` → confirm `Config Check [OK]`; fix every
    `Toolchanger: Error:` line first.
-2. Enable the dummy extruder for cold gear work during dock alignment and
-   offset calibration.
+2. Save the dock row with `SET_DOCK_ROW X=… Y=… PITCH=40`, then align each
+   dock and nozzle offset (all of it works with cold hotends).
 3. `TEST_DOCK TOOL=0 DRY=1`, then `CHANGE_TOOL TOOL=1` while supervising.
 4. Run `_TCH_POWER_STATUS` with all used tools at target and confirm the
    estimated watts fit the budget.

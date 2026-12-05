@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Prepare a ready-to-run copy of toolchanger/ for one printer.
+
+The repository's files are never modified: everything is written into a new
+directory that you copy into ~/printer_data/config/ (or point [include] at).
+
+    python configure.py --out ~/yudx-install \
+        --hydra 1a2b3c4d5e6f --toolhead 0a1b2c3d4e5f \
+        --dock-x 10 --dock-y 200 --pitch 40
+
+What it fills in
+    * the [mcu] blocks (CAN UUIDs, USB paths, mixed, or direct/no toolhead)
+    * every __PLACEHOLDER__ pin it is given with --pin NAME=VALUE; any pin you
+      leave out is reported so you can search for it and fill it by hand
+    * variable_tool_count when --tools is not 8
+    * variable_dock_origin / variable_dock_pitch from --dock-x/--dock-y/--pitch
+
+What it deliberately does not decide
+    dock direction, clearance/push distances, nozzle offsets, PID values,
+    wiper points, park coordinates. Those depend on the machine and are set on
+    the printer (SET_DOCK_ROW, SET_WIPE_POS, ...) or in the copied files.
+
+Exit status is 0 when the copy is complete, 2 when placeholders remain.
+"""
+
+import argparse
+import re
+import shutil
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SOURCE = HERE / "toolchanger"
+PLACEHOLDER = re.compile(r"__[A-Z0-9_]+__")
+
+CAN_BLOCKS = """[mcu Hydra]
+canbus_uuid: {hydra}
+
+[mcu toolhead]
+canbus_uuid: {toolhead}
+"""
+USB_BLOCKS = """[mcu Hydra]
+serial: {hydra}
+
+[mcu toolhead]
+serial: {toolhead}
+"""
+MIXED_BLOCKS = """[mcu Hydra]
+canbus_uuid: {hydra}
+
+[mcu toolhead]
+serial: {toolhead}
+"""
+DIRECT_BLOCKS = """[mcu Hydra]
+canbus_uuid: {hydra}
+"""
+
+MCU_BLOCK = re.compile(
+    r"^\[mcu Hydra\][\s\S]*?(?=^\[|\Z)", re.MULTILINE
+)
+TOOLHEAD_OPTIONAL = re.compile(r"^\[mcu toolhead\][\s\S]*?(?=^\[|\Z)", re.MULTILINE)
+
+
+def build_mcu(interface, hydra, toolhead):
+    if interface == "can":
+        return CAN_BLOCKS.format(hydra=hydra, toolhead=toolhead)
+    if interface == "usb":
+        return USB_BLOCKS.format(hydra=hydra, toolhead=toolhead)
+    if interface == "mixed":
+        return MIXED_BLOCKS.format(hydra=hydra, toolhead=toolhead)
+    return DIRECT_BLOCKS.format(hydra=hydra)
+
+
+def apply_config(text, args):
+    """Rewrite 00_config.cfg: MCU blocks, tool count, dock row."""
+    text = MCU_BLOCK.sub(build_mcu(args.interface, args.hydra, args.toolhead), text, count=1)
+    if args.interface == "direct":
+        text = TOOLHEAD_OPTIONAL.sub("", text)
+    text = re.sub(
+        r"^variable_tool_count:\s*\d+",
+        "variable_tool_count:              {}".format(args.tools),
+        text,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    text = re.sub(
+        r"^variable_dock_origin:\s*\{[^}]*\}",
+        "variable_dock_origin:             {{'x': {x}, 'y': {y}}}".format(
+            x=args.dock_x, y=args.dock_y),
+        text,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    text = re.sub(
+        r"^variable_dock_pitch:\s*\{[^}]*\}",
+        "variable_dock_pitch:              {{'x': {x}, 'y': {y}}}".format(
+            x=args.pitch, y=args.pitch_y),
+        text,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    return text
+
+
+def fill_placeholders(text, pins):
+    for name, value in pins.items():
+        text = text.replace("__{}__".format(name), value)
+    return text
+
+
+def parse_pins(values):
+    pins = {}
+    for item in values or []:
+        if "=" not in item:
+            raise SystemExit("--pin expects NAME=VALUE, got {!r}".format(item))
+        name, value = item.split("=", 1)
+        pins[name.strip().upper()] = value.strip()
+    return pins
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", required=True, type=Path,
+                        help="directory to write the finished copy into")
+    parser.add_argument("--interface", default="can",
+                        choices=("can", "usb", "mixed", "direct"),
+                        help="CAN (default), USB, mixed, or direct wiring")
+    parser.add_argument("--hydra", default="__HYDRA_CAN_UUID__",
+                        help="Hydra CAN UUID, or its USB path for --interface usb")
+    parser.add_argument("--toolhead", default="__TOOLHEAD_CAN_UUID__",
+                        help="toolhead board CAN UUID, or its USB path")
+    parser.add_argument("--tools", type=int, default=8,
+                        help="number of tools (default 8)")
+    parser.add_argument("--dock-x", type=float, default=10.0,
+                        help="X of the T0 dock centre (default 10)")
+    parser.add_argument("--dock-y", type=float, default=0.0,
+                        help="Y of the T0 dock centre (default 0)")
+    parser.add_argument("--pitch", type=float, default=40.0,
+                        help="dock spacing along X (default 40)")
+    parser.add_argument("--pitch-y", type=float, default=0.0,
+                        help="dock spacing along Y (default 0)")
+    parser.add_argument("--pin", action="append", metavar="NAME=VALUE",
+                        help="fill __NAME__ with VALUE, e.g. --pin PROBE_PIN=toolhead:gpio22")
+    parser.add_argument("--force", action="store_true",
+                        help="overwrite --out if it already exists")
+    args = parser.parse_args(argv)
+
+    if not SOURCE.is_dir():
+        raise SystemExit("Cannot find toolchanger/ next to configure.py")
+    if args.tools < 1 or args.tools > 32:
+        raise SystemExit("--tools must be 1..32")
+    if args.interface != "direct" and (
+            args.hydra.startswith("__") or args.toolhead.startswith("__")):
+        print("warning: the Hydra/toolhead ID placeholders are still in the "
+              "copy; fill them in before starting Klipper", file=sys.stderr)
+
+    out = args.out.expanduser().resolve()
+    if out.exists():
+        if not args.force:
+            raise SystemExit("{} already exists; pass --force to replace it".format(out))
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+
+    pins = parse_pins(args.pin)
+    remaining = []
+    for src in sorted(SOURCE.glob("*.cfg")):
+        text = src.read_text(encoding="utf-8")
+        if src.name == "00_config.cfg":
+            text = apply_config(text, args)
+        text = fill_placeholders(text, pins)
+        for line_no, line in enumerate(text.splitlines(), 1):
+            for match in PLACEHOLDER.finditer(line.split("#", 1)[0]):
+                remaining.append((src.name, line_no, match.group(0)))
+        (out / src.name).write_text(text, encoding="utf-8")
+
+    print("Wrote {} files to {}".format(len(list(out.glob('*.cfg'))), out))
+    print("  interface: {}   tools: {}   dock T0: X{} Y{}   pitch: X{} Y{}".format(
+        args.interface, args.tools, args.dock_x, args.dock_y, args.pitch, args.pitch_y))
+    if remaining:
+        print("\nStill to fill by hand ({}):".format(len(remaining)))
+        for name, line_no, token in remaining[:20]:
+            print("  {:<16} line {:<4} {}".format(name, line_no, token))
+        if len(remaining) > 20:
+            print("  ... and {} more".format(len(remaining) - 20))
+        print("\nRe-run with --pin NAME=VALUE for each one, then install.")
+        return 2
+    print("\nNo placeholders left. Copy this folder to "
+          "~/printer_data/config/toolchanger/ and add "
+          "[include toolchanger/*.cfg] to printer.cfg.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

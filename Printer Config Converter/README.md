@@ -1,90 +1,42 @@
 # Printer Config Converter
 
-This folder turns a copy of an existing Klipper printer configuration into a
-**YUDX-ready draft**. It does not touch your real printer, and it does not
-delete anything from your original files.
+Turns a copy of an existing Klipper configuration into a **YUDX-ready draft**.
+It never touches the real printer and never deletes anything from your files,
+so every change can be undone by removing a `# `.
 
-It is separate from `Virtual Testing` because this is a **preparation tool**,
-not a test. You run it before the virtual tests.
-
-## What is in this folder
+This is a preparation tool, not a test: run it before the virtual tests.
 
 | File | Purpose |
 |---|---|
-| `README.md` | This guide |
-| `check_conflicts.py` | Reads config files and reports names that clash with YUDX. Changes nothing. |
-| `convert_config.py` | Makes a converted copy: comments out clashing blocks, adds the YUDX include line, writes a report. |
-| `my_printer/` | Your private workspace. Put copies of your own config files here. Git ignores the contents. |
-| `converted/` | Generated output. Git ignores it. |
+| `check_conflicts.py` | reports sections and macros that clash with YUDX; changes nothing |
+| `convert_config.py` | writes a converted copy: comments the clashing blocks, adds the include, writes a report |
+| `my_printer/` | your private workspace (Git-ignored) |
+| `converted/` | generated output (Git-ignored) |
 
-The stock example configs used for practice are in
-[`../Virtual Testing/examples/`](../Virtual%20Testing/examples/SOURCES.md).
-They stay there because they are test fixtures, not your own files.
+The practice configs live in
+[`../Virtual Testing/examples/`](../Virtual%20Testing/examples/SOURCES.md) —
+they are test fixtures, not your files.
 
-## The three-step process
+## 1 — Put your files in `my_printer/`
 
-1. **Download** your printer's config files into `my_printer/`.
-2. **Check** them with `check_conflicts.py` to see what would clash.
-3. **Convert** them with `convert_config.py` to make a reversible draft.
+Download `printer.cfg` (Mainsail: **Machine → Configuration files**; Fluidd: the
+configuration icon) plus every file it includes — macro packs are included from
+`printer.cfg`, and the report needs them to name the clashes. Keep subfolders.
 
-Then continue with the conversion guide in [`../conversion/`](../conversion/README.md)
-and validate the result with Test 3 in
-[`../Virtual Testing/REAL_PRINTER.md`](../Virtual%20Testing/REAL_PRINTER.md).
-
----
-
-## Step 1 — Download your files into `my_printer/`
-
-### From Mainsail or Fluidd
-
-1. Open your printer's web page.
-2. Mainsail: **Machine → Configuration files**. Fluidd: the configuration icon.
-3. Open `printer.cfg` and click **Download**.
-4. Save it in this folder:
-
-   ```text
-   G:\Projects\yudx-klipper\Printer Config Converter\my_printer\
-   ```
-
-5. Open `printer.cfg` in Notepad. Find lines like:
-
-   ```ini
-   [include macros.cfg]
-   ```
-
-   Download each included file too. Keep any subfolder names.
-
-### From a terminal with SSH
-
-Copy this line, paste it, press Enter, and type your printer password if asked:
+From a terminal on the printer host:
 
 ```bash
 scp -r <user>@<printer-host>:~/printer_data/config/* "Printer Config Converter/my_printer/"
 ```
 
-Replace `<user>` and `<printer-host>` with your printer's details.
+G-code files, slicer profiles and webcam settings are not needed.
 
-### Which files matter
-
-You need `printer.cfg` plus every file it includes. Macro packs such as Demon
-are included from `printer.cfg`; you need those files too so the conflict
-report can name them.
-
-You do not need G-code files, slicer profiles or webcam settings.
-
----
-
-## Step 2 — Run the conflict report
-
-Open a terminal in the repo root. Copy these lines one at a time, pasting and
-pressing Enter after each:
+## 2 — See what clashes
 
 ```bash
 cd ~/yudx-klipper
 python "Printer Config Converter/check_conflicts.py" "Printer Config Converter/my_printer"
 ```
-
-You will see a report like:
 
 ```text
 Sections defined by both your config and this package:
@@ -96,80 +48,51 @@ Macros defined by both:
   gcode_macro START_PRINT  yours: Macro.cfg  package: 03_print.cfg
 ```
 
-Nothing was changed. Each listed item is something that must be resolved
-before our files are added. Write the list down or leave the window open.
+Nothing is changed. Every item listed has to be resolved before the package is
+added.
 
----
-
-## Step 3 — Run the converter
-
-Copy this line, paste it, press Enter:
+## 3 — Make the converted copy
 
 ```bash
 python "Printer Config Converter/convert_config.py" "Printer Config Converter/my_printer"
 ```
 
-It creates this folder:
+This writes `Printer Config Converter/converted/` and, for each file:
 
-```text
-Printer Config Converter/converted/
-```
+- sections and macros the package also defines are **commented out**, not
+  deleted;
+- the stock toolhead MCU (`extra_mcu`) and sections using its pins are
+  commented out;
+- any `[include …toolchanger…]` or `[include …generated…]` line is commented
+  out, and `[include toolchanger/*.cfg]` is added to `printer.cfg`;
+- `CONVERSION_REPORT.txt` lists every change.
 
-### What it does
+What it cannot do: choose pins, MCU IDs, dock coordinates, nozzle offsets, wiper
+points, park coordinates, the CAN/USB/direct interface, or the firmware. Those
+are the manual steps in [`../conversion/README.md`](../conversion/README.md).
 
-- Copies every `.cfg` file from your input folder into `converted/`.
-- Finds sections and macros that our `toolchanger/` folder also defines.
-- **Comments them out** instead of deleting them, so the original text is
-  still there. Remove the leading `# ` to restore anything.
-- Finds the stock toolhead MCU (`extra_mcu`) and comments out its section and
-  all sections that reference its pins.
-- Adds `[include ../generated/*.cfg]` at the bottom of `printer.cfg`.
-- Writes `CONVERSION_REPORT.txt` with every change.
+## 4 — Read the report
 
-### What it does not do
+Open `converted/CONVERSION_REPORT.txt` and check every line. If a block was
+disabled but you need it, remove the `# ` prefix from each of its lines.
 
-It cannot set real pins, dock positions, nozzle offsets, wiper positions or
-park coordinates. It cannot choose CAN/USB/Fly Lite. It cannot wire or flash
-anything. Those remain manual steps in [`../conversion/`](../conversion/README.md).
-
----
-
-## Step 4 — Read the report
-
-Open this file in Notepad:
-
-```text
-Printer Config Converter/converted/CONVERSION_REPORT.txt
-```
-
-Check every line. If a block was disabled but you needed it, open the
-converted file, find that block, and remove the `# ` prefix from each line.
-
-## Step 5 — Confirm nothing still clashes
+## 5 — Confirm nothing still clashes
 
 ```bash
 python "Printer Config Converter/check_conflicts.py" "Printer Config Converter/converted"
 ```
 
-It should say "none" under both headings. If it still lists something, comment
-out that block manually.
+Both headings should now read "none". If not, comment the remaining block by
+hand.
 
-## Step 6 — Continue
+## 6 — Continue
 
-1. Follow [`../conversion/README.md`](../conversion/README.md) for the manual
-   values and hardware work.
-2. Run `prepare.py` from
-   [`../Virtual Testing/README.md`](../Virtual%20Testing/README.md#part-b--test-1-step-by-step)
-   so the generated config is current.
-3. Follow Test 3 in
-   [`../Virtual Testing/REAL_PRINTER.md`](../Virtual%20Testing/REAL_PRINTER.md),
-   using `Printer Config Converter/converted/` as your starting folder.
+1. Manual values and hardware work: [`../conversion/README.md`](../conversion/README.md).
+2. Rebuild the test copies with
+   `python "Virtual Testing/prepare.py"` ([Test 1](../Virtual%20Testing/README.md)).
+3. Run [Test 3](../Virtual%20Testing/REAL_PRINTER.md) with `converted/` as the
+   starting folder.
 
-## Privacy
-
-The contents of `my_printer/` and `converted/` are ignored by Git. Your device
-IDs, UUIDs and Wi-Fi names will not be committed.
-
-If a command fails, use
-[`../Virtual Testing/GETTING_HELP.md`](../Virtual%20Testing/GETTING_HELP.md)
-to open a GitHub issue.
+`my_printer/` and `converted/` are Git-ignored, so device IDs, UUIDs and Wi-Fi
+names are never committed. If a command fails, see
+[Getting help](../Virtual%20Testing/GETTING_HELP.md).

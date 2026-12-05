@@ -1,0 +1,31 @@
+DICTIONARY stm32f103.dict Hydra=stm32f446.dict toolhead=rp2040.dict
+CONFIG printer.cfg
+SET_KINEMATIC_POSITION X=0 Y=0 Z=0
+
+# The queue keeps each tool's own target and the tick applies it.
+# prepare.py turns _TCH_HEAT_TICK into a callable macro for this test.
+SCHEDULE_HEAT TOOLS=0,1 TARGETS=240,250
+_TCH_TEST_ASSERT_QUEUE EXPECTED=2
+_TCH_HEAT_TICK
+_TCH_TEST_ASSERT_TEMP TOOL=0 TARGET=240
+_TCH_TEST_ASSERT_TEMP TOOL=1 TARGET=250
+_TCH_TEST_ASSERT_QUEUE EXPECTED=0
+
+# Two heaters are already ramping (max_ramping = 2), so a third has to wait
+# rather than blow the Hydra's shared heater budget.
+SCHEDULE_HEAT TOOLS=2 TEMP=200
+_TCH_HEAT_TICK
+_TCH_TEST_ASSERT_TEMP TOOL=2 TARGET=0
+_TCH_TEST_ASSERT_QUEUE EXPECTED=1
+
+# When the first two finish, the queued tool is released.
+SET_HEATER_TEMPERATURE HEATER=extruder TARGET=0
+SET_HEATER_TEMPERATURE HEATER=extruder1 TARGET=0
+_TCH_HEAT_TICK
+_TCH_TEST_ASSERT_TEMP TOOL=2 TARGET=200
+_TCH_TEST_ASSERT_QUEUE EXPECTED=0
+
+# STOP_STANDBY empties the queue without touching a running heater.
+SCHEDULE_HEAT TOOLS=3 TEMP=205
+STOP_STANDBY
+_TCH_TEST_ASSERT_QUEUE EXPECTED=0

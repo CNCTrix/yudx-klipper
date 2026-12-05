@@ -11,7 +11,9 @@ test-only substitutions:
   * CAN MCUs become /dev/null serial MCUs (batch mode uses data dictionaries)
   * toolhead pin placeholders become real Fly Lite RP2040 pin names
   * save_variables goes to /tmp
-  * min_extrude_temp becomes 0 so CHANGE_TOOL does not block on a real heater
+  * delayed_gcode blocks become plain macros, so a test can call the heater
+    scheduler and the state restore directly (the harness never advances the
+    clock, so delayed gcode would otherwise never run)
 
 The real config files are never modified. Regenerate after changing anything
 in toolchanger/.
@@ -21,6 +23,9 @@ from pathlib import Path
 import re
 
 PLACEHOLDER = re.compile(r"__[A-Z][A-Z0-9_]*__")
+# [delayed_gcode X] -> [gcode_macro X] (kept as a group so the name survives)
+DELAYED_TO_CALLABLE = re.compile(
+    r"\[delayed_gcode (_TCH_HEAT_TICK|_TCH_RESTORE_STATE)\]")
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / "toolchanger"
@@ -62,8 +67,18 @@ def main():
             text = apply(text, CONFIG_REPLACEMENTS, src.name)
         elif src.name == "tool_0.cfg":
             text = apply(text, TOOL0_REPLACEMENTS, src.name)
-        # All tools: avoid TEMPERATURE_WAIT in _TCH_ENSURE_GEAR_TEMP.
-        text = text.replace("min_extrude_temp: 170", "min_extrude_temp: 0")
+        # Delayed gcode never fires in the batch harness: expose those bodies
+        # as ordinary macros so the tests can invoke them, and drop the
+        # scheduling that would otherwise be dead code.
+        text = DELAYED_TO_CALLABLE.sub(r"[gcode_macro \1]", text)
+        if "[gcode_macro _TCH_HEAT_TICK]" in text or "[gcode_macro _TCH_RESTORE_STATE]" in text:
+            text = re.sub(r"^\s*initial_duration:.*\n", "", text, flags=re.MULTILINE)
+        text = re.sub(
+            r"^\s*UPDATE_DELAYED_GCODE.*$",
+            "  RESPOND MSG=\"test copy: reschedule disabled\"",
+            text,
+            flags=re.MULTILINE,
+        )
         code_lines = [line.split("#", 1)[0] for line in text.splitlines()]
         leftover = [
             line.strip()

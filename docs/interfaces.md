@@ -71,9 +71,10 @@ the same.
    confirming the 120 W aggregate interpretation with Pulsar3D. Never
    bypass or replace the factory fuse.
 4. The YUDX gear open/close is done by **E-moves** on the shared stepper.
-   Klipper blocks E-moves below `min_extrude_temp`; the JIT preheater keeps
-   the incoming tool hot before a swap, and the optional dummy extruder
-   covers cold manual operations.
+   Those moves are mechanical, so every extruder ships with
+   `min_extrude_temp: 0`: the latch works on a cold machine, and the JIT
+   preheater (not a temperature gate) keeps the incoming tool hot before a
+   swap during a print.
 5. Hall sensors / dock switches are **not implemented** by the YUDX macros.
    The placeholders are commented out in `02_setup.cfg` / `optional/`, and
    the design prefers Omron D2F switches over hall sensors for any future

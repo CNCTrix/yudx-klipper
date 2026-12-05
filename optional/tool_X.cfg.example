@@ -4,7 +4,7 @@
 # else needs updating for the fans.
 
 [gcode_macro _VARS_TX]                                # <== replace X with tool ID
-variable_dock_position:       {'x': 330.0, 'y': 0.0}  # EDIT: dock centre
+variable_dock_position:       None                    # None = dock_origin + dock_pitch * tool
 variable_wipe_x:              0.0                     # EDIT: dock wiper position (SET_WIPE_POS)
 variable_wipe_y:              0.0
 variable_wipe_dir:            'Y-'                    # wipe travel direction from the wiper point
@@ -30,7 +30,8 @@ max_power: 1.0                 # 48 W heater at full PWM. Hydra aggregate limit 
                                # the heating scheduler (_TCH_HEAT_TICK) allows at most TWO
                                # heaters ramping at once (2 x 48 W = 96 W). Three ramping
                                # heaters would draw 144 W and exceed the limit.
-min_extrude_temp: 170
+min_extrude_temp: 0                # 0 on purpose: the latch E-moves must work cold;
+                                   # the scheduler heats a tool before a change during a print
 control: pid
 pid_kp: 25.0
 pid_ki: 7.0

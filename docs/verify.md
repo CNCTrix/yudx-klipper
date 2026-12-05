@@ -21,9 +21,14 @@ Verify and edit these values for each machine:
   toolhead board pin names. For the Mellow Fly Lite CAN, the pin map and the
   UTOC-to-Fly-Lite wiring order are in [wiring/README.md](../wiring/README.md) —
   note that the two 4-pin connectors have different pin orders.
-- Dock X/Y coordinates, nozzle offsets, `dock_direction`,
-  `dock_fixed_to_gantry`, clearance/push distances and travel speeds
-  (speeds must be within the machine's `max_velocity` / `max_accel`).
+- The dock row: `SET_DOCK_ROW X=… Y=… PITCH=40` (T0's dock centre plus the
+  spacing between neighbours) sets all eight docks and persists them. A tool
+  whose dock is off the row gets its own `SET_DOCK TOOL=n X=… Y=…`, which
+  overrides the row for that tool only; re-run `SET_DOCK_ROW` to clear the
+  overrides. Tool changes are refused until the row has been saved, so a
+  fresh install cannot drive into a guessed coordinate. Also check
+  `dock_direction`, `dock_fixed_to_gantry`, clearance/push distances and
+  travel speeds (within the machine's `max_velocity` / `max_accel`).
 - The Omron probe pin (`toolhead:__PROBE_PIN__`) and its `z_offset`
   (`PROBE_CALIBRATE`), plus `[stepper_z] endstop_pin: probe:z_virtual_endstop`
   in `printer.cfg`.
@@ -34,16 +39,19 @@ Verify and edit these values for each machine:
   Z (`variable_wipe_dist` / `_times` / `_z` in `04_nozzle.cfg`) and the
   prime-tower coordinates (`prime_x/y/z`). Until a tool's wiper is saved,
   its pickup wipe is skipped rather than run at an unset coordinate.
-- `variable_max_watts` and `variable_heater_watts` in `_TCH_HEAT_STATE`
-  (`02_setup.cfg`) — the scheduler's estimate of the Hydra's 120 W
-  aggregate heater budget. Run `_TCH_POWER_STATUS` with all used tools at
-  target and confirm the measured total before changing these.
+- `variable_max_watts`, `variable_hard_watts` and `variable_heater_watts`
+  in `_TCH_HEAT_STATE` (`02_setup.cfg`) — the scheduler's estimate of the
+  Hydra's 120 W aggregate heater budget. `max_watts` (100 W) is the soft
+  budget for concurrent ramps; `hard_watts` (115 W) is the ceiling one
+  ramp may still start under when several tools are already holding.
+  Run `_TCH_POWER_STATUS` with all used tools at target and confirm the
+  measured total before changing these.
 - `variable_idle_temp` in `_TOOLHEAD_CFG` (`00_config.cfg`) — 170 °C by
   default, used when a tool has no `variable_standby_temp` of its own.
   Set a per-tool value with `SET_STANDBY_TEMP TOOL=n TEMP=…` (`0` clears
-  it). Keep it at or above `min_extrude_temp` so docked tools can still
-  perform the gear E-moves on pickup; a per-tool value may go lower
-  because a change's gear moves run on the still-hot mounted tool.
+  it). Parked tools use no power, so a low value mostly buys ooze control;
+  it does not block a change, because the latch E-moves are not
+  temperature-gated.
 - The OrcaSlicer post-processing script in
   [`optional/orca_tools_order.py`](../optional/orca_tools_order.py) — confirm
   the exported `.gcode` has a `TOOLS_ORDER=…` parameter on its

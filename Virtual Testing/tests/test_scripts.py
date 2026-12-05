@@ -1,0 +1,221 @@
+"""Unit tests for the Python tools that are not covered by the Klipper harness.
+
+Run from the repository root:
+
+    python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"
+
+They cover the OrcaSlicer post-processor (tool order, repeats, temperatures,
+preheat placement), the config converter and conflict checker, and the
+configure.py installer. No Klipper install is needed.
+"""
+
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load(module_name, relative_path):
+    spec = importlib.util.spec_from_file_location(module_name, ROOT / relative_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+orca = load("orca_tools_order", "optional/orca_tools_order.py")
+convert = load("convert_config", "Printer Config Converter/convert_config.py")
+conflicts = load("check_conflicts", "Printer Config Converter/check_conflicts.py")
+configure = load("yudx_configure", "configure.py")
+
+
+class OrcaToolOrderTests(unittest.TestCase):
+    def test_repeated_tools_are_kept(self):
+        text = "T0\nG1 X10\nT1\nG1 X20\nT2\nG1 X30\nT1\n"
+        order, _ = orca.scan_export(text)
+        self.assertEqual(order, [0, 1, 2, 1])
+
+    def test_temperature_from_explicit_t_parameter(self):
+        order, temps = orca.scan_export("M104 S225 T2\nT2\n")
+        self.assertEqual(order, [2])
+        self.assertEqual(temps[2], 225)
+
+    def test_temperature_from_the_line_before_the_change(self):
+        text = "M104 S215\nT1\nG1 X5\n"
+        _, temps = orca.scan_export(text)
+        self.assertEqual(temps[1], 215)
+
+    def test_start_print_gets_order_and_temperatures(self):
+        text = (
+            "START_PRINT BED_TEMP=60 INITIAL_TOOL=2 EXTRUDER_TEMP=230\n"
+            "M104 S220\nT2\nM104 S215\nT1\n"
+        )
+        order, temps = orca.scan_export(text)
+        updated, changed = orca.rewrite_start_print(text, order, temps)
+        self.assertTrue(changed)
+        line = updated.splitlines()[0]
+        self.assertIn("TOOLS_ORDER=2,1", line)
+        self.assertIn("T1_TEMP=215", line)
+        self.assertIn("T2_TEMP=220", line)
+
+    def test_rewrite_is_idempotent(self):
+        text = "START_PRINT INITIAL_TOOL=0\nM104 S210\nT0\n"
+        order, temps = orca.scan_export(text)
+        once, _ = orca.rewrite_start_print(text, order, temps)
+        twice, _ = orca.rewrite_start_print(once, order, temps)
+        self.assertEqual(once, twice)
+        self.assertEqual(twice.count("TOOLS_ORDER="), 1)
+
+    def test_order_is_capped(self):
+        text = "".join("T{}\n".format(i % 8) for i in range(300))
+        order, _ = orca.scan_export(text)
+        self.assertEqual(len(order), orca.MAX_ORDER)
+
+    def test_lead_zero_inserts_nothing(self):
+        text = "START_PRINT\nG1 X100 F3000\nM104 S220\nT1\nG1 X0 F3000\n"
+        lines = text.splitlines(keepends=True)
+        order, temps = orca.scan_export(text)
+        rewritten, _ = orca.rewrite_start_print(text, order, temps)
+        lines = rewritten.splitlines(keepends=True)
+        times = orca.estimate_times(lines, 1.6)
+        start = orca.find_start_index(lines)
+        self.assertEqual(orca.plan_preheats(lines, times, temps, 0, start), {})
+
+    def test_preheat_is_inserted_before_the_change(self):
+        # 60 s of travel between the start and the change, 45 s lead.
+        text = (
+            "START_PRINT\n"
+            "M104 S220\nT1\n"
+            "G1 X100 F60\nG1 X200 F60\nG1 X100 F60\nG1 X200 F60\n"
+            "M104 S230\nT2\n"
+        )
+        order, temps = orca.scan_export(text)
+        rewritten, _ = orca.rewrite_start_print(text, order, temps)
+        lines = rewritten.splitlines(keepends=True)
+        times = orca.estimate_times(lines, 1.0)
+        start = orca.find_start_index(lines)
+        inserts = orca.plan_preheats(lines, times, temps, 45.0, start)
+        commands = [c for group in inserts.values() for c in group]
+        self.assertTrue(any("PREHEAT_TOOL TOOL=2" in c for c in commands))
+
+
+class ConverterTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.original_root = convert.ROOT
+        convert.ROOT = self.root
+
+    def tearDown(self):
+        convert.ROOT = self.original_root
+        self.tmp.cleanup()
+
+    def test_clashing_section_is_commented_and_others_kept(self):
+        source = self.root / "printer.cfg"
+        source.write_text(
+            "[printer]\nkinematics: corexy\n\n[extruder]\nstep_pin: PA0\n\n[fan]\npin: PA1\n",
+            encoding="utf-8")
+        dest = self.root / "out" / "printer.cfg"
+        report = []
+        convert.convert_file(source, dest, {"extruder"}, report)
+        text = dest.read_text(encoding="utf-8")
+        self.assertIn("[printer]", text)
+        self.assertIn("# [extruder]", text)
+        self.assertNotIn("\n[extruder]\n", text)
+        self.assertIn("[include toolchanger/*.cfg]", text)
+
+    def test_stale_generated_include_is_commented(self):
+        source = self.root / "printer.cfg"
+        source.write_text(
+            "[printer]\nkinematics: corexy\n[include ../generated/*.cfg]\n",
+            encoding="utf-8")
+        dest = self.root / "out" / "printer.cfg"
+        convert.convert_file(source, dest, set(), [])
+        text = dest.read_text(encoding="utf-8")
+        self.assertNotIn("\n[include ../generated/*.cfg]", text)
+        self.assertIn("[include toolchanger/*.cfg]", text)
+
+
+class ConflictTests(unittest.TestCase):
+    def test_sections_and_includes_are_collected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "printer.cfg"
+            path.write_text(
+                "[extruder]\nstep_pin: PA0\n[include ../generated/*.cfg]\n",
+                encoding="utf-8")
+            found, includes = conflicts.collect([path])
+        self.assertIn("extruder", found)
+        self.assertEqual(includes[0][1], "../generated/*.cfg")
+
+
+class ConfigureTests(unittest.TestCase):
+    def test_mcu_block_per_interface(self):
+        base = (
+            "[mcu Hydra]\ncanbus_uuid: __HYDRA_CAN_UUID__\n"
+            "# restart_method: command\n\n"
+            "[mcu toolhead]\ncanbus_uuid: __TOOLHEAD_CAN_UUID__\n\n"
+            "[save_variables]\nfilename: x\n"
+        )
+        args = configure.argparse.Namespace(
+            interface="usb", hydra="/dev/serial/by-id/hydra",
+            toolhead="/dev/serial/by-id/head", tools=8,
+            dock_x=10.0, dock_y=200.0, pitch=40.0, pitch_y=0.0)
+        text = configure.apply_config(base, args)
+        self.assertIn("serial: /dev/serial/by-id/hydra", text)
+        self.assertIn("serial: /dev/serial/by-id/head", text)
+        self.assertNotIn("__HYDRA_CAN_UUID__", text)
+        self.assertIn("[save_variables]", text)
+
+    def test_direct_interface_drops_the_toolhead_mcu(self):
+        base = "[mcu Hydra]\ncanbus_uuid: __HYDRA_CAN_UUID__\n\n[mcu toolhead]\ncanbus_uuid: __TOOLHEAD_CAN_UUID__\n\n[save_variables]\nfilename: x\n"
+        args = configure.argparse.Namespace(
+            interface="direct", hydra="abc123",
+            toolhead="", tools=8,
+            dock_x=10.0, dock_y=200.0, pitch=40.0, pitch_y=0.0)
+        text = configure.apply_config(base, args)
+        self.assertIn("canbus_uuid: abc123", text)
+        self.assertNotIn("[mcu toolhead]", text)
+
+    def test_tool_count_and_dock_row(self):
+        base = (
+            "[gcode_macro _TOOLHEAD_CFG]\n"
+            "variable_tool_count:              8       # T0 .. T7\n"
+            "variable_dock_origin:             {'x': 10.0, 'y': 0.0}   # T0 dock\n"
+            "variable_dock_pitch:              {'x': 40.0, 'y': 0.0}   # spacing\n"
+        )
+        args = configure.argparse.Namespace(
+            interface="can", hydra="h", toolhead="t", tools=4,
+            dock_x=12.5, dock_y=210.0, pitch=35.0, pitch_y=1.0)
+        text = configure.apply_config(base, args)
+        self.assertIn("variable_tool_count:              4", text)
+        self.assertIn("{'x': 12.5, 'y': 210.0}", text)
+        self.assertIn("{'x': 35.0, 'y': 1.0}", text)
+
+    def test_installer_reports_and_fills_pins(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "install"
+            code = configure.main([
+                "--out", str(out), "--interface", "direct", "--hydra", "abc",
+                "--tools", "8", "--dock-x", "10", "--dock-y", "200",
+            ])
+            self.assertEqual(code, 2)  # pins still missing
+            code = configure.main([
+                "--out", str(out), "--interface", "direct", "--hydra", "abc",
+                "--force",
+                "--pin", "PROBE_PIN=toolhead:gpio22",
+                "--pin", "PART_FAN_PIN=toolhead:gpio13",
+                "--pin", "HOTEND_FAN_PIN=toolhead:gpio14",
+                "--pin", "E_STEP_PIN=toolhead:gpio24",
+                "--pin", "E_DIR_PIN=toolhead:gpio23",
+                "--pin", "E_ENABLE_PIN=toolhead:gpio29",
+                "--pin", "E_UART_PIN=toolhead:gpio25",
+            ])
+            self.assertEqual(code, 0)
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            self.assertIn("toolhead:gpio22", config)
+            self.assertNotIn("__PROBE_PIN__", config)
+
+
+if __name__ == "__main__":
+    unittest.main()
