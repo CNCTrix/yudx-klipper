@@ -19,6 +19,29 @@ a bus connection; the package refers to it generically as `[mcu toolhead]` with
 `toolhead:`-prefixed pins. See [mcu/](mcu/README.md) for the direct-umbilical
 option. Every revision is recorded in [CHANGELOG.md](CHANGELOG.md).
 
+## Status
+
+**This package has not been run on a physical printer yet.** It is published for
+testing, and a first machine result is what it needs most.
+
+What is verified today: the config loads and every macro body compiles in a
+virtual Klipper harness ([Virtual Testing/](Virtual%20Testing/README.md)), the
+setup and post-processing scripts have unit tests, and CI runs the harness on
+every push. What is **not** verified: heating and PID, the shared ~120 W heater
+budget, CAN discovery and wiring, dock alignment, the latch, nozzle offsets,
+tool-change timing and the print flow. Those are tracked in
+[issues #4-#7](https://github.com/CNCTrix/yudx-klipper/issues).
+
+Klipper version: developed against Klipper master. The harness here used commit
+`e6c3e65` (2026-11-27); CI clones the tip of master on every run. No minimum
+version has been established, so if a macro fails in a way this package does not
+explain, include the output of `cd ~/klipper && git describe --tags --always` in
+the report.
+
+Testing on a machine? Work through [docs/first-change.md](docs/first-change.md)
+and then [docs/validation.md](docs/validation.md) in order, and report results in
+the [issue tracker](https://github.com/CNCTrix/yudx-klipper/issues).
+
 ## Order of operations
 
 | Step | What you do | Instructions |
