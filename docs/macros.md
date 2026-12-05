@@ -19,7 +19,8 @@
 | `STAGGER_HEAT [TEMP=180] [DELAY=120]` | Blocking staggered heating — commissioning only |
 | `COOL_ALL` | Turn all tool heaters off |
 | `RESET_TOOL_STATE` | Declare "no tool mounted" without moving |
-| `SET_WIPE_POS TOOL=n X=… Y=…` | Set/save a tool's dock wiper position (used after every pickup and on RESUME) |
+| `SET_WIPE_POS TOOL=n X=… Y=… [DIR=Y-]` | Set/save a tool's dock wiper point and wipe direction (used after every pickup and on RESUME) |
+| `SET_STANDBY_TEMP TOOL=n TEMP=…` | Set/save a tool's standby temperature; `0` restores the global `idle_temp` fallback |
 | `SET_TOOL_SPOOL TOOL=n ID=ID` | Assign a Spoolman spool to a hotend |
 | `CLEAR_TOOL_SPOOL TOOL=n` | Remove a spool assignment |
 | `SET_ACTIVE_SPOOL ID=ID` / `CLEAR_ACTIVE_SPOOL` | Set / clear Spoolman tracking |
@@ -44,8 +45,12 @@ persisted in `save_variables` and restored automatically on startup.
 | `CANCEL_PRINT` | Stop the heating queue, park the tool (cold tools are heated to the gear minimum first), cool every heater and reset the print/crash state. Defined in `07_recovery.cfg`. |
 
 Wiping is automatic: **every pickup is followed by a wipe at that dock's
-wiper strip** (per-tool positions, `SET_WIPE_POS TOOL=n X=… Y=…`; wiper Z
-in `04_nozzle.cfg`). Disable it with `wipe_on_pickup: False` in
+wiper strip**. Each tool stores its own wiper point and direction
+(`SET_WIPE_POS TOOL=n X=… Y=… DIR=Y-`); the wipe travels 18 mm in that
+direction, three passes at 250 mm/s, at the Z in `04_nozzle.cfg`. The YUDX
+docks sit 40 mm apart, so a wipe never sweeps across the neighbouring
+dock, and a wipe is skipped with a console message until the tool's wiper
+has been saved. Disable wiping entirely with `wipe_on_pickup: False` in
 `_TOOLHEAD_CFG` if the dock approach is not clear on a given machine.
 `PRIME_LINES` is opt-in from `START_PRINT` with `PRIME=1`, and primes at
 the shared prime tower — a start-of-print device at bed height.
