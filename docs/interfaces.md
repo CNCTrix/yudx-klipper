@@ -64,8 +64,9 @@ the same.
    the live draw from each heater's PWM and only starts a queued heater
    while the total stays under `variable_max_watts` (100 W by default),
    with a hard cap of two simultaneous ramps. Tools used by a print are
-   held at `idle_temp` (170 °C) between passes; only the mounted tool and
-   the next tool in `TOOLS_ORDER` run at slicer temperature. Do not raise
+   held at their per-tool standby temperature (170 °C by default) between
+   passes; only the mounted tool and the next tool in `TOOLS_ORDER` run at
+   slicer temperature. Do not raise
    `variable_max_watts` or heat tools outside the scheduler without
    confirming the 120 W aggregate interpretation with Pulsar3D. Never
    bypass or replace the factory fuse.

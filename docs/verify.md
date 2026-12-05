@@ -29,20 +29,27 @@ Verify and edit these values for each machine:
   in `printer.cfg`.
 - Safe park/cancel coordinates for `END_PRINT`, `PAUSE` and
   `CANCEL_PRINT` (they default to `X0 Y0`).
-- Dock wiper positions for every tool (`SET_WIPE_POS TOOL=n X=… Y=…`),
-  the wiper Z (`variable_wipe_z` in `04_nozzle.cfg`) and the prime-tower
-  coordinates (`prime_x/y/z`).
+- Dock wiper point and wipe direction for every tool
+  (`SET_WIPE_POS TOOL=n X=… Y=… DIR=Y-`), the wipe travel, pass count and
+  Z (`variable_wipe_dist` / `_times` / `_z` in `04_nozzle.cfg`) and the
+  prime-tower coordinates (`prime_x/y/z`). Until a tool's wiper is saved,
+  its pickup wipe is skipped rather than run at an unset coordinate.
 - `variable_max_watts` and `variable_heater_watts` in `_TCH_HEAT_STATE`
   (`02_setup.cfg`) — the scheduler's estimate of the Hydra's 120 W
   aggregate heater budget. Run `_TCH_POWER_STATUS` with all used tools at
   target and confirm the measured total before changing these.
 - `variable_idle_temp` in `_TOOLHEAD_CFG` (`00_config.cfg`) — 170 °C by
-  default. Keep it at or above `min_extrude_temp` so docked tools can
-  still perform the gear E-moves on pickup.
+  default, used when a tool has no `variable_standby_temp` of its own.
+  Set a per-tool value with `SET_STANDBY_TEMP TOOL=n TEMP=…` (`0` clears
+  it). Keep it at or above `min_extrude_temp` so docked tools can still
+  perform the gear E-moves on pickup; a per-tool value may go lower
+  because a change's gear moves run on the still-hot mounted tool.
 - The OrcaSlicer post-processing script in
   [`optional/orca_tools_order.py`](../optional/orca_tools_order.py) — confirm
   the exported `.gcode` has a `TOOLS_ORDER=…` parameter on its
-  `START_PRINT` line and that per-tool `Tn_TEMP` values look right.
+  `START_PRINT` line, that per-tool `Tn_TEMP` values look right, and that
+  `PREHEAT_TOOL` lines appear ahead of the tool changes (`--lead`, default
+  45 s).
 - **Unload retract test (pending):** with a tool mounted, retract
   5/10/20/40 mm manually and confirm the gear clamp does not release.
   Until then `UNLOAD_FILAMENT` uses the staged retract by default, and
