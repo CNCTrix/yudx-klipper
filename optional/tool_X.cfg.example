@@ -7,6 +7,9 @@
 variable_dock_position:       {'x': 330.0, 'y': 0.0}  # EDIT: dock centre
 variable_wipe_x:              0.0                     # EDIT: dock wiper position (SET_WIPE_POS)
 variable_wipe_y:              0.0
+variable_wipe_dir:            'Y-'                    # wipe travel direction from the wiper point
+variable_wipe_set:            False                   # set True by SET_WIPE_POS
+variable_standby_temp:        0.0                     # 0 = use _TOOLHEAD_CFG.idle_temp
 variable_nozzle_offset_x:     0.0                     # relative to T0
 variable_nozzle_offset_y:     0.0
 variable_nozzle_offset_z:     0.0
