@@ -60,7 +60,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Wiring page rebuilt (`wiring/README.md`): title covers USB and direct wiring,
   order is schemes A/B/C then one section per board. Recorded as R30.
 - Pointer pages, the tester invite and the release page no longer describe the wiring as power-and-CAN only (R31, R32); the dock row now needs a measured Z, the tester jogs dock 1 into place instead of typing a guess, and 40 mm is labelled an example (R33).
-- Dock mounting is `variable_dock_mount`: `flying_gantry`, `fixed_gantry` or `frame_front_top`; a gantry-mounted row needs no dock height (R34), the remaining guides no longer assume a frame-mounted Z (R35), the docs name the exact `variable_dock_mount` line (R36), and the same for the other settings they name (R37), and a full name scan found the last seven bare names (R38).
+- Dock mounting is `variable_dock_mount`: `flying_gantry`, `fixed_gantry` or `frame_front_top`; a gantry-mounted row needs no dock height (R34), the remaining guides no longer assume a frame-mounted Z (R35), the docs name the exact `variable_dock_mount` line (R36), and the same for the other settings they name (R37), and a full name scan found the last seven bare names (R38); the macro table's arguments and defaults match their macros (R39).
 
 ## Known limits / bugs
 
