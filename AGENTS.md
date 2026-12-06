@@ -22,7 +22,7 @@ These rules are mandatory for every agent session in this repository.
 ## 3. End every turn by updating and publishing
 
 - Update `PROGRESS.md` in place with any new verified facts, decisions, bugs,
-  or next steps. Keep it under 80 lines.
+  or next steps. Keep it under 100 lines.
 - If the change touches what a tester reads — `docs/testers.md`, the release
   notes, the download — move the `v0.1.0-test` tag to the new commit so the
   zip matches the docs, and keep the release notes short.
