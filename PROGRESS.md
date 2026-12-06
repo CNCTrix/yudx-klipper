@@ -49,11 +49,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - The test download is `v0.1.0-test` (R57), re-cut for R58, R59, R61 and R62 before
   anything was sent: the invite is an invite, the page is the instructions, and
   that tag is frozen for the window (R52). One release; none marked superseded.
-- Before the invites (R63-R71), tag unmoved: a heading and link per tester step,
-  five expected failures, a README banner naming the tag, the zip attached then
-  frozen (R68), a heater-current table, the wiring question, a form with one
-  question per dropdown, milestones split from steps, docs fixes to the page;
-  the form itself was filled with dummy values and not submitted (R72).
+- Before the invites (R63-R72), tag unmoved: a heading and link per tester step,
+  five expected failures, a README banner, the zip attached then frozen (R68), a
+  heater-current table, one question per form dropdown, milestones split from
+  steps, the form filled but never submitted, and docs fixes going to the page.
 - Rendered on GitHub at the tag (R62), not just read as source: milestones,
   steps, links, credits and header all correct; step 3's CAN/USB labels fell past
   the code block's edge and now sit above each command.
