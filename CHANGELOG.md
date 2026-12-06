@@ -68,6 +68,7 @@ always resolves to the docs a tester actually downloads.
 | R44 | 2026-12-06 | `v0.1.0-test` | Status page matches CI; one latch threshold in the docs |
 | R45 | 2026-12-06 | `v0.1.0-test` | Handoffs, agent rules and status point at the current docs |
 | R46 | 2026-12-06 | `09a6c4d` | Python bytecode ignored so test runs leave the tree clean |
+| R47 | 2026-12-06 | `v0.1.0-test` | Tester invites share one structure; the bug list admits its count |
 
 ---
 
@@ -688,5 +689,24 @@ claim weaker than the evidence undersells or misleads the first tester.
 
 Why: a dirty tree hides real changes, and bytecode in a config repository is
 noise a reviewer has to rule out before trusting a diff.
+
+## R47 — The tester invites share one structure, and the bug list admits its count (2026-12-06, shipped in `v0.1.0-test`)
+
+- **The three send-as-is tester messages were aligned** on one skeleton: what the
+  build is, what the goal is, the same seven milestones in the same order, what
+  to send back, and the same links. The technical, plain and novice versions keep
+  their own register and their own detail.
+- **The copy-paste invite on this page** follows that skeleton and carries all
+  four links: the machine project, this release, the report issue, and the
+  "For testers" page itself.
+- **"Two things that look like bugs and are not" now says three.** The section
+  has listed three items since it was written - dock not calibrated, dock height
+  not set, and the placeholder row sitting off the bed.
+- The three tester messages live in the chat, not in this repository; this entry
+  records the page fix and the in-repo copy of the invite.
+
+Why: the invites are read by a stranger deciding whether to spend an evening on
+this, and a heading that miscounts its own list is exactly the detail that makes
+a careful reader trust the rest of the page less.
 
 *Entries are appended at the bottom as new revisions land.*

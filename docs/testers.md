@@ -241,7 +241,7 @@ paste it - a photo of a screen cannot be searched or compared.
 Stopping halfway is fine: "it got to the fourth tool and then did this" is a
 good report.
 
-## Two things that look like bugs and are not
+## Three things that look like bugs and are not
 
 - **Tool changes refused, "dock is not calibrated".** You have not run
   `SET_DOCK_ROW` yet. See step 8.
@@ -257,18 +257,29 @@ good report.
 
 Copy this as it is:
 
-> Test build: an 8-tool YUDX tool changer on Klipper. It has never run on a real
-> printer - only in a simulation - so expect bugs, and finding them is the job.
+> **Test build: an 8-tool YUDX tool changer on Klipper.** Eight hotends on a
+> Pulsar3D Hydra, one shared extruder stepper, and three wiring options. It has
+> never run on a real printer - only in a simulated Klipper - so expect bugs, and
+> finding them is the job.
 >
-> It doesn't include the machine itself. Print the parts from
+> The goal is a config someone can hand to a stranger and trust. It cannot get
+> there on paper: one real machine is enough to prove the electronics, the docks
+> and the heater budget.
+>
+> The machine is not in the download. Print the parts from
 > https://github.com/dumplinglab/YUDX-tool-changer or buy a ready-to-assemble
-> kit; what's here is the wiring (direct, USB or CAN), the board firmware and
-> the Klipper settings, in the order you install them.
+> kit; this build has the wiring (direct, USB or CAN), the board firmware and the
+> Klipper settings, in the order you install them.
 >
-> Start with the "For testers" page on the release page - it goes click by click,
-> including the two steps that need a terminal. Don't print anything until the
-> first tool change checklist passes, and don't try it on a machine you need
-> working tomorrow. Report what happened in issue #7.
+> Seven milestones: build the machine, wire it and fuse it, flash the boards and
+> note their IDs, install the settings, check your machine's own values, pass the
+> first cold tool change, then clamp the heater feed with all eight hotends
+> running. Two of them need a terminal; the "For testers" page says which.
 >
-> Release: https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test
-> Report:  https://github.com/CNCTrix/yudx-klipper/issues/7
+> Start here - https://github.com/CNCTrix/yudx-klipper/blob/main/docs/testers.md
+> Release - https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test
+> Machine - https://github.com/dumplinglab/YUDX-tool-changer
+> Report  - https://github.com/CNCTrix/yudx-klipper/issues/7
+>
+> Don't print anything until the first tool change checklist passes, and don't
+> try it on a machine you need working tomorrow. Post what happened in issue #7.
