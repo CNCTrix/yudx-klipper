@@ -9,7 +9,8 @@ with their respective authors.
 ### Core toolchanger and macros
 
 - **dumplinglab** — YUDX tool changer and the upstream Klipper macros that
-  `01_core.cfg` is derived from. GPL-3.0.
+  `01_core.cfg` is derived from. The mechanical build lives there too: STLs,
+  bill of materials, CAD, CNC parts and the assembly instruction PDF. GPL-3.0.
   https://github.com/dumplinglab/YUDX-tool-changer
 - **Mellow** — Mellow Fly Lite CAN toolhead board, the example toolhead
   board for this package and the only one that fits the YUDX rear access
@@ -64,4 +65,4 @@ with their respective authors.
 **License:** `01_core.cfg` is derived from dumplinglab's GPL-3.0 YUDX
 macros, so this package is licensed **GPL-3.0** — see `LICENSE`.
 
-**Work in progress — test at low speed and supervise initial tool changes.**
+**Work in progress — test at low risk — optional**

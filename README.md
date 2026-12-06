@@ -48,7 +48,7 @@ it - assemble, wire, flash, install, test - click by click.
 
 | Step | What you do | Instructions |
 |---|---|---|
-| 0 | Assemble the machine: tool heads, docks, carousel | the printer's own manual |
+| 0 | Assemble the machine: print the parts, build the changer | [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer) |
 | 1 | Back up the host and the slicer settings | [below](#back-up-first) |
 | 2 | Decide: fresh host, or an existing working printer | [below](#before-you-start) |
 | 3 | Host OS + Klipper/Moonraker/Mainsail | [below](#host-and-firmware) |
