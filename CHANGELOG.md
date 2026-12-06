@@ -74,6 +74,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R50 | 2026-12-06 | `v0.1.0-test` | Tester page counts the same eight milestones; no first-person framing |
 | R51 | 2026-12-06 | `v0.1.0-test` | Hardware validation reports arrive through an issue form |
 | R52 | 2026-12-06 | this entry | `v0.1.0-test` is frozen for the whole test window |
+| R53 | 2026-12-06 | this entry | The tester page is linked at the frozen tag, not `main` |
 
 ---
 
@@ -811,5 +812,20 @@ line naming the build and saying it is fixed, and the release body says the same
 
 Why: a report is only comparable to another report if both name the same
 download, and a pinned tag is the cheapest way to guarantee that.
+
+## R53 — The tester page is linked at the frozen tag, not `main` (2026-12-06, this entry)
+
+With the tag frozen but `main` still moving, a page reached through
+`blob/main/docs/testers.md` would eventually describe files the tester does not
+have. Every reference to the page from outside it now points at
+`blob/v0.1.0-test/`: both `README.md` entries, the issue form (and its runbook
+link), the copy-paste invite inside the page, and the three sent invites.
+
+The page's own relative links to `wiring/`, `mcu/` and the other guides are left
+alone: viewed at the tag they resolve inside the tag, which is the tree the
+tester downloaded.
+
+Why: the instructions and the download have to be the same tree for the length
+of the window, and a pinned link is cheaper than remembering not to edit.
 
 *Entries are appended at the bottom as new revisions land.*

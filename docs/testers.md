@@ -296,7 +296,7 @@ Copy this as it is:
 > the heater feed with all eight hotends running. Two of them need a terminal;
 > the "For testers" page says which.
 >
-> Start here - https://github.com/CNCTrix/yudx-klipper/blob/main/docs/testers.md
+> Start here - https://github.com/CNCTrix/yudx-klipper/blob/v0.1.0-test/docs/testers.md
 > Release - https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test
 > Machine - https://github.com/dumplinglab/YUDX-tool-changer
 > Report  - https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml
