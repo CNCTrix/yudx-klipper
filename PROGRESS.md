@@ -19,13 +19,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Virtual helpers exist: `prepare.py`, `yudx.test`, `check_conflicts.py`, `convert_config.py`, Docker UI guide.
 - Verified locally: `prepare.py`, converter and conflict checker exit 0 on the SV08 example; converted copy reports zero clashes.
 - `AGENTS.md` now includes multi-agent rules: pull first, one topic per commit, never force-push, and use `PROGRESS.md` as the shared handoff.
-- Documentation audit (R20): Fly-Lite-in-USB statements removed from `README.md`,
-  `mcu/`, `wiring/README.md` and both `*.cfg.example` files; no config change.
+- Documentation audit (R20): Fly-Lite-in-USB statements removed everywhere; no config change.
 - Macro templates corrected for Klipper's Jinja delimiters: Klipper uses `{ ... }` (confirmed in v0.13.0 and master `gcode_macro.py`), but the package used `{{ ... }}` in 249 expressions across 8 config files. All converted; a local compile check of 94 macro bodies passes.
 - README component table: the toolhead connection cell lists only the CAN-via-UTOC/U2C connection and the 24 V source.
-- Formatting sweep (R21): one H1 per file, no skipped heading levels, label
-  pseudo-headings made real, peer table labels bolded alike across `README.md`,
-  `mcu/`, `wiring/` and `Virtual Testing/`. Script check: 0 skips in 17 files.
+- Formatting sweep (R21): one H1 per file, no skipped heading levels, 0 skips in 17 files.
 - Link audit: 0 broken relative links or heading anchors after fixing four stale paths in `Virtual Testing/` left by the R19 folder move. Latest full pass (R61): 30 Markdown files, every relative path and heading anchor, and the four dead links that sweep found are fixed - the step 4 zip URL (missing `.zip`), the archive folder name, and the Mellow and Sexbolt credits links; `real_host/` and `converted/` are generated on purpose.
 - README split (R22): landing page reduced from ~1,170 to 358 lines; seven reference pages added under `docs/` (interfaces, files, macros, printing, hardware, verify, references). All links rebased and audited.
 - `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — published as issues #4-#7; this file stays the source text.
@@ -53,6 +50,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - The test download is `v0.1.0-test` (R57), re-cut for R58, R59, R61 and R62 before
   anything was sent: the invite is an invite, the page is the instructions, and
   that tag is frozen for the window (R52). One release; none marked superseded.
+- Rendered on GitHub at the tag (R62), not just read as source: milestones,
+  steps, links, credits and header all correct; step 3's CAN/USB labels fell past
+  the code block's edge and now sit above each command.
 - Wiring page rebuilt (`wiring/README.md`): schemes A/B/C then one section per
   board (R30); pointers, the invite and the release page stop saying power-and-CAN
   only (R31, R32); the dock row needs a measured Z, 40 mm is an example (R33).
