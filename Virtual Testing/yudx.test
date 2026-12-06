@@ -16,9 +16,9 @@ CONFIG printer.cfg
 SET_KINEMATIC_POSITION X=0 Y=0 Z=0
 
 # Dock calibration gates every movement now, so a change is refused until
-# the dock has been saved. These are test coordinates inside the test
-# printer's envelope.
-SET_DOCK TOOL=0 X=10 Y=100
+# the dock row (including its height) has been saved. These are test
+# coordinates inside the test printer's envelope.
+SET_DOCK_ROW X=10 Y=100 Z=200 PITCH=40
 SET_DOCK TOOL=1 X=50 Y=100
 
 # Config check runs at klippy startup; these exercise the main macros.
