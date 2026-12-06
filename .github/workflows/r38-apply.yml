@@ -109,9 +109,10 @@ jobs:
           python3 /tmp/apply.py
           git rm -q .github/workflows/r38-apply.yml
           changed="$(git status --porcelain | awk '{print $2}' | sort | tr '\n' ' ')"
-          expected="CHANGELOG.md PROGRESS.md docs/hardware.md docs/macros.md docs/printing.md docs/validation.md docs/verify.md "
+          expected=".github/workflows/r38-apply.yml CHANGELOG.md PROGRESS.md docs/hardware.md docs/macros.md docs/printing.md docs/validation.md docs/verify.md "
           test "$changed" = "$expected" || { echo "unexpected change set: $changed"; exit 1; }
           git add -A
+          git diff --cached --stat
           git commit -m "$(printf '%s\n\n%s\n%s' \
             'Give the last bare setting names their exact line' \
             '🤖 Generated with Codebuff' \
