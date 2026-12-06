@@ -1,0 +1,35 @@
+name: R38 apply
+
+# Temporary: applies the r38 patch from the r38/tools branch to main,
+# removes itself, and pushes the result.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply the patch and push to main
+        run: |
+          set -euo pipefail
+          git config user.name "Codebuff"
+          git config user.email "noreply@codebuff.com"
+          git fetch --depth=1 origin r38/tools
+          git show origin/r38/tools:r38/part1 > /tmp/p1
+          git show origin/r38/tools:r38/part2 > /tmp/p2
+          cat /tmp/p1 /tmp/p2 > /tmp/apply.patch
+          echo "e569d7afbe08be5172094eadb70648fca42f4100350f3a68e13896fd8165f876  /tmp/apply.patch" | sha256sum -c -
+          git apply -p1 /tmp/apply.patch
+          git rm -q .github/workflows/r38-apply.yml
+          git add -A
+          git commit -m "$(printf '%s\n\n%s\n%s' \
+            'Give the last bare setting names their exact line' \
+            '🤖 Generated with Codebuff' \
+            'Co-Authored-By: Codebuff <noreply@codebuff.com>')"
+          git push origin HEAD:main
