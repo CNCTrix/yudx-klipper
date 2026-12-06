@@ -89,8 +89,8 @@ mounted tool's offset, so check them again after updating the package.
 **10. Check the heat budget.** `_TCH_POWER_STATUS`
 
 With two tools at temperature, compare the estimated total against what you
-expect. `max_watts` is the soft budget for concurrent ramps and `hard_watts` is
-the ceiling a single ramp may start under.
+expect. `variable_max_watts` is the soft budget for concurrent ramps and
+`variable_hard_watts` is the ceiling a single ramp may start under.
 
 **11. Stress it.** `TOOLCHANGE_DEMO SAMPLES=20`
 
@@ -106,13 +106,13 @@ enough to catch a dock you tuned badly.
   while the carriage is at dock height. This message never appears with
   `variable_dock_mount: 'flying_gantry'`.
 - **"outside the axis limits"** — the standoff or push point is unreachable.
-  Fix the dock X/Y or `dock_clearance`.
+  Fix the dock X/Y or `variable_dock_clearance`.
 - **An extrusion error on a gear move** — check `min_extrude_temp: 0` is present
   in the extruder sections you are actually loading. Editing the repository is
   not the same as editing the copy your printer includes.
-- **The tool does not latch** — check `dock_direction` and `push_distance`, then
-  use `TOOL_ALIGN_START TOOL=n` / `TOOL_ALIGN_DONE` to set that dock from the
-  carriage position.
+- **The tool does not latch** — check `variable_dock_direction` and
+  `variable_push_distance`, then use `TOOL_ALIGN_START TOOL=n` /
+  `TOOL_ALIGN_DONE` to set that dock from the carriage position.
 
 ## After the first change
 

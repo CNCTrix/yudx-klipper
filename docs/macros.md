@@ -21,7 +21,7 @@
 | `COOL_ALL` | Turn all tool heaters off |
 | `RESET_TOOL_STATE` | Declare "no tool mounted" without moving |
 | `SET_WIPE_POS TOOL=n X=… Y=… [DIR=Y-]` | Set/save a tool's dock wiper point and wipe direction (used after every pickup and on RESUME) |
-| `SET_STANDBY_TEMP TOOL=n TEMP=…` | Set/save a tool's standby temperature; `0` restores the global `idle_temp` fallback |
+| `SET_STANDBY_TEMP TOOL=n TEMP=…` | Set/save a tool's standby temperature; `0` restores the global `variable_idle_temp` fallback |
 | `SET_TOOL_SPOOL TOOL=n ID=ID` | Assign a Spoolman spool to a hotend |
 | `CLEAR_TOOL_SPOOL TOOL=n` | Remove a spool assignment |
 | `SET_ACTIVE_SPOOL ID=ID` / `CLEAR_ACTIVE_SPOOL` | Set / clear Spoolman tracking |
@@ -70,9 +70,9 @@ never over the part. All coordinates need printer-specific values.
 | `UNLOAD_FILAMENT [TOOL=n] [TEMP=220] [DISTANCE=50]` | Heat and unload filament; 40-59 mm. Staged retract (default) keeps the gear clamp engaged; `STAGED=0` does one continuous pull. |
 | `FILAMENT_REMOVE [TOOL=n] [TEMP=220] [DISTANCE=150]` | Explicit full-filament removal for spool replacement/hotend service - a different operation from a normal unload. |
 
-`cmd_after_docking` calls `_APPLY_TOOL_SETTINGS`, which applies the stored
-pressure advance and dock LED on every tool change. PA values are saved and
-restored on startup. **Note:** retracting more than ~5 mm opens the YUDX
+`variable_cmd_after_docking` calls `_APPLY_TOOL_SETTINGS`, which applies the
+stored pressure advance and dock LED on every tool change. PA values are saved
+and restored on startup. **Note:** retracting more than ~5 mm opens the YUDX
 gears — intentional when unloading.
 
 See [`integrations/README.md`](../integrations/README.md) for optional KAMP

@@ -58,8 +58,9 @@ No external project is needed. `toolchanger/06_maintenance.cfg` has:
 
 - `_TCH_PA` with `variable_pa_t0` … `variable_pa_t7`
 - `SET_TOOL_PA TOOL=n ADVANCE=0.04`
-- `_APPLY_TOOL_SETTINGS`, called from `cmd_after_docking` after **every**
-  tool change, which applies the saved value to the correct `[extruderN]`
+- `_APPLY_TOOL_SETTINGS`, called from `variable_cmd_after_docking` after
+  **every** tool change, which applies the saved value to the correct
+  `[extruderN]`
 
 Assignments are saved in `variables.cfg` and restored on startup. Tune each
 hotend with a real print; values are per-tool because filament and hotends

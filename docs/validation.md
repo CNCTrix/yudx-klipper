@@ -57,8 +57,8 @@ ready in Mainsail/Fluidd. Record the exact error text if it is not.
 Expected: a header with `tools=8 direction=… clearance=… push=… mount=… z=…
 current=T-1` (`z=unset` until the row is saved, and it stays unset with
 `variable_dock_mount: 'flying_gantry'`, which needs no dock height), then one
-line per tool. The shipped example row (`dock_origin` X10 Y0, pitch 40) steps
-40 mm: T0 X10, T1 X50 …
+line per tool. The shipped example row (`variable_dock_origin` X10 Y0, pitch
+40) steps 40 mm: T0 X10, T1 X50 …
 T7 X290, at the same Y, each marked `(row)` - but those are example numbers,
 not your machine's. After `SET_DOCK_ROW` the lines show your measured row.
 Record the whole list - a dock that is off by one pitch is a setup error, not
@@ -104,8 +104,8 @@ _TCH_POWER_STATUS
 ```
 
 Expected: `est …/100 W (hard 115) | ramping 0/2 | holding: T…`. The estimate is
-PWM × `heater_watts` (48), so two hot tools at steady state should read well
-under 100 W. Record the line verbatim.
+PWM × `variable_heater_watts` (48), so two hot tools at steady state should
+read well under 100 W. Record the line verbatim.
 
 **2.4 The fuse, measured.** Queue all eight and clamp the 24 V heater feed:
 
@@ -142,13 +142,14 @@ TEST_DOCK TOOL=0 DRY=1
 ```
 
 Expected: `TEST_DOCK T0 start=(…) push=(…) dry=1` then `done`, with the standoff
-`dock_clearance` (50 mm) from the dock centre on the `dock_direction` side. For
+`variable_dock_clearance` (50 mm) from the dock centre on the
+`variable_dock_direction` side. For
 the shipped row and `Y+`, that is start Y −50 and push Y +1. On a frame-mounted
 row the head goes to the saved dock height before it travels: a `dock height is
 not set` refusal is the correct answer until `SET_DOCK_ROW Z=…` has been run.
 With `variable_dock_mount: 'flying_gantry'` there is no Z move and no such
-refusal. With the placeholder row (`dock_origin` Y = 0) the standoff is off
-the bed, so
+refusal. With the placeholder row (`variable_dock_origin` Y = 0) the standoff
+is off the bed, so
 `Move out of range` is also correct until the real row is saved. Record both
 points and the Z used (none for a gantry mount).
 
@@ -234,8 +235,9 @@ preheat lead time exists for - increase `--lead` if it happens.
 **5.2 Pause and resume.** `PAUSE` mid-print, wait a minute, `RESUME`.
 
 Expected: `PAUSE` docks the mounted tool (ooze lands on its blocker) and drops
-the other used tools to `idle_temp` (170 °C by default); `RESUME` picks the tool
-up, purges 10 mm at its wiper, and returns to the paused position. Record the
+the other used tools to `variable_idle_temp` (170 °C by default); `RESUME`
+picks the tool up, purges 10 mm at its wiper, and returns to the paused
+position. Record the
 position error after resume (measure a mark on the print) and whether the purge
 happened.
 
