@@ -60,7 +60,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Tester-page invite now carries the release and issue links inline.
 - Wiring page rebuilt (`wiring/README.md`): title covers USB and direct wiring,
   order is schemes A/B/C then one section per board. Recorded as R30.
-- Pointer pages, the tester invite and the release page no longer describe the wiring as power-and-CAN only (R31, R32).
+- Pointer pages, the tester invite and the release page no longer describe the wiring as power-and-CAN only (R31, R32); the dock row now needs a measured Z, the tester jogs dock 1 into place instead of typing a guess, and 40 mm is labelled an example (R33).
 
 ## Known limits / bugs
 
