@@ -54,6 +54,7 @@ always resolves to the docs a tester actually downloads.
 | R30 | 2026-12-06 | `v0.1.0-test` | Wiring page rebuilt: new title, three schemes in order, then one section per board |
 | R31 | 2026-12-06 | `v0.1.0-test` | Pointer pages and conversion step 4 no longer describe the wiring guide as CAN-only |
 | R32 | 2026-12-06 | `v0.1.0-test` | Invite and release page describe the wiring the same way as the guide |
+| R33 | 2026-12-06 | `v0.1.0-test` | Dock row carries a measured height; dock 1 is found by jogging; 40 mm labelled an example |
 
 ---
 
@@ -359,5 +360,45 @@ CAN-only summary of a page whose first scheme is direct wiring.
 
 Why: the invite and the release page are the first things a tester reads, and
 they were still framing the package around one board's bus.
+
+## R33 — The dock row carries its height (2026-12-06, shipped in `v0.1.0-test`)
+
+- **Z was missing from the row.** `SET_DOCK_ROW` wrote X, Y and the pitch and
+  nothing else. `variable_dock_position_z` existed but could only be edited in
+  `00_config.cfg`, was never persisted, and the shipped file had
+  `dock_fixed_to_gantry: True`, which skips Z entirely. The YUDX docks hang off
+  the printer frame, so with that default a change would have entered the dock
+  at whatever Z the print was at. The shipped value is now `False` with
+  `dock_position_z: None`; `SET_DOCK_ROW X=.. Y=.. Z=..` saves the height (one
+  value for the row, because all eight docks share a rail) to `save_variables`
+  as `dock_z`, restores it on startup, and `TOOLCHANGER_STATUS` prints it
+  (`z=unset` when it is missing).
+- **A row without a height is refused.** `CHANGE_TOOL` and `TEST_DOCK` stop with
+  "dock height is not set" and name the fix, instead of docking at printing
+  height. `SET_DOCK` also takes an optional `Z=` (the shared height), so an
+  uneven row set dock by dock can still carry it. `TEST_DOCK` goes to the saved dock Z before it travels and
+  `TOOL_ALIGN_START` drops to that height after the lateral move, so a hand
+  alignment only needs X/Y jogging. `TOOL_ALIGN_DONE` now saves the height too,
+  so an operator who jogs into a dock saves X, Y and Z without typing numbers.
+- **The tester flow finds dock 1 instead of guessing it.** Step 8 of
+  `docs/testers.md` fits T0 by hand, homes, jogs the carriage into dock 1 with
+  the Mainsail/Fluidd Move panel, reads X/Y/Z from the position display and
+  saves the row. The same requirement is in `docs/first-change.md`,
+  `docs/verify.md`, `conversion/README.md`, `README.md` and
+  `Virtual Testing/REAL_PRINTER.md`.
+- **40 mm is an example, not a fact.** Neither the upstream Klipper example nor
+  its RRF macros state a dock pitch: the Klipper example carries one placeholder
+  dock per tool (`{'x': 10.0, 'y': 0.0}` for T0) and `tpost0.g` moves to a single
+  X value per tool. The 40 came from this package's example row. The config
+  comment, `docs/testers.md`, `docs/macros.md`, `docs/validation.md`,
+  `04_nozzle.cfg` and `configure.py --help` now say to measure it (dock 2 minus
+  dock 1) and pass it in; the wipe note no longer claims a 40 mm row.
+- `configure.py` gained `--dock-z`, writes it into the copy and warns when it is
+  missing; the unit test covers the substitution. `Virtual Testing/yudx.test`
+  saves a row with a height instead of two per-tool positions.
+
+Why: a dock has three coordinates and the package shipped two. The height
+cannot be inferred from X/Y, and the pitch cannot be inferred from anything -
+both have to come off the machine.
 
 *Entries are appended at the bottom as new revisions land.*
