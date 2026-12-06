@@ -49,7 +49,7 @@ Verify and edit these values for each machine:
 - Dock wiper point and wipe direction for every tool
   (`SET_WIPE_POS TOOL=n X=… Y=… DIR=Y-`), the wipe travel, pass count and
   Z (`variable_wipe_dist` / `_times` / `_z` in `04_nozzle.cfg`) and the
-  prime-tower coordinates (`prime_x/y/z`). Until a tool's wiper is saved,
+  prime-tower coordinates (`variable_prime_x/y/z`). Until a tool's wiper is saved,
   its pickup wipe is skipped rather than run at an unset coordinate.
 - `variable_max_watts`, `variable_hard_watts` and `variable_heater_watts`
   in `_TCH_HEAT_STATE` (`02_setup.cfg`) — the scheduler's estimate of the

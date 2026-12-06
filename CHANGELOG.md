@@ -59,6 +59,7 @@ always resolves to the docs a tester actually downloads.
 | R35 | 2026-12-06 | `v0.1.0-test` | Remaining guides stop assuming frame-mounted docks |
 | R36 | 2026-12-06 | `v0.1.0-test` | Docs name the exact `variable_dock_mount` line |
 | R37 | 2026-12-06 | `v0.1.0-test` | Other settings named by their exact line too |
+| R38 | 2026-12-06 | `v0.1.0-test` | Last bare setting names given their exact line |
 
 ---
 
@@ -484,5 +485,27 @@ string to look for.
 
 Why: the same reason as R36 - a guide should hand you the string that is in the
 file, not the macro's internal variable name.
+
+## R38 — Last bare setting names given their exact line (2026-12-06, shipped in `v0.1.0-test`)
+
+- **A full name scan of the guides found seven more settings written without
+  the `variable_` prefix**, after R37's list: `variable_extruder_open_dist` and
+  `variable_extruder_close_dist` (`docs/hardware.md`), `variable_max_ramping`
+  (`docs/printing.md`, `docs/validation.md`), `variable_prime_x/y/z`
+  (`docs/verify.md`) and `variable_wipe_on_pickup` (`docs/macros.md`).
+  `PROGRESS.md`'s dock notes now use `variable_dock_clearance` and
+  `variable_dock_mount` as well.
+- **The scan found nothing else.** Every `variable_…` name, every
+  `[gcode_macro …]` name and every `NAME=` parameter in the guides was compared
+  against `toolchanger/*.cfg`: all 76 variables, all 80 macros and every
+  documented macro parameter exists. The remaining capitalised words are Klipper
+  commands, slicer placeholders, pin names or external tools, not this package's
+  settings. Per-tool fields such as `standby_temp` and `spool_id` stay bare
+  because that is how their macros read them.
+- Only names changed: values, defaults and macro behaviour are untouched.
+
+Why: R36 and R37 fixed the names they found by hand; a mechanical scan of the
+whole tree is what proves the guides no longer hand a reader a string that is
+not in the file.
 
 *Entries are appended at the bottom as new revisions land.*

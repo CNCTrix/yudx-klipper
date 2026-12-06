@@ -113,7 +113,8 @@ read well under 100 W. Record the line verbatim.
 SCHEDULE_HEAT TOOLS="0,1,2,3,4,5,6,7" TARGETS="220,220,220,220,220,220,220,220"
 ```
 
-Expected: never more than two heaters ramping at once (`max_ramping: 2`), the
+Expected: never more than two heaters ramping at once
+(`variable_max_ramping: 2`), the
 rest queued; draw stays under 5 A, and two ramping 48 W heaters are about 4 A at
 24 V. Record peak amps and the 10-second average while ramping, plus how many
 heaters were ramping when the peak occurred. `STOP_STANDBY` empties the queue.

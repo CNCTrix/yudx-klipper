@@ -65,8 +65,9 @@ The YUDX has no second motor to release a head. The same stepper drives the
 filament and the tool change, through a **one-way bearing in the drive gear**:
 about the first 3 mm of retraction behaves like a normal extruder, and past that
 the bearing locks and the pinion drives a rack that swings the extruder open.
-Extruding again clamps it shut. That is why `extruder_open_dist` (5 mm) and
-`extruder_close_dist` (6 mm) are what they are, and why a deep retract —
+Extruding again clamps it shut. That is why `variable_extruder_open_dist` (5 mm)
+and `variable_extruder_close_dist` (6 mm) are what they are, and why a deep
+retract —
 `UNLOAD_FILAMENT`, `FILAMENT_REMOVE` — can release the tool: it is the same
 mechanism.
 

@@ -36,8 +36,8 @@ ready when its `T` command arrives. The tool that was just docked drops back to
 a tool completely if `TOOLS_ORDER` shows it is finished.
 
 The scheduler (`_TCH_HEAT_TICK`) estimates live draw from each heater's PWM and
-caps it at `variable_max_watts` (100 W), with `max_ramping` (two) as a hard
-count limit. A ramp is charged only for the extra it adds over holding, and if
+caps it at `variable_max_watts` (100 W), with `variable_max_ramping` (two) as a
+hard count limit. A ramp is charged only for the extra it adds over holding, and if
 holding alone leaves no room, one ramp may still start under
 `variable_hard_watts` (115 W, below the fuse limit) so a many-tool print never
 stalls its preheat queue. The initial
