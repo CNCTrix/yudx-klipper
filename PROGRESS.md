@@ -19,10 +19,13 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Virtual helpers exist: `prepare.py`, `yudx.test`, `check_conflicts.py`, `convert_config.py`, Docker UI guide.
 - Verified locally: `prepare.py`, converter and conflict checker exit 0 on the SV08 example; converted copy reports zero clashes.
 - `AGENTS.md` now includes multi-agent rules: pull first, one topic per commit, never force-push, and use `PROGRESS.md` as the shared handoff.
-- Documentation audit (R20): statements implying Fly Lite USB mode were removed from `README.md`, `mcu/README.md`, `mcu/usb.cfg.example`, `mcu/mixed.cfg.example` and `wiring/README.md`; short "not with the Fly Lite" restrictions kept where needed. No config behaviour changed.
+- Documentation audit (R20): Fly-Lite-in-USB statements removed from `README.md`,
+  `mcu/`, `wiring/README.md` and both `*.cfg.example` files; no config change.
 - Macro templates corrected for Klipper's Jinja delimiters: Klipper uses `{ ... }` (confirmed in v0.13.0 and master `gcode_macro.py`), but the package used `{{ ... }}` in 249 expressions across 8 config files. All converted; a local compile check of 94 macro bodies passes.
 - README component table: the toolhead connection cell lists only the CAN-via-UTOC/U2C connection and the 24 V source.
-- Formatting sweep (R21): one H1 per Markdown file, no skipped heading levels, standalone label pseudo-headings converted to real headings, and peer table labels given consistent bold emphasis across `README.md`, `mcu/`, `wiring/` and all `Virtual Testing/` guides. Script check: 0 heading-level skips across 17 Markdown files.
+- Formatting sweep (R21): one H1 per file, no skipped heading levels, label
+  pseudo-headings made real, peer table labels bolded alike across `README.md`,
+  `mcu/`, `wiring/` and `Virtual Testing/`. Script check: 0 skips in 17 files.
 - Link audit: 0 broken relative links or heading anchors after fixing four stale paths in `Virtual Testing/` left by the R19 folder move. Latest full pass: 25 Markdown files, 138 links (97 local), every heading anchor, file path and cited `variable_…` name resolved; `real_host/` and `converted/` are generated on purpose.
 - README split (R22): landing page reduced from ~1,170 to 358 lines; seven reference pages added under `docs/` (interfaces, files, macros, printing, hardware, verify, references). All links rebased and audited.
 - `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — published as issues #4-#7; this file stays the source text.
@@ -77,9 +80,11 @@ State when these agent files were added: `main` at commit `f9c497d`.
   run-on bullets above can be split instead of squeezed.
 - Issue #7, the release notes and the tester page all use the invites' eight
   milestones, and the page gained the verification step it was missing (R49, R50).
-- Testers report through `.github/ISSUE_TEMPLATE/hardware-validation.yml`, and
-  the page sends them there with the build named (R51). The tag then stopped
-  moving for the window (R52).
+- Testers report through `.github/ISSUE_TEMPLATE/hardware-validation.yml` only:
+  the page, issue #7, the release body and the three invites all send them there,
+  with the build named, and none offers a comment alternative (R51, R54). The tag
+  stopped moving for the window (R52), and every link to the tester page points
+  at `blob/v0.1.0-test/` so it matches that download (R53).
 
 ## Known limits / bugs
 
@@ -96,4 +101,4 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Exact next step
 
-Validate on a real machine: work through `docs/first-change.md`, then `docs/validation.md`, and report with the hardware validation form - no tester has reported yet, and issue #7's only comment is still the runbook cross-post. If a Linux/Docker host is available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`. Change this repo only from verified logs.
+Validate on a real machine: work through `docs/first-change.md`, then `docs/validation.md`, and report with the hardware validation form (issue #7 no longer takes reports). No tester has reported yet; its only comment is still the runbook cross-post. If a Linux/Docker host is available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`. Change this repo only from verified logs.

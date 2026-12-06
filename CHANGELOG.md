@@ -75,6 +75,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R51 | 2026-12-06 | `v0.1.0-test` | Hardware validation reports arrive through an issue form |
 | R52 | 2026-12-06 | this entry | `v0.1.0-test` is frozen for the whole test window |
 | R53 | 2026-12-06 | this entry | The tester page is linked at the frozen tag, not `main` |
+| R54 | 2026-12-06 | this entry | Reports go through the form only, not into issue #7 |
 
 ---
 
@@ -827,5 +828,19 @@ tester downloaded.
 
 Why: the instructions and the download have to be the same tree for the length
 of the window, and a pinned link is cheaper than remembering not to edit.
+
+## R54 — Reports go through the form only, not into issue #7 (2026-12-06, this entry)
+
+Issue #7 and the release body still offered a comment as a way to report, and the
+technical invite said so outright ("if you'd rather just comment"). That is the
+one thing a report form cannot fix: a report in a comment arrives in whatever
+shape the commenter chose.
+
+Both now send reports to the form and say what the form asks for, and the three
+invites dropped the comment alternative and the "Discussion: #7" link beside it.
+Issue #7 stays as the record of the limit, with the milestone list and the
+warning against reporting a simulated result as a hardware result.
+
+Why: one channel is only one shape if there is no second channel.
 
 *Entries are appended at the bottom as new revisions land.*

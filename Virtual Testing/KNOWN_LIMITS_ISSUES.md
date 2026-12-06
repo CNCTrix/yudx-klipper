@@ -20,17 +20,22 @@ discovery and UUID labelling, dock alignment and `TEST_DOCK`, gear E-moves and
 nozzle offsets, tool-change timing and the JIT preheat, and probe homing / QGL /
 bed mesh.
 
+**Reports go through the form, not this thread.** The
+[hardware validation form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml)
+asks the same questions in the same order, so reports can be compared rather than
+read one at a time; this issue records the limit itself.
+
 **Report by milestone.** The invites and `docs/testers.md` number the work the
-same way, so the issue asks which one was reached: build the machine; wire it,
+same way, so the form asks which one was reached: build the machine; wire it,
 power off; flash the boards and record their IDs; install the settings; set the
 dock row; check the per-printer values; first cold tool change; measure the
 heater current. Milestones 1 and 2 are the reporter's own machine, so they are
 reported only if the docs disagreed with it.
 
-**What to report:** the milestone number, board set and firmware, the Klipper
-version, the package version, the exact command, expected vs actual, pass or
-fail, the full console output as text, and the milestones not done. Do not
-report a simulated result as a hardware result.
+**What the form asks for:** the milestone number, board set and firmware, the
+Klipper version, the build, heater rating, the measured current, the exact
+command, expected vs actual, pass or fail, the full console output as text, and
+the milestones not done. Do not report a simulated result as a hardware result.
 
 
 ## 2 — Opt-in features untested on hardware
