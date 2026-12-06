@@ -81,11 +81,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
 ## Known limits / bugs
 
 - CI is green on every push since R43: dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test pass, and the 16 unit tests in `Virtual Testing/tests/` pass locally on Python 3.15.2. `v0.1.0-test` is frozen for the test window (R52) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
-- The frozen zip's own `docs/testers.md` (`fd65a5b`) differs from `main` by one
-  line: its copy-paste block says `blob/main` for "Start here". Not worth a
-  `v0.1.1-test` - the live page it names is identical apart from that pointer and
-  the chat invites carry the tag URL. Cut `v0.1.1-test` only when a tester
-  instruction itself has to change.
+- The frozen zip's `docs/testers.md` (`fd65a5b`) differs from `main` by one line:
+  its copy-paste block says `blob/main` for "Start here". Not worth `v0.1.1-test`
+  until a tester instruction itself changes; the chat invites carry the tag URL.
 - This workspace has Python 3.15 but no WSL, Docker, gcc/make or GitHub token. `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - `gh` 2.106.1 is installed (`C:\Program Files\GitHub CLI\`, on the machine PATH for new shells) and was already authenticated as CNCTrix from the keyring, so full logs are reachable with `gh run view <id> --log-failed`; the git credential helper is still `manager`, untouched. Only the dictionary build and the smoke test annotate their last 25 error lines as public check-run annotations, which answer the common failure with no tool at all.
 - No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests.
