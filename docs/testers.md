@@ -78,8 +78,10 @@ AliExpress](https://www.aliexpress.com/item/3256813129964405.html) comes in
 basic, expansion and all-inclusive versions - but check what is in the box
 against the published bill of materials, because kit contents change between
 sellers and revisions. Come back when the tool changer moves freely by hand, all
-eight docks are fitted where the assembly guide puts them, and the printer homes
-and moves under its existing configuration. A Klipper conversion cannot fix a
+eight docks are fitted where the assembly guide puts them (in one of the three
+mountings in [Hardware](hardware.md#where-the-docks-can-go) - `dock_mount` in
+the settings says which), and the printer homes and moves under its existing
+configuration. A Klipper conversion cannot fix a
 mechanical problem, and it will hide one.
 
 **2. Wire it, with the power off.** [Wiring and power](../wiring/README.md) has
@@ -161,6 +163,14 @@ tool is sitting in the first dock exactly the way it sits when you place it
 there by hand. Use 10 mm to get close, then 1 mm. Nothing is printing, so the
 printer moves only when you press something.
 
+Which height you need depends on where the docks are bolted. `dock_mount` in
+`toolchanger/00_config.cfg` says so, and there are three choices:
+`'flying_gantry'` (the docks ride on the moving gantry and travel up and down
+with it), `'fixed_gantry'` (the gantry does not move, the bed moves in Z, and
+the docks are bolted to the frame) and `'frame_front_top'` (docks on the front
+of the frame near the top, the shipped default). With `'flying_gantry'` there
+is no dock height to read or save; with either of the other two it is required.
+
 Above those buttons the printer shows its position - X, Y and Z. Write all three
 down: that is the middle of the first dock, and the height the docks sit at.
 Then type this in the console box, with your own numbers, and press Enter:
@@ -171,7 +181,9 @@ SET_DOCK_ROW X=10 Y=200 Z=200 PITCH=40
 
 - `X` and `Y` are the middle of the first dock.
 - `Z` is the dock height you just read. All eight docks are on the same rail,
-  so they share one height - that is why there is one Z, not eight.
+  so they share one height - that is why there is one Z, not eight. With
+  `'flying_gantry'` leave it out: the docks move with the head, so there is no
+  height to save.
 - `PITCH` is the distance from the middle of dock 1 to the middle of dock 2,
   measured along the rail. Measure it with a ruler, or dock the carriage in
   dock 2 by hand and subtract the two X values. **The 40 in the example is only
@@ -180,8 +192,9 @@ SET_DOCK_ROW X=10 Y=200 Z=200 PITCH=40
   instead, with `SET_DOCK TOOL=n X=… Y=…` for each; add `Z=…` to the first one
   and the height is saved for all of them.
 
-It answers with eight lines, one per tool. It refuses to save without a Z,
-because a row with no height would try to change tools at printing height.
+It answers with eight lines, one per tool. For a frame-mounted row it refuses
+to save without a Z, because a row with no height would try to change tools at
+printing height.
 Until the row is saved, changing tools is refused with a message about the
 dock not being calibrated - that is the safety catch working, not a fault.
 
@@ -230,8 +243,9 @@ good report.
 - **Tool changes refused, "dock is not calibrated".** You have not run
   `SET_DOCK_ROW` yet. See step 8.
 - **Tool changes refused, "dock height is not set".** The row was saved without
-  a Z. Re-run `SET_DOCK_ROW` with the dock height in it; the change is refused
-  rather than made at printing height.
+  a Z on a frame-mounted setup. Re-run `SET_DOCK_ROW` with the dock height in
+  it; the change is refused rather than made at printing height. This message
+  never appears with `dock_mount: 'flying_gantry'`.
 - **The dock row is off the bed.** The shipped row is a placeholder (Y = 0, and
   no height), so the standoff point can be outside the axis limits. Saving your
   real row fixes it; the bounds check says which coordinate and which limit.

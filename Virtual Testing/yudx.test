@@ -21,6 +21,16 @@ SET_KINEMATIC_POSITION X=0 Y=0 Z=0
 SET_DOCK_ROW X=10 Y=100 Z=200 PITCH=40
 SET_DOCK TOOL=1 X=50 Y=100
 
+# Option 1 (docks on the flying gantry) needs no row height: switch the mount,
+# clear the saved height, save the row without Z and dry-run one dock, then
+# put the frame-mounted row back for the changes below.
+SET_GCODE_VARIABLE MACRO=_TOOLHEAD_CFG VARIABLE=dock_mount VALUE="'flying_gantry'"
+SET_GCODE_VARIABLE MACRO=_TOOLHEAD_CFG VARIABLE=dock_position_z VALUE=None
+SET_DOCK_ROW X=10 Y=100 PITCH=40
+TEST_DOCK TOOL=0 DRY=1
+SET_GCODE_VARIABLE MACRO=_TOOLHEAD_CFG VARIABLE=dock_mount VALUE="'frame_front_top'"
+SET_DOCK_ROW X=10 Y=100 Z=200 PITCH=40
+
 # Config check runs at klippy startup; these exercise the main macros.
 TEST_DOCK TOOL=0 DRY=1
 CHANGE_TOOL TOOL=1

@@ -56,11 +56,11 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - The `v0.1.0-test` prerelease (id `470736257`) serves its zip from the tag of
   the same name; the tag is moved on every change a tester reads, so the
   download always matches the docs it links to.
-- Recorded in `CHANGELOG.md` as R28.
-- Tester-page invite now carries the release and issue links inline.
+- Recorded in `CHANGELOG.md` as R28; the tester-page invite now carries the release and issue links inline.
 - Wiring page rebuilt (`wiring/README.md`): title covers USB and direct wiring,
   order is schemes A/B/C then one section per board. Recorded as R30.
 - Pointer pages, the tester invite and the release page no longer describe the wiring as power-and-CAN only (R31, R32); the dock row now needs a measured Z, the tester jogs dock 1 into place instead of typing a guess, and 40 mm is labelled an example (R33).
+- Dock mounting is `dock_mount`: `flying_gantry`, `fixed_gantry` or `frame_front_top`; a gantry-mounted row needs no dock height (R34).
 
 ## Known limits / bugs
 

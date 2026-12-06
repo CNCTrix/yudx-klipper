@@ -4,6 +4,34 @@ Power distribution, USB and CAN routing, grounding and termination are in
 [wiring/README.md](../wiring/README.md). This page covers fans, the Z probe and
 the two calibrations you run on the machine.
 
+## Where the docks can go
+
+Three mountings are supported. They differ in one thing the macros must know:
+whether the docks move with the gantry in Z. `dock_mount` in `_TOOLHEAD_CFG`
+(`00_config.cfg`) selects the one your machine has.
+
+1. **On the flying gantry** (`dock_mount: 'flying_gantry'`). The docks are
+   bolted to the moving gantry, so they rise and fall with it. The head and the
+   dock are always at the same height, no Z move is made before docking, and
+   the row needs only X, Y and the pitch - the saved dock height is ignored.
+2. **On the frame of a fixed-gantry printer** (`dock_mount: 'fixed_gantry'`).
+   The X/Y gantry does not move and the bed moves in Z, so the docks are bolted
+   to the frame at whatever height the row sits. The dock height is absolute
+   and required: `SET_DOCK_ROW X=… Y=… Z=… PITCH=…`.
+3. **On the front of the frame, near the top** (`dock_mount:
+   'frame_front_top'`, the shipped default). StealthChanger-style: the docks
+   hang on the front extrusion of a flying-gantry printer, clear of the gantry's
+   travel. The docks are fixed to the frame, so the height is absolute and
+   required, exactly as in option 2.
+
+Options 2 and 3 run the same motion - only the physical place differs, and the
+numbers you jog to. In all three, dock 1's X/Y and the pitch are measured on the
+machine the same way ([For testers](testers.md), step 8).
+
+Whichever you pick, the docks must stay clear of the gantry, the toolhead and
+the umbilical through the machine's full travel, and a docked tool must clear
+the bed and the part at dock height.
+
 ## Fans
 
 | Fan | Trigger | Notes |
