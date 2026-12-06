@@ -29,6 +29,36 @@
 Dock positions and offsets saved with `SET_DOCK` / `SAVE_TOOL_OFFSET` are
 persisted in `save_variables` and restored automatically on startup.
 
+## Tool selection and print lifecycle
+
+| Command | Purpose |
+|---|---|
+| `T0` … `T7` | Mount that tool: the per-tool macro calls `CHANGE_TOOL TOOL=n`, then sets the Spoolman active spool when one is assigned. No parameters. |
+| `CHANGE_TOOL TOOL=n` | Dock the mounted tool and mount Tn; `TOOL=-1` docks without picking up a new tool. `TOOL` is the only parameter and must be given (`-1` to T7). |
+| `PARK_TOOL` | Dock the mounted tool; the same as `CHANGE_TOOL TOOL=-1`. No parameters. |
+| `SET_CURRENT_TOOL TOOL=n` | Declare a tool mounted by hand: saves it as the current tool, zeroes the gcode offset and does not move. `TOOL=-1` declares none. |
+| `END_PRINT [X=0] [Y=0] [Z=20]` | Park the still-hot tool, stop the heating queue, switch off bed and tool heaters and the part fan, then move to `X`/`Y` at height `Z`. |
+| `CLEAR_PAUSE` | Clear the host's pause state and the toolchanger crash flag; Klipper's own `CLEAR_PAUSE` still runs (this macro renames it to `BASE_CLEAR_PAUSE`). |
+
+`START_PRINT` reads the slicer values `BED_TEMP=60`, `EXTRUDER_TEMP=220`,
+`INITIAL_TOOL=0`, `TOOLS_ORDER=''`, `ADAPTIVE_MESH=0`, `PRIME=0`,
+`STANDBY_ALL=0` and `STANDBY_TEMP=180`, plus per-tool temperatures
+(`EXTRUDER_TEMP`, `EXTRUDER1_TEMP` … and `T0_TEMP`, `T1_TEMP` …). When no
+per-tool value is above 0, it falls back to `TOOLS=1`, then `FILAMENTS=` and
+`COLORS=`, and clamps the count to the number of tools. See
+[`printing.md`](printing.md) for what it does with each tool.
+
+Macros whose names start with `_` — `_TOOLHEAD_CFG`, `_VARS_T0` … `_VARS_T7`,
+`_CONFIG_CHECK_END`, `_PRINT_CONFIG_ERROR`, `_TOOLCHANGER_DOCK_LOAD_TOOL`,
+`_APPLY_TOOL_SETTINGS`, `_TCH_NOZZLE_CFG`, `_TCH_PRINT_STATE`,
+`_TCH_WIPE_AT_DOCK`, `_TCH_RESUME_PREP`, `_TCH_HEAT_STATE`,
+`_TCH_PREHEAT_NEXT`, `_TCH_POST_DOCK_COOL`, `_TCH_PA`, `_TCH_CRASH_STATE`,
+`_TCH_CRASH_PAUSE`, `_TCH_CRASH_RESUME`, `_TCH_CANCEL_CLEANUP`,
+`_TCH_TEST_ASSERT_TEMP` and `_TCH_TEST_ASSERT_QUEUE` — are internal: the
+macros above call them, and you should not run them by hand. `_TCH_HELP` and
+`_TCH_POWER_STATUS` are the two exceptions, listed above because they are
+meant to be typed.
+
 ## Additional macro suites
 
 ### Tier 1 — daily use
