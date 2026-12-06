@@ -31,36 +31,6 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 - End-of-session status: CI run `c0f503e` still fails with exit 255 in `test_klippy.py`; the filtered annotations show only `Test case ... FAILED` and the startup tail, so the remaining Klippy error is still unidentified. Dictionary builds, `prepare.py`, Jinja compilation and virtual config/MCU setup all pass; the failure is in the smoke-test commands.
 
-## REA trial (2026-12-04)
-
-- `reverse-engineer-anything` skill loaded; REA MCP server registered for OpenCode with a config backup. `binary_session` confirms 263 tools live in this session — no client restart was needed.
-- No native engines (Ghidra, IDA, JADX, Kuna) installed. Browser/JS and artifact inspection tools are available; Chrome is installed on this host for launch-mode browser scenarios.
-- Verified on Windows: launched Chrome with loopback CDP, REA `list_browser_targets` and `inspect_web_page` worked passively on the supplied public page (2,213 DOM nodes, 14 Next.js chunks, storage key names, no network/console events before attach). Evidence `ev_9ba3b18c5b...`.
-- `analyze_web_bundle` also ran on this host (`ev_4bc21ac854...`); it reported bounded unknowns: 30 s per-script deadline on one script and the 512-state alias budget on two others. Static findings are observations/inferences, not observed execution.
-- Temporary debug browser was closed afterwards. No clicks, navigation by REA, or form input were performed.
-- Target identified: the page is a commercial cloud service for iOS simulators, Android emulators and Xcode builds aimed at AI agents, driven by API/SDK/CLI/MCP with browser screen streaming and per-minute billing. User wants an equivalent site published on GitHub Pages in a new repository.
-- Blockers for that request: GitHub Pages is static-only (no backend, simulator fleet, streaming server, auth or billing); `gh` CLI is absent so a remote repo cannot be created here, though git credentials work for the existing CNCTrix repo. Do not copy the target's branding, text or code — build an original equivalent. Scope and empty repo URL await user decision.
-- User later asked to store the new project under `G:\projects`. AGENTS.md rule 1 forbids referencing or writing that path; do not touch it until the user explicitly overrides that rule in chat. Alternative local folder and project name are still needed.
-- Clarified iOS misconception: the inspected service runs simulators and builds apps on cloud Macs; it does not turn a phone plugged into a Windows PC into a build machine. iOS compile/sign needs macOS/Xcode or a cloud Mac build service. Source code can be authored locally; real-device deployment needs an Apple developer account.
-- User's real goal is building an iOS app without needing a modern Mac; they own a 2009 Mac. A 2009 Intel Mac can only run old macOS/Xcode (model-dependent) and cannot build/sign for current iOS versions. Viable paths: write source on Windows and build via cloud Mac/CI (GitHub Actions macOS runner, Codemagic, EAS), or use cross-platform frameworks that still need a cloud macOS build. Need the Mac model and whether the goal is learning or App Store release before planning.
-- User confirmed PWA route and said they already have a project on GitHub called CNC-Pendant; no new local folder is needed. `CNCTrix/CNC-Pendant` (and lowercase variant) return 404 on the public GitHub API, and a name search found no such repo under that account. Need the exact repo URL/owner to read it — it may be private or under a different account.
-- Still unresolved: what the user wants changed/added in CNC-Pendant, and whether GitHub Pages is already enabled for it.
-
-## Craft Anything install (2026-12-04)
-
-- Official repo `storytold/craft-anything` (Apache-2.0, Rust, v0.6.1). Host is Windows x64.
-- CLI at `%LOCALAPPDATA%\CraftAnything\0.6.1\craft-anything-cli.exe`; zip SHA-256 matched `SHA256SUMS.txt`; `doctor` healthy. Skill at `%USERPROFILE%\.agents\skills\craft-anything\`.
-- MCP entry added by hand to `opencode.jsonc` (`mcp --all-tools`); backup `opencode.jsonc.craft-anything.backup`. Only 108 of 323 tools list because Clean room gates everything that reads inside a target; `list_toolsets`/`enable_toolset` do not exist in v0.6.1, Deep mode needs `settings_set deep_mode true` or `--deep`.
-- Decision: REA is the tool of record. `craft-anything` MCP entry is disabled (`"enabled": false`); `opencode mcp list` shows `craft-anything disabled`, `rea connected`. Skill folder left in place for the day it is re-enabled.
-- Missing optional engines: Ghidra, adb, JADX, apktool, Frida, GDB, LLDB, mitmdump, binwalk, unblob, ilspycmd, tshark, objdump, rizin, rtl_433, Vineflower. Chrome and Java found.
-
-## iOS without a new Mac or developer fee (2026-12-04)
-
-- 2009 iMac is a hard ceiling: iMac 9,1 (early/mid 2009) stops at El Capitan 10.11.6; iMac 10,1/11,1 (late 2009) at High Sierra 10.13.6. Best Xcode there is 10.1 (Swift 4.2.1, iOS 12.1 SDK): no SwiftUI, cannot deploy to or provision a modern iPhone. Community Catalina patches reach Xcode 12.4 but the GPU is non-Metal and Xcode is unlikely to be usable on 4 GB.
-- Recommended path, no fee and no Mac: author Swift/SwiftUI on Windows, build an unsigned `.ipa` on GitHub's macOS runner, then Sideloadly on Windows signs it with a free Apple ID over USB. Free unlimited macOS minutes only on public repos (private = 10x minutes, ~200 macOS min/month on Free plan).
-- Free-account limits (Apple, checked 2026-12-04): 7-day profile expiry, 3 apps per device, 3 devices, 10 App IDs per 7 days. No push, iCloud, IAP, Sign in with Apple, associated domains, TestFlight or App Store.
-- Needs Developer Mode on iOS 16+ and trusting the certificate. AltStore/SideStore auto-refresh avoids manual weekly re-signing.
-
 ## 2026-12-05 review fixes (branch fix/toolchange-wipe-standby-preheat, PR #1)
 
 - Four changes applied: per-tool wipe direction (`_VARS_Tn.wipe_dir`, 18 mm /
