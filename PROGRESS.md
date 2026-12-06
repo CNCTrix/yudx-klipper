@@ -74,7 +74,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - The agent line cap for this file is 100 lines, not 80 (R48), so the long
   run-on bullets above can be split instead of squeezed.
 - Issue #7, the release notes and the tester page all use the same eight
-  milestones, and the page gained the verification step it was missing (R49, R50).
+  milestones, the page gained the verification step it was missing, and #7's
+  "For testers" link now points at `blob/main` so testers land on the current
+  page rather than the frozen tag copy (R49, R50).
 - Testers report through `.github/ISSUE_TEMPLATE/hardware-validation.yml` only:
   `README.md`, the page, issue #7, the release body and the one invite all send
   them there, with the build named, and none offers a comment alternative (R51,
@@ -84,9 +86,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
 ## Known limits / bugs
 
 - CI is green on every push since R43: dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test pass, and the 16 unit tests in `Virtual Testing/tests/` pass locally on Python 3.15.2. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
-- A second, docs-only tag existed for a few hours and was folded back into
-  `v0.1.0-test` before anything was sent: one tag, one release, one name (R60).
-  The settings never differed.
+- A second, docs-only tag was folded back into `v0.1.0-test` before anything was
+  sent: one tag, one release, one name, and the settings never differed (R60).
 - This workspace has Python 3.15 but no WSL, Docker or gcc/make (GitHub access arrived later - see the next bullet). `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - `gh` 2.106.1 is installed (`C:\Program Files\GitHub CLI\`, on the machine PATH for new shells) and was already authenticated as CNCTrix from the keyring, so full logs are reachable with `gh run view <id> --log-failed`; the git credential helper is still `manager`, untouched. Only the dictionary build and the smoke test annotate their last 25 error lines as public check-run annotations, which answer the common failure with no tool at all. The browser is signed in to GitHub through Freebuff (6 Dec), so the issue form and web pages can be opened and filled without submitting; do not post comments, issues or settings changes with it. Repository writes still go through `git` and `gh`; the GitHub integration is a second API path that reads files, issues and releases, which is how issue #7 was re-read on 6 Dec. Neither is a browser session, and a sign-in redirect on a web page says nothing about either.
 - No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests; KAMP and filament sensors are opt-in and untested.
