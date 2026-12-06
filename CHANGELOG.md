@@ -92,6 +92,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R68 | 2026-12-06 | `v0.1.0-test` | The download is frozen and the page says only what is true |
 | R69 | 2026-12-06 | `v0.1.0-test` | Report form: links follow the page to `main`; milestone and heater wording clarified |
 | R70 | 2026-12-06 | `v0.1.0-test` | Report form: one question per dropdown, and a build field a zip user can answer |
+| R71 | 2026-12-06 | `v0.1.0-test` | Milestones are checkpoints and steps are the work; no more bracket cross-references |
 
 ---
 
@@ -1114,5 +1115,18 @@ and the page no longer disagree about what to send.
 
 The form is now fifteen elements, ten required. Parsed after editing, because a
 stray colon in this file once invalidated the whole template (R69).
+
+## R71 — The page stops asking testers to translate between two numberings (2026-12-06, no tag move)
+
+The eight milestones each carried "(step 1)", "(steps 4-7)" and so on, so a
+tester who reached step 7 had to work out which milestone that was before they
+could say where they were - and the report form asks for a milestone. The
+brackets are gone. The milestone list is now only checkpoints, one line above the
+steps says the steps are the work and the milestones are what they add up to, and
+the section intro no longer explains brackets that no longer exist.
+
+Nothing renumbered: the milestones stay one to eight, the steps stay one to
+twelve, and the runbook keeps its stages. What changed is that no page asks the
+reader to convert between them.
 
 *Entries are appended at the bottom as new revisions land.*

@@ -15,18 +15,17 @@ the wiring and firmware are done.
 
 ## The eight milestones
 
-The shape of the whole job, so you can see how far you are. The brackets give the
-steps below that cover each one: this list is the overview, and the numbered
-steps are the instructions.
+The shape of the whole job, so you can see how far you are. These are the
+checkpoints; the numbered steps further down are the work that reaches them.
 
-1. **The machine is built** (step 1).
-2. **The Hydra is wired, fused and grounded** (step 2).
-3. **The boards are flashed and their IDs written down** (step 3).
-4. **The settings are on the printer and no blank is left** (steps 4-7).
-5. **The dock row is set from your own measurements** (step 8).
-6. **The values that differ between machines are checked** (step 9).
-7. **The first tool change passes, cold** (step 10).
-8. **All eight heaters run and the current is measured** (step 11).
+1. **The machine is built**.
+2. **The Hydra is wired, fused and grounded**.
+3. **The boards are flashed and their IDs written down**.
+4. **The settings are on the printer and no blank is left**.
+5. **The dock row is set from your own measurements**.
+6. **The values that differ between machines are checked**.
+7. **The first tool change passes, cold**.
+8. **All eight heaters run and the current is measured**.
 
 Then you report what happened (step 12).
 
@@ -77,6 +76,9 @@ need a reflash at all; do not reflash a board that already matches.
   [Print flow](printing.md) when you get to the first print.
 
 ## Step by step
+
+These twelve steps are the work; the eight milestones above are the checkpoints
+they add up to.
 
 ### 1. Start from an assembled machine
 
