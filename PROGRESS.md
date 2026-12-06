@@ -57,6 +57,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
   the same name; the tag is moved on every change a tester reads, so the
   download always matches the docs it links to.
 - Recorded in `CHANGELOG.md` as R28.
+- Tester-page invite now carries the release and issue links inline.
 
 ## Known limits / bugs
 
