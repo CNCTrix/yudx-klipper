@@ -90,6 +90,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R66 | 2026-12-06 | `v0.1.0-test` | The runbook says what to change if the heater peak is above 5 A |
 | R67 | 2026-12-06 | `v0.1.0-test` | The invite asks which wiring scheme, and how reports arrive without a deadline |
 | R68 | 2026-12-06 | `v0.1.0-test` | The download is frozen and the page says only what is true |
+| R69 | 2026-12-06 | `v0.1.0-test` | Report form: links follow the page to `main`; milestone and heater wording clarified |
 
 ---
 
@@ -1069,5 +1070,23 @@ session cannot quietly replace the download testers already have.
 If the settings themselves turn out to be wrong, that is a new tag and a new file
 with its own release notes and a line saying which build testers are on. That was
 the rule for the tag; it now covers the file as well.
+
+## R69 — The report form is checked before anyone is asked to use it (2026-12-06, no tag move)
+
+The form was read field by field and a filled-in report was rendered from dummy
+values, because the live form needs a signed-in session this host does not have.
+The template itself is sound: 13 fields, three dropdowns, required flags on the
+six that matter, a title prefix, and a valid markdown intro.
+
+Two links were wrong. Both pointed at `blob/v0.1.0-test`, which is the older copy
+of the pages: no step anchors, three expected failures instead of five, and the
+download sentence that was corrected in R68. A tester arriving from the current
+page and clicking through the form would have read the superseded text. Both now
+point at `main`.
+
+Two descriptions were ambiguous. The milestone dropdown now says it means the
+eight milestones and not the step numbers, because both are numbered on the page;
+and the heater rating says "unknown" is a valid answer, matching what the Hydra
+field already said and what the current field allows.
 
 *Entries are appended at the bottom as new revisions land.*

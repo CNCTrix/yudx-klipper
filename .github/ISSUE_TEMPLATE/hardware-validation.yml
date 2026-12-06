@@ -7,15 +7,15 @@ body:
       value: |
         Thanks for testing this build on real hardware. This form asks for everything a report needs, in one order, so reports can be read side by side.
 
-        - The steps, in order: [For testers](https://github.com/CNCTrix/yudx-klipper/blob/v0.1.0-test/docs/testers.md)
-        - The runbook behind milestones 7 and 8: [Hardware validation](https://github.com/CNCTrix/yudx-klipper/blob/v0.1.0-test/docs/validation.md)
+        - The steps, in order: [For testers](https://github.com/CNCTrix/yudx-klipper/blob/main/docs/testers.md)
+        - The runbook behind milestone 7 and the heater measurement in 2.4: [Hardware validation](https://github.com/CNCTrix/yudx-klipper/blob/main/docs/validation.md)
         - Nothing here has run on a printer yet, so "it broke at milestone 4" is a useful report, not a bad one.
 
   - type: dropdown
     id: milestone
     attributes:
       label: Last milestone reached
-      description: The eight milestones are the ones "For testers" lists. Say which was the furthest you got.
+      description: The eight milestones, not the step numbers: both are on "For testers". Say which was the furthest you got.
       options:
         - "0 - still building or wiring the machine"
         - "1 - machine built and assembled"
@@ -95,7 +95,7 @@ body:
     id: heaters
     attributes:
       label: Heater rating
-      description: What your hotend heaters are rated at, and how many you fitted.
+      description: What your hotend heaters are rated at, and how many you fitted. "unknown" is a valid answer.
       placeholder: 8 x 40 W
     validations:
       required: true
