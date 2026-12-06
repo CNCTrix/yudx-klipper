@@ -49,10 +49,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - The test download is `v0.1.0-test` (R57), re-cut for R58, R59, R61 and R62 before
   anything was sent: the invite is an invite, the page is the instructions, and
   that tag is frozen for the window (R52). One release; none marked superseded.
-- Before the invites (R63-R67), with the tag unmoved: each tester step is a
-  heading with its own link, five expected failures instead of three, a README
-  banner naming the tag, the zip attached to the release, a heater-current
-  decision table in the runbook, and the wiring question in the invite.
+- Before the invites (R63-R67), tag unmoved: a heading and link per tester step,
+  five expected failures, a README banner naming the tag, the zip attached to the
+  release, a heater-current decision table, and the wiring question in the invite.
 - Rendered on GitHub at the tag (R62), not just read as source: milestones,
   steps, links, credits and header all correct; step 3's CAN/USB labels fell past
   the code block's edge and now sit above each command.
@@ -94,8 +93,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - HelixScreen may not show per-tool mapping for a macro-based changer; Spoolman tracking still works.
 - Converter comments out conflicts; it cannot choose pins, docks, offsets, interface or firmware.
 - Third-party macro packs such as Demon must be disabled, not merged.
-- Historical CHANGELOG entries still mention old folder names; R19 documents the rename.
-- `CHANGELOG.md` split on 2026-12-06: full entries R1-R22 moved to `CHANGELOG-archive.md`; the table and R23 onward stay in `CHANGELOG.md` (R29).
+- `CHANGELOG.md` holds R23 onward; R1-R22 are in `CHANGELOG-archive.md` (R29), and old entries keep old folder names (R19).
 
 ## Exact next step
 
