@@ -61,7 +61,7 @@ of which is wired into the active config:
 | Tool | Measures | Notes |
 |---|---|---|
 | [Axiscope](https://github.com/nic335/Axiscope) | XY (and Z with a switch) | Camera under the nozzle with a crosshair; captures T0, then computes each tool's offset. Needs Klipper Tool Changer, Moonraker, a camera. Conflicts with `probe_multi_axis` in `calibrate_offsets.cfg` — enable one. |
-| [Nudge](https://github.com/zruncho3d/nudge) | XY and Z | ~US$10 printable contact probe; single-microstep XY, less precise in Z, so keep the Omron for Z. No electronics near the bed. |
+| [Nudge](https://github.com/zruncho3d/nudge) | XY and Z | Low-cost printable contact probe; single-microstep XY, less precise in Z, so keep the Omron for Z. No electronics near the bed. |
 | [Sexball](https://stealthchanger.com/hardware/calibration_tools) | XYZ | Sexbolt derivative with an M5 ball; normally-open wiring, so the pin needs `!`. Use a bushing-style Z endstop. |
 
 `optional/calibration.cfg.example` has guarded hooks for any of them. Only one
