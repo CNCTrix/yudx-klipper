@@ -69,6 +69,7 @@ always resolves to the docs a tester actually downloads.
 | R45 | 2026-12-06 | `v0.1.0-test` | Handoffs, agent rules and status point at the current docs |
 | R46 | 2026-12-06 | `09a6c4d` | Python bytecode ignored so test runs leave the tree clean |
 | R47 | 2026-12-06 | `v0.1.0-test` | Tester invites share one structure; the bug list admits its count |
+| R48 | 2026-12-06 | `903067e` | Agent line cap raised to 100 lines; the handoff splits its bullets |
 
 ---
 
@@ -713,5 +714,22 @@ noise a reviewer has to rule out before trusting a diff.
 Why: the invites are read by a stranger deciding whether to spend an evening on
 this, and a heading that miscounts its own list is exactly the detail that makes
 a careful reader trust the rest of the page less.
+
+## R48 — The shared handoff may run to 100 lines (2026-12-06, `903067e`)
+
+- **The line cap moved from 80 to 100**, in `AGENTS.md` rule 3 and in the
+  header of `PROGRESS.md`, so the shared state record has room to explain
+  itself instead of compressing each fact into a fragment.
+- **`PROGRESS.md` was rewritten inside the new room and lands at 98 lines.**
+  The CI run history is now a nested list of the runs that shaped the
+  workflow, and the docs-pass revisions are grouped by area instead of
+  living in one 1,400-character line: wiring and docks (R30-R33), settings
+  named by their exact line (R34-R38), macros (R39-R42), status and handoffs
+  (R43-R45), housekeeping and invites (R46-R47). Every fact survives - the
+  workspace, `gh`, Python and no-hardware limits are word for word.
+- **Nothing a tester reads changed**, so `v0.1.0-test` stayed at `c9bd1aa`.
+
+Why: a cap that is too tight does not shorten the record, it turns each
+bullet into a run-on line that has to be read twice to be believed.
 
 *Entries are appended at the bottom as new revisions land.*
