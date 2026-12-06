@@ -67,6 +67,7 @@ always resolves to the docs a tester actually downloads.
 | R43 | 2026-12-06 | `v0.1.0-test` | README and interfaces page match the dock and hall commands |
 | R44 | 2026-12-06 | `v0.1.0-test` | Status page matches CI; one latch threshold in the docs |
 | R45 | 2026-12-06 | `v0.1.0-test` | Handoffs, agent rules and status point at the current docs |
+| R46 | 2026-12-06 | `09a6c4d` | Python bytecode ignored so test runs leave the tree clean |
 
 ---
 
@@ -673,5 +674,19 @@ failure where the machine is behaving as designed.
 
 Why: the handoffs are sent as-is to strangers, so a stale dock-height rule or a
 claim weaker than the evidence undersells or misleads the first tester.
+
+## R46 — Python bytecode is ignored so test runs leave the tree clean (2026-12-06, `09a6c4d`)
+
+- **`.gitignore` now ignores `__pycache__/` and `*.pyc`.** Running the 16 unit
+  tests left four untracked `__pycache__` directories, and a careless
+  `git add -A` would have committed bytecode. Verified by running the suite:
+  exit 0, `git status` empty afterwards, and `git check-ignore` resolving both
+  patterns.
+- **`PROGRESS.md`** records the rule in its workspace list.
+- No configuration, macro or default changed, and nothing a tester runs is
+  affected, so `v0.1.0-test` did not move.
+
+Why: a dirty tree hides real changes, and bytecode in a config repository is
+noise a reviewer has to rule out before trusting a diff.
 
 *Entries are appended at the bottom as new revisions land.*
