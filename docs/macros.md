@@ -6,8 +6,8 @@
 |---|---|
 | `_TCH_HELP` | Print the command list |
 | `TOOLCHANGER_STATUS` | Show dock positions, offsets and current tool |
-| `SET_DOCK_ROW X=… Y=… [PITCH=40]` | Set/save all eight docks from T0's centre plus the row spacing |
-| `SET_DOCK TOOL=n X=… Y=…` | Set/save one tool's dock, overriding the row |
+| `SET_DOCK_ROW X=… Y=… Z=… [PITCH=…]` | Set/save all eight docks from T0's centre, the dock height and the measured row spacing |
+| `SET_DOCK TOOL=n X=… Y=… [Z=…]` | Set/save one tool's dock, overriding the row; `Z` also saves the shared dock height |
 | `SAVE_TOOL_OFFSET TOOL=n X=… Y=… Z=…` | Save nozzle offsets after calibration |
 | `TEST_DOCK TOOL=n [DRY=1]` | Exercise a single dock move |
 | `OPEN_GEARS` / `CLOSE_GEARS` | Manually open/close the extruder gears |
@@ -40,7 +40,7 @@ persisted in `save_variables` and restored automatically on startup.
 | `TOOLCHANGE_DEMO [SAMPLES=20]` | Random tool-change stress test. |
 | `TEST_ALL_TOOLS [PAUSE_MS=500]` | Pick up every tool in order, then park. |
 | `TOOL_ALIGN_START TOOL=n` | Park and travel to a dock for manual jogging. |
-| `TOOL_ALIGN_DONE TOOL=n` | Save the current X/Y as that dock's position. |
+| `TOOL_ALIGN_DONE TOOL=n` | Save the current X/Y (and the shared dock height) as that dock's position. |
 | `TOOL_ALIGN_TEST TOOL=n` | Dry-run the dock path after alignment. |
 | `PAUSE` / `RESUME` | PAUSE lifts Z, moves aside and **docks the still-hot tool** (the dock's silicone leakage blocker catches ooze; the nozzle never hovers over the part). RESUME re-mounts it, wipes and purges at the dock wiper, restores heater targets through the scheduler and restarts the JIT preheat, then returns to the exact paused position. Defined in `07_recovery.cfg`. |
 | `CANCEL_PRINT` | Stop the heating queue, park the tool (cold tools are heated to the gear minimum first), cool every heater and reset the print/crash state. Defined in `07_recovery.cfg`. |
@@ -48,10 +48,11 @@ persisted in `save_variables` and restored automatically on startup.
 Wiping is automatic: **every pickup is followed by a wipe at that dock's
 wiper strip**. Each tool stores its own wiper point and direction
 (`SET_WIPE_POS TOOL=n X=… Y=… DIR=Y-`); the wipe travels 18 mm in that
-direction, three passes at 250 mm/s, at the Z in `04_nozzle.cfg`. The YUDX
-docks sit 40 mm apart, so a wipe never sweeps across the neighbouring
-dock, and a wipe is skipped with a console message until the tool's wiper
-has been saved. Disable wiping entirely with `wipe_on_pickup: False` in
+direction, three passes at 250 mm/s, at the Z in `04_nozzle.cfg`. The wipe
+travel is shorter than the row spacing (the shipped example spaces docks
+40 mm apart - use your measured pitch), so a wipe never sweeps across the
+neighbouring dock, and a wipe is skipped with a console message until the
+tool's wiper has been saved. Disable wiping entirely with `wipe_on_pickup: False` in
 `_TOOLHEAD_CFG` if the dock approach is not clear on a given machine.
 `PRIME_LINES` is opt-in from `START_PRINT` with `PRIME=1`, and primes at
 the shared prime tower — a start-of-print device at bed height.
