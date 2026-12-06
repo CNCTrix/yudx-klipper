@@ -41,6 +41,15 @@ Open it on a computer rather than the phone app: it says what this build is and
 isn't, the download is there, and it links the page to start from. Everyone has
 the same one, `v0.1.0-test`, and it won't change while people are testing.
 
+**One line back when you reply:** which of the three wirings you have - the stock
+direct wiring, a Mellow Fly Lite with a UTOC, or USB and power with no CAN bus.
+It decides which of my instructions apply to you, and I would like at least one of
+each in the group.
+
+**How it ends.** Report as you go - whenever a milestone passes, or something
+stops you. You don't have to finish: "it got to step 8 and refused" is a useful
+report. There's no deadline; the build stays put until the reports stop coming.
+
 Don't start a print until the page says the first tool change has passed, and
 don't try it on a machine you need working tomorrow. Thanks - even a short report
 helps.
@@ -55,3 +64,6 @@ helps.
   and the wiring. Budget help for those three; the rest genuinely is clicks.
 - Don't send them a second download partway through; the tag is pinned for the
   window.
+- Ask which wiring option they are on and keep a tally; aim for one of each of the
+  three before treating the wiring as covered.
+- Tell them a report can arrive mid-way; nobody is waiting for a finished run.

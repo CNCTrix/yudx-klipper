@@ -88,6 +88,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R64 | 2026-12-06 | `v0.1.0-test` | README says up front that testers are on the tag, not `main` |
 | R65 | 2026-12-06 | `v0.1.0-test` | The zip is attached to the release, so the download link cannot change |
 | R66 | 2026-12-06 | `v0.1.0-test` | The runbook says what to change if the heater peak is above 5 A |
+| R67 | 2026-12-06 | `v0.1.0-test` | The invite asks which wiring scheme, and how reports arrive without a deadline |
 
 ---
 
@@ -1039,5 +1040,17 @@ The numbers are the shipped ones - `variable_max_watts: 100`,
 `variable_hard_watts: 115`, `variable_heater_watts: 48`, `variable_max_ramping: 2`
 against a 5 A time-delay fuse at 24 V - so the table can be checked against the
 files rather than taken on trust.
+
+## R67 — The invite asks the one question that makes reports comparable (2026-12-06, no tag move)
+
+Three wiring schemes with different boards and different failure modes: without
+knowing which one a tester is on, two reports can disagree and both be right. The
+invite now asks for one line - stock direct, Mellow Fly Lite with a UTOC, or USB
+and power with no CAN bus - and the maintainer notes say to aim for one of each
+before calling the wiring covered.
+
+It also says how the test ends now that there is no schedule: report as you go,
+half a run is a report, no deadline, and the build stays put until the reports
+stop. A tester who thinks they must finish sends nothing.
 
 *Entries are appended at the bottom as new revisions land.*
