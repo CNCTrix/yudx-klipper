@@ -115,8 +115,11 @@ Hydra); a fitted toolhead board adds a third.
 Then, with one board plugged in at a time, read its ID:
 
 ```bash
-~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0   # CAN
-ls /dev/serial/by-id/                                            # USB
+# CAN
+~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
+
+# USB
+ls /dev/serial/by-id/
 ```
 
 Write down which ID belongs to which board - the two are otherwise

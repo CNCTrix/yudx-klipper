@@ -83,6 +83,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R59 | 2026-12-06 | `d531eed` | The last three-invite and report-in-#7 references are gone |
 | R60 | 2026-12-06 | `v0.1.0-test` | `v0.1.1-test` folded back: one tag, one release, one name |
 | R61 | 2026-12-06 | `v0.1.0-test` | Link audit: zip URL, archive folder name and two dead credits links fixed |
+| R62 | 2026-12-06 | `v0.1.0-test` | Rendered-page check: the CAN and USB ID commands are labelled above, not past the edge |
 
 ---
 
@@ -968,5 +969,20 @@ invite links answer, and the Mainsail, Klipper, Katapult, Moonraker, Hydra,
 Fluidd, Mainsail-Crew, Spoolman, OrcaSlicer, KAMP and LDO links return 200. The
 AliExpress item and Raspberry Pi documentation answer in a browser but refuse
 this machine, which is bot protection rather than a dead link.
+
+## R62 — Rendered-page check: one code block was hiding which command was which (2026-12-06, shipped in `v0.1.0-test`)
+
+The tester page was read on GitHub at the tag, not just in the source. It renders
+correctly: eight milestones as an ordered list, all twelve steps in order with
+their bold lead-ins, no literal markup anywhere, the zip link downloading and the
+form link opening, the credits list and the GPL line intact, and the page header
+showing `v0.1.0-test`.
+
+One thing was wrong on screen. Step 3's ID commands were one block with the
+`# CAN` and `# USB` comments padded out to the right-hand edge, so at a normal
+window width both comments fell outside the visible area: the two commands looked
+identical, and the one that matters - the CAN query - was the one whose label was
+cut off. Each label is now on its own line above its command, so the block reads
+correctly at any width and the longest line fits without sideways scrolling.
 
 *Entries are appended at the bottom as new revisions land.*
