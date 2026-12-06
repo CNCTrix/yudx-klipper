@@ -52,8 +52,8 @@ direction, three passes at 250 mm/s, at the Z in `04_nozzle.cfg`. The wipe
 travel is shorter than the row spacing (the shipped example spaces docks
 40 mm apart - use your measured pitch), so a wipe never sweeps across the
 neighbouring dock, and a wipe is skipped with a console message until the
-tool's wiper has been saved. Disable wiping entirely with `wipe_on_pickup: False` in
-`_TOOLHEAD_CFG` if the dock approach is not clear on a given machine.
+tool's wiper has been saved. Disable wiping entirely with `variable_wipe_on_pickup: False`
+in `_TOOLHEAD_CFG` if the dock approach is not clear on a given machine.
 `PRIME_LINES` is opt-in from `START_PRINT` with `PRIME=1`, and primes at
 the shared prime tower — a start-of-print device at bed height.
 Mid-print purges (e.g. after RESUME) happen at the dock wiper instead,
