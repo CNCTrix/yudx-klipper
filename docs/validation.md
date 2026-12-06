@@ -177,7 +177,7 @@ Expected: the mechanics take about 4-6 s with these speeds (60 mm/s docking,
 Record the measured time - this is the number the preheat lead time is tuned
 against.
 
-**3.5 Wiper.** `SET_WIPE_POS TOOL=0 X=… Y=… DIR=Y-`, then a change to T0.
+**3.5 Wiper.** `SET_WIPE_POS TOOL=0 X=… Y=… [DIR=Y-]`, then a change to T0.
 
 Expected: three 18 mm passes at Z 2.5 mm, finishing away from the dock and never
 crossing the neighbouring dock (keep the travel under your measured pitch). A
