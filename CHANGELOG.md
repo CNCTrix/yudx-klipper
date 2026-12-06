@@ -93,6 +93,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R69 | 2026-12-06 | `v0.1.0-test` | Report form: links follow the page to `main`; milestone and heater wording clarified |
 | R70 | 2026-12-06 | `v0.1.0-test` | Report form: one question per dropdown, and a build field a zip user can answer |
 | R71 | 2026-12-06 | `v0.1.0-test` | Milestones are checkpoints and steps are the work; no more bracket cross-references |
+| R72 | 2026-12-06 | `v0.1.0-test` | Form opened signed in and filled with dummy values: nothing submitted, one truncated option fixed |
 
 ---
 
@@ -1128,5 +1129,29 @@ the section intro no longer explains brackets that no longer exist.
 Nothing renumbered: the milestones stay one to eight, the steps stay one to
 twelve, and the runbook keeps its stages. What changed is that no page asks the
 reader to convert between them.
+
+## R72 — The report form was finally filled in, and one option was too long for it (2026-12-06, no tag move)
+
+A signed-in session appeared, so the form was opened for real and filled with
+dummy values from top to bottom - milestone 4, eight 48 W heaters, 4.6 A peak, a
+failed dock, console text, the confirmation ticked. Nothing was submitted and no
+issue was created; the tab was closed.
+
+What worked: the template renders, every description shows, the title carries its
+"[hardware validation]" prefix, the build field arrives prefilled with
+`v0.1.0-test`, the new "Package commit or zip" field appears without a required
+mark, the three dropdowns keep their selection, and the page links resolve.
+
+What did not: the chosen toolhead option was cut to "None - the carriage is wired
+straight to the main..." in the closed control, so a tester could not confirm what
+they had picked without reopening the menu. It now reads "None - carriage wired to
+the mainboard", which fits.
+
+Also worth knowing: Create stays enabled with the form incomplete - GitHub only
+complains on the click - so a half-filled report can be sent by accident, and the
+optional fields arrive as "No response" rather than being omitted.
+
+A 404 appears in the browser console on load; it is a GitHub static asset, not
+this template.
 
 *Entries are appended at the bottom as new revisions land.*

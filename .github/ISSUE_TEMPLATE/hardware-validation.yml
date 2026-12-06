@@ -53,7 +53,7 @@ body:
       label: Toolhead board
       description: What is fitted on the carriage. This is a different question from the connection below.
       options:
-        - None - the carriage is wired straight to the mainboard
+        - None - carriage wired to the mainboard
         - Mellow Fly Lite with a FLY-UTOC-1
         - Other toolhead board (say which under "Anything else")
         - Not sure

@@ -52,7 +52,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Before the invites (R63-R71), tag unmoved: a heading and link per tester step,
   five expected failures, a README banner naming the tag, the zip attached then
   frozen (R68), a heater-current table, the wiring question, a form with one
-  question per dropdown, milestones split from steps, docs fixes to the page.
+  question per dropdown, milestones split from steps, docs fixes to the page;
+  the form itself was filled with dummy values and not submitted (R72).
 - Rendered on GitHub at the tag (R62), not just read as source: milestones,
   steps, links, credits and header all correct; step 3's CAN/USB labels fell past
   the code block's edge and now sit above each command.
