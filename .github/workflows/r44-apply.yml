@@ -1,0 +1,163 @@
+name: R44 apply
+
+# Temporary: fixes the stale status and the latch threshold on main, removes
+# itself, and pushes the result.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply the edits and push to main
+        run: |
+          set -euo pipefail
+          git config user.name "Codebuff"
+          git config user.email "noreply@codebuff.com"
+          cat > /tmp/apply.py <<'PY'
+          from pathlib import Path
+
+          edits = {
+              'docs/macros.md': [
+                  (
+                      "and restored on startup. **Note:** retracting more than ~5 mm opens the YUDX\n"
+                      "gears — intentional when unloading.",
+                      "and restored on startup. **Note:** a single retract past ~3 mm starts opening\n"
+                      "the YUDX gears; the macros use `variable_extruder_open_dist` (5 mm) for the\n"
+                      "full open move — intentional when unloading.",
+                  ),
+              ],
+              'docs/verify.md': [
+                  (
+                      "- **Unload retract test (pending):** with a tool mounted, retract\n"
+                      "  5/10/20/40 mm manually and confirm the gear clamp does not release.\n"
+                      "  Until then `UNLOAD_FILAMENT` uses the staged retract by default, and\n"
+                      "  `FILAMENT_REMOVE` is the explicit full-pull operation.",
+                      "- **Unload retract test (pending):** with a tool mounted, retract\n"
+                      "  5/10/20/40 mm in one move and confirm the gear clamp releases at 5 mm —\n"
+                      "  that is already past the ~3 mm point where the one-way bearing locks.\n"
+                      "  That is why `UNLOAD_FILAMENT` uses the staged retract (2.5 mm steps with a\n"
+                      "  0.5 mm reset) and `FILAMENT_REMOVE` is the explicit full-pull operation.",
+                  ),
+              ],
+              'docs/validation.md': [
+                  (
+                      "`UNLOAD_FILAMENT` defaults to a staged retract (2.5 mm steps with a 0.5 mm reset,\n"
+                      "40-59 mm total) because a single long pull can trip the one-way bearing. Verify\n"
+                      "that assumption on the machine: with a tool mounted, retract 5, 10, 20 and 40 mm\n"
+                      "by hand and record at which distance, if any, the gear clamp releases.\n"
+                      "\n"
+                      "Expected with the current design: it does not release at any of those distances.\n"
+                      "If it does, record the distance - it sets the safe step size in\n"
+                      "`UNLOAD_FILAMENT`.",
+                      "`UNLOAD_FILAMENT` defaults to a staged retract (2.5 mm steps with a 0.5 mm reset,\n"
+                      "40-59 mm total) because a single continuous pull past ~3 mm trips the one-way\n"
+                      "bearing and opens the gear clamp. Verify that on the machine: with a tool\n"
+                      "mounted, retract 5, 10, 20 and 40 mm in one move and record where the clamp\n"
+                      "releases.\n"
+                      "\n"
+                      "Expected with the current design: it releases on the first 5 mm pull, which is\n"
+                      "already past the ~3 mm lock point; record the measured distance. A staged step\n"
+                      "plus its reset must stay below it, so the measurement sets the safe step size in\n"
+                      "`UNLOAD_FILAMENT`.",
+                  ),
+              ],
+              'PROGRESS.md': [
+                  (
+                      "- CI Test 1 is still red (exit 255). Do not claim a verified config pass until a run is green.",
+                      "- CI Test 1 is green on `b9620ca` (R43): dictionaries, `prepare.py`, Jinja compile, "
+                      "virtual MCUs and the smoke test all pass. It still says nothing about heat, motion, "
+                      "CAN or fuses.",
+                  ),
+                  (
+                      "- End-of-session status: CI run `c0f503e` still fails with exit 255 in "
+                      "`test_klippy.py`; the filtered annotations show only `Test case ... FAILED` and the "
+                      "startup tail, so the remaining Klippy error is still unidentified. Dictionary "
+                      "builds, `prepare.py`, Jinja compilation and virtual config/MCU setup all pass; the "
+                      "failure is in the smoke-test commands.",
+                      "- End-of-session status: the earlier `c0f503e` failure (exit 255 in "
+                      "`test_klippy.py`) is resolved; the workflow passes on `b9620ca`, the commit the "
+                      "test tag points at.",
+                  ),
+                  (
+                      "Read the full Test 1 log from a signed-in GitHub Actions session (or add an "
+                      "artifact upload step to the workflow) to find the remaining Klippy error after MCU "
+                      "configuration; fix it from verified output, confirm a green CI run, then record the "
+                      "result as the next revision in `CHANGELOG.md`. If a Linux/WSL2 host becomes "
+                      "available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide "
+                      "whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` "
+                      "or a token is available. Report failures through GitHub Issues using "
+                      "`Virtual Testing/GETTING_HELP.md`; change this repo only from verified logs.",
+                      "Validate on a real machine: work through `docs/first-change.md`, then "
+                      "`docs/validation.md`, and report with the issue forms. If a Linux/Docker host is "
+                      "available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide "
+                      "whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` "
+                      "or a token is available. Change this repo only from verified logs.",
+                  ),
+                  (
+                      "the README and interfaces page match the dock and hall commands (R43).",
+                      "the README and interfaces page match the dock and hall commands (R43); the status "
+                      "page now matches CI and the latch threshold is stated once (R44).",
+                  ),
+              ],
+              'CHANGELOG.md': [
+                  (
+                      "| R43 | 2026-12-06 | `v0.1.0-test` | README and interfaces page match the dock and hall commands |",
+                      "| R43 | 2026-12-06 | `v0.1.0-test` | README and interfaces page match the dock and hall commands |\n"
+                      "| R44 | 2026-12-06 | `v0.1.0-test` | Status page matches CI; one latch threshold in the docs |",
+                  ),
+                  (
+                      "*Entries are appended at the bottom as new revisions land.*",
+                      "## R44 — Status page matches CI; one latch threshold in the docs (2026-12-06, shipped in `v0.1.0-test`)\n"
+                      "\n"
+                      "- **`PROGRESS.md` said CI Test 1 was still red** and that the next step was to\n"
+                      "  chase a Klippy error. The workflow has passed on the current commit; the\n"
+                      "  status and the \"exact next step\" now say so and point at hardware validation.\n"
+                      "- **The latch threshold was stated three ways.** `docs/hardware.md` has the\n"
+                      "  mechanism right: the first ~3 mm of retraction is normal, then the one-way\n"
+                      "  bearing locks and opens the clamp; the configured open move is 5 mm.\n"
+                      "  `docs/macros.md` said \"more than ~5 mm\" opens the gears, and\n"
+                      "  `docs/verify.md` / `docs/validation.md` told testers the clamp should not\n"
+                      "  release at 5-40 mm. All now say opening starts past ~3 mm, a 5 mm pull opens\n"
+                      "  the clamp, and that is why `UNLOAD_FILAMENT` uses a staged retract.\n"
+                      "- Only documentation changed: no macro code, defaults or behaviour.\n"
+                      "\n"
+                      "Why: a status page that contradicts a green CI run sends the next session\n"
+                      "chasing a fixed bug, and a tester following the clamp test would record a\n"
+                      "failure where the machine is behaving as designed.\n"
+                      "\n"
+                      "*Entries are appended at the bottom as new revisions land.*",
+                  ),
+              ],
+          }
+
+          for name, pairs in edits.items():
+              path = Path(name)
+              text = path.read_text(encoding='utf-8')
+              for old, new in pairs:
+                  count = text.count(old)
+                  if count != 1:
+                      raise SystemExit(f"{name}: expected 1 match, found {count}: {old[:60]!r}")
+                  text = text.replace(old, new)
+              path.write_text(text, encoding='utf-8')
+
+          print("all edits applied")
+          PY
+          python3 /tmp/apply.py
+          git rm -q .github/workflows/r44-apply.yml
+          changed="$(git status --porcelain | awk '{print $2}' | sort | tr '\n' ' ')"
+          expected=".github/workflows/r44-apply.yml CHANGELOG.md PROGRESS.md docs/macros.md docs/validation.md docs/verify.md "
+          test "$changed" = "$expected" || { echo "unexpected change set: $changed"; exit 1; }
+          git add -A
+          git diff --cached --stat
+          git commit -m "$(printf '%s\n\n%s\n%s' \
+            'Match the status page to CI and agree on the latch threshold' \
+            '🤖 Generated with Codebuff' \
+            'Co-Authored-By: Codebuff <noreply@codebuff.com>')"
+          git push origin HEAD:main
