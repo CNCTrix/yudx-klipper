@@ -1,0 +1,129 @@
+name: R45 apply
+
+# Temporary: records the handoff audit and adds the new agent rules on main,
+# removes itself, and pushes the result.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply the edits and push to main
+        run: |
+          set -euo pipefail
+          git config user.name "Codebuff"
+          git config user.email "noreply@codebuff.com"
+          cat > /tmp/apply.py <<'PY'
+          from pathlib import Path
+
+          edits = {
+              'AGENTS.md': [
+                  (
+                      "- If the change touches what a tester reads — `docs/testers.md`, the release\n"
+                      "  notes, the download — move the `v0.1.0-test` tag to the new commit so the\n"
+                      "  zip matches the docs, and keep the release notes short.",
+                      "- If the change touches what a tester reads — `docs/testers.md`, the release\n"
+                      "  notes, the download — move the `v0.1.0-test` tag to the new commit so the\n"
+                      "  zip matches the docs, and keep the release notes short.\n"
+                      "- If the change alters instructions a tester follows, refresh the three\n"
+                      "  send-as-is messages kept in the chat's `files/` (`tester-handoff.md`,\n"
+                      "  `-plain`, `-novice`); they are not tracked here, so nothing updates them\n"
+                      "  automatically.",
+                  ),
+                  (
+                      "- Keep unrelated material out of tracked files: no personal notes, no other\n"
+                      "  projects, no agent experiments. `PROGRESS.md` is the only running log, and it\n"
+                      "  is about this package.",
+                      "- Keep unrelated material out of tracked files: no personal notes, no other\n"
+                      "  projects, no agent experiments. `PROGRESS.md` is the only running log, and it\n"
+                      "  is about this package.\n"
+                      "- Every macro name, argument and default in the docs must match\n"
+                      "  `toolchanger/*.cfg` and `optional/`; every file path, link and heading anchor\n"
+                      "  must resolve. Re-check them when files move or are renamed, and fix the\n"
+                      "  source rather than adding a caveat.\n"
+                      "- Keep `PROGRESS.md`'s CI status and \"exact next step\" equal to the latest run\n"
+                      "  and the real remaining work, not an earlier session's.",
+                  ),
+              ],
+              'PROGRESS.md': [
+                  (
+                      "- Link audit: 70 relative links across 17 Markdown files checked; 0 broken after "
+                      "fixing four stale paths in `Virtual Testing/` left by the R19 folder move. 0 "
+                      "broken heading anchors. Re-run after the docs split: 25 Markdown files, 77 "
+                      "links, 0 broken links or anchors.",
+                      "- Link audit: 0 broken relative links or heading anchors after fixing four stale "
+                      "paths in `Virtual Testing/` left by the R19 folder move. Latest full pass: 25 "
+                      "Markdown files, 138 links (97 local), every heading anchor, file path and cited "
+                      "`variable_…` name resolved; `real_host/` and `converted/` are generated on purpose.",
+                  ),
+                  (
+                      "the status page now matches CI and the latch threshold is stated once (R44).",
+                      "the status page now matches CI and the latch threshold is stated once (R44); the "
+                      "tester handoffs were audited against the pages, and `AGENTS.md` gained "
+                      "doc-consistency and handoff rules (R45).",
+                  ),
+              ],
+              'CHANGELOG.md': [
+                  (
+                      "| R44 | 2026-12-06 | `v0.1.0-test` | Status page matches CI; one latch threshold in the docs |",
+                      "| R44 | 2026-12-06 | `v0.1.0-test` | Status page matches CI; one latch threshold in the docs |\n"
+                      "| R45 | 2026-12-06 | `v0.1.0-test` | Handoffs, agent rules and status point at the current docs |",
+                  ),
+                  (
+                      "*Entries are appended at the bottom as new revisions land.*",
+                      "## R45 — Handoffs, agent rules and status point at the current docs (2026-12-06, shipped in `v0.1.0-test`)\n"
+                      "\n"
+                      "- **The three tester handoffs were audited against the current pages.** Their\n"
+                      "  links, release and issue references still resolve (#4-#7 exist; #7 is the\n"
+                      "  hardware-validation issue). Two statements were sharpened: the frame-mounted\n"
+                      "  dock height is needed the first time only (it is saved after that), and the\n"
+                      "  evidence line now says the smoke-test macros run, not just that macros\n"
+                      "  compile.\n"
+                      "- **`AGENTS.md` gained the rules this docs pass relied on:** every macro name,\n"
+                      "  argument, default and config location in the docs must match the config;\n"
+                      "  paths, links and anchors must resolve; and the three handoff messages must be\n"
+                      "  refreshed whenever tester instructions change. It also requires `PROGRESS.md`\n"
+                      "  to state the latest CI result and the real next step.\n"
+                      "- **`PROGRESS.md`** records the latest full link/path/anchor audit (25 files,\n"
+                      "  138 links, 97 local, none broken) and the green CI run.\n"
+                      "- Only documentation changed: no macro code or defaults.\n"
+                      "\n"
+                      "Why: the handoffs are sent as-is to strangers, so a stale dock-height rule or a\n"
+                      "claim weaker than the evidence undersells or misleads the first tester.\n"
+                      "\n"
+                      "*Entries are appended at the bottom as new revisions land.*",
+                  ),
+              ],
+          }
+
+          for name, pairs in edits.items():
+              path = Path(name)
+              text = path.read_text(encoding='utf-8')
+              for old, new in pairs:
+                  count = text.count(old)
+                  if count != 1:
+                      raise SystemExit(f"{name}: expected 1 match, found {count}: {old[:60]!r}")
+                  text = text.replace(old, new)
+              path.write_text(text, encoding='utf-8')
+
+          print("all edits applied")
+          PY
+          python3 /tmp/apply.py
+          git rm -q .github/workflows/r45-apply.yml
+          changed="$(git status --porcelain | awk '{print $2}' | sort | tr '\n' ' ')"
+          expected=".github/workflows/r45-apply.yml AGENTS.md CHANGELOG.md PROGRESS.md "
+          test "$changed" = "$expected" || { echo "unexpected change set: $changed"; exit 1; }
+          git add -A
+          git diff --cached --stat
+          git commit -m "$(printf '%s\n\n%s\n%s' \
+            'Record the handoff audit and the agent doc rules' \
+            '🤖 Generated with Codebuff' \
+            'Co-Authored-By: Codebuff <noreply@codebuff.com>')"
+          git push origin HEAD:main
