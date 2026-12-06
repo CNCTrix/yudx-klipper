@@ -69,7 +69,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Converter comments out conflicts; it cannot choose pins, docks, offsets, interface or firmware.
 - Third-party macro packs such as Demon must be disabled, not merged.
 - Historical CHANGELOG entries still mention old folder names; R19 documents the rename.
+- `CHANGELOG.md` split on 2026-12-06: full entries R1-R22 moved to `CHANGELOG-archive.md`; the table and R23 onward stay in `CHANGELOG.md`. Recorded as R29.
 
 ## Exact next step
 
-Read the full Test 1 log from a signed-in GitHub Actions session (or add an artifact upload step to the workflow) to find the remaining Klippy error after MCU configuration; fix it from verified output, confirm a green CI run, then record the result as the next revision in `CHANGELOG.md`. If a Linux/WSL2 host becomes available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` or a token is available. Report failures through GitHub Issues using `Virtual Testing/GETTING_HELP.md`; change this repo only from verified logs.
+Read the full Test 1 log from a signed-in GitHub Actions session (or add an artifact upload step to the workflow) to find the remaining Klippy error after MCU configuration; fix it from verified output, confirm a green CI run, then record the result as the next revision in `CHANGELOG.md`. If a Linux/WSL2 host is available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` or a token is available. Report failures through GitHub Issues using `Virtual Testing/GETTING_HELP.md`; change this repo only from verified logs.
