@@ -243,13 +243,19 @@ start all eight hotends and hold the clamp meter around the wire that feeds
 them, and write down the highest number it shows. The settings assume it stays
 under about 5 amps. Your reading either backs that up or proves it wrong.
 
-**12. Report back** in
-[Hardware validation (#7)](https://github.com/CNCTrix/yudx-klipper/issues/7).
-Include your printer and boards, what your heaters are rated at, the Klipper
-version (`cd ~/klipper` then `git describe --tags --always`), the package version
-`v0.1.0-test`, which steps you did, and what happened versus what the page said
-should happen. If something fails, copy the text out of the console box and
-paste it - a photo of a screen cannot be searched or compared.
+**12. Report back** with the [hardware validation
+form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml).
+It opens a report already shaped for the answers, so every tester's comes back
+the same way: your printer and boards, what your heaters are rated at, the
+Klipper version (`cd ~/klipper` then `git describe --tags --always`), the build,
+which steps you did, and what happened versus what the page said should happen.
+If something fails, copy the text out of the console box and paste it - a photo
+of a screen cannot be searched or compared.
+
+Everyone in the group is on the same build, `v0.1.0-test`, and it does not
+change while the group is testing, so your report and the next tester's describe
+the same files. If this page ever disagrees with the build you downloaded, say so
+in the report instead of downloading again.
 
 Stopping halfway is fine: "it got to the fourth tool and then did this" is a
 good report.
@@ -293,7 +299,8 @@ Copy this as it is:
 > Start here - https://github.com/CNCTrix/yudx-klipper/blob/main/docs/testers.md
 > Release - https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test
 > Machine - https://github.com/dumplinglab/YUDX-tool-changer
-> Report  - https://github.com/CNCTrix/yudx-klipper/issues/7
+> Report  - https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml
 >
 > Don't print anything until the first tool change checklist passes, and don't
-> try it on a machine you need working tomorrow. Post what happened in issue #7.
+> try it on a machine you need working tomorrow. Every tester is on the same
+> pinned build, `v0.1.0-test`; say so when you report.
