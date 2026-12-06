@@ -75,8 +75,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
   run-on bullets above can be split instead of squeezed.
 - Issue #7, the release notes and the tester page all use the same eight
   milestones, the page gained the verification step it was missing, and #7's
-  "For testers" link now points at `blob/main` so testers land on the current
-  page rather than the frozen tag copy (R49, R50).
+  "For testers" link now points at `blob/main` (R49, R50).
 - Testers report through `.github/ISSUE_TEMPLATE/hardware-validation.yml` only:
   `README.md`, the page, issue #7, the release body and the one invite all send
   them there, with the build named, and none offers a comment alternative (R51,
