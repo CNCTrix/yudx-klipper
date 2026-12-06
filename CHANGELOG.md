@@ -78,6 +78,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R54 | 2026-12-06 | this entry | Reports go through the form only, not into issue #7 |
 | R55 | 2026-12-06 | this entry | README reports through the form as well |
 | R56 | 2026-12-06 | this entry | The invite is an invite again; the milestones live on the tester page |
+| R57 | 2026-12-06 | `v0.1.1-test` | Instructions and report step leave the invite; `v0.1.1-test` supersedes `v0.1.0-test` |
 
 ---
 
@@ -874,5 +875,25 @@ point at the page instead, because the invites no longer contain them.
 
 Why: an invite that contains the instructions has to be re-sent whenever an
 instruction changes, and nobody reads an eight-step plan in a DM.
+
+## R57 — The invite ends at the download, and `v0.1.1-test` carries the page (2026-12-06, shipped in `v0.1.1-test`)
+
+Two sections were still duplicating the tester page: a link to the instructions
+and a link to the report form. Both are gone from all three invites and from the
+copy-paste invite inside `docs/testers.md`. A message is now the project, what the
+build is for, the honest status, the test-build link and the one warning about not
+printing until the first tool change passes. The release page is what leads to the
+page, and the page contains the instructions, the eight linked milestones and the
+report step.
+
+Changing the page under a frozen tag means a new download, so this revision cuts
+`v0.1.1-test` and moves every live reference to it: the zip link and the root
+folder name in step 4, the build name in step 12, both `README.md` entries, the
+issue form's two doc links and its build field, the release body and issue #7.
+`v0.1.0-test` stays published and is marked superseded, so links already sent
+still resolve.
+
+Why: an invite is a reason to look, not a manual, and a page that cannot be
+updated in place has to ship as a new download.
 
 *Entries are appended at the bottom as new revisions land.*

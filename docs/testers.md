@@ -132,9 +132,9 @@ indistinguishable. Copy the **full** USB path; never `/dev/ttyUSB0`, which moves
 between reboots.
 
 **4. Download the settings.** On a computer, not the phone app, get
-[the test zip](https://github.com/CNCTrix/yudx-klipper/archive/refs/tags/v0.1.0-test).
+[the test zip](https://github.com/CNCTrix/yudx-klipper/archive/refs/tags/v0.1.1-test).
 Right-click and choose **Extract All** on Windows, or double-click it on a Mac.
-Open the folder `yudx-klipper-0.1.0-test`; inside it is `toolchanger`, and that
+Open the folder `yudx-klipper-0.1.1-test`; inside it is `toolchanger`, and that
 folder is the settings.
 
 **5. Put the folder on the printer.** Open your printer's web page - the same
@@ -259,7 +259,7 @@ which steps you did, and what happened versus what the page said should happen.
 If something fails, copy the text out of the console box and paste it - a photo
 of a screen cannot be searched or compared.
 
-Everyone in the group is on the same build, `v0.1.0-test`, and it does not
+Everyone in the group is on the same build, `v0.1.1-test`, and it does not
 change while the group is testing, so your report and the next tester's describe
 the same files. If this page ever disagrees with the build you downloaded, say so
 in the report instead of downloading again.
@@ -297,10 +297,8 @@ Copy this as it is:
 > https://github.com/dumplinglab/YUDX-tool-changer or buy a ready-to-assemble
 > kit; this build is the wiring, the firmware and the settings.
 >
-> Test build - https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test
-> Instructions - https://github.com/CNCTrix/yudx-klipper/blob/v0.1.0-test/docs/testers.md
-> Report form - https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml
+> Test build - https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.1-test
 >
-> One build, `v0.1.0-test`, pinned for the whole window. Don't print anything
+> One build, `v0.1.1-test`, pinned for the whole window. Don't print anything
 > until the first tool change checklist passes, and don't try it on a machine you
 > need working tomorrow.
