@@ -23,9 +23,11 @@ These rules are mandatory for every agent session in this repository.
 
 - Update `PROGRESS.md` in place with any new verified facts, decisions, bugs,
   or next steps. Keep it under 100 lines.
-- If the change touches what a tester reads — `docs/testers.md`, the release
-  notes, the download — move the `v0.1.0-test` tag to the new commit so the
-  zip matches the docs, and keep the release notes short.
+- `v0.1.0-test` is frozen while the pre-release test group is testing: it stays
+  on one commit, so every report compares against the same download. Do not
+  move it for a docs fix. If a change truly cannot wait, cut a new tag
+  (`v0.1.1-test`) with its own release notes and say which build testers are
+  on, and leave the pinned one where it is. Keep the release notes short.
 - If the change alters instructions a tester follows, refresh the three
   send-as-is messages kept in the chat's `files/` (`tester-handoff.md`,
   `-plain`, `-novice`); they are not tracked here, so nothing updates them

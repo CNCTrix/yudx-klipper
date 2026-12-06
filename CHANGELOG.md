@@ -14,9 +14,9 @@ in `b72e062` (PR #1). R24-R27 were squashed into `7af4e4e` (PR #3); the
 branches they were written on are gone, and every change listed there is in
 that commit.
 
-R28 names the `v0.1.0-test` release instead of its own commit: that tag is
-moved to the newest commit whenever a tester-facing change lands, so the entry
-always resolves to the docs a tester actually downloads.
+R28-R51 name the `v0.1.0-test` release instead of their own commit: that tag
+carried the tester-facing changes, so the entry resolves to the docs a tester
+actually downloads. Since R52 the tag is frozen for the test window.
 
 ## Every revision
 
@@ -72,6 +72,8 @@ always resolves to the docs a tester actually downloads.
 | R48 | 2026-12-06 | `903067e` | Agent line cap raised to 100 lines; the handoff splits its bullets |
 | R49 | 2026-12-06 | `v0.1.0-test` | Issue #7 and the release notes report by the eight milestones |
 | R50 | 2026-12-06 | `v0.1.0-test` | Tester page counts the same eight milestones; no first-person framing |
+| R51 | 2026-12-06 | `v0.1.0-test` | Hardware validation reports arrive through an issue form |
+| R52 | 2026-12-06 | this entry | `v0.1.0-test` is frozen for the whole test window |
 
 ---
 
@@ -773,5 +775,41 @@ exists where the report is filed.
 
 Why: the invites ask for a report by milestone number, so the page they link to
 has to show those numbers, or every tester has to translate.
+
+## R51 — Hardware validation reports arrive through an issue form (2026-12-06, shipped in `v0.1.0-test`)
+
+The invites, the tester page and issue #7 all ask for the same facts, but a
+free-text comment lets every tester answer a different subset of them.
+`.github/ISSUE_TEMPLATE/hardware-validation.yml` now asks for them in one order:
+the furthest milestone reached (0-8), printer, Hydra revision, toolhead board,
+connection, Klipper version, build, heater rating, the measured current with all
+eight heaters on, what each milestone did, console text, what went untested, and
+a confirmation that the machine can be offline.
+
+Two fields are chosen rather than typed - milestone and connection - because
+those are the two that decide which part of the runbook a report belongs to. The
+build arrives prefilled with `v0.1.0-test`, and the console field is a plain text
+box that asks for a paste rather than a photo.
+
+`docs/testers.md` step 12 and the copy-paste invite inside it now send testers to
+the form, and the page states the build the whole group is on.
+
+Why: eight reports in the same shape can be compared, counted and closed; eight
+free-form comments cannot.
+
+## R52 — `v0.1.0-test` stays put for the whole test window (2026-12-06, this entry)
+
+Agent rule 3 used to move the tag to every commit that touched something a tester
+reads, so the zip always matched the docs. That works while the docs are being
+polished and breaks the moment a group is reporting: two testers' reports then
+describe different files without either of them knowing.
+
+The rule is now the opposite. The tag stays on one commit for the window; a fix
+that truly cannot wait is cut as a new tag (`v0.1.1-test`) with its own release
+notes, and testers are told which build they are on. The three invites gained a
+line naming the build and saying it is fixed, and the release body says the same.
+
+Why: a report is only comparable to another report if both name the same
+download, and a pinned tag is the cheapest way to guarantee that.
 
 *Entries are appended at the bottom as new revisions land.*

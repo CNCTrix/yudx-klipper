@@ -28,13 +28,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — published as issues #4-#7; this file stays the source text.
 - `.github/workflows/virtual-test.yml` (new): Test 1 on Ubuntu, on push, PR and manual dispatch — clones Klipper, builds three dictionaries from direct `.config` files, runs `prepare.py` and `test_klippy.py`. Run history, in order:
   - #1 failed at `make` (exit 2). #2 annotations showed `arm-none-eabi-gcc: No such file or directory`, fixed by adding `gcc-arm-none-eabi` to the workflow and both install commands in `Virtual Testing/README.md`.
-  - #4 (`8ec0855`) passed the dictionary builds and `prepare.py`; the smoke test failed with exit 255.
-  - #5 annotations showed a Jinja2 compile failure while loading a gcode macro; the cause was the `{{ ... }}` delimiters, fixed in `d0beaa9`.
+  - #4 (`8ec0855`) passed the dictionary builds and `prepare.py`; the smoke test failed with exit 255. #5's annotations showed a Jinja2 compile failure while loading a gcode macro - the `{{ ... }}` delimiters, fixed in `d0beaa9`.
   - At `d0beaa9` the run failed with `Unknown command:"SET_KINEMATIC_POSITION"`; Klipper gates it behind `[force_move] enable_force_move: True`, added to `Virtual Testing/printer.cfg` in `2766eb1`.
   - The next run failed with `Move out of range: 10.000 -50.000 0.000` — `variable_dock_clearance` of 50 mm with a Y-direction dock needs negative Y — so `position_min: -100` went into both X and Y in `Virtual Testing/printer.cfg` (`a5b3b68`).
   - The following run reached MCU configuration but failed with no explicit error visible: the annotation grep was eating its match limit on harmless `/proc/device-tree` messages, so it now filters those and reports the last 25 real error lines (`c0f503e`).
-- End-of-session status: the earlier `c0f503e` failure (exit 255 in `test_klippy.py`) is resolved. CI status is stated once, under Known limits below.
-
 ## 2026-12-05 review fixes (branch fix/toolchange-wipe-standby-preheat, PR #1)
 
 - Four changes applied: per-tool wipe direction (`_VARS_Tn.wipe_dir`, 18 mm /
@@ -56,8 +53,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Prices removed from all tracked docs, and the unrelated iOS, REA and Craft
   Anything sections removed from `PROGRESS.md`.
 - The `v0.1.0-test` prerelease (id `470736257`) serves its zip from the tag of
-  the same name; the tag is moved on every change a tester reads, so the
-  download always matches the docs it links to.
+  the same name; that tag is frozen for the test window (R52), so every report
+  compares against the same download.
 - Wiring page rebuilt (`wiring/README.md`): title covers USB and direct wiring,
   order is schemes A/B/C then one section per board (R30). Pointer pages, the
   invite and the release page no longer say the wiring is power-and-CAN only
@@ -80,10 +77,13 @@ State when these agent files were added: `main` at commit `f9c497d`.
   run-on bullets above can be split instead of squeezed.
 - Issue #7, the release notes and the tester page all use the invites' eight
   milestones, and the page gained the verification step it was missing (R49, R50).
+- Testers report through `.github/ISSUE_TEMPLATE/hardware-validation.yml`, and
+  the page sends them there with the build named (R51). The tag then stopped
+  moving for the window (R52).
 
 ## Known limits / bugs
 
-- CI is green on every push since R43: dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test pass, and the 16 unit tests in `Virtual Testing/tests/` pass locally on Python 3.15.2. `v0.1.0-test` follows the tester-facing docs, so it sits on the same commit as `main` (R47 moved it). It still says nothing about heat, motion, CAN or fuses.
+- CI is green on every push since R43: dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test pass, and the 16 unit tests in `Virtual Testing/tests/` pass locally on Python 3.15.2. `v0.1.0-test` is frozen for the test window (R52) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
 - This workspace has Python 3.15 but no WSL, Docker, gcc/make or GitHub token. `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - `gh` 2.106.1 is installed (`C:\Program Files\GitHub CLI\`, on the machine PATH for new shells) and was already authenticated as CNCTrix from the keyring, so full logs are reachable with `gh run view <id> --log-failed`; the git credential helper is still `manager`, untouched. Only the dictionary build and the smoke test annotate their last 25 error lines as public check-run annotations, which answer the common failure with no tool at all.
 - No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests.
@@ -96,4 +96,4 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Exact next step
 
-Validate on a real machine: work through `docs/first-change.md`, then `docs/validation.md`, and report with the issue forms - no tester has posted in #7 yet, so its only comment is the runbook cross-post. If a Linux/Docker host is available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`. Change this repo only from verified logs.
+Validate on a real machine: work through `docs/first-change.md`, then `docs/validation.md`, and report with the hardware validation form - no tester has reported yet, and issue #7's only comment is still the runbook cross-post. If a Linux/Docker host is available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`. Change this repo only from verified logs.
