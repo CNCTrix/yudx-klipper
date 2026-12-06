@@ -64,6 +64,7 @@ always resolves to the docs a tester actually downloads.
 | R40 | 2026-12-06 | `v0.1.0-test` | Reference pages use real macro arguments and defaults |
 | R41 | 2026-12-06 | `v0.1.0-test` | File map and runbooks use the macros' real calls and arguments |
 | R42 | 2026-12-06 | `v0.1.0-test` | Macro reference lists every macro, including the print lifecycle |
+| R43 | 2026-12-06 | `v0.1.0-test` | README and interfaces page match the dock and hall commands |
 
 ---
 
@@ -611,5 +612,26 @@ optional argument sends the reader to an error the page did not predict.
 Why: a reference that leaves out the macros people use every day (`Tn`,
 `CHANGE_TOOL`, `PARK_TOOL`) and the two print-lifecycle macros sends readers
 to the source or to guesswork, even when the arguments are correct elsewhere.
+
+## R43 — README and interfaces page match the dock and hall commands (2026-12-06, shipped in `v0.1.0-test`)
+
+- **`README.md`** showed `SET_DOCK_ROW X=… Y=… Z=… PITCH=…` without brackets
+  even though `Z` and `PITCH` have fallbacks (the saved dock height and
+  `variable_dock_pitch`), and the same paragraph says a flying gantry needs no
+  Z. It now reads `SET_DOCK_ROW X=… Y=… [Z=…] [PITCH=…]`.
+- **`docs/interfaces.md`** said the hall-sensor placeholders are commented out
+  in `02_setup.cfg`; they live in the per-tool `tool_N.cfg` files. Corrected.
+- Checked and unchanged: `START_PRINT` (`ADAPTIVE_MESH=1`),
+  `SET_TOOL_PA TOOL=n ADVANCE=0.04`, the `_TCH_PA` variable names,
+  `_TCH_HEAT_TICK` in `02_setup.cfg`, `_TCH_FILAMENT_RUNOUT` (defined in the
+  optional filament example and called with `TOOL=n`),
+  `TEST_DOCK TOOL=0 DRY=1`, `CHANGE_TOOL TOOL=1`, and the configure example
+  (flags, default mount, non-zero exit while placeholders remain).
+  `docs/references.md` names no macros.
+- Only documentation changed: no macro code, defaults or behaviour.
+
+Why: the README is the install path, so a required-looking `PITCH`/`Z` there is
+followed literally, and the interfaces page is where people look before
+enabling hall sensors.
 
 *Entries are appended at the bottom as new revisions land.*

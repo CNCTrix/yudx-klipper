@@ -76,9 +76,9 @@ the same.
    preheater (not a temperature gate) keeps the incoming tool hot before a
    swap during a print.
 5. Hall sensors / dock switches are **not implemented** by the YUDX macros.
-   The placeholders are commented out in `02_setup.cfg` / `optional/`, and
-   the design prefers Omron D2F switches over hall sensors for any future
-   tool-presence detection.
+   The placeholders are commented out in the per-tool `tool_N.cfg` files and
+   `optional/`, and the design prefers Omron D2F switches over hall sensors for
+   any future tool-presence detection.
 
 ## Firmware reminder
 
