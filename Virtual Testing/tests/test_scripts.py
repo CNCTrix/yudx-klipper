@@ -183,14 +183,16 @@ class ConfigureTests(unittest.TestCase):
             "variable_tool_count:              8       # T0 .. T7\n"
             "variable_dock_origin:             {'x': 10.0, 'y': 0.0}   # T0 dock\n"
             "variable_dock_pitch:              {'x': 40.0, 'y': 0.0}   # spacing\n"
+            "variable_dock_position_z:         None    # dock height\n"
         )
         args = configure.argparse.Namespace(
             interface="can", hydra="h", toolhead="t", tools=4,
-            dock_x=12.5, dock_y=210.0, pitch=35.0, pitch_y=1.0)
+            dock_x=12.5, dock_y=210.0, dock_z=195.0, pitch=35.0, pitch_y=1.0)
         text = configure.apply_config(base, args)
         self.assertIn("variable_tool_count:              4", text)
         self.assertIn("{'x': 12.5, 'y': 210.0}", text)
         self.assertIn("{'x': 35.0, 'y': 1.0}", text)
+        self.assertIn("variable_dock_position_z:         195.0", text)
 
     def test_installer_reports_and_fills_pins(self):
         with tempfile.TemporaryDirectory() as tmp:
