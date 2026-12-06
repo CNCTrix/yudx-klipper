@@ -63,6 +63,7 @@ always resolves to the docs a tester actually downloads.
 | R39 | 2026-12-06 | `v0.1.0-test` | Macro table matches each macro's real arguments and defaults |
 | R40 | 2026-12-06 | `v0.1.0-test` | Reference pages use real macro arguments and defaults |
 | R41 | 2026-12-06 | `v0.1.0-test` | File map and runbooks use the macros' real calls and arguments |
+| R42 | 2026-12-06 | `v0.1.0-test` | Macro reference lists every macro, including the print lifecycle |
 
 ---
 
@@ -580,5 +581,35 @@ the macro uses, costs them a refused command.
 Why: `docs/files.md` is the map used when removing a macro, and the runbooks
 are followed command by command, so a wrong caller or a required-looking
 optional argument sends the reader to an error the page did not predict.
+
+## R42 — The macro reference lists every macro (2026-12-06, shipped in `v0.1.0-test`)
+
+- **Six user-facing macros and the `T0`–`T7` group were missing from
+  `docs/macros.md`.** Added with their real parameters and defaults:
+  - `T0` … `T7` — mount that tool, then set the Spoolman active spool when
+    one is assigned.
+  - `CHANGE_TOOL TOOL=n` — dock the mounted tool and mount Tn; `TOOL=-1`
+    docks only. `TOOL` is required.
+  - `PARK_TOOL` — `CHANGE_TOOL TOOL=-1`.
+  - `SET_CURRENT_TOOL TOOL=n` — declare a hand-mounted tool; saves it,
+    zeroes the gcode offset and does not move.
+  - `START_PRINT` — the slicer values it reads (`BED_TEMP=60`,
+    `EXTRUDER_TEMP=220`, `INITIAL_TOOL=0`, `TOOLS_ORDER=''`,
+    `ADAPTIVE_MESH=0`, `PRIME=0`, `STANDBY_ALL=0`, `STANDBY_TEMP=180`),
+    per-tool temperatures and the `TOOLS`/`FILAMENTS`/`COLORS` fallback
+    that defaults to 1.
+  - `END_PRINT [X=0] [Y=0] [Z=20]` — parks, stops the queue, cools, moves.
+  - `CLEAR_PAUSE` — clears the host pause state and the crash flag.
+- Also names the internal `_`-prefixed helpers (`_TOOLHEAD_CFG`,
+  `_VARS_T0` … `_VARS_T7`, `_CONFIG_CHECK_END`, `_PRINT_CONFIG_ERROR`,
+  `_TOOLCHANGER_DOCK_LOAD_TOOL`, `_APPLY_TOOL_SETTINGS`, the `_TCH_*`
+  macros and the two test assertions), so no macro in `toolchanger/` is
+  unaccounted for, and says they are not for direct use. The only `_`
+  commands meant to be typed remain `_TCH_HELP` and `_TCH_POWER_STATUS`.
+- Only documentation changed: no macro code, defaults or behaviour.
+
+Why: a reference that leaves out the macros people use every day (`Tn`,
+`CHANGE_TOOL`, `PARK_TOOL`) and the two print-lifecycle macros sends readers
+to the source or to guesswork, even when the arguments are correct elsewhere.
 
 *Entries are appended at the bottom as new revisions land.*
