@@ -58,6 +58,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
   download always matches the docs it links to.
 - Recorded in `CHANGELOG.md` as R28.
 - Tester-page invite now carries the release and issue links inline.
+- Wiring page rebuilt (`wiring/README.md`): title covers USB and direct wiring,
+  order is schemes A/B/C then one section per board. Recorded as R30.
 
 ## Known limits / bugs
 
@@ -73,4 +75,4 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Exact next step
 
-Read the full Test 1 log from a signed-in GitHub Actions session (or add an artifact upload step to the workflow) to find the remaining Klippy error after MCU configuration; fix it from verified output, confirm a green CI run, then record the result as the next revision in `CHANGELOG.md`. If a Linux/WSL2 host becomes available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` or a token is available. Report failures through GitHub Issues using `Virtual Testing/GETTING_HELP.md`; change this repo only from verified logs.
+Read the full Test 1 log from a signed-in GitHub Actions session (or add an artifact upload step to the workflow) to find the remaining Klippy error after MCU configuration; fix it from verified output, confirm a green CI run, then record the result as the next revision in `CHANGELOG.md`. If a Linux/WSL2 host becomes available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` or a token is available. Report failures through GitHub Issues using `Virtual Testing/GETTING_HELP.md`; change this repo only from verified output.
