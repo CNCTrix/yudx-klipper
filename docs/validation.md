@@ -119,8 +119,9 @@ rest queued; draw stays under 5 A, and two ramping 48 W heaters are about 4 A at
 24 V. Record peak amps and the 10-second average while ramping, plus how many
 heaters were ramping when the peak occurred. `STOP_STANDBY` empties the queue.
 
-If the peak exceeds 5 A, stop: the fuse is undersized for the heaters actually
-fitted, or more than two are ramping because a constant was edited.
+If the peak exceeds 5 A, check `variable_max_ramping` first - more than two
+ramping means a constant was edited - then use
+[the table below](#if-the-peak-is-above-5-a).
 
 **2.5 Heating-gain sanity.** From cold, start one heater at 200 °C and watch the
 first 20 s.
@@ -129,6 +130,26 @@ Expected: no `Heater extruder not heating at expected rate` warning.
 `verify_heater` uses `check_gain_time: 20` and `heating_gain: 1`. A warning here
 at 48 W means the gain constant is wrong for these cartridges - record the
 message and the temperature trace.
+
+### If the peak is above 5 A
+
+This is the one reading that changes settings rather than confirming them, so it
+has an answer ready instead of a shrug. The arithmetic is in the config: the
+Hydra's heater outputs share a ~5 A fuse at 24 V, about 120 W; `variable_max_ramping: 2`
+means at most two ramp at once; `variable_heater_watts: 48` is the rating the
+scheduler budgets with.
+
+| Peak, two ramping | What it means | What changes |
+|---|---|---|
+| under 5 A | your cartridges match the 48 W the scheduler assumes | nothing |
+| 5-6 A | around 60-72 W each | `variable_heater_watts` set to the real rating, and `variable_max_ramping: 1` so one heats at a time; re-run 2.1 to confirm one alone stays under 5 A |
+| one heater alone over 5 A, or the fuse blows with one heating | the cartridge is beyond the 120 W this build's fuse assumes | stop, do not print, report the rating and the reading |
+
+A larger fuse is not something this package can answer with: the fuse protects
+the shared heater feed and the settings are written for a 5 A one. If your machine
+needs more, that is your hardware decision and a settings change that has to come
+back into the repository as a new tagged build - say so in the report and keep the
+machine offline until it does.
 
 ## Stage 3 - Latch and docks, cold
 

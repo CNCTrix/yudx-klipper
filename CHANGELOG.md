@@ -87,6 +87,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R63 | 2026-12-06 | `v0.1.0-test` | Tester page: each step is a heading with an anchor; five expected failures, not three |
 | R64 | 2026-12-06 | `v0.1.0-test` | README says up front that testers are on the tag, not `main` |
 | R65 | 2026-12-06 | `v0.1.0-test` | The zip is attached to the release, so the download link cannot change |
+| R66 | 2026-12-06 | `v0.1.0-test` | The runbook says what to change if the heater peak is above 5 A |
 
 ---
 
@@ -1023,5 +1024,20 @@ the release notes point at that file.
 The file is built from the same tree as the tag - the settings inside are
 identical - and rebuilt after documentation fixes, so the page and the download
 agree. The tag itself has not moved.
+
+## R66 — The heater reading has a decision attached (2026-12-06, no tag move)
+
+Stage 2 asked for the peak heater current and stopped at "if it is over 5 A,
+stop". That leaves the one hardware number the whole test exists to get with no
+path after it. The runbook now carries the three cases and what each one changes:
+under 5 A nothing; 5-6 A means bigger cartridges, so `variable_heater_watts` gets
+the real rating and `variable_max_ramping` drops to 1; a single heater alone over
+5 A means the cartridge is outside the 120 W the fuse assumes, so the machine
+stays offline and the report decides a new build.
+
+The numbers are the shipped ones - `variable_max_watts: 100`,
+`variable_hard_watts: 115`, `variable_heater_watts: 48`, `variable_max_ramping: 2`
+against a 5 A time-delay fuse at 24 V - so the table can be checked against the
+files rather than taken on trust.
 
 *Entries are appended at the bottom as new revisions land.*
