@@ -10,6 +10,10 @@ in `b72e062` (PR #1). R24-R27 were squashed into `7af4e4e` (PR #3); the
 branches they were written on are gone, and every change listed there is in
 that commit.
 
+R28 names the `v0.1.0-test` release instead of its own commit: that tag is
+moved to the newest commit whenever a tester-facing change lands, so the entry
+always resolves to the docs a tester actually downloads.
+
 | Rev | Date | Commit | Title |
 |---|---|---|---|
 | R1 | 2026-11-26 | `6026681` | Initial commit — complete 8-tool config package |
@@ -702,7 +706,7 @@ Two changes that remove the two things every new user had to work out by hand.
   `SET_DOCK_ROW X=10 Y=200 PITCH=40`. It writes both dictionaries, persists
   them for the next restart, marks every tool calibrated and clears earlier
   per-tool overrides. A dock that is not on the row still gets its own
-  `SET_DOCK TOOL=n X=.. Y=..`, which wins over the row.
+  `SET_DOCK X=.. Y=..` per tool, which wins over the row.
 - **The latch works cold.** `extruder_open_dist` / `extruder_close_dist` are
   mechanical clutch moves, but Klipper blocks every E-move below
   `min_extrude_temp`, which was 170 °C here. That forced a 170 °C floor on
@@ -760,7 +764,7 @@ the row.
   the converter README 175 → 98, `wiring/README.md` trimmed of duplicated
   harness sizing. The file tree now lists `configure.py` and the tests.
 
-## R28 — Documentation for a first hardware tester (`8b8a728`–`0e2357a`, recorded in `7d00064`, 2026-12-06)
+## R28 — Documentation for a first hardware tester (`8b8a728`–`0e2357a`, 2026-12-06, shipped in `v0.1.0-test`)
 
 No config or script changes; this pass makes the package something a
 non-developer can build, wire and report on.
