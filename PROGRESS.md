@@ -42,6 +42,21 @@ State when these agent files were added: `main` at commit `f9c497d`.
   a synthetic export. Not verified: hardware — no heat, motion, CAN, fuse or
   wiper-clearance check.
 
+## 2026-12-06 docs pass
+
+- `docs/testers.md` rewritten in build order: assemble the machine (upstream
+  `dumplinglab/YUDX-tool-changer` for STLs, BOM, CAD and the assembly PDF, or a
+  ready-to-assemble AliExpress kit), wire the Hydra, flash the boards and
+  record their IDs, then install the settings, then test. It also states what
+  the package does not cover.
+- Release notes and the copy-paste invite rewritten to match; "Start here" now
+  comes before "Download" on the release page.
+- Prices removed from all tracked docs, and the unrelated iOS, REA and Craft
+  Anything sections removed from `PROGRESS.md`.
+- The `v0.1.0-test` prerelease (id `470736257`) serves its zip from the tag of
+  the same name; the tag is moved on every change a tester reads, so the
+  download always matches the docs it links to.
+
 ## Known limits / bugs
 
 - CI Test 1 is still red (exit 255). Do not claim a verified config pass until a run is green.

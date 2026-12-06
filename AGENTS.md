@@ -1,12 +1,11 @@
 # Agent rules — YUDX-Klipper
 
-These rules are mandatory for every OpenCode session in this repository.
+These rules are mandatory for every agent session in this repository.
 
 ## 1. Work only in the GitHub repository
 
 - Work exclusively against the GitHub repository that is the current workspace.
-- Never reference, search for, read, or write any local `G:\projects` folder or
-  other machine-specific path.
+- Never reference, search for, read, or write machine-specific paths outside it.
 - The only source of truth is the tracked repository and `origin`. Use `git`
   and `gh` for status, history, issues and pushes. If `gh` or a token is
   unavailable, use `git` and the public GitHub API for reads; keep unpublished
@@ -24,6 +23,9 @@ These rules are mandatory for every OpenCode session in this repository.
 
 - Update `PROGRESS.md` in place with any new verified facts, decisions, bugs,
   or next steps. Keep it under 80 lines.
+- If the change touches what a tester reads — `docs/testers.md`, the release
+  notes, the download — move the `v0.1.0-test` tag to the new commit so the
+  zip matches the docs, and keep the release notes short.
 - Stage all changed tracked files, commit with a clear descriptive message,
   and push to `origin` on the current branch.
 - If nothing changed, verify the tree is clean and do not create an empty
@@ -52,3 +54,17 @@ These rules are mandatory for every OpenCode session in this repository.
   tested.
 - Use GitHub Issues for help requests and point users to
   `Virtual Testing/GETTING_HELP.md`.
+
+## 6. Documentation rules
+
+- `docs/testers.md` is the tester's single entry point. Keep it in build order:
+  assemble, wire, flash, install, test. It is linked from the release notes and
+  from `README.md`.
+- Do not put prices in the repository. They vary by region, seller and kit;
+  link the seller's listing instead.
+- Do not invent hardware steps. The mechanical build, STLs, bill of materials
+  and assembly guide live upstream in `dumplinglab/YUDX-tool-changer`; link it
+  rather than restating it.
+- Keep unrelated material out of tracked files: no personal notes, no other
+  projects, no agent experiments. `PROGRESS.md` is the only running log, and it
+  is about this package.
