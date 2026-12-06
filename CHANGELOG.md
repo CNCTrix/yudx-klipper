@@ -1089,4 +1089,8 @@ eight milestones and not the step numbers, because both are numbered on the page
 and the heater rating says "unknown" is a valid answer, matching what the Hydra
 field already said and what the current field allows.
 
+The first attempt at that wording used a colon inside an unquoted YAML scalar,
+which made the template invalid and would have broken the form for everyone. It
+was caught by parsing the file before the next push and fixed with a dash.
+
 *Entries are appended at the bottom as new revisions land.*

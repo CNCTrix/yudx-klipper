@@ -15,7 +15,7 @@ body:
     id: milestone
     attributes:
       label: Last milestone reached
-      description: The eight milestones, not the step numbers: both are on "For testers". Say which was the furthest you got.
+      description: The eight milestones, not the step numbers - both are on "For testers". Say which was the furthest you got.
       options:
         - "0 - still building or wiring the machine"
         - "1 - machine built and assembled"
