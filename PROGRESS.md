@@ -44,20 +44,18 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## 2026-12-06 docs pass
 
-- `docs/testers.md` rewritten in build order: assemble the machine (upstream
-  `dumplinglab/YUDX-tool-changer` for STLs, BOM, CAD and the assembly PDF, or a
-  ready-to-assemble kit), wire the Hydra, flash the boards and record their IDs,
-  then install the settings, then test. It states what the package doesn't cover.
+- `docs/testers.md` rewritten in build order: assemble (upstream repo for STLs,
+  BOM, CAD, assembly PDF, or a kit), wire the Hydra, flash and record IDs, then
+  install, then test. It states what the package doesn't cover.
 - Release notes and the copy-paste invite rewritten to match; "Start here" now comes before "Download" on the release page (R28).
 - Prices removed from all tracked docs, and the unrelated iOS, REA and Craft
   Anything sections removed from `PROGRESS.md`.
 - The `v0.1.0-test` prerelease (id `470736257`) serves its zip from the tag of
   the same name; that tag is frozen for the test window (R52), so every report
   compares against the same download.
-- Wiring page rebuilt (`wiring/README.md`): title covers USB and direct wiring,
-  order is schemes A/B/C then one section per board (R30). Pointer pages, the
-  invite and the release page no longer say the wiring is power-and-CAN only
-  (R31, R32); the dock row needs a measured Z and 40 mm is an example (R33).
+- Wiring page rebuilt (`wiring/README.md`): schemes A/B/C then one section per
+  board (R30); pointers, the invite and the release page stop saying power-and-CAN
+  only (R31, R32); the dock row needs a measured Z, 40 mm is an example (R33).
 - Dock mounting is `variable_dock_mount` (`flying_gantry` needs no height,
   `fixed_gantry`, `frame_front_top`); guides no longer assume a frame Z (R34, R35).
 - Settings are quoted by their exact line (R36-R38) and the macro table,
@@ -83,6 +81,11 @@ State when these agent files were added: `main` at commit `f9c497d`.
 ## Known limits / bugs
 
 - CI is green on every push since R43: dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test pass, and the 16 unit tests in `Virtual Testing/tests/` pass locally on Python 3.15.2. `v0.1.0-test` is frozen for the test window (R52) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
+- The frozen zip's own `docs/testers.md` (`fd65a5b`) differs from `main` by one
+  line: its copy-paste block says `blob/main` for "Start here". Not worth a
+  `v0.1.1-test` - the live page it names is identical apart from that pointer and
+  the chat invites carry the tag URL. Cut `v0.1.1-test` only when a tester
+  instruction itself has to change.
 - This workspace has Python 3.15 but no WSL, Docker, gcc/make or GitHub token. `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - `gh` 2.106.1 is installed (`C:\Program Files\GitHub CLI\`, on the machine PATH for new shells) and was already authenticated as CNCTrix from the keyring, so full logs are reachable with `gh run view <id> --log-failed`; the git credential helper is still `manager`, untouched. Only the dictionary build and the smoke test annotate their last 25 error lines as public check-run annotations, which answer the common failure with no tool at all.
 - No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests.
