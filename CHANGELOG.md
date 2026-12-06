@@ -760,7 +760,7 @@ the row.
   the converter README 175 → 98, `wiring/README.md` trimmed of duplicated
   harness sizing. The file tree now lists `configure.py` and the tests.
 
-## R28 — Documentation for a first hardware tester (`8b8a728`–`0e2357a`, 2026-12-06)
+## R28 — Documentation for a first hardware tester (`8b8a728`–`0e2357a`, recorded in `7d00064`, 2026-12-06)
 
 No config or script changes; this pass makes the package something a
 non-developer can build, wire and report on.
@@ -793,8 +793,8 @@ non-developer can build, wire and report on.
   reads, so the download matches the docs it links to.
 - Smaller fixes: the tester page's download step no longer points at a green
   "Code" button a release page does not have, the README order table starts
-  at step 0 (assemble), and the references page credits the upstream
-  repository for the mechanical build (`1d39d85`).
+  at step 0 (assemble), and the references page's closing warning line was put
+  back after an earlier edit had replaced it (`1d39d85`).
 
 Why: a package nobody can build, wire or report on is not testable, and the
 first draft of the tester page sent a reader into the Klipper config before
