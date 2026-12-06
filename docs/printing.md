@@ -9,7 +9,8 @@
    reused for priming and preheat, so every tool heats to *its own* slicer
    temperature.
 2. If none are supplied, `TOOLS=`, `FILAMENTS=` or `COLORS=` is used instead
-   (those tools then fall back to `STANDBY_TEMP`).
+   (those tools then wait at `variable_idle_temp`; the `STANDBY_TEMP` argument
+   is used only with `STANDBY_ALL=1`).
 3. `TOOLS_ORDER=0,2,1,…` gives the real sequence, so the next tool can be
    preheated before its `T` command arrives.
 
@@ -45,9 +46,10 @@ tool is heated through the same scheduler (`SCHEDULE_HEAT … PRIORITY=1`), so a
 cold start cannot switch on three heaters at full power at once. Confirm the
 real figures with `_TCH_POWER_STATUS`.
 
-`STANDBY_ALL=1` is an opt-in override that holds every used tool at print
-temperature from the start. That can exceed the Hydra's 120 W aggregate limit —
-check `_TCH_POWER_STATUS` before using it.
+`STANDBY_ALL=1` is an opt-in override that holds every used tool at its
+slicer temperature from the start (or at `STANDBY_TEMP` default 180, when
+the print supplies no per-tool temperature). That can exceed the Hydra's
+120 W aggregate limit — check `_TCH_POWER_STATUS` before using it.
 
 Machine start G-code (the post-processor appends `TOOLS_ORDER` and the per-tool
 temperatures):

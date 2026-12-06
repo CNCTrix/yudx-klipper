@@ -61,6 +61,7 @@ always resolves to the docs a tester actually downloads.
 | R37 | 2026-12-06 | `v0.1.0-test` | Other settings named by their exact line too |
 | R38 | 2026-12-06 | `v0.1.0-test` | Last bare setting names given their exact line |
 | R39 | 2026-12-06 | `v0.1.0-test` | Macro table matches each macro's real arguments and defaults |
+| R40 | 2026-12-06 | `v0.1.0-test` | Reference pages use real macro arguments and defaults |
 
 ---
 
@@ -531,5 +532,29 @@ not in the file.
 
 Why: the table is what people copy, so a missing argument or a bracketed value
 that is not the real default sends them to the macro's error message instead.
+
+## R40 — Reference pages use real macro arguments and defaults (2026-12-06, shipped in `v0.1.0-test`)
+
+- **`docs/verify.md`, `docs/printing.md` and `docs/testers.md` were checked the
+  same way as the macro table.** The commands and defaults that did not match:
+  - `docs/verify.md` showed `PITCH=` and `DIR=Y-` as required; both have
+    defaults, so they are `[PITCH=…]` and `[DIR=Y-]`, and the dock-row `Z` is
+    `[Z=…]` (a gantry row has no height to save).
+  - `docs/verify.md` listed `CANCEL_PRINT` among the macros with park
+    coordinates. It takes none - it docks the tool - so only `START_PRINT`,
+    `END_PRINT` and `PAUSE` (default `X0 Y0`) are named.
+  - `docs/printing.md` said tools chosen with `TOOLS=` / `FILAMENTS=` /
+    `COLORS=` fall back to `STANDBY_TEMP`. They wait at `variable_idle_temp`;
+    `STANDBY_TEMP` (default 180) is used only with `STANDBY_ALL=1`.
+- Everything else matched: `TOOL_ALIGN_START`/`DONE`, `SET_DOCK`,
+  `SET_STANDBY_TEMP`, `PREHEAT_TOOL`, `SCHEDULE_HEAT PRIORITY=1`, the spool
+  commands, the `START_PRINT`/`END_PRINT` park defaults (`X0 Y0`), `--lead`
+  (default 45 s), `--time-scale` (1.6), and the 170 °C / 100 W / 115 W values
+  quoted.
+- Only documentation changed: no macro code, defaults or behaviour.
+
+Why: these are the pages someone reads while commissioning, so a
+required-looking argument that is optional, or a default that is not the one
+the macro uses, costs them a refused command.
 
 *Entries are appended at the bottom as new revisions land.*
