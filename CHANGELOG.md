@@ -71,6 +71,7 @@ always resolves to the docs a tester actually downloads.
 | R47 | 2026-12-06 | `v0.1.0-test` | Tester invites share one structure; the bug list admits its count |
 | R48 | 2026-12-06 | `903067e` | Agent line cap raised to 100 lines; the handoff splits its bullets |
 | R49 | 2026-12-06 | `v0.1.0-test` | Issue #7 and the release notes report by the eight milestones |
+| R50 | 2026-12-06 | `v0.1.0-test` | Tester page counts the same eight milestones; no first-person framing |
 
 ---
 
@@ -751,5 +752,26 @@ bullet into a run-on line that has to be read twice to be believed.
 
 Why: an instruction to report "milestone 6" is decoration unless milestone 6
 exists where the report is filed.
+
+## R50 — The tester page counts the same eight milestones it asks testers to report (2026-12-06, shipped in `v0.1.0-test`)
+
+- **`docs/testers.md` was carrying two counts and a missing step.** "The order,
+  at a glance" listed seven, the step-by-step had eleven, and neither contained
+  the per-printer verification that the invites call milestone 6. The glance
+  list is now the eight milestones with the step range each covers, and the page
+  gained step 9, checking the values that vary, which moves the first tool
+  change to 10, the heating measurement to 11 and the report to 12.
+- **It no longer reads as one recipient.** "If you are thinking about being the
+  first" became "It is going out to a pre-release test group", and the
+  copy-paste invite inside the page opens on the group and says early build,
+  like the three sent versions.
+- **`README.md`** says "real machine results are what it needs most" instead of
+  "a first machine result", and its For testers line names the eight rather than
+  "assemble, wire, flash, install, test".
+- The settings, macros and wiring did not change, so a tester's install is the
+  same; only the reading is.
+
+Why: the invites ask for a report by milestone number, so the page they link to
+has to show those numbers, or every tester has to translate.
 
 *Entries are appended at the bottom as new revisions land.*

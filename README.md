@@ -22,7 +22,7 @@ option. Every revision is recorded in [CHANGELOG.md](CHANGELOG.md).
 ## Status
 
 **This package has not been run on a physical printer yet.** It is published for
-testing, and a first machine result is what it needs most.
+testing, and real machine results are what it needs most.
 
 What is verified today: the config loads and every macro body compiles in a
 virtual Klipper harness ([Virtual Testing/](Virtual%20Testing/README.md)), the
@@ -42,7 +42,8 @@ Testing on a machine? Work through [docs/first-change.md](docs/first-change.md)
 and then [docs/validation.md](docs/validation.md) in order, and report results in
 the [issue tracker](https://github.com/CNCTrix/yudx-klipper/issues). Never used
 a terminal? [For testers](docs/testers.md) walks the whole job in the order you do
-it - assemble, wire, flash, install, test - click by click.
+it - assemble, wire, flash, install, set the docks, check the values that vary,
+first tool change, measure - click by click.
 
 ## Order of operations
 

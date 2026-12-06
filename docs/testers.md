@@ -1,8 +1,8 @@
 # For testers
 
-This package has not been run on a physical printer yet. If you are thinking
-about being the first, this page is what it involves, in plain language and in
-the order you actually do it.
+This package has not been run on a physical printer yet. It is going out to a
+pre-release test group, and this page is what joining involves, in plain
+language and in the order you actually do it.
 
 That order is the order of the machine, not the order of the files: build it,
 wire it, flash the boards, then put the settings on, then test. Installing the
@@ -11,14 +11,21 @@ the wiring and firmware are done.
 
 ## The order, at a glance
 
-1. The machine is built and assembled (upstream YUDX repository).
-2. The Hydra is wired, fused, and grounded.
+Eight milestones, the same eight the invite names. The brackets give the steps
+below that each one covers.
+
+1. The machine is built and assembled (step 1).
+2. The Hydra is wired, fused and grounded (step 2).
 3. The boards are flashed for the connection you chose, and their IDs are
-   written down.
-4. The settings are on the printer and every blank is filled.
-5. The dock row is set and the first tool change passes, cold.
-6. All eight heaters run, and you have measured the current with a clamp meter.
-7. You have reported what happened.
+   written down (step 3).
+4. The settings are on the printer and every blank is filled (steps 4-7).
+5. The dock row is set from your own measurements (step 8).
+6. The values that differ between machines are checked (step 9).
+7. The first tool change passes, cold (step 10).
+8. All eight heaters run, and you have measured the current with a clamp meter
+   (step 11).
+
+Then you report what happened (step 12).
 
 Steps 2 and 3 are the ones people skip, and then Klipper will not start. Neither
 can be done from the printer's web page.
@@ -219,18 +226,24 @@ That saves the position it is standing at, height included - on a gantry-mounted
 row only X and Y are saved, because there is no dock height. Repeat for each
 dock that needs it.
 
-**9. First tool change, cold.** Work through [First tool change](first-change.md)
+**9. Check the values that vary.** [Per-printer verification](verify.md) lists
+the things that are different on your machine from anyone else's: pins, stop
+positions, temperatures. It is a checklist, not a read, and it comes before the
+first tool change - a value that is right for someone else's machine can stop
+yours.
+
+**10. First tool change, cold.** Work through [First tool change](first-change.md)
 one dock at a time, with your hand near the stop button. It says what to type,
 what the machine should do, and what each error message means. Do not print
 anything until it passes end to end.
 
-**10. The heating measurement.** [Hardware validation runbook](validation.md)
+**11. The heating measurement.** [Hardware validation runbook](validation.md)
 is the full sequence; if you only do one thing from it, do the heating part:
 start all eight hotends and hold the clamp meter around the wire that feeds
 them, and write down the highest number it shows. The settings assume it stays
 under about 5 amps. Your reading either backs that up or proves it wrong.
 
-**11. Report back** in
+**12. Report back** in
 [Hardware validation (#7)](https://github.com/CNCTrix/yudx-klipper/issues/7).
 Include your printer and boards, what your heaters are rated at, the Klipper
 version (`cd ~/klipper` then `git describe --tags --always`), the package version
@@ -257,14 +270,14 @@ good report.
 
 Copy this as it is:
 
-> **Test build: an 8-tool YUDX tool changer on Klipper.** Eight hotends on a
-> Pulsar3D Hydra, one shared extruder stepper, and three wiring options. It has
-> never run on a real printer - only in a simulated Klipper - so expect bugs, and
-> finding them is the job.
+> **Early build: an 8-tool YUDX tool changer on Klipper, going out to a
+> pre-release test group.** Eight hotends on a Pulsar3D Hydra, one shared
+> extruder stepper, and three wiring options. It has never run on a real printer
+> - only in a simulated Klipper - so expect bugs, and finding them is the job.
 >
 > The goal is a config someone can hand to a stranger and trust. It cannot get
-> there on paper: one real machine is enough to prove the electronics, the docks
-> and the heater budget.
+> there on paper: real machines prove the electronics, the docks and the heater
+> budget.
 >
 > The machine is not in the download. Print the parts from
 > https://github.com/dumplinglab/YUDX-tool-changer or buy a ready-to-assemble

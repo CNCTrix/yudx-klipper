@@ -52,8 +52,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
   `dumplinglab/YUDX-tool-changer` for STLs, BOM, CAD and the assembly PDF, or a
   ready-to-assemble kit), wire the Hydra, flash the boards and record their IDs,
   then install the settings, then test. It states what the package doesn't cover.
-- Release notes and the copy-paste invite rewritten to match; "Start here" now
-  comes before "Download" on the release page (R28).
+- Release notes and the copy-paste invite rewritten to match; "Start here" now comes before "Download" on the release page (R28).
 - Prices removed from all tracked docs, and the unrelated iOS, REA and Craft
   Anything sections removed from `PROGRESS.md`.
 - The `v0.1.0-test` prerelease (id `470736257`) serves its zip from the tag of
@@ -79,7 +78,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
   counts its three items (R47).
 - The agent line cap for this file is 100 lines, not 80 (R48), so the long
   run-on bullets above can be split instead of squeezed.
-- Issue #7 and the release notes now report by the invites' eight milestones (R49).
+- Issue #7, the release notes and the tester page all use the invites' eight
+  milestones, and the page gained the verification step it was missing (R49, R50).
 
 ## Known limits / bugs
 
