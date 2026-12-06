@@ -1,7 +1,7 @@
 name: R36 apply
 
-# Temporary: applies r36/apply.patch from the r36/tools branch to main,
-# removes itself, and pushes the result.
+# Temporary: repairs and applies r36/apply.patch from the r36/tools branch to
+# main, removes itself, and pushes the result.
 on:
   workflow_dispatch:
 
@@ -22,6 +22,16 @@ jobs:
           git config user.email "noreply@codebuff.com"
           git fetch --depth=1 origin r36/tools
           git show origin/r36/tools:r36/apply.patch > /tmp/apply.patch
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("/tmp/apply.patch")
+          t = p.read_text()
+          old = "@@ -46 +46,2 @@ variable_dock_position_z:         None    # dock height in mm; one value from the\n"
+          new = ("@@ -46 +46,2 @@ variable_dock_position_z:         None    # dock height in mm; one value for the\n"
+                 "-                                          # Not used when dock_mount is 'flying_gantry'\n")
+          assert t.count(old) == 1
+          p.write_text(t.replace(old, new))
+          PY
           git apply --unidiff-zero /tmp/apply.patch
           git rm -q .github/workflows/r36-apply.yml
           git add -A
