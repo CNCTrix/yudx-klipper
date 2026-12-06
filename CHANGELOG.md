@@ -299,8 +299,6 @@ Two commits:
     must be matched by label rather than position; E-MOT STEP/DIR/EN/UART
     map to gpio24/23/29/25, FAN0/FAN1 to io13/io14, the Omron probe goes on
     the 5-pin Probe header's io22 with pull-up (not the 24 V io19 input).
-
-[read_files: showing lines 121-300 of 762. Use code_search to locate the part you need and read a window around it, or call read_files again with offset=301 to continue.]
     Confirmed the Fly Lite has its own 120 Ω terminator, so UTOC + Fly Lite
     make exactly two.
   - `wiring/README.md`: reduced the recommended Fly Lite umbilical power
