@@ -56,6 +56,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - The `v0.1.0-test` prerelease (id `470736257`) serves its zip from the tag of
   the same name; the tag is moved on every change a tester reads, so the
   download always matches the docs it links to.
+- Recorded in `CHANGELOG.md` as R28.
 
 ## Known limits / bugs
 
@@ -70,4 +71,4 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Exact next step
 
-Read the full Test 1 log from a signed-in GitHub Actions session (or add an artifact upload step to the workflow) to find the remaining Klippy error after MCU configuration; fix it from verified output, confirm a green CI run, then add the result to `CHANGELOG.md` as R23. If a Linux/WSL2 host becomes available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` or a token is available. Report failures through GitHub Issues using `Virtual Testing/GETTING_HELP.md`; change this repo only from verified logs.
+Read the full Test 1 log from a signed-in GitHub Actions session (or add an artifact upload step to the workflow) to find the remaining Klippy error after MCU configuration; fix it from verified output, confirm a green CI run, then record the result as the next revision in `CHANGELOG.md`. If a Linux/WSL2 host becomes available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` or a token is available. Report failures through GitHub Issues using `Virtual Testing/GETTING_HELP.md`; change this repo only from verified logs.
