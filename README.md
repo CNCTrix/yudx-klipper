@@ -56,7 +56,7 @@ it - assemble, wire, flash, install, test - click by click.
 | 5 | Flash the mainboard, Hydra and optional toolhead board | [docs/interfaces.md](docs/interfaces.md#firmware-reminder) |
 | 6 | Existing printer only: prepare a converted copy | [Printer Config Converter/](Printer%20Config%20Converter/README.md) |
 | 7 | Convert the stock config, using the worked examples | [conversion/](conversion/README.md) |
-| 8 | Install, replace placeholders,.set docks and offsets | [below](#install) |
+| 8 | Install, replace placeholders, set docks and offsets | [below](#install) |
 | 9 | Optional features: KAMP mesh, exclude object, filament sensors | [integrations/](integrations/README.md) |
 | 10 | Validate virtually (config, UI, your own config) | [Virtual Testing/](Virtual%20Testing/README.md) |
 | 11 | Power on and commission on the machine | [below](#install) |
