@@ -64,7 +64,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Known limits / bugs
 
-- CI Test 1 is green on `c203991` (R45): dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test all pass; the 16 unit tests in `Virtual Testing/tests/` also pass locally on Python 3.15.2. It still says nothing about heat, motion, CAN or fuses.
+- CI Test 1 is green on every push since R43; latest verified run `cd2916b` (R45 plus the state-record fix): dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test all pass; the 16 unit tests in `Virtual Testing/tests/` also pass locally on Python 3.15.2. It still says nothing about heat, motion, CAN or fuses.
 - This workspace has Python 3.15 but no WSL, Docker, gcc/make, `gh` CLI or GitHub token. `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host; issue reads and writes go through the GitHub integration. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests.
 - KAMP adaptive mesh and inline filament motion sensors are opt-in and untested on hardware.
@@ -76,4 +76,4 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Exact next step
 
-Validate on a real machine: work through `docs/first-change.md`, then `docs/validation.md`, and report with the issue forms. If a Linux/Docker host is available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`. Change this repo only from verified logs.
+Validate on a real machine: work through `docs/first-change.md`, then `docs/validation.md`, and report with the issue forms - no tester has posted in #7 yet, so its only comment is the runbook cross-post. If a Linux/Docker host is available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`. Change this repo only from verified logs.
