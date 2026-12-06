@@ -150,7 +150,8 @@ board is fitted. Full detail in
    ```bash
    python configure.py --out ~/yudx-install --interface can \
        --hydra <uuid> --toolhead <uuid> \
-       --dock-x 10 --dock-y 200 --pitch 40 --pin PROBE_PIN=toolhead:gpio22
+       --dock-x 10 --dock-y 200 --dock-z 200 --pitch 40 \
+       --pin PROBE_PIN=toolhead:gpio22
    ```
 
    It lists any placeholder you have not supplied and exits non-zero while one
@@ -171,8 +172,9 @@ board is fitted. Full detail in
    `__...__` token from step 3 (skip this if `configure.py` reported none left).
    They are invalid on purpose, so Klipper will not boot until they are all real.
 
-7. **Set the machine-specific numbers.** Save the dock row once with
-   `SET_DOCK_ROW X=… Y=… PITCH=40` (T0's dock centre plus the spacing), then set
+7. **Set the machine-specific numbers.** Jog the carriage into dock 1 by hand,
+   then save the dock row once with `SET_DOCK_ROW X=… Y=… Z=… PITCH=…` (T0's
+   dock centre, the dock height, and the measured spacing), then set
    nozzle offsets per tool with `SAVE_TOOL_OFFSET`, tune PID, calibrate the
    shared extruder's `rotation_distance`
    ([procedure](docs/hardware.md#extruder-calibration--rotation_distance)), and
