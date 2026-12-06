@@ -73,9 +73,10 @@ Verify and edit these values for each machine:
   `PREHEAT_TOOL` lines appear ahead of the tool changes (`--lead`, default
   45 s).
 - **Unload retract test (pending):** with a tool mounted, retract
-  5/10/20/40 mm manually and confirm the gear clamp does not release.
-  Until then `UNLOAD_FILAMENT` uses the staged retract by default, and
-  `FILAMENT_REMOVE` is the explicit full-pull operation.
+  5/10/20/40 mm in one move and confirm the gear clamp releases at 5 mm —
+  that is already past the ~3 mm point where the one-way bearing locks.
+  That is why `UNLOAD_FILAMENT` uses the staged retract (2.5 mm steps with a
+  0.5 mm reset) and `FILAMENT_REMOVE` is the explicit full-pull operation.
 - The Mellow Fly Lite pin map for `toolhead:__E_STEP_PIN__`,
   `__E_DIR_PIN__`, `__E_ENABLE_PIN__`, `__E_UART_PIN__`,
   `__PART_FAN_PIN__`, `__HOTEND_FAN_PIN__` and `__PROBE_PIN__`.

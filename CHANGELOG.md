@@ -65,6 +65,7 @@ always resolves to the docs a tester actually downloads.
 | R41 | 2026-12-06 | `v0.1.0-test` | File map and runbooks use the macros' real calls and arguments |
 | R42 | 2026-12-06 | `v0.1.0-test` | Macro reference lists every macro, including the print lifecycle |
 | R43 | 2026-12-06 | `v0.1.0-test` | README and interfaces page match the dock and hall commands |
+| R44 | 2026-12-06 | `v0.1.0-test` | Status page matches CI; one latch threshold in the docs |
 
 ---
 
@@ -633,5 +634,23 @@ to the source or to guesswork, even when the arguments are correct elsewhere.
 Why: the README is the install path, so a required-looking `PITCH`/`Z` there is
 followed literally, and the interfaces page is where people look before
 enabling hall sensors.
+
+## R44 — Status page matches CI; one latch threshold in the docs (2026-12-06, shipped in `v0.1.0-test`)
+
+- **`PROGRESS.md` said CI Test 1 was still red** and that the next step was to
+  chase a Klippy error. The workflow has passed on the current commit; the
+  status and the "exact next step" now say so and point at hardware validation.
+- **The latch threshold was stated three ways.** `docs/hardware.md` has the
+  mechanism right: the first ~3 mm of retraction is normal, then the one-way
+  bearing locks and opens the clamp; the configured open move is 5 mm.
+  `docs/macros.md` said "more than ~5 mm" opens the gears, and
+  `docs/verify.md` / `docs/validation.md` told testers the clamp should not
+  release at 5-40 mm. All now say opening starts past ~3 mm, a 5 mm pull opens
+  the clamp, and that is why `UNLOAD_FILAMENT` uses a staged retract.
+- Only documentation changed: no macro code, defaults or behaviour.
+
+Why: a status page that contradicts a green CI run sends the next session
+chasing a fixed bug, and a tester following the clamp test would record a
+failure where the machine is behaving as designed.
 
 *Entries are appended at the bottom as new revisions land.*

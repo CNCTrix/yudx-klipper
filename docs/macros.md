@@ -102,8 +102,9 @@ never over the part. All coordinates need printer-specific values.
 
 `variable_cmd_after_docking` calls `_APPLY_TOOL_SETTINGS`, which applies the
 stored pressure advance and dock LED on every tool change. PA values are saved
-and restored on startup. **Note:** retracting more than ~5 mm opens the YUDX
-gears — intentional when unloading.
+and restored on startup. **Note:** a single retract past ~3 mm starts opening
+the YUDX gears; the macros use `variable_extruder_open_dist` (5 mm) for the
+full open move — intentional when unloading.
 
 See [`integrations/README.md`](../integrations/README.md) for optional KAMP
 adaptive bed mesh (`ADAPTIVE_MESH=1` on `START_PRINT`), `[exclude_object]`,
