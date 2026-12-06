@@ -1075,8 +1075,9 @@ the rule for the tag; it now covers the file as well.
 
 The form was read field by field and a filled-in report was rendered from dummy
 values, because the live form needs a signed-in session this host does not have.
-The template itself is sound: 13 fields, three dropdowns, required flags on the
-six that matter, a title prefix, and a valid markdown intro.
+The template itself is sound: fourteen elements - thirteen answers and one
+confirmation checkbox - three dropdowns, ten of them required, a title prefix,
+and a markdown intro that renders.
 
 Two links were wrong. Both pointed at `blob/v0.1.0-test`, which is the older copy
 of the pages: no step anchors, three expected failures instead of five, and the
