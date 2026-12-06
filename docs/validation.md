@@ -275,8 +275,9 @@ plus its reset must stay below it, so the measurement sets the safe step size in
 
 ## What to post back
 
-A usable report has these four blocks. Paste them into issue #7 with the step
-numbers from this page.
+A usable report has these four blocks. Put them into the [hardware validation
+form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml)
+with the step numbers from this page.
 
 **Environment**
 

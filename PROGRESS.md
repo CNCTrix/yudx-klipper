@@ -70,10 +70,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
   credits (R47, R56-R58).
 - The agent line cap for this file is 100 lines, not 80 (R48), so the long
   run-on bullets above can be split instead of squeezed.
-- Issue #7, the release notes and the tester page all use the invites' eight
+- Issue #7, the release notes and the tester page all use the same eight
   milestones, and the page gained the verification step it was missing (R49, R50).
 - Testers report through `.github/ISSUE_TEMPLATE/hardware-validation.yml` only:
-  `README.md`, the page, issue #7, the release body and the three invites all send
+  `README.md`, the page, issue #7, the release body and the one invite all send
   them there, with the build named, and none offers a comment alternative (R51,
   R54, R55). The tag stopped moving for the window (R52), and every tester-page
   link points at `blob/v0.1.1-test/` so it matches that download (R53, R57).
