@@ -21,13 +21,17 @@ Verify and edit these values for each machine:
   toolhead board pin names. For the Mellow Fly Lite CAN, the pin map and the
   UTOC-to-Fly-Lite wiring order are in [wiring/README.md](../wiring/README.md) —
   note that the two 4-pin connectors have different pin orders.
-- The dock row: `SET_DOCK_ROW X=… Y=… PITCH=40` (T0's dock centre plus the
-  spacing between neighbours) sets all eight docks and persists them. A tool
-  whose dock is off the row gets its own `SET_DOCK TOOL=n X=… Y=…`, which
-  overrides the row for that tool only; re-run `SET_DOCK_ROW` to clear the
-  overrides. Tool changes are refused until the row has been saved, so a
-  fresh install cannot drive into a guessed coordinate. Also check
-  `dock_direction`, `dock_fixed_to_gantry`, clearance/push distances and
+- The dock row: `SET_DOCK_ROW X=… Y=… Z=… PITCH=…` (T0's dock centre, the dock
+  height, and the measured spacing between neighbours) sets all eight docks and
+  persists them. The height is one value for the row, because the docks share a
+  rail; a row saved without it is refused, and so is a tool change. The YUDX
+  docks hang off the printer frame, so `dock_fixed_to_gantry` stays `False` (the
+  shipped value) and the row's Z is the absolute dock height - set it to `True`
+  only if your docks are mounted on the moving gantry. A tool whose dock is off
+  the row gets its own `SET_DOCK TOOL=n X=… Y=…`, which overrides the row for
+  that tool only; re-run `SET_DOCK_ROW` to clear the overrides. Tool changes are
+  refused until the row has been saved, so a fresh install cannot drive into a
+  guessed coordinate. Also check `dock_direction`, clearance/push distances and
   travel speeds (within the machine's `max_velocity` / `max_accel`).
 - The Omron probe pin (`toolhead:__PROBE_PIN__`) and its `z_offset`
   (`PROBE_CALIBRATE`), plus `[stepper_z] endstop_pin: probe:z_virtual_endstop`

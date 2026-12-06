@@ -81,11 +81,12 @@ has the full install order.
 ```bash
 python configure.py --out ~/yudx-install --interface can \
     --hydra <uuid> --toolhead <uuid> \
-    --dock-x 10 --dock-y 200 --pitch 40 \
+    --dock-x 10 --dock-y 200 --dock-z 200 --pitch 40 \
     --pin PROBE_PIN=toolhead:gpio22
 ```
 
-It fills the `[mcu]` blocks and the dock row, replaces every `__...__` you give
+It fills the `[mcu]` blocks and the dock row (centre, height and spacing),
+replaces every `__...__` you give
 it with `--pin`, and lists the ones you left. It exits 2 while placeholders
 remain, so it can run in a script. It never modifies the repository, and it does
 not choose dock direction, clearance, offsets, PID or wiper points.
