@@ -11,7 +11,7 @@ the wiring and firmware are done.
 
 ## The order, at a glance
 
-1. The machine is assembled.
+1. The machine is built and assembled (upstream YUDX repository).
 2. The Hydra is wired, fused, and grounded.
 3. The boards are flashed for the connection you chose, and their IDs are
    written down.
@@ -55,21 +55,26 @@ need a reflash at all; do not reflash a board that already matches.
 
 ## What this package does not cover
 
-- **Building the machine.** The tool heads, docks and carousel are the YUDX
-  itself, and the printer's own manual covers putting it together. This package
-  starts with an assembled machine.
-- **Mounting the Hydra to the frame.** There are no drill or bracket
-  instructions here. Fit the board where the cables reach, following Pulsar3D's
-  hardware reference.
+- **Building the machine.** The printed parts, bill of materials, CAD, CNC
+  parts and the step-by-step assembly guide are in the upstream YUDX
+  repository: [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer).
+  Build and install the changer from there first; this package starts where that
+  finishes.
+- **Fitting the Hydra.** The board's mounting, connectors and revision
+  differences are documented by its maker, [Pulsar3D's Hydra hardware
+  reference](https://github.com/Pulsar3D-Official/Hydra/blob/main/Hardware%20Reference.md).
 - **A slicer profile.** Use your own, plus the two changes in
   [Print flow](printing.md) when you get to the first print.
 
 ## Step by step
 
-**1. Start from an assembled machine.** The tool changer must move freely by
-hand, all eight docks must be fitted where the machine's manual puts them, and
-the printer must home and move under its existing configuration. If it does not
-do that yet, stop here - a Klipper conversion cannot fix a mechanical problem,
+**1. Start from an assembled machine.** If the changer is still in pieces,
+build it first: the [upstream YUDX
+repository](https://github.com/dumplinglab/YUDX-tool-changer) has the STLs to
+print, the bill of materials, the CAD and the assembly instruction PDF. Come
+back when the tool changer moves freely by hand, all eight docks are fitted
+where the assembly guide puts them, and the printer homes and moves under its
+existing configuration. A Klipper conversion cannot fix a mechanical problem,
 and it will hide one.
 
 **2. Wire it, with the power off.** [Wiring and power](../wiring/README.md) has
