@@ -1,0 +1,155 @@
+name: R42 apply
+
+# Temporary: adds the missing macros to docs/macros.md on main, removes itself,
+# and pushes the result.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply the edits and push to main
+        run: |
+          set -euo pipefail
+          git config user.name "Codebuff"
+          git config user.email "noreply@codebuff.com"
+          cat > /tmp/apply.py <<'PY'
+          from pathlib import Path
+
+          section = (
+              "## Tool selection and print lifecycle\n"
+              "\n"
+              "| Command | Purpose |\n"
+              "|---|---|\n"
+              "| `T0` … `T7` | Mount that tool: the per-tool macro calls "
+              "`CHANGE_TOOL TOOL=n`, then sets the Spoolman active spool when one is "
+              "assigned. No parameters. |\n"
+              "| `CHANGE_TOOL TOOL=n` | Dock the mounted tool and mount Tn; `TOOL=-1` "
+              "docks without picking up a new tool. `TOOL` is the only parameter and "
+              "must be given (`-1` to T7). |\n"
+              "| `PARK_TOOL` | Dock the mounted tool; the same as `CHANGE_TOOL TOOL=-1`. "
+              "No parameters. |\n"
+              "| `SET_CURRENT_TOOL TOOL=n` | Declare a tool mounted by hand: saves it as "
+              "the current tool, zeroes the gcode offset and does not move. `TOOL=-1` "
+              "declares none. |\n"
+              "| `END_PRINT [X=0] [Y=0] [Z=20]` | Park the still-hot tool, stop the "
+              "heating queue, switch off bed and tool heaters and the part fan, then "
+              "move to `X`/`Y` at height `Z`. |\n"
+              "| `CLEAR_PAUSE` | Clear the host's pause state and the toolchanger crash "
+              "flag; Klipper's own `CLEAR_PAUSE` still runs (this macro renames it to "
+              "`BASE_CLEAR_PAUSE`). |\n"
+              "\n"
+              "`START_PRINT` reads the slicer values `BED_TEMP=60`, `EXTRUDER_TEMP=220`,\n"
+              "`INITIAL_TOOL=0`, `TOOLS_ORDER=''`, `ADAPTIVE_MESH=0`, `PRIME=0`,\n"
+              "`STANDBY_ALL=0` and `STANDBY_TEMP=180`, plus per-tool temperatures\n"
+              "(`EXTRUDER_TEMP`, `EXTRUDER1_TEMP` … and `T0_TEMP`, `T1_TEMP` …). When no\n"
+              "per-tool value is above 0, it falls back to `TOOLS=1`, then `FILAMENTS=` and\n"
+              "`COLORS=`, and clamps the count to the number of tools. See\n"
+              "[`printing.md`](printing.md) for what it does with each tool.\n"
+              "\n"
+              "Macros whose names start with `_` — `_TOOLHEAD_CFG`, `_VARS_T0` … `_VARS_T7`,\n"
+              "`_CONFIG_CHECK_END`, `_PRINT_CONFIG_ERROR`, `_TOOLCHANGER_DOCK_LOAD_TOOL`,\n"
+              "`_APPLY_TOOL_SETTINGS`, `_TCH_NOZZLE_CFG`, `_TCH_PRINT_STATE`,\n"
+              "`_TCH_WIPE_AT_DOCK`, `_TCH_RESUME_PREP`, `_TCH_HEAT_STATE`,\n"
+              "`_TCH_PREHEAT_NEXT`, `_TCH_POST_DOCK_COOL`, `_TCH_PA`, `_TCH_CRASH_STATE`,\n"
+              "`_TCH_CRASH_PAUSE`, `_TCH_CRASH_RESUME`, `_TCH_CANCEL_CLEANUP`,\n"
+              "`_TCH_TEST_ASSERT_TEMP` and `_TCH_TEST_ASSERT_QUEUE` — are internal: the\n"
+              "macros above call them, and you should not run them by hand. `_TCH_HELP` and\n"
+              "`_TCH_POWER_STATUS` are the two exceptions, listed above because they are\n"
+              "meant to be typed.\n"
+              "\n"
+              "## Additional macro suites"
+          )
+
+          edits = {
+              'docs/macros.md': [
+                  (
+                      "persisted in `save_variables` and restored automatically on startup.\n"
+                      "\n"
+                      "## Additional macro suites",
+                      "persisted in `save_variables` and restored automatically on startup.\n"
+                      "\n"
+                      + section,
+                  ),
+              ],
+              'CHANGELOG.md': [
+                  (
+                      "| R41 | 2026-12-06 | `v0.1.0-test` | File map and runbooks use the macros' real calls and arguments |",
+                      "| R41 | 2026-12-06 | `v0.1.0-test` | File map and runbooks use the macros' real calls and arguments |\n"
+                      "| R42 | 2026-12-06 | `v0.1.0-test` | Macro reference lists every macro, including the print lifecycle |",
+                  ),
+                  (
+                      "*Entries are appended at the bottom as new revisions land.*",
+                      "## R42 — The macro reference lists every macro (2026-12-06, shipped in `v0.1.0-test`)\n"
+                      "\n"
+                      "- **Six user-facing macros and the `T0`–`T7` group were missing from\n"
+                      "  `docs/macros.md`.** Added with their real parameters and defaults:\n"
+                      "  - `T0` … `T7` — mount that tool, then set the Spoolman active spool when\n"
+                      "    one is assigned.\n"
+                      "  - `CHANGE_TOOL TOOL=n` — dock the mounted tool and mount Tn; `TOOL=-1`\n"
+                      "    docks only. `TOOL` is required.\n"
+                      "  - `PARK_TOOL` — `CHANGE_TOOL TOOL=-1`.\n"
+                      "  - `SET_CURRENT_TOOL TOOL=n` — declare a hand-mounted tool; saves it,\n"
+                      "    zeroes the gcode offset and does not move.\n"
+                      "  - `START_PRINT` — the slicer values it reads (`BED_TEMP=60`,\n"
+                      "    `EXTRUDER_TEMP=220`, `INITIAL_TOOL=0`, `TOOLS_ORDER=''`,\n"
+                      "    `ADAPTIVE_MESH=0`, `PRIME=0`, `STANDBY_ALL=0`, `STANDBY_TEMP=180`),\n"
+                      "    per-tool temperatures and the `TOOLS`/`FILAMENTS`/`COLORS` fallback\n"
+                      "    that defaults to 1.\n"
+                      "  - `END_PRINT [X=0] [Y=0] [Z=20]` — parks, stops the queue, cools, moves.\n"
+                      "  - `CLEAR_PAUSE` — clears the host pause state and the crash flag.\n"
+                      "- Also names the internal `_`-prefixed helpers (`_TOOLHEAD_CFG`,\n"
+                      "  `_VARS_T0` … `_VARS_T7`, `_CONFIG_CHECK_END`, `_PRINT_CONFIG_ERROR`,\n"
+                      "  `_TOOLCHANGER_DOCK_LOAD_TOOL`, `_APPLY_TOOL_SETTINGS`, the `_TCH_*`\n"
+                      "  macros and the two test assertions), so no macro in `toolchanger/` is\n"
+                      "  unaccounted for, and says they are not for direct use. The only `_`\n"
+                      "  commands meant to be typed remain `_TCH_HELP` and `_TCH_POWER_STATUS`.\n"
+                      "- Only documentation changed: no macro code, defaults or behaviour.\n"
+                      "\n"
+                      "Why: a reference that leaves out the macros people use every day (`Tn`,\n"
+                      "`CHANGE_TOOL`, `PARK_TOOL`) and the two print-lifecycle macros sends readers\n"
+                      "to the source or to guesswork, even when the arguments are correct elsewhere.\n"
+                      "\n"
+                      "*Entries are appended at the bottom as new revisions land.*",
+                  ),
+              ],
+              'PROGRESS.md': [
+                  (
+                      "the file map and runbooks were checked too (R41).",
+                      "the file map and runbooks were checked too (R41); the macro reference "
+                      "now lists every macro, public and internal (R42).",
+                  ),
+              ],
+          }
+
+          for name, pairs in edits.items():
+              path = Path(name)
+              text = path.read_text(encoding='utf-8')
+              for old, new in pairs:
+                  count = text.count(old)
+                  if count != 1:
+                      raise SystemExit(f"{name}: expected 1 match, found {count}: {old[:60]!r}")
+                  text = text.replace(old, new)
+              path.write_text(text, encoding='utf-8')
+
+          print("all edits applied")
+          PY
+          python3 /tmp/apply.py
+          git rm -q .github/workflows/r42-apply.yml
+          changed="$(git status --porcelain | awk '{print $2}' | sort | tr '\n' ' ')"
+          expected=".github/workflows/r42-apply.yml CHANGELOG.md PROGRESS.md docs/macros.md "
+          test "$changed" = "$expected" || { echo "unexpected change set: $changed"; exit 1; }
+          git add -A
+          git diff --cached --stat
+          git commit -m "$(printf '%s\n\n%s\n%s' \
+            'List every macro in the macro reference' \
+            '🤖 Generated with Codebuff' \
+            'Co-Authored-By: Codebuff <noreply@codebuff.com>')"
+          git push origin HEAD:main
