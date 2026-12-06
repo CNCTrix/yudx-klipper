@@ -19,7 +19,7 @@ if you want more time to watch.
 - The dock row is saved, from a carriage you jogged into dock 1 by hand:
   `SET_DOCK_ROW X=… Y=… Z=… PITCH=…`, where X/Y is the **centre of the T0
   dock**, Z is the **dock height**, and PITCH is the **measured** distance
-  between neighbouring docks. Docks that ride the gantry (`dock_mount:
+  between neighbouring docks. Docks that ride the gantry (`variable_dock_mount:
   'flying_gantry'`) need no Z, because they travel with the head; there,
   `SET_DOCK_ROW X=… Y=… PITCH=…` is enough. This marks all eight as calibrated.
   Tool changes are refused until it has been run, and (for frame mounts)
@@ -104,7 +104,7 @@ enough to catch a dock you tuned badly.
 - **"dock height is not set"** — a frame-mounted row has no Z. Re-run
   `SET_DOCK_ROW X=… Y=… Z=…` with the dock height, or `TOOL_ALIGN_DONE TOOL=n`
   while the carriage is at dock height. This message never appears with
-  `dock_mount: 'flying_gantry'`.
+  `variable_dock_mount: 'flying_gantry'`.
 - **"outside the axis limits"** — the standoff or push point is unreachable.
   Fix the dock X/Y or `dock_clearance`.
 - **An extrusion error on a gear move** — check `min_extrude_temp: 0` is present

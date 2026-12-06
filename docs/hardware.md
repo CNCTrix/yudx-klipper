@@ -7,18 +7,20 @@ the two calibrations you run on the machine.
 ## Where the docks can go
 
 Three mountings are supported. They differ in one thing the macros must know:
-whether the docks move with the gantry in Z. `dock_mount` in `_TOOLHEAD_CFG`
-(`00_config.cfg`) selects the one your machine has.
+whether the docks move with the gantry in Z. `variable_dock_mount` in
+`_TOOLHEAD_CFG` (`00_config.cfg`) selects the one your machine has.
 
-1. **On the flying gantry** (`dock_mount: 'flying_gantry'`). The docks are
-   bolted to the moving gantry, so they rise and fall with it. The head and the
-   dock are always at the same height, no Z move is made before docking, and
-   the row needs only X, Y and the pitch - the saved dock height is ignored.
-2. **On the frame of a fixed-gantry printer** (`dock_mount: 'fixed_gantry'`).
-   The X/Y gantry does not move and the bed moves in Z, so the docks are bolted
-   to the frame at whatever height the row sits. The dock height is absolute
+1. **On the flying gantry** (`variable_dock_mount: 'flying_gantry'`). The docks
+   are bolted to the moving gantry, so they rise and fall with it. The head and
+   the dock are always at the same height, no Z move is made before docking,
+   and the row needs only X, Y and the pitch - the saved dock height is
+   ignored.
+2. **On the frame of a fixed-gantry printer**
+   (`variable_dock_mount: 'fixed_gantry'`). The X/Y gantry does not move and the
+   bed moves in Z, so the docks are bolted to the frame at whatever height the
+   row sits. The dock height is absolute
    and required: `SET_DOCK_ROW X=… Y=… Z=… PITCH=…`.
-3. **On the front of the frame, near the top** (`dock_mount:
+3. **On the front of the frame, near the top** (`variable_dock_mount:
    'frame_front_top'`, the shipped default). StealthChanger-style: the docks
    hang on the front extrusion of a flying-gantry printer, clear of the gantry's
    travel. The docks are fixed to the frame, so the height is absolute and
