@@ -26,6 +26,10 @@ These rules are mandatory for every agent session in this repository.
 - If the change touches what a tester reads — `docs/testers.md`, the release
   notes, the download — move the `v0.1.0-test` tag to the new commit so the
   zip matches the docs, and keep the release notes short.
+- If the change alters instructions a tester follows, refresh the three
+  send-as-is messages kept in the chat's `files/` (`tester-handoff.md`,
+  `-plain`, `-novice`); they are not tracked here, so nothing updates them
+  automatically.
 - Stage all changed tracked files, commit with a clear descriptive message,
   and push to `origin` on the current branch.
 - If nothing changed, verify the tree is clean and do not create an empty
@@ -68,3 +72,9 @@ These rules are mandatory for every agent session in this repository.
 - Keep unrelated material out of tracked files: no personal notes, no other
   projects, no agent experiments. `PROGRESS.md` is the only running log, and it
   is about this package.
+- Every macro name, argument and default in the docs must match
+  `toolchanger/*.cfg` and `optional/`; every file path, link and heading anchor
+  must resolve. Re-check them when files move or are renamed, and fix the
+  source rather than adding a caveat.
+- Keep `PROGRESS.md`'s CI status and "exact next step" equal to the latest run
+  and the real remaining work, not an earlier session's.

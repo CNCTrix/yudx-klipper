@@ -66,6 +66,7 @@ always resolves to the docs a tester actually downloads.
 | R42 | 2026-12-06 | `v0.1.0-test` | Macro reference lists every macro, including the print lifecycle |
 | R43 | 2026-12-06 | `v0.1.0-test` | README and interfaces page match the dock and hall commands |
 | R44 | 2026-12-06 | `v0.1.0-test` | Status page matches CI; one latch threshold in the docs |
+| R45 | 2026-12-06 | `v0.1.0-test` | Handoffs, agent rules and status point at the current docs |
 
 ---
 
@@ -652,5 +653,25 @@ enabling hall sensors.
 Why: a status page that contradicts a green CI run sends the next session
 chasing a fixed bug, and a tester following the clamp test would record a
 failure where the machine is behaving as designed.
+
+## R45 — Handoffs, agent rules and status point at the current docs (2026-12-06, shipped in `v0.1.0-test`)
+
+- **The three tester handoffs were audited against the current pages.** Their
+  links, release and issue references still resolve (#4-#7 exist; #7 is the
+  hardware-validation issue). Two statements were sharpened: the frame-mounted
+  dock height is needed the first time only (it is saved after that), and the
+  evidence line now says the smoke-test macros run, not just that macros
+  compile.
+- **`AGENTS.md` gained the rules this docs pass relied on:** every macro name,
+  argument, default and config location in the docs must match the config;
+  paths, links and anchors must resolve; and the three handoff messages must be
+  refreshed whenever tester instructions change. It also requires `PROGRESS.md`
+  to state the latest CI result and the real next step.
+- **`PROGRESS.md`** records the latest full link/path/anchor audit (25 files,
+  138 links, 97 local, none broken) and the green CI run.
+- Only documentation changed: no macro code or defaults.
+
+Why: the handoffs are sent as-is to strangers, so a stale dock-height rule or a
+claim weaker than the evidence undersells or misleads the first tester.
 
 *Entries are appended at the bottom as new revisions land.*
