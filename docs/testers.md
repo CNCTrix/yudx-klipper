@@ -11,26 +11,18 @@ the wiring and firmware are done.
 
 ## The eight milestones
 
-The whole job in order, with what each one needs. The brackets give the steps
-below that cover it.
+The shape of the whole job, so you can see how far you are. The brackets give the
+steps below that cover each one: this list is the overview, and the numbered
+steps are the instructions.
 
-1. **The machine is built** (step 1) - the [upstream YUDX
-   project](https://github.com/dumplinglab/YUDX-tool-changer) has the STLs, BOM,
-   CAD and the assembly guide.
-2. **The Hydra is wired, fused and grounded** (step 2) - [Wiring and
-   power](../wiring/README.md).
-3. **The boards are flashed and their IDs written down** (step 3) - [MCU
-   options](../mcu/README.md) and [interfaces](interfaces.md).
-4. **The settings are on the printer and no blank is left** (steps 4-7) - the
-   install steps in [README.md](../README.md).
-5. **The dock row is set from your own measurements** (step 8) - [where the docks
-   can go](hardware.md#where-the-docks-can-go).
-6. **The values that differ between machines are checked** (step 9) - [Per-printer
-   verification](verify.md).
-7. **The first tool change passes, cold** (step 10) - [First tool
-   change](first-change.md).
-8. **All eight heaters run and the current is measured** (step 11) - [Hardware
-   validation runbook](validation.md).
+1. **The machine is built** (step 1).
+2. **The Hydra is wired, fused and grounded** (step 2).
+3. **The boards are flashed and their IDs written down** (step 3).
+4. **The settings are on the printer and no blank is left** (steps 4-7).
+5. **The dock row is set from your own measurements** (step 8).
+6. **The values that differ between machines are checked** (step 9).
+7. **The first tool change passes, cold** (step 10).
+8. **All eight heaters run and the current is measured** (step 11).
 
 Then you report what happened (step 12).
 
@@ -279,26 +271,34 @@ good report.
   no height), so the standoff point can be outside the axis limits. Saving your
   real row fixes it; the bounds check says which coordinate and which limit.
 
-## If you are the one inviting someone
+## Credits
 
-Copy this as it is:
+This package stands on other people's work. The full list, with licences, is in
+[References and acknowledgements](references.md); these are the ones you will meet
+while installing it.
 
-> **Early build: an 8-tool YUDX tool changer on Klipper, going out to a
-> pre-release test group.** Eight hotends on a Pulsar3D Hydra, one shared
-> extruder stepper, three wiring options, and the Klipper settings in the order
-> you install them. It has never run on a real printer - only in a simulated
-> Klipper - so expect bugs, and finding them is the job.
->
-> The goal is a config someone can hand to a stranger and trust. That cannot be
-> proven on paper: real machines prove the electronics, the docks and the heater
-> budget.
->
-> The machine is not in the download. Print the parts from
-> https://github.com/dumplinglab/YUDX-tool-changer or buy a ready-to-assemble
-> kit; this build is the wiring, the firmware and the settings.
->
-> Test build - https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.1-test
->
-> One build, `v0.1.1-test`, pinned for the whole window. Don't print anything
-> until the first tool change checklist passes, and don't try it on a machine you
-> need working tomorrow.
+- **YUDX tool changer and upstream macros** -
+  [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer),
+  GPL-3.0. The machine, the STLs and the assembly guide are theirs.
+- **Klipper** - [Klipper3d/klipper](https://github.com/Klipper3d/klipper) and the
+  [documentation](https://www.klipper3d.org/).
+- **Pulsar3D Hydra** -
+  [Pulsar3D-Official/Hydra](https://github.com/Pulsar3D-Official/Hydra), the
+  eight-hotend controller.
+- **Mellow Fly Lite** - [mellow.knotlogic.com](https://mellow.knotlogic.com/), the
+  optional CAN toolhead board.
+- **Katapult** - [Arksine/katapult](https://github.com/Arksine/katapult), the
+  bootloader used when flashing.
+- **Moonraker** - [moonraker.readthedocs.io](https://moonraker.readthedocs.io/),
+  **Mainsail** - [mainsail-crew/mainsail](https://github.com/mainsail-crew/mainsail),
+  **Fluidd** - [fluidd-core/fluidd](https://github.com/fluidd-core/fluidd).
+- **Spoolman** - [Donkie/Spoolman](https://github.com/Donkie/Spoolman), for the
+  spool macros.
+- **OrcaSlicer** - [OrcaSlicer/OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer),
+  for the tool-order post-processing.
+- **KAMP** -
+  [kyleisah/Klipper-Adaptive-Meshing-Purging](https://github.com/kyleisah/Klipper-Adaptive-Meshing-Purging),
+  linked rather than copied.
+
+This package is **GPL-3.0**, because `01_core.cfg` derives from dumplinglab's
+macros. See [LICENSE](../LICENSE).

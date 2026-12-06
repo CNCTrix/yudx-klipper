@@ -50,9 +50,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Release notes and the copy-paste invite rewritten to match; "Start here" now comes before "Download" on the release page (R28).
 - Prices removed from all tracked docs, and the unrelated iOS, REA and Craft
   Anything sections removed from `PROGRESS.md`.
-- The test download is `v0.1.1-test` (R57): the invite is an invite, the page is
-  the instructions, and that tag is frozen for the window (R52). `v0.1.0-test`
-  stays published, marked superseded.
+- The test download is `v0.1.1-test` (R57), re-cut once for R58 before anything
+  was sent: the invite is an invite, the page is the instructions, and that tag is
+  frozen for the window (R52). `v0.1.0-test` stays up, marked superseded.
 - Wiring page rebuilt (`wiring/README.md`): schemes A/B/C then one section per
   board (R30); pointers, the invite and the release page stop saying power-and-CAN
   only (R31, R32); the dock row needs a measured Z, 40 mm is an example (R33).
@@ -65,9 +65,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
   the latch threshold stated once (R43, R44).
 - Handoffs, agent rules and the status page point at the current docs (R45);
   `__pycache__/` and `*.pyc` are ignored so test runs leave the tree clean (R46).
-- Tester invites are short invites again - what the build is, the goal, the test
-  build, the tester page, the report form - and the milestones, with a link each,
-  live only on `docs/testers.md` (R47, R56).
+- One invite only, in `maintainers/invite.md` - outside the tester package - and
+  the tester page carries the plain eight-milestone list, the steps and the
+  credits (R47, R56-R58).
 - The agent line cap for this file is 100 lines, not 80 (R48), so the long
   run-on bullets above can be split instead of squeezed.
 - Issue #7, the release notes and the tester page all use the invites' eight

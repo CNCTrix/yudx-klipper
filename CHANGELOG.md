@@ -79,6 +79,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R55 | 2026-12-06 | this entry | README reports through the form as well |
 | R56 | 2026-12-06 | this entry | The invite is an invite again; the milestones live on the tester page |
 | R57 | 2026-12-06 | `v0.1.1-test` | Instructions and report step leave the invite; `v0.1.1-test` supersedes `v0.1.0-test` |
+| R58 | 2026-12-06 | `v0.1.1-test` | One invite in `maintainers/`; plain milestone list; credits on the tester page |
 
 ---
 
@@ -895,5 +896,23 @@ still resolve.
 
 Why: an invite is a reason to look, not a manual, and a page that cannot be
 updated in place has to ship as a new download.
+
+## R58 — One invite, a plain milestone list, and the credits on the page (2026-12-06, shipped in `v0.1.1-test`)
+
+Three invites became one. The version written for someone who has never used a
+terminal explained the job best, so it is now the only invite: kept in
+`maintainers/invite.md`, no longer called novice, and without the aside about a
+ready-to-assemble kit, which an invitation does not need.
+
+`docs/testers.md` lost two things and gained one. The eight milestones are a plain
+list again - linking each one made the summary look like the whole job, when the
+instructions are the numbered steps below it, and the page now says that outright.
+The "If you are the one inviting someone" section moved out of the tester package
+into `maintainers/invite.md`, where testers will not trip over it. And the page
+ends with credit links for every project the package builds on, repeated in short
+at the bottom of the release notes.
+
+Why: a tester does not need an invite, and a summary with links competes with the
+steps it summarises.
 
 *Entries are appended at the bottom as new revisions land.*

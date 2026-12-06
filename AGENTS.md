@@ -28,10 +28,9 @@ These rules are mandatory for every agent session in this repository.
   download. Do not move it for a docs fix. If a change truly cannot wait, cut the
   next tag (`v0.1.2-test`) with its own release notes, say which build testers
   are on, and leave the pinned one in place. Keep the release notes short.
-- If the change alters instructions a tester follows, refresh the three
-  send-as-is messages kept in the chat's `files/` (`tester-handoff.md`,
-  `-plain`, `-novice`); they are not tracked here, so nothing updates them
-  automatically.
+- The invite is one message, not three: keep `maintainers/invite.md` current,
+  and the copy sent from this chat in step with it. Testers never need that
+  folder - it is not part of the package.
 - Stage all changed tracked files, commit with a clear descriptive message,
   and push to `origin` on the current branch.
 - If nothing changed, verify the tree is clean and do not create an empty
