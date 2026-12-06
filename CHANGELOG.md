@@ -39,6 +39,7 @@ that commit.
 | R25 | 2026-12-05 | `7af4e4e` | First-use correctness: dock calibration gate, path bounds check, TOOLS_ORDER repeats, converter include |
 | R26 | 2026-12-05 | `7af4e4e` | One dock row (`SET_DOCK_ROW`), cold-capable latch (`min_extrude_temp: 0`), dummy extruder removed |
 | R27 | 2026-12-05 | `7af4e4e` | Nozzle offsets survive the change, `configure.py` installer, unit + scheduler tests, docs cut |
+| R28 | 2026-12-06 | `8b8a728`–`0e2357a` | First-tester documentation: build-order tester guide, upstream build and kit links, release page and invite |
 
 ---
 
@@ -298,6 +299,8 @@ Two commits:
     must be matched by label rather than position; E-MOT STEP/DIR/EN/UART
     map to gpio24/23/29/25, FAN0/FAN1 to io13/io14, the Omron probe goes on
     the 5-pin Probe header's io22 with pull-up (not the 24 V io19 input).
+
+[read_files: showing lines 121-300 of 762. Use code_search to locate the part you need and read a window around it, or call read_files again with offset=301 to continue.]
     Confirmed the Fly Lite has its own 120 Ω terminator, so UTOC + Fly Lite
     make exactly two.
   - `wiring/README.md`: reduced the recommended Fly Lite umbilical power
@@ -758,5 +761,45 @@ the row.
 - **Docs cut again:** `docs/files.md` 161 → 116, `docs/hardware.md` 164 → 93,
   the converter README 175 → 98, `wiring/README.md` trimmed of duplicated
   harness sizing. The file tree now lists `configure.py` and the tests.
+
+## R28 — Documentation for a first hardware tester (`8b8a728`–`0e2357a`, 2026-12-06)
+
+No config or script changes; this pass makes the package something a
+non-developer can build, wire and report on.
+
+- **The tester guide is in build order.** `docs/testers.md` (new in
+  `8b8a728`, rewritten in `a4b4015`) now runs assemble, wire, flash the
+  boards and record their IDs, install the settings, set the docks, cold
+  first tool change, heating measurement, report. The earlier draft started
+  at the Klipper install, which names boards and pins that do not exist
+  until the wiring and firmware are done.
+- **The build has an address.** The page links the upstream
+  `dumplinglab/YUDX-tool-changer` for STLs, bill of materials, CAD and the
+  assembly instruction PDF (`3b32514`), and a ready-to-assemble AliExpress
+  kit in basic, expansion and all-inclusive versions (`5b7e342`), with a
+  note to check the box against the published BOM. It also states what the
+  package does not cover: the machine itself and the Hydra mounting.
+- **Release page and invite match it.** "Start here" now precedes "Download",
+  the kit is linked in the release notes, and the copy-paste invite is three
+  short paragraphs instead of one that implied a settings-only package
+  (`c2b4924`).
+- **No prices.** The stale `~US$10` Nudge figure became "low-cost"
+  (`cb3fa1a`); no tracked doc carries a price now.
+- **Nothing unrelated in a public repo.** `PROGRESS.md` lost its iOS,
+  REA-trial and Craft Anything sections plus the Apple developer fee note
+  (`9db80e5`, `63ac88d`) and no longer names other repositories
+  (`8e00812`). `AGENTS.md` gained the rules that keep it that way.
+- **Agent handoff kept current.** `AGENTS.md` and `PROGRESS.md` record the
+  release convention (`0e2357a`): the `v0.1.0-test` prerelease serves its
+  zip from the tag of that name, which is moved on every change a tester
+  reads, so the download matches the docs it links to.
+- Smaller fixes: the tester page's download step no longer points at a green
+  "Code" button a release page does not have, the README order table starts
+  at step 0 (assemble), and the references page credits the upstream
+  repository for the mechanical build (`1d39d85`).
+
+Why: a package nobody can build, wire or report on is not testable, and the
+first draft of the tester page sent a reader into the Klipper config before
+the hardware existed.
 
 *Entries are appended at the bottom as new revisions land.*
