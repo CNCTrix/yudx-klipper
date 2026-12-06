@@ -59,7 +59,7 @@ need a reflash at all; do not reflash a board that already matches.
   parts and the step-by-step assembly guide are in the upstream YUDX
   repository: [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer).
   Build and install the changer from there first; this package starts where that
-  finishes.
+  finishes. A ready-to-assemble kit is also sold there.
 - **Fitting the Hydra.** The board's mounting, connectors and revision
   differences are documented by its maker, [Pulsar3D's Hydra hardware
   reference](https://github.com/Pulsar3D-Official/Hydra/blob/main/Hardware%20Reference.md).
@@ -195,11 +195,15 @@ good report.
 
 Copy this and send it with the release link:
 
-> This is a test build of an 8-tool YUDX Klipper configuration. It has never run
-> on a real printer - it only loads in a virtual Klipper - so expect bugs, and
-> finding them is the job. It covers the Hydra and the toolhead board: wiring,
-> firmware and settings, in that order, starting from a machine that is already
-> assembled. Read the release page first, then the "For testers" page in the
-> repo, which walks through it click by click. Please don't print anything until
-> the first tool change checklist passes, and don't try it on a machine you need
-> working tomorrow. Report results in issue #7.
+> Test build: an 8-tool YUDX tool changer on Klipper. It has never run on a real
+> printer - only in a simulation - so expect bugs, and finding them is the job.
+>
+> It doesn't include the machine itself. Print the parts from
+> https://github.com/dumplinglab/YUDX-tool-changer or buy a ready-to-assemble
+> kit; what's here is the Hydra wiring, the board firmware and the Klipper
+> settings, in the order you install them.
+>
+> Start with the "For testers" page on the release page - it goes click by click,
+> including the two steps that need a terminal. Don't print anything until the
+> first tool change checklist passes, and don't try it on a machine you need
+> working tomorrow. Report what happened in issue #7.
