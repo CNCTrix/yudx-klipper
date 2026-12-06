@@ -60,6 +60,7 @@ always resolves to the docs a tester actually downloads.
 | R36 | 2026-12-06 | `v0.1.0-test` | Docs name the exact `variable_dock_mount` line |
 | R37 | 2026-12-06 | `v0.1.0-test` | Other settings named by their exact line too |
 | R38 | 2026-12-06 | `v0.1.0-test` | Last bare setting names given their exact line |
+| R39 | 2026-12-06 | `v0.1.0-test` | Macro table matches each macro's real arguments and defaults |
 
 ---
 
@@ -507,5 +508,28 @@ file, not the macro's internal variable name.
 Why: R36 and R37 fixed the names they found by hand; a mechanical scan of the
 whole tree is what proves the guides no longer hand a reader a string that is
 not in the file.
+
+## R39 — Macro table matches each macro's real arguments and defaults (2026-12-06, shipped in `v0.1.0-test`)
+
+- **Every command in `docs/macros.md` was checked against its
+  `[gcode_macro …]` block.** All 36 rows name macros that exist, and every
+  parameter they list is one the macro reads. The fixes were defaults and
+  optional arguments:
+  - `SET_DOCK_ROW` shows `[Z=…] [PITCH=…] [PITCH_Y=0] [TOOLS=…]` — it also
+    accepts `PITCH_Y` and `TOOLS` — and says that `Z` falls back to the saved
+    dock height, so a frame row needs it the first time only.
+  - `SAVE_TOOL_OFFSET` shows `[X=0] [Y=0] [Z=0]`; an axis left out is saved
+    as 0.
+  - `SCHEDULE_HEAT` shows `TEMP=180`, its real default.
+  - `SET_TOOL_LED` shows the default colour `[R=0.2] [G=0.8] [B=0.2]`.
+  - `UNLOAD_FILAMENT` and `FILAMENT_REMOVE` list `[STAGED=1]`, the staged
+    retract their text already described.
+  - `PAUSE` shows `[X=0] [Y=0] [Z=20]`, the park position it moves to.
+- `[DRY=1]` and `[PRIORITY=1]` stay as opt-in flags: the macros default them
+  to 0, which is why the value shown is the one you pass.
+- Only documentation changed: no macro code, defaults or behaviour.
+
+Why: the table is what people copy, so a missing argument or a bracketed value
+that is not the real default sends them to the macro's error message instead.
 
 *Entries are appended at the bottom as new revisions land.*

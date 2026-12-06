@@ -6,12 +6,12 @@
 |---|---|
 | `_TCH_HELP` | Print the command list |
 | `TOOLCHANGER_STATUS` | Show dock positions, offsets and current tool |
-| `SET_DOCK_ROW X=… Y=… Z=… [PITCH=…]` | Set/save all eight docks from T0's centre, the dock height and the measured row spacing. Z is optional only with `variable_dock_mount: 'flying_gantry'` |
+| `SET_DOCK_ROW X=… Y=… [Z=…] [PITCH=…] [PITCH_Y=0] [TOOLS=…]` | Set/save the dock row from T0's centre, the dock height and the measured spacing. `Z` falls back to the saved dock height, so a frame-mounted row needs it the first time only; `TOOLS=0,2` limits which docks are reset to the row. |
 | `SET_DOCK TOOL=n X=… Y=… [Z=…]` | Set/save one tool's dock, overriding the row; `Z` also saves the shared dock height |
-| `SAVE_TOOL_OFFSET TOOL=n X=… Y=… Z=…` | Save nozzle offsets after calibration |
+| `SAVE_TOOL_OFFSET TOOL=n [X=0] [Y=0] [Z=0]` | Save nozzle offsets after calibration; an axis you leave out is saved as 0 |
 | `TEST_DOCK TOOL=n [DRY=1]` | Exercise a single dock move |
 | `OPEN_GEARS` / `CLOSE_GEARS` | Manually open/close the extruder gears |
-| `SCHEDULE_HEAT TOOLS=1,2 [TARGETS=…\|TEMP=…] [PRIORITY=1]` | Queue tools for power-aware heating; `PRIORITY=1` puts them at the front (used by JIT preheat) |
+| `SCHEDULE_HEAT TOOLS=1,2 [TARGETS=…\|TEMP=180] [PRIORITY=1]` | Queue tools for power-aware heating; `PRIORITY=1` puts them at the front (used by JIT preheat) |
 | `START_STANDBY TOOLS=1,2 [TARGETS=…\|TEMP=180]` | Queue tools for heating; the scheduler enforces the watt budget |
 | `STOP_STANDBY` | Cancel the heating queue (started heaters keep their targets) |
 | `HEAT_STATUS` | Show estimated watts, ramping/holding/queued heaters and scheduler state |
@@ -42,7 +42,7 @@ persisted in `save_variables` and restored automatically on startup.
 | `TOOL_ALIGN_START TOOL=n` | Park and travel to a dock for manual jogging. |
 | `TOOL_ALIGN_DONE TOOL=n` | Save the current X/Y (and, on frame-mounted rows, the shared dock height) as that dock's position. |
 | `TOOL_ALIGN_TEST TOOL=n` | Dry-run the dock path after alignment. |
-| `PAUSE` / `RESUME` | PAUSE lifts Z, moves aside and **docks the still-hot tool** (the dock's silicone leakage blocker catches ooze; the nozzle never hovers over the part). RESUME re-mounts it, wipes and purges at the dock wiper, restores heater targets through the scheduler and restarts the JIT preheat, then returns to the exact paused position. Defined in `07_recovery.cfg`. |
+| `PAUSE [X=0] [Y=0] [Z=20]` / `RESUME` | PAUSE lifts Z by `Z` (relative), moves to `X`/`Y`, then **docks the still-hot tool** (the dock's silicone leakage blocker catches ooze; the nozzle never hovers over the part). RESUME re-mounts it, wipes and purges at the dock wiper, restores heater targets through the scheduler and restarts the JIT preheat, then returns to the exact paused position. Defined in `07_recovery.cfg`. |
 | `CANCEL_PRINT` | Stop the heating queue, park the tool (cold tools are heated to the gear minimum first), cool every heater and reset the print/crash state. Defined in `07_recovery.cfg`. |
 
 Wiping is automatic: **every pickup is followed by a wipe at that dock's
@@ -65,10 +65,10 @@ never over the part. All coordinates need printer-specific values.
 |---|---|
 | `SET_TOOL_Z_ADJUST TOOL=n DELTA=0.05` | Add a Z trim to one tool and persist it. |
 | `SET_TOOL_PA TOOL=n ADVANCE=0.04` | Set per-tool pressure advance; applied after every tool change. |
-| `SET_TOOL_LED TOOL=n [R= G= B=]` | Light only the active tool's Hydra dock LED. |
+| `SET_TOOL_LED TOOL=n [R=0.2] [G=0.8] [B=0.2]` | Light only the active tool's Hydra dock LED. |
 | `LOAD_FILAMENT [TOOL=n] [TEMP=220] [AMOUNT=50]` | Heat and load filament. If TOOL=n is not mounted, a real tool change is performed first. |
-| `UNLOAD_FILAMENT [TOOL=n] [TEMP=220] [DISTANCE=50]` | Heat and unload filament; 40-59 mm. Staged retract (default) keeps the gear clamp engaged; `STAGED=0` does one continuous pull. |
-| `FILAMENT_REMOVE [TOOL=n] [TEMP=220] [DISTANCE=150]` | Explicit full-filament removal for spool replacement/hotend service - a different operation from a normal unload. |
+| `UNLOAD_FILAMENT [TOOL=n] [TEMP=220] [DISTANCE=50] [STAGED=1]` | Heat and unload filament; 40-59 mm. Staged retract (default) keeps the gear clamp engaged; `STAGED=0` does one continuous pull. |
+| `FILAMENT_REMOVE [TOOL=n] [TEMP=220] [DISTANCE=150] [STAGED=1]` | Explicit full-filament removal for spool replacement/hotend service - a different operation from a normal unload. |
 
 `variable_cmd_after_docking` calls `_APPLY_TOOL_SETTINGS`, which applies the
 stored pressure advance and dock LED on every tool change. PA values are saved
