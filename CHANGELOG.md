@@ -76,6 +76,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R52 | 2026-12-06 | this entry | `v0.1.0-test` is frozen for the whole test window |
 | R53 | 2026-12-06 | this entry | The tester page is linked at the frozen tag, not `main` |
 | R54 | 2026-12-06 | this entry | Reports go through the form only, not into issue #7 |
+| R55 | 2026-12-06 | this entry | README reports through the form as well |
 
 ---
 
@@ -842,5 +843,14 @@ Issue #7 stays as the record of the limit, with the milestone list and the
 warning against reporting a simulated result as a hardware result.
 
 Why: one channel is only one shape if there is no second channel.
+
+## R55 — README reports through the form as well (2026-12-06, this entry)
+
+`README.md` still told anyone testing on a machine to "report results in the issue
+tracker", which is the second route R54 removed everywhere else. It now links the
+hardware validation form in that sentence.
+
+Why: a route named in one file is a route people use, however many other files
+were fixed.
 
 *Entries are appended at the bottom as new revisions land.*

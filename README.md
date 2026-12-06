@@ -39,9 +39,10 @@ explain, include the output of `cd ~/klipper && git describe --tags --always` in
 the report.
 
 Testing on a machine? Work through [docs/first-change.md](docs/first-change.md)
-and then [docs/validation.md](docs/validation.md) in order, and report results in
-the [issue tracker](https://github.com/CNCTrix/yudx-klipper/issues). Never used
-a terminal? [For testers](https://github.com/CNCTrix/yudx-klipper/blob/v0.1.0-test/docs/testers.md) walks the whole job in the order you do
+and then [docs/validation.md](docs/validation.md) in order, and report what
+happened with the [hardware validation
+form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml).
+Never used a terminal? [For testers](https://github.com/CNCTrix/yudx-klipper/blob/v0.1.0-test/docs/testers.md) walks the whole job in the order you do
 it - assemble, wire, flash, install, set the docks, check the values that vary,
 first tool change, measure - click by click.
 
