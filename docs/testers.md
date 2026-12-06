@@ -149,18 +149,59 @@ the [wiring guide](../wiring/README.md), and the board IDs you wrote down in
 step 3. When no `__` is left anywhere, click **Restart Klipper** (the circular
 arrow, top right) and it should come up ready.
 
-**8. Tell it where the docks are.** At the bottom of the screen there is a
-console box. It is just a text box, not a terminal - clicking in it and typing
-is safe. Type this with your own numbers and press Enter:
+**8. Find where the docks are.** No file can know this - it depends where the
+docks ended up on your printer. You need one hotend fitted to the carriage for
+it, and the printer homed first (**Home** on the Dashboard, or `G28` in the
+console box at the bottom of the screen).
+
+Fit the first tool (T0) into the carriage by hand. Then use the **Move** panel
+in Mainsail/Fluidd - the arrow buttons and the 1 / 10 / 100 mm step buttons
+beside them - to move the carriage in X and Y, and up and down in Z, until the
+tool is sitting in the first dock exactly the way it sits when you place it
+there by hand. Use 10 mm to get close, then 1 mm. Nothing is printing, so the
+printer moves only when you press something.
+
+Above those buttons the printer shows its position - X, Y and Z. Write all three
+down: that is the middle of the first dock, and the height the docks sit at.
+Then type this in the console box, with your own numbers, and press Enter:
 
 ```
-SET_DOCK_ROW X=10 Y=200 PITCH=40
+SET_DOCK_ROW X=10 Y=200 Z=200 PITCH=40
 ```
 
-`X` and `Y` are the middle of the first dock; `PITCH` is the distance between
-neighbouring docks. It answers with eight lines, one per tool. Until you do
-this, changing tools is refused with a message about the dock not being
-calibrated - that is the safety catch working, not a fault.
+- `X` and `Y` are the middle of the first dock.
+- `Z` is the dock height you just read. All eight docks are on the same rail,
+  so they share one height - that is why there is one Z, not eight.
+- `PITCH` is the distance from the middle of dock 1 to the middle of dock 2,
+  measured along the rail. Measure it with a ruler, or dock the carriage in
+  dock 2 by hand and subtract the two X values. **The 40 in the example is only
+  a starting value, not a fact about your machine: if your docks are 45 mm
+  apart, type 45.** A row that is not evenly spaced is set one dock at a time
+  instead, with `SET_DOCK TOOL=n X=… Y=…` for each; add `Z=…` to the first one
+  and the height is saved for all of them.
+
+It answers with eight lines, one per tool. It refuses to save without a Z,
+because a row with no height would try to change tools at printing height.
+Until the row is saved, changing tools is refused with a message about the
+dock not being calibrated - that is the safety catch working, not a fault.
+
+If one dock is slightly off - the tool does not latch, or it enters at an
+angle - do not change the whole row for it. Take the tool off the carriage and
+type:
+
+```
+TOOL_ALIGN_START TOOL=1
+```
+
+The carriage travels to that dock's approach point and drops to dock height.
+Nudge it into the dock with the **Move** panel until it is perfect, then type:
+
+```
+TOOL_ALIGN_DONE TOOL=1
+```
+
+That saves the position it is standing at, height included. Repeat for each
+dock that needs it.
 
 **9. First tool change, cold.** Work through [First tool change](first-change.md)
 one dock at a time, with your hand near the stop button. It says what to type,
@@ -188,9 +229,12 @@ good report.
 
 - **Tool changes refused, "dock is not calibrated".** You have not run
   `SET_DOCK_ROW` yet. See step 8.
-- **The dock row is off the bed.** The shipped row is a placeholder at Y = 0, so
-  the standoff point can be outside the axis limits. Saving your real row fixes
-  it; the bounds check says which coordinate and which limit.
+- **Tool changes refused, "dock height is not set".** The row was saved without
+  a Z. Re-run `SET_DOCK_ROW` with the dock height in it; the change is refused
+  rather than made at printing height.
+- **The dock row is off the bed.** The shipped row is a placeholder (Y = 0, and
+  no height), so the standoff point can be outside the axis limits. Saving your
+  real row fixes it; the bounds check says which coordinate and which limit.
 
 ## If you are the one inviting someone
 
