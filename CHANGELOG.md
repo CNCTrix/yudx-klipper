@@ -80,6 +80,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R56 | 2026-12-06 | this entry | The invite is an invite again; the milestones live on the tester page |
 | R57 | 2026-12-06 | `v0.1.1-test` | Instructions and report step leave the invite; `v0.1.1-test` supersedes `v0.1.0-test` |
 | R58 | 2026-12-06 | `v0.1.1-test` | One invite in `maintainers/`; plain milestone list; credits on the tester page |
+| R59 | 2026-12-06 | `v0.1.1-test` | The last three-invite and report-in-#7 references are gone |
 
 ---
 
@@ -914,5 +915,19 @@ at the bottom of the release notes.
 
 Why: a tester does not need an invite, and a summary with links competes with the
 steps it summarises.
+
+## R59 — The last references to three invites and to reporting in #7 are gone (2026-12-06, shipped in `v0.1.1-test`)
+
+A sweep for the two claims this run of revisions retired found one of each still
+live. `docs/validation.md` closed by telling testers to paste its four report
+blocks into issue #7; it now sends them to the hardware validation form.
+`PROGRESS.md` still described three invites and "the invites' eight milestones";
+both now say one invite and the same eight milestones.
+
+The tag was re-cut to this commit as well, so the download's copy of the runbook
+matches the rest - nothing has been sent yet.
+
+Why: one stale sentence in a page testers read is enough to send their report to
+the wrong place.
 
 *Entries are appended at the bottom as new revisions land.*
