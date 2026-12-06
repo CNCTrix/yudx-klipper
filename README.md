@@ -41,12 +41,14 @@ the report.
 Testing on a machine? Work through [docs/first-change.md](docs/first-change.md)
 and then [docs/validation.md](docs/validation.md) in order, and report results in
 the [issue tracker](https://github.com/CNCTrix/yudx-klipper/issues). Never used
-a terminal? [For testers](docs/testers.md) walks the same install click by click.
+a terminal? [For testers](docs/testers.md) walks the whole job in the order you do
+it - assemble, wire, flash, install, test - click by click.
 
 ## Order of operations
 
 | Step | What you do | Instructions |
 |---|---|---|
+| 0 | Assemble the machine: tool heads, docks, carousel | the printer's own manual |
 | 1 | Back up the host and the slicer settings | [below](#back-up-first) |
 | 2 | Decide: fresh host, or an existing working printer | [below](#before-you-start) |
 | 3 | Host OS + Klipper/Moonraker/Mainsail | [below](#host-and-firmware) |
@@ -203,6 +205,6 @@ Files in `mcu/` and `optional/` are examples and are not installed as-is — see
 - [Hardware, wiring and calibration](docs/hardware.md) — fans, power distribution, Z probe, nozzle offsets, extruder calibration.
 - [Per-printer verification](docs/verify.md) — values to check before first power-on.
 - [First tool change](docs/first-change.md) — the cold, one-dock-at-a-time checklist for a new machine.
-- [For testers](docs/testers.md) — the same first test, click by click, for someone who has never used a terminal.
+- [For testers](docs/testers.md) — wiring, firmware, install and first test in build order, click by click, for someone who has never used a terminal.
 - [Hardware validation runbook](docs/validation.md) — the power-on-to-endurance sequence for issue #7, with the expected reading at every step.
 - [References and acknowledgements](docs/references.md) — upstream projects and licences.

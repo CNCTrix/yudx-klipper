@@ -4,16 +4,30 @@ This package has not been run on a physical printer yet. If you are thinking
 about being the first, this page is what it involves, in plain language and in
 the order you actually do it.
 
-You do not need to be able to program, and most of it is clicking in the same web
-page you use to start prints. There are two moments that genuinely need a
-terminal - finding the new board's ID and flashing it - and they are called out
-below so you can get twenty minutes of help for those two rather than stalling
-halfway.
+That order is the order of the machine, not the order of the files: build it,
+wire it, flash the boards, then put the settings on, then test. Installing the
+settings first does not work - they name boards and pins that only exist once
+the wiring and firmware are done.
+
+## The order, at a glance
+
+1. The machine is assembled.
+2. The Hydra is wired, fused, and grounded.
+3. The boards are flashed for the connection you chose, and their IDs are
+   written down.
+4. The settings are on the printer and every blank is filled.
+5. The dock row is set and the first tool change passes, cold.
+6. All eight heaters run, and you have measured the current with a clamp meter.
+7. You have reported what happened.
+
+Steps 2 and 3 are the ones people skip, and then Klipper will not start. Neither
+can be done from the printer's web page.
 
 ## What you are signing up for
 
 - **About two hours** for the install, the first tool change and the heating
-  check. The rest of the validation can be done over several evenings.
+  check, if the machine is already wired and flashed. Wiring and firmware add
+  most of a day - careful work, not difficult work.
 - **A browser on the same network as the printer,** and the printed machine.
 - **A clamp meter** rated for at least 10 A. One measurement needs it, and it is
   the most useful number in the whole exercise.
@@ -29,37 +43,85 @@ Expect it to have mistakes. Finding them is the job, and a report that says
    one) is identified by a long hex number that Klipper can only read with a
    command on the printer's own computer. There is no button for it in the web
    page.
-2. **Flashing the Hydra.** Building the firmware is `make menuconfig` and
-   `make`, then flashing the board. This is a terminal job.
+2. **Flashing the boards.** Building the firmware is `make menuconfig` and
+   `make`, then flashing each board. This is a terminal job, and step 3 below
+   walks it.
 
-Everything else below is clicking. If you have never opened a terminal, ask
-whoever gave you this package to do those two steps with you - it is about
-twenty minutes - and you can carry on alone afterwards. If your printer already
-runs Klipper and the boards are flashed for the same connection type, you may
-not need a reflash at all; the install notes say not to reflash boards that
-already match.
+Everything after step 3 is clicking. If you have never opened a terminal, ask
+whoever gave you this package to do steps 2 and 3 with you - it is about twenty
+minutes - and you can carry on alone afterwards. If your printer already runs
+Klipper and the boards are flashed for the connection you are using, you may not
+need a reflash at all; do not reflash a board that already matches.
+
+## What this package does not cover
+
+- **Building the machine.** The tool heads, docks and carousel are the YUDX
+  itself, and the printer's own manual covers putting it together. This package
+  starts with an assembled machine.
+- **Mounting the Hydra to the frame.** There are no drill or bracket
+  instructions here. Fit the board where the cables reach, following Pulsar3D's
+  hardware reference.
+- **A slicer profile.** Use your own, plus the two changes in
+  [Print flow](printing.md) when you get to the first print.
 
 ## Step by step
 
-**1. Download it.** On a computer, not the phone app (the app hides the button),
-open the [test release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test),
-read the top, click the green **Code** button and choose **Download ZIP**.
-Right-click the file and choose **Extract All** on Windows, or double-click it on
-a Mac. Inside is a folder called `toolchanger` - that folder is the settings.
+**1. Start from an assembled machine.** The tool changer must move freely by
+hand, all eight docks must be fitted where the machine's manual puts them, and
+the printer must home and move under its existing configuration. If it does not
+do that yet, stop here - a Klipper conversion cannot fix a mechanical problem,
+and it will hide one.
 
-**2. Open your printer's web page.** The same address you use to start prints,
-something like `192.168.1.50`. That is Mainsail or Fluidd. If your printer only
-has a touchscreen and no web page, this package cannot be installed that way yet
-- say so in the issue rather than fighting it.
+**2. Wire it, with the power off.** [Wiring and power](../wiring/README.md) has
+the two schemes: the stock direct wiring with no toolhead board, and the Mellow
+Fly Lite with a UTOC. Whichever you pick, before any power goes on:
 
-**3. Put the folder on the printer.** In Mainsail click **Machine**, then
-**Configuration**; in Fluidd it is the file/folder icon in the left bar.
-Right-click in the list (or use **Create folder**) and make a folder called
-exactly `toolchanger` - lowercase, no spaces. Open it and drag the extracted
-files straight into the browser window. Wait until they have all finished
-uploading.
+- every 24 V branch is fused, and the Hydra's own 5 A heater fuse is fitted and
+  not bypassed;
+- there is one ground reference, not two - a ground loop causes faults that look
+  like firmware bugs;
+- with everything off, the meter reads about 60 Ω across CAN_H and CAN_L. That
+  is two 120 Ω terminators, which is correct. ~120 Ω means one is missing,
+  ~40 Ω means there is a third.
 
-**4. Tell Klipper to use them.** Click your own `printer.cfg` (not the one in
+Do not skip the last one. It is thirty seconds and it rules out the most common
+"Unable to connect" cause.
+
+**3. Flash the boards, then write down their IDs.** This is the long terminal
+step. Choose the connection first - CAN, USB, mixed, or the stock direct wiring
+- in [MCU options](../mcu/README.md), because it is fixed when the firmware is
+built, not in the settings file. A stock machine needs two builds (mainboard and
+Hydra); a fitted toolhead board adds a third.
+
+Then, with one board plugged in at a time, read its ID:
+
+```bash
+~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0   # CAN
+ls /dev/serial/by-id/                                            # USB
+```
+
+Write down which ID belongs to which board - the two are otherwise
+indistinguishable. Copy the **full** USB path; never `/dev/ttyUSB0`, which moves
+between reboots.
+
+**4. Download the settings.** On a computer, not the phone app, get
+[the test zip](https://github.com/CNCTrix/yudx-klipper/archive/refs/tags/v0.1.0-test).
+Right-click and choose **Extract All** on Windows, or double-click it on a Mac.
+Open the folder `yudx-klipper-0.1.0-test`; inside it is `toolchanger`, and that
+folder is the settings.
+
+**5. Put the folder on the printer.** Open your printer's web page - the same
+address you use to start prints, something like `192.168.1.50`. That is Mainsail
+or Fluidd. If your printer only has a touchscreen and no web page, this package
+cannot be installed that way yet - say so in the issue rather than fighting it.
+
+In Mainsail click **Machine**, then **Configuration**; in Fluidd it is the
+file/folder icon in the left bar. Right-click in the list (or use **Create
+folder**) and make a folder called exactly `toolchanger` - lowercase, no spaces.
+Open it and drag the extracted files straight into the browser window. Wait
+until they have all finished uploading.
+
+**6. Tell Klipper to use them.** Click your own `printer.cfg` (not the one in
 the new folder), click **Edit**, go to the very bottom, and add one line:
 
 ```ini
@@ -69,14 +131,14 @@ the new folder), click **Edit**, go to the very bottom, and add one line:
 Click **Save & Restart**. If it refuses to start, that is expected - the
 settings still have blanks in them. Nothing is broken yet.
 
-**5. Fill the blanks.** In each file in `toolchanger`, press Ctrl+F (Cmd+F on a
+**7. Fill the blanks.** In each file in `toolchanger`, press Ctrl+F (Cmd+F on a
 Mac) and search for two underscores: `__`. Every one has to be replaced with a
 real value. There are two kinds: board and pin names, which are documented in
-the [wiring guide](../wiring/README.md), and the board IDs from the terminal
-step above. When no `__` is left anywhere, click **Restart Klipper** (the
-circular arrow, top right) and it should come up ready.
+the [wiring guide](../wiring/README.md), and the board IDs you wrote down in
+step 3. When no `__` is left anywhere, click **Restart Klipper** (the circular
+arrow, top right) and it should come up ready.
 
-**6. Tell it where the docks are.** At the bottom of the screen there is a
+**8. Tell it where the docks are.** At the bottom of the screen there is a
 console box. It is just a text box, not a terminal - clicking in it and typing
 is safe. Type this with your own numbers and press Enter:
 
@@ -89,18 +151,18 @@ neighbouring docks. It answers with eight lines, one per tool. Until you do
 this, changing tools is refused with a message about the dock not being
 calibrated - that is the safety catch working, not a fault.
 
-**7. First tool change, cold.** Work through [First tool change](first-change.md)
+**9. First tool change, cold.** Work through [First tool change](first-change.md)
 one dock at a time, with your hand near the stop button. It says what to type,
 what the machine should do, and what each error message means. Do not print
 anything until it passes end to end.
 
-**8. The heating measurement.** [Hardware validation runbook](validation.md)
+**10. The heating measurement.** [Hardware validation runbook](validation.md)
 is the full sequence; if you only do one thing from it, do the heating part:
 start all eight hotends and hold the clamp meter around the wire that feeds
 them, and write down the highest number it shows. The settings assume it stays
 under about 5 amps. Your reading either backs that up or proves it wrong.
 
-**9. Report back** in
+**11. Report back** in
 [Hardware validation (#7)](https://github.com/CNCTrix/yudx-klipper/issues/7).
 Include your printer and boards, what your heaters are rated at, the Klipper
 version (`cd ~/klipper` then `git describe --tags --always`), the package version
@@ -114,7 +176,7 @@ good report.
 ## Two things that look like bugs and are not
 
 - **Tool changes refused, "dock is not calibrated".** You have not run
-  `SET_DOCK_ROW` yet. See step 6.
+  `SET_DOCK_ROW` yet. See step 8.
 - **The dock row is off the bed.** The shipped row is a placeholder at Y = 0, so
   the standoff point can be outside the axis limits. Saving your real row fixes
   it; the bounds check says which coordinate and which limit.
@@ -125,7 +187,9 @@ Copy this and send it with the release link:
 
 > This is a test build of an 8-tool YUDX Klipper configuration. It has never run
 > on a real printer - it only loads in a virtual Klipper - so expect bugs, and
-> finding them is the job. Read the release page first, then the "For testers"
-> page in the repo, which walks through it click by click. Please don't print
-> anything until the first tool change checklist passes, and don't try it on a
-> machine you need working tomorrow. Report results in issue #7.
+> finding them is the job. It covers the Hydra and the toolhead board: wiring,
+> firmware and settings, in that order, starting from a machine that is already
+> assembled. Read the release page first, then the "For testers" page in the
+> repo, which walks through it click by click. Please don't print anything until
+> the first tool change checklist passes, and don't try it on a machine you need
+> working tomorrow. Report results in issue #7.
