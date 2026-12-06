@@ -263,12 +263,14 @@ mechanism; anything you find here is more useful than a number.
 ## Unload / latch threshold (still open)
 
 `UNLOAD_FILAMENT` defaults to a staged retract (2.5 mm steps with a 0.5 mm reset,
-40-59 mm total) because a single long pull can trip the one-way bearing. Verify
-that assumption on the machine: with a tool mounted, retract 5, 10, 20 and 40 mm
-by hand and record at which distance, if any, the gear clamp releases.
+40-59 mm total) because a single continuous pull past ~3 mm trips the one-way
+bearing and opens the gear clamp. Verify that on the machine: with a tool
+mounted, retract 5, 10, 20 and 40 mm in one move and record where the clamp
+releases.
 
-Expected with the current design: it does not release at any of those distances.
-If it does, record the distance - it sets the safe step size in
+Expected with the current design: it releases on the first 5 mm pull, which is
+already past the ~3 mm lock point; record the measured distance. A staged step
+plus its reset must stay below it, so the measurement sets the safe step size in
 `UNLOAD_FILAMENT`.
 
 ## What to post back
