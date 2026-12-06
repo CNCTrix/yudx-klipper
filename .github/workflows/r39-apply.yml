@@ -1,0 +1,122 @@
+name: R39 apply
+
+# Temporary: applies the R39 macro-table edits on main, removes itself, and pushes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply the edits and push to main
+        run: |
+          set -euo pipefail
+          git config user.name "Codebuff"
+          git config user.email "noreply@codebuff.com"
+          cat > /tmp/apply.py <<'PY'
+          from pathlib import Path
+
+          edits = {
+              'docs/macros.md': [
+                  (
+                      "| `SET_DOCK_ROW X=… Y=… Z=… [PITCH=…]` | Set/save all eight docks from T0's centre, the dock height and the measured row spacing. Z is optional only with `variable_dock_mount: 'flying_gantry'` |",
+                      "| `SET_DOCK_ROW X=… Y=… [Z=…] [PITCH=…] [PITCH_Y=0] [TOOLS=…]` | Set/save the dock row from T0's centre, the dock height and the measured spacing. `Z` falls back to the saved dock height, so a frame-mounted row needs it the first time only; `TOOLS=0,2` limits which docks are reset to the row. |",
+                  ),
+                  (
+                      "| `SAVE_TOOL_OFFSET TOOL=n X=… Y=… Z=…` | Save nozzle offsets after calibration |",
+                      "| `SAVE_TOOL_OFFSET TOOL=n [X=0] [Y=0] [Z=0]` | Save nozzle offsets after calibration; an axis you leave out is saved as 0 |",
+                  ),
+                  (
+                      "| `SCHEDULE_HEAT TOOLS=1,2 [TARGETS=…\\|TEMP=…] [PRIORITY=1]` |",
+                      "| `SCHEDULE_HEAT TOOLS=1,2 [TARGETS=…\\|TEMP=180] [PRIORITY=1]` |",
+                  ),
+                  (
+                      "| `PAUSE` / `RESUME` | PAUSE lifts Z, moves aside and **docks the still-hot tool**",
+                      "| `PAUSE [X=0] [Y=0] [Z=20]` / `RESUME` | PAUSE lifts Z by `Z` (relative), moves to `X`/`Y`, then **docks the still-hot tool**",
+                  ),
+                  (
+                      "| `SET_TOOL_LED TOOL=n [R= G= B=]` |",
+                      "| `SET_TOOL_LED TOOL=n [R=0.2] [G=0.8] [B=0.2]` |",
+                  ),
+                  (
+                      "| `UNLOAD_FILAMENT [TOOL=n] [TEMP=220] [DISTANCE=50]` |",
+                      "| `UNLOAD_FILAMENT [TOOL=n] [TEMP=220] [DISTANCE=50] [STAGED=1]` |",
+                  ),
+                  (
+                      "| `FILAMENT_REMOVE [TOOL=n] [TEMP=220] [DISTANCE=150]` |",
+                      "| `FILAMENT_REMOVE [TOOL=n] [TEMP=220] [DISTANCE=150] [STAGED=1]` |",
+                  ),
+              ],
+              'CHANGELOG.md': [
+                  (
+                      "| R38 | 2026-12-06 | `v0.1.0-test` | Last bare setting names given their exact line |",
+                      "| R38 | 2026-12-06 | `v0.1.0-test` | Last bare setting names given their exact line |\n"
+                      "| R39 | 2026-12-06 | `v0.1.0-test` | Macro table matches each macro's real arguments and defaults |",
+                  ),
+                  (
+                      "*Entries are appended at the bottom as new revisions land.*",
+                      "## R39 — Macro table matches each macro's real arguments and defaults (2026-12-06, shipped in `v0.1.0-test`)\n"
+                      "\n"
+                      "- **Every command in `docs/macros.md` was checked against its\n"
+                      "  `[gcode_macro …]` block.** All 36 rows name macros that exist, and every\n"
+                      "  parameter they list is one the macro reads. The fixes were defaults and\n"
+                      "  optional arguments:\n"
+                      "  - `SET_DOCK_ROW` shows `[Z=…] [PITCH=…] [PITCH_Y=0] [TOOLS=…]` — it also\n"
+                      "    accepts `PITCH_Y` and `TOOLS` — and says that `Z` falls back to the saved\n"
+                      "    dock height, so a frame row needs it the first time only.\n"
+                      "  - `SAVE_TOOL_OFFSET` shows `[X=0] [Y=0] [Z=0]`; an axis left out is saved\n"
+                      "    as 0.\n"
+                      "  - `SCHEDULE_HEAT` shows `TEMP=180`, its real default.\n"
+                      "  - `SET_TOOL_LED` shows the default colour `[R=0.2] [G=0.8] [B=0.2]`.\n"
+                      "  - `UNLOAD_FILAMENT` and `FILAMENT_REMOVE` list `[STAGED=1]`, the staged\n"
+                      "    retract their text already described.\n"
+                      "  - `PAUSE` shows `[X=0] [Y=0] [Z=20]`, the park position it moves to.\n"
+                      "- `[DRY=1]` and `[PRIORITY=1]` stay as opt-in flags: the macros default them\n"
+                      "  to 0, which is why the value shown is the one you pass.\n"
+                      "- Only documentation changed: no macro code, defaults or behaviour.\n"
+                      "\n"
+                      "Why: the table is what people copy, so a missing argument or a bracketed value\n"
+                      "that is not the real default sends them to the macro's error message instead.\n"
+                      "\n"
+                      "*Entries are appended at the bottom as new revisions land.*",
+                  ),
+              ],
+              'PROGRESS.md': [
+                  (
+                      "and a full name scan found the last seven bare names (R38).",
+                      "and a full name scan found the last seven bare names (R38); the macro "
+                      "table's arguments and defaults match their macros (R39).",
+                  ),
+              ],
+          }
+
+          for name, pairs in edits.items():
+              path = Path(name)
+              text = path.read_text(encoding='utf-8')
+              for old, new in pairs:
+                  count = text.count(old)
+                  if count != 1:
+                      raise SystemExit(f"{name}: expected 1 match, found {count}: {old[:60]!r}")
+                  text = text.replace(old, new)
+              path.write_text(text, encoding='utf-8')
+
+          print("all edits applied")
+          PY
+          python3 /tmp/apply.py
+          git rm -q .github/workflows/r39-apply.yml
+          changed="$(git status --porcelain | awk '{print $2}' | sort | tr '\n' ' ')"
+          expected=".github/workflows/r39-apply.yml CHANGELOG.md PROGRESS.md docs/macros.md "
+          test "$changed" = "$expected" || { echo "unexpected change set: $changed"; exit 1; }
+          git add -A
+          git diff --cached --stat
+          git commit -m "$(printf '%s\n\n%s\n%s' \
+            'Match the macro table to the macros real arguments and defaults' \
+            '🤖 Generated with Codebuff' \
+            'Co-Authored-By: Codebuff <noreply@codebuff.com>')"
+          git push origin HEAD:main
