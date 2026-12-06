@@ -54,11 +54,13 @@ ready in Mainsail/Fluidd. Record the exact error text if it is not.
 
 **1.3 State.** `TOOLCHANGER_STATUS`
 
-Expected: a header with `tools=8 direction=… clearance=… push=… current=T-1`,
-then one line per tool. With the shipped row (`dock_origin` X10 Y0, pitch 40)
-the coordinates step by 40 mm: T0 X10, T1 X50 … T7 X290, all at the same Y, and
-each line is marked `(row)`. Record the whole list - a dock that is off by one
-pitch is a setup error, not a firmware bug.
+Expected: a header with `tools=8 direction=… clearance=… push=… z=… current=T-1`
+(`z=unset` until the row is saved), then one line per tool. The shipped
+example row (`dock_origin` X10 Y0, pitch 40) steps 40 mm: T0 X10, T1 X50 …
+T7 X290, at the same Y, each marked `(row)` - but those are example numbers,
+not your machine's. After `SET_DOCK_ROW` the lines show your measured row.
+Record the whole list - a dock that is off by one pitch is a setup error, not
+a firmware bug.
 
 **1.4 Thermistors at rest.** With nothing heated, compare all eight.
 
@@ -139,10 +141,12 @@ TEST_DOCK TOOL=0 DRY=1
 
 Expected: `TEST_DOCK T0 start=(…) push=(…) dry=1` then `done`, with the standoff
 `dock_clearance` (50 mm) from the dock centre on the `dock_direction` side. For
-the shipped row and `Y+`, that is start Y −50 and push Y +1. Record both points,
-and whether the move was refused with `Move out of range` - with `dock_origin`
-Y = 0 the standoff is off the bed, so that refusal is the correct answer until
-the real row is saved.
+the shipped row and `Y+`, that is start Y −50 and push Y +1. The head goes to
+the saved dock height before it travels: a `dock height is not set` refusal is
+the correct answer until `SET_DOCK_ROW Z=…` has been run, and with the
+placeholder row (`dock_origin` Y = 0) the standoff is off the bed, so
+`Move out of range` is also correct until the real row is saved. Record both
+points and the Z used.
 
 **3.2 Real dock cycle, cold.**
 
@@ -170,7 +174,8 @@ against.
 **3.5 Wiper.** `SET_WIPE_POS TOOL=0 X=… Y=… DIR=Y-`, then a change to T0.
 
 Expected: three 18 mm passes at Z 2.5 mm, finishing away from the dock and never
-crossing the neighbouring dock 40 mm away. A change with no wiper saved prints
+crossing the neighbouring dock (keep the travel under your measured pitch). A
+change with no wiper saved prints
 `wipe skipped` - that is correct, not a bug.
 
 ## Stage 4 - Geometry
