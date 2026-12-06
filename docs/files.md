@@ -6,6 +6,7 @@
 yudx-klipper/
 ├── README.md                 start here: install order and links
 ├── CHANGELOG.md              every revision, in order
+├── CHANGELOG-archive.md      revisions R1-R22 in full
 ├── configure.py              writes a filled-in copy of toolchanger/ for one printer
 ├── printer_snippet.cfg       the lines to add to printer.cfg
 ├── toolchanger/              ← include with: [include toolchanger/*.cfg]
