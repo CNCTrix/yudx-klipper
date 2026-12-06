@@ -23,7 +23,7 @@ yudx-klipper/
 ├── mcu/                      ← pick CAN, USB, mixed, or direct here
 │   ├── README.md             decision guide, firmware notes, how to find IDs
 │   └── canbus / usb / mixed / direct .cfg.example
-├── wiring/README.md          24 V distribution and CAN wiring
+├── wiring/README.md          power, USB and CAN wiring, board by board
 ├── conversion/               converting an existing Klipper printer
 │   ├── README.md             generic procedure · sv08.md · voron.md
 ├── Printer Config Converter/ prepare a converted copy of an existing config

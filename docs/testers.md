@@ -83,8 +83,9 @@ and moves under its existing configuration. A Klipper conversion cannot fix a
 mechanical problem, and it will hide one.
 
 **2. Wire it, with the power off.** [Wiring and power](../wiring/README.md) has
-the two schemes: the stock direct wiring with no toolhead board, and the Mellow
-Fly Lite with a UTOC. Whichever you pick, before any power goes on:
+the three schemes: the stock direct wiring with no toolhead board, the Mellow
+Fly Lite with a UTOC, and USB-and-power with no CAN bus at all. Whichever you
+pick, before any power goes on:
 
 - every 24 V branch is fused, and the Hydra's own 5 A heater fuse is fitted and
   not bypassed;
