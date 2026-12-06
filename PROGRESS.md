@@ -27,8 +27,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - README split (R22): landing page reduced from ~1,170 to 358 lines; seven reference pages added under `docs/` (interfaces, files, macros, printing, hardware, verify, references). All links rebased and audited.
 - `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — published as issues #4-#7; this file stays the source text.
 - `.github/workflows/virtual-test.yml` (new): Test 1 on Ubuntu, on push, PR and manual dispatch — clones Klipper, builds three dictionaries from direct `.config` files, runs `prepare.py` and `test_klippy.py`. Run history, in order:
-  - #1 failed at `make` (exit 2). #2 annotations showed `arm-none-eabi-gcc: No such file or directory`, fixed by adding `gcc-arm-none-eabi` to the workflow and both install commands in `Virtual Testing/README.md`.
-  - #4 (`8ec0855`) passed the dictionary builds and `prepare.py`; the smoke test failed with exit 255. #5's annotations showed a Jinja2 compile failure while loading a gcode macro - the `{{ ... }}` delimiters, fixed in `d0beaa9`.
+  - Early failures in order: `arm-none-eabi-gcc` missing (#2, installed `gcc-arm-none-eabi`), `{{ ... }}` delimiters in macro bodies (#5, `d0beaa9`), `SET_KINEMATIC_POSITION` needing `[force_move] enable_force_move` (`2766eb1`), and an off-bed dock standoff needing `position_min: -100` (`a5b3b68`). The annotation grep also ate its limit on `/proc/device-tree` noise until `c0f503e`.
   - At `d0beaa9` the run failed with `Unknown command:"SET_KINEMATIC_POSITION"`; Klipper gates it behind `[force_move] enable_force_move: True`, added to `Virtual Testing/printer.cfg` in `2766eb1`.
   - `Move out of range: 10.000 -50.000 0.000` — `variable_dock_clearance` of 50 mm with a Y-direction dock needs negative Y — so `position_min: -100` went into X and Y in `Virtual Testing/printer.cfg` (`a5b3b68`). The next run reached MCU configuration but failed silently: the annotation grep was eating its limit on harmless `/proc/device-tree` messages, so it now filters those and reports the last 25 real errors (`c0f503e`).
 ## 2026-12-05 review fixes (branch fix/toolchange-wipe-standby-preheat, PR #1)
@@ -50,6 +49,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - The test download is `v0.1.0-test` (R57), re-cut for R58, R59, R61 and R62 before
   anything was sent: the invite is an invite, the page is the instructions, and
   that tag is frozen for the window (R52). One release; none marked superseded.
+- Before the invites (R63-R67), with the tag unmoved: each tester step is a
+  heading with its own link, five expected failures instead of three, a README
+  banner naming the tag, the zip attached to the release, a heater-current
+  decision table in the runbook, and the wiring question in the invite.
 - Rendered on GitHub at the tag (R62), not just read as source: milestones,
   steps, links, credits and header all correct; step 3's CAN/USB labels fell past
   the code block's edge and now sit above each command.
