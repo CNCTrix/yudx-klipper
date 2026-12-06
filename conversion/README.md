@@ -90,10 +90,14 @@ Set, then verify on the real machine:
 
 Follow `wiring/README.md` for:
 
-- 24 V distribution to the Hydra and, if fitted, the Fly Lite
-- UTOC/U2C CAN bus wiring, 60 Ω termination check and grounding
+- The three schemes: A stock direct wiring, B Fly Lite with the UTOC-1, C USB
+  and power — and which boards each one connects
+- 24 V distribution to the Hydra and, if fitted, the Fly Lite, with the fusing
+  and the one-ground-reference rule
+- USB wiring, or UTOC/U2C CAN bus wiring with the 60 Ω termination check
 - The Hydra CAN header pinout (`CH`, `CL`, `+24V`, `GND`)
-- Fly Lite pin map and the fact that its `+24V` CAN pin order differs from UTOC
+- Fly Lite pin map, the fact that its `+24V` CAN pin order differs from UTOC, and
+  one section per board (mainboard, extruder head, Hydra, Fly Lite, U2C, UTOC-1)
 
 Flash the mainboard and Hydra with the interface you chose; flash the Fly Lite
 only if it is fitted. Do not reflash a board whose firmware already matches.
