@@ -52,6 +52,7 @@ always resolves to the docs a tester actually downloads.
 | R28 | 2026-12-06 | `8b8a728`–`0e2357a` | First-tester documentation: build-order tester guide, upstream build and kit links, release page and invite |
 | R29 | 2026-12-06 | `57b885e`, this entry | Invite links inline; changelog split into `CHANGELOG.md` + `CHANGELOG-archive.md` |
 | R30 | 2026-12-06 | `v0.1.0-test` | Wiring page rebuilt: new title, three schemes in order, then one section per board |
+| R31 | 2026-12-06 | `v0.1.0-test` | Pointer pages and conversion step 4 no longer describe the wiring guide as CAN-only |
 
 ---
 
@@ -325,5 +326,21 @@ appending one entry is a safe edit.
 
 Why: a reader wiring the stock machine arrived at a page titled after a bus they
 were not using, and the pin maps came before the choice of what to wire.
+
+---
+
+## R31 — Wiring pointers swept for the new page (2026-12-06, shipped in `v0.1.0-test`)
+
+- **Every page that points at the wiring guide now matches it.** `docs/interfaces.md`,
+  `docs/hardware.md` and `conversion/README.md` described the guide as 24 V and
+  CAN routing only. They now name power, USB and CAN, and the conversion guide
+  lists the three schemes and the per-board sections instead of a CAN-only
+  checklist.
+- No remaining page describes the guide as CAN-only or as having two schemes.
+  The "CAN only" wording left in `mcu/README.md` and `docs/interfaces.md` is the
+  name of a config interface, not the guide.
+
+Why: a reader arriving from the conversion guide or the interface page got a
+CAN-only summary of a page whose first scheme is direct wiring.
 
 *Entries are appended at the bottom as new revisions land.*
