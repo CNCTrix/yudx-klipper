@@ -693,15 +693,20 @@ noise a reviewer has to rule out before trusting a diff.
 ## R47 — The tester invites share one structure, and the bug list admits its count (2026-12-06, shipped in `v0.1.0-test`)
 
 - **The three send-as-is tester messages were aligned** on one skeleton: what the
-  build is, what the goal is, the same seven milestones in the same order, what
-  to send back, and the same links. The technical, plain and novice versions keep
-  their own register and their own detail.
+  build is, what the goal is, the same eight milestones in the same order - build,
+  wire, flash and record the IDs, install, set the dock row, check the machine's
+  own values, first cold tool change, and the heater measurement - what to send
+  back, and the same links. The dock row is its own milestone now, and the novice
+  version gained the verification step it was missing. The technical, plain and
+  novice versions keep their own register and their own detail.
 - **The copy-paste invite on this page** follows that skeleton and carries all
   four links: the machine project, this release, the report issue, and the
   "For testers" page itself.
 - **"Two things that look like bugs and are not" now says three.** The section
   has listed three items since it was written - dock not calibrated, dock height
   not set, and the placeholder row sitting off the bed.
+- **`v0.1.0-test` was moved to the commit that carries these changes**, so the
+  release a tester downloads has the wording and the heading they were sent.
 - The three tester messages live in the chat, not in this repository; this entry
   records the page fix and the in-repo copy of the invite.
 

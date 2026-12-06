@@ -271,10 +271,11 @@ Copy this as it is:
 > kit; this build has the wiring (direct, USB or CAN), the board firmware and the
 > Klipper settings, in the order you install them.
 >
-> Seven milestones: build the machine, wire it and fuse it, flash the boards and
-> note their IDs, install the settings, check your machine's own values, pass the
-> first cold tool change, then clamp the heater feed with all eight hotends
-> running. Two of them need a terminal; the "For testers" page says which.
+> Eight milestones: build the machine, wire it and fuse it, flash the boards and
+> note their IDs, install the settings, set the dock row from your machine's own
+> numbers, check the values that vary, pass the first cold tool change, then clamp
+> the heater feed with all eight hotends running. Two of them need a terminal;
+> the "For testers" page says which.
 >
 > Start here - https://github.com/CNCTrix/yudx-klipper/blob/main/docs/testers.md
 > Release - https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test
