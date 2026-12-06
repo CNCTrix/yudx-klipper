@@ -58,6 +58,7 @@ always resolves to the docs a tester actually downloads.
 | R34 | 2026-12-06 | `v0.1.0-test` | Docks can be mounted three ways; gantry-mounted rows need no dock height |
 | R35 | 2026-12-06 | `v0.1.0-test` | Remaining guides stop assuming frame-mounted docks |
 | R36 | 2026-12-06 | `v0.1.0-test` | Docs name the exact `variable_dock_mount` line |
+| R37 | 2026-12-06 | `v0.1.0-test` | Other settings named by their exact line too |
 
 ---
 
@@ -469,5 +470,19 @@ running the virtual test reads first still gave one set of instructions.
 Why: a tester who searches `00_config.cfg` for `dock_mount:` finds
 `variable_dock_mount:` and nothing else; the docs should hand them the exact
 string to look for.
+
+## R37 — Other settings named by their exact line (2026-12-06, shipped in `v0.1.0-test`)
+
+- **The rest of the settings the guides tell you to check or set now carry the
+  `variable_` prefix they have in the files:** `variable_cmd_after_docking`,
+  `variable_dock_clearance`, `variable_dock_direction`, `variable_dock_origin`,
+  `variable_idle_temp`, `variable_push_distance`, `variable_max_watts`,
+  `variable_hard_watts` and `variable_heater_watts`. That covers
+  `docs/files.md`, `docs/verify.md`, `docs/first-change.md`, `docs/macros.md`,
+  `docs/printing.md`, `docs/validation.md` and `integrations/README.md`.
+- Only the names changed: values, defaults and macro behaviour are untouched.
+
+Why: the same reason as R36 - a guide should hand you the string that is in the
+file, not the macro's internal variable name.
 
 *Entries are appended at the bottom as new revisions land.*

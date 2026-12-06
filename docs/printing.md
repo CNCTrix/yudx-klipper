@@ -16,29 +16,31 @@
 | Hotend state | Target |
 |---|---|
 | Not used in this print | Off |
-| Used, waiting between passes | Its own `standby_temp`, else `idle_temp` (170 °C) |
+| Used, waiting between passes | Its own `standby_temp`, else `variable_idle_temp` (170 °C) |
 | Next in `TOOLS_ORDER` | Its slicer temperature |
 | Currently mounted | Its slicer temperature |
 
 Every used tool is queued to its standby temperature through the power
 scheduler, and the initial tool goes straight to its slicer temperature. The
-standby value is the tool's own `variable_standby_temp` when above 0, otherwise
-`idle_temp`; `SET_STANDBY_TEMP TOOL=n TEMP=…` sets and persists it, `TEMP=0`
-clears it. A lower standby oozes less (PLA at 150 °C), a higher one shortens
-the next reheat. Any value is safe: the latch E-moves are not temperature-gated
-(`min_extrude_temp` is 0), so a parked tool can sit well below 170 °C.
+standby value is the tool's own `standby_temp` (set with `SET_STANDBY_TEMP`)
+when above 0, otherwise `variable_idle_temp`; `SET_STANDBY_TEMP TOOL=n TEMP=…`
+sets and persists it, `TEMP=0` clears it. A lower standby oozes less (PLA at
+150 °C), a higher one shortens the next reheat. Any value is safe: the latch
+E-moves are not temperature-gated (`min_extrude_temp` is 0), so a parked tool
+can sit well below 170 °C.
 
 After **every** change, `_TCH_PREHEAT_NEXT` moves the next tool in
 `TOOLS_ORDER` to its slicer temperature at the **front** of the queue, so it is
 ready when its `T` command arrives. The tool that was just docked drops back to
-`idle_temp` unless it is the next one. `_TCH_POST_DOCK_COOL` can drop a tool
-completely if `TOOLS_ORDER` shows it is finished.
+`variable_idle_temp` unless it is the next one. `_TCH_POST_DOCK_COOL` can drop
+a tool completely if `TOOLS_ORDER` shows it is finished.
 
 The scheduler (`_TCH_HEAT_TICK`) estimates live draw from each heater's PWM and
-caps it at `max_watts` (100 W), with `max_ramping` (two) as a hard count limit.
-A ramp is charged only for the extra it adds over holding, and if holding alone
-leaves no room, one ramp may still start under `hard_watts` (115 W, below the
-fuse limit) so a many-tool print never stalls its preheat queue. The initial
+caps it at `variable_max_watts` (100 W), with `max_ramping` (two) as a hard
+count limit. A ramp is charged only for the extra it adds over holding, and if
+holding alone leaves no room, one ramp may still start under
+`variable_hard_watts` (115 W, below the fuse limit) so a many-tool print never
+stalls its preheat queue. The initial
 tool is heated through the same scheduler (`SCHEDULE_HEAT … PRIORITY=1`), so a
 cold start cannot switch on three heaters at full power at once. Confirm the
 real figures with `_TCH_POWER_STATUS`.
