@@ -49,9 +49,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - The test download is `v0.1.0-test` (R57), re-cut for R58, R59, R61 and R62 before
   anything was sent: the invite is an invite, the page is the instructions, and
   that tag is frozen for the window (R52). One release; none marked superseded.
-- Before the invites (R63-R67), tag unmoved: a heading and link per tester step,
+- Before the invites (R63-R68), tag unmoved: a heading and link per tester step,
   five expected failures, a README banner naming the tag, the zip attached to the
-  release, a heater-current decision table, and the wiring question in the invite.
+  release and then frozen (R68), a heater-current decision table, and the wiring
+  question in the invite. Documentation fixes from here go to the page only.
 - Rendered on GitHub at the tag (R62), not just read as source: milestones,
   steps, links, credits and header all correct; step 3's CAN/USB labels fell past
   the code block's edge and now sit above each command.
@@ -88,8 +89,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
   The settings never differed.
 - This workspace has Python 3.15 but no WSL, Docker, gcc/make or GitHub token. `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - `gh` 2.106.1 is installed (`C:\Program Files\GitHub CLI\`, on the machine PATH for new shells) and was already authenticated as CNCTrix from the keyring, so full logs are reachable with `gh run view <id> --log-failed`; the git credential helper is still `manager`, untouched. Only the dictionary build and the smoke test annotate their last 25 error lines as public check-run annotations, which answer the common failure with no tool at all.
-- No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests.
-- KAMP adaptive mesh and inline filament motion sensors are opt-in and untested on hardware.
+- No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests; KAMP and filament sensors are opt-in and untested.
 - HelixScreen may not show per-tool mapping for a macro-based changer; Spoolman tracking still works.
 - Converter comments out conflicts but cannot choose pins, docks, offsets, interface or firmware; third-party macro packs such as Demon must be disabled, not merged.
 - `CHANGELOG.md` holds R23 onward; R1-R22 are in `CHANGELOG-archive.md` (R29), and old entries keep old folder names (R19).

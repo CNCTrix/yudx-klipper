@@ -89,6 +89,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R65 | 2026-12-06 | `v0.1.0-test` | The zip is attached to the release, so the download link cannot change |
 | R66 | 2026-12-06 | `v0.1.0-test` | The runbook says what to change if the heater peak is above 5 A |
 | R67 | 2026-12-06 | `v0.1.0-test` | The invite asks which wiring scheme, and how reports arrive without a deadline |
+| R68 | 2026-12-06 | `v0.1.0-test` | The download is frozen and the page says only what is true |
 
 ---
 
@@ -1052,5 +1053,21 @@ before calling the wiring covered.
 It also says how the test ends now that there is no schedule: report as you go,
 half a run is a report, no deadline, and the build stays put until the reports
 stop. A tester who thinks they must finish sends nothing.
+
+## R68 — The download is frozen, and the page says so honestly (2026-12-06, no tag move)
+
+Step 4 said the attached zip "cannot change under you". It had already been
+rebuilt and re-uploaded twice in one evening, so the sentence promised something
+the repository had not done. The file is now final: one last upload carrying this
+wording, then no more rebuilds for the rest of the window.
+
+The page and the release notes say what is actually frozen - the settings inside
+the zip - and where corrections go: to this page, which is edited freely because
+it is instructions, not the build. `AGENTS.md` carries the same rule, so a later
+session cannot quietly replace the download testers already have.
+
+If the settings themselves turn out to be wrong, that is a new tag and a new file
+with its own release notes and a line saying which build testers are on. That was
+the rule for the tag; it now covers the file as well.
 
 *Entries are appended at the bottom as new revisions land.*

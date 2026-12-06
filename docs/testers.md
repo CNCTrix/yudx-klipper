@@ -140,9 +140,10 @@ between reboots.
 
 On a computer, not the phone app, get
 [the test zip](https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.0-test/yudx-klipper-0.1.0-test.zip).
-This is a file attached to the release, not a link generated from the branch, so
-it cannot change under you. Right-click and choose **Extract All** on Windows, or
-double-click it on a Mac.
+This is the file attached to the release, and it is frozen for the test window:
+the settings inside will not change while the group is testing, and any
+clarification of these instructions goes to this page, not to the download.
+Right-click and choose **Extract All** on Windows, or double-click it on a Mac.
 Open the folder `yudx-klipper-0.1.0-test`; inside it is `toolchanger`, and that
 folder is the settings.
 
