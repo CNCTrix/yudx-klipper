@@ -40,7 +40,7 @@ persisted in `save_variables` and restored automatically on startup.
 | `TOOLCHANGE_DEMO [SAMPLES=20]` | Random tool-change stress test. |
 | `TEST_ALL_TOOLS [PAUSE_MS=500]` | Pick up every tool in order, then park. |
 | `TOOL_ALIGN_START TOOL=n` | Park and travel to a dock for manual jogging. |
-| `TOOL_ALIGN_DONE TOOL=n` | Save the current X/Y (and the shared dock height) as that dock's position. |
+| `TOOL_ALIGN_DONE TOOL=n` | Save the current X/Y (and, on frame-mounted rows, the shared dock height) as that dock's position. |
 | `TOOL_ALIGN_TEST TOOL=n` | Dry-run the dock path after alignment. |
 | `PAUSE` / `RESUME` | PAUSE lifts Z, moves aside and **docks the still-hot tool** (the dock's silicone leakage blocker catches ooze; the nozzle never hovers over the part). RESUME re-mounts it, wipes and purges at the dock wiper, restores heater targets through the scheduler and restarts the JIT preheat, then returns to the exact paused position. Defined in `07_recovery.cfg`. |
 | `CANCEL_PRINT` | Stop the heating queue, park the tool (cold tools are heated to the gear minimum first), cool every heater and reset the print/crash state. Defined in `07_recovery.cfg`. |

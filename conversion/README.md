@@ -107,8 +107,11 @@ only if it is fitted. Do not reflash a board whose firmware already matches.
 1. `FIRMWARE_RESTART` → confirm `Config Check [OK]`; fix every
    `Toolchanger: Error:` line first.
 2. Save the dock row with `SET_DOCK_ROW X=… Y=… Z=… PITCH=…` (T0's centre,
-   the dock height and the measured spacing), then align each dock and nozzle
-   offset (all of it works with cold hotends).
+   the dock height and the measured spacing). Docks on the moving gantry use
+   `dock_mount: 'flying_gantry'` and need no Z; the frame-mounted options
+   (`'frame_front_top'` and `'fixed_gantry'`) do - see [Where the docks can
+   go](../docs/hardware.md#where-the-docks-can-go). Then align each dock and
+   nozzle offset (all of it works with cold hotends).
 3. `TEST_DOCK TOOL=0 DRY=1`, then `CHANGE_TOOL TOOL=1` while supervising.
 4. Run `_TCH_POWER_STATUS` with all used tools at target and confirm the
    estimated watts fit the budget.

@@ -101,9 +101,10 @@ enough to catch a dock you tuned badly.
 
 - **"dock is not calibrated"** — run `SET_DOCK_ROW`, or `SET_DOCK TOOL=n X=… Y=…`
   for a dock that is not on the row.
-- **"dock height is not set"** — the row has no Z. Re-run
+- **"dock height is not set"** — a frame-mounted row has no Z. Re-run
   `SET_DOCK_ROW X=… Y=… Z=…` with the dock height, or `TOOL_ALIGN_DONE TOOL=n`
-  while the carriage is at dock height.
+  while the carriage is at dock height. This message never appears with
+  `dock_mount: 'flying_gantry'`.
 - **"outside the axis limits"** — the standoff or push point is unreachable.
   Fix the dock X/Y or `dock_clearance`.
 - **An extrusion error on a gear move** — check `min_extrude_temp: 0` is present
