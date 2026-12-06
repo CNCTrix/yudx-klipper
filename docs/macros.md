@@ -6,7 +6,7 @@
 |---|---|
 | `_TCH_HELP` | Print the command list |
 | `TOOLCHANGER_STATUS` | Show dock positions, offsets and current tool |
-| `SET_DOCK_ROW X=… Y=… Z=… [PITCH=…]` | Set/save all eight docks from T0's centre, the dock height and the measured row spacing |
+| `SET_DOCK_ROW X=… Y=… Z=… [PITCH=…]` | Set/save all eight docks from T0's centre, the dock height and the measured row spacing. Z is optional only with `dock_mount: 'flying_gantry'` |
 | `SET_DOCK TOOL=n X=… Y=… [Z=…]` | Set/save one tool's dock, overriding the row; `Z` also saves the shared dock height |
 | `SAVE_TOOL_OFFSET TOOL=n X=… Y=… Z=…` | Save nozzle offsets after calibration |
 | `TEST_DOCK TOOL=n [DRY=1]` | Exercise a single dock move |

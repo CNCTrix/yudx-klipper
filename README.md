@@ -174,7 +174,9 @@ board is fitted. Full detail in
 
 7. **Set the machine-specific numbers.** Jog the carriage into dock 1 by hand,
    then save the dock row once with `SET_DOCK_ROW X=… Y=… Z=… PITCH=…` (T0's
-   dock centre, the dock height, and the measured spacing), then set
+   dock centre, the dock height, and the measured spacing). Docks on the flying
+   gantry need no Z (`dock_mount: 'flying_gantry'`); frame-mounted docks do -
+   see [where the docks can go](docs/hardware.md#where-the-docks-can-go). Then set
    nozzle offsets per tool with `SAVE_TOOL_OFFSET`, tune PID, calibrate the
    shared extruder's `rotation_distance`
    ([procedure](docs/hardware.md#extruder-calibration--rotation_distance)), and

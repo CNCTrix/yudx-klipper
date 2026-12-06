@@ -6,7 +6,8 @@ directory that you copy into ~/printer_data/config/ (or point [include] at).
 
     python configure.py --out ~/yudx-install \
         --hydra 1a2b3c4d5e6f --toolhead 0a1b2c3d4e5f \
-        --dock-x 10 --dock-y 200 --dock-z 200 --pitch 40
+        --dock-x 10 --dock-y 200 --dock-z 200 --pitch 40 \
+        --dock-mount frame_front_top
 
 What it fills in
     * the [mcu] blocks (CAN UUIDs, USB paths, mixed, or direct/no toolhead)
@@ -14,7 +15,10 @@ What it fills in
       leave out is reported so you can search for it and fill it by hand
     * variable_tool_count when --tools is not 8
     * variable_dock_origin / variable_dock_pitch from --dock-x/--dock-y/--pitch
-    * variable_dock_position_z from --dock-z (one height for the whole row)
+    * variable_dock_mount from --dock-mount (flying_gantry, fixed_gantry or
+      frame_front_top)
+    * variable_dock_position_z from --dock-z (one height for the whole row;
+      not used when the docks ride the gantry)
 
 What it deliberately does not decide
     dock direction, clearance/push distances, nozzle offsets, PID values,
@@ -100,6 +104,14 @@ def apply_config(text, args):
         count=1,
         flags=re.MULTILINE,
     )
+    mount = getattr(args, "dock_mount", "frame_front_top")
+    text = re.sub(
+        r"^variable_dock_mount:\s*'[^']*'",
+        "variable_dock_mount:              '{}'".format(mount),
+        text,
+        count=1,
+        flags=re.MULTILINE,
+    )
     dock_z = getattr(args, "dock_z", None)
     if dock_z is not None:
         text = re.sub(
@@ -146,9 +158,16 @@ def main(argv=None):
                         help="X of the T0 dock centre (default 10)")
     parser.add_argument("--dock-y", type=float, default=0.0,
                         help="Y of the T0 dock centre (default 0)")
+    parser.add_argument("--dock-mount", default="frame_front_top",
+                        choices=("flying_gantry", "fixed_gantry", "frame_front_top"),
+                        help="where the docks are bolted (default frame_front_top): "
+                             "flying_gantry rides on the moving gantry, fixed_gantry "
+                             "is a fixed-gantry printer with a moving Z bed, "
+                             "frame_front_top hangs them on the front of the frame")
     parser.add_argument("--dock-z", type=float, default=None,
                         help="dock height (Z) in mm; one value for the row. "
-                             "Without it the copy loads but tool changes are "
+                             "Ignored for --dock-mount flying_gantry. Without it "
+                             "a frame-mounted copy loads but tool changes are "
                              "refused until SET_DOCK_ROW Z=... is run")
     parser.add_argument("--pitch", type=float, default=40.0,
                         help="dock spacing along X (default 40; measure your row)")
@@ -189,11 +208,12 @@ def main(argv=None):
         (out / src.name).write_text(text, encoding="utf-8")
 
     print("Wrote {} files to {}".format(len(list(out.glob('*.cfg'))), out))
-    print("  interface: {}   tools: {}   dock T0: X{} Y{} Z{}   pitch: X{} Y{}".format(
-        args.interface, args.tools, args.dock_x, args.dock_y,
-        "unset" if args.dock_z is None else args.dock_z,
-        args.pitch, args.pitch_y))
-    if args.dock_z is None:
+    print("  interface: {}   tools: {}   dock mount: {}   dock T0: X{} Y{} Z{}   "
+          "pitch: X{} Y{}".format(
+              args.interface, args.tools, args.dock_mount, args.dock_x, args.dock_y,
+              "unset" if args.dock_z is None else args.dock_z,
+              args.pitch, args.pitch_y))
+    if args.dock_z is None and args.dock_mount != "flying_gantry":
         print("warning: no --dock-z, so the copy has no dock height; run "
               "SET_DOCK_ROW X=.. Y=.. Z=.. on the printer before a tool change",
               file=sys.stderr)

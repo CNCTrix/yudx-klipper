@@ -194,6 +194,15 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("{'x': 35.0, 'y': 1.0}", text)
         self.assertIn("variable_dock_position_z:         195.0", text)
 
+    def test_dock_mount_is_written(self):
+        base = "variable_dock_mount:              'frame_front_top'   # where\n"
+        args = configure.argparse.Namespace(
+            interface="direct", hydra="abc123", toolhead="", tools=8,
+            dock_x=10.0, dock_y=200.0, pitch=40.0, pitch_y=0.0,
+            dock_mount="flying_gantry")
+        text = configure.apply_config(base, args)
+        self.assertIn("variable_dock_mount:              'flying_gantry'", text)
+
     def test_installer_reports_and_fills_pins(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "install"

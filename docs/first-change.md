@@ -19,9 +19,12 @@ if you want more time to watch.
 - The dock row is saved, from a carriage you jogged into dock 1 by hand:
   `SET_DOCK_ROW X=… Y=… Z=… PITCH=…`, where X/Y is the **centre of the T0
   dock**, Z is the **dock height**, and PITCH is the **measured** distance
-  between neighbouring docks. This marks all eight as calibrated. Tool changes
-  are refused until it has been run, and refused without a height, so a fresh
-  install cannot drive into a placeholder or enter a dock at printing height.
+  between neighbouring docks. Docks that ride the gantry (`dock_mount:
+  'flying_gantry'`) need no Z, because they travel with the head; there,
+  `SET_DOCK_ROW X=… Y=… PITCH=…` is enough. This marks all eight as calibrated.
+  Tool changes are refused until it has been run, and (for frame mounts)
+  refused without a height, so a fresh install cannot drive into a placeholder
+  or enter a dock at printing height.
 - The nozzle can reach the dock standoff. The dock macro compares the standoff
   and push points against the axis limits and names the tool, the coordinate
   and the limits if one is out of range.

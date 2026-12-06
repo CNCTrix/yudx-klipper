@@ -55,6 +55,7 @@ always resolves to the docs a tester actually downloads.
 | R31 | 2026-12-06 | `v0.1.0-test` | Pointer pages and conversion step 4 no longer describe the wiring guide as CAN-only |
 | R32 | 2026-12-06 | `v0.1.0-test` | Invite and release page describe the wiring the same way as the guide |
 | R33 | 2026-12-06 | `v0.1.0-test` | Dock row carries a measured height; dock 1 is found by jogging; 40 mm labelled an example |
+| R34 | 2026-12-06 | `v0.1.0-test` | Docks can be mounted three ways; gantry-mounted rows need no dock height |
 
 ---
 
@@ -400,5 +401,33 @@ they were still framing the package around one board's bus.
 Why: a dock has three coordinates and the package shipped two. The height
 cannot be inferred from X/Y, and the pitch cannot be inferred from anything -
 both have to come off the machine.
+
+## R34 — Docks can be mounted three ways (2026-12-06, shipped in `v0.1.0-test`)
+
+- **One setting replaces the yes/no flag.** `dock_fixed_to_gantry: False` only
+  expressed "frame or gantry" and read as a double negative. It is now
+  `dock_mount` with the three arrangements a machine can have:
+  `'flying_gantry'` (docks ride on the moving gantry and travel with it in Z),
+  `'fixed_gantry'` (fixed gantry, bed moves in Z, docks bolted to the frame) and
+  `'frame_front_top'` (docks on the front of the frame near the top,
+  StealthChanger style, the shipped default). Options 2 and 3 move the same
+  way; only the physical place, and therefore the numbers, differ.
+- **A gantry-mounted row needs no height.** With `dock_mount: 'flying_gantry'`
+  the docks rise and fall with the head, so `SET_DOCK_ROW` accepts X, Y and the
+  pitch without Z and leaves the saved height alone; `CHANGE_TOOL`, `TEST_DOCK`,
+  `TOOL_ALIGN_START` and `TOOL_ALIGN_DONE` make no dock-height move and save
+  none. A frame-mounted row still refuses to save or change without Z.
+  `TOOLCHANGER_STATUS` prints the chosen `mount=`.
+- **The guides name all three.** `docs/hardware.md` has a "Where the docks can
+  go" section with the setting for each; `docs/testers.md` (steps 1 and 8),
+  `docs/first-change.md`, `docs/verify.md`, `docs/macros.md` and `README.md`
+  say which need a height. `configure.py` gained `--dock-mount`, writes it into
+  the copy, and only warns about a missing `--dock-z` for frame mounts.
+- `Virtual Testing/yudx.test` switches to `'flying_gantry'`, clears the saved
+  height, saves a row without Z and dry-runs a dock before restoring the frame
+  row; a unit test covers the `--dock-mount` substitution.
+
+Why: the docs asserted one mounting as the only one, and the single flag could
+not say which of the two frame arrangements a machine had.
 
 *Entries are appended at the bottom as new revisions land.*
