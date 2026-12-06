@@ -71,11 +71,16 @@ need a reflash at all; do not reflash a board that already matches.
 **1. Start from an assembled machine.** If the changer is still in pieces,
 build it first: the [upstream YUDX
 repository](https://github.com/dumplinglab/YUDX-tool-changer) has the STLs to
-print, the bill of materials, the CAD and the assembly instruction PDF. Come
-back when the tool changer moves freely by hand, all eight docks are fitted
-where the assembly guide puts them, and the printer homes and moves under its
-existing configuration. A Klipper conversion cannot fix a mechanical problem,
-and it will hide one.
+print, the bill of materials, the CAD and the assembly instruction PDF. A kit is
+also sold ready to assemble -
+[YUDX Tool Changer Extruder Kit on
+AliExpress](https://www.aliexpress.com/item/3256813129964405.html) comes in
+basic, expansion and all-inclusive versions - but check what is in the box
+against the published bill of materials, because kit contents change between
+sellers and revisions. Come back when the tool changer moves freely by hand, all
+eight docks are fitted where the assembly guide puts them, and the printer homes
+and moves under its existing configuration. A Klipper conversion cannot fix a
+mechanical problem, and it will hide one.
 
 **2. Wire it, with the power off.** [Wiring and power](../wiring/README.md) has
 the two schemes: the stock direct wiring with no toolhead board, and the Mellow
