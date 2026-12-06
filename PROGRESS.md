@@ -26,10 +26,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Formatting sweep: one H1 per Markdown file, no skipped heading levels, standalone label pseudo-headings converted to real headings, and peer table labels given consistent bold emphasis across `README.md`, `mcu/`, `wiring/` and all `Virtual Testing/` guides. Script check: 0 heading-level skips across 17 Markdown files. Recorded in `CHANGELOG.md` as R21.
 - Link audit: 0 broken relative links or heading anchors after fixing four stale paths in `Virtual Testing/` left by the R19 folder move. Latest full pass: 25 Markdown files, 138 links (97 local), every heading anchor, file path and cited `variable_…` name resolved; `real_host/` and `converted/` are generated on purpose.
 - README split: landing page reduced from ~1,170 to 358 lines; seven reference pages added under `docs/` (interfaces, files, macros, printing, hardware, verify, references). All links rebased and audited. Recorded in `CHANGELOG.md` as R22.
-- `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — drafts only, not published.
+- `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — published as issues #4-#7; this file stays the source text.
 - `.github/workflows/virtual-test.yml` (new): runs Test 1 on Ubuntu on push, PR and manual dispatch — clones Klipper, builds three dictionaries from direct `.config` files, runs `prepare.py` and `test_klippy.py`. Verified through CI runs: #1 failed at `make` (exit 2), #2 annotations showed `arm-none-eabi-gcc: No such file or directory`, fixed by adding `gcc-arm-none-eabi` to the workflow and both install commands in `Virtual Testing/README.md`. Run #4 (`8ec0855`) passed dictionary builds and `prepare.py`; the smoke test failed with exit 255. Run #5 annotations showed a Jinja2 compile failure while loading a gcode macro; the cause was `{{ ... }}` template delimiters (Klipper uses single braces), fixed in `d0beaa9`. Run at `d0beaa9` then failed with `Unknown command:"SET_KINEMATIC_POSITION"`; Klipper gates it behind `[force_move] enable_force_move: True`, added to `Virtual Testing/printer.cfg` in `2766eb1`. The next run failed with `Move out of range: 10.000 -50.000 0.000` — the `variable_dock_clearance` of 50 mm with a Y-direction dock needs negative Y — so `position_min: -100` was added to both X and Y in `Virtual Testing/printer.cfg` (`a5b3b68`). The following run reached MCU configuration but failed with no explicit error visible: the annotation grep was consuming its match limit on harmless `/proc/device-tree` messages, so it now filters those and reports the last 25 real error lines (`c0f503e`).
 
-- End-of-session status: the earlier `c0f503e` failure (exit 255 in `test_klippy.py`) is resolved; the workflow passes on `b9620ca`, the commit the test tag points at.
+- End-of-session status: the earlier `c0f503e` failure (exit 255 in `test_klippy.py`) is resolved; the workflow passes on every commit since, most recently `c203991`, which is what `v0.1.0-test` points at. The 6 December chat handoff matches this tree: HEAD, tag, 16 unit tests and open issues #4-#7 all agree.
 
 ## 2026-12-05 review fixes (branch fix/toolchange-wipe-standby-preheat, PR #1)
 
@@ -64,8 +64,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Known limits / bugs
 
-- CI Test 1 is green on `b9620ca` (R43): dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test all pass. It still says nothing about heat, motion, CAN or fuses.
-- This workspace has Python 3.15 but no WSL, Docker, gcc/make, `gh` CLI or GitHub token. `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs and issue publishing are unavailable — CI or a Linux host is needed.
+- CI Test 1 is green on `c203991` (R45): dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test all pass; the 16 unit tests in `Virtual Testing/tests/` also pass locally on Python 3.15.2. It still says nothing about heat, motion, CAN or fuses.
+- This workspace has Python 3.15 but no WSL, Docker, gcc/make, `gh` CLI or GitHub token. `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host; issue reads and writes go through the GitHub integration. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests.
 - KAMP adaptive mesh and inline filament motion sensors are opt-in and untested on hardware.
 - HelixScreen may not show per-tool mapping for a macro-based changer; Spoolman tracking still works.
@@ -76,4 +76,4 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Exact next step
 
-Validate on a real machine: work through `docs/first-change.md`, then `docs/validation.md`, and report with the issue forms. If a Linux/Docker host is available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`; publish the four issue drafts once `gh` or a token is available. Change this repo only from verified logs.
+Validate on a real machine: work through `docs/first-change.md`, then `docs/validation.md`, and report with the issue forms. If a Linux/Docker host is available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`. Change this repo only from verified logs.
