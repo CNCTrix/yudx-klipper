@@ -206,14 +206,16 @@ type:
 TOOL_ALIGN_START TOOL=1
 ```
 
-The carriage travels to that dock's approach point and drops to dock height.
+The carriage travels to that dock's approach point and, on a frame-mounted row,
+drops to dock height; with `'flying_gantry'` it stays at whatever Z it is at.
 Nudge it into the dock with the **Move** panel until it is perfect, then type:
 
 ```
 TOOL_ALIGN_DONE TOOL=1
 ```
 
-That saves the position it is standing at, height included. Repeat for each
+That saves the position it is standing at, height included - on a gantry-mounted
+row only X and Y are saved, because there is no dock height. Repeat for each
 dock that needs it.
 
 **9. First tool change, cold.** Work through [First tool change](first-change.md)

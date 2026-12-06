@@ -82,14 +82,17 @@ has the full install order.
 python configure.py --out ~/yudx-install --interface can \
     --hydra <uuid> --toolhead <uuid> \
     --dock-x 10 --dock-y 200 --dock-z 200 --pitch 40 \
+    --dock-mount frame_front_top \
     --pin PROBE_PIN=toolhead:gpio22
 ```
 
-It fills the `[mcu]` blocks and the dock row (centre, height and spacing),
-replaces every `__...__` you give
-it with `--pin`, and lists the ones you left. It exits 2 while placeholders
-remain, so it can run in a script. It never modifies the repository, and it does
-not choose dock direction, clearance, offsets, PID or wiper points.
+It fills the `[mcu]` blocks and the dock row (mounting, centre, height and
+spacing), replaces every `__...__` you give it with `--pin`, and lists the ones
+you left. `--dock-mount` is `frame_front_top` (the default, front of the frame
+near the top), `fixed_gantry` or `flying_gantry`; `--dock-z` is used only by the
+two frame-mounted options. It exits 2 while placeholders remain, so it can run
+in a script. It never modifies the repository, and it does not choose dock
+direction, clearance, offsets, PID or wiper points.
 
 ## Disabling features
 

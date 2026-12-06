@@ -88,9 +88,12 @@ The first line names the pretend boards: `stm32f446.dict` for an Octopus-style
 mainboard, `stm32f103.dict` for the SV08. Drop `toolhead=rp2040.dict` if the
 machine is wired directly, without a toolhead board.
 
-`CHANGE_TOOL` is refused until the dock row (including its height) is saved,
-so add `SET_DOCK_ROW X=10 Y=200 Z=200 PITCH=40` (your real numbers) above it
-if the test stops with "dock is not calibrated" or "dock height is not set".
+`CHANGE_TOOL` is refused until the dock row is saved, so add
+`SET_DOCK_ROW X=10 Y=200 Z=200 PITCH=40` (your real numbers) above it if the
+test stops with "dock is not calibrated". A frame-mounted row also needs the Z;
+leave it out only with `dock_mount: 'flying_gantry'`, where the docks move with
+the gantry. Without a height a frame-mounted row stops with "dock height is not
+set", and that is the safety catch working.
 
 ## 6 — Run it
 

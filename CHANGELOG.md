@@ -56,6 +56,7 @@ always resolves to the docs a tester actually downloads.
 | R32 | 2026-12-06 | `v0.1.0-test` | Invite and release page describe the wiring the same way as the guide |
 | R33 | 2026-12-06 | `v0.1.0-test` | Dock row carries a measured height; dock 1 is found by jogging; 40 mm labelled an example |
 | R34 | 2026-12-06 | `v0.1.0-test` | Docks can be mounted three ways; gantry-mounted rows need no dock height |
+| R35 | 2026-12-06 | `v0.1.0-test` | Remaining guides stop assuming frame-mounted docks |
 
 ---
 
@@ -429,5 +430,25 @@ both have to come off the machine.
 
 Why: the docs asserted one mounting as the only one, and the single flag could
 not say which of the two frame arrangements a machine had.
+
+## R35 — No guide assumes frame-mounted docks any more (2026-12-06, shipped in `v0.1.0-test`)
+
+- **The pages that still told everyone to save a Z now name the mounting.**
+  Step 5 of `conversion/README.md`, `Virtual Testing/REAL_PRINTER.md`,
+  `docs/first-change.md`'s "dock height is not set" note, `docs/validation.md`
+  (the status header and the `TEST_DOCK` dry run), `docs/testers.md`'s
+  `TOOL_ALIGN_*` paragraph, `docs/macros.md`'s `TOOL_ALIGN_DONE` row and
+  `docs/files.md`'s `configure.py` example all said or implied a frame-mounted
+  row. They now say what `'flying_gantry'` skips and what the two frame-mounted
+  options need.
+- `docs/files.md`'s installer example passes `--dock-mount frame_front_top` and
+  explains the three values, including that `--dock-z` is used only by the
+  frame-mounted options. `docs/validation.md` expects `mount=…` in
+  `TOOLCHANGER_STATUS` and records no dock Z for a gantry mount.
+- `05_test.cfg`'s `TOOL_ALIGN_DONE` description says the height is saved only on
+  frame-mounted rows. No behaviour change: docs and one macro description.
+
+Why: R34 introduced the three mountings, but the pages a converter or someone
+running the virtual test reads first still gave one set of instructions.
 
 *Entries are appended at the bottom as new revisions land.*
