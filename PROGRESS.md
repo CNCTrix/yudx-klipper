@@ -33,18 +33,14 @@ State when these agent files were added: `main` at commit `f9c497d`.
   - #1 failed at `make` (exit 2). #2 annotations showed `arm-none-eabi-gcc: No such file or directory`, fixed by adding `gcc-arm-none-eabi` to the workflow and both install commands in `Virtual Testing/README.md`.
   - #4 (`8ec0855`) passed the dictionary builds and `prepare.py`; the smoke test failed with exit 255. #5's annotations showed a Jinja2 compile failure while loading a gcode macro - the `{{ ... }}` delimiters, fixed in `d0beaa9`.
   - At `d0beaa9` the run failed with `Unknown command:"SET_KINEMATIC_POSITION"`; Klipper gates it behind `[force_move] enable_force_move: True`, added to `Virtual Testing/printer.cfg` in `2766eb1`.
-  - The next run failed with `Move out of range: 10.000 -50.000 0.000` — `variable_dock_clearance` of 50 mm with a Y-direction dock needs negative Y — so `position_min: -100` went into both X and Y in `Virtual Testing/printer.cfg` (`a5b3b68`).
-  - The following run reached MCU configuration but failed with no explicit error visible: the annotation grep was eating its match limit on harmless `/proc/device-tree` messages, so it now filters those and reports the last 25 real error lines (`c0f503e`).
+  - `Move out of range: 10.000 -50.000 0.000` — `variable_dock_clearance` of 50 mm with a Y-direction dock needs negative Y — so `position_min: -100` went into X and Y in `Virtual Testing/printer.cfg` (`a5b3b68`). The next run reached MCU configuration but failed silently: the annotation grep was eating its limit on harmless `/proc/device-tree` messages, so it now filters those and reports the last 25 real errors (`c0f503e`).
 ## 2026-12-05 review fixes (branch fix/toolchange-wipe-standby-preheat, PR #1)
 
-- Four changes applied: per-tool wipe direction (`_VARS_Tn.wipe_dir`, 18 mm /
-  3 passes, raise-Z-first), `wipe_set` guard, per-tool `standby_temp` with
-  `SET_STANDBY_TEMP`, and `--lead` preheat insertion in
-  `optional/orca_tools_order.py`.
-- Verified locally: Jinja compile of every macro body, Klippy smoke test
-  (`Virtual Testing`, three bundled dictionaries) and the post-processor on
-  a synthetic export. Not verified: hardware — no heat, motion, CAN, fuse or
-  wiper-clearance check.
+- Four changes: per-tool wipe direction (`_VARS_Tn.wipe_dir`, 18 mm / 3 passes,
+  raise-Z-first), `wipe_set` guard, per-tool `standby_temp` with
+  `SET_STANDBY_TEMP`, `--lead` preheat in `optional/orca_tools_order.py`.
+- Verified locally: Jinja compile, Klippy smoke test (three dictionaries) and the
+  post-processor on a synthetic export. Not verified: hardware.
 
 ## 2026-12-06 docs pass
 
@@ -62,13 +58,11 @@ State when these agent files were added: `main` at commit `f9c497d`.
   order is schemes A/B/C then one section per board (R30). Pointer pages, the
   invite and the release page no longer say the wiring is power-and-CAN only
   (R31, R32); the dock row needs a measured Z and 40 mm is an example (R33).
-- Dock mounting is `variable_dock_mount`: `flying_gantry`, `fixed_gantry` or
-  `frame_front_top`; a gantry row needs no dock height (R34), and the guides no
-  longer assume a frame-mounted Z (R35).
-- Settings are quoted by their exact line — `variable_dock_mount` (R36), the
-  next ones (R37), the last seven bare names (R38) — and the macro table,
-  reference pages, file map and runbooks match each macro's real arguments and
-  defaults (R39-R42).
+- Dock mounting is `variable_dock_mount` (`flying_gantry` needs no height,
+  `fixed_gantry`, `frame_front_top`); guides no longer assume a frame Z (R34, R35).
+- Settings are quoted by their exact line (R36-R38) and the macro table,
+  reference pages, file map and runbooks match real arguments and defaults
+  (R39-R42).
 - README, interfaces and the status page match the dock and hall commands, with
   the latch threshold stated once (R43, R44).
 - Handoffs, agent rules and the status page point at the current docs (R45);
