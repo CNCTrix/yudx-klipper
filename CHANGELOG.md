@@ -85,6 +85,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R61 | 2026-12-06 | `v0.1.0-test` | Link audit: zip URL, archive folder name and two dead credits links fixed |
 | R62 | 2026-12-06 | `v0.1.0-test` | Rendered-page check: the CAN and USB ID commands are labelled above, not past the edge |
 | R63 | 2026-12-06 | `v0.1.0-test` | Tester page: each step is a heading with an anchor; five expected failures, not three |
+| R64 | 2026-12-06 | `v0.1.0-test` | README says up front that testers are on the tag, not `main` |
 
 ---
 
@@ -1000,5 +1001,15 @@ ramping, are both the design working. Each of those has cost a tester a confused
 hour when it goes unnamed.
 
 No tag move: the download is the build, this is instructions.
+
+## R64 — The front page says which build testers are on (2026-12-06, no tag move)
+
+`main` has run ahead of the release and will keep doing so. Someone who lands on
+the repository's front page was reading docs newer than the build they were
+handed, with nothing to tell them. A line at the top now names `v0.1.0-test`,
+links the tester page and the release, and says it has not run on a printer.
+
+The two tester-page links in the README were pinned to the tag and are relative
+again, so they follow the page as it is clarified.
 
 *Entries are appended at the bottom as new revisions land.*

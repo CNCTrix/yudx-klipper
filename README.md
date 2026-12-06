@@ -5,6 +5,11 @@ optional toolhead board. Tool count and board types are open choices: the
 included files use this hardware as the worked example, and every per-printer
 value is left in the files for you to change.
 
+> **Testers: the build under test is `v0.1.0-test`, not this `main` branch.**
+> Start at [For testers](docs/testers.md); the download is attached to the
+> [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test),
+> and nothing in it has run on a printer yet.
+
 | Component | Connection | What it owns |
 |---|---|---|
 | **Pulsar3D Hydra** | CAN (`can0`, via BTT U2C or Mellow FLY-UTOC) or USB | 8 hotend heaters, 8 thermistors, 8 dock fans, controller fan |
@@ -42,7 +47,7 @@ Testing on a machine? Work through [docs/first-change.md](docs/first-change.md)
 and then [docs/validation.md](docs/validation.md) in order, and report what
 happened with the [hardware validation
 form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml).
-Never used a terminal? [For testers](https://github.com/CNCTrix/yudx-klipper/blob/v0.1.0-test/docs/testers.md) walks the whole job in the order you do
+Never used a terminal? [For testers](docs/testers.md) walks the whole job in the order you do
 it - assemble, wire, flash, install, set the docks, check the values that vary,
 first tool change, measure - click by click.
 
@@ -212,6 +217,6 @@ Files in `mcu/` and `optional/` are examples and are not installed as-is — see
 - [Hardware, wiring and calibration](docs/hardware.md) — fans, power distribution, Z probe, nozzle offsets, extruder calibration.
 - [Per-printer verification](docs/verify.md) — values to check before first power-on.
 - [First tool change](docs/first-change.md) — the cold, one-dock-at-a-time checklist for a new machine.
-- [For testers](https://github.com/CNCTrix/yudx-klipper/blob/v0.1.0-test/docs/testers.md) — wiring, firmware, install and first test in build order, click by click, for someone who has never used a terminal.
+- [For testers](docs/testers.md) — wiring, firmware, install and first test in build order, click by click, for someone who has never used a terminal.
 - [Hardware validation runbook](docs/validation.md) — the power-on-to-endurance sequence for issue #7, with the expected reading at every step.
 - [References and acknowledgements](docs/references.md) — upstream projects and licences.
