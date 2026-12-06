@@ -1,3 +1,246 @@
+# YUDX Klipper Conversion — Revision Reference Chart
+
+A running record of every revision to this configuration package, in
+chronological order. Each entry records the commit, the files touched, what
+changed and why, so any decision can be traced back to the revision that
+introduced it.
+
+The summary table below lists every revision. The full entries for R1-R22 are
+in [CHANGELOG-archive.md](CHANGELOG-archive.md); the ones from R23 onward sit
+below the table, newest last.
+
+A revision is listed by the commit that carried it into `main`. R23 arrived
+in `b72e062` (PR #1). R24-R27 were squashed into `7af4e4e` (PR #3); the
+branches they were written on are gone, and every change listed there is in
+that commit.
+
+R28 names the `v0.1.0-test` release instead of its own commit: that tag is
+moved to the newest commit whenever a tester-facing change lands, so the entry
+always resolves to the docs a tester actually downloads.
+
+## Every revision
+
+| Rev | Date | Commit | Title |
+|---|---|---|---|
+| R1 | 2026-11-26 | `6026681` | Initial commit — complete 8-tool config package |
+| R2 | 2026-11-26 | `b928bcd` | Dedicated `mcu/` folder with CAN, USB and mixed options |
+| R3 | 2026-11-29 | `4a741ac` | Nozzle-offset calibration tool documentation, expanded credits |
+| R4 | 2026-11-29 | `972f53f` | Hydra fuse clarification and conservative power rationale |
+| R5 | 2026-11-29 | `6845261` | Host terminology and config-file placement clarifications |
+| R6 | 2026-11-30 | `a8cf6e1` | Omron D2F-01 Z probe documentation, calibration hooks simplified |
+| R7 | 2026-11-30 → 12-01 | `66b18d9` `ef841a2` `e4a8e15` `e149b3c` `7ed1cdc` | Comprehensive technical revision — heaters, heating scheduler, fans, print flow, nozzle prep, filament handling, pause/resume, wiring |
+| R8 | 2026-12-01 | `216429f` `46e3e22` `98f12a3` `ded0c22` `5d0db92` `b004d41` `1523993` | Heating model corrected: mounted + next tool only; JIT preheat wired into `CHANGE_TOOL`; staged-retract unload; wipe on pickup; Omron probe config; cancel/pause state handling; docs + LICENSE |
+| R9 | 2026-12-01 | `62e9295` `1da3aea` | Staged unload correction fixed; used tools pre-staged to 170 C idle, JIT preheat from `TOOLS_ORDER`, Orca post-processor generates the order, scheduler gated by estimated watts |
+| R10 | 2026-12-02 | `36823eb` | Virtual Klipper test harness: simulate the config without a printer; MCU dictionaries for mainboard, Hydra and Fly Lite; macro smoke test |
+| R11 | 2026-12-02 | `7a99a6f` | Conversion guide for existing Klipper printers; stock config snapshots stay untouched in `Virtual Testing/examples/`, with SV08 and Voron worked examples |
+| R12 | 2026-12-02 | `d42861e` | Virtual tests numbered 1-3; unified Linux/Windows setup; bring-your-own-config folder with download and conflict-report steps |
+| R13 | 2026-12-02 | `b9d52ff` | All virtual test guides rewritten in plain English with word-by-word explanations, exact commands, where to paste files, and what to expect |
+| R14 | 2026-12-02 | `52fd695` | Test guides expanded to absolute-beginner level: terminal basics, where to click, how to paste, when to press Enter, and expected screen output at each step |
+| R15 | 2026-12-02 | `4543165` | Added `Virtual Testing/GETTING_HELP.md` with GitHub Issues instructions; removed wording that assumed the reader could contact the author directly |
+| R16 | 2026-12-02 | `6996b38` | Final sweep of the tests folder: removed the last remaining direct-to-author wording and made the help template use neutral language |
+| R17 | 2026-12-02 | `9388522` | Clarified in the help guide that GitHub Issues is a public message board, not an AI or remote-access channel |
+| R18 | 2026-12-02 | `6f381f2` | Optional KAMP adaptive mesh hook, `[exclude_object]` guidance, per-tool filament motion sensor example, and the config conflict/modification helper |
+| R19 | 2026-12-03 | `ebd0dc6` | Reorganized into top-level `Printer Config Converter/` and `Virtual Testing/`; main README gained a full order-of-operations table |
+| R20 | 2026-12-03 | `8dd6027` | Corrected every statement implying the Mellow Fly Lite toolhead board can run in USB mode |
+| R21 | 2026-12-03 | `8f0373f` | Standardized heading hierarchy and bold emphasis across all Markdown docs |
+| R22 | 2026-12-03 | `95f2a97` `9fe2d17` `0856960` | Issue drafts, CI virtual test workflow, and README split into `docs/` |
+| R23 | 2026-12-05 | `b72e062` | Wipe direction and guard, per-tool standby temperature, preheat lead time |
+| R24 | 2026-12-05 | `7af4e4e` | Heater budget: initial tool through the scheduler, incremental ramp accounting |
+| R25 | 2026-12-05 | `7af4e4e` | First-use correctness: dock calibration gate, path bounds check, TOOLS_ORDER repeats, converter include |
+| R26 | 2026-12-05 | `7af4e4e` | One dock row (`SET_DOCK_ROW`), cold-capable latch (`min_extrude_temp: 0`), dummy extruder removed |
+| R27 | 2026-12-05 | `7af4e4e` | Nozzle offsets survive the change, `configure.py` installer, unit + scheduler tests, docs cut |
+| R28 | 2026-12-06 | `8b8a728`–`0e2357a` | First-tester documentation: build-order tester guide, upstream build and kit links, release page and invite |
+| R29 | 2026-12-06 | `57b885e`, this entry | Invite links inline; changelog split into `CHANGELOG.md` + `CHANGELOG-archive.md` |
+
+---
+
+## R23 — Wiper direction, per-tool standby and preheat lead (`b72e062`, PR #1, 2026-12-05)
+
+Four changes to the change/print path. Config and post-processor only; none
+has been run on hardware.
+
+- **Wipe geometry.** `_TCH_WIPE_AT_DOCK` no longer wipes 40 mm along −X.
+  The YUDX docks sit on a 40 mm pitch, so that sweep crossed the
+  neighbouring dock and its blocker, and the first move happened sideways
+  at dock height before Z was raised. Each tool now carries
+  `variable_wipe_dir` (`X+`/`X-`/`Y+`/`Y-`, default `Y-`), the wipe is
+  18 mm, three passes at 250 mm/s, the nozzle raises to `raise_z` before
+  any lateral move, and `SET_WIPE_POS` takes `DIR=` and persists it.
+- **Wipe guard.** New per-tool `variable_wipe_set` (default `False`).
+  Until a wiper is saved with `SET_WIPE_POS` (or restored from
+  `variables.cfg`), the pickup and RESUME wipes are skipped with a console
+  message instead of driving the nozzle to the 0/0 default. Existing
+  installs that set `wipe_x`/`wipe_y` by hand must also set
+  `variable_wipe_set: True` or run `SET_WIPE_POS` once.
+- **Per-tool standby temperature.** New `variable_standby_temp` in every
+  `_VARS_Tn` (0 = use `_TOOLHEAD_CFG.idle_temp`) and a persisted
+  `SET_STANDBY_TEMP TOOL=n TEMP=…` macro. `START_PRINT` staging,
+  `_TCH_POST_DOCK_COOL` and the PAUSE path use it, so a PLA tool can idle
+  at 150 °C while a PETG/ABS tool holds 170 °C. A value below
+  `min_extrude_temp` only affects parked tools: a change's gear E-moves run
+  on the still-hot mounted tool (or the dummy extruder).
+- **Preheat lead time.** `optional/orca_tools_order.py` now estimates print
+  time per line and inserts `PREHEAT_TOOL TOOL=n TEMP=…` a configurable
+  `--lead` seconds (default 45) before each `Tn`, on top of the existing
+  `TOOLS_ORDER` one-change-ahead preheat. It never inserts a line before
+  `START_PRINT`, so the initial tool is unchanged. `--time-scale`
+  (default 1.6) biases the estimate for acceleration.
+
+Why: at 48 W a swap from a 170 °C floor to 230–260 °C needs 30–55 s, while
+the change mechanics take 4–6 s. The one-change-ahead preheat only gets one
+pass of printing, so it arrived cold on short passes.
+
+---
+
+## R24 — Heater budget accounting (`7af4e4e`, PR #3, 2026-12-05)
+
+Two fixes to the heating scheduler. Both are software-only and independent
+of the thermal tuning constants.
+
+- **Initial tool goes through the scheduler.** `START_PRINT` set the
+  initial tool's target with a direct `SET_HEATER_TEMPERATURE`, after
+  queuing the other used tools to standby. The scheduler's two-ramp cap
+  never saw that heater, so a cold start could run three heaters at 100 %
+  at once — 144 W nominal against the Hydra's ~120 W (5 A) heater budget.
+  The initial tool is now queued with `PRIORITY=1`, after
+  `_TCH_PREHEAT_NEXT` so it lands at the front, and `START_PRINT` waits on
+  it. Cost: up to one scheduler tick (1 s) of extra delay before the ramp
+  begins.
+- **Incremental ramp accounting.** `_TCH_HEAT_TICK` added a full
+  `heater_watts` per ramp it started, even though a tool holding at
+  standby already draws part of that wattage and was already counted. A
+  ramp now costs `(1 - power) * heater_watts`, and a new
+  `variable_hard_watts` (default 115 W) lets the first ramp start when
+  several tools are holding and `max_watts` alone is unreachable. Without
+  this, a six-to-eight tool print could estimate 100+ W of holds, refuse
+  every queued preheat on every tick, and leave the next tool cold at the
+  swap.
+
+Why: the preheat only makes a change instant if the ramp actually starts.
+The 100 W soft budget still governs concurrent ramps; `hard_watts` only
+covers the case where holding draw alone leaves no headroom under it, and
+stays below the 120 W fuse.
+
+---
+
+## R25 — First-use correctness (`7af4e4e`, PR #3, 2026-12-05)
+
+Fixes for defects that would stop a new install, found by a full read of the
+package. Follows R24 (the heat budget fixes); no behaviour below depends on
+hardware tuning.
+
+- **Dock calibration is a gate, not a suggestion.** `variable_dock_position`
+  in `tool_N.cfg` is a placeholder, but nothing said so and a change would
+  happily drive to it. Each tool now has `variable_dock_set` (default
+  `False`), written by `SET_DOCK` and `TOOL_ALIGN_DONE` and persisted as
+  `dock_t<n>_set`. `CHANGE_TOOL` and `TEST_DOCK` refuse an uncalibrated
+  dock with a message naming the tool, and `_TCH_HELP` paths are unchanged.
+  Existing installs that edited `dock_position` by hand must add
+  `variable_dock_set: True` or run `SET_DOCK` once.
+- **Dock paths are bounds-checked.** The shipped placeholder row (Y=0 with
+  `dock_clearance: 50`) computes a standoff at Y−50, outside the axis
+  limits on most machines, and the old failure was a bare "Move out of
+  range". The dock/load macro now compares the standoff and push points
+  against `printer.toolhead.axis_minimum` / `axis_maximum` and names the
+  tool, the coordinate and the limits.
+- **`TEST_DOCK` works on a cold machine.** A live pass (no `DRY=1`) runs
+  the same gear E-moves as a change, so it now calls
+  `_TCH_ENSURE_GEAR_TEMP` first. Previously it failed with an extrusion
+  error, which is a poor first command for a new user.
+- **`TOOL_ALIGN_START` raises Z before moving.** It only moves in X/Y, so
+  at print height it dragged the nozzle sideways across the bed.
+- **`TOOLS_ORDER` keeps repeats.** `START_PRINT` de-duplicated the
+  sequence, so `0,1,2,1` became `[0,1,2]` and the one-ahead preheat
+  promoted the wrong hotend after the third change. The sequence is now
+  stored as given (capped at 200 entries) and `_TCH_PRINT_STATE.order_pos`
+  tracks the position, so `_TCH_PREHEAT_NEXT` resolves the real next
+  entry. `optional/orca_tools_order.py` no longer de-duplicates either.
+- **`FILAMENT_REMOVE STAGED=0` works.** The direct path issued one
+  150 mm retract, above `max_extrude_only_distance: 101`, so it always
+  errored. It is now split into segments under the limit.
+- **The converter writes a real include.** `convert_config.py` emitted
+  `[include ../generated/*.cfg]` — the virtual-test copy, which does not
+  exist on a printer. It now writes `[include toolchanger/*.cfg]`, and
+  `check_conflicts.py` flags any include that points at a `generated/`
+  test copy.
+
+Why: the package's promise is a working 8-tool changer, and four of these
+seven items made a fresh install fail or behave unsafely on the first
+tool change.
+
+---
+
+## R26 — One dock row and a cold-capable latch (`7af4e4e`, PR #3, 2026-12-05)
+
+Two changes that remove the two things every new user had to work out by hand.
+
+- **The docks are a row, not eight answers.** T0–T7 sit at a fixed spacing, so
+  the package now ships `variable_dock_origin` and `variable_dock_pitch` in
+  `_TOOLHEAD_CFG`, and `tool_N.cfg` carries `variable_dock_position: None`
+  ("derive it from the row"). One command sets the whole machine:
+  `SET_DOCK_ROW X=10 Y=200 PITCH=40`. It writes both dictionaries, persists
+  them for the next restart, marks every tool calibrated and clears earlier
+  per-tool overrides. A dock that is not on the row still gets its own
+  `SET_DOCK TOOL=n X=.. Y=..`, which wins over the row.
+- **The latch works cold.** `extruder_open_dist` / `extruder_close_dist` are
+  mechanical clutch moves, but Klipper blocks every E-move below
+  `min_extrude_temp`, which was 170 °C here. That forced a 170 °C floor on
+  every hotend, and `_TCH_ENSURE_GEAR_TEMP` heated the active tool before a
+  cold dock/pickup — a 30–90 s stall on a cold start that also fought any
+  standby temperature below 170. Every extruder now uses
+  `min_extrude_temp: 0`; the scheduler, not a temperature gate, brings a tool
+  to print temperature before a change during a print.
+  `_TCH_ENSURE_GEAR_TEMP`, `variable_use_dummy_extruder` and
+  `optional/dummy_extruder.cfg.example` are gone with it — the dummy
+  extruder existed only to work around that floor.
+- Smaller consequences: `PRIME_LINES` picks its fallback tool set by
+  `target > 0` (the old `>= min_extrude_temp` test would now match all
+  eight), and RESUME / CANCEL no longer heat a cold tool before mounting it.
+
+Migration: existing `variables.cfg` dock entries are per-tool overrides and
+still load unchanged. Run `SET_DOCK_ROW` once to move those machines onto
+the row.
+
+---
+
+## R27 — Offsets survive, one-command install, real tests (`7af4e4e`, PR #3, 2026-12-05)
+
+- **Fixed: the new tool's nozzle offsets were thrown away.** `CHANGE_TOOL`
+  applies them inside `_TOOLCHANGER_DOCK_LOAD_TOOL`, then ends with
+  `RESTORE_GCODE_STATE`. Klipper's restore also reinstates `homing_position`,
+  so every change silently reverted the offset it had just applied — the printer
+  kept using the *previous* tool's X/Y/Z offset (and a parked tool's offsets
+  after `PARK_TOOL`). The offset is now applied again after the restore. This
+  affects every multi-tool offset calibration, so re-check offsets after
+  updating.
+- **The way back is no longer a diagonal through the part.** `CHANGE_TOOL`
+  raises Z by `z_hop_dist` before `RESTORE_GCODE_STATE MOVE=1`, so the return
+  travel happens above the print instead of descending across it.
+- **RESUME no longer wipes twice.** `CHANGE_TOOL` already wipes the picked-up
+  tool; `_TCH_RESUME_PREP` now only does its purge, and says so when the purge
+  is disabled.
+- **`configure.py`** writes a finished copy of `toolchanger/` for one machine:
+  `[mcu]` blocks for CAN, USB, mixed or direct, `variable_tool_count`, the dock
+  origin and pitch, and any `__PLACEHOLDER__` you pass with `--pin NAME=VALUE`.
+  It reports the ones you left and exits 2 while any remain. It never edits the
+  repository and never picks direction, clearance, offsets, PID or wipers.
+- **Tests that did not exist:**
+  `Virtual Testing/tests/test_scripts.py` (stdlib `unittest`) covers the Orca
+  post-processor (repeated tools, temperatures, idempotent rewrite, order cap,
+  preheat placement), the converter (clash commenting, include rewriting) and
+  the conflict checker. `Virtual Testing/heat.test` drives the heating
+  scheduler directly and asserts the two-ramp power cap: a third tool waits
+  while two ramp, starts when they finish, and `STOP_STANDBY` empties the
+  queue. `prepare.py` now turns the delayed-gcode bodies into callable macros
+  so the harness, which never advances the clock, can run them.
+- **The converter also disables stale `[include ../generated/*.cfg]` lines**
+  instead of leaving a path that does not exist on a printer.
+- **Docs cut again:** `docs/files.md` 161 → 116, `docs/hardware.md` 164 → 93,
+  the converter README 175 → 98, `wiring/README.md` trimmed of duplicated
+  harness sizing. The file tree now lists `configure.py` and the tests.
+
+---
+
 ## R28 — Documentation for a first hardware tester (`8b8a728`–`0e2357a`, 2026-12-06, shipped in `v0.1.0-test`)
 
 No config or script changes; this pass makes the package something a
