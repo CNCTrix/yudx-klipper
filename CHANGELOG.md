@@ -86,6 +86,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R62 | 2026-12-06 | `v0.1.0-test` | Rendered-page check: the CAN and USB ID commands are labelled above, not past the edge |
 | R63 | 2026-12-06 | `v0.1.0-test` | Tester page: each step is a heading with an anchor; five expected failures, not three |
 | R64 | 2026-12-06 | `v0.1.0-test` | README says up front that testers are on the tag, not `main` |
+| R65 | 2026-12-06 | `v0.1.0-test` | The zip is attached to the release, so the download link cannot change |
 
 ---
 
@@ -1011,5 +1012,16 @@ links the tester page and the release, and says it has not run on a printer.
 
 The two tester-page links in the README were pinned to the tag and are relative
 again, so they follow the page as it is clarified.
+
+## R65 — The download is a file on the release, not a generated archive (2026-12-06, no tag move)
+
+Every download link pointed at GitHub's auto-generated archive of the tag, which
+changes if the tag ever moves and disappears if it is deleted. The archive is now
+attached to the release as `yudx-klipper-0.1.0-test.zip`, and the tester page and
+the release notes point at that file.
+
+The file is built from the same tree as the tag - the settings inside are
+identical - and rebuilt after documentation fixes, so the page and the download
+agree. The tag itself has not moved.
 
 *Entries are appended at the bottom as new revisions land.*
