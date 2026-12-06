@@ -59,7 +59,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - 2009 iMac is a hard ceiling: iMac 9,1 (early/mid 2009) stops at El Capitan 10.11.6; iMac 10,1/11,1 (late 2009) at High Sierra 10.13.6. Best Xcode there is 10.1 (Swift 4.2.1, iOS 12.1 SDK): no SwiftUI, cannot deploy to or provision a modern iPhone. Community Catalina patches reach Xcode 12.4 but the GPU is non-Metal and Xcode is unlikely to be usable on 4 GB.
 - Recommended path, no fee and no Mac: author Swift/SwiftUI on Windows, build an unsigned `.ipa` on GitHub's macOS runner, then Sideloadly on Windows signs it with a free Apple ID over USB. Free unlimited macOS minutes only on public repos (private = 10x minutes, ~200 macOS min/month on Free plan).
 - Free-account limits (Apple, checked 2026-12-04): 7-day profile expiry, 3 apps per device, 3 devices, 10 App IDs per 7 days. No push, iCloud, IAP, Sign in with Apple, associated domains, TestFlight or App Store.
-- Needs Developer Mode on iOS 16+ and trusting the certificate. AltStore/SideStore auto-refresh avoids manual weekly re-signing. Paid $99/yr is only required to distribute or stay installed longer than a year.
+- Needs Developer Mode on iOS 16+ and trusting the certificate. AltStore/SideStore auto-refresh avoids manual weekly re-signing.
 
 ## 2026-12-05 review fixes (branch fix/toolchange-wipe-standby-preheat, PR #1)
 
