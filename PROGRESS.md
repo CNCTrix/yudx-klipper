@@ -91,8 +91,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests.
 - KAMP adaptive mesh and inline filament motion sensors are opt-in and untested on hardware.
 - HelixScreen may not show per-tool mapping for a macro-based changer; Spoolman tracking still works.
-- Converter comments out conflicts; it cannot choose pins, docks, offsets, interface or firmware.
-- Third-party macro packs such as Demon must be disabled, not merged.
+- Converter comments out conflicts but cannot choose pins, docks, offsets, interface or firmware; third-party macro packs such as Demon must be disabled, not merged.
 - `CHANGELOG.md` holds R23 onward; R1-R22 are in `CHANGELOG-archive.md` (R29), and old entries keep old folder names (R19).
 
 ## Exact next step
