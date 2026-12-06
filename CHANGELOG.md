@@ -410,7 +410,7 @@ computer jargon can follow them:
 
 - `README.md` — explains what a terminal, repo, dictionary and macro are;
   Linux and Windows/WSL2 setup side by side; `make menuconfig` key presses;
-  each command's purpose, where to type it, and what looks like success.
+  each command's purpose, where to type it, and what success looks like.
 - `DOCKER_UI.md` — exact `docker-compose.yml` and `config.json` contents to
   paste, which browser addresses to open, what to click, and how to stop.
 - `REAL_PRINTER.md` — how to copy a stock config into `real_host/`, read the
