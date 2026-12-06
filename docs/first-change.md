@@ -16,11 +16,12 @@ if you want more time to watch.
   status in Mainsail/Fluidd, after a restart with the new `printer.cfg`.
 - Every `__PLACEHOLDER__` is gone. If you used [configure.py](../configure.py),
   it exits 0 only when none remain.
-- The dock row is saved:
-  `SET_DOCK_ROW X=… Y=… PITCH=40`, where X/Y is the **centre of the T0 dock**
-  and PITCH is the spacing between neighbouring docks. This marks all eight as
-  calibrated. Tool changes are refused until it has been run, so a fresh
-  install cannot drive into a placeholder.
+- The dock row is saved, from a carriage you jogged into dock 1 by hand:
+  `SET_DOCK_ROW X=… Y=… Z=… PITCH=…`, where X/Y is the **centre of the T0
+  dock**, Z is the **dock height**, and PITCH is the **measured** distance
+  between neighbouring docks. This marks all eight as calibrated. Tool changes
+  are refused until it has been run, and refused without a height, so a fresh
+  install cannot drive into a placeholder or enter a dock at printing height.
 - The nozzle can reach the dock standoff. The dock macro compares the standoff
   and push points against the axis limits and names the tool, the coordinate
   and the limits if one is out of range.
@@ -97,6 +98,9 @@ enough to catch a dock you tuned badly.
 
 - **"dock is not calibrated"** — run `SET_DOCK_ROW`, or `SET_DOCK TOOL=n X=… Y=…`
   for a dock that is not on the row.
+- **"dock height is not set"** — the row has no Z. Re-run
+  `SET_DOCK_ROW X=… Y=… Z=…` with the dock height, or `TOOL_ALIGN_DONE TOOL=n`
+  while the carriage is at dock height.
 - **"outside the axis limits"** — the standoff or push point is unreachable.
   Fix the dock X/Y or `dock_clearance`.
 - **An extrusion error on a gear move** — check `min_extrude_temp: 0` is present
