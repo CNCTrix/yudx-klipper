@@ -62,6 +62,7 @@ always resolves to the docs a tester actually downloads.
 | R38 | 2026-12-06 | `v0.1.0-test` | Last bare setting names given their exact line |
 | R39 | 2026-12-06 | `v0.1.0-test` | Macro table matches each macro's real arguments and defaults |
 | R40 | 2026-12-06 | `v0.1.0-test` | Reference pages use real macro arguments and defaults |
+| R41 | 2026-12-06 | `v0.1.0-test` | File map and runbooks use the macros' real calls and arguments |
 
 ---
 
@@ -556,5 +557,28 @@ that is not the real default sends them to the macro's error message instead.
 Why: these are the pages someone reads while commissioning, so a
 required-looking argument that is optional, or a default that is not the one
 the macro uses, costs them a refused command.
+
+## R41 — File map and runbooks use the macros' real calls and arguments (2026-12-06, shipped in `v0.1.0-test`)
+
+- **`docs/files.md`, `docs/first-change.md`, `docs/hardware.md` and
+  `docs/validation.md` were checked against the config.** Two kinds of fix:
+  - `docs/files.md` said `START_PRINT` calls `PRIME_LINES`, `CLEAN_NOZZLE`
+    and `START_STANDBY`. It actually calls `SCHEDULE_HEAT`, `STOP_STANDBY`
+    and, with `PRIME=1`, `PRIME_LINES`; `CLEAN_NOZZLE` and `START_STANDBY`
+    are manual macros only.
+  - `PITCH` and `DIR` were written as required in `SET_DOCK_ROW` and
+    `SET_WIPE_POS` on the other pages. Both have defaults (the configured dock
+    pitch, and `Y-`), so they are shown as `[PITCH=…]` and `[DIR=Y-]`.
+- Everything else matched: the shipped speeds (60/120/30 mm/s), dock origin and
+  pitch, direction/clearance/push, `configure.py` flags and exit code 2, the
+  `TEST_DOCK` / `TEST_ALL_TOOLS` messages, `RESUME`'s 10 mm purge, the probe's
+  3 samples and 0.05 tolerance, `verify_heater` 20 s / gain 1, wipe Z 2.5, the
+  `END_PRINT` / `START_PRINT` park defaults, and the startup check's per-tool
+  sections (`[extruder]`, `dock_fan_tn`, `_VARS_Tn`, `Tn`).
+- Only documentation changed: no macro code, defaults or behaviour.
+
+Why: `docs/files.md` is the map used when removing a macro, and the runbooks
+are followed command by command, so a wrong caller or a required-looking
+optional argument sends the reader to an error the page did not predict.
 
 *Entries are appended at the bottom as new revisions land.*

@@ -17,11 +17,11 @@ if you want more time to watch.
 - Every `__PLACEHOLDER__` is gone. If you used [configure.py](../configure.py),
   it exits 0 only when none remain.
 - The dock row is saved, from a carriage you jogged into dock 1 by hand:
-  `SET_DOCK_ROW X=… Y=… Z=… PITCH=…`, where X/Y is the **centre of the T0
+  `SET_DOCK_ROW X=… Y=… Z=… [PITCH=…]`, where X/Y is the **centre of the T0
   dock**, Z is the **dock height**, and PITCH is the **measured** distance
   between neighbouring docks. Docks that ride the gantry (`variable_dock_mount:
   'flying_gantry'`) need no Z, because they travel with the head; there,
-  `SET_DOCK_ROW X=… Y=… PITCH=…` is enough. This marks all eight as calibrated.
+  `SET_DOCK_ROW X=… Y=… [PITCH=…]` is enough. This marks all eight as calibrated.
   Tool changes are refused until it has been run, and (for frame mounts)
   refused without a height, so a fresh install cannot drive into a placeholder
   or enter a dock at printing height.
@@ -75,7 +75,7 @@ Expect the tool to dock and the state to show no tool mounted.
 Picks up T0 through T7, parks, and reports each one. If a single dock needs a
 nudge, stop and fix that dock before going further.
 
-**8. Save a wiper (optional).** `SET_WIPE_POS TOOL=1 X=… Y=… DIR=Y-`
+**8. Save a wiper (optional).** `SET_WIPE_POS TOOL=1 X=… Y=… [DIR=Y-]`
 
 Until a tool's wiper is saved, its pickup wipe is skipped with a console
 message rather than run at an unset coordinate. `DIR` is the direction the

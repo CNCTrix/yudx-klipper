@@ -19,7 +19,7 @@ whether the docks move with the gantry in Z. `variable_dock_mount` in
    (`variable_dock_mount: 'fixed_gantry'`). The X/Y gantry does not move and the
    bed moves in Z, so the docks are bolted to the frame at whatever height the
    row sits. The dock height is absolute
-   and required: `SET_DOCK_ROW X=… Y=… Z=… PITCH=…`.
+   and required: `SET_DOCK_ROW X=… Y=… Z=… [PITCH=…]`.
 3. **On the front of the frame, near the top** (`variable_dock_mount:
    'frame_front_top'`, the shipped default). StealthChanger-style: the docks
    hang on the front extrusion of a flying-gantry printer, clear of the gantry's

@@ -115,8 +115,9 @@ file, comment its `[include ...]` line in `printer.cfg`.
 **Check references first.** The `variable_cmd_after_docking:
 '_APPLY_TOOL_SETTINGS'` line in `00_config.cfg` must be removed or replaced
 if that macro goes; `START_PRINT`
-calls `PRIME_LINES`, `CLEAN_NOZZLE` and `START_STANDBY`; `PRIME_LINES` reads
-`_TCH_PRINT_STATE`; `Tn` calls `SET_ACTIVE_SPOOL` when a spool is assigned. The
+calls `SCHEDULE_HEAT`, `STOP_STANDBY` and, with `PRIME=1`, `PRIME_LINES`;
+`PRIME_LINES` reads `_TCH_PRINT_STATE`; `Tn` calls `SET_ACTIVE_SPOOL` when a
+spool is assigned. The
 startup check expects one `[extruder]`, `_VARS_Tn`, `dock_fan_tn` and `Tn` per
 tool — lower `variable_tool_count` and drop the tool from the `heater:` lists
 when removing one. Then `FIRMWARE_RESTART` and confirm `Config Check [OK]`.
