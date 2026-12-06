@@ -1,0 +1,129 @@
+name: R40 apply
+
+# Temporary: applies the R40 reference-page edits on main, removes itself, and pushes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply the edits and push to main
+        run: |
+          set -euo pipefail
+          git config user.name "Codebuff"
+          git config user.email "noreply@codebuff.com"
+          cat > /tmp/apply.py <<'PY'
+          from pathlib import Path
+
+          edits = {
+              'docs/verify.md': [
+                  (
+                      "The dock row: `SET_DOCK_ROW X=… Y=… Z=… PITCH=…` (T0's dock centre, the dock",
+                      "The dock row: `SET_DOCK_ROW X=… Y=… [Z=…] [PITCH=…]` (T0's dock centre, the dock",
+                  ),
+                  (
+                      "(`SET_WIPE_POS TOOL=n X=… Y=… DIR=Y-`), the wipe travel, pass count and",
+                      "(`SET_WIPE_POS TOOL=n X=… Y=… [DIR=Y-]`), the wipe travel, pass count and",
+                  ),
+                  (
+                      "- Safe park/cancel coordinates for `START_PRINT`, `END_PRINT`, `PAUSE` and\n"
+                      "  `CANCEL_PRINT` (they default to `X0 Y0`), and the same in\n"
+                      "  `optional/pause_resume.cfg.example` if that file is enabled.",
+                      "- Safe park coordinates for `START_PRINT`, `END_PRINT` and `PAUSE` (they\n"
+                      "  default to `X0 Y0`), and the same in `optional/pause_resume.cfg.example` if\n"
+                      "  that file is enabled. `CANCEL_PRINT` takes no coordinates - it docks the tool.",
+                  ),
+              ],
+              'docs/printing.md': [
+                  (
+                      "2. If none are supplied, `TOOLS=`, `FILAMENTS=` or `COLORS=` is used instead\n"
+                      "   (those tools then fall back to `STANDBY_TEMP`).",
+                      "2. If none are supplied, `TOOLS=`, `FILAMENTS=` or `COLORS=` is used instead\n"
+                      "   (those tools then wait at `variable_idle_temp`; the `STANDBY_TEMP` argument\n"
+                      "   is used only with `STANDBY_ALL=1`).",
+                  ),
+                  (
+                      "`STANDBY_ALL=1` is an opt-in override that holds every used tool at print\n"
+                      "temperature from the start. That can exceed the Hydra's 120 W aggregate limit —\n"
+                      "check `_TCH_POWER_STATUS` before using it.",
+                      "`STANDBY_ALL=1` is an opt-in override that holds every used tool at its\n"
+                      "slicer temperature from the start (or at `STANDBY_TEMP` default 180, when\n"
+                      "the print supplies no per-tool temperature). That can exceed the Hydra's\n"
+                      "120 W aggregate limit — check `_TCH_POWER_STATUS` before using it.",
+                  ),
+              ],
+              'CHANGELOG.md': [
+                  (
+                      "| R39 | 2026-12-06 | `v0.1.0-test` | Macro table matches each macro's real arguments and defaults |",
+                      "| R39 | 2026-12-06 | `v0.1.0-test` | Macro table matches each macro's real arguments and defaults |\n"
+                      "| R40 | 2026-12-06 | `v0.1.0-test` | Reference pages use real macro arguments and defaults |",
+                  ),
+                  (
+                      "*Entries are appended at the bottom as new revisions land.*",
+                      "## R40 — Reference pages use real macro arguments and defaults (2026-12-06, shipped in `v0.1.0-test`)\n"
+                      "\n"
+                      "- **`docs/verify.md`, `docs/printing.md` and `docs/testers.md` were checked the\n"
+                      "  same way as the macro table.** The commands and defaults that did not match:\n"
+                      "  - `docs/verify.md` showed `PITCH=` and `DIR=Y-` as required; both have\n"
+                      "    defaults, so they are `[PITCH=…]` and `[DIR=Y-]`, and the dock-row `Z` is\n"
+                      "    `[Z=…]` (a gantry row has no height to save).\n"
+                      "  - `docs/verify.md` listed `CANCEL_PRINT` among the macros with park\n"
+                      "    coordinates. It takes none - it docks the tool - so only `START_PRINT`,\n"
+                      "    `END_PRINT` and `PAUSE` (default `X0 Y0`) are named.\n"
+                      "  - `docs/printing.md` said tools chosen with `TOOLS=` / `FILAMENTS=` /\n"
+                      "    `COLORS=` fall back to `STANDBY_TEMP`. They wait at `variable_idle_temp`;\n"
+                      "    `STANDBY_TEMP` (default 180) is used only with `STANDBY_ALL=1`.\n"
+                      "- Everything else matched: `TOOL_ALIGN_START`/`DONE`, `SET_DOCK`,\n"
+                      "  `SET_STANDBY_TEMP`, `PREHEAT_TOOL`, `SCHEDULE_HEAT PRIORITY=1`, the spool\n"
+                      "  commands, the `START_PRINT`/`END_PRINT` park defaults (`X0 Y0`), `--lead`\n"
+                      "  (default 45 s), `--time-scale` (1.6), and the 170 °C / 100 W / 115 W values\n"
+                      "  quoted.\n"
+                      "- Only documentation changed: no macro code, defaults or behaviour.\n"
+                      "\n"
+                      "Why: these are the pages someone reads while commissioning, so a\n"
+                      "required-looking argument that is optional, or a default that is not the one\n"
+                      "the macro uses, costs them a refused command.\n"
+                      "\n"
+                      "*Entries are appended at the bottom as new revisions land.*",
+                  ),
+              ],
+              'PROGRESS.md': [
+                  (
+                      "the macro table's arguments and defaults match their macros (R39).",
+                      "the macro table's arguments and defaults match their macros (R39); the verify, "
+                      "printing and tester pages were checked the same way (R40).",
+                  ),
+              ],
+          }
+
+          for name, pairs in edits.items():
+              path = Path(name)
+              text = path.read_text(encoding='utf-8')
+              for old, new in pairs:
+                  count = text.count(old)
+                  if count != 1:
+                      raise SystemExit(f"{name}: expected 1 match, found {count}: {old[:60]!r}")
+                  text = text.replace(old, new)
+              path.write_text(text, encoding='utf-8')
+
+          print("all edits applied")
+          PY
+          python3 /tmp/apply.py
+          git rm -q .github/workflows/r40-apply.yml
+          changed="$(git status --porcelain | awk '{print $2}' | sort | tr '\n' ' ')"
+          expected=".github/workflows/r40-apply.yml CHANGELOG.md PROGRESS.md docs/printing.md docs/verify.md "
+          test "$changed" = "$expected" || { echo "unexpected change set: $changed"; exit 1; }
+          git add -A
+          git diff --cached --stat
+          git commit -m "$(printf '%s\n\n%s\n%s' \
+            'Match the reference pages to the macro arguments and defaults' \
+            '🤖 Generated with Codebuff' \
+            'Co-Authored-By: Codebuff <noreply@codebuff.com>')"
+          git push origin HEAD:main
