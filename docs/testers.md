@@ -79,9 +79,9 @@ basic, expansion and all-inclusive versions - but check what is in the box
 against the published bill of materials, because kit contents change between
 sellers and revisions. Come back when the tool changer moves freely by hand, all
 eight docks are fitted where the assembly guide puts them (in one of the three
-mountings in [Hardware](hardware.md#where-the-docks-can-go) - `dock_mount` in
-the settings says which), and the printer homes and moves under its existing
-configuration. A Klipper conversion cannot fix a
+mountings in [Hardware](hardware.md#where-the-docks-can-go) - the
+`variable_dock_mount` line in the settings says which), and the printer homes
+and moves under its existing configuration. A Klipper conversion cannot fix a
 mechanical problem, and it will hide one.
 
 **2. Wire it, with the power off.** [Wiring and power](../wiring/README.md) has
@@ -163,8 +163,9 @@ tool is sitting in the first dock exactly the way it sits when you place it
 there by hand. Use 10 mm to get close, then 1 mm. Nothing is printing, so the
 printer moves only when you press something.
 
-Which height you need depends on where the docks are bolted. `dock_mount` in
-`toolchanger/00_config.cfg` says so, and there are three choices:
+Which height you need depends on where the docks are bolted. The
+`variable_dock_mount` line in `toolchanger/00_config.cfg` says so, and there
+are three choices:
 `'flying_gantry'` (the docks ride on the moving gantry and travel up and down
 with it), `'fixed_gantry'` (the gantry does not move, the bed moves in Z, and
 the docks are bolted to the frame) and `'frame_front_top'` (docks on the front
@@ -247,7 +248,7 @@ good report.
 - **Tool changes refused, "dock height is not set".** The row was saved without
   a Z on a frame-mounted setup. Re-run `SET_DOCK_ROW` with the dock height in
   it; the change is refused rather than made at printing height. This message
-  never appears with `dock_mount: 'flying_gantry'`.
+  never appears with `variable_dock_mount: 'flying_gantry'`.
 - **The dock row is off the bed.** The shipped row is a placeholder (Y = 0, and
   no height), so the standoff point can be outside the axis limits. Saving your
   real row fixes it; the bounds check says which coordinate and which limit.

@@ -56,9 +56,9 @@ ready in Mainsail/Fluidd. Record the exact error text if it is not.
 
 Expected: a header with `tools=8 direction=… clearance=… push=… mount=… z=…
 current=T-1` (`z=unset` until the row is saved, and it stays unset with
-`dock_mount: 'flying_gantry'`, which needs no dock height), then one line per
-tool. The shipped
-example row (`dock_origin` X10 Y0, pitch 40) steps 40 mm: T0 X10, T1 X50 …
+`variable_dock_mount: 'flying_gantry'`, which needs no dock height), then one
+line per tool. The shipped example row (`dock_origin` X10 Y0, pitch 40) steps
+40 mm: T0 X10, T1 X50 …
 T7 X290, at the same Y, each marked `(row)` - but those are example numbers,
 not your machine's. After `SET_DOCK_ROW` the lines show your measured row.
 Record the whole list - a dock that is off by one pitch is a setup error, not
@@ -146,8 +146,9 @@ Expected: `TEST_DOCK T0 start=(…) push=(…) dry=1` then `done`, with the stan
 the shipped row and `Y+`, that is start Y −50 and push Y +1. On a frame-mounted
 row the head goes to the saved dock height before it travels: a `dock height is
 not set` refusal is the correct answer until `SET_DOCK_ROW Z=…` has been run.
-With `dock_mount: 'flying_gantry'` there is no Z move and no such refusal. With
-the placeholder row (`dock_origin` Y = 0) the standoff is off the bed, so
+With `variable_dock_mount: 'flying_gantry'` there is no Z move and no such
+refusal. With the placeholder row (`dock_origin` Y = 0) the standoff is off
+the bed, so
 `Move out of range` is also correct until the real row is saved. Record both
 points and the Z used (none for a gantry mount).
 

@@ -25,14 +25,14 @@ Verify and edit these values for each machine:
   height, and the measured spacing between neighbours) sets all eight docks and
   persists them. The height is one value for the row, because the docks share a
   rail; a frame-mounted row saved without it is refused, and so is a tool
-  change. `dock_mount` in `_TOOLHEAD_CFG` says which of the three mountings you
-  have, and only the first ignores the height:
-  - `dock_mount: 'flying_gantry'` - the docks ride on the moving gantry and
-    travel with it in Z, so there is no dock height to set.
-  - `dock_mount: 'fixed_gantry'` - a fixed gantry with a bed that moves in Z,
-    docks bolted to the frame; the row's Z is the absolute dock height.
-  - `dock_mount: 'frame_front_top'` (shipped) - docks on the front of the frame
-    near the top, StealthChanger style; the row's Z is absolute too.
+  change. `variable_dock_mount` in `_TOOLHEAD_CFG` says which of the three
+  mountings you have, and only the first ignores the height:
+  - `variable_dock_mount: 'flying_gantry'` - the docks ride on the moving
+    gantry and travel with it in Z, so there is no dock height to set.
+  - `variable_dock_mount: 'fixed_gantry'` - a fixed gantry with a bed that
+    moves in Z, docks bolted to the frame; the row's Z is the absolute height.
+  - `variable_dock_mount: 'frame_front_top'` (shipped) - docks on the front of
+    the frame near the top, StealthChanger style; the row's Z is absolute too.
 
   A tool whose dock is off the row gets its own `SET_DOCK TOOL=n X=… Y=…`,
   which overrides the row for that tool only; re-run `SET_DOCK_ROW` to clear

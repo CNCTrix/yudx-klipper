@@ -57,6 +57,7 @@ always resolves to the docs a tester actually downloads.
 | R33 | 2026-12-06 | `v0.1.0-test` | Dock row carries a measured height; dock 1 is found by jogging; 40 mm labelled an example |
 | R34 | 2026-12-06 | `v0.1.0-test` | Docks can be mounted three ways; gantry-mounted rows need no dock height |
 | R35 | 2026-12-06 | `v0.1.0-test` | Remaining guides stop assuming frame-mounted docks |
+| R36 | 2026-12-06 | `v0.1.0-test` | Docs name the exact `variable_dock_mount` line |
 
 ---
 
@@ -450,5 +451,23 @@ not say which of the two frame arrangements a machine had.
 
 Why: R34 introduced the three mountings, but the pages a converter or someone
 running the virtual test reads first still gave one set of instructions.
+
+## R36 — Docs name the exact dock-mounting line (2026-12-06, shipped in `v0.1.0-test`)
+
+- **Every page that sends someone to the dock-mounting setting now names the
+  line they will actually find:** `variable_dock_mount`, not the `dock_mount`
+  variable the macros read. That covers `docs/hardware.md`, `docs/testers.md`
+  (the mounting section and the error list), `docs/verify.md`,
+  `docs/first-change.md`, `docs/macros.md`, `docs/validation.md`,
+  `conversion/README.md`, `README.md`, `Virtual Testing/REAL_PRINTER.md` and
+  the comment beside `variable_dock_position_z` in `00_config.cfg`.
+- Value examples read `variable_dock_mount: 'flying_gantry'` and so on, which
+  is the text in the shipped file. `configure.py --dock-mount` and the
+  `dock_mount` macro variable are unchanged, so existing configs and the
+  virtual test are unaffected.
+
+Why: a tester who searches `00_config.cfg` for `dock_mount:` finds
+`variable_dock_mount:` and nothing else; the docs should hand them the exact
+string to look for.
 
 *Entries are appended at the bottom as new revisions land.*
