@@ -59,7 +59,7 @@ need a reflash at all; do not reflash a board that already matches.
   parts and the step-by-step assembly guide are in the upstream YUDX
   repository: [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer).
   Build and install the changer from there first; this package starts where that
-  finishes. A ready-to-assemble kit is also sold there.
+  finishes.
 - **Fitting the Hydra.** The board's mounting, connectors and revision
   differences are documented by its maker, [Pulsar3D's Hydra hardware
   reference](https://github.com/Pulsar3D-Official/Hydra/blob/main/Hardware%20Reference.md).
