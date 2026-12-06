@@ -91,6 +91,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R67 | 2026-12-06 | `v0.1.0-test` | The invite asks which wiring scheme, and how reports arrive without a deadline |
 | R68 | 2026-12-06 | `v0.1.0-test` | The download is frozen and the page says only what is true |
 | R69 | 2026-12-06 | `v0.1.0-test` | Report form: links follow the page to `main`; milestone and heater wording clarified |
+| R70 | 2026-12-06 | `v0.1.0-test` | Report form: one question per dropdown, and a build field a zip user can answer |
 
 ---
 
@@ -1093,5 +1094,25 @@ field already said and what the current field allows.
 The first attempt at that wording used a colon inside an unquoted YAML scalar,
 which made the template invalid and would have broken the form for everyone. It
 was caught by parsing the file before the next push and fixed with a dash.
+
+## R70 — The report form asks one question at a time, and a zip user can answer it (2026-12-06, no tag move)
+
+Two things in the form were set up to collect contradictory answers. The toolhead
+dropdown offered "None - direct wiring" and the connection dropdown offered
+"Stock direct wiring, no toolhead board", so a tester could choose no toolhead
+board in one field and CAN in the other and nothing objected. The duplicate option
+is gone: connection now asks only what bus the Hydra and mainboard use, and says
+that a machine with no toolhead board can still run the Hydra on CAN. The toolhead
+field says it is a different question.
+
+The runbook's report template asked for "Package commit (git rev-parse HEAD)",
+which nobody who installs from the release zip can produce - there is no clone in
+the folder they extracted. The form gained "Package commit or zip", optional,
+where the zip file name is a complete answer and the commit is for anyone who
+cloned. The runbook block asks for the same thing in the same words, so the form
+and the page no longer disagree about what to send.
+
+The form is now fifteen elements, ten required. Parsed after editing, because a
+stray colon in this file once invalidated the whole template (R69).
 
 *Entries are appended at the bottom as new revisions land.*

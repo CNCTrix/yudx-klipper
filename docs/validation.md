@@ -308,7 +308,7 @@ Hydra revision and firmware config (CAN / USB):
 Toolhead board (none / Mellow Fly Lite / other):
 Host and Klipper version (git describe):
 Heater cartridges (W each, if known):
-Package commit (git rev-parse HEAD):
+Package build (the zip file name, or `git rev-parse HEAD` if you cloned):
 Changes from the shipped defaults:
 ```
 
