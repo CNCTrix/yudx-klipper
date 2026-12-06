@@ -82,6 +82,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R58 | 2026-12-06 | `312814b` | One invite in `maintainers/`; plain milestone list; credits on the tester page |
 | R59 | 2026-12-06 | `d531eed` | The last three-invite and report-in-#7 references are gone |
 | R60 | 2026-12-06 | `v0.1.0-test` | `v0.1.1-test` folded back: one tag, one release, one name |
+| R61 | 2026-12-06 | `v0.1.0-test` | Link audit: zip URL, archive folder name and two dead credits links fixed |
 
 ---
 
@@ -946,5 +947,26 @@ commit that carries the corrected docs. R57-R59 now cite their commits rather th
 the deleted tag. `v0.1.0-test` is the frozen download from here.
 
 Why: one build, one name, one place to report against.
+
+## R61 — Link audit before sending: four links that would have wasted a tester's time (2026-12-06, shipped in `v0.1.0-test`)
+
+A full pass over the thirty markdown files - relative paths, heading anchors, and
+every external URL in the tester-facing docs and the README - found the document
+links sound and four links wrong:
+
+- Step 4's zip link pointed at `archive/refs/tags/v0.1.0-test` without the `.zip`,
+  which is a 404. It downloads again.
+- The same step named the folder `yudx-klipper-0.1.1-test`, left over from the
+  folded tag: a tester would have looked for a folder that does not exist.
+- `mellow.knotlogic.com` no longer resolves at all, so both credits entries and
+  the release body point at Mellow's GitHub instead.
+- `github.com/hartk096/sexbolt` is gone; the Sexbolt endstop lives in hartk1213's
+  MISC repository, which is where the reference now points.
+
+Everything else checked out: all local paths and heading anchors resolve, both
+invite links answer, and the Mainsail, Klipper, Katapult, Moonraker, Hydra,
+Fluidd, Mainsail-Crew, Spoolman, OrcaSlicer, KAMP and LDO links return 200. The
+AliExpress item and Raspberry Pi documentation answer in a browser but refuse
+this machine, which is bot protection rather than a dead link.
 
 *Entries are appended at the bottom as new revisions land.*

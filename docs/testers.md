@@ -124,9 +124,9 @@ indistinguishable. Copy the **full** USB path; never `/dev/ttyUSB0`, which moves
 between reboots.
 
 **4. Download the settings.** On a computer, not the phone app, get
-[the test zip](https://github.com/CNCTrix/yudx-klipper/archive/refs/tags/v0.1.0-test).
+[the test zip](https://github.com/CNCTrix/yudx-klipper/archive/refs/tags/v0.1.0-test.zip).
 Right-click and choose **Extract All** on Windows, or double-click it on a Mac.
-Open the folder `yudx-klipper-0.1.1-test`; inside it is `toolchanger`, and that
+Open the folder `yudx-klipper-0.1.0-test`; inside it is `toolchanger`, and that
 folder is the settings.
 
 **5. Put the folder on the printer.** Open your printer's web page - the same
@@ -285,7 +285,7 @@ while installing it.
 - **Pulsar3D Hydra** -
   [Pulsar3D-Official/Hydra](https://github.com/Pulsar3D-Official/Hydra), the
   eight-hotend controller.
-- **Mellow Fly Lite** - [mellow.knotlogic.com](https://mellow.knotlogic.com/), the
+- **Mellow Fly Lite** - [Mellow-3D on GitHub](https://github.com/Mellow-3D), the
   optional CAN toolhead board.
 - **Katapult** - [Arksine/katapult](https://github.com/Arksine/katapult), the
   bootloader used when flashing.

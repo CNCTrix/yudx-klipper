@@ -15,7 +15,7 @@ with their respective authors.
 - **Mellow** — Mellow Fly Lite CAN toolhead board, the example toolhead
   board for this package and the only one that fits the YUDX rear access
   under the cover.
-  https://mellow.knotlogic.com/
+  https://github.com/Mellow-3D
 - **Irbis3D** — MedusaHC configuration layout that inspired the setup,
   calibration and per-tool variable macros. GPL-3.0.
   https://github.com/Irbis3D/MedusaHC
@@ -41,7 +41,7 @@ with their respective authors.
 - **zruncho3d / jkutianski** — Nudge multi-axis contact probe.
   https://github.com/zruncho3d/nudge
 - **hartk** — Sexbolt Z endstop, from which the Sexball probe is derived.
-  https://github.com/hartk096/sexbolt
+  https://github.com/hartk1213/MISC/tree/main/Voron%20Mods/Voron%202-Trident/2.4/Voron2.4_SexBolt_ZEndstop
 - **LDO Motors** — Sexball probe hardware in the Base StealthChanger Kit and
   thermistor guidance. https://docs.ldomotors.com/
 - **Ember Prototypes** — CXC V2 alignment camera with PWM LED.

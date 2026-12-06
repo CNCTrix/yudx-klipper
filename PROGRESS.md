@@ -26,7 +26,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Formatting sweep (R21): one H1 per file, no skipped heading levels, label
   pseudo-headings made real, peer table labels bolded alike across `README.md`,
   `mcu/`, `wiring/` and `Virtual Testing/`. Script check: 0 skips in 17 files.
-- Link audit: 0 broken relative links or heading anchors after fixing four stale paths in `Virtual Testing/` left by the R19 folder move. Latest full pass: 25 Markdown files, 138 links (97 local), every heading anchor, file path and cited `variable_…` name resolved; `real_host/` and `converted/` are generated on purpose.
+- Link audit: 0 broken relative links or heading anchors after fixing four stale paths in `Virtual Testing/` left by the R19 folder move. Latest full pass (R61): 30 Markdown files, every relative path and heading anchor, and the four dead links that sweep found are fixed - the step 4 zip URL (missing `.zip`), the archive folder name, and the Mellow and Sexbolt credits links; `real_host/` and `converted/` are generated on purpose.
 - README split (R22): landing page reduced from ~1,170 to 358 lines; seven reference pages added under `docs/` (interfaces, files, macros, printing, hardware, verify, references). All links rebased and audited.
 - `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — published as issues #4-#7; this file stays the source text.
 - `.github/workflows/virtual-test.yml` (new): Test 1 on Ubuntu, on push, PR and manual dispatch — clones Klipper, builds three dictionaries from direct `.config` files, runs `prepare.py` and `test_klippy.py`. Run history, in order:
@@ -50,9 +50,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Release notes and the copy-paste invite rewritten to match; "Start here" now comes before "Download" on the release page (R28).
 - Prices removed from all tracked docs, and the unrelated iOS, REA and Craft
   Anything sections removed from `PROGRESS.md`.
-- The test download is `v0.1.0-test` (R57), re-cut for R58 and R59 before anything
-  was sent: the invite is an invite, the page is the instructions, and that tag is
-  frozen for the window (R52). `v0.1.0-test` stays up, marked superseded.
+- The test download is `v0.1.0-test` (R57), re-cut for R58, R59 and R61 before
+  anything was sent: the invite is an invite, the page is the instructions, and
+  that tag is frozen for the window (R52). One release; none marked superseded.
 - Wiring page rebuilt (`wiring/README.md`): schemes A/B/C then one section per
   board (R30); pointers, the invite and the release page stop saying power-and-CAN
   only (R31, R32); the dock row needs a measured Z, 40 mm is an example (R33).
@@ -81,9 +81,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
 ## Known limits / bugs
 
 - CI is green on every push since R43: dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test pass, and the 16 unit tests in `Virtual Testing/tests/` pass locally on Python 3.15.2. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
-- `v0.1.0-test` existed for a few hours and was folded back into `v0.1.0-test`
-  before anything was sent: one tag, one release, one name (R60). The settings
-  never differed between them.
+- A second, docs-only tag existed for a few hours and was folded back into
+  `v0.1.0-test` before anything was sent: one tag, one release, one name (R60).
+  The settings never differed.
 - This workspace has Python 3.15 but no WSL, Docker, gcc/make or GitHub token. `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - `gh` 2.106.1 is installed (`C:\Program Files\GitHub CLI\`, on the machine PATH for new shells) and was already authenticated as CNCTrix from the keyring, so full logs are reachable with `gh run view <id> --log-failed`; the git credential helper is still `manager`, untouched. Only the dictionary build and the smoke test annotate their last 25 error lines as public check-run annotations, which answer the common failure with no tool at all.
 - No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests.
