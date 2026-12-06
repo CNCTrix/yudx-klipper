@@ -60,7 +60,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Tester-page invite now carries the release and issue links inline.
 - Wiring page rebuilt (`wiring/README.md`): title covers USB and direct wiring,
   order is schemes A/B/C then one section per board. Recorded as R30.
-- Pointer pages (`docs/interfaces.md`, `docs/hardware.md`, `conversion/README.md`) no longer describe the wiring guide as CAN-only. Recorded as R31.
+- Pointer pages, the tester invite and the release page no longer describe the wiring as power-and-CAN only (R31, R32).
 
 ## Known limits / bugs
 

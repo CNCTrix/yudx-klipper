@@ -53,6 +53,7 @@ always resolves to the docs a tester actually downloads.
 | R29 | 2026-12-06 | `57b885e`, this entry | Invite links inline; changelog split into `CHANGELOG.md` + `CHANGELOG-archive.md` |
 | R30 | 2026-12-06 | `v0.1.0-test` | Wiring page rebuilt: new title, three schemes in order, then one section per board |
 | R31 | 2026-12-06 | `v0.1.0-test` | Pointer pages and conversion step 4 no longer describe the wiring guide as CAN-only |
+| R32 | 2026-12-06 | `v0.1.0-test` | Invite and release page describe the wiring the same way as the guide |
 
 ---
 
@@ -342,5 +343,21 @@ were not using, and the pin maps came before the choice of what to wire.
 
 Why: a reader arriving from the conversion guide or the interface page got a
 CAN-only summary of a page whose first scheme is direct wiring.
+
+---
+
+## R32 — Invite and release page describe the wiring the same way (2026-12-06, shipped in `v0.1.0-test`)
+
+- **The invite no longer says "the Hydra wiring".** The copy-paste block on
+  `docs/testers.md` now says what the download holds: the wiring (direct, USB or
+  CAN), the board firmware and the Klipper settings.
+- **The release page matches.** "wire the Hydra" became "wire it (power, USB and
+  CAN)" and "What it is" names the three ways to wire the machine, instead of
+  only an optional CAN toolhead board.
+- The pre-power checklist on the tester page now applies the 60 Ω measurement to
+  CAN setups only; a direct or USB build has no bus to measure.
+
+Why: the invite and the release page are the first things a tester reads, and
+they were still framing the package around one board's bus.
 
 *Entries are appended at the bottom as new revisions land.*
