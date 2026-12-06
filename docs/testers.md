@@ -193,7 +193,7 @@ good report.
 
 ## If you are the one inviting someone
 
-Copy this and send it with the release link:
+Copy this as it is:
 
 > Test build: an 8-tool YUDX tool changer on Klipper. It has never run on a real
 > printer - only in a simulation - so expect bugs, and finding them is the job.
@@ -207,3 +207,6 @@ Copy this and send it with the release link:
 > including the two steps that need a terminal. Don't print anything until the
 > first tool change checklist passes, and don't try it on a machine you need
 > working tomorrow. Report what happened in issue #7.
+>
+> Release: https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test
+> Report:  https://github.com/CNCTrix/yudx-klipper/issues/7
