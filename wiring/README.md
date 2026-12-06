@@ -1,8 +1,9 @@
-# Power and CAN wiring — YUDX with Hydra, optional toolhead board
+# Wiring — YUDX with Hydra and optional toolhead board
 
-This folder documents how 24 V is distributed and how the CAN bus is wired.
-It supplements the [MCU interface guide](../mcu/README.md), which covers
-which `[mcu]` blocks to copy into the config.
+This folder covers the whole electrical side of the build: how 24 V is
+distributed, which links run over USB and which over CAN, and how the moving
+toolhead is wired. It supplements the [MCU interface guide](../mcu/README.md),
+which covers copying the `[mcu]` blocks into the config.
 
 **The toolhead MCU is optional.** The stock YUDX wires the shared extruder
 stepper, hotend fan, part fan and Z probe directly to the printer mainboard —
@@ -10,22 +11,32 @@ that is the `mcu/direct.cfg.example` scheme. A CAN toolhead board such as the
 Mellow Fly Lite is an upgrade that replaces those individual wires with a
 four-wire harness; the Fly Lite fits in the YUDX rear cavity under the rear cap.
 
-## What is wired on the moving toolhead
+## How the printer can be wired
 
-| Item | Config pin | Notes |
-|---|---|---|
-| Shared extruder stepper | `toolhead:__E_STEP_PIN__`, `__E_DIR_PIN__`, `__E_ENABLE_PIN__`, `toolhead:__E_UART_PIN__` | Onboard TMC2209 on the Fly Lite. The UART pin is used by the commented `[tmc2209 extruder]` example in `tool_0.cfg` — uncomment it to set run current |
-| Part cooling fan | `toolhead:__PART_FAN_PIN__` | `[fan]` |
-| Gantry hotend fan | `toolhead:__HOTEND_FAN_PIN__` | `[fan_generic hotend_fan]` |
-| Omron D2F-01 Z probe | `toolhead:__PROBE_PIN__` | NC switch, pull-up (`^`), no inversion. Used for Z home, QGL/Z-tilt and bed mesh |
-| 24 V power | Fly Lite XT30/KF input | Travels with CAN in the four-wire harness when using a UTOC |
+Two choices decide the layout, and they are independent of each other:
 
-The hotend heater and thermistor are **dock-side** on the Hydra
-(`heater_pin: Hydra:...` in each `tool_N.cfg`), not on the toolhead board. Dock
-fans and dock LEDs are also on the Hydra. Leave the Fly Lite's `HEAT0`/`TH0`
-unconnected unless you deliberately move the hotend onto it.
+- **Where the moving toolhead's wires go.** Either straight down the umbilical
+  to the printer mainboard, which is what the stock YUDX does, or to a Mellow
+  Fly Lite board on the toolhead that carries its own MCU and is reached over
+  CAN through a four-wire harness.
+- **How the Hydra reaches the host.** Either USB, like any other serial board,
+  or CAN through a BTT U2C or a Mellow FLY-UTOC-1.
 
----
+Three schemes cover the combinations people actually build, and this page
+follows that order:
+
+- **Scheme A — stock direct wiring.** No toolhead board. Two MCU firmwares,
+  mainboard and Hydra, and no CAN adapter unless you choose CAN for the Hydra.
+- **Scheme B — Mellow Fly Lite with the FLY-UTOC-1.** Everything on the CAN
+  bus, with the UTOC also feeding the toolhead board's 24 V.
+- **Scheme C — USB and power.** Nothing on CAN unless a toolhead board is
+  fitted; the fewest parts, and the section to read if you only want every
+  board powered and talking to the host.
+
+Power is common to all three: every 24 V branch is fused, and the motion side
+and the Hydra's heaters stay on separate branches or separate supplies. Each
+scheme shows the arrangement for its boards, and the component sections that
+follow give the connectors and pin maps board by board.
 
 ## Scheme A — stock direct wiring (no toolhead board)
 
@@ -43,8 +54,6 @@ Toolhead wires (stepper, hotend fan, part fan, probe)
   references to mainboard pins — see [direct.cfg.example](../mcu/direct.cfg.example).
 - Only **two** MCU firmwares are needed: mainboard and Hydra.
 - No UTOC is needed unless you choose CAN for the Hydra.
-
----
 
 ## Scheme B — with Mellow Fly Lite + Mellow FLY-UTOC-1
 
@@ -75,28 +84,109 @@ them on separate supplies (or separate fused branches of one suitably large
 supply) prevents heater current surges from affecting motion. Never parallel
 the positive outputs of two separate supplies.
 
-### What each connector does
+The terminal-by-terminal detail is in [Component wiring](#component-wiring)
+below. One thing to carry forward: the two ends of the harness have different
+pin orders, so match by label, never by position.
 
-| Connection | Carries | Notes |
+## Scheme C — USB and power
+
+Nothing on CAN, or CAN only between the host and one toolhead board. Every
+board is a USB serial device on the host, and the only other wires are 24 V:
+
+```
+host ──USB──> printer mainboard   (motion MCU: X/Y/Z, bed, endstops)
+host ──USB──> Hydra
+host ──USB──> BTT U2C ──CAN──> Fly Lite     (only if a toolhead board is fitted)
+
+PSU1 (24 V) ── fused branch ──> printer mainboard
+PSU2 (24 V) ── fused branch ──> Hydra
+                                Fly Lite, if fitted, gets 24 V from a fused PSU1 branch
+```
+
+- The Hydra is not a CAN node here, so it needs no terminator: its USB cable is
+  the ground reference to the host, and nothing else should bond the two
+  supplies together (see Grounding and termination).
+- The two-supply reasoning in Scheme B applies unchanged: fuse each branch, and
+  never parallel the positive outputs of two supplies.
+- A Fly Lite is reached only through a U2C here. Then the U2C's terminator is
+  enabled at the host end and the Fly Lite's onboard 120 Ω is the second.
+
+## Component wiring
+
+Board by board, in the order the schemes use them.
+
+### Printer mainboard
+
+The motion MCU — X/Y/Z, bed and endstops — plus, without a toolhead board, the
+four toolhead wires.
+
+**Used in:** every scheme.
+
+```
+host ──USB──> mainboard
+PSU1 ── fused 24 V branch ──> mainboard +24 V / GND
+toolhead umbilical ──> shared extruder stepper, hotend fan, part fan, Z probe
+                       (Schemes A and C, when no toolhead board is fitted)
+```
+
+In Schemes A and C without a toolhead board the umbilical carries those items
+to mainboard pins and `[mcu toolhead]` is deleted; the re-pinning steps are in
+Scheme A above.
+
+### Extruder head components
+
+The same five things move with every toolhead. Only where their wires end up
+changes with the scheme.
+
+**Used in:** every scheme.
+
+| Item | Config pin | Notes |
 |---|---|---|
-| PSU1 → UTOC KF128 #1 | +24 V, GND | Fuse this branch. Pin order: `VCC, GND, CAN_H, CAN_L` |
-| UTOC KF128 #2 → Fly Lite | +24 V, GND, CAN_H, CAN_L | Four wires, but **match by label, not by position**: UTOC order is `VCC, GND, CAN_H, CAN_L`; Fly Lite order is `OUT/H, IN/L, GND, VCC/VIN+`. **20 AWG** is ample for the power pair (the board only feeds the stepper and two fans, not the hotend); 22 AWG is fine for a short harness at low current. Use ≥26 AWG twisted pair for CAN. Step up to 18 AWG only if you later move the hotend heater onto the Fly Lite |
-| PSU2 → Hydra | +24 V, GND | Fuse sized to the cable; Hydra has its own internal 5 A heater fuse |
-| Hydra 4-pin CAN header → UTOC (XH2.54 or KF128 #1) | CH, CL, GND | Three wires only. Leave the Hydra header's `+24V` pin and the UTOC's +5 V pin unconnected |
+| Shared extruder stepper | `toolhead:__E_STEP_PIN__`, `__E_DIR_PIN__`, `__E_ENABLE_PIN__`, `toolhead:__E_UART_PIN__` | Onboard TMC2209 on the Fly Lite. The UART pin is used by the commented `[tmc2209 extruder]` example in `tool_0.cfg` — uncomment it to set run current |
+| Part cooling fan | `toolhead:__PART_FAN_PIN__` | `[fan]` |
+| Gantry hotend fan | `toolhead:__HOTEND_FAN_PIN__` | `[fan_generic hotend_fan]` |
+| Omron D2F-01 Z probe | `toolhead:__PROBE_PIN__` | NC switch, pull-up (`^`), no inversion. Used for Z home, QGL/Z-tilt and bed mesh |
+| 24 V power | Fly Lite XT30/KF input | Travels with CAN in the four-wire harness when using a UTOC |
 
-The Fly Lite's 10 A heater output stays unused, which is why Mellow's generic
-18 AWG harness recommendation does not apply here.
+The hotend heater and thermistor are **dock-side** on the Hydra
+(`heater_pin: Hydra:...` in each `tool_N.cfg`), not on the toolhead board. Dock
+fans and dock LEDs are also on the Hydra. Leave the Fly Lite's `HEAT0`/`TH0`
+unconnected unless you deliberately move the hotend onto it.
 
-The UTOC's **XH2.54-4P** sockets output 5 V on one pin — they cannot power the
-Fly Lite, which needs 12–24 V. Use the **KF128 screw terminals** for the
-Fly Lite. The XH socket is fine for the Hydra CAN connection as long as you
-only use CAN_H, CAN_L and GND.
+- **Schemes A and C without a toolhead board:** the wires run in the umbilical
+  down to printer mainboard pins.
+- **Scheme B:** they land on the Fly Lite's own connectors, and that board's
+  24 V arrives in the four-wire harness rather than as a separate pair.
 
-You may land the Hydra's three wires in the same KF128 #1 that carries PSU1's
-24 V: keep PSU1 on `VCC`, and share `GND`, `CAN_H` and `CAN_L` with the Hydra.
-The terminal block accepts two wires per position.
+### Hydra
 
-### Hydra CAN header (board revision 1.2)
+Frame-mounted, and the board that carries the eight docks, the hotend heaters
+and their thermistors.
+
+**Used in:** every scheme.
+
+```
+PSU2 ── fused 24 V branch ──> Hydra main 24 V screw-terminal input
+Hydra USB ──> host                                           (Scheme C)
+Hydra 4-pin CAN header, CH / CL / GND ──3 wires──> UTOC or U2C
+                                             (Scheme B, or Scheme A on CAN)
+```
+
+You can power the Hydra from PSU2 and connect it by USB to the **host running
+Klipper**:
+
+- If the printer mainboard carries the host (CB1/CB2/CM4/CM5 on the board),
+  plug the Hydra's USB into that host's USB port.
+- If the host is a separate Raspberry Pi, plug the Hydra into the Pi — **not**
+  into the mainboard, which is only an MCU in that case.
+
+In USB mode the Hydra is not on the CAN bus, so only the Fly Lite (if fitted)
+is a CAN node. No CAN termination is needed for the Hydra.
+
+The CAN side is the 4-pin header below. Its `+24V` pin stays empty because the
+screw terminal already feeds the board.
+
+#### Hydra CAN header (board revision 1.2)
 
 The Hydra's silkscreen (printed on the back of the PCB) labels its 4-pin CAN
 header as:
@@ -114,7 +204,26 @@ the CAN header. The other silkscreen labels (FAN0–FAN8, TH0–TH7, HE0–HE7,
 PE9 for T0's heater, and the selectable 3.3 V / 5 V sensor headers) match the
 pin names used in `toolchanger/00_config.cfg` and `tool_0.cfg`.
 
-### Fly Lite CAN board pinout (from Mellow's board diagram)
+### Optional toolhead board — Mellow Fly Lite
+
+Fitted to the toolhead in Scheme B, or in Scheme C when a U2C is used. It
+replaces the four umbilical wires with one four-wire harness, and that harness
+has to be wired by label because the two ends are ordered differently.
+
+**Used in:** Schemes B and C.
+
+```
+UTOC KF128 #2 ──4 wires──> Fly Lite KF            (Scheme B)
+   VCC      ──> VCC / VIN+      (20 AWG typical)
+   GND      ──> GND / VIN-
+   CAN_H    ──> OUT/H           (twisted pair)
+   CAN_L    ──> IN/L            (twisted pair)
+```
+
+With a U2C (Scheme C) only the CAN pair comes from the adapter: the 24 V pair
+is a fused branch of the motion supply, and the grounds are bonded at the U2C.
+
+#### Fly Lite CAN board pinout (from Mellow's board diagram)
 
 | Connector / pin | Meaning | Use in this package |
 |---|---|---|
@@ -139,6 +248,54 @@ The board has an **onboard 120 Ω** CAN termination resistor. Together with
 the UTOC's always-on 120 Ω, that gives exactly two terminators — do not add a
 third. Verify with the powered-off 60 Ω measurement below.
 
+### BTT U2C (USB-to-CAN, no power distribution)
+
+**Used in:** Scheme A and Scheme C, in place of the UTOC-1.
+
+The U2C is a USB-to-CAN adapter **without the UTOC's power distribution**.
+Wire it like this:
+
+- USB-C from the U2C to the Pi.
+- CAN_H / CAN_L from the U2C to the Hydra and (if fitted) the Fly Lite.
+- Power each CAN device **locally** from a fused 24 V branch of its own supply
+  (Fly Lite from the motion supply, Hydra from the heater supply).
+- Bond the device grounds to the U2C ground for a common reference.
+- The U2C has a selectable 120 Ω terminator — enable it at the host end and
+  put the second at the far end — see CAN termination below.
+
+### Mellow FLY-UTOC-1
+
+A USB-to-CAN adapter **with** power distribution: it feeds the toolhead board
+over the harness as well as carrying the bus, which is why Scheme B needs no
+separate supply for the Fly Lite.
+
+**Used in:** Scheme B, and Scheme A when the Hydra is on CAN.
+
+#### What each connector does
+
+| Connection | Carries | Notes |
+|---|---|---|
+| PSU1 → UTOC KF128 #1 | +24 V, GND | Fuse this branch. Pin order: `VCC, GND, CAN_H, CAN_L` |
+| UTOC KF128 #2 → Fly Lite | +24 V, GND, CAN_H, CAN_L | Four wires, but **match by label, not by position**: UTOC order is `VCC, GND, CAN_H, CAN_L`; Fly Lite order is `OUT/H, IN/L, GND, VCC/VIN+`. **20 AWG** is ample for the power pair (the board only feeds the stepper and two fans, not the hotend); 22 AWG is fine for a short harness at low current. Use ≥26 AWG twisted pair for CAN. Step up to 18 AWG only if you later move the hotend heater onto the Fly Lite |
+| PSU2 → Hydra | +24 V, GND | Fuse sized to the cable; Hydra has its own internal 5 A heater fuse |
+| Hydra 4-pin CAN header → UTOC (XH2.54 or KF128 #1) | CH, CL, GND | Three wires only. Leave the Hydra header's `+24V` pin and the UTOC's +5 V pin unconnected |
+
+The Fly Lite's 10 A heater output stays unused, which is why Mellow's generic
+18 AWG harness recommendation does not apply here.
+
+The UTOC's **XH2.54-4P** sockets output 5 V on one pin — they cannot power the
+Fly Lite, which needs 12–24 V. Use the **KF128 screw terminals** for the
+Fly Lite. The XH socket is fine for the Hydra CAN connection as long as you
+only use CAN_H, CAN_L and GND.
+
+You may land the Hydra's three wires in the same KF128 #1 that carries PSU1's
+24 V: keep PSU1 on `VCC`, and share `GND`, `CAN_H` and `CAN_L` with the Hydra.
+The terminal block accepts two wires per position.
+
+## Grounding and termination
+
+Both apply whenever a CAN bus is in use, whichever adapter carries it.
+
 ### Grounding — pick one reference
 
 - Either the 3-wire Hydra CAN cable provides the common ground between PSU1
@@ -160,38 +317,6 @@ measure across CAN_H and CAN_L:
 | ~40 Ω | Three terminators — remove one |
 
 All nodes must run at 1,000,000 baud.
-
----
-
-## Using a BTT U2C instead of the UTOC-1
-
-The U2C is a USB-to-CAN adapter **without the UTOC's power distribution**.
-Wire it like this:
-
-- USB-C from the U2C to the Pi.
-- CAN_H / CAN_L from the U2C to the Hydra and (if fitted) the Fly Lite.
-- Power each CAN device **locally** from a fused 24 V branch of its own supply
-  (Fly Lite from the motion supply, Hydra from the heater supply).
-- Bond the device grounds to the U2C ground for a common reference.
-- The U2C has a selectable 120 Ω terminator — enable it at the host end and
-  put the second at the far end, as above.
-
----
-
-## Hydra over USB instead of CAN
-
-You can power the Hydra from PSU2 and connect it by USB to the **host running
-Klipper**:
-
-- If the printer mainboard carries the host (CB1/CB2/CM4/CM5 on the board),
-  plug the Hydra's USB into that host's USB port.
-- If the host is a separate Raspberry Pi, plug the Hydra into the Pi — **not**
-  into the mainboard, which is only an MCU in that case.
-
-In USB mode the Hydra is not on the CAN bus, so only the Fly Lite (if fitted)
-is a CAN node. No CAN termination is needed for the Hydra.
-
----
 
 ## Power-on sequence
 
