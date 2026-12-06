@@ -4,6 +4,10 @@ This package has not been run on a physical printer yet. It is going out to a
 pre-release test group, and this page is what joining involves, in plain
 language and in the order you actually do it.
 
+This page is kept current. The build it installs is `v0.1.0-test`, pinned for the
+whole test window, so the instructions may gain clarifications while the
+download itself stays the same.
+
 That order is the order of the machine, not the order of the files: build it,
 wire it, flash the boards, then put the settings on, then test. Installing the
 settings first does not work - they name boards and pins that only exist once
@@ -74,7 +78,9 @@ need a reflash at all; do not reflash a board that already matches.
 
 ## Step by step
 
-**1. Start from an assembled machine.** If the changer is still in pieces,
+### 1. Start from an assembled machine
+
+If the changer is still in pieces,
 build it first: the [upstream YUDX
 repository](https://github.com/dumplinglab/YUDX-tool-changer) has the STLs to
 print, the bill of materials, the CAD and the assembly instruction PDF. A kit is
@@ -90,7 +96,9 @@ mountings in [Hardware](hardware.md#where-the-docks-can-go) - the
 and moves under its existing configuration. A Klipper conversion cannot fix a
 mechanical problem, and it will hide one.
 
-**2. Wire it, with the power off.** [Wiring and power](../wiring/README.md) has
+### 2. Wire it, with the power off
+
+[Wiring and power](../wiring/README.md) has
 the three schemes: the stock direct wiring with no toolhead board, the Mellow
 Fly Lite with a UTOC, and USB-and-power with no CAN bus at all. Whichever you
 pick, before any power goes on:
@@ -106,7 +114,9 @@ pick, before any power goes on:
 Do not skip the last one if you are on CAN. It is thirty seconds and it rules
 out the most common "Unable to connect" cause.
 
-**3. Flash the boards, then write down their IDs.** This is the long terminal
+### 3. Flash the boards, then write down their IDs
+
+This is the long terminal
 step. Choose the connection first - CAN, USB, mixed, or the stock direct wiring
 - in [MCU options](../mcu/README.md), because it is fixed when the firmware is
 built, not in the settings file. A stock machine needs two builds (mainboard and
@@ -126,13 +136,17 @@ Write down which ID belongs to which board - the two are otherwise
 indistinguishable. Copy the **full** USB path; never `/dev/ttyUSB0`, which moves
 between reboots.
 
-**4. Download the settings.** On a computer, not the phone app, get
+### 4. Download the settings
+
+On a computer, not the phone app, get
 [the test zip](https://github.com/CNCTrix/yudx-klipper/archive/refs/tags/v0.1.0-test.zip).
 Right-click and choose **Extract All** on Windows, or double-click it on a Mac.
 Open the folder `yudx-klipper-0.1.0-test`; inside it is `toolchanger`, and that
 folder is the settings.
 
-**5. Put the folder on the printer.** Open your printer's web page - the same
+### 5. Put the folder on the printer
+
+Open your printer's web page - the same
 address you use to start prints, something like `192.168.1.50`. That is Mainsail
 or Fluidd. If your printer only has a touchscreen and no web page, this package
 cannot be installed that way yet - say so in the issue rather than fighting it.
@@ -143,7 +157,9 @@ folder**) and make a folder called exactly `toolchanger` - lowercase, no spaces.
 Open it and drag the extracted files straight into the browser window. Wait
 until they have all finished uploading.
 
-**6. Tell Klipper to use them.** Click your own `printer.cfg` (not the one in
+### 6. Tell Klipper to use them
+
+Click your own `printer.cfg` (not the one in
 the new folder), click **Edit**, go to the very bottom, and add one line:
 
 ```ini
@@ -153,14 +169,18 @@ the new folder), click **Edit**, go to the very bottom, and add one line:
 Click **Save & Restart**. If it refuses to start, that is expected - the
 settings still have blanks in them. Nothing is broken yet.
 
-**7. Fill the blanks.** In each file in `toolchanger`, press Ctrl+F (Cmd+F on a
+### 7. Fill the blanks
+
+In each file in `toolchanger`, press Ctrl+F (Cmd+F on a
 Mac) and search for two underscores: `__`. Every one has to be replaced with a
 real value. There are two kinds: board and pin names, which are documented in
 the [wiring guide](../wiring/README.md), and the board IDs you wrote down in
 step 3. When no `__` is left anywhere, click **Restart Klipper** (the circular
 arrow, top right) and it should come up ready.
 
-**8. Find where the docks are.** No file can know this - it depends where the
+### 8. Find where the docks are
+
+No file can know this - it depends where the
 docks ended up on your printer. You need one hotend fitted to the carriage for
 it, and the printer homed first (**Home** on the Dashboard, or `G28` in the
 console box at the bottom of the screen).
@@ -228,24 +248,32 @@ That saves the position it is standing at, height included - on a gantry-mounted
 row only X and Y are saved, because there is no dock height. Repeat for each
 dock that needs it.
 
-**9. Check the values that vary.** [Per-printer verification](verify.md) lists
+### 9. Check the values that vary
+
+[Per-printer verification](verify.md) lists
 the things that are different on your machine from anyone else's: pins, stop
 positions, temperatures. It is a checklist, not a read, and it comes before the
 first tool change - a value that is right for someone else's machine can stop
 yours.
 
-**10. First tool change, cold.** Work through [First tool change](first-change.md)
+### 10. First tool change, cold
+
+Work through [First tool change](first-change.md)
 one dock at a time, with your hand near the stop button. It says what to type,
 what the machine should do, and what each error message means. Do not print
 anything until it passes end to end.
 
-**11. The heating measurement.** [Hardware validation runbook](validation.md)
+### 11. The heating measurement
+
+[Hardware validation runbook](validation.md)
 is the full sequence; if you only do one thing from it, do the heating part:
 start all eight hotends and hold the clamp meter around the wire that feeds
 them, and write down the highest number it shows. The settings assume it stays
 under about 5 amps. Your reading either backs that up or proves it wrong.
 
-**12. Report back** with the [hardware validation
+### 12. Report back
+
+Report with the [hardware validation
 form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml).
 It opens a report already shaped for the answers, so every tester's comes back
 the same way: your printer and boards, what your heaters are rated at, the
@@ -262,7 +290,7 @@ in the report instead of downloading again.
 Stopping halfway is fine: "it got to the fourth tool and then did this" is a
 good report.
 
-## Three things that look like bugs and are not
+## Things that look like bugs and are not
 
 - **Tool changes refused, "dock is not calibrated".** You have not run
   `SET_DOCK_ROW` yet. See step 8.
@@ -273,6 +301,12 @@ good report.
 - **The dock row is off the bed.** The shipped row is a placeholder (Y = 0, and
   no height), so the standoff point can be outside the axis limits. Saving your
   real row fixes it; the bounds check says which coordinate and which limit.
+- **Klipper refuses to start right after step 6.** There are still `__`
+  placeholders in the files: step 7 is not finished, nothing is broken. The
+  error names the file and the line.
+- **`_TCH_POWER_STATUS` says heaters are queued, not ramping.** Only two heat
+  at once by design, to stay inside the shared 5 A budget; the rest start as
+  those two reach target.
 
 ## Credits
 

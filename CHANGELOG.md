@@ -84,6 +84,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R60 | 2026-12-06 | `v0.1.0-test` | `v0.1.1-test` folded back: one tag, one release, one name |
 | R61 | 2026-12-06 | `v0.1.0-test` | Link audit: zip URL, archive folder name and two dead credits links fixed |
 | R62 | 2026-12-06 | `v0.1.0-test` | Rendered-page check: the CAN and USB ID commands are labelled above, not past the edge |
+| R63 | 2026-12-06 | `v0.1.0-test` | Tester page: each step is a heading with an anchor; five expected failures, not three |
 
 ---
 
@@ -984,5 +985,20 @@ window width both comments fell outside the visible area: the two commands looke
 identical, and the one that matters - the CAN query - was the one whose label was
 cut off. Each label is now on its own line above its command, so the block reads
 correctly at any width and the longest line fits without sideways scrolling.
+
+## R63 — The tester page gets an anchor per step and a longer expected-failure list (2026-12-06, no tag move)
+
+The twelve steps were bold paragraphs, so the page had no outline and no way to
+link one. "I'm stuck at step 8" could not be sent as a link. Each step is now a
+heading, numbered as before, so the page has a contents list on GitHub and every
+step has a URL. It also says at the top that it is kept current while the build it
+installs stays pinned.
+
+The expected-failure section grew from three entries to five: Klipper refusing to
+start with `__` still in the files, and heaters sitting queued rather than
+ramping, are both the design working. Each of those has cost a tester a confused
+hour when it goes unnamed.
+
+No tag move: the download is the build, this is instructions.
 
 *Entries are appended at the bottom as new revisions land.*
