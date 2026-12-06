@@ -65,9 +65,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
   the latch threshold stated once (R43, R44).
 - Handoffs, agent rules and the status page point at the current docs (R45);
   `__pycache__/` and `*.pyc` are ignored so test runs leave the tree clean (R46).
-- Tester invites share one structure — what the build is, the goal, eight
-  milestones, what to send back, the same links — and the bug-list heading now
-  counts its three items (R47).
+- Tester invites are short invites again - what the build is, the goal, the test
+  build, the tester page, the report form - and the milestones, with a link each,
+  live only on `docs/testers.md` (R47, R56).
 - The agent line cap for this file is 100 lines, not 80 (R48), so the long
   run-on bullets above can be split instead of squeezed.
 - Issue #7, the release notes and the tester page all use the invites' eight

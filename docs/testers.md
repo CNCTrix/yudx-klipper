@@ -9,21 +9,28 @@ wire it, flash the boards, then put the settings on, then test. Installing the
 settings first does not work - they name boards and pins that only exist once
 the wiring and firmware are done.
 
-## The order, at a glance
+## The eight milestones
 
-Eight milestones, the same eight the invite names. The brackets give the steps
-below that each one covers.
+The whole job in order, with what each one needs. The brackets give the steps
+below that cover it.
 
-1. The machine is built and assembled (step 1).
-2. The Hydra is wired, fused and grounded (step 2).
-3. The boards are flashed for the connection you chose, and their IDs are
-   written down (step 3).
-4. The settings are on the printer and every blank is filled (steps 4-7).
-5. The dock row is set from your own measurements (step 8).
-6. The values that differ between machines are checked (step 9).
-7. The first tool change passes, cold (step 10).
-8. All eight heaters run, and you have measured the current with a clamp meter
-   (step 11).
+1. **The machine is built** (step 1) - the [upstream YUDX
+   project](https://github.com/dumplinglab/YUDX-tool-changer) has the STLs, BOM,
+   CAD and the assembly guide.
+2. **The Hydra is wired, fused and grounded** (step 2) - [Wiring and
+   power](../wiring/README.md).
+3. **The boards are flashed and their IDs written down** (step 3) - [MCU
+   options](../mcu/README.md) and [interfaces](interfaces.md).
+4. **The settings are on the printer and no blank is left** (steps 4-7) - the
+   install steps in [README.md](../README.md).
+5. **The dock row is set from your own measurements** (step 8) - [where the docks
+   can go](hardware.md#where-the-docks-can-go).
+6. **The values that differ between machines are checked** (step 9) - [Per-printer
+   verification](verify.md).
+7. **The first tool change passes, cold** (step 10) - [First tool
+   change](first-change.md).
+8. **All eight heaters run and the current is measured** (step 11) - [Hardware
+   validation runbook](validation.md).
 
 Then you report what happened (step 12).
 
@@ -278,29 +285,22 @@ Copy this as it is:
 
 > **Early build: an 8-tool YUDX tool changer on Klipper, going out to a
 > pre-release test group.** Eight hotends on a Pulsar3D Hydra, one shared
-> extruder stepper, and three wiring options. It has never run on a real printer
-> - only in a simulated Klipper - so expect bugs, and finding them is the job.
+> extruder stepper, three wiring options, and the Klipper settings in the order
+> you install them. It has never run on a real printer - only in a simulated
+> Klipper - so expect bugs, and finding them is the job.
 >
-> The goal is a config someone can hand to a stranger and trust. It cannot get
-> there on paper: real machines prove the electronics, the docks and the heater
+> The goal is a config someone can hand to a stranger and trust. That cannot be
+> proven on paper: real machines prove the electronics, the docks and the heater
 > budget.
 >
 > The machine is not in the download. Print the parts from
 > https://github.com/dumplinglab/YUDX-tool-changer or buy a ready-to-assemble
-> kit; this build has the wiring (direct, USB or CAN), the board firmware and the
-> Klipper settings, in the order you install them.
+> kit; this build is the wiring, the firmware and the settings.
 >
-> Eight milestones: build the machine, wire it and fuse it, flash the boards and
-> note their IDs, install the settings, set the dock row from your machine's own
-> numbers, check the values that vary, pass the first cold tool change, then clamp
-> the heater feed with all eight hotends running. Two of them need a terminal;
-> the "For testers" page says which.
+> Test build - https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test
+> Instructions - https://github.com/CNCTrix/yudx-klipper/blob/v0.1.0-test/docs/testers.md
+> Report form - https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml
 >
-> Start here - https://github.com/CNCTrix/yudx-klipper/blob/v0.1.0-test/docs/testers.md
-> Release - https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test
-> Machine - https://github.com/dumplinglab/YUDX-tool-changer
-> Report  - https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml
->
-> Don't print anything until the first tool change checklist passes, and don't
-> try it on a machine you need working tomorrow. Every tester is on the same
-> pinned build, `v0.1.0-test`; say so when you report.
+> One build, `v0.1.0-test`, pinned for the whole window. Don't print anything
+> until the first tool change checklist passes, and don't try it on a machine you
+> need working tomorrow.

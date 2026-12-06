@@ -25,11 +25,10 @@ bed mesh.
 asks the same questions in the same order, so reports can be compared rather than
 read one at a time; this issue records the limit itself.
 
-**Report by milestone.** The invites and `docs/testers.md` number the work the
-same way, so the form asks which one was reached: build the machine; wire it,
-power off; flash the boards and record their IDs; install the settings; set the
-dock row; check the per-printer values; first cold tool change; measure the
-heater current. Milestones 1 and 2 are the reporter's own machine, so they are
+**Report by milestone.** `docs/testers.md` lists the work as these eight, so the
+form asks which one was reached: build the machine; wire it, power off; flash the
+boards and record their IDs; install the settings; set the dock row; check the
+per-printer values; first cold tool change; measure the heater current. Milestones 1 and 2 are the reporter's own machine, so they are
 reported only if the docs disagreed with it.
 
 **What the form asks for:** the milestone number, board set and firmware, the

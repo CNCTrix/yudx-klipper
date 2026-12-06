@@ -77,6 +77,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R53 | 2026-12-06 | this entry | The tester page is linked at the frozen tag, not `main` |
 | R54 | 2026-12-06 | this entry | Reports go through the form only, not into issue #7 |
 | R55 | 2026-12-06 | this entry | README reports through the form as well |
+| R56 | 2026-12-06 | this entry | The invite is an invite again; the milestones live on the tester page |
 
 ---
 
@@ -852,5 +853,26 @@ hardware validation form in that sentence.
 
 Why: a route named in one file is a route people use, however many other files
 were fixed.
+
+## R56 — The invite is an invite again (2026-12-06, this entry)
+
+The three invites had grown into the whole testing plan: a numbered eight-step
+walkthrough, a list of what to send back, and a links block. That duplicated the
+tester page and made each message a wall of text. They are now what an invite
+should be - what the build is, what it is for, how honest its status is - with
+three links in it: the test build, the tester page, and the report form.
+
+The milestones moved to where they are used. `docs/testers.md` opens with the
+eight, one line each, and now links each one to the page it needs: the upstream
+project, wiring, MCU options and interfaces, the install steps, dock placement,
+verification, first tool change and the validation runbook. The numbered steps
+follow, unchanged. The copy-paste invite inside that page shrank to the same
+short shape.
+
+The issue form and issue #7 stop citing "the milestones the invite names" and
+point at the page instead, because the invites no longer contain them.
+
+Why: an invite that contains the instructions has to be re-sent whenever an
+instruction changes, and nobody reads an eight-step plan in a DM.
 
 *Entries are appended at the bottom as new revisions land.*
