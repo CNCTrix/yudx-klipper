@@ -22,7 +22,7 @@ jobs:
           git config user.email "noreply@codebuff.com"
           git fetch --depth=1 origin r35/tools
           git show origin/r35/tools:r35/apply.patch > /tmp/apply.patch
-          git apply /tmp/apply.patch
+          git apply --unidiff-zero /tmp/apply.patch
           git rm -q .github/workflows/r35-apply.yml
           git add -A
           git commit -m "$(printf '%s\n\n%s\n%s' \
