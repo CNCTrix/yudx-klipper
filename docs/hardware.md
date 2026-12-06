@@ -1,6 +1,6 @@
 # Hardware and calibration
 
-Power distribution, CAN routing, grounding and termination are in
+Power distribution, USB and CAN routing, grounding and termination are in
 [wiring/README.md](../wiring/README.md). This page covers fans, the Z probe and
 the two calibrations you run on the machine.
 

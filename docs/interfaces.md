@@ -13,9 +13,9 @@ config is not enough. Pick one option and copy its `[mcu]` blocks into
 - **[Direct umbilical](../mcu/direct.cfg.example)** — no toolhead board: the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard through the umbilical.
 
 See [mcu/README.md](../mcu/README.md) for UUID/device-path lookup, firmware notes,
-and exactly which blocks to copy. For how the 24 V power and CAN wiring is
-routed between the supplies, mainboard, Hydra, UTOC/U2C and optional toolhead
-board, see [wiring/README.md](../wiring/README.md).
+and exactly which blocks to copy. For how power, USB and CAN are routed between
+the supplies, mainboard, Hydra, UTOC/U2C and optional toolhead board, and for the
+three schemes that combine them, see [wiring/README.md](../wiring/README.md).
 
 | | CAN | USB |
 |---|---|---|
