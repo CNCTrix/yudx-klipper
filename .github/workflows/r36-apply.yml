@@ -1,0 +1,32 @@
+name: R36 apply
+
+# Temporary: applies r36/apply.patch from the r36/tools branch to main,
+# removes itself, and pushes the result.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply the patch and push to main
+        run: |
+          set -euo pipefail
+          git config user.name "Codebuff"
+          git config user.email "noreply@codebuff.com"
+          git fetch --depth=1 origin r36/tools
+          git show origin/r36/tools:r36/apply.patch > /tmp/apply.patch
+          git apply --unidiff-zero /tmp/apply.patch
+          git rm -q .github/workflows/r36-apply.yml
+          git add -A
+          git commit -m "$(printf '%s\n\n%s\n%s' \
+            'Name the exact variable_dock_mount line in the docs' \
+            '🤖 Generated with Codebuff' \
+            'Co-Authored-By: Codebuff <noreply@codebuff.com>')"
+          git push origin HEAD:main
