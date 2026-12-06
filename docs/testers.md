@@ -91,12 +91,12 @@ pick, before any power goes on:
   not bypassed;
 - there is one ground reference, not two - a ground loop causes faults that look
   like firmware bugs;
-- with everything off, the meter reads about 60 Ω across CAN_H and CAN_L. That
-  is two 120 Ω terminators, which is correct. ~120 Ω means one is missing,
-  ~40 Ω means there is a third.
+- if you are using CAN, with everything off the meter reads about 60 Ω across
+  CAN_H and CAN_L. That is two 120 Ω terminators, which is correct. ~120 Ω
+  means one is missing, ~40 Ω means there is a third.
 
-Do not skip the last one. It is thirty seconds and it rules out the most common
-"Unable to connect" cause.
+Do not skip the last one if you are on CAN. It is thirty seconds and it rules
+out the most common "Unable to connect" cause.
 
 **3. Flash the boards, then write down their IDs.** This is the long terminal
 step. Choose the connection first - CAN, USB, mixed, or the stock direct wiring
@@ -201,8 +201,8 @@ Copy this as it is:
 >
 > It doesn't include the machine itself. Print the parts from
 > https://github.com/dumplinglab/YUDX-tool-changer or buy a ready-to-assemble
-> kit; what's here is the Hydra wiring, the board firmware and the Klipper
-> settings, in the order you install them.
+> kit; what's here is the wiring (direct, USB or CAN), the board firmware and
+> the Klipper settings, in the order you install them.
 >
 > Start with the "For testers" page on the release page - it goes click by click,
 > including the two steps that need a terminal. Don't print anything until the
