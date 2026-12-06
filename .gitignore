@@ -4,6 +4,10 @@ Thumbs.db
 *.swp
 .vscode/
 
+# Python bytecode (helper scripts and the unit tests)
+__pycache__/
+*.pyc
+
 # Virtual Testing artifacts
 Virtual Testing/generated/
 Virtual Testing/dict/*.dict
