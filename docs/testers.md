@@ -27,7 +27,7 @@ checkpoints; the numbered steps further down are the work that reaches them.
 7. **The first tool change passes, cold**.
 8. **All eight heaters run and the current is measured**.
 
-Then you report what happened (step 12).
+Then you report what happened.
 
 Steps 2 and 3 are the ones people skip, and then Klipper will not start. Neither
 can be done from the printer's web page.
