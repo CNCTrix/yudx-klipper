@@ -21,7 +21,7 @@ Verify and edit these values for each machine:
   toolhead board pin names. For the Mellow Fly Lite CAN, the pin map and the
   UTOC-to-Fly-Lite wiring order are in [wiring/README.md](../wiring/README.md) —
   note that the two 4-pin connectors have different pin orders.
-- The dock row: `SET_DOCK_ROW X=… Y=… Z=… PITCH=…` (T0's dock centre, the dock
+- The dock row: `SET_DOCK_ROW X=… Y=… [Z=…] [PITCH=…]` (T0's dock centre, the dock
   height, and the measured spacing between neighbours) sets all eight docks and
   persists them. The height is one value for the row, because the docks share a
   rail; a frame-mounted row saved without it is refused, and so is a tool
@@ -43,11 +43,11 @@ Verify and edit these values for each machine:
 - The Omron probe pin (`toolhead:__PROBE_PIN__`) and its `z_offset`
   (`PROBE_CALIBRATE`), plus `[stepper_z] endstop_pin: probe:z_virtual_endstop`
   in `printer.cfg`.
-- Safe park/cancel coordinates for `START_PRINT`, `END_PRINT`, `PAUSE` and
-  `CANCEL_PRINT` (they default to `X0 Y0`), and the same in
-  `optional/pause_resume.cfg.example` if that file is enabled.
+- Safe park coordinates for `START_PRINT`, `END_PRINT` and `PAUSE` (they
+  default to `X0 Y0`), and the same in `optional/pause_resume.cfg.example` if
+  that file is enabled. `CANCEL_PRINT` takes no coordinates - it docks the tool.
 - Dock wiper point and wipe direction for every tool
-  (`SET_WIPE_POS TOOL=n X=… Y=… DIR=Y-`), the wipe travel, pass count and
+  (`SET_WIPE_POS TOOL=n X=… Y=… [DIR=Y-]`), the wipe travel, pass count and
   Z (`variable_wipe_dist` / `_times` / `_z` in `04_nozzle.cfg`) and the
   prime-tower coordinates (`variable_prime_x/y/z`). Until a tool's wiper is saved,
   its pickup wipe is skipped rather than run at an unset coordinate.
