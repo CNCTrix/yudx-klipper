@@ -79,6 +79,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
   counts its three items (R47).
 - The agent line cap for this file is 100 lines, not 80 (R48), so the long
   run-on bullets above can be split instead of squeezed.
+- Issue #7 and the release notes now report by the invites' eight milestones (R49).
 
 ## Known limits / bugs
 

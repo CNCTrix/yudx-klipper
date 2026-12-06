@@ -20,9 +20,18 @@ discovery and UUID labelling, dock alignment and `TEST_DOCK`, gear E-moves and
 nozzle offsets, tool-change timing and the JIT preheat, and probe homing / QGL /
 bed mesh.
 
-**What to report:** which item, your board set and firmware, the exact command,
-expected vs actual, and the full console output. Do not report a simulated
-result as a hardware result.
+**Report by milestone.** The invites and `docs/testers.md` number the work the
+same way, so the issue asks which one was reached: build the machine; wire it,
+power off; flash the boards and record their IDs; install the settings; set the
+dock row; check the per-printer values; first cold tool change; measure the
+heater current. Milestones 1 and 2 are the reporter's own machine, so they are
+reported only if the docs disagreed with it.
+
+**What to report:** the milestone number, board set and firmware, the Klipper
+version, the package version, the exact command, expected vs actual, pass or
+fail, the full console output as text, and the milestones not done. Do not
+report a simulated result as a hardware result.
+
 
 ## 2 — Opt-in features untested on hardware
 

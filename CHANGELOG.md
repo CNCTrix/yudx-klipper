@@ -70,6 +70,7 @@ always resolves to the docs a tester actually downloads.
 | R46 | 2026-12-06 | `09a6c4d` | Python bytecode ignored so test runs leave the tree clean |
 | R47 | 2026-12-06 | `v0.1.0-test` | Tester invites share one structure; the bug list admits its count |
 | R48 | 2026-12-06 | `903067e` | Agent line cap raised to 100 lines; the handoff splits its bullets |
+| R49 | 2026-12-06 | `v0.1.0-test` | Issue #7 and the release notes report by the eight milestones |
 
 ---
 
@@ -731,5 +732,24 @@ a careful reader trust the rest of the page less.
 
 Why: a cap that is too tight does not shorten the record, it turns each
 bullet into a run-on line that has to be read twice to be believed.
+
+## R49 — Reports are filed by the same eight milestones the invites send (2026-12-06, shipped in `v0.1.0-test`)
+
+- **Issue #7 now asks by milestone, in the invite's words.** It carried a
+  capability list and asked "which item", while the invites told testers to
+  report "for each milestone", so a report saying "milestone 6" had nothing
+  to attach to. The issue lists the eight - build, wire, flash and record IDs,
+  install, dock row, per-printer values, first cold tool change, heater
+  measurement - asks for the Klipper and package versions, pass or fail, the
+  console text, and which milestones were not done.
+- **The release notes say the same eight** in the start-here sentence, and the
+  report line asks which milestone was reached.
+- **`Virtual Testing/KNOWN_LIMITS_ISSUES.md`** keeps the same text, as the
+  record of what issue #7 covers.
+- Nothing in the package changed, and `docs/testers.md` already said eight;
+  the tag moves so the download and the published issue agree.
+
+Why: an instruction to report "milestone 6" is decoration unless milestone 6
+exists where the report is filed.
 
 *Entries are appended at the bottom as new revisions land.*
