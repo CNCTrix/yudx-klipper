@@ -78,9 +78,10 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R54 | 2026-12-06 | this entry | Reports go through the form only, not into issue #7 |
 | R55 | 2026-12-06 | this entry | README reports through the form as well |
 | R56 | 2026-12-06 | this entry | The invite is an invite again; the milestones live on the tester page |
-| R57 | 2026-12-06 | `v0.1.1-test` | Instructions and report step leave the invite; `v0.1.1-test` supersedes `v0.1.0-test` |
-| R58 | 2026-12-06 | `v0.1.1-test` | One invite in `maintainers/`; plain milestone list; credits on the tester page |
-| R59 | 2026-12-06 | `v0.1.1-test` | The last three-invite and report-in-#7 references are gone |
+| R57 | 2026-12-06 | `0bbcf1c` | Instructions and report step leave the invite |
+| R58 | 2026-12-06 | `312814b` | One invite in `maintainers/`; plain milestone list; credits on the tester page |
+| R59 | 2026-12-06 | `d531eed` | The last three-invite and report-in-#7 references are gone |
+| R60 | 2026-12-06 | `v0.1.0-test` | `v0.1.1-test` folded back: one tag, one release, one name |
 
 ---
 
@@ -878,7 +879,7 @@ point at the page instead, because the invites no longer contain them.
 Why: an invite that contains the instructions has to be re-sent whenever an
 instruction changes, and nobody reads an eight-step plan in a DM.
 
-## R57 — The invite ends at the download, and `v0.1.1-test` carries the page (2026-12-06, shipped in `v0.1.1-test`)
+## R57 — The invite ends at the download, and the page carries the instructions (2026-12-06, `0bbcf1c`, superseded by R60)
 
 Two sections were still duplicating the tester page: a link to the instructions
 and a link to the report form. Both are gone from all three invites and from the
@@ -898,7 +899,7 @@ still resolve.
 Why: an invite is a reason to look, not a manual, and a page that cannot be
 updated in place has to ship as a new download.
 
-## R58 — One invite, a plain milestone list, and the credits on the page (2026-12-06, shipped in `v0.1.1-test`)
+## R58 — One invite, a plain milestone list, and the credits on the page (2026-12-06, `312814b`, superseded by R60)
 
 Three invites became one. The version written for someone who has never used a
 terminal explained the job best, so it is now the only invite: kept in
@@ -916,7 +917,7 @@ at the bottom of the release notes.
 Why: a tester does not need an invite, and a summary with links competes with the
 steps it summarises.
 
-## R59 — The last references to three invites and to reporting in #7 are gone (2026-12-06, shipped in `v0.1.1-test`)
+## R59 — The last references to three invites and to reporting in #7 are gone (2026-12-06, `d531eed`, superseded by R60)
 
 A sweep for the two claims this run of revisions retired found one of each still
 live. `docs/validation.md` closed by telling testers to paste its four report
@@ -929,5 +930,21 @@ matches the rest - nothing has been sent yet.
 
 Why: one stale sentence in a page testers read is enough to send their report to
 the wrong place.
+
+## R60 — `v0.1.1-test` is folded back into `v0.1.0-test` (2026-12-06, shipped in `v0.1.0-test`)
+
+The two tags differed in nine files, every one of them documentation: the tester
+page, the runbook's report line, `README.md`, the issue form, the agent rules, the
+records, and the new `maintainers/invite.md`. Not one settings file differed -
+`toolchanger/`, `optional/`, `mcu/`, `wiring/`, `integrations/` and the converter
+are byte-identical.
+
+A version number that claims a change the download does not have is worse to hand
+a tester than a single release, so `v0.1.1-test` is gone, tag and release, and
+`v0.1.0-test` was moved one last time - still before anything was sent - onto the
+commit that carries the corrected docs. R57-R59 now cite their commits rather than
+the deleted tag. `v0.1.0-test` is the frozen download from here.
+
+Why: one build, one name, one place to report against.
 
 *Entries are appended at the bottom as new revisions land.*

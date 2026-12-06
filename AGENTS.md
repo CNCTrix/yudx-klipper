@@ -23,10 +23,10 @@ These rules are mandatory for every agent session in this repository.
 
 - Update `PROGRESS.md` in place with any new verified facts, decisions, bugs,
   or next steps. Keep it under 100 lines.
-- The current test tag (`v0.1.1-test`) is frozen while the pre-release test group
+- The current test tag (`v0.1.0-test`) is frozen while the pre-release test group
   is testing: it stays on one commit, so every report compares against the same
   download. Do not move it for a docs fix. If a change truly cannot wait, cut the
-  next tag (`v0.1.2-test`) with its own release notes, say which build testers
+  next tag (`v0.1.1-test`) with its own release notes, say which build testers
   are on, and leave the pinned one in place. Keep the release notes short.
 - The invite is one message, not three: keep `maintainers/invite.md` current,
   and the copy sent from this chat in step with it. Testers never need that

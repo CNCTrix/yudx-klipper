@@ -50,7 +50,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Release notes and the copy-paste invite rewritten to match; "Start here" now comes before "Download" on the release page (R28).
 - Prices removed from all tracked docs, and the unrelated iOS, REA and Craft
   Anything sections removed from `PROGRESS.md`.
-- The test download is `v0.1.1-test` (R57), re-cut for R58 and R59 before anything
+- The test download is `v0.1.0-test` (R57), re-cut for R58 and R59 before anything
   was sent: the invite is an invite, the page is the instructions, and that tag is
   frozen for the window (R52). `v0.1.0-test` stays up, marked superseded.
 - Wiring page rebuilt (`wiring/README.md`): schemes A/B/C then one section per
@@ -76,14 +76,14 @@ State when these agent files were added: `main` at commit `f9c497d`.
   `README.md`, the page, issue #7, the release body and the one invite all send
   them there, with the build named, and none offers a comment alternative (R51,
   R54, R55). The tag stopped moving for the window (R52), and every tester-page
-  link points at `blob/v0.1.1-test/` so it matches that download (R53, R57).
+  link points at `blob/v0.1.0-test/` so it matches that download (R53, R57).
 
 ## Known limits / bugs
 
-- CI is green on every push since R43: dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test pass, and the 16 unit tests in `Virtual Testing/tests/` pass locally on Python 3.15.2. `v0.1.1-test` is frozen for the test window (R52, R57) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
-- `v0.1.0-test` (tag `fd65a5b`) is superseded by `v0.1.1-test`; its page differs
-  from the new download, so send the newer link only. Nothing points at it except
-  the changelog history and its own release page.
+- CI is green on every push since R43: dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test pass, and the 16 unit tests in `Virtual Testing/tests/` pass locally on Python 3.15.2. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
+- `v0.1.0-test` existed for a few hours and was folded back into `v0.1.0-test`
+  before anything was sent: one tag, one release, one name (R60). The settings
+  never differed between them.
 - This workspace has Python 3.15 but no WSL, Docker, gcc/make or GitHub token. `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - `gh` 2.106.1 is installed (`C:\Program Files\GitHub CLI\`, on the machine PATH for new shells) and was already authenticated as CNCTrix from the keyring, so full logs are reachable with `gh run view <id> --log-failed`; the git credential helper is still `manager`, untouched. Only the dictionary build and the smoke test annotate their last 25 error lines as public check-run annotations, which answer the common failure with no tool at all.
 - No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests.

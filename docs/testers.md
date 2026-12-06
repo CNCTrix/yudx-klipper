@@ -124,7 +124,7 @@ indistinguishable. Copy the **full** USB path; never `/dev/ttyUSB0`, which moves
 between reboots.
 
 **4. Download the settings.** On a computer, not the phone app, get
-[the test zip](https://github.com/CNCTrix/yudx-klipper/archive/refs/tags/v0.1.1-test).
+[the test zip](https://github.com/CNCTrix/yudx-klipper/archive/refs/tags/v0.1.0-test).
 Right-click and choose **Extract All** on Windows, or double-click it on a Mac.
 Open the folder `yudx-klipper-0.1.1-test`; inside it is `toolchanger`, and that
 folder is the settings.
@@ -251,7 +251,7 @@ which steps you did, and what happened versus what the page said should happen.
 If something fails, copy the text out of the console box and paste it - a photo
 of a screen cannot be searched or compared.
 
-Everyone in the group is on the same build, `v0.1.1-test`, and it does not
+Everyone in the group is on the same build, `v0.1.0-test`, and it does not
 change while the group is testing, so your report and the next tester's describe
 the same files. If this page ever disagrees with the build you downloaded, say so
 in the report instead of downloading again.
