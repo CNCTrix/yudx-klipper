@@ -51,6 +51,7 @@ always resolves to the docs a tester actually downloads.
 | R27 | 2026-12-05 | `7af4e4e` | Nozzle offsets survive the change, `configure.py` installer, unit + scheduler tests, docs cut |
 | R28 | 2026-12-06 | `8b8a728`–`0e2357a` | First-tester documentation: build-order tester guide, upstream build and kit links, release page and invite |
 | R29 | 2026-12-06 | `57b885e`, this entry | Invite links inline; changelog split into `CHANGELOG.md` + `CHANGELOG-archive.md` |
+| R30 | 2026-12-06 | `v0.1.0-test` | Wiring page rebuilt: new title, three schemes in order, then one section per board |
 
 ---
 
@@ -299,5 +300,30 @@ the hardware existed.
 Why: the invite was the last piece of the tester page that still needed
 editing before sending, and the changelog had grown past the size where
 appending one entry is a safe edit.
+
+---
+
+## R30 — Wiring page rebuilt around three schemes (2026-12-06, shipped in `v0.1.0-test`)
+
+- **Title and scope corrected.** `wiring/README.md` was called *Power and CAN
+  wiring*, which described half of it: the page also carries the USB links and
+  the stock direct toolhead wiring. It is now *Wiring — YUDX with Hydra and
+  optional toolhead board*, and the opening paragraph names power, USB, CAN and
+  the toolhead wires.
+- **Order follows the build.** The page now starts from the two choices that
+  decide the layout — where the moving toolhead's wires go, and how the Hydra
+  reaches the host — then gives the three schemes: A direct, B Fly Lite with the
+  UTOC-1, C USB and power.
+- **Then one section per board**, in the order the schemes use them: printer
+  mainboard, extruder head components, Hydra, the optional Fly Lite, the BTT
+  U2C and the FLY-UTOC-1, each marked with the schemes it belongs to. Grounding
+  and termination now share one section after them. Every pin table, fuse note
+  and harness order is carried over unchanged.
+- The pages that point here no longer describe it as CAN-only
+  (`docs/files.md`, `docs/testers.md`), and the tester page lists three schemes
+  instead of two.
+
+Why: a reader wiring the stock machine arrived at a page titled after a bus they
+were not using, and the pin maps came before the choice of what to wire.
 
 *Entries are appended at the bottom as new revisions land.*
