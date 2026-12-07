@@ -1,11 +1,16 @@
 {
   "schema": "cnctrix.machine/1",
+  "role": "donor machine description - the printer as it is being built. The changer replaces the toolhead parts (probe, fans, extruder) and adds the Hydra; this is not the post-conversion config.",
   "transcribed_from": "cnctrix.github.io review-and-download page, screenshots 2026-12-07",
   "selection": {
     "printer": "flying_gantry_ab_350",
     "xy_drive": "ab",
     "z_motors": 4,
-    "build_area_mm": { "x": 350, "y": 350, "z": 350 }
+    "build_area_mm": {
+      "x": 350,
+      "y": 350,
+      "z": 350
+    }
   },
   "machine": {
     "frame": "flying gantry, AB motors (2 XY drivers), 4 Z motors",

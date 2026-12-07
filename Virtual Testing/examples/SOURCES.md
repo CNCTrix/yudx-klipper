@@ -31,9 +31,10 @@ Downloaded on 2026-12-02.
   picture. The conversion guide explains how to remove it.
 - `spider_ab_350/` is not a printer.cfg: it is a `manifest.json` in the
   generator's bundle format, for exercising `configure.py --from-config`
-  without a config to parse. It says `probe: sensorless` and `Z homing:
-  endstop`, which is what the page offers - and is why a build from it always
-  asks for `PROBE_PIN`: the changer probes with the Omron on the toolhead.
+  without a config to parse. It describes the donor as it is being built:
+  `probe: sensorless` and `Z homing: endstop` are the stock toolhead's state,
+  and they are why a build from it asks for `PROBE_PIN` - the changer supplies
+  the probe on each YUDX toolhead and uses it as the Z datum.
 - `sv08/timelapse.cfg` here is a harmless stub. The real upstream file points
   to a plugin that is not installed in the test, so the stub keeps the
   `[include]` line from failing.

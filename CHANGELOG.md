@@ -1900,18 +1900,18 @@ Reading it through: corexy, AB, 4 Z, QGL, `gantry` docks, fit checked at 350 mm,
 and - because the machine says cable bundle and no CAN - build A, direct wiring.
 All seven toolhead pins land on the Spider with no `toolhead:` prefix.
 
-Three things in the page do not survive contact with a tool changer, and they are
-worth saying plainly rather than silently "fixing":
+The page describes a printer being **built** - the donor as it stands - not the
+machine after conversion. Three of its rows are therefore donor state the changer
+is designed to supersede, and none of them is a conflict with this repo:
 
-- **probe: sensorless cannot be used.** The changer's Z datum and every per-tool Z
-  offset come from the Omron switch on each tool (`probe:z_virtual_endstop`). A
-  sensorless probe is not a probe, so a build from this manifest always asks for
-  `PROBE_PIN`. That is the tool working, not a bug.
-- **Z homing on a bed-centre endstop** has to become Z homing on the probe, for the
-  same reason: QGL and the mesh need the tool's own switch as the datum.
-- **Sensorless XY** is allowed and will home, but it trades repeatability for
-  wires, and dock positions are unforgiving about repeatability. Fine to build,
-  worth measuring before trusting.
+- **probe: sensorless** - the stock toolhead has no probe. Each YUDX toolhead
+  carries the Omron, which becomes `[probe]` and the Z datum, so a build from this
+  manifest asks for `PROBE_PIN` because the package supplies that switch.
+- **Z homing: endstop at bed centre** - replaced by `probe:z_virtual_endstop`, the
+  package's own setting, for the same reason.
+- **XY homing: sensorless** - untouched: `[stepper_x]` and `[stepper_y]` keep their
+  driver endstops and the changer never rewrites them. It stays the builder's
+  choice; dock repeatability is worth measuring, which is advice, not a refusal.
 
 Board arithmetic checked for the fan question: the Spider v2.2 has three fan
 outputs (FAN0 PA13, FAN1 PA14 on v2.2, FAN2) plus 12/24 V RGB headers that
