@@ -2,13 +2,18 @@
 
 Three choices decide everything else: what sits on the carriage, how the Hydra
 reaches the host, and where the docks park. Answer those and this page gives you one command, the parts you
-need, and the two or three steps that follow. There is no per-setting worksheet.
+need, and the two or three steps that follow. There is no per-setting
+worksheet, and if you would rather be asked than type flags, `--wizard` asks the
+three questions below and writes the same folder.
 
 | Your choice | The options | What it decides |
 |---|---|---|
 | **Toolhead** | YUDX extruder wired straight to the mainboard, or the optional Mellow Fly Lite on the carriage | whether there is a second (third) MCU |
 | **Hydra bus** | CAN, or USB | what you flash, and whether you need a USB-to-CAN adapter |
 | **Host** | Raspberry Pi 4/5, BTT CB1/CB2, CM4/CM5, a Linux PC | the Pi has no CAN, so a CAN bus needs an adapter |
+
+The table is also a flag: `--build a`, `--build b`, `--build c`, `--build d`.
+`--list-builds` prints the four with the two choices behind each one.
 
 ## The four builds
 
@@ -125,37 +130,36 @@ measured on the machine in [step 8](testers.md#step-by-step).
 
 ## One command per build
 
-Run it from the repository root. Fill in the IDs with what `ls
-/dev/serial/by-id/` (USB) or `~/klipper/scripts/canbus_query.py can0` (CAN) prints.
+The build letter carries the wiring; the rest is your machine.
 
 ```bash
 # A. Direct wiring, Hydra on CAN
-python configure.py --out ~/yudx-build --interface direct \
-  --hydra <hydra-uuid> --dock-mount flying_gantry
+python configure.py --out ~/yudx-build --build a --hydra <hydra-uuid>
 
 # B. Fly Lite and Hydra both on CAN
-python configure.py --out ~/yudx-build --interface can \
-  --hydra <hydra-uuid> --toolhead <flylite-uuid> --dock-mount flying_gantry
+python configure.py --out ~/yudx-build --build b --hydra <hydra-uuid>   --toolhead <flylite-uuid>
 
 # C. Fly Lite on CAN, Hydra on USB
-python configure.py --out ~/yudx-build --interface mixed \
-  --hydra /dev/serial/by-id/<hydra> --toolhead <flylite-uuid> --dock-mount flying_gantry
+python configure.py --out ~/yudx-build --build c --hydra /dev/serial/by-id/<hydra>   --toolhead <flylite-uuid>
 
-# D. Both on USB
-python configure.py --out ~/yudx-build --interface usb \
-  --hydra /dev/serial/by-id/<hydra> --toolhead /dev/serial/by-id/<toolhead-board> --dock-mount flying_gantry
+# D. Hydra and the toolhead board both on USB
+python configure.py --out ~/yudx-build --build d --hydra /dev/serial/by-id/<hydra>   --toolhead /dev/serial/by-id/<toolhead-board>
 ```
 
-`--dock-mount` is `flying_gantry` if the docks ride on the gantry, `fixed_gantry`
-for a moving-bed printer, or `frame_front_top`; the three are described in
-[Hardware](hardware.md#where-the-docks-can-go). Add `--tools 4` for a four-tool
-set-up, and `--dock-x`, `--dock-y`, `--dock-z`, `--pitch` and `--pitch-y` when
-you already know the row.
+Add `--kinematics monolith --dock-style fixed` (or a `--printer` name), and
+`--dock-z` when the bed moves. Add `--tools 4`, `--dock-x`, `--dock-y`, `--pitch`
+and `--pitch-y` when you already know the row.
 
-Your Hydra on USB with direct wiring is the one combination the command does not
-write for you: use `--interface usb`, then delete the `[mcu toolhead]` block it
-writes, because there is no toolhead board. The blocks are also in
-[`mcu/`](../mcu/README.md) if you would rather paste them yourself.
+The ID form follows the bus, and the tool refuses the wrong one rather than
+writing it: a CAN UUID is the twelve hex characters `canbus_query.py can0` prints,
+a USB ID is the `/dev/serial/by-id/...` path `ls /dev/serial/by-id/` prints.
+
+Any other combination is one flag away - `--toolhead-board none|flylite|usb` with
+`--hydra-bus can|usb`. That includes the two the four builds leave out: no
+toolhead board with a USB Hydra, and a USB toolhead board on a CAN Hydra.
+
+Prefer being asked? `--wizard` prompts for the machine, the dock style, the build
+and the IDs, then writes the same folder.
 
 ## Every flag, once
 
@@ -169,13 +173,18 @@ All of them are in `python configure.py --help`. Nothing here needs a worksheet.
 | `--kinematics` | `corexy` | `corexy` or `monolith`; named in the summary and on the build sheet |
 | `--dock-style` | unset | `gantry` = docks ride the Z-moving gantry; `fixed` = fixed gantry, bed moves in Z |
 | `--dock-mount MOUNT` | preset, else `frame_front_top` | `flying_gantry`, `fixed_gantry` or `frame_front_top`; wins over `--dock-style` |
-| `--tools N` | 8 | tools, 1 to 32 |
+| `--tools N` | 8 | tools, 1 to the number of shipped tool files (8 today) |
 | `--dock-x MM` | 10 | X of the T0 dock centre |
 | `--dock-y MM` | 0 | Y of the T0 dock centre |
 | `--dock-z MM` | unset | dock height, one value for the row; ignored for `flying_gantry`, required for the two frame mounts |
 | `--pitch MM` | 40 | dock spacing along X |
 | `--pitch-y MM` | 0 | dock spacing along Y |
 | `--interface` | `can` | `can`, `usb`, `mixed` or `direct`: which `[mcu]` blocks are written |
+| `--build LETTER` | unset | `a`, `b`, `c` or `d`: the wiring table above in one flag |
+| `--toolhead-board` | from `--build` or `--interface` | `none`, `flylite` or `usb`; wins over both |
+| `--hydra-bus` | from `--build` or `--interface` | `can` or `usb`; wins over both |
+| `--list-builds` | off | print the four builds and what they leave out, then exit |
+| `--wizard` | off | ask the machine, dock style, build and IDs on a terminal, then run |
 | `--hydra ID` | placeholder | Hydra CAN UUID, or its `/dev/serial/by-id/` path for USB |
 | `--toolhead ID` | placeholder | toolhead board CAN UUID or USB path; unused by `direct` |
 | `--pin NAME=VALUE` | none | fill one `__NAME__`; repeatable, and what you re-run with |

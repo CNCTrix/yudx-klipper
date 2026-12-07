@@ -95,11 +95,13 @@ two frame-mounted options. `--printer` takes a profile from `machines/printers.j
 `custom`: two motions (`corexy`, `monolith`) times two dock styles (`gantry`,
 docks ride the Z-moving gantry; `fixed`, fixed gantry with a moving Z bed), the
 Voron, SV08 and Monolith shortcuts, and `custom` itself. A profile only
-pre-fills `--dock-mount`; an explicit `--dock-mount` wins, including
+pre-fills the dock mount and style; an explicit `--dock-mount` wins, including
 `frame_front_top` for docks on the front extrusion. With `--printer custom`,
 any frame, kit modification or conversion describes itself without an entry:
 `--kinematics corexy|monolith` and `--dock-style gantry|fixed`, and `--dock-mount`
-still wins over both. `docs/start.md` has the full flag table.
+still wins over both. `docs/start.md` has the full flag table. `--build a|b|c|d` picks one of the
+four wiring builds, `--toolhead-board` and `--hydra-bus` pick a combination the
+four leave out, and `--wizard` asks the four questions on a terminal.
 
 Every run also writes `BUILD_SHEET.txt` into `--out`: the machine it settled
 on, the dock row it was given, the placeholders still open, and the install
