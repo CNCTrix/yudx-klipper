@@ -1,37 +1,68 @@
 # Pick your build
 
-Nothing on this page assumes a printer, a mainboard or a kit, because yours is
-not in any list this repository could write. Two ways in, and both end at the
-same command.
+Which machine are you adding the changer to? Two answers, one command either way.
 
-**Prebuilt.** Name the printer. `--printer voron-24`, `sv08`, `voron-trident`
-and the other shortcuts pre-fill the dock mount and nothing else; `--list-printers`
-prints them. Any other CoreXY name is accepted too: `--printer "VzBot 330"` builds
-it as a custom machine and assumes nothing about it, so the answers below are
-what fills it in.
+```bash
+python configure.py --list-printers
+```
 
-**Custom.** A frame you built, or one no list would name: describe its motion,
-its XY motors and its build area, and the rest is the same.
+```text
+Prebuilt printers - motion, dock side and mount come with the name:
+  1  Voron 2.4 / Formbot 2.4 kit (CoreXY, docks on the gantry)
+  2  Voron Trident (CoreXY, fixed gantry, moving bed)
+  3  Sovol SV08 (CoreXY, docks on the gantry)
+  4  Monolith gantry on a V2.4 frame (flying gantry)
+  5  Monolith gantry on a Trident frame (fixed gantry, moving bed)
+  0  New build - you provide the parts (type, size, wiring)
+```
 
-Either way the questions below are answerable from the hardware in front of you,
-and `--wizard` asks them on a terminal if you would rather be prompted.
+## Prebuilt: one number
+
+`--printer 1` (or `--printer voron-24`) is the whole machine question. The name
+decides the motion, which side of the frame the docks hang on and the dock mount,
+so nothing else is asked about the frame:
+
+```bash
+python configure.py --out ~/yudx-build --printer 1 \
+  --interface can --hydra <hydra-uuid>
+```
+
+## New build: your parts
+
+`--printer 0` for a machine that is not in the menu - your own frame, a
+conversion, or a CoreXY nobody has listed. The name is free text, so
+`--printer "VzBot 330"` works too, and the four questions below are what the
+menu would otherwise have answered for you:
+
+| Question | How to answer it from your own machine | The flag |
+|---|---|---|
+| **What motion?** | `[printer] kinematics` in your own `printer.cfg` | `--kinematics corexy` or `monolith` |
+| **How many XY motors?** | Count them: two (AB) or four (AWD). The package takes the same copy either way | `--xy-drive ab` or `awd` |
+| **How big is it?** | The build area on the spec sheet, `position_max` in your config, or a tape measure | `--size 350x350` |
+| **Where do the docks park?** | Does the whole gantry climb on its Z motors? Then the docks ride it. Does the bed rise while the gantry stays put? Then they bolt to the frame | `--dock-style gantry` or `fixed`; `--dock-mount` overrides |
+
+```bash
+python configure.py --out ~/yudx-build --printer 0 \
+  --kinematics corexy --xy-drive ab --size 350x350 --dock-style gantry \
+  --interface can --hydra <hydra-uuid>
+```
+
+The build area is what the dock row is checked against: eight 40 mm docks need
+at least 280 mm of X travel, and a row that cannot fit is reported before anything
+is installed.
+
+## Both paths: the wiring
 
 | Question | How to answer it from your own machine | The flag |
 |---|---|---|
 | **What sits on the carriage?** | Follow the YUDX extruder's stepper wires. If they run to the printer mainboard through the umbilical, nothing does. If they end at a small board on the carriage, that board does - and whether it is wired CAN or USB | `--toolhead-board none`, `can` or `usb` |
 | **Which bus is the Hydra on?** | The cable from the Hydra to the host: `can0` through an adapter, or USB | `--hydra-bus can` or `usb` |
-| **Where do the docks park?** | Does the whole gantry climb on its Z motors? Then the docks ride it. Does the bed rise while the gantry stays put? Then they bolt to the frame | `--dock-style gantry` or `fixed`; `--dock-mount` overrides |
-| **What motion?** | `[printer] kinematics` in your own `printer.cfg` | `--kinematics corexy` or `monolith` |
-| **How many XY motors?** | Count them: two (AB) or four (AWD). The package takes the same copy either way | `--xy-drive ab` or `awd` |
-| **How big is it?** | The build area on the spec sheet, `position_max` in your config, or a tape measure | `--size 350x350` |
 
-The build area is what the dock row is checked against: eight 40 mm docks need
-at least 280 mm of X travel, and a row that cannot fit is reported before anything
-is installed. No board, adapter or host is chosen here: whatever you already own
-fits, and the pins, MCU IDs and dock row come
-from your own config or your own board's pinout. When one of them is missing,
-the tool prints what it is, why the copy needs it and where to find it - in the
-terminal and in `BUILD_SHEET.txt`.
+No board, adapter or host is chosen here: whatever you already own fits, and the
+pins, MCU IDs and dock row come from your own config or your own board's pinout.
+When one of them is missing, the tool prints what it is, why the copy needs it and
+where to find it - in the terminal and in `BUILD_SHEET.txt`. Prefer being asked?
+`--wizard` prints the same menu and asks only what your answer left open.
 
 The answers are also four letters: `--build a`, `--build b`, `--build c`,
 `--build d`. `--list-builds` prints the four with the two choices behind each
@@ -59,37 +90,15 @@ and C; the wiring page has the pinouts, the fusing and the termination rules.
 Which firmware each board needs is in
 [Interfaces](interfaces.md#firmware-reminder).
 
-## Describe your machine
+### The dock mount, if yours is different
 
-Two flags describe the machine itself: the motion, and where the docks park.
-The other two questions - which board sits on the carriage, and which bus the
-Hydra is on - are the wiring, further up this page. Custom frames, modified kits
-and conversions are described on the command line, and that is the normal way in.
-The catalogue is a shortcut for machines somebody already named - it is not the
-list of machines the changer supports.
-
-### Your own build, or a conversion
-
-Most CoreXY and Monolith machines are not in any list. Two flags describe yours:
-
-```bash
-python configure.py --out ~/yudx-build --printer custom \
-  --kinematics monolith --dock-style gantry \
-  --interface can --hydra <hydra-uuid> --toolhead <carriage-board-uuid>
-```
-
-| Flag | Values | What it does |
-|---|---|---|
-| `--kinematics` | `corexy`, `monolith` | names the motion in the build summary |
-| `--dock-style` | `gantry`, `fixed` | sets the mount: `flying_gantry` or `fixed_gantry` |
-
-`--dock-mount` wins over both, so a flying-gantry machine with the docks on the
-front extrusion is `--dock-style gantry --dock-mount frame_front_top`. With neither
-flag it keeps the shipped `frame_front_top` default, and the run prints what it
-settled on:
+`--dock-mount` wins over `--dock-style`, so a flying-gantry machine with the
+docks on the front extrusion is `--dock-style gantry --dock-mount
+frame_front_top`. With neither flag it keeps the shipped `frame_front_top`
+default, and the run prints what it settled on:
 
 ```text
-machine: custom build - monolith kinematics, dock style gantry, mount flying_gantry
+machine: new build - AB XY motors, monolith kinematics, dock mount flying_gantry
 ```
 
 The same run writes `BUILD_SHEET.txt` into the output folder - your machine, your
@@ -109,43 +118,33 @@ Then, in this order
 Converting an existing printer is the same command plus the conversion pass on its
 own config, which is the section after this one.
 
-### A shortcut for the two machine flags
+### The menu is five names, not a list of supported printers
 
-No machine needs a name. If your motion and dock arrangement happen to match
-one of the four cells below, the shortcut saves you the two flags; it sets
-nothing else:
+| # | Machine | Motion | Docks |
+|---|---|---|---|
+| 1 | Voron 2.4 / Formbot 2.4 kit | corexy | ride the flying gantry, no dock height |
+| 2 | Voron Trident | corexy | fixed gantry, bed moves in Z, dock height absolute |
+| 3 | Sovol SV08 | corexy | ride the flying gantry, no dock height |
+| 4 | Monolith gantry on a V2.4 frame | monolith | ride the flying gantry, no dock height |
+| 5 | Monolith gantry on a Trident frame | monolith | fixed gantry, bed moves in Z, dock height absolute |
 
-| | `gantry` - docks ride the gantry that moves in Z | `fixed` - fixed gantry, bed moves in Z |
-|---|---|---|
-| `corexy` | `corexy-gantry` | `corexy-fixed` |
-| `monolith` | `monolith-gantry` | `monolith-fixed` |
-
-| Shortcut | Points at |
-|---|---|
-| `voron-24`, `sv08` | `corexy-gantry` |
-| `voron-trident` | `corexy-fixed` |
-| `monolith-24` | `monolith-gantry` |
-| `monolith-trident` | `monolith-fixed` |
-| `custom` | your own build, from the two flags above |
-
-```bash
-python configure.py --list-printers
-```
+Everything else is `--printer 0` and the four flags above, which is the normal way
+in. The four combinations keep keys of their own (`corexy-gantry`, `corexy-fixed`,
+`monolith-gantry`, `monolith-fixed`) for scripts, but they are answers, not menu
+items - nobody owns a printer called "corexy-fixed".
 
 Monolith is the Monolith3D gantry platform, which LDO sells as milled kits for a
-V2.4 frame and a Trident frame, so it appears in both columns. Bed-slingers,
+V2.4 frame and a Trident frame, so it appears in both rows. Bed-slingers,
 CoreXZ and delta machines are out of scope: the changer needs a CoreXY or Monolith
 gantry with either the gantry moving in Z or the bed doing it. Both AB (two XY
 motors) and AWD (four) are the same package; nothing here cares which.
 
-The file is validated as it loads: a kinematics outside `corexy` and `monolith`, a
-style outside `gantry` and `fixed`, or a mount that disagrees with the style stops
-the tool and names the entry.
-
 ### Naming one you will reuse
 
 Only if you want the machine to have a name and be reusable: one entry, no code.
-Copy this into `machines/printers.json` and `--printer` accepts it straight away.
+Copy this into `machines/printers.json`, add `"prebuilt": true` and it joins the
+menu with the next `--list-printers`; leave that line out and `--printer` still
+accepts the key for scripts. Either way the name works straight away.
 
 ```json
 "my-printer": {
@@ -205,8 +204,10 @@ All of them are in `python configure.py --help`. Nothing here needs a worksheet.
 | Flag | Default | What it does |
 |---|---|---|
 | `--out DIR` | required | where the finished copy is written; required unless `--list-printers` |
-| `--printer NAME` | `custom` | a profile from `machines/printers.json`; pre-fills the dock mount and style |
-| `--list-printers` | off | print every profile and the two motions, then exit |
+| `--printer NUMBER\|NAME` | `custom` | a menu number (`1`-`5`), a prebuilt name, or `0` for a new build |
+| `--list-printers` | off | print the menu - five prebuilt machines and a new build - then exit |
+| `--xy-drive ab\|awd` | `ab` | two or four XY motors: the copy is the same, and a new build records it on the sheet |
+| `--size XxY` | unset | build area in mm, e.g. `--size 350x350`; checks the dock row fits |
 | `--kinematics` | `corexy` | `corexy` or `monolith`; named in the summary and on the build sheet |
 | `--dock-style` | unset | `gantry` = docks ride the Z-moving gantry; `fixed` = fixed gantry, bed moves in Z |
 | `--dock-mount MOUNT` | preset, else `frame_front_top` | `flying_gantry`, `fixed_gantry` or `frame_front_top`; wins over `--dock-style` |
@@ -221,7 +222,7 @@ All of them are in `python configure.py --help`. Nothing here needs a worksheet.
 | `--toolhead-board` | from `--build` or `--interface` | `none`, `flylite` or `usb`; wins over both |
 | `--hydra-bus` | from `--build` or `--interface` | `can` or `usb`; wins over both |
 | `--list-builds` | off | print the four builds and what they leave out, then exit |
-| `--wizard` | off | ask the machine, dock style, build and IDs on a terminal, then run |
+| `--wizard` | off | print the menu, then ask only what your answer left open (new build: motion, XY motors, size, docks; both: wiring and IDs) |
 | `--hydra ID` | placeholder | Hydra CAN UUID, or its `/dev/serial/by-id/` path for USB |
 | `--toolhead ID` | placeholder | toolhead board CAN UUID or USB path; unused by `direct` |
 | `--pin NAME=VALUE` | none | fill one `__NAME__`; repeatable, and what you re-run with |

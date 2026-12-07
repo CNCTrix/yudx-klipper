@@ -128,6 +128,13 @@ def validate_machines(machines):
 MACHINES = load_machines()
 validate_machines(MACHINES)
 
+# The menu a person picks from is the real machines, then "new build". The
+# descriptor keys (corexy-gantry, monolith-fixed, ...) stay valid for scripts and
+# for --printer, but they are answers to a question, not printers anyone owns, so
+# they are not menu items.
+PREBUILT = [(key, machine) for key, machine in MACHINES.items()
+            if machine.get("prebuilt")]
+
 # Mainboard pin tables live in machines/boards.json: the changer's own pins are
 # the same on every machine with that board, so they should not be looked up by
 # hand. Every entry names where its pins come from.
@@ -184,25 +191,30 @@ def print_boards():
     print("in source; the tests check the entry's shape, not its wiring.")
 
 
+def build_menu():
+    """The numbered selection: prebuilt machines, then a new build."""
+    lines = []
+    for number, (key, machine) in enumerate(PREBUILT, start=1):
+        lines.append("  {}  {}".format(number, machine.get("label", key)))
+    lines.append("  0  New build - you provide the parts (type, size, wiring)")
+    return "\n".join(lines)
+
+
 def print_machines():
-    print("Machine profiles in {}".format(MACHINES_PATH.relative_to(
+    print("Machines in {}".format(MACHINES_PATH.relative_to(
         Path(__file__).resolve().parent)))
-    print("Kinematics: {}   Dock styles: {}".format(
-        ", ".join(KINEMATICS), ", ".join(DOCK_STYLES)))
     print("")
-    print("These are shortcuts, not the list of supported printers. Any other")
-    print("CoreXY name is accepted: --printer <your model> --xy-drive ab|awd")
-    print("--kinematics corexy|monolith --dock-style gantry|fixed --size 350x350.")
+    print("Prebuilt printers - motion, dock side and mount come with the name:")
+    print(build_menu())
     print("")
-    for key, machine in MACHINES.items():
-        style = machine.get("style")
-        print("  {:16} {}".format(key, machine.get("label", "")))
-        print("  {:16} kinematics: {:<10} dock style: {:<12} mount: {}".format(
-            "", machine.get("kinematics", "?"),
-            style or "you choose", machine.get("dock_mount") or "you choose"))
-        if machine.get("note"):
-            print("  {:16} {}".format("", machine["note"]))
-        print("")
+    print("Answer with the number or the name:")
+    print("  --printer 1                 Voron 2.4, docks on the gantry")
+    print("  --printer voron-trident     the same machine by name")
+    print("  --printer 0                 new build, described by the flags below")
+    print("")
+    print("A new build states the parts you have: --xy-drive ab|awd,")
+    print("--kinematics corexy|monolith, --dock-style gantry|fixed, --size 350x350.")
+    print("Any other CoreXY name is accepted and treated as a new build.")
 
 
 def build_mcu(interface, hydra, toolhead):
@@ -1144,30 +1156,21 @@ def run_wizard(args):
         reply = sys.stdin.readline().strip()
         return reply or str(default)
 
-    print("YUDX build wizard - the machine, then one folder.")
+    print("YUDX build wizard - pick the machine, then one folder.")
     print("")
-    machine = ask("printer: a preset from --list-printers, or any other CoreXY "
-                  "model, or custom",
-                  getattr(args, "machine_name", None) or args.printer)
-    if machine in MACHINES:
-        args.printer = machine
-        args.machine_name = machine
-        args.printer_unknown = False
-    elif machine.lower() in KINEMATICS:
-        args.printer = "custom"
-        args.kinematics = machine.lower()
-        args.machine_name = machine
-        args.printer_unknown = False
-    else:
-        # A model with no preset is not an error and not a dead end: it is a
-        # custom build that states the two facts a preset would have supplied.
-        args.printer = "custom"
-        args.machine_name = machine
-        args.printer_unknown = machine.strip().lower() != "custom"
-    if args.printer_unknown or args.printer == "custom":
-        if args.printer_unknown:
-            print("  {!r} has no preset here, so it is built as a custom CoreXY; "
-                  "two questions get the rest.".format(machine))
+    print(build_menu())
+    print("")
+    answer = ask("what are you building? a number, or your printer's name",
+                 getattr(args, "machine_name", None) or "0")
+    key, label = resolve_printer(answer)
+    if key is None:
+        print("  {!r} is not in the menu, so it is a new build from your own "
+              "parts.".format(answer))
+    args.printer = key or "custom"
+    args.printer_unknown = key is None
+    args.machine_name = label
+    if args.printer == "custom":
+        # A prebuilt name already answered these; a new build has to say them.
         if not args.kinematics:
             motion = ask("motion: corexy or monolith", "corexy").lower()
             if motion not in KINEMATICS:
@@ -1182,11 +1185,12 @@ def run_wizard(args):
         if not (args.travel_x and args.travel_y):
             args.travel_x, args.travel_y = parse_size(
                 ask("build area XxY in mm", "350x350"))
-    style = ask("docks: gantry (ride the Z gantry) or fixed (moving Z bed)",
-                args.dock_style or "gantry")
-    if style not in DOCK_STYLES:
-        raise SystemExit("Dock style must be gantry or fixed, got {!r}".format(style))
-    args.dock_style = style
+        style = ask("docks: gantry (ride the Z gantry) or fixed (moving Z bed)",
+                    args.dock_style or "gantry")
+        if style not in DOCK_STYLES:
+            raise SystemExit("Dock style must be gantry or fixed, got {!r}"
+                             .format(style))
+        args.dock_style = style
     build = ask("wiring: A direct/CAN, B CAN carriage board+CAN, C CAN carriage "
                 "board with a USB Hydra, D both USB", args.build or "b").lower()
     if build not in BUILDS:
@@ -1214,6 +1218,29 @@ def run_wizard(args):
     return args
 
 
+def resolve_printer(value):
+    """A menu number, a preset key or a model name -> (key, label).
+
+    key is None for a name with no preset: the caller builds it as a new build
+    and keeps the typed name on the sheet.
+    """
+    text = str(value).strip()
+    if text.isdigit():
+        number = int(text)
+        if number == 0:
+            return "custom", "new build"
+        if 1 <= number <= len(PREBUILT):
+            key = PREBUILT[number - 1][0]
+            return key, MACHINES[key].get("label", key)
+        raise SystemExit("There is no machine {}: the menu runs 0 to {} "
+                         "(--list-printers).".format(number, len(PREBUILT)))
+    if text in MACHINES:
+        return text, MACHINES[text].get("label", text)
+    if text.lower() in ("new", "new-build", "new_build"):
+        return "custom", "new build"
+    return None, text
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1236,12 +1263,12 @@ def main(argv=None):
                         help="X of the T0 dock centre (default 10)")
     parser.add_argument("--dock-y", type=float, default=0.0,
                         help="Y of the T0 dock centre (default 0)")
-    parser.add_argument("--printer", default="custom",
-                        help="the machine you are adding the changer to. Any name "
-                             "is accepted: a preset key from machines/printers.json "
-                             "pre-fills the dock mount and style, and a model with "
-                             "no preset is a custom build described by --xy-drive, "
-                             "--kinematics, --dock-style and --size")
+    parser.add_argument("--printer", default="custom", metavar="NUMBER|NAME",
+                        help="which machine you have: a number from the menu "
+                             "(--list-printers), a prebuilt name such as "
+                             "voron-24, or 0 for a new build. A name that is not "
+                             "in the menu is a new build too, described by "
+                             "--xy-drive, --kinematics, --dock-style and --size")
     parser.add_argument("--list-printers", action="store_true",
                         help="print the machine profiles and exit")
     parser.add_argument("--mainboard", metavar="NAME",
@@ -1349,19 +1376,22 @@ def main(argv=None):
     if args.out is None:
         parser.error("--out is required")
     # A printer name is a label, not a requirement: a model with no preset is a
-    # custom build, and every fact about it comes from a flag, --from-config or
-    # the wizard. Refusing the name would turn the list into the scope.
-    args.machine_name = args.printer
-    args.printer_unknown = args.printer not in MACHINES
+    # new build, and every fact about it comes from a flag, --from-config or the
+    # wizard. Refusing the name would turn the menu into the scope.
+    key, label = resolve_printer(args.printer)
+    args.printer_unknown = key is None
     if args.printer_unknown:
-        close = difflib.get_close_matches(args.printer, sorted(MACHINES), n=1)
-        print("note: {!r} has no preset in machines/printers.json, so nothing is "
-              "assumed about its motion or dock style: they come from the flags, "
+        close = difflib.get_close_matches(label, [name for name, _ in PREBUILT],
+                                          n=1)
+        print("note: {!r} is not in the menu, so it is built as a new build: "
+              "motion, XY motors and build area come from the flags, "
               "--from-config or --wizard.{}".format(
-                  args.machine_name,
+                  label,
                   " Did you mean --printer {}?".format(close[0]) if close else ""),
               file=sys.stderr)
-        args.printer = "custom"
+        key = "custom"
+    args.printer = key
+    args.machine_name = label
     if args.size:
         size = parse_size(args.size)
         args.travel_x = args.travel_x or size[0]

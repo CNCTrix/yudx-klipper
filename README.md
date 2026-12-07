@@ -190,15 +190,15 @@ Steps 4 to 8 of the twelve, with the exact clicks, files and commands.
    filled-in copy — it also does step 6:
 
    ```bash
-   python configure.py --out ~/yudx-install \
-       --printer custom --kinematics corexy --dock-style gantry \
+   python configure.py --out ~/yudx-install --printer 1 \
        --interface can --hydra <uuid> --toolhead <uuid> \
        --dock-x 10 --dock-y 200 --pitch 40 \
        --pin PROBE_PIN=toolhead:gpio22
    ```
 
-   `--kinematics` and `--dock-style` are the machine; `--list-printers` shows the
-   named shortcuts. It lists any placeholder you have not supplied and exits
+   `--list-printers` prints the menu: five prebuilt machines, or `0` for a new
+   build described by `--kinematics`, `--xy-drive`, `--size` and `--dock-style`.
+   It lists any placeholder you have not supplied and exits
    non-zero while one remains, so it can run in a script, and it writes
    `BUILD_SHEET.txt` next to the configs - machine, open placeholders, install
    order - for the steps below.

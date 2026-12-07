@@ -130,6 +130,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R109 | 2026-12-07 | this entry | The scope is stated and enforced as CoreXY only, AB (2 XY motors) or AWD (4); a config with no kinematics line is reported as missing instead of being called Cartesian |
 | R110 | 2026-12-07 | this entry | `Virtual Testing/variants.py` and a CI matrix: the package loads in virtual Klipper on AB and AWD XY, on a gantry or a fixed gantry, with quad gantry leveling, z tilt, bed mesh, screws tilt adjust or no leveling at all |
 | R111 | 2026-12-07 | this entry | Any CoreXY printer name is accepted - a preset fills the dock mount, an unknown model is a custom build - and a custom frame states its motion, XY motors and build area with `--kinematics`, `--xy-drive` and `--size` |
+| R112 | 2026-12-07 | this entry | One menu: five prebuilt printers or a new build from the parts you have - `--printer 1` to `5`, or `0` and four flags - and the wizard asks a prebuilt only the wiring and the IDs |
 
 ---
 
@@ -2355,3 +2356,33 @@ reports that the row does not fit; `--size huge` is refused with the format.
 120 unit tests pass (three new, one rewritten: the old test asserted that an
 unknown printer name was refused, which is the behaviour this revision removes),
 and the 31-run variable matrix is still 31/31. Not verified: hardware.
+
+## R112 - One menu: a prebuilt printer or a new build (`configure.py`, 2026-12-07)
+
+R111 accepted every name but left the reader with ten keys where five are machines
+and five are answers ("corexy-fixed" is not a printer anyone owns), and the start
+page still opened with a six-row question table before saying which machine it was
+about. That is the difficulty this revision removes: one numbered choice, then only
+what that choice leaves open.
+
+- **`machines/printers.json`** marks the five real machines `"prebuilt": true`.
+  The four combination keys stay valid for scripts but are no longer menu items.
+- **`--list-printers`** prints that menu: `1` Voron 2.4, `2` Voron Trident, `3`
+  SV08, `4` Monolith on a 2.4 frame, `5` Monolith on a Trident frame, `0` new
+  build.
+- **`--printer`** takes the number, the name, or `0`. A number outside the menu is
+  refused with the range; any other name is still a new build and says so once.
+- **The wizard** prints the same menu and asks a prebuilt only the wiring and the
+  IDs. A new build is asked motion, XY motors, build area and dock side.
+- **`docs/start.md`** is now built around the choice: the menu, "Prebuilt: one
+  number", "New build: your parts" (four flags), then the wiring table both paths
+  share. `README.md` step 4 uses `--printer 1`.
+
+Verified by hand: the menu prints five machines and a new build; `--printer 1`
+writes a sheet with `printer: Voron 2.4 ...`, `dock mount: flying_gantry`;
+`--printer 0 --xy-drive awd --size 300x300` writes `printer: new build`,
+`XY drive: AWD (4 motors)`, `build area: 300 x 300 mm`; `--printer 9` is refused
+with `menu runs 0 to 5`; the wizard answered only with `2`, `c` and two IDs writes
+a Voron Trident sheet with `fixed_gantry` and consumes no further answers.
+124 unit tests pass (four new, one rewritten to test the menu instead of the old
+key list) and the 31-run variable matrix is still 31/31. Not verified: hardware.

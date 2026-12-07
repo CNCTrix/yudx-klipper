@@ -38,38 +38,43 @@
   },
 
   "voron-24": {
+    "prebuilt": true,
     "label": "Voron 2.4 / Formbot 2.4 kit (CoreXY, docks on the gantry)",
     "kinematics": "corexy",
     "style": "gantry",
     "dock_mount": "flying_gantry",
-    "note": "shortcut for corexy-gantry"
+    "note": "docks ride the flying gantry, so no dock height is needed"
   },
   "voron-trident": {
+    "prebuilt": true,
     "label": "Voron Trident (CoreXY, fixed gantry, moving bed)",
     "kinematics": "corexy",
     "style": "fixed",
     "dock_mount": "fixed_gantry",
-    "note": "shortcut for corexy-fixed"
+    "note": "fixed gantry, bed moves in Z, so the dock height is absolute"
   },
   "sv08": {
+    "prebuilt": true,
     "label": "Sovol SV08 (CoreXY, docks on the gantry)",
     "kinematics": "corexy",
     "style": "gantry",
     "dock_mount": "flying_gantry",
-    "note": "shortcut for corexy-gantry"
+    "note": "gantry machine: measure the dock clearance on your own frame"
   },
   "monolith-24": {
+    "prebuilt": true,
     "label": "Monolith gantry on a V2.4 frame (flying gantry)",
     "kinematics": "monolith",
     "style": "gantry",
     "dock_mount": "flying_gantry",
-    "note": "shortcut for monolith-gantry"
+    "note": "Monolith motion on a 2.4 frame, docks ride the gantry"
   },
   "monolith-trident": {
+    "prebuilt": true,
     "label": "Monolith gantry on a Trident frame (fixed gantry, moving bed)",
     "kinematics": "monolith",
     "style": "fixed",
     "dock_mount": "fixed_gantry",
-    "note": "shortcut for monolith-fixed"
+    "note": "Monolith motion on a Trident frame, dock height absolute"
   }
 }

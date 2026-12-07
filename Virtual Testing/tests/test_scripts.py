@@ -205,14 +205,46 @@ class _FakeStdin:
 
 class ConfigureTests(unittest.TestCase):
 
-    def test_every_machine_profile_is_listed(self):
+    def test_the_menu_offers_prebuilt_or_new_build(self):
+        """One numbered list: real machines, then a new build from your parts."""
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
             code = configure.main(["--list-printers"])
         self.assertEqual(code, 0)
         printed = buffer.getvalue()
-        for key in configure.MACHINES:
-            self.assertIn(key, printed)
+        for number, (key, machine) in enumerate(configure.PREBUILT, start=1):
+            self.assertIn("{}  {}".format(number, machine["label"]), printed)
+        self.assertIn("  0  New build", printed)
+        # The descriptor keys still resolve, they are just not menu items.
+        self.assertEqual(configure.resolve_printer("corexy-fixed")[0],
+                         "corexy-fixed")
+
+    def test_a_menu_number_selects_a_prebuilt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "one"
+            configure.main(["--out", str(out), "--printer", "1",
+                            "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("printer: Voron 2.4", sheet)
+        self.assertIn("dock mount: flying_gantry", sheet)
+
+    def test_zero_is_a_new_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "zero"
+            configure.main(["--out", str(out), "--printer", "0",
+                            "--xy-drive", "awd", "--size", "300x300",
+                            "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("printer: new build", sheet)
+        self.assertIn("XY drive: AWD (4 motors)", sheet)
+        self.assertIn("build area: 300 x 300 mm", sheet)
+
+    def test_a_number_outside_the_menu_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "x"), "--printer", "9",
+                                "--hydra", HYDRA_ID])
+        self.assertIn("menu runs 0 to", str(caught.exception))
 
     def test_any_printer_name_is_a_custom_build(self):
         """A model with no preset is described by flags, not refused."""
@@ -223,7 +255,7 @@ class ConfigureTests(unittest.TestCase):
                                 "--printer", "not-a-printer",
                                 "--interface", "direct", "--hydra", HYDRA_ID])
         message = buffer.getvalue()
-        self.assertIn("no preset", message)
+        self.assertIn("not in the menu", message)
         self.assertIn("not-a-printer", message)
 
     def test_a_custom_build_records_its_drive_and_size(self):
@@ -567,8 +599,25 @@ class ConfigureTests(unittest.TestCase):
                                 "--hydra", "/dev/serial/by-id/usb-Hydra-if00"])
             self.assertIn("CAN UUID", str(caught.exception))
 
+    def test_the_wizard_asks_a_prebuilt_fewer_questions(self):
+        """A prebuilt name answers the motion and dock questions for you."""
+        answers = ["2", "c", "/dev/serial/by-id/usb-Hydra-if00", TOOLHEAD_ID]
+        fake = _FakeStdin([answer + chr(10) for answer in answers])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "prebuilt"
+            real = sys.stdin
+            sys.stdin = fake
+            try:
+                configure.main(["--wizard", "--out", str(out)])
+            finally:
+                sys.stdin = real
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("printer: Voron Trident", sheet)
+        self.assertIn("dock mount: fixed_gantry", sheet)
+        self.assertEqual(fake.lines, [])
+
     def test_wizard_asks_and_applies_the_answers(self):
-        answers = ["monolith", "awd", "350x350", "fixed", "c",
+        answers = ["0", "monolith", "awd", "350x350", "fixed", "c",
                    "/dev/serial/by-id/usb-Hydra-if00", TOOLHEAD_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         with tempfile.TemporaryDirectory() as tmp:
