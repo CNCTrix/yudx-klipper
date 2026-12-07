@@ -110,6 +110,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R86 | 2026-12-07 | `v0.1.0-test` | Ship `PRINT_START` / `PRINT_END` aliases so generated and Voron configs keep working after conversion |
 | R87 | 2026-12-07 | `v0.1.0-test` | Intake step: read any printer.cfg into `machine.json`, build from it, and refuse a conversion that would remove a motor |
 | R88 | 2026-12-07 | `v0.1.0-test` | Fewer than eight tools now really drops the unused tool files, and the sheet says whether the dock row fits the machine's travel |
+| R89 | 2026-12-07 | `v0.1.0-test` | Intake fixes: include goes to the `[printer]` file, inventory matches the converter, includes are followed, Y fit and manifest intake |
 
 ---
 
@@ -1671,3 +1672,36 @@ Verified: 66 unit tests (four new: a four-tool copy carries only four tool files
 and no `[extruder4]`, a row that does not fit is reported, one that fits says so,
 and travel is read from the config), plus a real `--tools 4` run. Not verified:
 hardware.
+
+## R89 — The intake stops lying, in four places (2026-12-07, no tag move)
+
+Four failures found by running the tools on real shapes instead of fixtures.
+
+1. **A config not named `printer.cfg` never got the changer.** The converter only
+   appended `[include toolchanger/*.cfg]` when the output file was called
+   `printer.cfg`; handing it `mymachine.cfg` produced a copy with no include and a
+   report that said nothing about it. It now finds the file that holds `[printer]`
+   and writes the include there, and the report names that file.
+2. **The inventory contradicted the converter.** A hotend wired to the mainboard
+   (no toolhead board) was reported as "nothing replaced" while the converter
+   disabled `[extruder]` and `[fan]` as sections the package defines. The list is
+   now the converter's own list, with a reason per section: on the stock toolhead
+   board, or defined by the changer.
+3. **`[include]` was not followed.** Passing a single `printer.cfg` read that file
+   only, so a machine whose leveling and macros live in included files looked like
+   it had no gantry leveling. Includes inside the config folder are resolved and
+   read, with a cycle guard and no walking outside the folder.
+4. **`--out` could sit inside the source.** A converted copy in the source folder
+   was converted again on the next run; it is refused now.
+
+Also: the fit check reads Y as well as X, so a diagonal row (`--pitch-y`) is
+checked against `position_max` of both axes; and `--from-config` accepts a bundle
+`manifest.json` from `CNCTrix/corexy-klipper-config-gen`, which makes the join a
+record rather than a re-parse. AWD from a manifest carries a note that the extra
+X/Y motors must stay on the mainboard, because the changer removes that board.
+
+Verified: 72 unit tests (six new: include target, `--out` inside source, a
+mainboard hotend listed as replaced, includes followed from a single-file source,
+the Y fit check, and a generated manifest accepted). Real runs: `mymachine.cfg`
+now gets the include, a 6-tool install writes 15 files and names the two tool
+files it skipped, `--tools 9` is still refused. Not verified: hardware.

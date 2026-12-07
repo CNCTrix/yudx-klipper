@@ -739,6 +739,30 @@ step_pin: toolhead:gpio9
         data = self.analyse(self.AB)
         self.assertEqual(data["mcus"], ["mcu", "toolhead"])
 
+    def test_an_included_file_is_read_too(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "quad.cfg").write_text(
+                "[quad_gantry_level]\ngantry_corners: -60,-10\n\n"
+                "[stepper_z1]\nstep_pin: PA3\n", encoding="utf-8")
+            printer = base / "printer.cfg"
+            printer.write_text(
+                "[mcu]\nserial: /dev/serial/by-id/x\n\n[printer]\n"
+                "kinematics: corexy\n\n[include quad.cfg]\n",
+                encoding="utf-8")
+            data = inspect_config.analyse(printer)
+        self.assertEqual(len(data["files"]), 2)
+        self.assertEqual(data["dock_style"], "gantry")
+        self.assertEqual(data["z_motors"], 1)
+
+    def test_a_mainboard_hotend_is_still_listed_as_replaced(self):
+        data = self.analyse(
+            "[mcu]\nserial: /dev/serial/by-id/x\n\n[printer]\nkinematics: corexy\n\n"
+            "[extruder]\nstep_pin: PA0\n\n[fan]\npin: PA1\n")
+        self.assertIn("extruder", data["removed"])
+        self.assertEqual(data["removed_reasons"]["extruder"], "the changer defines it")
+        self.assertIn("fan", data["removed"])
+
     def test_travel_is_read_for_the_fit_check(self):
         self.assertEqual(self.analyse(self.AB)["x_travel"], 300.0)
         self.assertIsNone(self.analyse(self.AB)["y_travel"])
@@ -789,6 +813,34 @@ class ConverterGuardTests(unittest.TestCase):
             code = convert.main([str(src), "--out", str(out), "--dry-run"])
             self.assertEqual(code, 0)
             self.assertFalse(out.exists())
+
+    def test_the_include_goes_into_the_file_with_printer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in"
+            src.mkdir()
+            main = src / "mymachine.cfg"
+            main.write_text("[printer]\nkinematics: corexy\n\n[extruder]\n"
+                            "step_pin: PA0\n", encoding="utf-8")
+            (src / "macros.cfg").write_text("[gcode_macro X]\ngcode:\n  G28\n",
+                                            encoding="utf-8")
+            out = Path(tmp) / "copy"
+            convert.main([str(src), "--out", str(out)])
+            self.assertIn("[include toolchanger/*.cfg]",
+                          (out / "mymachine.cfg").read_text(encoding="utf-8"))
+            self.assertNotIn("[include toolchanger/*.cfg]",
+                             (out / "macros.cfg").read_text(encoding="utf-8"))
+            self.assertIn("mymachine.cfg",
+                          (out / "CONVERSION_REPORT.txt").read_text(encoding="utf-8"))
+
+    def test_out_inside_the_source_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in"
+            src.mkdir()
+            (src / "printer.cfg").write_text("[printer]\nkinematics: corexy\n",
+                                            encoding="utf-8")
+            with self.assertRaises(SystemExit) as caught:
+                convert.main([str(src), "--out", str(src / "copy")])
+        self.assertIn("inside", str(caught.exception))
 
     def test_the_copy_goes_where_it_is_told(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -877,7 +929,34 @@ class FromConfigTests(unittest.TestCase):
                             "--tools", "8", "--pitch", "40", "--dock-x", "10"])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("do not fit", sheet)
-        self.assertIn("travels X0..200.0", sheet)
+        self.assertIn("X: the row spans 10.0..290.0 but the machine travels 0..200.0",
+                      sheet)
+
+    def test_a_diagonal_row_is_checked_on_y_as_well(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp, x_travel=300.0, y_travel=200.0)
+            out = Path(tmp) / "install"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--interface", "direct", "--hydra", HYDRA_ID,
+                            "--tools", "8", "--pitch", "10", "--pitch-y", "40"])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("Y: the row spans", sheet)
+
+    def test_a_generated_manifest_is_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "manifest.json"
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "selection": {"printer": "flying_gantry", "xy_drive": "ab",
+                              "z_motors": 4, "board": "octopus_v1_1",
+                              "build_area_mm": {"x": "300", "y": "300"}},
+            }), encoding="utf-8")
+            out = Path(tmp) / "install"
+            configure.main(["--out", str(out), "--from-config", str(manifest),
+                            "--interface", "direct", "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("bundle manifest", sheet)
+        self.assertIn("inside this machine's X travel (300.0 mm)", sheet)
 
     def test_a_row_that_fits_says_so(self):
         with tempfile.TemporaryDirectory() as tmp:

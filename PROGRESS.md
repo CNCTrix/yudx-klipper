@@ -55,7 +55,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Known limits / bugs
 
-- CI gates the 62 unit tests in `Virtual Testing/tests/` first (R87), then dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test. All pass locally on Python 3.15.2; it still says nothing about heat, motion, CAN or fuses. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
+- CI gates the 72 unit tests in `Virtual Testing/tests/` first (R89), then dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test. All pass locally on Python 3.15.2; it still says nothing about heat, motion, CAN or fuses. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
 - A second, docs-only tag was folded back into `v0.1.0-test` before anything was
   sent: one tag, one release, one name, and the settings never differed (R60).
 - This workspace has Python 3.15 but no WSL, Docker or gcc/make (GitHub access arrived later - see the next bullet). `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
@@ -80,6 +80,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - R88: fewer than eight tools really drops `tool_N.cfg` above `--tools` (a 4-tool
   copy used to carry `[extruder4..7]` on live Hydra heaters); the build sheet now
   says whether the dock row fits the machine's X travel. 66 tests.
+- R89: the include goes into the file holding `[printer]` (any other name shipped
+  with no changer); the inventory's "replaces" list is now the converter's own and
+  follows `[include]` chains; `--out` inside the source is refused; the fit check
+  covers Y; `--from-config` accepts the sibling generator's `manifest.json`.
 
 ## Exact next step
 

@@ -130,7 +130,19 @@ def comment_block(block_lines):
     return result
 
 
-def convert_text(text, dest, targets, stock, report):
+def include_target(files, texts):
+    """The file the include belongs in: the one that holds [printer].
+
+    A printer's main file is not always called printer.cfg, and looking only for
+    that name left the copy without the include and without a word in the report.
+    """
+    for src in files:
+        if re.search(r"^\s*\[printer\]", texts[src], re.MULTILINE):
+            return src
+    return files[0]
+
+
+def convert_text(text, dest, targets, stock, report, add_include=False):
     """The converted text and the section names it disabled.
 
     Nothing is written here: main() plans every file first, so a conversion that
@@ -184,7 +196,7 @@ def convert_text(text, dest, targets, stock, report):
             cleaned.append(line)
     out = cleaned
 
-    if dest.name == "printer.cfg":
+    if add_include:
         if not any(INCLUDE_MARKER in line for line in out):
             out.append("\n" + INCLUDE_MARKER + "\n")
             report.append("{}: added {}".format(shown(dest), INCLUDE_MARKER))
@@ -192,11 +204,17 @@ def convert_text(text, dest, targets, stock, report):
     return "".join(out), disabled
 
 
-def convert_file(src, dest, targets, stock, report):
-    """Convert one file to disk and return what was disabled."""
-    text, disabled = convert_text(
-        src.read_text(encoding="utf-8", errors="replace"), dest, targets, stock,
-        report)
+def convert_file(src, dest, targets, stock, report, add_include=None):
+    """Convert one file to disk and return what was disabled.
+
+    add_include=None decides it from the file itself, for callers that hand over
+    a single config; main() passes the file it chose across the whole set.
+    """
+    raw = src.read_text(encoding="utf-8", errors="replace")
+    if add_include is None:
+        add_include = bool(re.search(r"^\s*\[printer\]", raw, re.MULTILINE))
+    text, disabled = convert_text(raw, dest, targets, stock, report,
+                                  add_include=add_include)
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(text, encoding="utf-8")
     return disabled
@@ -245,12 +263,23 @@ def main(argv=None):
         sys.argv[1:] if argv is None else argv)
     if not source.exists():
         raise SystemExit("Not found: {}".format(source))
+    if source.is_dir():
+        try:
+            output.relative_to(source)
+        except ValueError:
+            pass
+        else:
+            raise SystemExit("--out {} is inside {}. A converted copy in the source "
+                             "folder would be converted again next run; write it "
+                             "somewhere else.".format(output, source))
 
     targets = our_section_names() | EXTRA_TARGETS
     files = sorted(source.rglob("*.cfg")) if source.is_dir() else [source]
     if not files:
         raise SystemExit("No .cfg files found in {}".format(source))
     stock = collect_stock_mcus(files)
+    texts = {src: src.read_text(encoding="utf-8", errors="replace") for src in files}
+    include_file = include_target(files, texts)
 
     report = []
     plans = []
@@ -260,8 +289,8 @@ def main(argv=None):
         # copy after the file instead of writing onto the output folder.
         dest = output / (src.name if source.is_file() else src.relative_to(source))
         text, removed = convert_text(
-            src.read_text(encoding="utf-8", errors="replace"), dest, targets,
-            stock, report)
+            texts[src], dest, targets, stock, report,
+            add_include=(src == include_file))
         plans.append((dest, text))
         disabled.extend(removed)
 

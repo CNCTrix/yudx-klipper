@@ -58,8 +58,47 @@ def state(text, key):
     return "set"
 
 
+def resolve_includes(path, base):
+    """Files an [include] line points at, inside this config only."""
+    found = []
+    text = path.read_text(encoding="utf-8", errors="replace")
+    for line in text.splitlines():
+        match = INCLUDE.match(line)
+        if not match:
+            continue
+        pattern = match.group(1).strip().strip('"')
+        if pattern.startswith("config/"):
+            pattern = pattern[len("config/"):]
+        try:
+            candidates = sorted(base.glob(pattern)) if any(
+                char in pattern for char in "*?") else [base / pattern]
+        except (ValueError, OSError):
+            continue
+        for candidate in candidates:
+            try:
+                resolved = candidate.resolve()
+                resolved.relative_to(base.resolve())
+            except (ValueError, OSError):
+                continue
+            if resolved.suffix.lower() == ".cfg" and resolved.is_file():
+                found.append(resolved)
+    return found
+
+
 def read_sections(source):
-    files = sorted(source.rglob("*.cfg")) if source.is_dir() else [source]
+    base = source if source.is_dir() else source.parent
+    roots = sorted(base.rglob("*.cfg")) if source.is_dir() else [source]
+    files = []
+    queue = list(roots)
+    seen = set()
+    while queue and len(files) < 200:
+        path = queue.pop(0)
+        key = path.resolve()
+        if key in seen:
+            continue
+        seen.add(key)
+        files.append(path)
+        queue.extend(resolve_includes(path, base))
     sections = {}
     order = []
     includes = []
@@ -81,7 +120,7 @@ def read_sections(source):
                 order.append(name)
     return {
         "files": files,
-        "base": source if source.is_dir() else source.parent,
+        "base": base,
         "sections": sections,
         "order": order,
         "includes": includes,
@@ -177,17 +216,20 @@ def analyse(source):
 
     mcus = all_mcus(sections)
     stock = stock_mcus(sections)
-    removed = []
+    reasons = {}
     for mcu in stock:
         pattern = re.compile(r"\b" + re.escape(mcu) + r":")
         for name, body in sections.items():
             if name in ("mcu " + mcu,) or pattern.search(body):
-                if name not in removed:
-                    removed.append(name)
-    motion_risk = sorted(name for name in removed if MOTION.match(name))
-
+                reasons.setdefault(name, "on the stock toolhead board")
     ours = cc.our_section_names() | cc.EXTRA_TARGETS
     clashes = sorted(name for name in sections if name in ours)
+    for name in clashes:
+        # The converter replaces these whatever MCU they use, so the inventory
+        # has to say so: a mainboard wired hotend is still replaced.
+        reasons.setdefault(name, "the changer defines it")
+    removed = sorted(reasons)
+    motion_risk = sorted(name for name in removed if MOTION.match(name))
 
     changer = [line for line in data["includes"]
                if "toolchanger" in line.lower() or "yudx" in line.lower()]
@@ -239,7 +281,8 @@ def analyse(source):
         "probe": probe_name(sections),
         "heaters": heater,
         "fans": fans,
-        "removed": sorted(removed),
+        "removed": removed,
+        "removed_reasons": reasons,
         "motion_risk": motion_risk,
         "clashes": clashes,
         "changer_found": changer,
@@ -311,17 +354,14 @@ def write_report(data):
     add("What the changer replaces")
     if data["removed"]:
         for name in data["removed"]:
-            add("  [{}]".format(name))
+            add("  [{}]  ({})".format(
+                name, data.get("removed_reasons", {}).get(name, "replaced")))
     else:
-        add("  nothing: no stock toolhead board found")
+        add("  nothing: this config has no section the changer defines")
     add("")
     add("What it keeps")
-    kept = [name for name in data["clashes"] if name not in data["removed"]]
     add("  every stepper, carriage, endstop and motor section")
     add("  dock row and offsets: yours to measure (SET_DOCK_ROW)")
-    if kept:
-        add("  sections shared with this package: {} (the converted copy "
-            "comments these out)".format(", ".join(kept)))
     add("")
     add("Problems")
     if data["out_of_scope"]:

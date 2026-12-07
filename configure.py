@@ -341,17 +341,31 @@ def row_extent(args):
     return min(args.dock_x, far), max(args.dock_x, far)
 
 
-def travel_problem(args):
-    """Say so when the row cannot fit on the machine, instead of letting it fail."""
-    travel = (getattr(args, "detected", None) or {}).get("x_travel")
+def axis_problem(args, axis, travel):
+    """One axis of the fit check; a diagonal row has to fit both."""
     if not travel:
         return None
-    low, high = row_extent(args)
+    start = args.dock_x if axis == "x" else args.dock_y
+    pitch = args.pitch if axis == "x" else args.pitch_y
+    far = start + pitch * (args.tools - 1)
+    low, high = min(start, far), max(start, far)
     if low < 0 or high > float(travel):
-        return ("the row spans X{:.1f}..X{:.1f} but this machine travels X0..{}; "
-                "{} tools at pitch {} do not fit, so use fewer tools or a "
-                "shorter pitch".format(low, high, travel, args.tools, args.pitch))
+        return ("{}: the row spans {:.1f}..{:.1f} but the machine travels 0..{}"
+                .format(axis.upper(), low, high, travel))
     return None
+
+
+def travel_problem(args):
+    """Say so when the row cannot fit on the machine, instead of letting it fail."""
+    detected = getattr(args, "detected", None) or {}
+    problems = [text for text in (
+        axis_problem(args, "x", detected.get("x_travel")),
+        axis_problem(args, "y", detected.get("y_travel"))) if text]
+    if not problems:
+        return None
+    return ("{} tools at pitch X{} Y{} do not fit: {}. Use fewer tools or a "
+            "shorter pitch.".format(args.tools, args.pitch, args.pitch_y,
+                                    "; ".join(problems)))
 
 
 def dock_z_label(args):
@@ -373,9 +387,48 @@ def load_detection(path):
         raise SystemExit("--from-config: no machine.json at {}. Run inspect_config.py "
                          "on the printer config first.".format(path))
     try:
-        return json.loads(path.read_text(encoding="utf-8")), path
+        data = json.loads(path.read_text(encoding="utf-8"))
     except ValueError as error:
         raise SystemExit("{} is not valid JSON: {}".format(path, error))
+    return normalise_detection(data, path), path
+
+
+def normalise_detection(data, path):
+    """Our machine.json, or a bundle manifest.json from the sibling generator.
+
+    The generator knows the same facts, so a generated machine can feed this
+    intake without emitting printer.cfg first and having it re-parsed.
+    """
+    if "selection" not in data:
+        return data
+    selection = data.get("selection") or {}
+    area = selection.get("build_area_mm") or {}
+
+    def number(value):
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+
+    drive = (selection.get("xy_drive") or "ab").lower()
+    return {
+        "source": str(path),
+        "files": [str(path)],
+        "kind": "manifest",
+        "kinematics": "corexy",
+        "dock_style": None,
+        "dock_mount": None,
+        "xy_drive": drive,
+        "xy_motors": 2 if drive == "ab" else 4,
+        "z_motors": selection.get("z_motors"),
+        "x_travel": number(area.get("x")),
+        "y_travel": number(area.get("y")),
+        "removed": [],
+        "verdict": "ready",
+        "out_of_scope": None,
+        "note": ("AWD: the changer removes the toolhead board, so keep both extra "
+                 "X/Y motors on the mainboard" if drive == "awd" else None),
+    }
 
 
 def write_build_sheet(out, args, style, remaining, argv):
@@ -402,8 +455,11 @@ def write_build_sheet(out, args, style, remaining, argv):
     if detected:
         add("")
         add("Detected from your config")
-        add("  read: {} ({} file(s))".format(detected.get("source", "?"),
-                                           len(detected.get("files", []))))
+        add("  read: {} ({} file(s)){}".format(
+            detected.get("source", "?"), len(detected.get("files", [])),
+            " - bundle manifest" if detected.get("kind") == "manifest" else ""))
+        if detected.get("note"):
+            add("  note: {}".format(detected["note"]))
         add("  XY drive: {} ({} motors)   Z motors: {}".format(
             detected.get("xy_drive", "?"), detected.get("xy_motors", "?"),
             detected.get("z_motors", "?")))
@@ -732,6 +788,8 @@ def main(argv=None):
                       args.detected.get("xy_drive"),
                       args.detected.get("xy_motors"),
                       args.detected.get("source")))
+        if args.detected.get("note"):
+            print("  note: {}".format(args.detected["note"]), file=sys.stderr)
 
     if args.dock_z is None and args.dock_mount != "flying_gantry":
         print("warning: no --dock-z, so the copy has no dock height; run "

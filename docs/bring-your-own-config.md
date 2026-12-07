@@ -23,8 +23,11 @@ python "Printer Config Converter/inspect_config.py" ~/printer_data/config
 ```
 
 It writes `Printer Config Converter/inspection/MACHINE_INVENTORY.txt` and
-`machine.json`, and changes nothing. The inventory answers the questions the
-changer would otherwise ask you:
+`machine.json`, and changes nothing. It follows `[include]` lines inside the same
+_config folder_, so a config split across files is read whole, and its "replaces"
+list is the same list the converter acts on — including a hotend wired to the
+mainboard rather than to a toolhead board. The inventory answers the questions
+the changer would otherwise ask you:
 
 | It reports | Read from |
 |---|---|
@@ -48,7 +51,10 @@ inventory can be pasted into an issue.
 python "Printer Config Converter/convert_config.py" ~/printer_data/config --out ~/yudx-copy
 ```
 
-Add `--dry-run` to see every change without writing anything.
+Add `--dry-run` to see every change without writing anything. The include is
+added to whichever file holds `[printer]`, not to a file assumed to be called
+`printer.cfg`; `--out` refuses to sit inside the source folder, so a second run
+cannot convert its own output.
 
 The conversion is **refused** when removing the stock toolhead board would also
 remove a stepper, a carriage or its TMC block. That happens on an AWD machine
@@ -67,7 +73,9 @@ python configure.py --from-config "Printer Config Converter/inspection/machine.j
 
 `--from-config` fills the kinematics and dock style from the inventory and writes
 a **Detected from your config** block into `BUILD_SHEET.txt`, so the sheet says
-where the machine description came from. Explicit flags still win. An inventory
+where the machine description came from. It also accepts a bundle `manifest.json`
+from `CNCTrix/corexy-klipper-config-gen`, so a generated machine feeds the same
+intake without emitting `printer.cfg` first. Explicit flags still win. An inventory
 that stopped (motion risk, a changer already installed) or an out-of-scope
 machine (a bed-slinger, a delta) is refused here too.
 
