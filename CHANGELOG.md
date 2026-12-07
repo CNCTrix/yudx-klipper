@@ -95,6 +95,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R71 | 2026-12-06 | `v0.1.0-test` | Milestones are checkpoints and steps are the work; no more bracket cross-references |
 | R72 | 2026-12-06 | `v0.1.0-test` | Form opened signed in and filled with dummy values: nothing submitted, one truncated option fixed |
 | R73 | 2026-12-07 | `v0.1.0-test` | A sample report was filed through the form with dummy values, then closed |
+| R74 | 2026-12-07 | `v0.1.0-test` | Converter run on all three example configs; two bugs found, neither fixed yet |
 
 ---
 
@@ -1175,3 +1176,36 @@ What the submission confirmed: the template fills the body in form order with on
 optional fields still appear when filled, and the build field keeps its prefill.
 The closed issue stays readable as an example of the layout, which is the point of
 having filed it.
+
+## R74 — The converter run on all three examples, and two bugs it found (2026-12-07, no tag move)
+
+Ran the whole prep chain on the three tracked configs - Voron 2.4 Octopus,
+Voron Trident Octopus and the stock SV08 - because it had only ever been
+reported against SV08.
+
+| Config | Clashes before | Changes made | Clashes after |
+|---|---|---|---|
+| Voron 2.4 | 3 sections | extruder, probe, fan, PRINT_START, PRINT_END | none |
+| Trident | 3 sections | the same five | none |
+| SV08 | 5 sections, 8 macros | 19, including the stock toolhead MCU | none |
+
+Every step exited 0 and every converted copy re-checked clean. On SV08 the
+stock toolhead MCU and the five sections using its pins were disabled as
+intended, which is the case the fixtures were built for.
+
+Two bugs, both still open:
+
+1. The console print drops the first line of the report. `main()` inserts five
+   header lines, then prints `report[6:]`, so the first real change - `[extruder]`
+   on both Vorons, `CLEAN_NOZZLE` on SV08 - is invisible on screen while the
+   file has it. `report[5:]` is the fix.
+2. Only a toolhead MCU literally named `extra_mcu` is detected. A probe config
+   with `[mcu EBBCan]`, `[neopixel]`, `[adxl345]`, `[temperature_sensor]` and
+   `[extruder]` naming its pins came out with the MCU section and three pin users
+   untouched, so Klipper would fail on a machine whose stock CAN toolhead board
+   had been removed. The Voron kit configs the group is using name their board
+   something else, so this is the gap that matters before any of them converts.
+
+Neither is fixed here: the page still tells people to read every report line and
+to remove the stock toolhead MCU by hand, so the damage is a confusing run rather
+than a silent one.
