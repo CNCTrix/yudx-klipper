@@ -1,7 +1,7 @@
 # Pick your build
 
-Two choices decide everything else: what sits on the carriage, and how the Hydra
-reaches the host. Answer those and this page gives you one command, the parts you
+Three choices decide everything else: what sits on the carriage, how the Hydra
+reaches the host, and where the docks park. Answer those and this page gives you one command, the parts you
 need, and the two or three steps that follow. There is no per-setting worksheet.
 
 | Your choice | The options | What it decides |
@@ -17,7 +17,7 @@ need, and the two or three steps that follow. There is no per-setting worksheet.
 | **A. Direct** | none - YUDX extruder wired to the mainboard | CAN | UTOC-1 or U2C | mainboard, Hydra |
 | **B. Fly Lite, all CAN** | Mellow Fly Lite | CAN | UTOC-1 (it also feeds the Fly Lite 24 V) | mainboard, Hydra, Fly Lite |
 | **C. Fly Lite on CAN, Hydra on USB** | Mellow Fly Lite | USB | U2C, for the toolhead only | mainboard, Hydra, Fly Lite |
-| **D. All USB** | Mellow Fly Lite | USB | none | mainboard, Hydra, Fly Lite |
+| **D. All USB** | a USB toolhead board - not the Fly Lite | USB | none | mainboard, Hydra, that board |
 
 The wiring for each is in [Wiring and power](../wiring/README.md) as schemes A, B
 and C; the wiring page has the pinouts, the fusing and the termination rules.
@@ -36,7 +36,9 @@ it is not the list of machines the changer supports.
 Most CoreXY and Monolith machines are not in any list. Two flags describe yours:
 
 ```bash
-python configure.py --out ~/yudx-build --printer custom   --kinematics monolith --dock-style gantry   --interface can --hydra <hydra-uuid> --toolhead <flylite-uuid>
+python configure.py --out ~/yudx-build --printer custom \
+  --kinematics monolith --dock-style gantry \
+  --interface can --hydra <hydra-uuid> --toolhead <flylite-uuid>
 ```
 
 | Flag | Values | What it does |
@@ -72,7 +74,7 @@ own config, which is the section after this one.
 
 ### Or start from a name
 
-If your machine is one of these, the name only pre-fills `--dock-mount`. Every
+If your machine is one of these, the name only pre-fills the dock mount and style. Every
 cell is one motion and one docking arrangement:
 
 | | `gantry` - docks ride the gantry that moves in Z | `fixed` - fixed gantry, bed moves in Z |
@@ -141,24 +143,51 @@ python configure.py --out ~/yudx-build --interface mixed \
 
 # D. Both on USB
 python configure.py --out ~/yudx-build --interface usb \
-  --hydra /dev/serial/by-id/<hydra> --toolhead /dev/serial/by-id/<flylite> --dock-mount flying_gantry
+  --hydra /dev/serial/by-id/<hydra> --toolhead /dev/serial/by-id/<toolhead-board> --dock-mount flying_gantry
 ```
 
 `--dock-mount` is `flying_gantry` if the docks ride on the gantry, `fixed_gantry`
 for a moving-bed printer, or `frame_front_top`; the three are described in
 [Hardware](hardware.md#where-the-docks-can-go). Add `--tools 4` for a four-tool
-set-up, and `--dock-x`, `--dock-y`, `--dock-z` and `--pitch` when you already know
-the row.
+set-up, and `--dock-x`, `--dock-y`, `--dock-z`, `--pitch` and `--pitch-y` when
+you already know the row.
 
 Your Hydra on USB with direct wiring is the one combination the command does not
 write for you: use `--interface usb`, then delete the `[mcu toolhead]` block it
 writes, because there is no toolhead board. The blocks are also in
 [`mcu/`](../mcu/README.md) if you would rather paste them yourself.
 
+## Every flag, once
+
+All of them are in `python configure.py --help`. Nothing here needs a worksheet.
+
+| Flag | Default | What it does |
+|---|---|---|
+| `--out DIR` | required | where the finished copy is written; required unless `--list-printers` |
+| `--printer NAME` | `custom` | a profile from `machines/printers.json`; pre-fills the dock mount and style |
+| `--list-printers` | off | print every profile and the two motions, then exit |
+| `--kinematics` | `corexy` | `corexy` or `monolith`; named in the summary and on the build sheet |
+| `--dock-style` | unset | `gantry` = docks ride the Z-moving gantry; `fixed` = fixed gantry, bed moves in Z |
+| `--dock-mount MOUNT` | preset, else `frame_front_top` | `flying_gantry`, `fixed_gantry` or `frame_front_top`; wins over `--dock-style` |
+| `--tools N` | 8 | tools, 1 to 32 |
+| `--dock-x MM` | 10 | X of the T0 dock centre |
+| `--dock-y MM` | 0 | Y of the T0 dock centre |
+| `--dock-z MM` | unset | dock height, one value for the row; ignored for `flying_gantry`, required for the two frame mounts |
+| `--pitch MM` | 40 | dock spacing along X |
+| `--pitch-y MM` | 0 | dock spacing along Y |
+| `--interface` | `can` | `can`, `usb`, `mixed` or `direct`: which `[mcu]` blocks are written |
+| `--hydra ID` | placeholder | Hydra CAN UUID, or its `/dev/serial/by-id/` path for USB |
+| `--toolhead ID` | placeholder | toolhead board CAN UUID or USB path; unused by `direct` |
+| `--pin NAME=VALUE` | none | fill one `__NAME__`; repeatable, and what you re-run with |
+| `--force` | off | replace `--out` if it already exists |
+
+It exits 0 when the copy is complete and 2 while placeholders remain, so it can
+gate a script. Every run also writes `BUILD_SHEET.txt` next to the configs.
+
 ## The one thing you fill in next
 
-The copy stops with an error the first time, and that is deliberate: it names the
-pins only you know.
+The copy exits 2 the first time, and that is deliberate: it names the pins only
+you know.
 
 ```text
 Re-run with --pin NAME=VALUE for each one, then install.
@@ -167,7 +196,8 @@ Re-run with --pin NAME=VALUE for each one, then install.
 ```
 
 Seven pins, once. On build A they are mainboard pins (`PA0`, `PE5`, ...); on
-builds B, C and D they are the Fly Lite's (`toolhead:gpio22`, ...). Add them and
+builds B and C they are the Fly Lite's (`toolhead:gpio22`, ...); on build D they
+belong to the USB toolhead board you fitted. Add them and
 run the same command again with `--force`, and it finishes with "No placeholders
 left":
 

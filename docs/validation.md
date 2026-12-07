@@ -103,9 +103,13 @@ same; you do not need all eight unless one reads oddly in step 1.4.
 _TCH_POWER_STATUS
 ```
 
-Expected: `est …/100 W (hard 115) | ramping 0/2 | holding: T…`. The estimate is
+Expected: one line per tool - `T0: … C target … PWM …% ~… W` - then
+`YUDX heater estimate: … W of 100 W budget (~120 W fuse limit)`. The estimate is
 PWM × `variable_heater_watts` (48), so two hot tools at steady state should
-read well under 100 W. Record the line verbatim.
+read well under 100 W. `HEAT_STATUS` prints the same estimate in its summary
+form (`est …/100 W (hard 115) | ramping 0/2 | holding: T…`). Record both lines
+verbatim: the per-tool PWM is what shows a cartridge that is working harder than
+the others.
 
 **2.4 The fuse, measured.** Queue all eight and clamp the 24 V heater feed:
 
@@ -182,9 +186,10 @@ TEST_DOCK TOOL=0
 ```
 
 Expected: travel to the standoff, `E-5` to open the gears, push 1 mm, `E+6` to
-close, travel back. You should hear the latch engage and see the carousel take
-the tool. No extrusion, no grinding. Record: latch engaged (yes/no), tool seated
-(yes/no), any noise.
+close, travel back. It moves to that one dock and back out - it does not change
+tools - so you should hear the latch engage and see the tool seat in the dock.
+No extrusion, no grinding. Record: latch engaged (yes/no), tool seated (yes/no),
+any noise.
 
 **3.3 Every dock.** `TEST_ALL_TOOLS`
 

@@ -1,7 +1,5 @@
 # References and acknowledgements
 
-## References and acknowledgements
-
 This configuration is a synthesis of work from many projects and companies.
 Recognition is due to all of them; the licences of the original works remain
 with their respective authors.

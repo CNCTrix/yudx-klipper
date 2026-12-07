@@ -8,6 +8,7 @@ yudx-klipper/
 ├── CHANGELOG.md              every revision, in order
 ├── CHANGELOG-archive.md      revisions R1-R22 in full
 ├── configure.py              writes a filled-in copy of toolchanger/ for one printer
+├── machines/printers.json    machine profiles: two motions x two dock styles, plus shortcuts
 ├── printer_snippet.cfg       the lines to add to printer.cfg
 ├── toolchanger/              ← include with: [include toolchanger/*.cfg]
 │   ├── 00_config.cfg         MCUs, save_variables, shared config, dock row
@@ -88,23 +89,26 @@ python configure.py --out ~/yudx-install --interface can \
 
 It fills the `[mcu]` blocks and the dock row (mounting, centre, height and
 spacing), replaces every `__...__` you give it with `--pin`, and lists the ones
-you left. `--dock-mount` is `frame_front_top` (the default, front of the frame
-near the top), `fixed_gantry` or `flying_gantry`; `--dock-z` is used only by the
-two frame-mounted options. `--printer` takes a profile from `machines/printers.json`: `corexy` or `monolith`
-times dock style `gantry` (docks ride the Z-moving gantry) or `fixed` (fixed
-gantry, moving Z bed), plus the Voron, SV08 and Monolith shortcuts and `custom`.
-It pre-fills `--dock-mount`; an explicit `--dock-mount` wins, including
-`frame_front_top` for docks on the front extrusion. With `--printer custom`, any
-frame, kit modification or conversion describes itself: `--kinematics
-corexy|monolith` and `--dock-style gantry|fixed`. Every run also writes `BUILD_SHEET.txt` into
-`--out`: the machine it settled on, the dock row it was given, the placeholders
-still open, and the install order - generated, so it cannot drift from the configs. `--list-printers` prints the
-profiles and exits, and adding a
-machine is one entry in that JSON file. The run ends by printing the build it
-inferred: toolhead board, number of firmware builds and whether a CAN adapter is
-needed. It exits 2 while placeholders remain, so it can run
-in a script. It never modifies the repository, and it does not choose dock
-direction, clearance, offsets, PID or wiper points.
+you left. `--dock-mount` is `frame_front_top` (front of the frame, near the top) when no
+profile or flag sets it, or `fixed_gantry` or `flying_gantry`; `--dock-z` is used only by the
+two frame-mounted options. `--printer` takes a profile from `machines/printers.json` and defaults to
+`custom`: two motions (`corexy`, `monolith`) times two dock styles (`gantry`,
+docks ride the Z-moving gantry; `fixed`, fixed gantry with a moving Z bed), the
+Voron, SV08 and Monolith shortcuts, and `custom` itself. A profile only
+pre-fills `--dock-mount`; an explicit `--dock-mount` wins, including
+`frame_front_top` for docks on the front extrusion. With `--printer custom`,
+any frame, kit modification or conversion describes itself without an entry:
+`--kinematics corexy|monolith` and `--dock-style gantry|fixed`, and `--dock-mount`
+still wins over both. `docs/start.md` has the full flag table.
+
+Every run also writes `BUILD_SHEET.txt` into `--out`: the machine it settled
+on, the dock row it was given, the placeholders still open, and the install
+order. It is generated from the values that wrote the configs, so it cannot
+drift from them. `--list-printers` prints the profiles and exits. The run ends
+by printing the build it inferred: toolhead board, number of firmware builds
+and whether a CAN adapter is needed. It exits 0 when complete and 2 while
+placeholders remain, so it can gate a script. It never modifies the repository,
+and it does not choose dock direction, clearance, offsets, PID or wiper points.
 
 ## Disabling features
 

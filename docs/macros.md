@@ -54,7 +54,9 @@ Macros whose names start with `_` — `_TOOLHEAD_CFG`, `_VARS_T0` … `_VARS_T7`
 `_TCH_WIPE_AT_DOCK`, `_TCH_RESUME_PREP`, `_TCH_HEAT_STATE`,
 `_TCH_PREHEAT_NEXT`, `_TCH_POST_DOCK_COOL`, `_TCH_PA`, `_TCH_CRASH_STATE`,
 `_TCH_CRASH_PAUSE`, `_TCH_CRASH_RESUME`, `_TCH_CANCEL_CLEANUP`,
-`_TCH_TEST_ASSERT_TEMP` and `_TCH_TEST_ASSERT_QUEUE` — are internal: the
+`_TOOLCHANGER_CONFIG_CHECK`, `_TCH_RESTORE_STATE`, `_TCH_HEAT_TICK`,
+`_TCH_HOTEND_FAN_TICK`, `_TCH_TEST_ASSERT_TEMP` and `_TCH_TEST_ASSERT_QUEUE` —
+are internal: the
 macros above call them, and you should not run them by hand. `_TCH_HELP` and
 `_TCH_POWER_STATUS` are the two exceptions, listed above because they are
 meant to be typed.
@@ -73,7 +75,7 @@ meant to be typed.
 | `TOOL_ALIGN_DONE TOOL=n` | Save the current X/Y (and, on frame-mounted rows, the shared dock height) as that dock's position. |
 | `TOOL_ALIGN_TEST TOOL=n` | Dry-run the dock path after alignment. |
 | `PAUSE [X=0] [Y=0] [Z=20]` / `RESUME` | PAUSE lifts Z by `Z` (relative), moves to `X`/`Y`, then **docks the still-hot tool** (the dock's silicone leakage blocker catches ooze; the nozzle never hovers over the part). RESUME re-mounts it, wipes and purges at the dock wiper, restores heater targets through the scheduler and restarts the JIT preheat, then returns to the exact paused position. Defined in `07_recovery.cfg`. |
-| `CANCEL_PRINT` | Stop the heating queue, park the tool (cold tools are heated to the gear minimum first), cool every heater and reset the print/crash state. Defined in `07_recovery.cfg`. |
+| `CANCEL_PRINT` | Stop the heating queue, park the tool (the latch E-moves work on a cold tool, because `min_extrude_temp` is 0), cool every heater and reset the print/crash state. Defined in `07_recovery.cfg`. |
 
 Wiping is automatic: **every pickup is followed by a wipe at that dock's
 wiper strip**. Each tool stores its own wiper point and direction

@@ -11,6 +11,9 @@ that is the `mcu/direct.cfg.example` scheme. A CAN toolhead board such as the
 Mellow Fly Lite is an upgrade that replaces those individual wires with a
 four-wire harness; the Fly Lite fits in the YUDX rear cavity under the rear cap.
 
+None of this has been run on a printer yet. The schemes below are the pinouts and
+the reasoning behind them, and a real build is what will correct them.
+
 ## How the printer can be wired
 
 Two choices decide the layout, and they are independent of each other:
@@ -33,6 +36,12 @@ follows that order:
   fitted; the fewest parts, and the section to read if you only want every
   board powered and talking to the host.
 
+The four builds on [Pick your build](../docs/start.md#the-four-builds) map onto
+these three schemes: build A (direct wiring) is Scheme A, build B (Fly Lite and
+Hydra both on CAN) is Scheme B, and builds C and D are Scheme C - D simply has
+nothing on CAN. Where the docks park changes no wire: it is chosen with
+`--dock-style` on the command in that page.
+
 Power is common to all three: every 24 V branch is fused, and the motion side
 and the Hydra's heaters stay on separate branches or separate supplies. Each
 scheme shows the arrangement for its boards, and the component sections that
@@ -50,8 +59,11 @@ Toolhead wires (stepper, hotend fan, part fan, probe)
     ──> printer mainboard pins          (direct umbilical)
 ```
 
-- Delete `[mcu toolhead]` from `00_config.cfg` and re-pin the `toolhead:`
-  references to mainboard pins — see [direct.cfg.example](../mcu/direct.cfg.example).
+- `configure.py --interface direct` writes this scheme as it stands: mainboard
+  and Hydra on CAN, no `[mcu toolhead]` at all. For a USB Hydra, use
+  `--interface usb` and delete the `[mcu toolhead]` block it writes, then re-pin
+  the `toolhead:` references to mainboard pins - see
+  [direct.cfg.example](../mcu/direct.cfg.example).
 - Only **two** MCU firmwares are needed: mainboard and Hydra.
 - No UTOC is needed unless you choose CAN for the Hydra.
 

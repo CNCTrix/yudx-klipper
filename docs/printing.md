@@ -33,8 +33,11 @@ can sit well below 170 °C.
 After **every** change, `_TCH_PREHEAT_NEXT` moves the next tool in
 `TOOLS_ORDER` to its slicer temperature at the **front** of the queue, so it is
 ready when its `T` command arrives. The tool that was just docked drops back to
-`variable_idle_temp` unless it is the next one. `_TCH_POST_DOCK_COOL` can drop
-a tool completely if `TOOLS_ORDER` shows it is finished.
+`variable_idle_temp` unless it is the next one. `_TCH_POST_DOCK_COOL` drops a
+just-docked tool back to its standby temperature - its own `standby_temp` when
+that is above 0, otherwise `variable_idle_temp` - and leaves it at the print
+temperature when `TOOLS_ORDER` shows it is next. Nothing is switched fully off
+mid-print.
 
 The scheduler (`_TCH_HEAT_TICK`) estimates live draw from each heater's PWM and
 caps it at `variable_max_watts` (100 W), with `variable_max_ramping` (two) as a

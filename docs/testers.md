@@ -202,11 +202,25 @@ settings still have blanks in them. Nothing is broken yet.
 ### 7. Fill the blanks
 
 In each file in `toolchanger`, press Ctrl+F (Cmd+F on a
-Mac) and search for two underscores: `__`. Every one has to be replaced with a
-real value. There are two kinds: board and pin names, which are documented in
-the [wiring guide](../wiring/README.md), and the board IDs you wrote down in
-step 3. When no `__` is left anywhere, click **Restart Klipper** (the circular
-arrow, top right) and it should come up ready.
+Mac) and search for two underscores: `__`. A blank is a whole token shaped
+`__NAME__` - a name with two underscores on each side - and every one of those
+has to be replaced with a real value. There are two kinds: board and pin names,
+which are documented in the [wiring guide](../wiring/README.md), and the board
+IDs you wrote down in step 3.
+
+Three things look like blanks and are not, so leave them alone:
+
+- the `__PLACEHOLDER__` in the header comment at the top of
+  `00_config.cfg` - it is the warning, not a blank;
+- the `__DOCK_SENSOR_T0_PIN__` … `__DOCK_SENSOR_T7_PIN__` lines inside the
+  commented-out optional dock-sensor blocks in `tool_0.cfg` … `tool_7.cfg` -
+  they are notes for a later feature, and a comment cannot stop Klipper;
+- `T{ t }__SPOOL_ID` in `02_setup.cfg`, which is the name of a saved variable,
+  not a blank.
+
+If you used `configure.py` with `--pin`, it fills these for you and tells you
+when none are left. Either way, when every real blank is filled, click
+**Restart Klipper** (the circular arrow, top right) and it should come up ready.
 
 ### 8. Find where the docks are
 
@@ -252,9 +266,9 @@ SET_DOCK_ROW X=10 Y=200 Z=200 PITCH=40
   instead, with `SET_DOCK TOOL=n X=… Y=…` for each; add `Z=…` to the first one
   and the height is saved for all of them.
 
-It answers with eight lines, one per tool. For a frame-mounted row it refuses
-to save without a Z, because a row with no height would try to change tools at
-printing height.
+It answers with eight lines, one per tool, then a `Dock row saved:` line
+repeating the row it stored. For a frame-mounted row it refuses to save without
+a Z, because a row with no height would try to change tools at printing height.
 Until the row is saved, changing tools is refused with a message about the
 dock not being calibrated - that is the safety catch working, not a fault.
 

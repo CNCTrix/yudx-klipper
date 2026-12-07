@@ -8,8 +8,8 @@ config is not enough. Pick one option and copy its `[mcu]` blocks into
 (for the direct umbilical, delete the `[mcu toolhead]` block instead):
 
 - **[CAN only](../mcu/canbus.cfg.example)** — both boards on `can0` via BTT U2C or Mellow FLY-UTOC; thin moving harness.
-- **[USB only](../mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring. Not with the Fly Lite.
-- **[Mixed CAN + USB](../mcu/mixed.cfg.example)** — e.g. frame-mounted Hydra on USB and the moving toolhead board on CAN, or the inverse. With a Fly Lite, use the first arrangement.
+- **[USB only](../mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring. The toolhead board has to be one whose vendor ships USB firmware: not the Fly Lite.
+- **[Mixed CAN + USB](../mcu/mixed.cfg.example)** — one board on each bus. The arrangement for the Fly Lite is the frame-mounted Hydra on USB and the moving toolhead board on CAN, which is build C on [Pick your build](start.md#the-four-builds).
 - **[Direct umbilical](../mcu/direct.cfg.example)** — no toolhead board: the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard through the umbilical.
 
 See [mcu/README.md](../mcu/README.md) for UUID/device-path lookup, firmware notes,
@@ -24,7 +24,7 @@ three schemes that combine them, see [wiring/README.md](../wiring/README.md).
 | `[mcu ...]` setting | `canbus_uuid: __..._CAN_UUID__` | `serial: /dev/serial/by-id/__..._USB_ID__` |
 | Moving harness | Thin — preferred for a moving toolhead board | Adds a USB cable to the drag chain |
 
-`00_config.cfg` ships with the CAN blocks active. If USB or mixed is chosen,
+`configure.py --interface can|usb|mixed|direct` writes the blocks for the option you pick; the same four blocks are in `mcu/` if you would rather paste them. `00_config.cfg` ships with the CAN blocks active. If USB or mixed is chosen,
 replace the `[mcu]` blocks for the boards in USB mode. Do not leave a CAN and
 a USB block for the same board active at once. All other files are
 communication-agnostic.

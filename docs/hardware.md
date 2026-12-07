@@ -27,7 +27,11 @@ whether the docks move with the gantry in Z. `variable_dock_mount` in
    required, exactly as in option 2.
 
 Options 2 and 3 run the same motion - only the physical place differs, and the
-numbers you jog to. In all three, dock 1's X/Y and the pitch are measured on the
+numbers you jog to. On the command line, `--dock-style gantry` is option 1 and
+`--dock-style fixed` is option 2; option 3 is `--dock-mount frame_front_top`, which
+wins over the style. `--dock-z` sets the height for options 2 and 3 and is ignored
+for option 1, where the docks move with the gantry; without it the copy loads but
+tool changes are refused until `SET_DOCK_ROW Z=...` runs. In all three, dock 1's X/Y and the pitch are measured on the
 machine the same way ([For testers](testers.md), step 8).
 
 Whichever you pick, the docks must stay clear of the gantry, the toolhead and

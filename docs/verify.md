@@ -5,9 +5,10 @@
 The package defines **no printer motion configuration**: there is no
 `[printer]`, no kinematics, no X/Y/Z steppers, no bed heater, no endstops and
 no probing setup. Those stay in each machine's own `printer.cfg`. The add-on
-only owns the toolchanger hardware. The example files assume 8 hotends with
-a Hydra, and show a CAN toolhead board as an optional upgrade — the stock
-YUDX wires the toolhead directly to the mainboard (`direct.cfg.example`).
+only owns the toolchanger hardware. The example files assume 8 hotends with a
+Hydra and a toolhead board on CAN; [Pick your build](start.md) has the other
+three builds, and [direct.cfg.example](../mcu/direct.cfg.example) is the one
+with no toolhead board, where every `toolhead:` pin moves to the mainboard.
 Adapt the quantity and board types as needed.
 
 Verify and edit these values for each machine:
