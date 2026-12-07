@@ -1152,7 +1152,9 @@ def run_wizard(args):
                          "instead (python configure.py --help)")
 
     def ask(prompt, default):
-        print("{} [{}]: ".format(prompt, default), end="")
+        # flush: a prompt with no newline sits in the buffer, so the terminal
+        # shows nothing until the answer arrives and the user types blind.
+        print("{} [{}]: ".format(prompt, default), end="", flush=True)
         reply = sys.stdin.readline().strip()
         return reply or str(default)
 

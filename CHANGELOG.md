@@ -131,6 +131,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R110 | 2026-12-07 | this entry | `Virtual Testing/variants.py` and a CI matrix: the package loads in virtual Klipper on AB and AWD XY, on a gantry or a fixed gantry, with quad gantry leveling, z tilt, bed mesh, screws tilt adjust or no leveling at all |
 | R111 | 2026-12-07 | this entry | Any CoreXY printer name is accepted - a preset fills the dock mount, an unknown model is a custom build - and a custom frame states its motion, XY motors and build area with `--kinematics`, `--xy-drive` and `--size` |
 | R112 | 2026-12-07 | this entry | One menu: five prebuilt printers or a new build from the parts you have - `--printer 1` to `5`, or `0` and four flags - and the wizard asks a prebuilt only the wiring and the IDs |
+| R113 | 2026-12-07 | this entry | The wizard's prompts appear when they are printed instead of waiting for an answer, so a first-time run does not look like a blank terminal |
 
 ---
 
@@ -2386,3 +2387,16 @@ with `menu runs 0 to 5`; the wizard answered only with `2`, `c` and two IDs writ
 a Voron Trident sheet with `fixed_gantry` and consumes no further answers.
 124 unit tests pass (four new, one rewritten to test the menu instead of the old
 key list) and the 31-run variable matrix is still 31/31. Not verified: hardware.
+
+## R113 - The wizard shows each question (`configure.py`, 2026-12-07)
+
+`ask()` printed the prompt with `end=""` and no flush, so on a terminal the text
+sat in the buffer until the next newline: the menu appeared, then a blank line, and
+the answer had to be typed blind. The prompt is flushed now, so the question is on
+screen before the cursor waits.
+
+Seen while checking the interactive path: the prompt line is in the captured output
+immediately after the menu. That run is a pipe, not a keyboard, and this desktop
+terminal did not deliver the Enter, so the full question-and-answer loop is covered
+by the unit tests rather than by a live session. Not verified: a hand-driven
+wizard on a real terminal.
