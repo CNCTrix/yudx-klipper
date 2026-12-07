@@ -92,7 +92,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
   AB/AWD are one copy. R103: the start page asks four questions off your own
   hardware. R104: the converter drops the stock extruder driver and orphaned
   dependents, and refuses one that names a removed board. R105: manual; R107: values;
-  R109: scope; R110: 8 shapes; R111: any name; R112: one menu; R113: flush; R114: board question. R114 grid (5 prebuilt printers x 4 boards): blanks are printer-independent - Octopus 1 (Hydra UUID), Fly Lite 2 (both UUIDs), Spider v2.2 5 (only its two fans are verified), SV08 7 (empty table = no board), all exit 2 by design. 125 tests.
+  R109: scope; R110: 8 shapes; R111: any name; R112: one menu; R113: flush; R114: board question. R114 grid (5 prebuilt printers x 4 boards): blanks are printer-independent - Octopus 1 (Hydra UUID), Fly Lite 2 (both UUIDs), Spider v2.2 5 (only its two fans are verified), SV08 7 (empty table = no board), all exit 2 by design. R115: a USB board's ID blank is named for its bus. 126 tests.
 
 ## Exact next step
 

@@ -299,6 +299,27 @@ def toolhead_slot(board, bus):
     return bus
 
 
+ID_PLACEHOLDERS = {
+    ("hydra", "can"): "__HYDRA_CAN_UUID__",
+    ("hydra", "usb"): "__HYDRA_USB_ID__",
+    ("toolhead", "can"): "__TOOLHEAD_CAN_UUID__",
+    ("toolhead", "usb"): "__TOOLHEAD_USB_ID__",
+}
+
+
+def align_id_placeholders(args, board, bus):
+    """Name each untouched ID blank for the bus its board is on.
+
+    A USB board is reached by a /dev/serial/by-id/ path, not a CAN UUID, so an
+    untouched default left a USB Hydra asking for a UUID and sent the builder
+    to can0 for a board that is not on it.
+    """
+    slot = toolhead_slot(board, bus)
+    for name, kind in (("hydra", bus), ("toolhead", slot)):
+        if kind and getattr(args, name).startswith("__"):
+            setattr(args, name, ID_PLACEHOLDERS[(name, kind)])
+
+
 def build_label(board, bus):
     for letter, (known_board, known_bus, label) in BUILDS.items():
         if (known_board, known_bus) == (board, bus):
@@ -551,6 +572,23 @@ ID_HELP = {
         "power only the carriage board and run "
         "'python ~/klipper/scripts/canbus_query.py can0'. A USB board instead "
         "prints its path in 'ls /dev/serial/by-id/'",
+        "docs/testers.md step 3",
+    ),
+    "HYDRA_USB_ID": (
+        "the Hydra's USB device path",
+        "Klipper cannot talk to the tool docks' heaters, thermistors or fans "
+        "without it",
+        "plug the Hydra into the host and run 'ls /dev/serial/by-id/' - paste "
+        "the whole path, /dev/serial/by-id/usb-Klipper_... included. One board "
+        "at a time, so the two IDs cannot be swapped",
+        "docs/testers.md step 3",
+    ),
+    "TOOLHEAD_USB_ID": (
+        "the carriage board's USB device path",
+        "the extruder, part fan, hotend fan and probe pins all live on it, so "
+        "the copy has no extruder without it",
+        "plug only the carriage board in and run 'ls /dev/serial/by-id/' - "
+        "paste the whole path, /dev/serial/by-id/usb-Klipper_... included",
         "docs/testers.md step 3",
     ),
 }
@@ -1094,7 +1132,10 @@ def write_build_sheet(out, args, style, remaining, argv):
         add("    --pin NAME=<value>   for each name above")
     else:
         add("  nothing left: this copy has no placeholders")
-    tokens = ["__{}__".format(name) for name in missing]
+    # `missing` already holds the full __NAME__ token, so wrapping it again
+    # printed ____NAME____ in every build sheet.
+    tokens = [name if name.startswith("__") else "__{}__".format(name)
+              for name in missing]
     if tokens:
         add("")
         add("What each blank is, and how to find it")
@@ -1503,6 +1544,7 @@ def main(argv=None):
         args.build = "a" if selected.get("role") == "mainboard" else "b"
 
     board, bus = resolve_wiring(args)
+    align_id_placeholders(args, board, bus)
     args.interface = interface_for(board, bus)
     args.board, args.bus = board, bus
 

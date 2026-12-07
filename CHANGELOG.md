@@ -133,6 +133,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R112 | 2026-12-07 | this entry | One menu: five prebuilt printers or a new build from the parts you have - `--printer 1` to `5`, or `0` and four flags - and the wizard asks a prebuilt only the wiring and the IDs |
 | R113 | 2026-12-07 | this entry | The wizard's prompts appear when they are printed instead of waiting for an answer, so a first-time run does not look like a blank terminal |
 | R114 | 2026-12-07 | this entry | The wizard asks which mainboard you have and fills the seven changer pins from `machines/boards.json`, so a prebuilt Voron with an Octopus finishes with no placeholders left to type |
+| R115 | 2026-12-07 | this entry | A USB board's ID blank is named for the bus it is on: build C asks for `__HYDRA_USB_ID__` and the `ls /dev/serial/by-id/` steps instead of a CAN UUID and `canbus_query.py can0` |
 
 ---
 
@@ -2424,3 +2425,17 @@ board name, Enter, one CAN UUID, and the run ends at "No placeholders left".
 through a fake terminal and asserts exit 0, "No placeholders left", and the
 Octopus pin names in the written config. 125 unit tests pass. Not verified: a
 hand-driven wizard on a real terminal, and hardware.
+
+## R115 — An ID blank names the bus its board is on (`configure.py`)
+
+Build C puts the Hydra on USB, but the untouched `--hydra` default carried the
+CAN name into the copy: `[mcu Hydra]` was written with `serial:` (correct) and
+`__HYDRA_CAN_UUID__` (wrong name and wrong instructions - the help told the
+builder to power the Hydra alone and run `canbus_query.py can0`, a board that is
+not on that bus). `align_id_placeholders` now picks the blank per board:
+`__HYDRA_USB_ID__` / `__TOOLHEAD_USB_ID__` for a USB board,
+`__HYDRA_CAN_UUID__` / `__TOOLHEAD_CAN_UUID__` for CAN, and the two USB entries
+have their own `ls /dev/serial/by-id/` help. The file `mcu/usb.cfg.example` and
+`docs/verify.md` already used those names, so the generator now matches them.
+`test_an_id_blank_names_the_bus_its_board_is_on` covers builds B, C and D. 126
+unit tests pass. Not verified: hardware.

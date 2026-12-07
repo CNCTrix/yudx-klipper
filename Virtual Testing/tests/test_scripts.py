@@ -637,6 +637,27 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("C - CAN carriage board, Hydra on USB", sheet)
         self.assertIn("XY drive: AWD (4 motors)", sheet)
 
+    def test_an_id_blank_names_the_bus_its_board_is_on(self):
+        """A USB Hydra needs a path: build C must not ask it for a CAN UUID."""
+        expected = {
+            "b": ("__HYDRA_CAN_UUID__", "__TOOLHEAD_CAN_UUID__"),
+            "c": ("__HYDRA_USB_ID__", "__TOOLHEAD_CAN_UUID__"),
+            "d": ("__HYDRA_USB_ID__", "__TOOLHEAD_USB_ID__"),
+        }
+        known = {"__HYDRA_CAN_UUID__", "__HYDRA_USB_ID__",
+                 "__TOOLHEAD_CAN_UUID__", "__TOOLHEAD_USB_ID__"}
+        with tempfile.TemporaryDirectory() as tmp:
+            for build, wanted in expected.items():
+                out = Path(tmp) / build
+                configure.main(["--out", str(out), "--build", build])
+                config = (out / "00_config.cfg").read_text(encoding="utf-8")
+                sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+                found = {name for name in known if name in config}
+                self.assertEqual(found, set(wanted), build)
+                self.assertNotIn("____", sheet, build)
+                if "__HYDRA_USB_ID__" in wanted:
+                    self.assertIn("the Hydra's USB device path", sheet, build)
+
     def test_the_wizard_fills_the_pins_from_your_mainboard(self):
         """A Voron 2.4 and its Octopus: one question, then nothing to type."""
         answers = ["1", "btt_octopus", "a", HYDRA_ID]
