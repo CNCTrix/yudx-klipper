@@ -426,6 +426,9 @@ def write_report(data):
         "" if data["kinematics_set"] else " (no [printer] kinematics line)"))
     add("  XY drive:       {} ({} motors, from {})".format(
         data["xy_drive"], data["xy_motors"], data["xy_drive_from"]))
+    if data["xy_drive"] in ("ab", "awd"):
+        add("                  AB and AWD take the same changer: the XY "
+            "motors, drivers and endstops stay in your config")
     add("  Z motors:       {}".format(data["z_motors"]))
     add("  travel:         X{} Y{}".format(
         data["x_travel"] if data["x_travel"] is not None else "?",

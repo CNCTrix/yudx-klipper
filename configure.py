@@ -29,6 +29,7 @@ Exit status is 0 when the copy is complete, 2 when placeholders remain.
 """
 
 import argparse
+import difflib
 import json
 import re
 import shutil
@@ -139,6 +140,16 @@ def load_boards():
 BOARDS = load_boards()
 
 
+def board_key(name):
+    """The table key for a board the builder names, however they write it.
+
+    `--mainboard "BTT Octopus"`, `btt-octopus` and `BTT_OCTOPUS` are one board.
+    A name that is not in the table is not an error: it only means no pins come
+    from a table, and the run says so.
+    """
+    return re.sub(r"[^a-z0-9]+", "_", str(name or "").strip().lower()).strip("_")
+
+
 def print_boards():
     print("Mainboard pin tables in {}".format(
         BOARDS_PATH.relative_to(Path(__file__).resolve().parent)))
@@ -156,6 +167,15 @@ def print_boards():
         print("    source: {}".format(board.get("source", "")))
     print("")
     print("Pass --mainboard <name> and every pin it fills is applied to the copy.")
+    print("")
+    print("Any other mainboard works too. A name that is not here is accepted, fills")
+    print("nothing from a table, and says so; the run continues. Every machine asks")
+    print("for the same seven pins, so the board decides only who fills them in.")
+    print("")
+    print("To add your board, copy one entry in machines/boards.json: label, role")
+    print("(mainboard or carriage), fans, source and pins (the seven names above).")
+    print("Take the pins from the board's own pinout diagram and name that document")
+    print("in source; the tests check the entry's shape, not its wiring.")
 
 
 def print_machines():
@@ -520,6 +540,24 @@ GAP_HELP = {
     ),
 }
 
+BOARD_GAP_READ = "docs/bring-your-own-config.md, 'Any mainboard, AB or AWD'"
+
+
+def board_gap(args):
+    """Why no pins came from a board table, when that is what happened."""
+    name = getattr(args, "mainboard", None)
+    if not name or not getattr(args, "board_unknown", False):
+        return None
+    return (
+        "machines/boards.json has no table for '{}', so this run filled no pins "
+        "from a board and every changer pin it still lists is one you "
+        "supply".format(name),
+        "pass --pin NAME=VALUE for each one, keep what the donor freed, or add "
+        "a '{}' entry to machines/boards.json from the board's pinout diagram "
+        "- label, role, fans, source, pins".format(name),
+        BOARD_GAP_READ,
+    )
+
 
 def guide_for(token):
     """(what, why, how, read more) for one placeholder, or None."""
@@ -547,6 +585,9 @@ def sheet_gaps(args, style):
         gaps.append(("travel", GAP_HELP["travel"]))
     if args.dock_z is None and args.dock_mount != "flying_gantry":
         gaps.append(("dock height", GAP_HELP["dock height"]))
+    gap = board_gap(args)
+    if gap:
+        gaps.append(("mainboard table", gap))
     return gaps
 
 
@@ -761,6 +802,8 @@ def write_build_sheet(out, args, style, remaining, argv):
         toolhead_description(board), bus.upper()))
     add("  tools: {}   interface: {}   firmware builds: {}   CAN adapter: {}".format(
         args.tools, args.interface, firmware_count(board), adapter_note(board, bus)))
+    add("  XY layout: AB and AWD take the same copy; nothing here changes the "
+        "X/Y motors, drivers, carriages or endstops")
     if getattr(args, "wiring_note", None):
         add("  wiring: {}".format(args.wiring_note))
     fans = int(getattr(args, "part_fans", 1))
@@ -979,10 +1022,11 @@ def main(argv=None):
                              "pre-fills the dock mount and style; see --list-printers")
     parser.add_argument("--list-printers", action="store_true",
                         help="print the machine profiles and exit")
-    parser.add_argument("--mainboard", choices=tuple(BOARDS),
+    parser.add_argument("--mainboard", metavar="NAME",
                         help="the mainboard, to fill the changer's own pins from "
-                             "machines/boards.json instead of looking them up: "
-                             + ", ".join(BOARDS))
+                             "machines/boards.json instead of looking them up. "
+                             "Any name is accepted; one without a table fills "
+                             "nothing and says so. Tables: " + ", ".join(BOARDS))
     parser.add_argument("--list-mainboards", action="store_true",
                         help="print the board pin tables and where they come from")
     parser.add_argument("--kinematics", choices=KINEMATICS,
@@ -1055,6 +1099,8 @@ def main(argv=None):
     if args.list_mainboards:
         print_boards()
         return 0
+    args.mainboard = board_key(args.mainboard) or None
+    args.board_unknown = bool(args.mainboard) and args.mainboard not in BOARDS
     if args.wizard:
         run_wizard(args)
     if args.out is None:
@@ -1124,6 +1170,17 @@ def main(argv=None):
             args.detected["{}_travel".format(axis)] = float(given)
 
     selected = BOARDS.get(args.mainboard) if args.mainboard else None
+    if args.board_unknown:
+        print("note: machines/boards.json has no table for {!r}, so no pin is "
+              "filled from a board and the run continues. The changer asks for "
+              "the same seven pins on every board; pass --pin for the ones the "
+              "donor did not free, or add a table entry (docs/"
+              "bring-your-own-config.md#any-mainboard-ab-or-awd)."
+              .format(args.mainboard), file=sys.stderr)
+        close = difflib.get_close_matches(args.mainboard, sorted(BOARDS), n=1)
+        if close:
+            print("      did you mean --mainboard {}? --list-mainboards prints "
+                  "every table.".format(close[0]), file=sys.stderr)
     if selected and not (args.build or args.toolhead_board or args.hydra_bus
                          or args.interface):
         # The table says what the board is: a mainboard means no carriage board.

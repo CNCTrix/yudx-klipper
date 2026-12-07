@@ -211,7 +211,10 @@ belong to the USB toolhead board you fitted.
 Most of the time you do not type them at all: `--mainboard btt_octopus` (or
 `fly_lite`, `spider_v2_2` - see `--list-mainboards`) fills every pin from
 `machines/boards.json`, and converting an existing printer fills them from the
-pins its old toolhead used. Add the rest and run the same command again with
+pins its old toolhead used. Any other board name is accepted too: it fills
+nothing, says so, and asks for the same seven pins, which are the same seven
+on every board. AB and AWD are the same job as well - this package leaves the
+X/Y motors, drivers and endstops to your own config. Add the rest and run the same command again with
 `--force`, and it finishes with "No placeholders left":
 
 ```bash

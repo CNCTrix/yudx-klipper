@@ -111,6 +111,26 @@ before anything is asked of you:
 An explicit `--pin` always wins over both. On a Voron 2.4 the two together reach
 *No placeholders left* with nothing typed by hand but the two CAN UUIDs.
 
+### Any mainboard, AB or AWD
+
+Neither decides whether a machine can take the changer.
+
+- **Mainboard.** `--mainboard` takes any name. One without a table in
+  `machines/boards.json` is not an error: the run fills nothing from the board,
+  says so in the build sheet under **Facts this run had to guess**, and carries
+  on. The seven pins are the same seven on every board — the table only saves
+  you looking them up. Pass `--pin` for what the donor config did not free, or
+  add your board to the table: copy an entry (`label`, `role`, `fans`, `source`,
+  `pins`) and take the pins from that board's pinout diagram, naming the
+  document in `source`. `--list-mainboards` prints the shape.
+- **AB or AWD.** The package never defines `[stepper_x]`, `[stepper_y]`, the
+  second pair, `[carriage]`, `[printer] kinematics` or the endstops — those stay
+  in your config, untouched, so two XY motors and four are the same job. The
+  inventory reports which you have and the build sheet writes it down. The one
+  AWD-specific rule is the guard in step 2: if the second X and Y motors were
+  put on the toolhead board, removing that board would disable half the axes, so
+  the conversion refuses instead of producing it.
+
 ### Every blank is explained, in the sheet and on screen
 
 `configure.py` never leaves a blank without saying what it is. Each one prints,
@@ -208,9 +228,10 @@ row run off the axis.
 - **Board pin names** are not guessed. The inventory reports what your config
   uses; `configure.py` fills only the changer's own placeholders, and the
   analysis of which pins those are is the same for every machine: probe, part
-  fan, hotend fan and the four extruder pins per tool. The sheet says how to
-  find each one, but the package carries no per-board pin database, so a board
-  whose manual you cannot find is a gap this repo cannot close for you.
+  fan, hotend fan and the four extruder pins per tool. `machines/boards.json`
+  carries tables for the boards this repository could verify; any other board
+  is accepted by name and asked about pin by pin, so the repo never invents a
+  pin it cannot point at in that board's own documentation.
 - **Nothing is measured for you.** Dock positions, dock height and nozzle
   offsets come off the machine with `SET_DOCK_ROW` and the calibration macros;
   there is no automatic probing of where a dock actually is.

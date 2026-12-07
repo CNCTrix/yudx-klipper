@@ -32,11 +32,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
   - `Move out of range: 10.000 -50.000 0.000` — `variable_dock_clearance` of 50 mm with a Y-direction dock needs negative Y — so `position_min: -100` went into X and Y in `Virtual Testing/printer.cfg` (`a5b3b68`). The next run reached MCU configuration but failed silently: the annotation grep was eating its limit on harmless `/proc/device-tree` messages, so it now filters those and reports the last 25 real errors (`c0f503e`).
 ## 2026-12-05 review fixes (branch fix/toolchange-wipe-standby-preheat, PR #1)
 
-- Four changes: per-tool wipe direction (`_VARS_Tn.wipe_dir`, 18 mm / 3 passes,
-  raise-Z-first), `wipe_set` guard, per-tool `standby_temp` with
-  `SET_STANDBY_TEMP`, `--lead` preheat in `optional/orca_tools_order.py`.
-- Verified locally: Jinja compile, Klippy smoke test (three dictionaries) and the
-  post-processor on a synthetic export. Not verified: hardware.
+- Per-tool wipe direction (`_VARS_Tn.wipe_dir`, 18 mm / 3 passes, raise Z first),
+  `wipe_set` guard, per-tool `standby_temp` with `SET_STANDBY_TEMP`, and `--lead`
+  preheat in `optional/orca_tools_order.py`. Verified locally by Jinja compile,
+  Klippy smoke test (three dictionaries) and the post-processor; not hardware.
 
 ## 2026-12-06 docs pass (detail in CHANGELOG)
 
@@ -63,9 +62,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 - R83: one revision across generator, converter and docs; mixed wiring was inverted
   plus 15 defects. CI runs the unit suite first.
-- R84: `--build a|d`, `--toolhead-board`, `--hydra-bus`, `--list-builds` and
+- R84: `--build a|d`, `--toolhead-board`, `--hydra-bus`, `--list-builds`,
   `--wizard` expose every page choice; a wrong-bus ID is refused.
-- R85-R86: sibling generator vetted (392 tests pass); exposed the `PRINT_START` gap, now aliased.
+- R85-R86: sibling generator vetted (392 tests pass); `PRINT_START` gap now aliased.
 - R87: `inspect_config.py` reads any prebuilt, kit or custom `printer.cfg` into
   `machine.json` (AB/AWD, Z motors, dock style, stock toolhead); `--from-config`
   builds from it; the converter refuses a conversion that disables a stepper.
@@ -86,13 +85,14 @@ State when these agent files were added: `main` at commit `f9c497d`.
   driven from one `M106` by `[multi_pin]` (`--part-fans 2`); the sheet warns when
   the board has too few fan outputs (Fly Lite: two, one taken by the heatsink).
   85 tests, CI builds a two-fan copy. R99: a bundle manifest decides its own
-  build (wiring, bus, dock mount) unless a flag says otherwise, a pin marker the
-  file already writes stays single, and the sheet links the tester page. 93 tests.
-  R100: the donor's own wiring picks the build, and every blank or guessed fact
-  prints what it is, why it is needed and how to find it. R101: `machines/
-  boards.json` + `--mainboard` fill every changer pin (Octopus, Fly Lite,
-  Spider), a converted printer's freed pins apply themselves, and a Voron
-  reaches no placeholders with only the UUIDs typed. 100 tests.
+  build (wiring, bus, dock mount) unless a flag says otherwise, and a pin marker
+  the file already writes stays single. R100: the donor's own wiring picks the
+  build, and every blank or guessed fact says what, why and how to find it. R101:
+  `machines/boards.json` + `--mainboard` fill every changer pin (Octopus, Fly
+  Lite, Spider), a donor's freed pins apply themselves, and a Voron reaches no
+  placeholders with only the UUIDs typed. R102: any board name is accepted (an
+  unknown one fills nothing, says so and continues), and the sheet states AB and
+  AWD take the same copy. 104 tests.
 
 ## Exact next step
 

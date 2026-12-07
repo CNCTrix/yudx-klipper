@@ -1288,6 +1288,58 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("enable_pin: !PD4", texts)
         self.assertIn("pin: PA8", texts)
 
+    def test_any_mainboard_name_is_accepted(self):
+        # A board this repo has no table for must not be an argparse error: the
+        # changer asks for the same seven pins on every board.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "manta"
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                code = configure.main(["--out", str(out),
+                                       "--mainboard", "btt_manta_m8p",
+                                       "--hydra", HYDRA_ID])
+            printed = err.getvalue()
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertEqual(code, 2)
+        self.assertIn("no table for 'btt_manta_m8p'", printed)
+        self.assertIn("mainboard table", sheet)
+        self.assertIn("btt_manta_m8p", sheet)
+
+    def test_a_board_name_is_matched_however_it_is_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "octopus"
+            configure.main(["--out", str(out), "--mainboard", "BTT Octopus",
+                            "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID])
+            texts = "".join(item.read_text(encoding="utf-8")
+                            for item in out.glob("*.cfg"))
+        self.assertIn("pin: PA8", texts)
+
+    def test_a_misspelt_board_names_the_one_it_meant(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "copy"
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                configure.main(["--out", str(out), "--mainboard",
+                                "btt_octopuss", "--hydra", HYDRA_ID])
+            printed = err.getvalue()
+        self.assertIn("did you mean --mainboard btt_octopus?", printed)
+
+    def test_the_sheet_says_the_xy_design_does_not_matter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "manifest.json"
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "selection": {"printer": "flying_gantry", "xy_drive": "awd",
+                              "z_motors": 4,
+                              "build_area_mm": {"x": "350", "y": "350"}},
+            }), encoding="utf-8")
+            out = Path(tmp) / "install"
+            configure.main(["--out", str(out), "--from-config", str(manifest),
+                            "--interface", "direct", "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("XY layout: AB and AWD take the same copy", sheet)
+        self.assertIn("XY drive: awd (4 motors)", sheet)
+
     def test_the_pins_the_old_toolhead_used_are_filled_in(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.machine_json(tmp, suggested_pins={

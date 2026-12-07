@@ -120,6 +120,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R99 | 2026-12-07 | `39e2f99` | The manifest's own wiring and printer choice now decide the build, so the Spider fixture builds direct wiring on a flying gantry with no flags; a marker the file already writes is kept once instead of `!!pin`, and the build sheet links the tester page by URL |
 | R100 | 2026-12-07 | `9e8647c` | Any config, known or not: the donor's own wiring now picks the build, and every blank and every guessed fact prints what it is, why the copy needs it, how to find it and where to read more — on screen, in the build sheet and in the inventory |
 | R101 | 2026-12-07 | this entry | Plug and play: `machines/boards.json` fills the changer's own pins from `--mainboard` (Octopus, Fly Lite, Spider), a converted printer's freed pins are applied automatically, and a Voron now reaches "No placeholders left" with only the two UUIDs typed |
+| R102 | 2026-12-07 | this entry | The board no longer has to be one the repo knows: any `--mainboard` name is accepted, an unknown one fills nothing and says so in the sheet, and AB and AWD are stated to be the same copy |
 
 ---
 
@@ -2021,3 +2022,27 @@ placeholders left" with only the Hydra UUID on the command line, writing
 for the four pins this repo has no verified names for, which is the honest result.
 CI gained a step that builds from the Octopus table and fails if any pin is left.
 Not verified: hardware.
+
+## R102 - Any mainboard, AB or AWD, one package (`configure.py`, 2026-12-07)
+
+The repo should not care which board a machine uses, or whether its CoreXY runs
+two XY motors or four. Both were still visible:
+
+- **`--mainboard` only accepted the four table entries**, so a Manta M8P, an SKR 3
+  or a Leviathan was an argparse error before anything ran. The flag now takes any
+  name and matches a table entry however it is written (`BTT Octopus`,
+  `btt-octopus`, `BTT_OCTOPUS`). A name with no table fills nothing, prints why
+  and continues, and `--list-mainboards` says how to add an entry. A near miss
+  names the entry it meant.
+- **The build sheet never said the drive design did not matter.** It printed the
+  detected AB/AWD, and now also states that AB and AWD take the same copy because
+  nothing in the package defines or changes the XY motors, drivers, carriages or
+  endstops. The inventory prints the same line, and the sheet's guess list now
+  carries a `mainboard table` entry when the board was unknown, with the strike
+  path (per-pin `--pin`, the donor's freed pins, or a table entry).
+
+Verified: 104 unit tests (four new: an unknown board name is accepted and
+explained, `BTT Octopus` matches `btt_octopus`, a misspelt board names the entry
+it meant, and an AWD manifest's sheet states the drive design is untouched);
+`--list-mainboards` prints the add-a-board instructions; the Octopus table still
+fills every pin. Not verified: hardware.
