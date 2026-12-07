@@ -7,7 +7,9 @@ what the package does not cover. Do not repeat that caveat per change or per
 message; never imply a simulation run proved hardware behaviour, and never add a
 sentence claiming one did.
 
-State when these agent files were added: `main` at commit `f9c497d`.
+State when these agent files were added: `main` at commit `f9c497d`. Working location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive
+copy `%USERPROFILE%\OneDrive\Documents\Default Project` is retired (236 commits behind, nothing unpushed). Other repos: `G:\Projects\CNC-Pendant` (`CNCTrix/CNC-Pendant`,
+private, 2 uncommitted files) and `voron-config-gen` (shares corexy's remote).
 
 ## Tech stack
 
@@ -28,8 +30,6 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — published as issues #4-#7; this file stays the source text.
 - `.github/workflows/virtual-test.yml` (new): Test 1 on Ubuntu, on push, PR and manual dispatch — clones Klipper, builds three dictionaries from direct `.config` files, runs `prepare.py` and `test_klippy.py`. Run history, in order:
   - Early failures in order: `arm-none-eabi-gcc` missing (#2, installed `gcc-arm-none-eabi`), `{{ ... }}` delimiters in macro bodies (#5, `d0beaa9`), `SET_KINEMATIC_POSITION` needing `[force_move] enable_force_move` (`2766eb1`), and an off-bed dock standoff needing `position_min: -100` (`a5b3b68`). The annotation grep also ate its limit on `/proc/device-tree` noise until `c0f503e`.
-  - At `d0beaa9` the run failed with `Unknown command:"SET_KINEMATIC_POSITION"`; Klipper gates it behind `[force_move] enable_force_move: True`, added to `Virtual Testing/printer.cfg` in `2766eb1`.
-  - `Move out of range: 10.000 -50.000 0.000` — `variable_dock_clearance` of 50 mm with a Y-direction dock needs negative Y — so `position_min: -100` went into X and Y in `Virtual Testing/printer.cfg` (`a5b3b68`). The next run reached MCU configuration but failed silently: the annotation grep was eating its limit on harmless `/proc/device-tree` messages, so it now filters those and reports the last 25 real errors (`c0f503e`).
 ## 2026-12-05 review fixes (branch fix/toolchange-wipe-standby-preheat, PR #1)
 
 - Per-tool wipe direction (`_VARS_Tn.wipe_dir`, 18 mm / 3 passes, raise Z first),

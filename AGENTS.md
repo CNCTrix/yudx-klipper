@@ -4,8 +4,13 @@ These rules are mandatory for every agent session in this repository.
 
 ## 1. Work only in the GitHub repository
 
+- Every project on this PC lives under `G:\Projects\`. The working clone for this
+  repository is `G:\Projects\yudx-klipper`.
+- Never reference, search for, read, or write machine-specific paths outside
+  `G:\Projects`. In particular, the OneDrive copy
+  `%USERPROFILE%\OneDrive\Documents\Default Project` is retired (user direction,
+  2026-12-07) and must not be used for any session, edit or commit.
 - Work exclusively against the GitHub repository that is the current workspace.
-- Never reference, search for, read, or write machine-specific paths outside it.
 - The only source of truth is the tracked repository and `origin`. Use `git`
   and `gh` for status, history, issues and pushes. If `gh` or a token is
   unavailable, use `git` and the public GitHub API for reads; keep unpublished
