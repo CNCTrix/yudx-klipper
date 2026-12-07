@@ -114,8 +114,6 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R90 | 2026-12-07 | `v0.1.0-test` | Three real configs ran the intake: the motion guard missed `stepper_x`, `=` values and eddy probes went unread, and missing includes were silent |
 | R91 | 2026-12-07 | `v0.1.0-test` | Direct wiring works: no `toolhead:` prefix without a toolhead board, prefixes normalised, and freed mainboard pins offered for `--pin` |
 | R92 | 2026-12-07 | `v0.1.0-test` | Dual part cooling as a choice: `--part-fans 2` adds `[multi_pin]` so two sockets follow one `M106`, and the sheet warns when the board has too few fan outputs |
-| R93 | 2026-12-07 | `v0.1.0-test` | Fan-count facts checked against Mellow's docs: the Fly Lite has two controllable outputs (gpio13, gpio14), not three; that is the Fly SB2040 |
-| R94 | 2026-12-07 | `v0.1.0-test` | R93 offered the SB2040 as a three-fan alternative without saying it will not fit the YUDX rear cavity; the docs, the build table and the board description now say the Fly Lite is the only one that fits |
 
 ---
 
@@ -1815,49 +1813,3 @@ when asked for, a Fly Lite is warned), and both builds generated and read back.
 Not verified: the multi_pin block loaded by Klipper itself — the CI smoke test
 runs a fixed config, and the unit tests check the generated text, not Klippy.
 Not verified: hardware.
-
-## R93 — The Fly Lite has two fan outputs, not three (2026-12-07, no tag move)
-
-R92 left one claim unverified: how many fan sockets a builder actually gets. A
-reading that a Fly Lite carries three would have made `--part-fans 2` look safe on
-it. Mellow's own documentation says otherwise — the introduction lists "2
-controllable fans" (风扇接口: 两路 DC 可控风扇, 1 A at 24 V), and the official
-example config uses exactly two: `[fan] pin: gpio13` and
-`[heater_fan my_hotend_fan] pin: gpio14`. There is no third fan pin in it.
-
-The three-fan board is a different product: **Fly SB2040 / SB2040 V2** expose
-`FAN0/FAN1/FAN2` on `gpio13`, `gpio14`, `gpio15`. Confusing the two is easy and
-the names are nearly identical.
-
-So nothing changed in the generated configs: the default stays one part-cooling
-output with the blowers spliced in parallel, which is the only arrangement a Fly
-Lite allows beyond moving a fan to the mainboard. What changed is that the warning
-now names the pins and the distinction, so the message cannot be read as "three
-exist, use them". `docs/interfaces.md` carries the same facts next to the
-`--part-fans` table.
-
-Verified: 85 unit tests still pass, the Fly Lite note prints the new wording, and
-the docs links resolve. Not verified: hardware, still.
-
-## R94 — The SB2040 does not fit the housing (2026-12-07, no tag move)
-
-R93 corrected the Fly Lite's fan count by naming the three-fan Fly SB2040. That was
-true about the fan pins and wrong about the machine: only the Fly Lite fits under
-the YUDX rear cap, which `docs/references.md` had recorded already ("the only one
-that fits the YUDX rear access under the cover"), so SB2040 was being offered as a
-practical alternative when it is not one.
-
-The three places that read as if another board drops in now say otherwise: the
-`--toolhead-board usb` description ("it will not fit the rear cavity"), the build
-table in `docs/start.md` (build D mounts the board on the frame or gantry, and
-inside the housing the choice is A, B or C), and the two-output part-fan paragraph
-in `docs/interfaces.md`, which now states the mechanical limit next to the
-electrical one. The `--part-fans 2` warning for a generic USB board carries the
-same sentence.
-
-Net effect on advice: inside the stock housing, two part-cooling outputs are a
-direct-wiring (mainboard) option; every toolhead-board build splices the blowers
-in parallel on one socket. That is unchanged in the generated configs.
-
-Verified: 85 unit tests, macro compile and the link check still pass. Not verified:
-hardware.
