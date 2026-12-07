@@ -181,6 +181,41 @@ class ConflictTests(unittest.TestCase):
 
 
 class ConfigureTests(unittest.TestCase):
+    def test_one_mcu_block_per_board(self):
+        base = """[mcu Hydra]
+canbus_uuid: __HYDRA_CAN_UUID__
+
+[mcu toolhead]
+canbus_uuid: __TOOLHEAD_CAN_UUID__
+
+[save_variables]
+filename: x
+"""
+        args = configure.argparse.Namespace(
+            interface="can", hydra="h1", toolhead="t1", tools=8,
+            dock_x=10.0, dock_y=200.0, pitch=40.0, pitch_y=0.0)
+        text = configure.apply_config(base, args)
+        self.assertEqual(text.count("[mcu Hydra]"), 1)
+        self.assertEqual(text.count("[mcu toolhead]"), 1)
+        self.assertNotIn("__TOOLHEAD_CAN_UUID__", text)
+
+    def test_direct_interface_writes_no_toolhead_block(self):
+        base = """[mcu Hydra]
+canbus_uuid: __HYDRA_CAN_UUID__
+
+[mcu toolhead]
+canbus_uuid: __TOOLHEAD_CAN_UUID__
+
+[save_variables]
+filename: x
+"""
+        args = configure.argparse.Namespace(
+            interface="direct", hydra="abc123", toolhead="", tools=8,
+            dock_x=10.0, dock_y=200.0, pitch=40.0, pitch_y=0.0)
+        text = configure.apply_config(base, args)
+        self.assertEqual(text.count("[mcu Hydra]"), 1)
+        self.assertEqual(text.count("[mcu toolhead]"), 0)
+
     def test_mcu_block_per_interface(self):
         base = (
             "[mcu Hydra]\ncanbus_uuid: __HYDRA_CAN_UUID__\n"

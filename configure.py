@@ -78,9 +78,11 @@ def build_mcu(interface, hydra, toolhead):
 
 def apply_config(text, args):
     """Rewrite 00_config.cfg: MCU blocks, tool count, dock row."""
+    # Drop the template's toolhead block first: the new MCU text carries its own
+    # [mcu toolhead] for CAN, USB and mixed, and keeping the original as well
+    # produced a duplicate section that Klipper refuses to load.
+    text = TOOLHEAD_OPTIONAL.sub("", text)
     text = MCU_BLOCK.sub(build_mcu(args.interface, args.hydra, args.toolhead), text, count=1)
-    if args.interface == "direct":
-        text = TOOLHEAD_OPTIONAL.sub("", text)
     text = re.sub(
         r"^variable_tool_count:\s*\d+",
         "variable_tool_count:              {}".format(args.tools),
