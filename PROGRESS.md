@@ -39,13 +39,12 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## 2026-12-06 docs pass (detail in CHANGELOG)
 
-- `docs/testers.md` is in build order and states what the package does not cover.
-  Prices removed; the iOS/REA/Craft-Anything material is gone from this file.
+- `docs/testers.md` in build order with the limits stated; prices and the
+  iOS/REA/Craft-Anything material removed. Wiring page rebuilt with
+  `variable_dock_mount`, settings quoted by real line, macro tables matched to
+  real arguments, one invite only in `maintainers/` (R30-R50, R56-R58).
 - `v0.1.0-test` (R57, re-cut through R73) is frozen for the test window: one tag,
   one release, one zip, invites sent before nothing was sent (R52, R63-R73).
-- Wiring page rebuilt, dock mounting named as `variable_dock_mount`, settings
-  quoted by their real line, macro tables and runbooks matched to real arguments
-  and defaults, one invite only in `maintainers/` (R30-R50, R56-R58).
 
 ## Known limits / bugs
 
@@ -92,7 +91,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
   placeholders with only the UUIDs typed. R102: any board name is accepted;
   AB/AWD are one copy. R103: the start page asks four questions off your own
   hardware. R104: the converter drops the stock extruder driver and orphaned
-  dependents, and refuses a copy that still names a removed board. 110 tests.
+  dependents, and refuses a copy that names a removed board. R105: one twelve-step
+  manual; the tester page opens with needs and the checklist, README matches. 110 tests.
 
 ## Exact next step
 

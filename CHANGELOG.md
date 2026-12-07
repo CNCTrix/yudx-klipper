@@ -123,6 +123,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R102 | 2026-12-07 | this entry | The board no longer has to be one the repo knows: any `--mainboard` name is accepted, an unknown one fills nothing and says so in the sheet, and AB and AWD are stated to be the same copy |
 | R103 | 2026-12-07 | this entry | The start page asks four questions answerable off the user's own hardware instead of listing products, and `--toolhead-board can` names any CAN board on the carriage, so no build needs a Fly Lite |
 | R104 | 2026-12-07 | this entry | The converter now removes the stock extruder's driver block and anything that only existed for it, and re-reads its own output before writing: a copy that still names a removed board is refused |
+| R105 | 2026-12-07 | this entry | One twelve-step manual in plain language: the tester page opens with what you need and the checklist, and the README uses the same numbering instead of a second list |
 
 ---
 
@@ -2112,3 +2113,31 @@ their motion sections intact); six real configs converted - the three tracked
 fixtures and the Formbot 2.4, Formbot Trident and SV08 copies - each naming its
 removals (SV08: 19 sections including `[adxl345]` and `[resonance_tester]`;
 Voron: 6 including `[tmc2209 extruder]`). Not verified: hardware.
+
+## R105 - One manual, in plain language (`docs/testers.md`, `README.md`, 2026-12-07)
+
+Three lists, three numberings: the README had a thirteen-row order of operations,
+the tester page had twelve steps and a separate "eight milestones" list, and
+`start.md` added its own stages. A reader had to work out which list they were in.
+
+- **The tester page is the manual.** It now opens with what the job is, what you
+  need (browser, clamp meter, about two hours, a printer that already prints) and
+  a twelve-line checklist that is exactly the twelve numbered steps below it.
+  Each step ends with something to check before the next one. The milestones
+  section, the "what you are signing up for" section and the standalone
+  terminal section are folded into that opening; the facts stayed, the drama
+  went.
+- **The README uses the same twelve numbers**, one row each, linking to the step
+  or to the reference page. Backup and the fresh-host image are stated as things
+  to do *before* step 1, not as steps 1 and 2 of a competing list. The install
+  section says it is steps 4 to 8 written out in detail.
+- **Tone.** Absolutes and asides were replaced with the plain fact: "do not skip
+  this" became what the check rules out, "never `/dev/ttyUSB0`" became why the
+  full path is used, "it refuses to start, that is expected" became "Klipper
+  will not start yet, and that is expected".
+
+Verified: every anchor both pages link still resolves (`#back-up-first`,
+`#host-and-firmware`, `#install`, `testers.md#step-by-step` and
+`testers.md#8-find-where-the-docks-are`); no remaining reference to the removed
+milestones section; 110 unit tests still pass. Not verified: how the page reads
+to someone who has never used a terminal - that needs a reader.

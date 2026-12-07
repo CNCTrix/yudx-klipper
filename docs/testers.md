@@ -1,92 +1,75 @@
 # For testers
 
-This package has not been run on a physical printer yet. It is going out to a
-pre-release test group, and this page is what joining involves, in plain
-language and in the order you actually do it.
+This is the instruction manual for installing the YUDX changer and checking it
+on your own printer. It is written to be followed in order, one step at a time.
 
-This page is kept current. The build it installs is `v0.1.0-test`, pinned for the
-whole test window, so the instructions may gain clarifications while the
-download itself stays the same.
+The build it installs is `v0.1.0-test`. That download is fixed for the test
+window, so the files stay the same; if these instructions gain a clarification,
+it appears on this page, not in the download.
 
-That order is the order of the machine, not the order of the files: build it,
-wire it, flash the boards, then put the settings on, then test. Installing the
-settings first does not work - they name boards and pins that only exist once
-the wiring and firmware are done.
+## What you need
+
+- The changer built and fitted, moving freely by hand.
+- A web browser on the same network as the printer (Mainsail or Fluidd).
+- About two hours for steps 4 to 12. Wiring and firmware, steps 2 and 3, add
+  most of a day the first time.
+- A clamp meter rated for at least 10 A, for step 11.
+- Your printer already working under Klipper. The changer is added to a printer
+  that prints; it does not replace the machine's own configuration.
+
+## The twelve steps
+
+1. **Start from an assembled machine.** Build the changer first, then come back.
+2. **Wire it, with the power off.** Fuses, one ground, and the CAN check.
+3. **Flash the boards, then write down their IDs.** The one long terminal step.
+4. **Download the settings.** The zip attached to the release.
+5. **Put the folder on the printer.** Upload `toolchanger` through the web page.
+6. **Tell Klipper to use them.** One include line in your own `printer.cfg`.
+7. **Fill the blanks.** Pins and board IDs, or let `configure.py` fill them.
+8. **Find where the docks are.** Measure the row, then save it.
+9. **Check the values that vary.** A short checklist before anything moves.
+10. **First tool change, cold.** One dock at a time, hand near the stop button.
+11. **The heating measurement.** One number from a clamp meter.
+12. **Report back.** The form asks for what you already wrote down.
+
+Each step below says what to do and what you should see. If a step does not
+match, stop there and report it: a report that ends at step 6 is useful, and it
+is better than guessing.
 
 ## What a conversion does to the printer
 
-The YUDX changer is a new toolhead, not an add-on. The printer's stock toolhead
-comes off - the extruder, the hotend and, on a machine that has one, its toolhead
-board and the wiring that fed it - and the YUDX extruder goes into that same spot
-on the same carriage. Its heater and thermistor are wired to the Hydra; its
-stepper, fans and probe go either to the mainboard directly or to a board on
-the carriage - the optional Mellow Fly Lite in this kit, any CAN or USB board
-in the same place on another machine.
+The YUDX changer replaces the printer's toolhead: the stock extruder, hotend
+and probe, and on a machine that has one, the board on the carriage and the
+wiring that fed it. The YUDX extruder goes in the same place. Its heater and
+thermistor come from the Hydra; its stepper, fans and probe are wired to the
+mainboard, or to a board on the carriage.
 
-The printer's own configuration loses the stock toolhead with it: the `[mcu ...]`
-section for the toolhead board whatever it is called (`extra_mcu` on the SV08,
-`EBBCan` or `SB2209` on a Voron kit), the `[extruder]` block, its `[fan]` and its
-TMC section, the old `[probe]`, and every other section that uses pins from the
-board you just removed. Those blocks are commented out, never deleted, so any of
-them can be brought back - but leaving them live means Klipper will not start,
-because they name hardware that is no longer on the machine.
+The printer's configuration loses the stock toolhead with it: the `[mcu ...]`
+section for the carriage board whatever it is called (`extra_mcu`, `EBBCan`,
+`SB2209`), the `[extruder]` block, its `[fan]`, its driver block and the old
+`[probe]`, plus anything else that used a pin from the board you removed. The
+converter comments these out rather than deleting them, so nothing is lost, but
+they have to be off: they name parts that are no longer there.
 
-The mainboard, bed, steppers, endstops and leveling stay as they are. This is
-what the converter does automatically and what
-[converting an existing printer](../conversion/README.md) walks through by hand;
-[Printer Config Converter](../Printer%20Config%20Converter/README.md) explains
-the tool. Which of the four builds you are making - direct wiring, a CAN board
-on the carriage or a USB one, and the Hydra's bus - is one choice on
-[Pick your build](start.md), and it ends in a single command.
+Everything else stays: the mainboard, steppers, endstops, bed, leveling and
+your own macros. [Converting an existing printer](../conversion/README.md)
+walks that through by hand, and [Printer Config
+Converter](../Printer%20Config%20Converter/README.md) explains the tool that
+does it for you. Which of the four builds you are making - direct wiring, a CAN
+board on the carriage or a USB one, and the Hydra's bus - is one choice on
+[Pick your build](start.md), and it ends in one command.
 
-## The eight milestones
+## Two steps need a terminal
 
-The shape of the whole job, so you can see how far you are. These are the
-checkpoints; the numbered steps further down are the work that reaches them.
+Step 3 is the terminal step: building and flashing the firmware is
+`make menuconfig`, `make` and a flash command per board, and reading a board's
+ID is a command on the printer's own computer. There is no button for either in
+the web page.
 
-1. **The machine is built**.
-2. **The Hydra is wired, fused and grounded**.
-3. **The boards are flashed and their IDs written down**.
-4. **The settings are on the printer and no blank is left**.
-5. **The dock row is set from your own measurements**.
-6. **The values that differ between machines are checked**.
-7. **The first tool change passes, cold**.
-8. **All eight heaters run and the current is measured**.
-
-Then you report what happened.
-
-Steps 2 and 3 are the ones people skip, and then Klipper will not start. Neither
-can be done from the printer's web page.
-
-## What you are signing up for
-
-- **About two hours** for the install, the first tool change and the heating
-  check, if the machine is already wired and flashed. Wiring and firmware add
-  most of a day - careful work, not difficult work.
-- **A browser on the same network as the printer,** and the printed machine.
-- **A clamp meter** rated for at least 10 A. One measurement needs it, and it is
-  the most useful number in the whole exercise.
-- **A machine you can afford to have offline.** Nothing here has printed
-  anything. Do not try it the night before a deadline.
-
-Expect it to have mistakes. Finding them is the job, and a report that says
-"it broke here" is a success, not a failure.
-
-## The two moments that need a terminal
-
-1. **Finding each board's ID.** The Hydra (and the toolhead board, if you have
-   one) is identified by a long hex number that Klipper can only read with a
-   command on the printer's own computer. There is no button for it in the web
-   page.
-2. **Flashing the boards.** Building the firmware is `make menuconfig` and
-   `make`, then flashing each board. This is a terminal job, and step 3 below
-   walks it.
-
-Everything after step 3 is clicking. If you have never opened a terminal, ask
-whoever gave you this package to do steps 2 and 3 with you - it is about twenty
-minutes - and you can carry on alone afterwards. If your printer already runs
-Klipper and the boards are flashed for the connection you are using, you may not
-need a reflash at all; do not reflash a board that already matches.
+If you have never opened a terminal, ask whoever gave you this package to sit
+with you for steps 2 and 3. That is about twenty minutes, and the rest is
+clicking. If your boards are already flashed for the connection you are using,
+you may not need to flash them again: leave a board alone if it already matches.
 
 ## What this package does not cover
 
@@ -103,8 +86,8 @@ need a reflash at all; do not reflash a board that already matches.
 
 ## Step by step
 
-These twelve steps are the work; the eight milestones above are the checkpoints
-they add up to.
+The twelve steps, in order. Each one ends with something you can check before
+moving to the next.
 
 ### 1. Start from an assembled machine
 
@@ -140,8 +123,8 @@ pick, before any power goes on:
   CAN_H and CAN_L. That is two 120 Ω terminators, which is correct. ~120 Ω
   means one is missing, ~40 Ω means there is a third.
 
-Do not skip the last one if you are on CAN. It is thirty seconds and it rules
-out the most common "Unable to connect" cause.
+The CAN check takes thirty seconds and rules out the most common connection
+problem, so it is worth doing every time.
 
 ### 3. Flash the boards, then write down their IDs
 
@@ -162,8 +145,8 @@ ls /dev/serial/by-id/
 ```
 
 Write down which ID belongs to which board - the two are otherwise
-indistinguishable. Copy the **full** USB path; never `/dev/ttyUSB0`, which moves
-between reboots.
+indistinguishable. Copy the full USB path rather than `/dev/ttyUSB0`, which changes between
+reboots.
 
 ### 4. Download the settings
 
@@ -198,8 +181,8 @@ the new folder), click **Edit**, go to the very bottom, and add one line:
 [include toolchanger/*.cfg]
 ```
 
-Click **Save & Restart**. If it refuses to start, that is expected - the
-settings still have blanks in them. Nothing is broken yet.
+Click **Save & Restart**. Klipper will not start yet, and that is expected: the settings still have
+blanks. Nothing is broken.
 
 ### 7. Fill the blanks
 
@@ -269,8 +252,8 @@ SET_DOCK_ROW X=10 Y=200 Z=200 PITCH=40
   and the height is saved for all of them.
 
 It answers with eight lines, one per tool, then a `Dock row saved:` line
-repeating the row it stored. For a frame-mounted row it refuses to save without
-a Z, because a row with no height would try to change tools at printing height.
+repeating the row it stored. A frame-mounted row is not saved without a Z: a row
+with no height would try to change tools at printing height.
 Until the row is saved, changing tools is refused with a message about the
 dock not being calibrated - that is the safety catch working, not a fault.
 
@@ -305,9 +288,9 @@ yours.
 ### 10. First tool change, cold
 
 Work through [First tool change](first-change.md)
-one dock at a time, with your hand near the stop button. It says what to type,
-what the machine should do, and what each error message means. Do not print
-anything until it passes end to end.
+one dock at a time, with your hand near the stop button. It says what to type, what the
+machine should do, and what each error message means. Print something small
+once it passes end to end.
 
 ### 11. The heating measurement
 

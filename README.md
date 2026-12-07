@@ -53,21 +53,36 @@ first tool change, measure - click by click.
 
 ## Order of operations
 
-| Step | What you do | Instructions |
+Do these in order. Each step links to the page that explains it, and these are
+the same twelve steps as [For testers](docs/testers.md), which writes each one
+out with what to type and what to expect.
+
+Before step 1, two things:
+
+- **Back up the host and your slicer settings.** [Back up first](#back-up-first)
+  has the commands. This takes five minutes and it is the only way back.
+- **Fresh host only:** write the host image from [Host and
+  firmware](#host-and-firmware). If you are installing over a working printer,
+  skip that, and do not reflash a board that already matches.
+
+| Step | What you do | Read |
 |---|---|---|
-| 0 | Assemble the machine: print or buy the parts, build the changer | [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer) |
-| 1 | Back up the host and the slicer settings | [below](#back-up-first) |
-| 2 | Decide: fresh host, or an existing working printer | [below](#before-you-start) |
-| 3 | Host OS + Klipper/Moonraker/Mainsail | [below](#host-and-firmware) |
-| 4 | Describe your machine: what is on the carriage, the bus, the motion, where the docks park | [Pick your build](docs/start.md) |
-| 5 | Choose the interface: direct, CAN, USB, mixed | [mcu/](mcu/README.md) |
-| 6 | Flash the mainboard, Hydra and optional toolhead board | [docs/interfaces.md](docs/interfaces.md#firmware-reminder) |
-| 7 | Existing printer only: prepare a converted copy | [Printer Config Converter/](Printer%20Config%20Converter/README.md) |
-| 8 | Convert the stock config, using the worked examples | [conversion/](conversion/README.md) |
-| 9 | Install, replace placeholders, set docks and offsets | [below](#install) |
-| 10 | Optional features: KAMP mesh, exclude object, filament sensors | [integrations/](integrations/README.md) |
-| 11 | Validate virtually (config, UI, your own config) | [Virtual Testing/](Virtual%20Testing/README.md) |
-| 12 | Power on and commission on the machine | [below](#install) |
+| 1 | Build and fit the changer | [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer) |
+| 2 | Wire it with the power off: fuses, one ground, CAN check | [Wiring and power](wiring/README.md) |
+| 3 | Flash the boards and write down their IDs | [MCU options](mcu/README.md), [Firmware reminder](docs/interfaces.md#firmware-reminder) |
+| 4 | Download the release zip | [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test) |
+| 5 | Upload the `toolchanger` folder to the printer | [below](#install) |
+| 6 | Add the include line to your own `printer.cfg` | [below](#install) |
+| 7 | Fill the blanks, or let `configure.py` fill them | [Pick your build](docs/start.md), [your own config](docs/bring-your-own-config.md) |
+| 8 | Measure the dock row and save it | [step 8](docs/testers.md#8-find-where-the-docks-are) |
+| 9 | Check the values that differ between machines | [Per-printer verification](docs/verify.md) |
+| 10 | First tool change, cold | [First tool change](docs/first-change.md) |
+| 11 | Heating measurement with a clamp meter | [Validation runbook](docs/validation.md) |
+| 12 | Report what happened | [hardware validation form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml) |
+
+Optional, after step 12: [KAMP, exclude object and filament
+sensors](integrations/README.md), and [Virtual Testing](Virtual%20Testing/README.md)
+to load the config on a computer before touching the printer.
 
 The two preparation folders are separate on purpose: **Printer Config
 Converter** drafts a config from a printer that already works, and **Virtual
@@ -135,6 +150,8 @@ board is fitted. Full detail in
 [docs/interfaces.md](docs/interfaces.md#firmware-reminder).
 
 ## Install
+
+Steps 4 to 8 of the twelve, with the exact clicks, files and commands.
 
 1. **Get the files.** Download the ZIP from
    `https://github.com/CNCTrix/yudx-klipper` (**Code → Download ZIP**; the
