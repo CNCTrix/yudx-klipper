@@ -24,6 +24,25 @@ and C; the wiring page has the pinouts, the fusing and the termination rules.
 Which firmware each board needs is in
 [Interfaces](interfaces.md#firmware-reminder).
 
+## Say which printer you have
+
+`--printer` takes the machine you are adding the changer to, or `custom` (the
+default) for a build of your own. It pre-fills the one choice that follows from
+the machine rather than from a measurement - where the docks mount - and prints
+what it set.
+
+| `--printer` | Machine | Dock mount it presets |
+|---|---|---|
+| `voron-24` | Voron 2.4, Formbot 2.4 kit | `flying_gantry` |
+| `voron-trident` | Voron Trident | `fixed_gantry` |
+| `sv08` | Sovol SV08 | `flying_gantry` |
+| `custom` | your own build, or a converted printer | none - pass `--dock-mount` |
+
+Add it to any command below. An explicit `--dock-mount` overrides it, and a name
+it does not know stops with the list. The mount is still your call: the preset
+reads the machine's kinematics, and the row itself is measured in
+[step 8](testers.md#step-by-step).
+
 ## One command per build
 
 Run it from the repository root. Fill in the IDs with what `ls

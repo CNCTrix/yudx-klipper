@@ -90,7 +90,9 @@ It fills the `[mcu]` blocks and the dock row (mounting, centre, height and
 spacing), replaces every `__...__` you give it with `--pin`, and lists the ones
 you left. `--dock-mount` is `frame_front_top` (the default, front of the frame
 near the top), `fixed_gantry` or `flying_gantry`; `--dock-z` is used only by the
-two frame-mounted options. It exits 2 while placeholders remain, so it can run
+two frame-mounted options. `--printer` (`voron-24`, `voron-trident`, `sv08` or
+`custom`) pre-fills `--dock-mount` from the machine type; an explicit
+`--dock-mount` wins over it. It exits 2 while placeholders remain, so it can run
 in a script. It never modifies the repository, and it does not choose dock
 direction, clearance, offsets, PID or wiper points.
 
