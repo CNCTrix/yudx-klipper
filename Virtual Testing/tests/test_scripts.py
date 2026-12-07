@@ -620,6 +620,7 @@ kinematics: corexy
 
 [stepper_x]
 step_pin: PA0
+position_max: 300
 
 [stepper_y]
 step_pin: PA1
@@ -738,6 +739,10 @@ step_pin: toolhead:gpio9
         data = self.analyse(self.AB)
         self.assertEqual(data["mcus"], ["mcu", "toolhead"])
 
+    def test_travel_is_read_for_the_fit_check(self):
+        self.assertEqual(self.analyse(self.AB)["x_travel"], 300.0)
+        self.assertIsNone(self.analyse(self.AB)["y_travel"])
+
 
 class ConverterGuardTests(unittest.TestCase):
     """The converter must never quietly delete a motor."""
@@ -849,6 +854,40 @@ class FromConfigTests(unittest.TestCase):
                 configure.main(["--out", str(Path(tmp) / "x"),
                                 "--from-config", str(path)])
         self.assertIn("stop: motion", str(caught.exception))
+
+    def test_fewer_tools_do_not_bring_their_extruders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "four"
+            configure.main(["--out", str(out), "--interface", "direct",
+                            "--hydra", HYDRA_ID, "--tools", "4"])
+            names = sorted(path.name for path in out.glob("tool_*.cfg"))
+            self.assertEqual(names, ["tool_0.cfg", "tool_1.cfg", "tool_2.cfg",
+                                     "tool_3.cfg"])
+            joined = "".join((out / name).read_text(encoding="utf-8")
+                             for name in names)
+            self.assertNotIn("[extruder4]", joined)
+            self.assertNotIn("[gcode_macro T4]", joined)
+
+    def test_a_row_that_does_not_fit_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp, x_travel=200.0)
+            out = Path(tmp) / "install"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--interface", "direct", "--hydra", HYDRA_ID,
+                            "--tools", "8", "--pitch", "40", "--dock-x", "10"])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("do not fit", sheet)
+        self.assertIn("travels X0..200.0", sheet)
+
+    def test_a_row_that_fits_says_so(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp, x_travel=300.0)
+            out = Path(tmp) / "install"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--interface", "direct", "--hydra", HYDRA_ID,
+                            "--tools", "4", "--pitch", "40", "--dock-x", "10"])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("inside this machine's X travel (300.0 mm)", sheet)
 
     def test_an_out_of_scope_machine_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -128,6 +128,19 @@ def stock_mcus(sections):
             if len(name.split()) == 2 and name.split()[0].lower() == "mcu"]
 
 
+def travel(sections, axis):
+    """Axis travel in mm, in either spelling, when the config states it."""
+    for key in ("stepper_" + axis, "stepper " + axis,
+                "carriage carriage_" + axis):
+        found = value(sections.get(key, ""), "position_max")
+        if found:
+            try:
+                return float(found)
+            except ValueError:
+                continue
+    return None
+
+
 def probe_name(sections):
     for name in sections:
         head = name.split()[0].lower()
@@ -220,6 +233,8 @@ def analyse(source):
         "xy_motors": motors,
         "xy_drive_from": drive_from,
         "z_motors": zs,
+        "x_travel": travel(sections, "x"),
+        "y_travel": travel(sections, "y"),
         "mcus": mcus,
         "probe": probe_name(sections),
         "heaters": heater,
@@ -275,6 +290,9 @@ def write_report(data):
     add("  XY drive:       {} ({} motors, from {})".format(
         data["xy_drive"], data["xy_motors"], data["xy_drive_from"]))
     add("  Z motors:       {}".format(data["z_motors"]))
+    add("  travel:         X{} Y{}".format(
+        data["x_travel"] if data["x_travel"] is not None else "?",
+        data["y_travel"] if data["y_travel"] is not None else "?"))
     add("  leveling:       {}".format(data["leveling"] or "none found"))
     add("  dock style:     {}".format(
         data["dock_style"] or "not detectable: pass --dock-style"))

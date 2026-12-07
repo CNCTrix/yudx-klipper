@@ -76,7 +76,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - R87: `inspect_config.py` reads any prebuilt, kit or custom `printer.cfg` into
   `MACHINE_INVENTORY.txt` + `machine.json` (AB/AWD, Z motors, dock style, stock
   toolhead); `configure.py --from-config` builds from it; the converter refuses a
-  conversion that would disable a stepper or carriage. 62 tests.
+  conversion that would disable a stepper or carriage.
+- R88: fewer than eight tools really drops `tool_N.cfg` above `--tools` (a 4-tool
+  copy used to carry `[extruder4..7]` on live Hydra heaters); the build sheet now
+  says whether the dock row fits the machine's X travel. 66 tests.
 
 ## Exact next step
 

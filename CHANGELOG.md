@@ -109,6 +109,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R85 | 2026-12-07 | `v0.1.0-test` | Vetted the sibling CoreXY generator and proved the generate -> convert -> changer path on its golden configs |
 | R86 | 2026-12-07 | `v0.1.0-test` | Ship `PRINT_START` / `PRINT_END` aliases so generated and Voron configs keep working after conversion |
 | R87 | 2026-12-07 | `v0.1.0-test` | Intake step: read any printer.cfg into `machine.json`, build from it, and refuse a conversion that would remove a motor |
+| R88 | 2026-12-07 | `v0.1.0-test` | Fewer than eight tools now really drops the unused tool files, and the sheet says whether the dock row fits the machine's travel |
 
 ---
 
@@ -1646,3 +1647,27 @@ report, converter refusal and override, dry run writing nothing, `--from-config`
 filling and refusing), the analyzer run on real AB and AWD bundles from the
 sibling generator, and `--from-config` producing a copy whose `00_config.cfg`
 carries `flying_gantry` from that inventory. Not verified: hardware.
+
+## R88 — Fewer than eight tools, and a row that has to fit (2026-12-07, no tag move)
+
+A machine too small for eight docks is the common case, not an edge case, and
+`--tools` did not really support it: the copy still contained `tool_4..7.cfg`, so
+a four-tool machine received `[extruder4]`..`[extruder7]` on live Hydra heater
+pins with nothing attached, `[heater_fan dock_fan_t4..7]`, and `T4`..`T7` macros
+that the core then refused at call time. That is a start-up fault on a machine
+that was asked for four tools.
+
+`configure.py` now copies `tool_0..tool_{n-1}.cfg` only and names the files it
+left out. Every macro already worked from `variable_tool_count`, so `T0..T2` on a
+three-tool machine behave as they do on eight.
+
+With an inventory in hand the build sheet also states whether the dock row fits:
+`position_max` is read for X, the row is compared against it, and a run that
+overflows warns and writes the reason into `BUILD_SHEET.txt`. Eight docks at
+40 mm pitch need 280 mm of travel past the first dock's offset, which is where a
+250 mm machine runs out.
+
+Verified: 66 unit tests (four new: a four-tool copy carries only four tool files
+and no `[extruder4]`, a row that does not fit is reported, one that fits says so,
+and travel is read from the config), plus a real `--tools 4` run. Not verified:
+hardware.

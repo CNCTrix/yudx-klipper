@@ -38,6 +38,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "toolchanger"
 PLACEHOLDER = re.compile(r"__[A-Z0-9_]+__")
+TOOL_FILE = re.compile(r"^tool_(\d+)\.cfg$")
 
 CAN_BLOCKS = """[mcu Hydra]
 canbus_uuid: {hydra}
@@ -334,6 +335,25 @@ def available_placeholders():
     return names
 
 
+def row_extent(args):
+    """Where the dock row starts and ends along X, in machine coordinates."""
+    far = args.dock_x + args.pitch * (args.tools - 1)
+    return min(args.dock_x, far), max(args.dock_x, far)
+
+
+def travel_problem(args):
+    """Say so when the row cannot fit on the machine, instead of letting it fail."""
+    travel = (getattr(args, "detected", None) or {}).get("x_travel")
+    if not travel:
+        return None
+    low, high = row_extent(args)
+    if low < 0 or high > float(travel):
+        return ("the row spans X{:.1f}..X{:.1f} but this machine travels X0..{}; "
+                "{} tools at pitch {} do not fit, so use fewer tools or a "
+                "shorter pitch".format(low, high, travel, args.tools, args.pitch))
+    return None
+
+
 def dock_z_label(args):
     """How the copy will treat the dock height, for the summary and the sheet."""
     if args.dock_mount == "flying_gantry":
@@ -396,6 +416,11 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("Dock row")
     add("  T0 centre: X{} Y{}   pitch: X{} Y{}   mount: {}".format(
         args.dock_x, args.dock_y, args.pitch, args.pitch_y, args.dock_mount))
+    if getattr(args, "fit", None):
+        add("  fit: " + args.fit)
+    elif (getattr(args, "detected", None) or {}).get("x_travel"):
+        add("  fit: inside this machine's X travel ({} mm)".format(
+            (getattr(args, "detected", None) or {})["x_travel"]))
     if args.dock_mount == "flying_gantry":
         add("  height: not used, the docks ride the gantry and travel with it in Z")
     elif args.dock_z is None:
@@ -512,7 +537,9 @@ def main(argv=None):
     parser.add_argument("--toolhead", default="__TOOLHEAD_CAN_UUID__",
                         help="toolhead board CAN UUID, or its USB path")
     parser.add_argument("--tools", type=int, default=8,
-                        help="number of tools (default 8)")
+                        help="number of tools, 1..8 (default 8). Tool files above "
+                             "the count are not copied, so a 3-tool machine gets no "
+                             "[extruder3..7] and no T3..T7")
     parser.add_argument("--dock-x", type=float, default=10.0,
                         help="X of the T0 dock centre (default 10)")
     parser.add_argument("--dock-y", type=float, default=0.0,
@@ -664,7 +691,14 @@ def main(argv=None):
     out.mkdir(parents=True)
 
     remaining = []
+    skipped = []
     for src in sorted(SOURCE.glob("*.cfg")):
+        match = TOOL_FILE.match(src.name)
+        if match and int(match.group(1)) >= args.tools:
+            # A 4-tool machine must not receive [extruder4..7] and T4..T7: they
+            # heat Hydra outputs that have nothing on them and fail at start.
+            skipped.append(src.name)
+            continue
         text = src.read_text(encoding="utf-8")
         if src.name == "00_config.cfg":
             text = apply_config(text, args)
@@ -675,6 +709,9 @@ def main(argv=None):
         (out / src.name).write_text(text, encoding="utf-8")
 
     print("Wrote {} files to {}".format(len(list(out.glob('*.cfg'))), out))
+    if skipped:
+        print("  not copied: {} (above --tools {})".format(
+            ", ".join(skipped), args.tools))
     print("  printer: {}   interface: {}   tools: {}   dock mount: {}   "
           "dock T0: X{} Y{} Z{}   pitch: X{} Y{}".format(
               args.printer, args.interface, args.tools, args.dock_mount,
@@ -683,8 +720,11 @@ def main(argv=None):
     print("  build: {}; toolhead board: {}; firmware builds: {}; CAN adapter: {}"
           .format(build_label(board, bus), toolhead_description(board),
                   firmware_count(board), adapter_note(board, bus)))
+    args.fit = travel_problem(args)
     sheet = write_build_sheet(out, args, style, remaining, extra_args)
     print("  build sheet: {}".format(sheet))
+    if args.fit:
+        print("warning: {}".format(args.fit), file=sys.stderr)
     if args.detected:
         print("  detected: {} kinematics, dock style {}, XY {} ({} motors) from {}"
               .format(args.detected.get("kinematics"),

@@ -94,6 +94,27 @@ to see what it found, then steps 2–3. The converter never touches the original
 the copy is what you install, and every change it made is listed in
 `CONVERSION_REPORT.txt`.
 
+## Fewer than eight tools
+
+The changer holds up to eight. A smaller machine simply uses fewer — there is
+nothing to disable.
+
+```bash
+python configure.py --from-config "Printer Config Converter/inspection/machine.json" \
+    --out ~/yudx-build --tools 3 --build b --hydra <hydra-uuid> --toolhead <flylite-uuid>
+```
+
+Only `tool_0..tool_2.cfg` are copied. The machine gets no `[extruder3..7]`, no
+Hydra heater outputs wired to nothing, and no `T3..T7` macros, and every macro
+works from `variable_tool_count`, so `T0..T2` behave exactly as they do on an
+eight-tool build.
+
+The row still has to fit the machine: eight docks at 40 mm pitch reach 280 mm
+past the first dock's offset. When the inventory has your `position_max`, the
+build sheet states whether the row fits and the run warns when it does not —
+fewer tools or a shorter pitch is the fix, and the sheet never quietly lets the
+row run off the axis.
+
 ## What "universal" does not mean
 
 - **Bed-slingers, CoreXZ and deltas** are out of scope by design, and the
