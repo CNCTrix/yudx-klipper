@@ -250,8 +250,37 @@ def check_ids(args, board, bus):
                     flag, value))
 
 
+MULTI_PIN_OFF = "#[multi_pin part_fans]\n#pins: toolhead:__PART_FAN_PIN__, toolhead:__PART_FAN2_PIN__"
+MULTI_PIN_ON = "[multi_pin part_fans]\npins: toolhead:__PART_FAN_PIN__, toolhead:__PART_FAN2_PIN__"
+
+
+def set_part_fans(text, count):
+    """One part-cooling output, or two that Klipper drives from one M106."""
+    if int(count) < 2:
+        return text
+    text = text.replace(MULTI_PIN_OFF, MULTI_PIN_ON)
+    return re.sub(r"^pin: toolhead:__PART_FAN_PIN__$", "pin: multi_pin:part_fans",
+                  text, count=1, flags=re.MULTILINE)
+
+
+def part_fan_note(args):
+    """What to check about fan sockets for this board and fan count."""
+    if int(getattr(args, "part_fans", 1)) < 2:
+        return None
+    if args.board == "flylite":
+        return ("the Fly Lite has two controllable fan outputs and one is the "
+                "hotend heatsink fan: wire the two part blowers in parallel on "
+                "one output, or put the second part fan on another board")
+    if args.board == "usb":
+        return ("check that this toolhead board has three fan outputs: two part "
+                "cooling and the heatsink fan")
+    return (
+        "no toolhead board: both part fans sit on the mainboard, so it needs "
+        "two spare fan outputs (one PWM) plus one for the heatsink fan")
+
+
 def apply_config(text, args):
-    """Rewrite 00_config.cfg: MCU blocks, tool count, dock row."""
+    """Rewrite 00_config.cfg: MCU blocks, tool count, dock row, part fans."""
     # Drop the template's toolhead block first: the new MCU text carries its own
     # [mcu toolhead] for CAN, USB and mixed, and keeping the original as well
     # produced a duplicate section that Klipper refuses to load.
@@ -280,6 +309,7 @@ def apply_config(text, args):
         count=1,
         flags=re.MULTILINE,
     )
+    text = set_part_fans(text, getattr(args, "part_fans", 1))
     mount = getattr(args, "dock_mount", "frame_front_top")
     text = re.sub(
         r"^variable_dock_mount:\s*'[^']*'",
@@ -474,6 +504,13 @@ def write_build_sheet(out, args, style, remaining, argv):
         toolhead_description(board), bus.upper()))
     add("  tools: {}   interface: {}   firmware builds: {}   CAN adapter: {}".format(
         args.tools, args.interface, firmware_count(board), adapter_note(board, bus)))
+    fans = int(getattr(args, "part_fans", 1))
+    add("  part cooling: {}".format(
+        "two outputs, same speed (multi_pin part_fans)" if fans >= 2
+        else "one output - wire the two blowers in parallel"))
+    note = part_fan_note(args)
+    if note:
+        add("    check: " + note)
     detected = getattr(args, "detected", None)
     if detected:
         add("")
@@ -653,6 +690,11 @@ def main(argv=None):
                              "Ignored for --dock-mount flying_gantry. Without it "
                              "a frame-mounted copy loads but tool changes are "
                              "refused until SET_DOCK_ROW Z=... is run")
+    parser.add_argument("--part-fans", type=int, choices=(1, 2), default=1,
+                        help="part-cooling outputs: 1 (default) for two blowers "
+                             "wired in parallel to one output, or 2 for two "
+                             "outputs driven at the same speed by [multi_pin]. "
+                             "Two outputs need two free fan sockets on the same board")
     parser.add_argument("--pitch", type=float, default=40.0,
                         help="dock spacing along X (default 40; measure your row)")
     parser.add_argument("--pitch-y", type=float, default=0.0,
@@ -810,7 +852,10 @@ def main(argv=None):
           .format(build_label(board, bus), toolhead_description(board),
                   firmware_count(board), adapter_note(board, bus)))
     args.fit = travel_problem(args)
+    args.part_fan_note = part_fan_note(args)
     sheet = write_build_sheet(out, args, style, remaining, extra_args)
+    if args.part_fan_note:
+        print("note: {}".format(args.part_fan_note), file=sys.stderr)
     print("  build sheet: {}".format(sheet))
     if args.fit:
         print("warning: {}".format(args.fit), file=sys.stderr)

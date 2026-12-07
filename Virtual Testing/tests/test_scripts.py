@@ -538,6 +538,61 @@ filename: x
         self.assertNotIn("toolhead:", texts)
         self.assertIn("step_pin: PA9", texts)
 
+    def test_two_part_fans_drive_both_outputs_from_one_fan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "direct"
+            pins = []
+            for name in ("PROBE_PIN", "PART_FAN_PIN", "HOTEND_FAN_PIN",
+                         "E_STEP_PIN", "E_DIR_PIN", "E_ENABLE_PIN", "E_UART_PIN"):
+                pins += ["--pin", "{}=PA9".format(name)]
+            configure.main(["--out", str(out), "--build", "a", "--part-fans", "2",
+                            "--hydra", HYDRA_ID] + pins
+                           + ["--pin", "PART_FAN2_PIN=PA8"])
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+        self.assertIn("[multi_pin part_fans]", config)
+        self.assertIn("pins: PA9, PA8", config)
+        self.assertIn("pin: multi_pin:part_fans", config)
+        self.assertNotIn("#[multi_pin part_fans]", config)
+
+    def test_one_part_fan_leaves_the_second_socket_commented(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "board"
+            pins = []
+            for name in ("PROBE_PIN", "PART_FAN_PIN", "HOTEND_FAN_PIN",
+                         "E_STEP_PIN", "E_DIR_PIN", "E_ENABLE_PIN", "E_UART_PIN"):
+                pins += ["--pin", "{}=gpio9".format(name)]
+            configure.main(["--out", str(out), "--build", "b",
+                            "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID] + pins)
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+        self.assertIn("[fan]\npin: toolhead:gpio9", config)
+        self.assertNotIn("\n[multi_pin part_fans]", config)
+        self.assertIn("#[multi_pin part_fans]", config)
+
+    def test_a_second_part_fan_pin_is_only_asked_for_when_enabled(self):
+        pins = []
+        for name in ("PROBE_PIN", "PART_FAN_PIN", "HOTEND_FAN_PIN",
+                     "E_STEP_PIN", "E_DIR_PIN", "E_ENABLE_PIN", "E_UART_PIN"):
+            pins += ["--pin", "{}=PA9".format(name)]
+        with tempfile.TemporaryDirectory() as tmp:
+            one = io.StringIO()
+            with contextlib.redirect_stdout(one):
+                code = configure.main(["--out", str(Path(tmp) / "one"), "--build", "a",
+                                       "--hydra", HYDRA_ID] + pins)
+            two = io.StringIO()
+            with contextlib.redirect_stdout(two):
+                configure.main(["--out", str(Path(tmp) / "two"), "--build", "a",
+                                "--part-fans", "2", "--hydra", HYDRA_ID] + pins)
+        self.assertEqual(code, 0)
+        self.assertNotIn("__PART_FAN2_PIN__", one.getvalue())
+        self.assertIn("__PART_FAN2_PIN__", two.getvalue())
+
+    def test_a_fly_lite_is_told_two_part_fans_need_another_output(self):
+        note = configure.part_fan_note(
+            configure.argparse.Namespace(board="flylite", part_fans=2))
+        self.assertIn("parallel", note)
+        self.assertIsNone(configure.part_fan_note(
+            configure.argparse.Namespace(board="flylite", part_fans=1)))
+
     def test_direct_interface_writes_no_toolhead_block(self):
         base = """[mcu Hydra]
 canbus_uuid: __HYDRA_CAN_UUID__

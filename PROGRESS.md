@@ -81,18 +81,20 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - R88: fewer than eight tools really drops `tool_N.cfg` above `--tools` (a 4-tool
   copy used to carry `[extruder4..7]` on live Hydra heaters); the build sheet now
   says whether the dock row fits the machine's X travel. 66 tests.
-- R89: the include goes into the file holding `[printer]` (any other name shipped
-  with no changer); the inventory's "replaces" list is now the converter's own and
-  follows `[include]` chains; `--out` inside the source is refused; the fit check
-  covers Y; `--from-config` accepts the sibling generator's `manifest.json`.
-- R90: three real configs (Voron 2.4 + EBB, LDO Trident + NiteHawk, four-motor AWD)
-  broke the intake: the motion guard missed `stepper_x`, so a 2.4 whose X endstop
-  sits on the EBB was "ready" and lost `[stepper_x]`. Fixed, with `key = value`
-  parsing, eddy probes, missing includes reported by name, and a refusal that
-  names the pin. 77 tests.
+- R89: the include goes into the file holding `[printer]`; the inventory's
+  "replaces" list is the converter's own and follows `[include]` chains; `--out`
+  inside the source is refused; the fit check covers Y; `--from-config` accepts
+  the sibling generator's `manifest.json`.
+- R90: three real configs broke the intake: the motion guard missed `stepper_x`,
+  so a 2.4 whose X endstop sits on the EBB was "ready" and lost `[stepper_x]`.
+  Fixed, with `key = value` parsing, eddy probes, missing includes by name. 77 tests.
 - R91: direct wiring (build A) shipped `toolhead:` pins with no toolhead MCU, and a
   typed prefix doubled; the prefix now follows the wiring, and the intake offers
   the donor's freed mainboard pins as `--pin` lines. 81 tests, CI checks both ends.
+- R92: two part-cooling blowers in parallel on one output, or on two sockets
+  driven from one `M106` by `[multi_pin]` (`--part-fans 2`); the sheet warns when
+  the board has too few fan outputs (Fly Lite: two, one taken by the heatsink).
+  85 tests, CI builds a two-fan copy.
 
 ## Exact next step
 

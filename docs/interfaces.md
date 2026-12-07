@@ -49,6 +49,34 @@ A prefix you type anyway (`toolhead:PA3`) is stripped rather than doubled. On a
 build with a toolhead board the Hydra keeps its own pins (`Hydra:PE9` for the
 heaters), so nothing about the heater board changes with this choice.
 
+## Two part-cooling blowers, one speed
+
+The YUDX head takes two part-cooling blowers. Wire them whichever way the board
+allows; they must run at the same speed so neither side blows harder.
+
+- **One output (default, `--part-fans 1`)** — both blowers in parallel on
+  `PART_FAN_PIN`. `[fan]` drives them as one fan, so identical speed is
+  guaranteed by the wiring. Check the output and its MOSFET can carry both
+  fans: a pair of 5015s is around 0.4 A at 24 V, and toolhead fan outputs are
+  usually rated 1 A.
+- **Two outputs (`--part-fans 2`)** — each blower on its own socket, with a
+  second `--pin PART_FAN2_PIN=...`. Klipper's `[multi_pin]` is inserted and
+  `[fan]` points at it, so one `M106` updates both pins: one speed, one control,
+  no extra macro. The pins must be on the same board, or their PWM edges are
+  queued separately and the two fans can drift a fraction of a cycle apart —
+  audible on a quiet machine, harmless for cooling.
+
+Either way the slicer keeps sending ordinary `M106`/`M107`; nothing about print
+files or macros changes.
+
+Socket count is the limit, and it is the one place a small toolhead board runs
+out. The **Mellow Fly Lite has two controllable fan outputs**, and the hotend
+heatsink fan already takes one, so a Fly Lite can carry the heatsink fan plus
+**one** part-cooling output: wire the blowers in parallel there, or move the
+second one to the mainboard. With `--part-fans 2` on a Fly Lite build the build
+sheet says so. Direct wiring has no such problem — a mainboard with three spare
+fan outputs (one PWM-capable) covers both part fans and the heatsink fan.
+
 > The YUDX itself has no firmware — the tool heads are passive. The only
 > "conversion" from RepRapFirmware is replacing the RRF `tfree/tpost` files
 > with these Klipper macros. The Hydra is a **native Klipper** board.

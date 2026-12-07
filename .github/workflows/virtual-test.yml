@@ -42,6 +42,10 @@ jobs:
           fi
           python3 configure.py --out /tmp/board --build b --hydra 0123456789ab --toolhead 89abcdef0123 $PINS > /tmp/board.log
           grep -q "toolhead:PA6" /tmp/board/tool_0.cfg || { echo "::error::a board build must name the toolhead MCU"; exit 1; }
+          python3 configure.py --out /tmp/twofans --build a --part-fans 2 --hydra 0123456789ab $PINS --pin PART_FAN2_PIN=PB1 > /tmp/twofans.log
+          grep -q "^\[multi_pin part_fans\]" /tmp/twofans/00_config.cfg || { echo "::error::two part fans need a multi_pin block"; exit 1; }
+          grep -q "^pin: multi_pin:part_fans" /tmp/twofans/00_config.cfg || { echo "::error::the fan must be driven through the multi_pin"; exit 1; }
+          grep -q "^pins: PA4, PB1" /tmp/twofans/00_config.cfg || { echo "::error::both part fans must be on the mainboard in a direct build"; exit 1; }
           if grep -rq "toolhead:toolhead:" /tmp/board; then
             echo "::error::pin prefix written twice"; exit 1
           fi

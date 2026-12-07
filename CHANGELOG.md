@@ -113,6 +113,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R89 | 2026-12-07 | `v0.1.0-test` | Intake fixes: include goes to the `[printer]` file, inventory matches the converter, includes are followed, Y fit and manifest intake |
 | R90 | 2026-12-07 | `v0.1.0-test` | Three real configs ran the intake: the motion guard missed `stepper_x`, `=` values and eddy probes went unread, and missing includes were silent |
 | R91 | 2026-12-07 | `v0.1.0-test` | Direct wiring works: no `toolhead:` prefix without a toolhead board, prefixes normalised, and freed mainboard pins offered for `--pin` |
+| R92 | 2026-12-07 | `v0.1.0-test` | Dual part cooling as a choice: `--part-fans 2` adds `[multi_pin]` so two sockets follow one `M106`, and the sheet warns when the board has too few fan outputs |
 
 ---
 
@@ -1783,3 +1784,32 @@ Verified: 81 unit tests (four new: no doubled prefix, direct pins on the
 mainboard, freed pins suggested, toolhead pins not suggested), real build-A and
 build-B runs with the same seven pins, and the generated `00_config.cfg` checked
 by eye for both. Not verified: hardware.
+
+## R92 — Two part-cooling blowers at one speed (2026-12-07, no tag move)
+
+The head carries two part-cooling blowers, and the package offered one `[fan]`
+output with no guidance: parallel wiring worked but was never stated, and two
+sockets had no supported path at all. Either way the two sides must run at the
+same speed, which is a wiring fact, not a slicer setting.
+
+`--part-fans 1` (default) keeps the single output and now says in the build
+sheet that the two blowers go in parallel on it, with the current to check.
+`--part-fans 2` asks for `PART_FAN2_PIN`, inserts a `[multi_pin part_fans]`
+block and points `[fan]` at it, so Klipper writes both pins on every fan change:
+one `M106`, two sockets, one speed, no macro and no slicer change. Klipper
+documents this exact use (`pin=multi_pin:my_fan` in `[fan]`), and Mellow's own
+fan reference shows the same pattern.
+
+Socket count is where it bites. The Fly Lite has **two** controllable fan
+outputs, not three, and the heatsink fan takes one — so a Fly Lite build with
+`--part-fans 2` gets a note saying to wire the blowers in parallel or move the
+second fan to another board. A generic USB toolhead board is told to check for
+three outputs. Direct wiring is told the mainboard needs two spare part-fan
+outputs plus the heatsink fan.
+
+Verified: 85 unit tests (four new: two pins reach `[fan]` through the multi_pin,
+the default leaves the second socket commented, `PART_FAN2_PIN` is required only
+when asked for, a Fly Lite is warned), and both builds generated and read back.
+Not verified: the multi_pin block loaded by Klipper itself — the CI smoke test
+runs a fixed config, and the unit tests check the generated text, not Klippy.
+Not verified: hardware.
