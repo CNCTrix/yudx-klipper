@@ -2,6 +2,11 @@
 
 Agent rule: keep `PROGRESS.md` under 100 lines.
 
+Hardware validation is the test group's job and `docs/testers.md` states once
+what the package does not cover. Do not repeat that caveat per change or per
+message; never imply a simulation run proved hardware behaviour, and never add a
+sentence claiming one did.
+
 State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Tech stack
