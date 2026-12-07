@@ -4,7 +4,7 @@
     "kinematics": "any",
     "style": null,
     "dock_mount": null,
-    "note": "pass --dock-mount yourself; the row is measured on the machine"
+    "note": "describe it with --kinematics and --dock-style; the row is measured on the machine"
   },
 
   "corexy-gantry": {

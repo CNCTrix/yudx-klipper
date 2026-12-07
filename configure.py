@@ -16,8 +16,7 @@ What it fills in
     * variable_tool_count when --tools is not 8
     * variable_dock_origin / variable_dock_pitch from --dock-x/--dock-y/--pitch
     * variable_dock_mount from --dock-mount (flying_gantry, fixed_gantry or
-      frame_front_top), or from the --printer preset (voron-24, voron-trident,
-      sv08, custom) when --dock-mount is omitted
+      frame_front_top), --dock-style, or a --printer preset
     * variable_dock_position_z from --dock-z (one height for the whole row;
       not used when the docks ride the gantry)
 
@@ -53,10 +52,10 @@ serial: {hydra}
 serial: {toolhead}
 """
 MIXED_BLOCKS = """[mcu Hydra]
-canbus_uuid: {hydra}
+serial: {hydra}
 
 [mcu toolhead]
-serial: {toolhead}
+canbus_uuid: {toolhead}
 """
 DIRECT_BLOCKS = """[mcu Hydra]
 canbus_uuid: {hydra}
@@ -69,7 +68,7 @@ TOOLHEAD_OPTIONAL = re.compile(r"^\[mcu toolhead\][\s\S]*?(?=^\[|\Z)", re.MULTIL
 
 
 # Machine profiles live in machines/printers.json so a new printer is one entry,
-# not a code change. A profile only pre-fills the dock mount, the one choice that
+# not a code change. A profile only pre-fills the dock mount and style, the choices
 # follows from the machine's kinematics rather than from a measurement.
 MACHINES_PATH = Path(__file__).resolve().parent / "machines" / "printers.json"
 
@@ -127,7 +126,7 @@ def print_machines():
     for key, machine in MACHINES.items():
         style = machine.get("style")
         print("  {:16} {}".format(key, machine.get("label", "")))
-        print("  {:16} kinematics: {:<10} dock style: {:<7} mount: {}".format(
+        print("  {:16} kinematics: {:<10} dock style: {:<12} mount: {}".format(
             "", machine.get("kinematics", "?"),
             style or "you choose", machine.get("dock_mount") or "you choose"))
         if machine.get("note"):
@@ -184,7 +183,7 @@ def apply_config(text, args):
         flags=re.MULTILINE,
     )
     dock_z = getattr(args, "dock_z", None)
-    if dock_z is not None:
+    if dock_z is not None and mount != "flying_gantry":
         text = re.sub(
             r"^variable_dock_position_z:\s*\S+",
             "variable_dock_position_z:         {}".format(dock_z),
@@ -207,8 +206,34 @@ def parse_pins(values):
         if "=" not in item:
             raise SystemExit("--pin expects NAME=VALUE, got {!r}".format(item))
         name, value = item.split("=", 1)
-        pins[name.strip().upper()] = value.strip()
+        name = name.strip().strip("_").upper()
+        value = value.strip()
+        if not name:
+            raise SystemExit("--pin needs a name, got {!r}".format(item))
+        if not value:
+            raise SystemExit("--pin {} has no value; give the pin, for example "
+                             "--pin {}=toolhead:gpio22".format(name, name))
+        if name in pins and pins[name] != value:
+            raise SystemExit("--pin {} was given twice, as {!r} and {!r}; keep "
+                             "one".format(name, pins[name], value))
+        pins[name] = value
     return pins
+
+
+def available_placeholders():
+    """Every __NAME__ the shipped toolchanger/ files contain."""
+    names = set()
+    for src in sorted(SOURCE.glob("*.cfg")):
+        for match in PLACEHOLDER.finditer(src.read_text(encoding="utf-8")):
+            names.add(match.group(0).strip("_"))
+    return names
+
+
+def dock_z_label(args):
+    """How the copy will treat the dock height, for the summary and the sheet."""
+    if args.dock_mount == "flying_gantry":
+        return "n/a"
+    return "unset" if args.dock_z is None else args.dock_z
 
 
 SHEET_NAME = "BUILD_SHEET.txt"
@@ -223,8 +248,9 @@ def write_build_sheet(out, args, style, remaining, argv):
                else "UTOC-1 or U2C (the host has no CAN)")
     lines = []
     add = lines.append
-    add("YUDX 8-tool changer - build sheet")
-    add("================================")
+    title = "YUDX {}-tool changer - build sheet".format(args.tools)
+    add(title)
+    add("=" * len(title))
     add("")
     add("Generated for this copy. Everything below refers to the files in this folder.")
     add("")
@@ -236,11 +262,14 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("  firmware builds: {}   CAN adapter: {}".format(builds, adapter))
     add("")
     add("Dock row")
-    add("  T0 centre: X{} Y{}   height: {}".format(
-        args.dock_x, args.dock_y, "unset" if args.dock_z is None else args.dock_z))
-    add("  pitch: X{} Y{}   mount: {}".format(args.pitch, args.pitch_y, args.dock_mount))
-    if args.dock_z is None and args.dock_mount != "flying_gantry":
-        add("  the height is required for this mount: SET_DOCK_ROW sets it on the printer")
+    add("  T0 centre: X{} Y{}   pitch: X{} Y{}   mount: {}".format(
+        args.dock_x, args.dock_y, args.pitch, args.pitch_y, args.dock_mount))
+    if args.dock_mount == "flying_gantry":
+        add("  height: not used, the docks ride the gantry and travel with it in Z")
+    elif args.dock_z is None:
+        add("  height: unset, and this mount needs one: SET_DOCK_ROW Z=.. sets it")
+    else:
+        add("  height: {}".format(args.dock_z))
     add("")
     add("Fill these in before starting Klipper")
     if missing:
@@ -292,7 +321,7 @@ def main(argv=None):
     parser.add_argument("--printer", default="custom",
                         help="the machine you are adding the changer to: any key in "
                              "machines/printers.json (default custom). It only "
-                             "pre-fills --dock-mount; see --list-printers")
+                             "pre-fills the dock mount and style; see --list-printers")
     parser.add_argument("--list-printers", action="store_true",
                         help="print the machine profiles and exit")
     parser.add_argument("--kinematics", choices=KINEMATICS,
@@ -355,21 +384,41 @@ def main(argv=None):
 
     if not SOURCE.is_dir():
         raise SystemExit("Cannot find toolchanger/ next to configure.py")
-    if args.tools < 1 or args.tools > 32:
-        raise SystemExit("--tools must be 1..32")
-    if args.interface != "direct" and (
-            args.hydra.startswith("__") or args.toolhead.startswith("__")):
-        print("warning: the Hydra/toolhead ID placeholders are still in the "
-              "copy; fill them in before starting Klipper", file=sys.stderr)
+    tool_files = len(sorted(SOURCE.glob("tool_*.cfg")))
+    if args.tools < 1 or args.tools > tool_files:
+        raise SystemExit("--tools must be 1..{}: this copy has {} tool files "
+                         "(tool_0..tool_{})".format(
+                             tool_files, tool_files, tool_files - 1))
+    if args.pitch <= 0:
+        raise SystemExit("--pitch is the spacing between docks and must be "
+                         "greater than 0; got {}".format(args.pitch))
+
+    # Everything is checked before --force replaces an existing copy, so a typo
+    # cannot cost the builder the copy they already filled in.
+    pins = parse_pins(args.pin)
+    known = available_placeholders()
+    unknown = sorted(set(pins) - known)
+    if unknown:
+        raise SystemExit("Unknown --pin name(s): {}. Known names: {}".format(
+            ", ".join(unknown), ", ".join(sorted(known))))
+
+    boards = ["Hydra"] if args.interface == "direct" else ["Hydra", "toolhead"]
+    stale = [name for name, value in
+             (("Hydra", args.hydra), ("toolhead", args.toolhead))
+             if name in boards and value.startswith("__")]
+    if stale:
+        print("warning: the {} ID placeholder is still in the copy; fill it in "
+              "before starting Klipper".format("/".join(stale)), file=sys.stderr)
 
     out = args.out.expanduser().resolve()
+    if out.is_file():
+        raise SystemExit("{} is a file; --out needs a directory".format(out))
     if out.exists():
         if not args.force:
             raise SystemExit("{} already exists; pass --force to replace it".format(out))
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
-    pins = parse_pins(args.pin)
     remaining = []
     for src in sorted(SOURCE.glob("*.cfg")):
         text = src.read_text(encoding="utf-8")
@@ -385,8 +434,7 @@ def main(argv=None):
     print("  printer: {}   interface: {}   tools: {}   dock mount: {}   "
           "dock T0: X{} Y{} Z{}   pitch: X{} Y{}".format(
               args.printer, args.interface, args.tools, args.dock_mount,
-              args.dock_x, args.dock_y,
-              "unset" if args.dock_z is None else args.dock_z,
+              args.dock_x, args.dock_y, dock_z_label(args),
               args.pitch, args.pitch_y))
     toolhead_board = "none, direct wiring" if args.interface == "direct" else "Mellow Fly Lite"
     adapter = ("none" if args.interface in ("usb", "direct")

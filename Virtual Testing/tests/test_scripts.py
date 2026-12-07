@@ -120,7 +120,7 @@ class ConverterTests(unittest.TestCase):
             encoding="utf-8")
         dest = self.root / "out" / "printer.cfg"
         report = []
-        convert.convert_file(source, dest, {"extruder"}, report)
+        convert.convert_file(source, dest, {"extruder"}, set(), report)
         text = dest.read_text(encoding="utf-8")
         self.assertIn("[printer]", text)
         self.assertIn("# [extruder]", text)
@@ -148,7 +148,7 @@ step_pin: EBBCan:gpio9
             encoding="utf-8")
         dest = self.root / "out" / "printer.cfg"
         report = []
-        convert.convert_file(source, dest, {"extruder"}, report)
+        convert.convert_file(source, dest, {"extruder"}, {"EBBCan"}, report)
         text = dest.read_text(encoding="utf-8")
         active = [line.strip() for line in text.splitlines()
                   if line.strip() in ("[mcu]", "[mcu EBBCan]", "[neopixel sb_leds]", "[printer]")]
@@ -164,7 +164,7 @@ step_pin: EBBCan:gpio9
             "[printer]\nkinematics: corexy\n[include ../generated/*.cfg]\n",
             encoding="utf-8")
         dest = self.root / "out" / "printer.cfg"
-        convert.convert_file(source, dest, set(), [])
+        convert.convert_file(source, dest, set(), set(), [])
         text = dest.read_text(encoding="utf-8")
         self.assertNotIn("\n[include ../generated/*.cfg]", text)
         self.assertIn("[include toolchanger/*.cfg]", text)
@@ -292,6 +292,85 @@ class ConfigureTests(unittest.TestCase):
                 config = (out / "00_config.cfg").read_text(encoding="utf-8")
             self.assertIn("variable_dock_mount:              '{}'".format(expected),
                           config, extra)
+
+    def test_unknown_pin_name_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "x"), "--interface", "direct",
+                                "--hydra", "abc", "--pin", "PROBE_PNI=toolhead:gpio22"])
+        message = str(caught.exception)
+        self.assertIn("PROBE_PNI", message)
+        self.assertIn("PROBE_PIN", message)
+
+    def test_pin_given_twice_with_two_values_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "x"), "--interface", "direct",
+                                "--hydra", "abc", "--pin", "PROBE_PIN=a",
+                                "--pin", "PROBE_PIN=b"])
+        self.assertIn("twice", str(caught.exception))
+
+    def test_empty_pin_value_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "x"), "--interface", "direct",
+                                "--hydra", "abc", "--pin", "PROBE_PIN="])
+        self.assertIn("has no value", str(caught.exception))
+
+    def test_a_bad_pin_does_not_replace_the_previous_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "install"
+            out.mkdir()
+            marker = out / "00_config.cfg"
+            marker.write_text("filled in by hand", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                configure.main(["--out", str(out), "--force", "--interface", "direct",
+                                "--hydra", "abc", "--pin", "NOPE=x"])
+            self.assertEqual(marker.read_text(encoding="utf-8"), "filled in by hand")
+
+    def test_out_that_is_a_file_is_refused_without_a_traceback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "install"
+            target.write_text("x", encoding="utf-8")
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(target), "--force",
+                                "--interface", "direct", "--hydra", "abc"])
+            self.assertTrue(target.exists())
+        self.assertIn("needs a directory", str(caught.exception))
+
+    def test_more_tools_than_tool_files_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "x"), "--tools", "9",
+                                "--interface", "direct", "--hydra", "abc"])
+        self.assertIn("1..8", str(caught.exception))
+
+    def test_pitch_must_be_positive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "x"), "--pitch", "0",
+                                "--interface", "direct", "--hydra", "abc"])
+        self.assertIn("greater than 0", str(caught.exception))
+
+    def test_flying_gantry_ignores_the_dock_height(self):
+        base = "variable_dock_position_z:         None    # dock height\n"
+        args = configure.argparse.Namespace(
+            interface="direct", hydra="abc", toolhead="", tools=8,
+            dock_x=10.0, dock_y=200.0, dock_z=195.0, pitch=40.0, pitch_y=0.0,
+            dock_mount="flying_gantry")
+        text = configure.apply_config(base, args)
+        self.assertIn("variable_dock_position_z:         None", text)
+        self.assertNotIn("195.0", text)
+
+    def test_sheet_names_the_tool_count_and_the_height_rule(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "build"
+            configure.main(["--out", str(out), "--tools", "4",
+                            "--dock-style", "gantry", "--interface", "direct",
+                            "--hydra", "abc"])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("YUDX 4-tool changer", sheet)
+        self.assertIn("height: not used", sheet)
 
     def test_one_mcu_block_per_board(self):
         base = """[mcu Hydra]
