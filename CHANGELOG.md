@@ -2073,6 +2073,7 @@ into ours before they could start.
   Fly Lite's two. Placeholders in examples read `<carriage-board-uuid>`.
 
 Verified: 105 unit tests (one new: `--toolhead-board can` produces build B with
-`toolhead:` pins and a neutral sheet); `--list-builds`, `--help`, `--wizard`'s
-prompt and a real `--toolhead-board can` run inspected; the two anchors other
-pages link (`start.md#the-four-builds`) still resolve. Not verified: hardware.
+`toolhead:` pins and a neutral sheet); `--list-builds` and `--help` inspected; a
+real `--toolhead-board can` run's build sheet and configs read; the one anchor
+other pages link (`start.md#the-four-builds`) still resolves. Not verified: the
+`--wizard` prompt (it needs a terminal) and hardware.
