@@ -4,6 +4,12 @@ Builds three pretend board descriptions and runs the toolchanger macros against
 them. No heat, no motors, no wiring, no CAN bus and no fuse limits are tested —
 it proves the config loads and the macros run.
 
+It loads eight machine shapes, not one: AB (two XY motors) and AWD (four), on a
+flying gantry (`[quad_gantry_level]`) or a fixed gantry leveling by `[z_tilt]`,
+`[bed_mesh]`, `[screws_tilt_adjust]` or nothing at all. `variants.py` derives them
+from `printer.cfg`, and CI runs the same test against each; a failure names the
+shape it belongs to. The package itself is identical in all eight.
+
 There are three tests in this folder: this one, [Test 2](DOCKER_UI.md) (the
 Mainsail web page) and [Test 3](REAL_PRINTER.md) (your own printer config). If
 something fails, follow [Getting help](GETTING_HELP.md).

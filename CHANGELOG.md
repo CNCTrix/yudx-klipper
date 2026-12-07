@@ -128,6 +128,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R107 | 2026-12-07 | this entry | The intake reports every value your own sections state and the build keeps the ones that are yours - nozzle, filament, microsteps, temperature and extrude limits - instead of the reference defaults |
 | R108 | 2026-12-07 | this entry | A 31-combination sweep of generated printers (wiring, docks, AWD, split configs, probes, drivers, boards, tool counts) plus every `--printer` preset: all reach a finished copy |
 | R109 | 2026-12-07 | this entry | The scope is stated and enforced as CoreXY only, AB (2 XY motors) or AWD (4); a config with no kinematics line is reported as missing instead of being called Cartesian |
+| R110 | 2026-12-07 | this entry | `Virtual Testing/variants.py` and a CI matrix: the package loads in virtual Klipper on AB and AWD XY, on a gantry or a fixed gantry, with quad gantry leveling, z tilt, bed mesh, screws tilt adjust or no leveling at all |
 
 ---
 
@@ -2282,3 +2283,42 @@ Verified: the three fixtures still read `ready`; `kinematics: cartesian` and a
 config with the line removed are both refused with the new text and no mention of
 "Cartesian" in the missing-line case; 117 unit tests pass (2 new); the 31-run
 variable matrix from R108 is still 31/31. Not verified: hardware, as before.
+
+## R110 - Eight CoreXY shapes loaded by virtual Klipper (test record, 2026-12-07)
+
+The virtual harness loaded exactly one machine: AB, flying gantry, four Z motors,
+`[quad_gantry_level]`, build B. Every claim about AWD or a fixed gantry was an
+argument, not a test result.
+
+`Virtual Testing/variants.py` now derives eight configs from `printer.cfg` by
+changing one axis each - AWD adds `[stepper_x1]`/`[stepper_y1]`; the fixed-gantry
+set replaces `[quad_gantry_level]` with `[z_tilt]`, `[bed_mesh]`,
+`[screws_tilt_adjust]`, or removes leveling entirely - and writes a matching
+`.test` file that runs `yudx.test` unchanged. CI builds the three MCU
+dictionaries and runs the batch harness against each.
+
+| Variant | XY motors | Leveling | Result |
+|---|---|---|---|
+| `variant_ab-gantry` | AB | `[quad_gantry_level]` (4 motors) | pass |
+| `variant_awd-gantry` | AWD | `[quad_gantry_level]` (4 motors) | pass |
+| `variant_ab-z-tilt` | AB | `[z_tilt]` | pass |
+| `variant_awd-z-tilt` | AWD | `[z_tilt]` | pass |
+| `variant_ab-bed-mesh` | AB | `[bed_mesh]` only | pass |
+| `variant_awd-bed-mesh` | AWD | `[bed_mesh]` only | pass |
+| `variant_ab-screws-tilt` | AB | `[screws_tilt_adjust]` | pass |
+| `variant_ab-no-leveling` | AB | none | pass |
+
+Each pass is a real Klipper load plus the smoke script: `SET_KINEMATIC_POSITION`,
+`SET_DOCK_ROW`, `SET_DOCK`, `TEST_DOCK`, `CHANGE_TOOL` both ways, `PAUSE`,
+`RESUME`, `CANCEL_PRINT`, `HEAT_STATUS`, `_TCH_POWER_STATUS`. The baseline
+`yudx.test` still runs as its own step.
+
+One defect was the harness, not the package: the first AWD attempt put
+`endstop_pin` and `position_endstop` in `[stepper_x1]`, which Klipper rejects -
+secondary axes carry neither. Fixed in the generator; all eight then passed on
+run 47773895409.
+
+Not verified: heat, motion, CAN timing, fuses, docking - the batch harness
+advances no clock and drives no hardware. Eight shapes is the whole supported
+scope, not every printer ever built: a CoreXY with different stepper names, or
+leveling outside Klipper's five sections, is not covered here.
