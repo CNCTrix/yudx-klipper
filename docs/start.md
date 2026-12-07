@@ -24,6 +24,11 @@ The table is also a flag: `--build a`, `--build b`, `--build c`, `--build d`.
 | **C. Fly Lite on CAN, Hydra on USB** | Mellow Fly Lite | USB | U2C, for the toolhead only | mainboard, Hydra, Fly Lite |
 | **D. All USB** | a USB toolhead board - not the Fly Lite | USB | none | mainboard, Hydra, that board |
 
+Build D puts the board outside the machine's rear cavity: the **Fly Lite is the only
+toolhead board that fits under the YUDX rear cap**, so any other board sits on the
+frame or gantry with its harness run to it. Inside the stock housing the choice is
+A, B or C; D is for builders who have already mounted a different board elsewhere.
+
 The wiring for each is in [Wiring and power](../wiring/README.md) as schemes A, B
 and C; the wiring page has the pinouts, the fusing and the termination rules.
 Which firmware each board needs is in

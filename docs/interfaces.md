@@ -73,9 +73,15 @@ Socket count is the limit, and it is the one place a small toolhead board runs
 out. The **Mellow Fly Lite has two controllable fan outputs — `gpio13` (FAN0) and
 `gpio14` (FAN1)** — and the hotend heatsink fan already takes one, so a Fly Lite
 can carry the heatsink fan plus **one** part-cooling output: splice both blowers
-onto it, or move the second one to the mainboard. (The **Fly SB2040 / SB2040 V2**
-are different boards and do have three: `gpio13`, `gpio14`, `gpio15`. They are
-not the Fly Lite, and their config is not this package's.) With `--part-fans 2` on a Fly Lite build the build
+onto it, or move the second one to the mainboard.
+
+That is a mechanical fact as well as an electrical one: **the Fly Lite is the only
+toolhead board that fits the YUDX rear cavity** under the rear cap. A board with
+three fan outputs exists — the **Fly SB2040 / SB2040 V2** use `gpio13`, `gpio14`,
+`gpio15` — but it does not fit there, so using it means mounting it somewhere
+else on the machine and wiring to it from outside the housing. Inside the stock
+housing, two part-cooling outputs are a direct-wiring (mainboard) option only;
+every toolhead-board build splices the blowers in parallel. With `--part-fans 2` on a Fly Lite build the build
 sheet says so. Direct wiring has no such problem: nearly every mainboard carries three or more
 controllable fan outputs, and this build needs two for part cooling (one of them
 PWM-capable) plus one for the heatsink fan. The build sheet states that

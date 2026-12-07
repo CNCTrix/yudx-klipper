@@ -160,7 +160,7 @@ def build_mcu(interface, hydra, toolhead):
 TOOLHEAD_BOARDS = {
     "none": "no board: the YUDX extruder is wired to the mainboard",
     "flylite": "Mellow Fly Lite on the carriage",
-    "usb": "a USB toolhead board (not the Fly Lite)",
+    "usb": "a USB toolhead board (not the Fly Lite; it will not fit the rear cavity)",
 }
 HYDRA_BUSES = ("can", "usb")
 BUILDS = {
@@ -274,8 +274,9 @@ def part_fan_note(args):
                 "another board")
     if args.board == "usb":
         return ("check that this toolhead board has three fan outputs: two part "
-                "cooling and the heatsink fan (the Fly SB2040 has three; the "
-                "Fly Lite has two)")
+                "cooling and the heatsink fan. The Fly SB2040 has three, but it "
+                "does not fit the YUDX rear cavity, so it has to be mounted "
+                "elsewhere; the Fly Lite is the only board that fits, and it has two")
     return (
         "no toolhead board: both part fans sit on the mainboard, so it needs "
         "two spare fan outputs (one PWM) plus one for the heatsink fan")

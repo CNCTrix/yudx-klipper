@@ -115,6 +115,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R91 | 2026-12-07 | `v0.1.0-test` | Direct wiring works: no `toolhead:` prefix without a toolhead board, prefixes normalised, and freed mainboard pins offered for `--pin` |
 | R92 | 2026-12-07 | `v0.1.0-test` | Dual part cooling as a choice: `--part-fans 2` adds `[multi_pin]` so two sockets follow one `M106`, and the sheet warns when the board has too few fan outputs |
 | R93 | 2026-12-07 | `v0.1.0-test` | Fan-count facts checked against Mellow's docs: the Fly Lite has two controllable outputs (gpio13, gpio14), not three; that is the Fly SB2040 |
+| R94 | 2026-12-07 | `v0.1.0-test` | R93 offered the SB2040 as a three-fan alternative without saying it will not fit the YUDX rear cavity; the docs, the build table and the board description now say the Fly Lite is the only one that fits |
 
 ---
 
@@ -1837,3 +1838,26 @@ exist, use them". `docs/interfaces.md` carries the same facts next to the
 
 Verified: 85 unit tests still pass, the Fly Lite note prints the new wording, and
 the docs links resolve. Not verified: hardware, still.
+
+## R94 — The SB2040 does not fit the housing (2026-12-07, no tag move)
+
+R93 corrected the Fly Lite's fan count by naming the three-fan Fly SB2040. That was
+true about the fan pins and wrong about the machine: only the Fly Lite fits under
+the YUDX rear cap, which `docs/references.md` had recorded already ("the only one
+that fits the YUDX rear access under the cover"), so SB2040 was being offered as a
+practical alternative when it is not one.
+
+The three places that read as if another board drops in now say otherwise: the
+`--toolhead-board usb` description ("it will not fit the rear cavity"), the build
+table in `docs/start.md` (build D mounts the board on the frame or gantry, and
+inside the housing the choice is A, B or C), and the two-output part-fan paragraph
+in `docs/interfaces.md`, which now states the mechanical limit next to the
+electrical one. The `--part-fans 2` warning for a generic USB board carries the
+same sentence.
+
+Net effect on advice: inside the stock housing, two part-cooling outputs are a
+direct-wiring (mainboard) option; every toolhead-board build splices the blowers
+in parallel on one socket. That is unchanged in the generated configs.
+
+Verified: 85 unit tests, macro compile and the link check still pass. Not verified:
+hardware.

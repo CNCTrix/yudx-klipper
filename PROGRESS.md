@@ -91,7 +91,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - R92: two part-cooling blowers in parallel on one output, or on two sockets
   driven from one `M106` by `[multi_pin]` (`--part-fans 2`); the sheet warns when
   the board has too few fan outputs (Fly Lite: two, gpio13/gpio14, one taken by
-  the heatsink; Fly SB2040 has three and is a different board). 85 tests.
+  the heatsink; Fly SB2040 has three but does not fit). 85 tests.
 
 ## Exact next step
 
