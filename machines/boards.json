@@ -1,0 +1,53 @@
+{
+  "btt_octopus": {
+    "label": "BigTreeTech Octopus v1.1 / v1.0 (mainboard, STM32F446)",
+    "fans": 8,
+    "source": "The two tracked Octopus configs in Virtual Testing/examples: [extruder] and [tmc2209 extruder] give the E pins, [fan] is FAN0 on PA8, [heater_fan hotend_fan] is FAN1 on PE5, and [probe] names the PROBE input PB7 (its pin line ships commented until a port is chosen).",
+    "pins": {
+      "E_STEP_PIN": "PE2",
+      "E_DIR_PIN": "PE3",
+      "E_ENABLE_PIN": "PD4",
+      "E_UART_PIN": "PE1",
+      "PART_FAN_PIN": "PA8",
+      "HOTEND_FAN_PIN": "PE5",
+      "PROBE_PIN": "PB7"
+    },
+    "notes": "E_DIR and E_ENABLE are written with '!' in the file already. PB7 is the PROBE header: fine for the Omron switch, and the same port the Voron config uses for its inductive probe.",
+    "role": "mainboard"
+  },
+  "fly_lite": {
+    "label": "Mellow Fly Lite (carriage board, CAN)",
+    "fans": 2,
+    "source": "wiring/README.md, the Fly Lite pinout taken from Mellow's board diagram.",
+    "pins": {
+      "E_STEP_PIN": "gpio24",
+      "E_DIR_PIN": "gpio23",
+      "E_ENABLE_PIN": "gpio29",
+      "E_UART_PIN": "gpio25",
+      "PART_FAN_PIN": "io13",
+      "HOTEND_FAN_PIN": "io14",
+      "PROBE_PIN": "io22"
+    },
+    "notes": "Only two controllable fans (FAN0 io13, FAN1 io14), so two part-cooling outputs are not possible on this board: use one output with the blowers in parallel.",
+    "role": "carriage"
+  },
+  "spider_v2_2": {
+    "label": "Fysetc Spider v2.2 (mainboard, STM32F446)",
+    "fans": 3,
+    "source": "docs/interfaces.md and wiring/README.md: FAN0 is PA13 and FAN1 is PA14 on the v2.2 revision. The E driver, probe and UART pins are not documented in this repository.",
+    "pins": {
+      "PART_FAN_PIN": "PA13",
+      "HOTEND_FAN_PIN": "PA14"
+    },
+    "notes": "FAN2 and the 12/24 V RGB headers can serve as extra fans. The extruder and probe pins still have to be typed from the board: this repository has no verified pin names for them.",
+    "role": "mainboard"
+  },
+  "sovol_sv08": {
+    "label": "Sovol SV08 mainboard (as shipped, before the changer)",
+    "fans": 2,
+    "source": "Virtual Testing/examples/sv08: the stock toolhead sits on extra_mcu, so the fans and extruder there are not mainboard pins; the mainboard fan header is what is left.",
+    "pins": {},
+    "notes": "Listed so --list-mainboards can say so: this machine's changer pins come from its own config once the extra_mcu board is removed, or from a carriage board. Nothing to fill from a table.",
+    "role": "mainboard"
+  }
+}

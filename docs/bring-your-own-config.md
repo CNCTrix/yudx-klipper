@@ -93,6 +93,24 @@ What it still does not decide, because only your machine can: dock row, dock
 height, nozzle offsets, wiper points, park coordinates. Those are step 8 and 9 of
 [For testers](testers.md).
 
+### The pins are filled in for you
+
+The changer's own pins are not a lookup you have to do. Two sources fill them
+before anything is asked of you:
+
+- **The pins your old toolhead used.** `--from-config` applies every pin the
+  intake found on the sections the changer replaces, because those sections are
+  exactly what comes off. The sheet lists them under **Filled for you**, with
+  the section that used to hold them.
+- **The mainboard pin table.** `--mainboard btt_octopus` (or `fly_lite`,
+  `spider_v2_2`) fills the rest from `machines/boards.json`. `--list-mainboards`
+  prints every table, the pins it fills and the file its pins were taken from.
+  A board this repo has no verified pins for fills nothing and says so, rather
+  than guessing.
+
+An explicit `--pin` always wins over both. On a Voron 2.4 the two together reach
+*No placeholders left* with nothing typed by hand but the two CAN UUIDs.
+
 ### Every blank is explained, in the sheet and on screen
 
 `configure.py` never leaves a blank without saying what it is. Each one prints,

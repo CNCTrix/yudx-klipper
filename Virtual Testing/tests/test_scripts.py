@@ -1268,6 +1268,52 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("--travel-x", sheet)
         self.assertIn("SET_DOCK_ROW", sheet)
 
+    def test_a_board_table_fills_every_pin_without_being_told(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "octopus"
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                code = configure.main(["--out", str(out),
+                                       "--mainboard", "btt_octopus",
+                                       "--hydra", HYDRA_ID,
+                                       "--toolhead", TOOLHEAD_ID])
+            printed = buffer.getvalue()
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+            texts = "".join(path.read_text(encoding="utf-8")
+                            for path in out.glob("*.cfg"))
+        self.assertEqual(code, 0)
+        self.assertIn("No placeholders left", printed)
+        self.assertIn("Filled for you", sheet)
+        self.assertIn("PROBE_PIN=PB7", sheet)
+        self.assertIn("enable_pin: !PD4", texts)
+        self.assertIn("pin: PA8", texts)
+
+    def test_the_pins_the_old_toolhead_used_are_filled_in(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp, suggested_pins={
+                "E_STEP_PIN": "PE2", "E_DIR_PIN": "PE3",
+                "E_ENABLE_PIN": "!PD4", "PART_FAN_PIN": "PA8",
+                "HOTEND_FAN_PIN": "PE5"})
+            out = Path(tmp) / "copy"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--hydra", HYDRA_ID, "--pin", "PROBE_PIN=PB7"])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+            texts = "".join(p.read_text(encoding="utf-8")
+                            for p in out.glob("*.cfg"))
+        self.assertIn("Filled for you", sheet)
+        self.assertIn("E_STEP_PIN=PE2", sheet)
+        self.assertIn("step_pin: PE2", texts)
+
+    def test_an_explicit_pin_wins_over_the_board_table(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "octopus"
+            configure.main(["--out", str(out), "--mainboard", "btt_octopus",
+                            "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID,
+                            "--pin", "PROBE_PIN=PA1"])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("PROBE_PIN=PA1", sheet)
+        self.assertNotIn("PROBE_PIN=PB7", sheet)
+
     def test_a_generated_manifest_is_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
             manifest = Path(tmp) / "manifest.json"

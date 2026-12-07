@@ -118,7 +118,8 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R96 | 2026-12-07 | `v0.1.0-test` | The three tracked fixtures re-ran clean; every stock Voron comments out all three `position_max` sizes, so `--travel-x/--travel-y` and a "fit: not checked" line replace silence |
 | R97 | 2026-12-07 | `v0.1.0-test` | A fourth machine arrived as screenshots of the generator page: Spider v2.2, flying gantry AB, 4 Z, cable bundle. Transcribed to a `manifest.json` fixture; builds direct wiring, but its "sensorless probe" cannot serve a changer |
 | R99 | 2026-12-07 | `39e2f99` | The manifest's own wiring and printer choice now decide the build, so the Spider fixture builds direct wiring on a flying gantry with no flags; a marker the file already writes is kept once instead of `!!pin`, and the build sheet links the tester page by URL |
-| R100 | 2026-12-07 | this entry | Any config, known or not: the donor's own wiring now picks the build, and every blank and every guessed fact prints what it is, why the copy needs it, how to find it and where to read more — on screen, in the build sheet and in the inventory |
+| R100 | 2026-12-07 | `9e8647c` | Any config, known or not: the donor's own wiring now picks the build, and every blank and every guessed fact prints what it is, why the copy needs it, how to find it and where to read more — on screen, in the build sheet and in the inventory |
+| R101 | 2026-12-07 | this entry | Plug and play: `machines/boards.json` fills the changer's own pins from `--mainboard` (Octopus, Fly Lite, Spider), a converted printer's freed pins are applied automatically, and a Voron now reaches "No placeholders left" with only the two UUIDs typed |
 
 ---
 
@@ -1992,3 +1993,31 @@ build A, "Where this run had to guess" for dock style and travel, and the full
 blank guide; the three tracked fixtures - Voron 2.4 and Trident build A because
 their configs are mainboard-wired, SV08 stays B because `extra_mcu` is on the
 carriage - and the Spider manifest unchanged at build A. Not verified: hardware.
+
+## R101 - Plug and play: the pins come from the repo (`machines/boards.json`, 2026-12-07)
+
+The package should not need a person - or an agent - to work out which pin goes
+where. Two sources now fill the changer's own pins before anything is asked:
+
+- **The board table.** `machines/boards.json` holds a pin set per board, each with
+  the file its pins were read from: `btt_octopus` (the extruder and both fan pins
+  from the two tracked Octopus configs, plus the PROBE input PB7 that the Voron
+  config itself names), `fly_lite` (wiring/README.md's Mellow pinout), `spider_v2_2`
+  (FAN0 PA13 / FAN1 PA14 from docs/interfaces.md), and `sovol_sv08` as an entry
+  that deliberately fills nothing because its pins sit on the stock toolhead
+  board. `--mainboard <name>` applies the table, `--list-mainboards` prints every
+  table with its source, and the entry's `role` also decides the build: a mainboard
+  means direct wiring, a carriage board means a board build.
+- **The donor's own pins.** `--from-config` now applies the pins it found on the
+  sections the changer replaces, instead of printing them as lines to copy. They
+  are the same physical wires the stock toolhead used, and those sections are gone
+  from the copy. The sheet lists them under *Filled for you* with their source.
+
+Verified: 100 unit tests (three new: the Octopus table fills every pin with nothing
+typed, the donor's pins are applied, an explicit `--pin` still wins); a Voron 2.4
+fixture through intake and build with `--mainboard btt_octopus` reaches "No
+placeholders left" with only the Hydra UUID on the command line, writing
+`enable_pin: !PD4`, `pin: PA8` and `pin: ^PB7`; the Spider manifest keeps asking
+for the four pins this repo has no verified names for, which is the honest result.
+CI gained a step that builds from the Octopus table and fails if any pin is left.
+Not verified: hardware.

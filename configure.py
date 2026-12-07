@@ -121,6 +121,42 @@ def validate_machines(machines):
 MACHINES = load_machines()
 validate_machines(MACHINES)
 
+# Mainboard pin tables live in machines/boards.json: the changer's own pins are
+# the same on every machine with that board, so they should not be looked up by
+# hand. Every entry names where its pins come from.
+BOARDS_PATH = Path(__file__).resolve().parent / "machines" / "boards.json"
+
+
+def load_boards():
+    try:
+        return json.loads(BOARDS_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise SystemExit("Cannot find {}".format(BOARDS_PATH))
+    except ValueError as error:
+        raise SystemExit("{} is not valid JSON: {}".format(BOARDS_PATH, error))
+
+
+BOARDS = load_boards()
+
+
+def print_boards():
+    print("Mainboard pin tables in {}".format(
+        BOARDS_PATH.relative_to(Path(__file__).resolve().parent)))
+    print("")
+    for key, board in BOARDS.items():
+        pins = board.get("pins") or {}
+        print("  {}".format(key))
+        print("    {}".format(board.get("label", "")))
+        print("    fills: {}".format(
+            ", ".join("{}={}".format(name, value)
+                      for name, value in sorted(pins.items())) or "nothing"))
+        print("    fans: {}".format(board.get("fans", "?")))
+        if board.get("notes"):
+            print("    note: {}".format(board["notes"]))
+        print("    source: {}".format(board.get("source", "")))
+    print("")
+    print("Pass --mainboard <name> and every pin it fills is applied to the copy.")
+
 
 def print_machines():
     print("Machine profiles in {}".format(MACHINES_PATH.relative_to(
@@ -781,6 +817,22 @@ def write_build_sheet(out, args, style, remaining, argv):
     else:
         add("  height: {}".format(args.dock_z))
     add("")
+    if getattr(args, "reused", None) or getattr(args, "from_board", None):
+        add("Filled for you, check them once")
+        if args.reused:
+            add("  from your old config ({})".format(
+                (getattr(args, "detected", None) or {}).get("source", "your config")))
+            for name, value in sorted(args.reused.items()):
+                add("    {}={}".format(name, value))
+            add("    these are the pins the stock toolhead used; the sections that "
+                "used them are the ones the changer replaces")
+        if args.from_board:
+            add("  from the {} pin table (machines/boards.json)".format(
+                args.mainboard))
+            for name, value in sorted(args.from_board.items()):
+                add("    {}={}".format(name, value))
+            add("    {}".format((BOARDS.get(args.mainboard) or {}).get("source", "")))
+        add("")
     add("Fill these in before starting Klipper")
     if missing:
         for name in missing:
@@ -927,6 +979,12 @@ def main(argv=None):
                              "pre-fills the dock mount and style; see --list-printers")
     parser.add_argument("--list-printers", action="store_true",
                         help="print the machine profiles and exit")
+    parser.add_argument("--mainboard", choices=tuple(BOARDS),
+                        help="the mainboard, to fill the changer's own pins from "
+                             "machines/boards.json instead of looking them up: "
+                             + ", ".join(BOARDS))
+    parser.add_argument("--list-mainboards", action="store_true",
+                        help="print the board pin tables and where they come from")
     parser.add_argument("--kinematics", choices=KINEMATICS,
                         help="with --printer custom: corexy or monolith")
     parser.add_argument("--dock-style", choices=tuple(DOCK_STYLES),
@@ -993,6 +1051,9 @@ def main(argv=None):
         return 0
     if args.list_printers:
         print_machines()
+        return 0
+    if args.list_mainboards:
+        print_boards()
         return 0
     if args.wizard:
         run_wizard(args)
@@ -1062,6 +1123,12 @@ def main(argv=None):
             args.detected = dict(args.detected or {})
             args.detected["{}_travel".format(axis)] = float(given)
 
+    selected = BOARDS.get(args.mainboard) if args.mainboard else None
+    if selected and not (args.build or args.toolhead_board or args.hydra_bus
+                         or args.interface):
+        # The table says what the board is: a mainboard means no carriage board.
+        args.build = "a" if selected.get("role") == "mainboard" else "b"
+
     board, bus = resolve_wiring(args)
     args.interface = interface_for(board, bus)
     args.board, args.bus = board, bus
@@ -1105,6 +1172,16 @@ def main(argv=None):
     if unknown:
         raise SystemExit("Unknown --pin name(s): {}. Known names: {}".format(
             ", ".join(unknown), ", ".join(sorted(known))))
+    known_now = set(known)
+    args.reused, args.from_board = {}, {}
+    for name, value in ((args.detected or {}).get("suggested_pins") or {}).items():
+        if name in known_now and name not in pins and value:
+            pins[name] = clean_pin(value)
+            args.reused[name] = pins[name]
+    for name, value in ((selected or {}).get("pins") or {}).items():
+        if name in known_now and name not in pins:
+            pins[name] = clean_pin(value)
+            args.from_board[name] = pins[name]
     check_ids(args, board, bus)
 
     boards = ["Hydra"] if args.board == "none" else ["Hydra", "toolhead"]
@@ -1163,6 +1240,14 @@ def main(argv=None):
     if args.part_fan_note:
         print("note: {}".format(args.part_fan_note), file=sys.stderr)
     print("  build sheet: {}".format(sheet))
+    if args.reused:
+        print("  filled from your config: {}".format(
+            ", ".join("{}={}".format(name, value)
+                      for name, value in sorted(args.reused.items()))))
+    if args.from_board:
+        print("  filled from {}: {}".format(
+            args.mainboard, ", ".join("{}={}".format(name, value)
+                                      for name, value in sorted(args.from_board.items()))))
     if args.fit:
         print("warning: {}".format(args.fit), file=sys.stderr)
     if args.detected:

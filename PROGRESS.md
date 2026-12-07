@@ -23,11 +23,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Eight-tool configs, 170 C idle staging, JIT preheat, Orca `TOOLS_ORDER` script, Spoolman macros, per-tool pressure advance.
 - Virtual helpers exist: `prepare.py`, `yudx.test`, `check_conflicts.py`, `convert_config.py`, Docker UI guide.
 - Verified locally: `prepare.py`, converter and conflict checker exit 0; all three example configs convert and re-check clean, as does a kit-style `[mcu EBBCan]` probe (R74, R75). `configure.py` writes one `[mcu]` block per board and reaches "No placeholders left" with the seven pins; `--printer` reads `machines/printers.json`: CoreXY and Monolith x docks on the flying gantry or on the frame of a moving-Z-bed machine, validated on load; custom builds describe themselves with `--kinematics` and `--dock-style` (R76-R83), every run writes `BUILD_SHEET.txt`, and mixed wiring writes the variant the package sanctions (Hydra USB, toolhead CAN).
-- `AGENTS.md` now includes multi-agent rules: pull first, one topic per commit, never force-push, and use `PROGRESS.md` as the shared handoff.
-- Documentation audit (R20): Fly-Lite-in-USB statements removed everywhere; no config change.
 - Macro templates corrected for Klipper's Jinja delimiters: Klipper uses `{ ... }` (confirmed in v0.13.0 and master `gcode_macro.py`), but the package used `{{ ... }}` in 249 expressions across 8 config files. All converted; a local compile check of 94 macro bodies passes.
 - Link audit: 0 broken relative links or heading anchors after fixing four stale paths in `Virtual Testing/` left by the R19 folder move. Latest full pass (R61): 30 Markdown files, every relative path and heading anchor, and the four dead links that sweep found are fixed - the step 4 zip URL (missing `.zip`), the archive folder name, and the Mellow and Sexbolt credits links; `real_host/` and `converted/` are generated on purpose.
-- README split (R22): landing page reduced from ~1,170 to 358 lines; seven reference pages added under `docs/` (interfaces, files, macros, printing, hardware, verify, references). All links rebased and audited. `docs/start.md` picks one of four builds and gives its single command (R76).
 - `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — published as issues #4-#7; this file stays the source text.
 - `.github/workflows/virtual-test.yml` (new): Test 1 on Ubuntu, on push, PR and manual dispatch — clones Klipper, builds three dictionaries from direct `.config` files, runs `prepare.py` and `test_klippy.py`. Run history, in order:
   - Early failures in order: `arm-none-eabi-gcc` missing (#2, installed `gcc-arm-none-eabi`), `{{ ... }}` delimiters in macro bodies (#5, `d0beaa9`), `SET_KINEMATIC_POSITION` needing `[force_move] enable_force_move` (`2766eb1`), and an off-bed dock standoff needing `position_min: -100` (`a5b3b68`). The annotation grep also ate its limit on `/proc/device-tree` noise until `c0f503e`.
@@ -53,7 +50,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Known limits / bugs
 
-- CI gates the 97 unit tests in `Virtual Testing/tests/` first (R100), then both wiring
+- CI gates the 100 unit tests in `Virtual Testing/tests/` first (R101), then both wiring
   extremes (direct must not name `toolhead:`, board must name it once), then dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test. All pass locally on Python 3.15.2; they still say nothing about heat, motion, CAN or fuses. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`.
 - This workspace has Python 3.15 but no WSL, Docker or gcc/make (GitHub access arrived later - see the next bullet). `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - `gh` 2.106.1 is installed (`C:\Program Files\GitHub CLI\`, on the machine PATH for new shells) and was already authenticated as CNCTrix from the keyring, so full logs are reachable with `gh run view <id> --log-failed`; the git credential helper is still `manager`, untouched. Only the dictionary build and the smoke test annotate their last 25 error lines as public check-run annotations, which answer the common failure with no tool at all. The browser is signed in to GitHub through Freebuff (6 Dec), so the issue form and web pages can be opened and filled without submitting; do not post comments, issues or settings changes with it. Repository writes still go through `git` and `gh`; the GitHub integration is a second API path that reads files, issues and releases, which is how issue #7 was re-read on 6 Dec. Neither is a browser session, and a sign-in redirect on a web page says nothing about either.
@@ -92,7 +89,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
   build (wiring, bus, dock mount) unless a flag says otherwise, a pin marker the
   file already writes stays single, and the sheet links the tester page. 93 tests.
   R100: the donor's own wiring picks the build, and every blank or guessed fact
-  prints what it is, why it is needed and how to find it. 97 tests.
+  prints what it is, why it is needed and how to find it. R101: `machines/
+  boards.json` + `--mainboard` fill every changer pin (Octopus, Fly Lite,
+  Spider), a converted printer's freed pins apply themselves, and a Voron
+  reaches no placeholders with only the UUIDs typed. 100 tests.
 
 ## Exact next step
 

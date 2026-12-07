@@ -50,6 +50,25 @@ jobs:
             echo "::error::pin prefix written twice"; exit 1
           fi
 
+      - name: A board table fills every pin
+        run: |
+          set -e
+          python3 configure.py --out /tmp/table --mainboard btt_octopus \
+            --hydra 0123456789ab > /tmp/table.log
+          if ! grep -q "No placeholders left" /tmp/table.log; then
+            echo "::error::a board table must fill every pin of the copy"
+            cat /tmp/table.log
+            exit 1
+          fi
+          grep -q "enable_pin: !PD4" /tmp/table/tool_0.cfg || {
+            echo "::error::the Octopus enable pin was not applied"
+            exit 1
+          }
+          grep -q "^pin: \^PB7" /tmp/table/00_config.cfg || {
+            echo "::error::the Octopus probe pin was not applied"
+            exit 1
+          }
+
       - name: Clone Klipper and create its Python environment
         run: |
           git clone --depth=1 https://github.com/Klipper3d/klipper.git "$HOME/klipper"

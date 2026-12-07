@@ -206,9 +206,13 @@ Re-run with --pin NAME=VALUE for each one, then install.
 
 Seven pins, once. On build A they are mainboard pins (`PA0`, `PE5`, ...); on
 builds B and C they are the Fly Lite's (`toolhead:gpio22`, ...); on build D they
-belong to the USB toolhead board you fitted. Add them and
-run the same command again with `--force`, and it finishes with "No placeholders
-left":
+belong to the USB toolhead board you fitted.
+
+Most of the time you do not type them at all: `--mainboard btt_octopus` (or
+`fly_lite`, `spider_v2_2` - see `--list-mainboards`) fills every pin from
+`machines/boards.json`, and converting an existing printer fills them from the
+pins its old toolhead used. Add the rest and run the same command again with
+`--force`, and it finishes with "No placeholders left":
 
 ```bash
 python configure.py --out ~/yudx-build --interface can --hydra <hydra-uuid> \
