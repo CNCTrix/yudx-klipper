@@ -261,6 +261,20 @@ class ConfigureTests(unittest.TestCase):
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
         self.assertIn("variable_dock_mount:              'frame_front_top'", config)
 
+    def test_build_sheet_lists_what_is_left(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "build"
+            configure.main(["--out", str(out), "--printer", "custom",
+                            "--kinematics", "corexy", "--dock-style", "gantry",
+                            "--interface", "can", "--hydra", "abc",
+                            "--toolhead", "def"])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("kinematics: corexy", sheet)
+        self.assertIn("dock mount: flying_gantry", sheet)
+        self.assertIn("__PROBE_PIN__", sheet)
+        self.assertIn("SET_DOCK_ROW", sheet)
+        self.assertIn("--printer custom", sheet)
+
     def test_custom_build_takes_the_machine_from_flags(self):
         cases = [
             (["--kinematics", "monolith", "--dock-style", "gantry"], "flying_gantry"),

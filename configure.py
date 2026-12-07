@@ -211,6 +211,65 @@ def parse_pins(values):
     return pins
 
 
+SHEET_NAME = "BUILD_SHEET.txt"
+
+
+def write_build_sheet(out, args, style, remaining, argv):
+    """One ordered page for the builder, generated from what this run wrote."""
+    missing = sorted({name for _, _, name in remaining})
+    toolhead = "none, direct wiring" if args.interface == "direct" else "Mellow Fly Lite"
+    builds = 2 if args.interface == "direct" else 3
+    adapter = ("none" if args.interface in ("usb", "direct")
+               else "UTOC-1 or U2C (the host has no CAN)")
+    lines = []
+    add = lines.append
+    add("YUDX 8-tool changer - build sheet")
+    add("================================")
+    add("")
+    add("Generated for this copy. Everything below refers to the files in this folder.")
+    add("")
+    add("Machine")
+    add("  kinematics: {}   dock style: {}   dock mount: {}".format(
+        args.kinematics or "corexy", style or "not set", args.dock_mount))
+    add("  tools: {}   interface: {}   toolhead board: {}".format(
+        args.tools, args.interface, toolhead))
+    add("  firmware builds: {}   CAN adapter: {}".format(builds, adapter))
+    add("")
+    add("Dock row")
+    add("  T0 centre: X{} Y{}   height: {}".format(
+        args.dock_x, args.dock_y, "unset" if args.dock_z is None else args.dock_z))
+    add("  pitch: X{} Y{}   mount: {}".format(args.pitch, args.pitch_y, args.dock_mount))
+    if args.dock_z is None and args.dock_mount != "flying_gantry":
+        add("  the height is required for this mount: SET_DOCK_ROW sets it on the printer")
+    add("")
+    add("Fill these in before starting Klipper")
+    if missing:
+        for name in missing:
+            add("  " + name)
+        add("")
+        add("  Then run the same command again with --force and one --pin per placeholder:")
+        add("    --pin NAME=<value>   for each name above")
+    else:
+        add("  nothing left: this copy has no placeholders")
+    add("")
+    add("Then, in this order")
+    add("  1. Copy this folder to ~/printer_data/config/toolchanger/ on the host.")
+    add("  2. Add [include toolchanger/*.cfg] to printer.cfg.")
+    add("  3. FIRMWARE_RESTART. Fix every 'Toolchanger: Error:' line before going on.")
+    add("  4. Measure and save the row: SET_DOCK_ROW X=.. Y=.. Z=.. PITCH=..")
+    add("     (docs/testers.md step 8; the numbers come off your machine, not this file)")
+    add("  5. TEST_DOCK TOOL=0 DRY=1, then CHANGE_TOOL TOOL=1 with cold hotends.")
+    add("  6. Calibrate nozzle offsets and the wiper (step 9), then the heating check")
+    add("     (step 11) and report with the hardware validation form (step 12).")
+    add("")
+    add("The run that wrote this sheet:")
+    add("  python configure.py " + " ".join(argv) if argv
+        else "  (called with defaults)")
+    path = Path(out) / SHEET_NAME
+    path.write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
+    return path
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -263,6 +322,7 @@ def main(argv=None):
     parser.add_argument("--force", action="store_true",
                         help="overwrite --out if it already exists")
     args = parser.parse_args(argv)
+    extra_args = list(sys.argv[1:] if argv is None else argv)
 
     if args.list_printers:
         print_machines()
@@ -329,9 +389,12 @@ def main(argv=None):
               "unset" if args.dock_z is None else args.dock_z,
               args.pitch, args.pitch_y))
     toolhead_board = "none, direct wiring" if args.interface == "direct" else "Mellow Fly Lite"
-    adapter = "none" if args.interface == "usb" else "UTOC-1 or U2C (the host has no CAN)"
+    adapter = ("none" if args.interface in ("usb", "direct")
+               else "UTOC-1 or U2C (the host has no CAN)")
     print("  build: toolhead board: {}; firmware builds: {}; CAN adapter: {}".format(
         toolhead_board, 2 if args.interface == "direct" else 3, adapter))
+    sheet = write_build_sheet(out, args, style, remaining, extra_args)
+    print("  build sheet: {}".format(sheet))
 
     if args.dock_z is None and args.dock_mount != "flying_gantry":
         print("warning: no --dock-z, so the copy has no dock height; run "
