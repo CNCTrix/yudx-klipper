@@ -98,6 +98,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R74 | 2026-12-07 | `v0.1.0-test` | Converter run on all three example configs; two bugs found, neither fixed yet |
 | R75 | 2026-12-07 | `v0.1.0-test` | Converter removes any stock toolhead MCU, not only `extra_mcu`, and the tester page says why |
 | R76 | 2026-12-07 | `v0.1.0-test` | One page picks the build and prints its command; the installer no longer writes two toolhead MCUs |
+| R77 | 2026-12-07 | `v0.1.0-test` | `--printer` takes a named machine or `custom` and presets the dock mount |
 
 ---
 
@@ -1257,3 +1258,25 @@ Verified: 19 unit tests pass; the four interfaces write one `[mcu Hydra]`, and o
 `[mcu toolhead]` except direct, with no `__TOOLHEAD_CAN_UUID__` left; a direct run
 given the seven pins exits 0 and says "No placeholders left"; every relative link
 on the new page resolves. Not run on hardware.
+
+## R77 — One input for which machine this is (2026-12-07, no tag move)
+
+The chooser knew the wiring but not the printer, so the dock mount was a guess
+every builder had to make. `configure.py` now takes `--printer`:
+
+| Value | Sets `variable_dock_mount` |
+|---|---|
+| `voron-24` (Voron 2.4, Formbot 2.4 kit) | `flying_gantry` |
+| `voron-trident` | `fixed_gantry` |
+| `sv08` | `flying_gantry` |
+| `custom` (the default) | nothing; you pass `--dock-mount` |
+
+It presets only the mount, because that is the one setting that follows from the
+machine's kinematics rather than from a measurement, and it prints what it set and
+why. An explicit `--dock-mount` still wins, the default stays `frame_front_top`,
+and an unknown name stops with the list of accepted ones.
+
+Verified: 22 unit tests pass, including preset, override and custom; the four
+values write the mount in the table above; an unknown name exits with the list.
+`docs/start.md` carries the table and `docs/files.md` the flag. Not run on
+hardware.
