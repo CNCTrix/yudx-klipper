@@ -236,6 +236,12 @@ def main(argv=None):
                              "pre-fills --dock-mount; see --list-printers")
     parser.add_argument("--list-printers", action="store_true",
                         help="print the machine profiles and exit")
+    parser.add_argument("--kinematics", choices=KINEMATICS,
+                        help="with --printer custom: corexy or monolith")
+    parser.add_argument("--dock-style", choices=tuple(DOCK_STYLES),
+                        help="gantry (docks ride the gantry that moves in Z) or "
+                             "fixed (fixed gantry, bed moves in Z). Overrides the "
+                             "profile's style; --dock-mount still wins")
     parser.add_argument("--dock-mount", default=None,
                         choices=("flying_gantry", "fixed_gantry", "frame_front_top"),
                         help="where the docks are bolted: flying_gantry rides on the "
@@ -268,12 +274,24 @@ def main(argv=None):
                          "to see them.".format(args.printer, ", ".join(MACHINES)))
 
     machine = MACHINES[args.printer]
+    style = args.dock_style or machine.get("style")
+    if args.dock_style and args.dock_mount and DOCK_STYLES[args.dock_style] != args.dock_mount:
+        print("note: --dock-mount {} overrides --dock-style {}".format(
+            args.dock_mount, args.dock_style), file=sys.stderr)
     if args.dock_mount is None:
-        args.dock_mount = machine.get("dock_mount") or "frame_front_top"
-    if machine.get("dock_mount") and args.dock_mount == machine["dock_mount"]:
+        args.dock_mount = (DOCK_STYLES.get(style) or machine.get("dock_mount")
+                           or "frame_front_top")
+
+    if args.printer == "custom":
+        print("machine: custom build - {} kinematics, dock style {}, mount {}".format(
+            args.kinematics or "corexy", style or "not set", args.dock_mount))
+    elif machine.get("dock_mount") and args.dock_mount == machine["dock_mount"]:
         print("machine: {} - dock mount preset to {} ({})".format(
             machine.get("label", args.printer), args.dock_mount,
             machine.get("note", "")))
+    else:
+        print("machine: {} - dock mount {}".format(
+            machine.get("label", args.printer), args.dock_mount))
 
     if not SOURCE.is_dir():
         raise SystemExit("Cannot find toolchanger/ next to configure.py")

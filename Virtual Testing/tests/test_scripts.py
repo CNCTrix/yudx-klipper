@@ -261,6 +261,24 @@ class ConfigureTests(unittest.TestCase):
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
         self.assertIn("variable_dock_mount:              'frame_front_top'", config)
 
+    def test_custom_build_takes_the_machine_from_flags(self):
+        cases = [
+            (["--kinematics", "monolith", "--dock-style", "gantry"], "flying_gantry"),
+            (["--kinematics", "corexy", "--dock-style", "fixed"], "fixed_gantry"),
+            (["--dock-style", "gantry"], "flying_gantry"),
+            ([], "frame_front_top"),
+            (["--dock-style", "gantry", "--dock-mount", "frame_front_top"],
+             "frame_front_top"),
+        ]
+        for extra, expected in cases:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "mine"
+                configure.main(["--out", str(out), "--printer", "custom",
+                                "--interface", "direct", "--hydra", "abc"] + extra)
+                config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            self.assertIn("variable_dock_mount:              '{}'".format(expected),
+                          config, extra)
+
     def test_one_mcu_block_per_board(self):
         base = """[mcu Hydra]
 canbus_uuid: __HYDRA_CAN_UUID__
