@@ -21,6 +21,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y python3-venv python3-serial make gcc gcc-arm-none-eabi libncurses-dev
 
+      # The unit suite covers configure.py, the profile catalogue and the
+      # converter. It needs no Klipper and no gcc, so it runs first and fails
+      # fast on the code the configs are generated from.
+      - name: Unit tests
+        run: python3 -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"
+
       - name: Clone Klipper and create its Python environment
         run: |
           git clone --depth=1 https://github.com/Klipper3d/klipper.git "$HOME/klipper"
