@@ -37,6 +37,7 @@ persisted in `save_variables` and restored automatically on startup.
 | `CHANGE_TOOL TOOL=n` | Dock the mounted tool and mount Tn; `TOOL=-1` docks without picking up a new tool. `TOOL` is the only parameter and must be given (`-1` to T7). |
 | `PARK_TOOL` | Dock the mounted tool; the same as `CHANGE_TOOL TOOL=-1`. No parameters. |
 | `SET_CURRENT_TOOL TOOL=n` | Declare a tool mounted by hand: saves it as the current tool, zeroes the gcode offset and does not move. `TOOL=-1` declares none. |
+| `PRINT_START` / `PRINT_END` | Aliases that forward every parameter to `START_PRINT` / `END_PRINT`, for slicers, Voron-derived configs and generated bundles that call those names. |
 | `END_PRINT [X=0] [Y=0] [Z=20]` | Park the still-hot tool, stop the heating queue, switch off bed and tool heaters and the part fan, then move to `X`/`Y` at height `Z`. |
 | `CLEAR_PAUSE` | Clear the host's pause state and the toolchanger crash flag; Klipper's own `CLEAR_PAUSE` still runs (this macro renames it to `BASE_CLEAR_PAUSE`). |
 

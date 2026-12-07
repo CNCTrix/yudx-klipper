@@ -266,6 +266,12 @@ toolhead) and adds the include. Re-running the conflict checker afterwards repor
 no shared sections and no shared macros, because the generator keeps its start and
 end macros in `essential_macros.cfg` and this package defines none of them.
 
+The slicer side needs no edit either: the generator and Voron-derived configs call
+`PRINT_START` and `PRINT_END`, and this package ships those two as aliases that
+forward to `START_PRINT` and `END_PRINT`. Copy the **converted** `essential_macros.cfg`
+too - keeping the original next to the changer leaves two `PRINT_START` macros and
+Klipper refuses to load.
+
 That split is deliberate: the generator owns the machine, this package owns the
 changer. Neither one is a second Klipper.
 
