@@ -115,6 +115,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R91 | 2026-12-07 | `v0.1.0-test` | Direct wiring works: no `toolhead:` prefix without a toolhead board, prefixes normalised, and freed mainboard pins offered for `--pin` |
 | R92 | 2026-12-07 | `v0.1.0-test` | Dual part cooling as a choice: `--part-fans 2` adds `[multi_pin]` so two sockets follow one `M106`, and the sheet warns when the board has too few fan outputs |
 | R95 | 2026-12-07 | `v0.1.0-test` | Formbot 2.4, Formbot Trident and Sovol SV08: both kits were refused because the X *endstop* sat on the EBB; a kept section with one pin to move is now told apart from a lost driver |
+| R96 | 2026-12-07 | `v0.1.0-test` | The three tracked fixtures re-ran clean; every stock Voron comments out all three `position_max` sizes, so `--travel-x/--travel-y` and a "fit: not checked" line replace silence |
 
 ---
 
@@ -1849,3 +1850,32 @@ parallel, and `--part-fans 2` is the option when the board has the sockets.
 Verified: 85 unit tests (one rewritten: endstop on the toolhead board keeps the
 stepper, driver on it still refuses), all three runs above, macro compile clean.
 Not verified: Klipper loading these copies (no host here), hardware.
+
+## R96 — The three tracked fixtures, and a size nobody could state (2026-12-07, no tag move)
+
+The fixtures in `Virtual Testing/examples` (`voron2_octopus`, `trident_octopus`,
+`sv08`) ran the same chain as the outside machines: intake, converter, clash
+check, `--from-config`, build sheet. All three: verdict ready, nothing relocated
+(single Octopus mainboard, no stock toolhead MCU), five or thirteen sections
+replaced, and the expected machine line - 2.4 `gantry`/QGL, Trident `fixed`/
+`z_tilt`, SV08 `gantry`/QGL with fit checked at 355 mm.
+
+Every section the converter disables as "defined by YUDX" was checked against
+`toolchanger/*.cfg` by name: 5, 5 and 13, and all of them exist there. That audit
+matters because the alternative is a macro the printer needed being commented out
+on the strength of a claim.
+
+The one gap: both Voron files comment out `position_max` for 250, 300 and 350 and
+pick none, so travel was unknown. The intake said so, but the build sheet simply
+had no fit line, which reads as "fits". Now the sheet says "fit: not checked - no
+X travel in the source config; pass --travel-x <mm> or measure the dock row by
+hand", and `--travel-x`/`--travel-y` supply the size, so an 8-tool row at 40 mm
+pitch is checked against 350 instead of skipped.
+
+Also learned about the tool itself: `configure.py` refuses to write into a folder
+that already exists without `--force`, which is why two earlier sheet reads looked
+stale. The guard is right; the runs above use `--force`.
+
+Verified: 87 unit tests (two new: travel supplied, travel absent), the three
+fixtures end to end, macro compile clean. Not verified: Klipper loading the
+copies, hardware.

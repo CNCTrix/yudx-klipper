@@ -543,6 +543,9 @@ def write_build_sheet(out, args, style, remaining, argv):
     elif (getattr(args, "detected", None) or {}).get("x_travel"):
         add("  fit: inside this machine's X travel ({} mm)".format(
             (getattr(args, "detected", None) or {})["x_travel"]))
+    else:
+        add("  fit: not checked - no X travel in the source config; pass "
+            "--travel-x <mm> or measure the dock row by hand")
     if args.dock_mount == "flying_gantry":
         add("  height: not used, the docks ride the gantry and travel with it in Z")
     elif args.dock_z is None:
@@ -719,6 +722,11 @@ def main(argv=None):
                         help="print the four builds and what they leave out, then exit")
     parser.add_argument("--wizard", action="store_true",
                         help="ask the build questions on this terminal, then run")
+    parser.add_argument("--travel-x", type=float, metavar="MM",
+                        help="X travel in mm. Stock Voron configs comment out every "
+                             "position_max, so without this the dock-row fit is skipped")
+    parser.add_argument("--travel-y", type=float, metavar="MM",
+                        help="Y travel in mm, for the same reason as --travel-x")
     parser.add_argument("--from-config", metavar="PATH",
                         help="machine.json (or the folder holding it) written by "
                              "Printer Config Converter/inspect_config.py: fills "
@@ -757,6 +765,14 @@ def main(argv=None):
             args.dock_style = detection["dock_style"]
         if not args.dock_mount and detection.get("dock_mount") in DOCK_MOUNTS:
             args.dock_mount = detection["dock_mount"]
+
+    # Stock Voron files list 250/300/350 and comment all three out, so the fit
+    # check has nothing to read; the builder can state the size instead.
+    for axis in ("x", "y"):
+        given = getattr(args, "travel_" + axis, None)
+        if given:
+            args.detected = dict(args.detected or {})
+            args.detected["{}_travel".format(axis)] = float(given)
 
     board, bus = resolve_wiring(args)
     args.interface = interface_for(board, bus)

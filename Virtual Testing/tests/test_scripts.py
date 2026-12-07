@@ -1089,6 +1089,32 @@ class FromConfigTests(unittest.TestCase):
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("Y: the row spans", sheet)
 
+    def test_a_commented_position_max_can_be_supplied(self):
+        # Every stock Voron file lists 250/300/350 and comments all three out.
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp) / "machine.json"
+            bundle.write_text('{"kinematics": "corexy", "dock_style": "gantry", '
+                              '"x_travel": null, "y_travel": null, "verdict": "ready"}',
+                              encoding="utf-8")
+            out = Path(tmp) / "copy"
+            configure.main(["--out", str(out), "--from-config", str(bundle),
+                            "--travel-x", "350", "--hydra", HYDRA_ID,
+                            "--toolhead", TOOLHEAD_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("fit: inside this machine's X travel (350.0 mm)", sheet)
+
+    def test_without_travel_the_sheet_says_the_fit_was_not_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp) / "machine.json"
+            bundle.write_text('{"kinematics": "corexy", "dock_style": "gantry", '
+                              '"x_travel": null, "y_travel": null, "verdict": "ready"}',
+                              encoding="utf-8")
+            out = Path(tmp) / "copy"
+            configure.main(["--out", str(out), "--from-config", str(bundle),
+                            "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("fit: not checked", sheet)
+
     def test_a_generated_manifest_is_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
             manifest = Path(tmp) / "manifest.json"
