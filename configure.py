@@ -86,12 +86,14 @@ def load_machines():
 # The package supports three motion systems and three ways of mounting the docks.
 # Every profile is one cell of that grid, so a printer is only ever a shortcut to
 # a cell - never a special case.
-KINEMATICS = ("corexy", "corexz", "cartesian")
+KINEMATICS = ("corexy", "monolith")
 DOCK_STYLES = {
     "gantry": "flying_gantry",   # docks ride on the gantry that moves in Z
     "fixed": "fixed_gantry",     # gantry fixed, bed moves in Z, docks on the frame
-    "front": "frame_front_top",  # flying gantry, docks fixed to the front of the frame
 }
+# frame_front_top is still a supported mounting, but it is a choice on a
+# flying-gantry machine rather than a machine class, so it is not a catalogue cell.
+DOCK_MOUNTS = ("flying_gantry", "fixed_gantry", "frame_front_top")
 
 
 def validate_machines(machines):

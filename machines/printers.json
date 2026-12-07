@@ -21,56 +21,20 @@
     "dock_mount": "fixed_gantry",
     "note": "gantry fixed, bed moves in Z, so the dock height is absolute"
   },
-  "corexy-front": {
-    "label": "CoreXY, flying gantry, docks fixed to the front of the frame",
-    "kinematics": "corexy",
-    "style": "front",
-    "dock_mount": "frame_front_top",
-    "note": "docks hang on the front extrusion, clear of the gantry; height absolute"
-  },
 
-  "corexz-gantry": {
-    "label": "CoreXZ, docks on the flying gantry",
-    "kinematics": "corexz",
+  "monolith-gantry": {
+    "label": "Monolith gantry, docks on the flying gantry",
+    "kinematics": "monolith",
     "style": "gantry",
     "dock_mount": "flying_gantry",
-    "note": "gantry moves in Z, docks ride with it, no dock height needed"
+    "note": "Monolith gantry on a flying-gantry frame (V2.4 class); docks ride in Z"
   },
-  "corexz-fixed": {
-    "label": "CoreXZ, fixed gantry and a bed that moves in Z",
-    "kinematics": "corexz",
+  "monolith-fixed": {
+    "label": "Monolith gantry, fixed gantry and a bed that moves in Z",
+    "kinematics": "monolith",
     "style": "fixed",
     "dock_mount": "fixed_gantry",
-    "note": "gantry fixed, bed moves in Z, so the dock height is absolute"
-  },
-  "corexz-front": {
-    "label": "CoreXZ, flying gantry, docks fixed to the front of the frame",
-    "kinematics": "corexz",
-    "style": "front",
-    "dock_mount": "frame_front_top",
-    "note": "docks hang on the front extrusion; height absolute"
-  },
-
-  "cartesian-gantry": {
-    "label": "Cartesian, docks on a gantry that moves in Z",
-    "kinematics": "cartesian",
-    "style": "gantry",
-    "dock_mount": "flying_gantry",
-    "note": "docks travel with the gantry, no dock height needed"
-  },
-  "cartesian-fixed": {
-    "label": "Cartesian bed-slinger, docks on the frame",
-    "kinematics": "cartesian",
-    "style": "fixed",
-    "dock_mount": "fixed_gantry",
-    "note": "X gantry fixed, bed moves in Z, dock height absolute"
-  },
-  "cartesian-front": {
-    "label": "Cartesian, docks fixed to the front of the frame",
-    "kinematics": "cartesian",
-    "style": "front",
-    "dock_mount": "frame_front_top",
-    "note": "docks on the front extrusion; height absolute"
+    "note": "Monolith gantry on a fixed-gantry frame (Trident class); dock height absolute"
   },
 
   "voron-24": {
@@ -78,7 +42,7 @@
     "kinematics": "corexy",
     "style": "gantry",
     "dock_mount": "flying_gantry",
-    "note": "shortcut for corexy-gantry; frame_front_top also fits this machine"
+    "note": "shortcut for corexy-gantry"
   },
   "voron-trident": {
     "label": "Voron Trident (CoreXY, fixed gantry, moving bed)",
@@ -92,6 +56,20 @@
     "kinematics": "corexy",
     "style": "gantry",
     "dock_mount": "flying_gantry",
-    "note": "shortcut for corexy-gantry; frame_front_top also fits this machine"
+    "note": "shortcut for corexy-gantry"
+  },
+  "monolith-24": {
+    "label": "Monolith gantry on a V2.4 frame (flying gantry)",
+    "kinematics": "monolith",
+    "style": "gantry",
+    "dock_mount": "flying_gantry",
+    "note": "shortcut for monolith-gantry"
+  },
+  "monolith-trident": {
+    "label": "Monolith gantry on a Trident frame (fixed gantry, moving bed)",
+    "kinematics": "monolith",
+    "style": "fixed",
+    "dock_mount": "fixed_gantry",
+    "note": "shortcut for monolith-fixed"
   }
 }

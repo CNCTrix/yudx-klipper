@@ -212,9 +212,9 @@ class ConfigureTests(unittest.TestCase):
     def test_a_profile_whose_mount_disagrees_is_refused(self):
         with self.assertRaises(SystemExit) as caught:
             configure.validate_machines({
-                "bad": {"kinematics": "corexy", "style": "front",
+                "bad": {"kinematics": "corexy", "style": "fixed",
                         "dock_mount": "flying_gantry"}})
-        self.assertIn("frame_front_top", str(caught.exception))
+        self.assertIn("fixed_gantry", str(caught.exception))
 
     def test_an_unknown_kinematics_is_refused(self):
         with self.assertRaises(SystemExit) as caught:
