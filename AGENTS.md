@@ -29,7 +29,7 @@ These rules are mandatory for every agent session in this repository.
 ## 3. End every turn by updating and publishing
 
 - Update `PROGRESS.md` in place with any new verified facts, decisions, bugs,
-  or next steps. Keep it under 100 lines.
+  or next steps. Keep it under 120 lines.
 - The current test tag (`v0.1.0-test`) is frozen while the pre-release test group
   is testing: it stays on one commit, so every report compares against the same
   download. Do not move it for a docs fix. If a change truly cannot wait, cut the

@@ -1,6 +1,6 @@
 # Progress — YUDX Klipper conversion
 
-Agent rule: keep `PROGRESS.md` under 100 lines.
+Agent rule: keep `PROGRESS.md` under 120 lines.
 
 Hardware validation is the test group's job and `docs/testers.md` states once
 what the package does not cover. Do not repeat that caveat per change or per
