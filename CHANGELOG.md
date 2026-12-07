@@ -102,6 +102,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R78 | 2026-12-07 | `v0.1.0-test` | Machine profiles move to `machines/printers.json`; `--list-printers`, and the run prints the build it inferred |
 | R79 | 2026-12-07 | `v0.1.0-test` | Profiles become a 3 motion x 3 dock-style grid, validated as the file loads |
 | R80 | 2026-12-07 | `v0.1.0-test` | Catalogue narrowed to CoreXY and Monolith, each with a flying gantry or a fixed gantry and moving Z bed |
+| R81 | 2026-12-07 | `v0.1.0-test` | Custom builds and conversions describe themselves: `--kinematics` and `--dock-style`, no catalogue entry needed |
 
 ---
 
@@ -1374,3 +1375,27 @@ names the entry.
 Verified: 29 unit tests pass, including all four cells present with the mount
 their style implies and a mismatched entry refused; `--list-printers` prints
 `Kinematics: corexy, monolith   Dock styles: gantry, fixed`. Not run on hardware.
+
+## R81 — Custom builds describe themselves (2026-12-07, no tag move)
+
+R80 left `custom` as an empty profile that only accepted `--dock-mount`, which
+read as "the catalogue is the list of supported printers". Most Monolith and
+CoreXY machines are not in any list - custom frames, modified kits, conversions -
+so the custom path is now first class:
+
+| Flag | Values | Effect |
+|---|---|---|
+| `--kinematics` | `corexy`, `monolith` | names the motion in the build summary |
+| `--dock-style` | `gantry`, `fixed` | sets `flying_gantry` or `fixed_gantry` |
+
+Precedence is `--dock-mount`, then `--dock-style`, then the profile's own style,
+then the shipped `frame_front_top`; a run with neither flag still works and says
+what it chose. The catalogue is now only for naming a machine you want to reuse,
+and `docs/start.md` says so: a custom build, a kit modification or a conversion
+needs no entry, just the two flags, and the conversion commands for an existing
+printer sit right after.
+
+Verified: 30 unit tests pass, including five custom combinations (monolith/gantry,
+corexy/fixed, style only, neither flag, and `--dock-mount` overriding the style);
+four of those were also run for real and wrote the mount each time, with
+`machine: custom build - ...` explaining the choice. Not run on hardware.
