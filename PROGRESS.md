@@ -79,8 +79,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Testers report through `.github/ISSUE_TEMPLATE/hardware-validation.yml` only:
   `README.md`, the page, issue #7, the release body and the one invite all send
   them there, with the build named, and none offers a comment alternative (R51,
-  R54, R55). Tag stopped moving (R52); audited 6 Dec, all five routes reach
-  `docs/testers.md` on `main`, so none sends testers to the tag copy (R53, R57).
+  R54, R55). Tag stopped moving (R52); audited 6 Dec, all five routes reach `docs/testers.md`
+  on `main`, as do the release References link and the #7 draft text (R53, R57).
 
 ## Known limits / bugs
 
