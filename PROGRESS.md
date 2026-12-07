@@ -73,26 +73,25 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Gates: 40 unit tests, 70 macro bodies compiled, 31 Markdown files with 0 broken
   paths or anchors. CI now runs the unit suite before anything Klipper needs.
 
-## R84 — every build variable in one flag or one wizard
+## R85 — the machine-side generator, vetted (detail in CHANGELOG)
 
-- `--build a|b|c|d` is the page's own table as a flag; `--list-builds` prints it.
-- The page's real variables are implemented, not just its four rows:
-  `--toolhead-board none|flylite|usb` and `--hydra-bus can|usb` cover all six
-  combinations, including the two the table leaves out (no board with a USB Hydra,
-  USB toolhead board on a CAN Hydra) - that removes the old "use build D then
-  delete a block by hand" instruction.
-- IDs are checked against the bus they land on: a CAN slot needs the 12 hex
-  characters `canbus_query.py` prints, a USB slot needs the `/dev/serial/by-id/`
-  path. The wrong form is refused with the command that prints the right one,
-  before `--force` touches an existing copy.
-- `--wizard` asks machine, dock style, build and IDs on a terminal and writes the
-  same folder; it refuses to run without a TTY instead of hanging in a script.
-- The summary and `BUILD_SHEET.txt` now state the build letter, the toolhead
-  board, the Hydra bus, the firmware count and the adapter that build needs
-  (UTOC-1 also feeds the Fly Lite 24 V; U2C is toolhead-only on build C).
-- Verified: 45 unit tests pass, all four letters and both extra combinations run
-  for real with the right `[mcu]` blocks, and a wrong-form ID is refused. Not
-  verified on hardware. CI gates the suite.
+- `CNCTrix/corexy-klipper-config-gen` is the matching generator: 392 tests pass
+  here, byte-pinned golden configs, Klipper parse/load gates. It owns the machine,
+  this package owns the changer.
+- Verified join: the converter strips the stock toolhead chain from its golden
+  configs (`[mcu toolhead]`, `[extruder]`, `[tmc2209 extruder]`, `[probe]`,
+  `[fan]`, `[heater_fan hotend_fan]`, `[adxl345]`) and re-check reports no shared
+  sections or macros. Recipe in `docs/start.md`, credit in `docs/references.md`.
+
+## R84-R85 — build choices, and the sibling generator (detail in CHANGELOG)
+
+- R84: `--build a|b|c|d`, `--toolhead-board none|flylite|usb`, `--hydra-bus can|usb`,
+  `--list-builds` and `--wizard` expose every choice from `docs/start.md`; the two
+  combinations its table left out now generate, and an ID in the wrong bus form is
+  refused before anything is written. 45 unit tests.
+- R85: `CNCTrix/corexy-klipper-config-gen` vetted (392 of its tests pass here) and
+  the generate -> convert -> changer path proved on its four golden configs. It
+  owns the machine, this package owns the changer; recipe in `docs/start.md`.
 
 ## Exact next step
 

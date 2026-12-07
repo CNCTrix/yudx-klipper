@@ -106,6 +106,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R82 | 2026-12-07 | `v0.1.0-test` | Custom CoreXY is the main route: every run writes a generated `BUILD_SHEET.txt` and the catalogue is only shortcuts |
 | R83 | 2026-12-07 | `v0.1.0-test` | Whole-repo revision: mixed wiring corrected, 15 defects fixed, docs and links audited together, unit tests added to CI |
 | R84 | 2026-12-07 | `v0.1.0-test` | Every pick-your-build variable is a flag: `--build a-d`, `--toolhead-board`, `--hydra-bus`, a wizard and bus-checked IDs |
+| R85 | 2026-12-07 | `v0.1.0-test` | Vetted the sibling CoreXY generator and proved the generate -> convert -> changer path on its golden configs |
 
 ---
 
@@ -1530,3 +1531,39 @@ extra combinations, the wizard through a fake terminal, wrong-form ID refusal an
 `--list-builds`. All four letters and both extra combinations were also run for
 real and checked by hand. Not verified: anything on hardware, including whether
 the Fly Lite's 24 V really comes off the UTOC-1 on a given bench.
+
+## R85 — The machine-side generator, vetted and joined (2026-12-07, no tag move)
+
+`CNCTrix/corexy-klipper-config-gen` was offered as a second repository. It is the
+machine side of the same problem - a printer.cfg for any CoreXY or Monolith frame
+from a guided form or the CLI - and it is sound:
+
+- 392 unit tests pass on this host (`OK (skipped=8)`, invoked as
+  `PYTHONPATH=<repo> python -m unittest discover -s . -t .` from `tests/`); the
+  6 loader errors on a naive run are only the import path, not the code. A 147-test
+  Playwright suite covers its browser form, four configs are pinned byte-for-byte
+  in `tests/golden/`, and CI parses every bundle with Klipper's own
+  `ConfigFileReader` and loads them through `klippy` with per-chip dictionaries.
+- Data lives in JSON catalogs with a generated schema per catalog and a drift
+  check; every value carries a source, and unpriced options are left out. GPL-3.0,
+  so text can move between the two repositories without a licence question.
+
+Vetted join, tested rather than assumed: its four golden configs, run through this
+package's converter, lose exactly the stock toolhead chain - `[mcu toolhead]`,
+`[extruder]`, `[tmc2209 extruder]`, `[probe]`, `[fan]`, `[heater_fan hotend_fan]`
+and `[adxl345]` when the accelerometer sat on the toolhead - and gain
+`[include toolchanger/*.cfg]`. The conflict checker then reports no shared sections
+and no shared macros, because the generator keeps start/end macros in
+`essential_macros.cfg`, which this package does not define.
+
+What was deliberately not taken: its generator, catalogs, Pyodide browser form and
+Klipper load harness are not copied here. Duplicating them would make this package
+a second config generator, and the two failure modes stay separate - a machine
+that does not home is the generator's, a changer that does not dock is ours. What
+this package did adopt from the review: nothing in code, a documented join in
+`docs/start.md` and a credit in `docs/references.md`.
+
+Verified: 45 of our tests still pass, its 392 pass here, and the convert step above
+ran against all four of its golden configs with the sections listed. Open question
+for the upstream repo, not this one: whether the generator should offer the
+changer as an output option.
