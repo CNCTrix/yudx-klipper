@@ -1128,6 +1128,7 @@ class FromConfigTests(unittest.TestCase):
                 "--pin", "PROBE_PIN=PA1", "--pin", "PART_FAN_PIN=PA13",
                 "--pin", "HOTEND_FAN_PIN=PA14", "--pin", "E_STEP_PIN=PE2",
                 "--pin", "E_DIR_PIN=PE3", "--pin", "E_ENABLE_PIN=!PE4"])
+
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
             texts = "".join(path.read_text(encoding="utf-8")
                              for path in out.glob("*.cfg"))
@@ -1136,6 +1137,75 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("fit: inside this machine's X travel (350.0 mm)", sheet)
         self.assertNotIn("toolhead:", texts)
         self.assertIn("step_pin: PE2", texts)
+        # The file already writes "!" here; one marker, never "!!PE4".
+        self.assertIn("enable_pin: !PE4", texts)
+        self.assertNotIn("!!", texts)
+
+    def test_the_spider_manifest_alone_decides_its_own_build(self):
+        # No --build, --interface or --dock-style: the manifest's own fields
+        # (cable bundle, flying gantry) must drive the copy.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "spider"
+            code = configure.main([
+                "--out", str(out), "--from-config",
+                str(ROOT / "Virtual Testing/examples/spider_ab_350/manifest.json"),
+                "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+            texts = "".join(path.read_text(encoding="utf-8")
+                             for path in out.glob("*.cfg"))
+        self.assertEqual(code, 2)  # 6 pins still to fill, by design
+        self.assertIn("build: A", sheet)
+        self.assertIn("interface: direct", sheet)
+        self.assertIn("dock mount: flying_gantry", sheet)
+        self.assertNotIn("toolhead:", texts)
+
+    def test_an_explicit_interface_wins_over_the_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "spider"
+            configure.main([
+                "--out", str(out), "--interface", "can",
+                "--from-config",
+                str(ROOT / "Virtual Testing/examples/spider_ab_350/manifest.json"),
+                "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("interface: can", sheet)
+        self.assertIn("build: B", sheet)
+
+    def test_a_marker_the_file_already_writes_is_not_doubled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "install"
+            pins = []
+            for name in ("PART_FAN_PIN", "HOTEND_FAN_PIN", "E_STEP_PIN",
+                         "E_DIR_PIN", "E_UART_PIN"):
+                pins += ["--pin", "{}=PA9".format(name)]
+            configure.main(["--out", str(out), "--build", "a",
+                            "--hydra", HYDRA_ID] + pins
+                           + ["--pin", "PROBE_PIN=^PA1",
+                              "--pin", "E_ENABLE_PIN=!PA8"])
+            texts = "".join(path.read_text(encoding="utf-8")
+                             for path in out.glob("*.cfg"))
+        self.assertIn("pin: ^PA1", texts)
+        self.assertIn("enable_pin: !PA8", texts)
+        self.assertNotIn("^^", texts)
+        self.assertNotIn("!!", texts)
+
+    def test_a_contradicting_marker_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "x"), "--build", "a",
+                                "--hydra", HYDRA_ID,
+                                "--pin", "E_ENABLE_PIN=^PA8"])
+        self.assertIn("already writes '!'", str(caught.exception))
+
+    def test_the_build_sheet_links_the_tester_page_it_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "install"
+            configure.main(["--out", str(out), "--hydra", HYDRA_ID,
+                            "--toolhead", TOOLHEAD_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn(
+            "https://github.com/CNCTrix/yudx-klipper/blob/main/docs/testers.md"
+            "#step-by-step", sheet)
 
     def test_a_generated_manifest_is_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:

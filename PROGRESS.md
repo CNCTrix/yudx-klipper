@@ -55,10 +55,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Known limits / bugs
 
-- CI gates the 85 unit tests in `Virtual Testing/tests/` first (R92), then both wiring
-  extremes (direct must not name `toolhead:`, board must name it once), then dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test. All pass locally on Python 3.15.2; it still says nothing about heat, motion, CAN or fuses. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
-- A second, docs-only tag was folded back into `v0.1.0-test` before anything was
-  sent: one tag, one release, one name, and the settings never differed (R60).
+- CI gates the 93 unit tests in `Virtual Testing/tests/` first (R99), then both wiring
+  extremes (direct must not name `toolhead:`, board must name it once), then dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test. All pass locally on Python 3.15.2; they still say nothing about heat, motion, CAN or fuses. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`.
 - This workspace has Python 3.15 but no WSL, Docker or gcc/make (GitHub access arrived later - see the next bullet). `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - `gh` 2.106.1 is installed (`C:\Program Files\GitHub CLI\`, on the machine PATH for new shells) and was already authenticated as CNCTrix from the keyring, so full logs are reachable with `gh run view <id> --log-failed`; the git credential helper is still `manager`, untouched. Only the dictionary build and the smoke test annotate their last 25 error lines as public check-run annotations, which answer the common failure with no tool at all. The browser is signed in to GitHub through Freebuff (6 Dec), so the issue form and web pages can be opened and filled without submitting; do not post comments, issues or settings changes with it. Repository writes still go through `git` and `gh`; the GitHub integration is a second API path that reads files, issues and releases, which is how issue #7 was re-read on 6 Dec. Neither is a browser session, and a sign-in redirect on a web page says nothing about either.
 - No live printer validation yet: no real heat, motion, CAN, fuse, docking or timing tests; KAMP and filament sensors are opt-in and untested.
@@ -92,8 +90,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - R92: two part-cooling blowers in parallel on one output, or on two sockets
   driven from one `M106` by `[multi_pin]` (`--part-fans 2`); the sheet warns when
   the board has too few fan outputs (Fly Lite: two, one taken by the heatsink).
-  85 tests, CI builds a two-fan copy.
+  85 tests, CI builds a two-fan copy. R99: a bundle manifest decides its own
+  build (wiring, bus, dock mount) unless a flag says otherwise, a pin marker the
+  file already writes stays single, and the sheet links the tester page. 93 tests.
 
 ## Exact next step
 
-Validate on a real machine: work through `docs/first-change.md`, then `docs/validation.md`, and report with the hardware validation form (issue #7 no longer takes reports). No tester has reported yet; its only comment is still the runbook cross-post. If a Linux/Docker host is available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`. Done 2026-12-07 (R95-R97): Formbot 2.4 R2, Formbot Trident R2 (CAN/EBB), a stock SV08, the three tracked fixtures and a Spider v2.2 manifest transcribed from photos - all reached a build sheet; `--travel-x/--travel-y` covers the commented-out Voron sizes. Change this repo only from verified logs.
+Validate on a real machine: work through `docs/first-change.md`, then `docs/validation.md`, and report with the hardware validation form (issue #7 no longer takes reports). No tester has reported yet; its only comment is still the runbook cross-post. If a Linux/Docker host is available, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`). Decide whether to enable GitHub Pages for `docs/`. Done 2026-12-07 (R95-R99): Formbot 2.4 R2, Formbot Trident R2 (CAN/EBB), a stock SV08, the three tracked fixtures and a Spider v2.2 manifest transcribed from photos - all reached a build sheet; `--travel-x/--travel-y` covers the commented-out Voron sizes. Change this repo only from verified logs.

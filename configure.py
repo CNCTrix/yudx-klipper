@@ -183,7 +183,7 @@ def resolve_wiring(args):
         return args.toolhead_board or "flylite", args.hydra_bus or "can"
     if args.build:
         return BUILDS[args.build][0], BUILDS[args.build][1]
-    return INTERFACE_WIRING[args.interface]
+    return INTERFACE_WIRING[args.interface or "can"]
 
 
 def interface_for(board, bus):
@@ -330,9 +330,41 @@ def apply_config(text, args):
     return text
 
 
+PIN_MARKERS = "!^~"
+
+
+def marker_before(text, at):
+    """The !, ^ or ~ already written in front of a placeholder, if any."""
+    head = re.sub(r"(toolhead:|Hydra:)$", "", text[:at])
+    return head[-1:] if head[-1:] in PIN_MARKERS else ""
+
+
 def fill_placeholders(text, pins):
+    """Substitute the pins, without ever writing two markers on one pin.
+
+    The templates already carry the markers the wiring needs: the extruder
+    direction and enable are inverted, the probe has a pull-up. A pin the
+    intake recovered from the donor config brings its own marker along, so
+    "!PA8" would land after the file's "!" and Klipper would refuse "!!PA8".
+    The same marker twice means the same thing, so keep one; two different
+    markers are a real contradiction and are refused, not guessed at.
+    """
     for name, value in pins.items():
-        text = text.replace("__{}__".format(name), value)
+        token = "__{}__".format(name)
+        at = text.find(token)
+        while at >= 0:
+            before = marker_before(text, at)
+            keep = value
+            if before and value[:1] in PIN_MARKERS:
+                if before != value[:1]:
+                    raise SystemExit(
+                        "--pin {}={}: the file already writes '{}' in front of "
+                        "this pin, so '{}' would follow it. Give the pin with "
+                        "one marker or none.".format(
+                            name, value, before, value[:1]))
+                keep = value[1:]
+            text = text[:at] + keep + text[at + len(token):]
+            at = text.find(token, at + len(keep))
     return text
 
 
@@ -446,6 +478,38 @@ def load_detection(path):
     return normalise_detection(data, path), path
 
 
+def wiring_from_manifest(data):
+    """The carriage wiring the manifest records: (toolhead board, Hydra bus).
+
+    The generator records it as text ("traditional cable bundle", "CAN",
+    "USB"), so read the words it uses. Unrecognised text returns None and
+    the command-line flags stay in charge.
+    """
+    electronics = data.get("electronics") or {}
+    text = str(electronics.get("toolhead_wiring") or "").lower()
+    if not text:
+        text = str(electronics.get("connection") or "").lower()
+    if "can" in text:
+        return "flylite", "can"
+    if "usb" in text:
+        return "usb", "usb"
+    if any(word in text for word in ("cable", "traditional", "direct", "none")):
+        return "none", "can"
+    return None, None
+
+
+def style_from_manifest(selection):
+    """The dock style the manifest's printer choice names, or (None, None)."""
+    name = str(selection.get("printer") or "").lower()
+    if not name:
+        return None, None
+    if "trident" in name or "moving_bed" in name or "fixed" in name:
+        return "fixed", "fixed_gantry"
+    if "gantry" in name:
+        return "gantry", "flying_gantry"
+    return None, None
+
+
 def normalise_detection(data, path):
     """Our machine.json, or a bundle manifest.json from the sibling generator.
 
@@ -464,13 +528,17 @@ def normalise_detection(data, path):
             return None
 
     drive = (selection.get("xy_drive") or "ab").lower()
+    board, bus = wiring_from_manifest(data)
+    style, mount = style_from_manifest(selection)
     return {
         "source": str(path),
         "files": [str(path)],
         "kind": "manifest",
         "kinematics": "corexy",
-        "dock_style": None,
-        "dock_mount": None,
+        "dock_style": style,
+        "dock_mount": mount,
+        "toolhead_board": board,
+        "hydra_bus": bus,
         "xy_drive": drive,
         "xy_motors": 2 if drive == "ab" else 4,
         "z_motors": selection.get("z_motors"),
@@ -568,7 +636,9 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("  2. Add [include toolchanger/*.cfg] to printer.cfg.")
     add("  3. FIRMWARE_RESTART. Fix every 'Toolchanger: Error:' line before going on.")
     add("  4. Measure and save the row: SET_DOCK_ROW X=.. Y=.. Z=.. PITCH=..")
-    add("     (docs/testers.md step 8; the numbers come off your machine, not this file)")
+    add("     (step 8 of https://github.com/CNCTrix/yudx-klipper/blob/main/"
+        "docs/testers.md#step-by-step")
+    add("      - the numbers come off your machine, not this file)")
     add("  5. TEST_DOCK TOOL=0 DRY=1, then CHANGE_TOOL TOOL=1 with cold hotends.")
     add("  6. Calibrate nozzle offsets and the wiper (step 9), then the heating check")
     add("     (step 11) and report with the hardware validation form (step 12).")
@@ -654,9 +724,10 @@ def main(argv=None):
     parser.add_argument("--out", type=Path,
                         help="directory to write the finished copy into (required "
                              "unless --list-printers)")
-    parser.add_argument("--interface", default="can",
+    parser.add_argument("--interface", default=None,
                         choices=("can", "usb", "mixed", "direct"),
-                        help="CAN (default), USB, mixed, or direct wiring")
+                        help="CAN (default), USB, mixed, or direct wiring; "
+                             "a bundle manifest that states the wiring fills it in")
     parser.add_argument("--hydra", default="__HYDRA_CAN_UUID__",
                         help="Hydra CAN UUID, or its USB path for --interface usb")
     parser.add_argument("--toolhead", default="__TOOLHEAD_CAN_UUID__",
@@ -731,7 +802,8 @@ def main(argv=None):
                         help="machine.json (or the folder holding it) written by "
                              "Printer Config Converter/inspect_config.py: fills "
                              "kinematics and dock style from the printer's own "
-                             "config. Explicit flags still win")
+                             "config. A bundle manifest.json also fills the "
+                             "carriage wiring and the bus. Explicit flags win")
     args = parser.parse_args(argv)
     extra_args = list(sys.argv[1:] if argv is None else argv)
 
@@ -765,6 +837,13 @@ def main(argv=None):
             args.dock_style = detection["dock_style"]
         if not args.dock_mount and detection.get("dock_mount") in DOCK_MOUNTS:
             args.dock_mount = detection["dock_mount"]
+        # A manifest that states the wiring decides the build; a flag wins.
+        if not (args.build or args.toolhead_board or args.hydra_bus
+                or args.interface):
+            if detection.get("toolhead_board") in TOOLHEAD_BOARDS:
+                args.toolhead_board = detection["toolhead_board"]
+                if detection.get("hydra_bus") in HYDRA_BUSES:
+                    args.hydra_bus = detection["hydra_bus"]
 
     # Stock Voron files list 250/300/350 and comment all three out, so the fit
     # check has nothing to read; the builder can state the size instead.

@@ -117,6 +117,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R95 | 2026-12-07 | `v0.1.0-test` | Formbot 2.4, Formbot Trident and Sovol SV08: both kits were refused because the X *endstop* sat on the EBB; a kept section with one pin to move is now told apart from a lost driver |
 | R96 | 2026-12-07 | `v0.1.0-test` | The three tracked fixtures re-ran clean; every stock Voron comments out all three `position_max` sizes, so `--travel-x/--travel-y` and a "fit: not checked" line replace silence |
 | R97 | 2026-12-07 | `v0.1.0-test` | A fourth machine arrived as screenshots of the generator page: Spider v2.2, flying gantry AB, 4 Z, cable bundle. Transcribed to a `manifest.json` fixture; builds direct wiring, but its "sensorless probe" cannot serve a changer |
+| R99 | 2026-12-07 | this entry | The manifest's own wiring and printer choice now decide the build, so the Spider fixture builds direct wiring on a flying gantry with no flags; a marker the file already writes is kept once instead of `!!pin`, and the build sheet links the tester page by URL |
 
 ---
 
@@ -1924,3 +1925,33 @@ Verified: 88 unit tests (one new: the manifest builds a direct-wiring copy with 
 `toolhead:` and a 350 mm fit), both runs above, macro compile clean.
 Not verified: hardware, and the Spider pin names above are the board's documented
 ones - the copy still needs the real pins from the machine.
+
+## R99 - The manifest decides the build, and one marker per pin (`configure.py`, 2026-12-07)
+
+Re-running the Spider v2.2 fixture on 2026-12-07 showed R97 had overstated it:
+with only `--from-config`, the copy came out as build B (Fly Lite on CAN) on a
+`frame_front_top` mount, because `normalise_detection` read the manifest's
+kinematics and travel and threw away its wiring and its printer choice. The test
+that covered it had been handed `--build a --dock-style gantry` by hand, so it
+never noticed.
+
+- `normalise_detection` now reads `electronics.toolhead_wiring` (falling back to
+  `electronics.connection`) and `selection.printer`: a cable bundle means no
+  carriage board, CAN or USB means one on that bus, and a flying-gantry printer
+  means gantry docks. `--build`, `--toolhead-board`, `--hydra-bus` and
+  `--interface` still win; `--interface` defaults to nothing only so the
+  manifest can fill it in.
+- `fill_placeholders` no longer writes two markers on one pin. The templates
+  invert the extruder direction and enable and pull the probe up, and the intake
+  offers the donor's freed pin with its own marker attached, so following the
+  sheet produced `enable_pin: !!PD4`, which Klipper refuses. The same marker
+  twice is now kept once; two different markers (`!` in the file, `^` from the
+  builder) are refused with the pin named.
+- The build sheet names the tester page by URL, not as a repo-relative path that
+  does not exist inside the copied folder.
+
+Verified: 93 unit tests; the Spider manifest alone (build A, `flying_gantry`,
+six pins, `enable_pin: !PE4`, no `toolhead:` anywhere); the Voron 2.4 fixture
+re-read and its freed pins applied (`enable_pin: !PD7`, no `!!` in any file);
+the tester link fetched (200, with `## Step by step` and `### 8.` present).
+Not verified: hardware.
