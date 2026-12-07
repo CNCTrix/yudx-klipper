@@ -89,3 +89,17 @@ These rules are mandatory for every agent session in this repository.
   source rather than adding a caveat.
 - Keep `PROGRESS.md`'s CI status and "exact next step" equal to the latest run
   and the real remaining work, not an earlier session's.
+
+## 7. Commit identity and private data
+
+- Commit as `CNCTrix <198476193+CNCTrix@users.noreply.github.com>`. Never set
+  the author or committer to a real name or a personal email address; check
+  `git config user.email` before committing and fix it in this repository.
+- Keep personal data out of tracked files, commit messages and commit authors:
+  no real name, personal email, PC name or Windows profile path. Use
+  `%USERPROFILE%` or repository-relative paths, and refer to the account as
+  `CNCTrix`.
+- History was scrubbed on 2026-12-07 in every CNCTrix repository; never
+  reintroduce those values and do not try to recreate the removed commits.
+- Secret scanning and push protection are enabled. If a push is blocked, remove
+  the secret from the commit; never use the bypass link.

@@ -9,7 +9,7 @@ sentence claiming one did.
 
 State when these agent files were added: `main` at commit `f9c497d`. Working location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive
 copy `%USERPROFILE%\OneDrive\Documents\Default Project` is retired (236 commits behind, nothing unpushed). Other repos: `G:\Projects\CNC-Pendant` (`CNCTrix/CNC-Pendant`,
-public, 2 uncommitted files) and `voron-config-gen` (shares corexy's remote); all five CNCTrix repos now carry the same `G:\Projects` + GitHub rule in `AGENTS.md`. History rewritten 2026-12-07 (`git-filter-repo`): no commit carries the personal path or the gmail/yahoo addresses now (GitHub noreply identity only), and `.env`/key material are ignored.
+public, 2 uncommitted files) and `voron-config-gen` (shares corexy's remote); all five CNCTrix repos now carry the same `G:\Projects` + GitHub rule in `AGENTS.md`. History rewritten 2026-12-07 (`git-filter-repo`): no commit carries the personal path or the gmail/yahoo addresses now (GitHub noreply identity only), and `.env`/key material are ignored. `AGENTS.md` 7 states these rules.
 
 ## Tech stack
 
