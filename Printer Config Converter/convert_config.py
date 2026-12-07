@@ -69,6 +69,21 @@ def split_blocks(lines):
     return preamble, blocks
 
 
+def stock_mcu_names(blocks):
+    """Every MCU that is not the printer's own mainboard.
+
+    A donor printer keeps its mainboard as the unnamed [mcu] section. Any other
+    MCU is a stock toolhead board (EBB, SB2209, extra_mcu, ...), and the YUDX
+    changer replaces the toolhead it serves, so it is removed with it.
+    """
+    names = set()
+    for name, _ in blocks:
+        parts = name.split()
+        if len(parts) == 2 and parts[0].lower() == "mcu":
+            names.add(parts[1])
+    return names
+
+
 def comment_block(block_lines):
     result = []
     for line in block_lines:
@@ -87,14 +102,28 @@ def convert_file(src, dest, targets, report):
     preamble, blocks = split_blocks(lines)
     out = list(preamble)
 
+    stock = stock_mcu_names(blocks)
+    pin_ref = None
+    if stock:
+        pin_ref = re.compile(r"\b(?:{}):".format("|".join(re.escape(n) for n in sorted(stock))))
+
     for name, block in blocks:
+        body = "".join(block)
+        parts = name.split()
+        is_stock_mcu = len(parts) == 2 and parts[0].lower() == "mcu"
+        hit = pin_ref.search(body) if pin_ref else None
         has_extra_mcu = any(EXTRA_MCU.search(line) for line in block)
-        disable = name in targets or has_extra_mcu
+        disable = name in targets or is_stock_mcu or bool(hit) or has_extra_mcu
         if disable:
             reason = []
             if name in targets:
                 reason.append("defined by YUDX")
-            if has_extra_mcu:
+            if is_stock_mcu:
+                reason.append("stock toolhead MCU, removed with the stock toolhead")
+            elif hit:
+                reason.append("uses {} pins of the removed stock toolhead MCU".format(
+                    hit.group(0)[:-1]))
+            elif has_extra_mcu:
                 reason.append("references stock toolhead MCU")
             report.append("{}: [{}] disabled ({})".format(
                 dest.relative_to(ROOT), name, ", ".join(reason)))
@@ -160,7 +189,7 @@ def main():
 
     print("Converted {} file(s) into {}".format(len(files), OUTPUT))
     print("Report: {}".format(report_path))
-    for line in report[6:]:
+    for line in report[5:]:
         print("  " + line)
 
 

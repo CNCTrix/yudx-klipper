@@ -125,6 +125,37 @@ class ConverterTests(unittest.TestCase):
         self.assertNotIn("\n[extruder]\n", text)
         self.assertIn("[include toolchanger/*.cfg]", text)
 
+    def test_stock_toolhead_mcu_is_removed_whatever_it_is_called(self):
+        source = self.root / "printer.cfg"
+        source.write_text(
+            """[mcu]
+serial: /dev/serial/by-id/main
+
+[mcu EBBCan]
+canbus_uuid: 1234abcd
+
+[printer]
+kinematics: corexy
+
+[neopixel sb_leds]
+pin: EBBCan:gpio12
+
+[extruder]
+step_pin: EBBCan:gpio9
+""",
+            encoding="utf-8")
+        dest = self.root / "out" / "printer.cfg"
+        report = []
+        convert.convert_file(source, dest, {"extruder"}, report)
+        text = dest.read_text(encoding="utf-8")
+        active = [line.strip() for line in text.splitlines()
+                  if line.strip() in ("[mcu]", "[mcu EBBCan]", "[neopixel sb_leds]", "[printer]")]
+        self.assertEqual(active, ["[mcu]", "[printer]"])
+        self.assertIn("# [mcu EBBCan]", text)
+        self.assertIn("# pin: EBBCan:gpio12", text)
+        self.assertTrue(any("[mcu EBBCan]" in line for line in report))
+        self.assertTrue(any("[neopixel sb_leds]" in line for line in report))
+
     def test_stale_generated_include_is_commented(self):
         source = self.root / "printer.cfg"
         source.write_text(
