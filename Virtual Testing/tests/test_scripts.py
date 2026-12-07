@@ -896,26 +896,29 @@ step_pin: toolhead:gpio9
 class ConverterGuardTests(unittest.TestCase):
     """The converter must never quietly delete a motor."""
 
-    def test_an_underscore_section_is_a_motion_section_too(self):
-        # A real Voron 2.4 with its X endstop on the EBB: the name is stepper_x,
-        # not "stepper x", and the first guard missed it entirely.
+    def test_an_endstop_on_the_toolhead_board_keeps_the_stepper(self):
+        # Formbot's Voron 2.4 and Trident: the X driver is on the mainboard and
+        # only the endstop is on the EBB. Dropping [stepper_x] would lose a live
+        # axis, so the section stays and the endstop asks for a new home.
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "in"
             src.mkdir()
             (src / "printer.cfg").write_text(
                 "[mcu]\nserial: /dev/serial/by-id/main\n\n[mcu EBB]\n"
                 "canbus_uuid: 0123456789ab\n\n[stepper_x]\nstep_pin: PA0\n"
-                "endstop_pin: EBB:PB6\n\n[tmc2209 stepper_x]\nuart_pin: PE7\n",
+                "dir_pin: PA1\nendstop_pin: EBB:PB6\n\n"
+                "[tmc2209 stepper_x]\nuart_pin: PE7\n",
                 encoding="utf-8")
             out = Path(tmp) / "copy"
-            with self.assertRaises(SystemExit) as caught:
-                convert.main([str(src), "--out", str(out)])
-        message = str(caught.exception)
-        self.assertIn("stepper_x", message)
-        self.assertIn("endstop_pin", message)
-        self.assertIn("EBB", message)
+            code = convert.main([str(src), "--out", str(out)])
+            copy = (out / "printer.cfg").read_text(encoding="utf-8")
+            report = (out / "CONVERSION_REPORT.txt").read_text(encoding="utf-8")
+        self.assertEqual(code, 0)
+        self.assertIn("[stepper_x]\nstep_pin: PA0", copy)
+        self.assertIn("#endstop_pin: EBB:PB6", copy)
+        self.assertIn("endstop_pin was on EBB and needs a new pin", report)
 
-    def test_a_motion_section_stops_the_conversion(self):
+    def test_a_driver_on_the_toolhead_board_still_stops_the_conversion(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "in"
             src.mkdir()

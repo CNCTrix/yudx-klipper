@@ -114,6 +114,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R90 | 2026-12-07 | `v0.1.0-test` | Three real configs ran the intake: the motion guard missed `stepper_x`, `=` values and eddy probes went unread, and missing includes were silent |
 | R91 | 2026-12-07 | `v0.1.0-test` | Direct wiring works: no `toolhead:` prefix without a toolhead board, prefixes normalised, and freed mainboard pins offered for `--pin` |
 | R92 | 2026-12-07 | `v0.1.0-test` | Dual part cooling as a choice: `--part-fans 2` adds `[multi_pin]` so two sockets follow one `M106`, and the sheet warns when the board has too few fan outputs |
+| R95 | 2026-12-07 | `v0.1.0-test` | Formbot 2.4, Formbot Trident and Sovol SV08: both kits were refused because the X *endstop* sat on the EBB; a kept section with one pin to move is now told apart from a lost driver |
 
 ---
 
@@ -1813,3 +1814,38 @@ when asked for, a Fly Lite is warned), and both builds generated and read back.
 Not verified: the multi_pin block loaded by Klipper itself — the CI smoke test
 runs a fixed config, and the unit tests check the generated text, not Klippy.
 Not verified: hardware.
+
+## R95 — Three outside machines, and an endstop mistaken for an axis (2026-12-07, no tag move)
+
+Formbot Voron 2.4 R2 (350 cubed), Formbot Voron Trident R2 (350x350x250) with the
+CAN wiring system, and a stock Sovol SV08.
+
+Both Formbot kits stopped the intake with "motion sections would be disabled". The
+cause was not a lost motor: `[stepper_x]` has `step_pin: PE6`, `dir_pin: PE5`,
+`enable_pin: !PC14` on the mainboard and only `endstop_pin: ^EBBCan:gpio24` on the
+toolhead board. A section was removed wholesale if *any* live line named the stock
+MCU, so a live axis was being refused, and with `--allow-motion-removal` it would
+have been deleted.
+
+The rule is now the driver, not the section: a motion section is refused only when
+`step_pin`, `dir_pin` or `enable_pin` names the removed board. Otherwise the
+section is kept, the offending line is commented with the reason, and the copy and
+report both say which pin needs a new home on the Fly Lite or the mainboard. The
+conversion no longer refuses for this reason; it asks.
+
+Read results: 2.4 - corexy, 4 Z motors, QGL, `gantry` docks on the flying gantry;
+Trident - corexy, 3 Z motors, `z_tilt`, `fixed` docks on the frame; SV08 - corexy,
+4 Z motors, QGL, `gantry`. All three converted, passed the clash check and produced
+a build sheet with the right kinematics, mount and dock style. SV08 travel reads
+X 355 Y 364 from its own `position_max`; both Formbot kits leave `position_max`
+commented with 250/300/350 variants, so travel is reported as unknown and the
+dock-row fit is left unchecked rather than guessed.
+
+SV08 also shows a donor with **two** part-cooling fans (`[fan_generic fan0]` back,
+`[fan_generic fan1]` front, plus `fan3` exhaust). Both are on its toolhead MCU, so
+the YUDX copy drives one part-cooling output; on a Fly Lite they splice in
+parallel, and `--part-fans 2` is the option when the board has the sockets.
+
+Verified: 85 unit tests (one rewritten: endstop on the toolhead board keeps the
+stepper, driver on it still refuses), all three runs above, macro compile clean.
+Not verified: Klipper loading these copies (no host here), hardware.

@@ -43,6 +43,22 @@ EXTRA_TARGETS = {
 MOTION = re.compile(
     r"^(?:stepper[ _]|carriage[ _]|tmc2209\s+stepper[ _]|extruder_stepper)")
 
+# A motion section only loses an axis when the removed board carried one of
+# these. The Formbot kits put the X endstop on the EBB and the driver on the
+# mainboard, so deleting [stepper_x] there would drop an axis that still works.
+DRIVER_PINS = ("step_pin", "dir_pin", "enable_pin")
+
+
+def driver_lost(block, hit):
+    """True when a live step/dir/enable line names the removed MCU."""
+    for line in block:
+        if line.lstrip().startswith("#"):
+            continue
+        match = re.match(r"\s*([A-Za-z0-9_]+)\s*[:=]\s*(.*)", line)
+        if match and match.group(1) in DRIVER_PINS and hit.group(0) in match.group(2):
+            return True
+    return False
+
 # The include the finished install needs. The old value pointed at
 # Virtual Testing/generated/ (the simulated copy), which does not exist on
 # a real printer and made Klipper fail on the first start.
@@ -154,7 +170,8 @@ def pin_key(block, hit):
     return None
 
 
-def convert_text(text, dest, targets, stock, report, add_include=False, reasons=None):
+def convert_text(text, dest, targets, stock, report, add_include=False, reasons=None,
+                 relocated=None):
     """The converted text and the section names it disabled.
 
     Nothing is written here: main() plans every file first, so a conversion that
@@ -180,6 +197,25 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
         is_stock_mcu = len(parts) == 2 and parts[0].lower() == "mcu"
         hit = pin_ref.search(body) if pin_ref else None
         disable = name in targets or is_stock_mcu or bool(hit)
+        if disable and hit and MOTION.match(name) and not driver_lost(block, hit):
+            # Keep the section: its driver is on the mainboard and only another
+            # pin - usually the endstop - was on the stock toolhead board.
+            key = pin_key(block, hit) or "pin"
+            moved = hit.group(0)[:-1]
+            out.append("# YUDX converter: [{}] keeps its mainboard driver.\n".format(name))
+            out.append("# {}: {} was on the removed stock toolhead board. Wire it to the\n"
+                       .format(key, moved))
+            out.append("# Fly Lite or the mainboard, set the pin, then uncomment the line.\n")
+            for line in block:
+                if hit.group(0) in line and not line.lstrip().startswith("#"):
+                    out.append("#" + line)
+                else:
+                    out.append(line)
+            if relocated is not None:
+                relocated.append((name, key, moved))
+            report.append("{}: [{}] kept; {} was on {} and needs a new pin".format(
+                shown(dest), name, key, moved))
+            continue
         if disable:
             disabled.append(name)
             reason = []
@@ -299,6 +335,7 @@ def main(argv=None):
     report = []
     plans = []
     disabled = []
+    relocated = []
     reasons = {}
     for src in files:
         # A single-file source has no path relative to itself, so name the
@@ -306,7 +343,7 @@ def main(argv=None):
         dest = output / (src.name if source.is_file() else src.relative_to(source))
         text, removed = convert_text(
             texts[src], dest, targets, stock, report,
-            add_include=(src == include_file), reasons=reasons)
+            add_include=(src == include_file), reasons=reasons, relocated=relocated)
         plans.append((dest, text))
         disabled.extend(removed)
 
@@ -322,6 +359,11 @@ def main(argv=None):
             "mainboard (or move the motor there), then run this again. If you "
             "have already checked the copy by hand, add --allow-motion-removal."
             .format(detail))
+
+    if relocated:
+        print("Kept, with a pin to move off the stock toolhead board:")
+        for name, key, mcu in relocated:
+            print("  [{}] {} (was {}:...)".format(name, key, mcu))
 
     if dry:
         print("Dry run on {}: {} file(s), nothing written".format(source, len(files)))
@@ -346,6 +388,12 @@ def main(argv=None):
     report.insert(3, "The converted copy is NOT finished: set pins, dock positions,")
     report.insert(4, "offsets, wipers and park coordinates before testing.")
     report.append("")
+    if relocated:
+        report.append("Sections kept, with one pin to move off the stock toolhead board:")
+        for name, key, mcu in relocated:
+            report.append("  [{}] {} - was {}. Now needs a mainboard or Fly Lite pin;"
+                          " the line is commented out.".format(name, key, mcu))
+        report.append("")
     if motion:
         report.append("Motion sections disabled on request (--allow-motion-removal):")
         for name in motion:

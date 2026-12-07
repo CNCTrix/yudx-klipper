@@ -271,6 +271,28 @@ def analyse(source):
         # The converter replaces these whatever MCU they use, so the inventory
         # has to say so: a mainboard wired hotend is still replaced.
         reasons.setdefault(name, "the changer defines it")
+    # A motion section is only at risk when the removed board carried its driver.
+    # The Formbot kits keep step/dir/enable on the mainboard and put only the X
+    # endstop on the EBB, and deleting [stepper_x] there would drop a live axis.
+    relocations = []
+    for name in list(reasons):
+        if name in ours or not MOTION.match(name):
+            continue
+        body = sections.get(name, "")
+        hit = None
+        for mcu in stock:
+            hit = re.search(r"\b" + re.escape(mcu) + r":", body)
+            if hit:
+                break
+        if not hit:
+            continue
+        block = body.splitlines(keepends=True)
+        if cc.driver_lost(block, hit):
+            continue
+        relocations.append({"section": name,
+                            "pin": cc.pin_key(block, hit) or "pin",
+                            "mcu": hit.group(0)[:-1]})
+        del reasons[name]
     removed = sorted(reasons)
     motion_risk = sorted(name for name in removed if MOTION.match(name))
 
@@ -330,6 +352,7 @@ def analyse(source):
         "removed_reasons": reasons,
         "suggested_pins": suggested_pins(sections),
         "motion_risk": motion_risk,
+        "relocations": relocations,
         "clashes": clashes,
         "changer_found": changer,
         "duplicates": data["duplicates"],
@@ -338,11 +361,12 @@ def analyse(source):
         "ids": ids,
         "out_of_scope": out_of_scope,
         "verdict": verdict,
-        "next": next_steps(data, style, verdict),
+        "next": next_steps(data, style, verdict,
+                          relocations=relocations),
     }
 
 
-def next_steps(data, style, verdict, out_dir=None):
+def next_steps(data, style, verdict, out_dir=None, relocations=()):
     """The commands that follow, in order, for the state this config is in."""
     inventory = (Path(out_dir) / "machine.json") if out_dir else (OUT / "machine.json")
     convert = ('python "Printer Config Converter/convert_config.py" "{}"'
@@ -350,6 +374,11 @@ def next_steps(data, style, verdict, out_dir=None):
     configure = "python configure.py --from-config \"{}\" --out <folder>".format(
         inventory)
     steps = [convert, configure, "follow the copy's BUILD_SHEET.txt"]
+    if relocations:
+        steps.insert(0, "move {} off the stock toolhead board before converting: "
+                        "the section is kept, the pin is not".format(
+                            ", ".join("[{}] {}".format(item["section"], item["pin"])
+                                      for item in relocations)))
     if verdict.startswith("stop: motion"):
         steps.insert(0, "decide where the extra X/Y motors live before converting "
                         "(see motion_risk)")
@@ -417,6 +446,10 @@ def write_report(data):
     for name in data["motion_risk"]:
         add("  motion risk: [{}] would be disabled with the stock toolhead MCU"
             .format(name))
+    for item in data.get("relocations") or []:
+        add("  pin to move: [{}] {} is on the stock toolhead MCU {}; the section "
+            "is kept, so give that pin a home on the Fly Lite or the mainboard"
+            .format(item["section"], item["pin"], item["mcu"]))
     for name in data["duplicates"]:
         add("  duplicate section: [{}] (Klipper refuses to load)".format(name))
     if data["changer_found"]:
@@ -429,7 +462,8 @@ def write_report(data):
     if data["x_travel"] is None:
         add("  X travel not stated (position_max missing or commented out), so "
             "the dock-row fit is not checked")
-    if not (data["out_of_scope"] or data["motion_risk"] or data["duplicates"]
+    if not (data["out_of_scope"] or data["motion_risk"] or data.get("relocations")
+            or data["duplicates"]
             or data["changer_found"] or data.get("missing_includes")
             or data["x_travel"] is None):
         add("  none found")
