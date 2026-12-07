@@ -68,12 +68,11 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## R83-R87 — full revision, choices, intake (detail in CHANGELOG)
 
-- R83: one revision across generator, converter and docs; mixed wiring was
-  inverted plus 11 generator and 4 converter defects. CI runs the unit suite first.
+- R83: one revision across generator, converter and docs; mixed wiring was inverted
+  plus 15 defects. CI runs the unit suite first.
 - R84: `--build a|d`, `--toolhead-board`, `--hydra-bus`, `--list-builds` and
   `--wizard` expose every page choice; a wrong-bus ID is refused.
-- R85-R86: `CNCTrix/corexy-klipper-config-gen` vetted (392 of its tests pass here).
-  The chain exposed the `PRINT_START` gap, now aliased in `08_compat.cfg`.
+- R85-R86: sibling generator vetted (392 tests pass); exposed the `PRINT_START` gap, now aliased.
 - R87: `inspect_config.py` reads any prebuilt, kit or custom `printer.cfg` into
   `machine.json` (AB/AWD, Z motors, dock style, stock toolhead); `--from-config`
   builds from it; the converter refuses a conversion that disables a stepper.
