@@ -40,7 +40,8 @@ EXTRA_TARGETS = {
 # Sections the machine needs to move. If removing the stock toolhead MCU would
 # also remove one of these, the printer would look fine and drive half its axes,
 # so main() refuses before writing anything.
-MOTION = re.compile(r"^(?:stepper(?:\s|$)|carriage(?:\s|$)|tmc2209\s+stepper)")
+MOTION = re.compile(
+    r"^(?:stepper[ _]|carriage[ _]|tmc2209\s+stepper[ _]|extruder_stepper)")
 
 # The include the finished install needs. The old value pointed at
 # Virtual Testing/generated/ (the simulated copy), which does not exist on
@@ -142,7 +143,18 @@ def include_target(files, texts):
     return files[0]
 
 
-def convert_text(text, dest, targets, stock, report, add_include=False):
+def pin_key(block, hit):
+    """Which key of the section carries the removed MCU's pin."""
+    for line in block:
+        if line.lstrip().startswith("#") or hit.group(0) not in line:
+            continue
+        match = re.match(r"\s*([A-Za-z0-9_]+)\s*[:=]", line)
+        if match:
+            return match.group(1)
+    return None
+
+
+def convert_text(text, dest, targets, stock, report, add_include=False, reasons=None):
     """The converted text and the section names it disabled.
 
     Nothing is written here: main() plans every file first, so a conversion that
@@ -152,6 +164,7 @@ def convert_text(text, dest, targets, stock, report, add_include=False):
     preamble, blocks = split_blocks(lines)
     out = list(preamble)
     disabled = []
+    reasons = {} if reasons is None else reasons
 
     pin_ref = None
     if stock:
@@ -172,11 +185,13 @@ def convert_text(text, dest, targets, stock, report, add_include=False):
             reason = []
             if name in targets:
                 reason.append("defined by YUDX")
+            key = pin_key(block, hit) if hit else None
             if is_stock_mcu:
                 reason.append("stock toolhead MCU, removed with the stock toolhead")
             elif hit:
-                reason.append("uses {} pins of the removed stock toolhead MCU".format(
-                    hit.group(0)[:-1]))
+                reason.append("uses {} on the removed stock toolhead MCU {}".format(
+                    key or "a pin", hit.group(0)[:-1]))
+            reasons[name] = "; ".join(reason)
             report.append("{}: [{}] disabled ({})".format(
                 shown(dest), name, ", ".join(reason)))
             out.append("# YUDX converter: disabled [{}]\n".format(name))
@@ -204,7 +219,7 @@ def convert_text(text, dest, targets, stock, report, add_include=False):
     return "".join(out), disabled
 
 
-def convert_file(src, dest, targets, stock, report, add_include=None):
+def convert_file(src, dest, targets, stock, report, add_include=None, reasons=None):
     """Convert one file to disk and return what was disabled.
 
     add_include=None decides it from the file itself, for callers that hand over
@@ -214,7 +229,7 @@ def convert_file(src, dest, targets, stock, report, add_include=None):
     if add_include is None:
         add_include = bool(re.search(r"^\s*\[printer\]", raw, re.MULTILINE))
     text, disabled = convert_text(raw, dest, targets, stock, report,
-                                  add_include=add_include)
+                                  add_include=add_include, reasons=reasons)
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(text, encoding="utf-8")
     return disabled
@@ -284,26 +299,29 @@ def main(argv=None):
     report = []
     plans = []
     disabled = []
+    reasons = {}
     for src in files:
         # A single-file source has no path relative to itself, so name the
         # copy after the file instead of writing onto the output folder.
         dest = output / (src.name if source.is_file() else src.relative_to(source))
         text, removed = convert_text(
             texts[src], dest, targets, stock, report,
-            add_include=(src == include_file))
+            add_include=(src == include_file), reasons=reasons)
         plans.append((dest, text))
         disabled.extend(removed)
 
     motion = sorted(name for name in disabled if MOTION.match(name))
     if motion and not allow_motion:
+        detail = "\n".join("  [{}] - {}".format(name, reasons.get(name, "motion section"))
+                           for name in motion)
         raise SystemExit(
             "Refusing: this conversion would disable sections the machine needs "
-            "to move: {}.\nThe stock toolhead MCU carries motors as well as the "
-            "hotend, so removing it would leave a printer that loads and drives "
-            "half its axes.\nMove those motors to the mainboard, then run this "
-            "again. If you have already checked the copy by hand, add "
-            "--allow-motion-removal.".format(
-                ", ".join("[{}]".format(name) for name in motion)))
+            "to move:\n{}\nThe stock toolhead MCU carries a motor or an endstop as "
+            "well as the hotend, so removing it would leave a printer that loads "
+            "and drives half its axes.\nRewire whatever that board holds to the "
+            "mainboard (or move the motor there), then run this again. If you "
+            "have already checked the copy by hand, add --allow-motion-removal."
+            .format(detail))
 
     if dry:
         print("Dry run on {}: {} file(s), nothing written".format(source, len(files)))
@@ -329,8 +347,9 @@ def main(argv=None):
     report.insert(4, "offsets, wipers and park coordinates before testing.")
     report.append("")
     if motion:
-        report.append("Motion sections disabled on request (--allow-motion-removal): "
-                      + ", ".join(motion))
+        report.append("Motion sections disabled on request (--allow-motion-removal):")
+        for name in motion:
+            report.append("  [{}] - {}".format(name, reasons.get(name, "motion section")))
         report.append("")
     report.append('Next: python "Printer Config Converter/inspect_config.py" "{}"'.format(
         output))

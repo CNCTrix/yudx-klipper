@@ -111,6 +111,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R87 | 2026-12-07 | `v0.1.0-test` | Intake step: read any printer.cfg into `machine.json`, build from it, and refuse a conversion that would remove a motor |
 | R88 | 2026-12-07 | `v0.1.0-test` | Fewer than eight tools now really drops the unused tool files, and the sheet says whether the dock row fits the machine's travel |
 | R89 | 2026-12-07 | `v0.1.0-test` | Intake fixes: include goes to the `[printer]` file, inventory matches the converter, includes are followed, Y fit and manifest intake |
+| R90 | 2026-12-07 | `v0.1.0-test` | Three real configs ran the intake: the motion guard missed `stepper_x`, `=` values and eddy probes went unread, and missing includes were silent |
 
 ---
 
@@ -1705,3 +1706,44 @@ mainboard hotend listed as replaced, includes followed from a single-file source
 the Y fit check, and a generated manifest accepted). Real runs: `mymachine.cfg`
 now gets the include, a 6-tool install writes 15 files and names the two tool
 files it skipped, `--tools 9` is still refused. Not verified: hardware.
+
+## R90 — Three configs from the wild, and what the intake got wrong (2026-12-07, no tag move)
+
+The fixture suite had been passing while three real configs each broke something.
+Tested: a Voron 2.4 gist with an EBB36 on CAN, an LDO Trident template with a
+NiteHawk toolhead board on USB, and a four-motor AWD V2.4 (`jontek2/V2-AWD-klipper_config`,
+`[stepper_x] [stepper_x1] [stepper_y] [stepper_y1]` plus a Fly NH36).
+
+1. **The motion guard missed `stepper_x`.** Its pattern required `stepper` followed
+   by whitespace or end of name, so `[stepper_x]` - the spelling every CoreXY uses -
+   was not a motion section. On the 2.4, whose X endstop sits on the EBB
+   (`endstop_pin: EBB:PB6`), the converter disabled `[stepper_x]` with the toolhead
+   board and reported success: a config that cannot move, from a "ready" verdict.
+   The pattern now covers `stepper_x`, `carriage_x`, `extruder_stepper` and their
+   `tmc2209` blocks, and the inventory imports it rather than keeping a copy.
+2. **The refusal now names the pin.** It says `[stepper_x] - uses endstop_pin on
+   the removed stock toolhead MCU EBB`, so the fix is obvious: rewire that endstop
+   to the mainboard. "Move those motors to the mainboard" was wrong advice for an
+   endstop.
+3. **`key = value` was unreadable.** The AWD config writes `position_max = 300`
+   (Klipper accepts `=` as well as `:`); the intake reported travel as unknown, so
+   the row-fit check silently did nothing. Both separators are read now.
+4. **Eddy-current probes were invisible.** The AWD machine's `[beacon]` section
+   reported as "probe: none found". `beacon`, `cartographer`, `scanner` and
+   `eddy` are recognised.
+5. **Missing includes were silent.** The 2.4 includes `mainsail.cfg`, `heatsoak.cfg`,
+   `KAMP_Settings.cfg` and a speed-test macro that were not in the folder; the
+   inventory read one file and said nothing. It now lists them under `not read:`
+   with the reason, because a `PRINT_START` in an unseen file survives conversion
+   and collides with this package's.
+6. Smaller: fan and heater counts include `heater_fan`, `controller_fan` and
+   `heater_bed`; the AWD provenance reads `stepper_x/stepper_y with x1/y1`; and the
+   printed next command points at the `--out` folder actually written instead of
+   the default `inspection/`.
+
+Verified: 77 unit tests (five new: underscore motion section refused end-to-end,
+`=` travel, Beacon detection, missing include reported, next command path). Real
+runs: 2.4 now `stop: motion sections would be disabled` and the converter exits 1;
+the AWD reads `awd (4 motors)`, travel X300 Y300, probe `beacon`, 5 fans; the Trident
+reads `fixed` with 3 Z motors and reports its commented-out `position_max`. Not
+verified: hardware.

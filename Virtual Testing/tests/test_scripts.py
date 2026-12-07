@@ -767,9 +767,52 @@ step_pin: toolhead:gpio9
         self.assertEqual(self.analyse(self.AB)["x_travel"], 300.0)
         self.assertIsNone(self.analyse(self.AB)["y_travel"])
 
+    def test_travel_written_with_an_equals_sign_is_read(self):
+        data = self.analyse(self.AB.replace("position_max: 300",
+                                           "position_max = 300"))
+        self.assertEqual(data["x_travel"], 300.0)
+
+    def test_an_eddy_current_probe_is_found_by_its_section_name(self):
+        data = self.analyse(self.AB.replace("[probe]\npin: toolhead:gpio0",
+                                           "[beacon]\nmodel: beacon\n"
+                                           "sensor: toolhead:gpio0"))
+        self.assertEqual(data["probe"], "beacon")
+
+    def test_an_include_that_is_missing_is_reported(self):
+        data = self.analyse(self.AB + "\n[include macros.cfg]\n")
+        self.assertIn("macros.cfg", data["missing_includes"])
+
+    def test_the_next_command_points_at_the_folder_it_wrote(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "printer.cfg"
+            src.write_text(self.AB, encoding="utf-8")
+            out = Path(tmp) / "scan"
+            inspect_config.main([str(src), "--out", str(out)])
+            data = json.loads((out / "machine.json").read_text(encoding="utf-8"))
+        self.assertTrue(any(str(out) in step for step in data["next"]))
+
 
 class ConverterGuardTests(unittest.TestCase):
     """The converter must never quietly delete a motor."""
+
+    def test_an_underscore_section_is_a_motion_section_too(self):
+        # A real Voron 2.4 with its X endstop on the EBB: the name is stepper_x,
+        # not "stepper x", and the first guard missed it entirely.
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in"
+            src.mkdir()
+            (src / "printer.cfg").write_text(
+                "[mcu]\nserial: /dev/serial/by-id/main\n\n[mcu EBB]\n"
+                "canbus_uuid: 0123456789ab\n\n[stepper_x]\nstep_pin: PA0\n"
+                "endstop_pin: EBB:PB6\n\n[tmc2209 stepper_x]\nuart_pin: PE7\n",
+                encoding="utf-8")
+            out = Path(tmp) / "copy"
+            with self.assertRaises(SystemExit) as caught:
+                convert.main([str(src), "--out", str(out)])
+        message = str(caught.exception)
+        self.assertIn("stepper_x", message)
+        self.assertIn("endstop_pin", message)
+        self.assertIn("EBB", message)
 
     def test_a_motion_section_stops_the_conversion(self):
         with tempfile.TemporaryDirectory() as tmp:

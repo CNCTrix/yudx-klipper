@@ -29,10 +29,10 @@ if str(HERE) not in sys.path:
 
 import convert_config as cc
 
-# A section the machine cannot lose. If converting would disable one of these,
-# the conversion is refused rather than producing a printer that looks fine and
-# drives half its motors.
-MOTION = re.compile(r"^(?:stepper(?:\s|$)|carriage(?:\s|$)|tmc2209\s+stepper)")
+# Same rule as the converter, imported rather than copied: it decides both the
+# refusal and the inventory verdict, and the two drifting apart is how a real
+# Voron 2.4 lost its [stepper_x].
+MOTION = cc.MOTION
 GENERIC_XY = re.compile(r"^stepper\s+([ab])(\d+)$")
 INCLUDE = re.compile(r"^\s*\[include\s+([^\]]+)\]", re.IGNORECASE)
 PLACEHOLDER_WORDS = ("REPLACE", "YOUR_", "CHANGEME", "TODO", "__")
@@ -42,7 +42,8 @@ X_INCLUDES = "[include toolchanger/*.cfg]"
 
 
 def value(text, key):
-    match = re.search(r"^\s*" + re.escape(key) + r"\s*:\s*(.+?)\s*$", text,
+    """Klipper accepts both `key: value` and `key = value`."""
+    match = re.search(r"^\s*" + re.escape(key) + r"\s*[:=]\s*(.+?)\s*$", text,
                       re.MULTILINE)
     return match.group(1) if match else None
 
@@ -58,7 +59,7 @@ def state(text, key):
     return "set"
 
 
-def resolve_includes(path, base):
+def resolve_includes(path, base, missing=None):
     """Files an [include] line points at, inside this config only."""
     found = []
     text = path.read_text(encoding="utf-8", errors="replace")
@@ -74,6 +75,7 @@ def resolve_includes(path, base):
                 char in pattern for char in "*?") else [base / pattern]
         except (ValueError, OSError):
             continue
+        gone = True
         for candidate in candidates:
             try:
                 resolved = candidate.resolve()
@@ -82,6 +84,9 @@ def resolve_includes(path, base):
                 continue
             if resolved.suffix.lower() == ".cfg" and resolved.is_file():
                 found.append(resolved)
+                gone = False
+        if gone and missing is not None and pattern not in missing:
+            missing.append(pattern)
     return found
 
 
@@ -91,6 +96,7 @@ def read_sections(source):
     files = []
     queue = list(roots)
     seen = set()
+    missing = []
     while queue and len(files) < 200:
         path = queue.pop(0)
         key = path.resolve()
@@ -98,7 +104,7 @@ def read_sections(source):
             continue
         seen.add(key)
         files.append(path)
-        queue.extend(resolve_includes(path, base))
+        queue.extend(resolve_includes(path, base, missing))
     sections = {}
     order = []
     includes = []
@@ -124,6 +130,7 @@ def read_sections(source):
         "sections": sections,
         "order": order,
         "includes": includes,
+        "missing_includes": missing,
         "duplicates": sorted(set(duplicates)),
     }
 
@@ -142,7 +149,9 @@ def xy_drive(sections):
                                 "stepper_y", "stepper_y1", "stepper_y2")
               if name in sections]
     if legacy:
-        return ("awd" if len(legacy) >= 4 else "ab"), len(legacy), "stepper_x/stepper_y"
+        label = ("stepper_x/stepper_y with x1/y1" if len(legacy) >= 4
+                 else "stepper_x/stepper_y")
+        return ("awd" if len(legacy) >= 4 else "ab"), len(legacy), label
     return "unknown", 0, "no XY steppers found"
 
 
@@ -180,10 +189,15 @@ def travel(sections, axis):
     return None
 
 
+PROBES = ("probe", "bltouch", "smart_effector", "beacon", "cartographer",
+          "scanner", "eddy")
+
+
 def probe_name(sections):
+    """Any z probe, including the eddy-current ones by their real section names."""
     for name in sections:
         head = name.split()[0].lower()
-        if head in ("probe", "bltouch", "smart_effector") or head.startswith("probe_"):
+        if head in PROBES or head.startswith("probe_"):
             return name
     return None
 
@@ -236,10 +250,12 @@ def analyse(source):
     changer += [name for name, body in sections.items()
                 if "SET_DOCK_ROW" in body or "CHANGE_TOOL" in body][:1]
 
-    heater = len([name for name in sections if name == "extruder"
-                  or re.fullmatch(r"extruder[0-9]+", name)])
-    fans = len([name for name in sections if name == "fan"
-                or re.fullmatch(r"fan[0-9]+", name)])
+    heater = len([name for name in sections
+                  if name == "extruder" or re.fullmatch(r"extruder[0-9]+", name)])
+    if "heater_bed" in sections:
+        heater += 1
+    fans = len([name for name in sections
+                if "fan" in name.split()[0].lower()])
     ids = {mcu: {"serial": state(sections.get(section, ""), "serial"),
                  "canbus_uuid": state(sections.get(section, ""), "canbus_uuid")}
            for mcu, section in ((name, "mcu" if name == "mcu" else "mcu " + name)
@@ -288,6 +304,7 @@ def analyse(source):
         "changer_found": changer,
         "duplicates": data["duplicates"],
         "includes": data["includes"],
+        "missing_includes": data["missing_includes"],
         "ids": ids,
         "out_of_scope": out_of_scope,
         "verdict": verdict,
@@ -295,12 +312,13 @@ def analyse(source):
     }
 
 
-def next_steps(data, style, verdict):
+def next_steps(data, style, verdict, out_dir=None):
     """The commands that follow, in order, for the state this config is in."""
+    inventory = (Path(out_dir) / "machine.json") if out_dir else (OUT / "machine.json")
     convert = ('python "Printer Config Converter/convert_config.py" "{}"'
                .format(data["base"]))
     configure = "python configure.py --from-config \"{}\" --out <folder>".format(
-        OUT / "machine.json")
+        inventory)
     steps = [convert, configure, "follow the copy's BUILD_SHEET.txt"]
     if verdict.startswith("stop: motion"):
         steps.insert(0, "decide where the extra X/Y motors live before converting "
@@ -374,8 +392,16 @@ def write_report(data):
     if data["changer_found"]:
         add("  a changer is already installed: {}".format(
             ", ".join(data["changer_found"])))
+    if data.get("missing_includes"):
+        add("  not read: {} - copy those files beside this config, or macros "
+            "and sections in them are invisible to this analysis".format(
+                ", ".join(data["missing_includes"])))
+    if data["x_travel"] is None:
+        add("  X travel not stated (position_max missing or commented out), so "
+            "the dock-row fit is not checked")
     if not (data["out_of_scope"] or data["motion_risk"] or data["duplicates"]
-            or data["changer_found"]):
+            or data["changer_found"] or data.get("missing_includes")
+            or data["x_travel"] is None):
         add("  none found")
     add("")
     add("Verdict: {}".format(data["verdict"]))
@@ -400,9 +426,10 @@ def main(argv=None):
     source = Path(args.source).expanduser()
     if not source.exists():
         raise SystemExit("Not found: {}".format(source))
-    data = analyse(source)
-
     out = args.out.expanduser()
+    data = analyse(source)
+    data["next"] = next_steps(data, data["dock_style"], data["verdict"], out)
+
     out.mkdir(parents=True, exist_ok=True)
     (out / "MACHINE_INVENTORY.txt").write_text(write_report(data), encoding="utf-8")
     (out / "machine.json").write_text(json.dumps(data, indent=2) + "\n",

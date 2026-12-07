@@ -102,6 +102,33 @@ to see what it found, then steps 2–3. The converter never touches the original
 the copy is what you install, and every change it made is listed in
 `CONVERSION_REPORT.txt`.
 
+## When the intake stops, and why
+
+A CAN toolhead board usually carries more than the hotend. On a Voron 2.4 with
+an EBB, the common wiring puts the **X endstop** on the EBB (`endstop_pin:
+EBB:PB6`) because the board sits right there. The changer replaces that board, so
+the conversion removes the endstop with it — and that config is refused rather
+than produced:
+
+```
+Refusing: this conversion would disable sections the machine needs to move:
+  [stepper_x] - uses endstop_pin on the removed stock toolhead MCU EBB
+```
+
+Rewire that endstop to the mainboard, then run the conversion again. Every other
+refusal in this class reads the same way: the section, the key, and the board.
+
+Two warnings worth reading before you trust a clean verdict:
+
+- **`not read:`** — the config includes files that are not beside it
+  (`mainsail.cfg`, `macros/*.cfg`). Macros and sections in those files are
+  invisible to the analysis, so copy them into the folder and run it again. A
+  `PRINT_START` living in an unseen file would otherwise survive conversion and
+  collide with this package's own.
+- **`X travel not stated`** — `position_max` is missing or commented out, which
+  is how vendor templates ship. The dock row cannot be checked against the
+  machine until it is known; the fit line is simply absent from the sheet.
+
 ## Fewer than eight tools
 
 The changer holds up to eight. A smaller machine simply uses fewer — there is
