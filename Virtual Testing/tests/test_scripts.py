@@ -201,6 +201,28 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("not-a-printer", message)
         self.assertIn("voron-24", message)
 
+    def test_the_grid_has_every_motion_and_style(self):
+        for kinematics in configure.KINEMATICS:
+            for style in configure.DOCK_STYLES:
+                key = "{}-{}".format(kinematics, style)
+                self.assertIn(key, configure.MACHINES)
+                self.assertEqual(configure.MACHINES[key]["dock_mount"],
+                                 configure.DOCK_STYLES[style])
+
+    def test_a_profile_whose_mount_disagrees_is_refused(self):
+        with self.assertRaises(SystemExit) as caught:
+            configure.validate_machines({
+                "bad": {"kinematics": "corexy", "style": "front",
+                        "dock_mount": "flying_gantry"}})
+        self.assertIn("frame_front_top", str(caught.exception))
+
+    def test_an_unknown_kinematics_is_refused(self):
+        with self.assertRaises(SystemExit) as caught:
+            configure.validate_machines({
+                "delta": {"kinematics": "delta", "style": None,
+                          "dock_mount": None}})
+        self.assertIn("kinematics", str(caught.exception))
+
     def test_out_is_required_unless_listing(self):
         with self.assertRaises(SystemExit) as caught:
             configure.main(["--printer", "voron-24"])

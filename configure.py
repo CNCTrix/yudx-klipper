@@ -83,20 +83,53 @@ def load_machines():
         raise SystemExit("{} is not valid JSON: {}".format(MACHINES_PATH, error))
 
 
+# The package supports three motion systems and three ways of mounting the docks.
+# Every profile is one cell of that grid, so a printer is only ever a shortcut to
+# a cell - never a special case.
+KINEMATICS = ("corexy", "corexz", "cartesian")
+DOCK_STYLES = {
+    "gantry": "flying_gantry",   # docks ride on the gantry that moves in Z
+    "fixed": "fixed_gantry",     # gantry fixed, bed moves in Z, docks on the frame
+    "front": "frame_front_top",  # flying gantry, docks fixed to the front of the frame
+}
+
+
+def validate_machines(machines):
+    problems = []
+    for key, machine in machines.items():
+        kinematics = machine.get("kinematics")
+        style = machine.get("style")
+        if kinematics not in KINEMATICS and kinematics != "any":
+            problems.append("{}: kinematics must be one of {}".format(
+                key, ", ".join(KINEMATICS)))
+        if style is not None and style not in DOCK_STYLES:
+            problems.append("{}: style must be one of {} or null".format(
+                key, ", ".join(DOCK_STYLES)))
+        if style in DOCK_STYLES and machine.get("dock_mount") != DOCK_STYLES[style]:
+            problems.append("{}: style {} needs dock_mount {}".format(
+                key, style, DOCK_STYLES[style]))
+    if problems:
+        raise SystemExit("{}: {}".format(MACHINES_PATH.name, "; ".join(problems)))
+
+
 MACHINES = load_machines()
+validate_machines(MACHINES)
 
 
 def print_machines():
     print("Machine profiles in {}".format(MACHINES_PATH.relative_to(
         Path(__file__).resolve().parent)))
+    print("Kinematics: {}   Dock styles: {}".format(
+        ", ".join(KINEMATICS), ", ".join(DOCK_STYLES)))
     print("")
     for key, machine in MACHINES.items():
-        print("  {:18} {}".format(key, machine.get("label", "")))
-        print("  {:18} kinematics: {}   Z: {}   dock mount: {}".format(
-            "", machine.get("kinematics", "?"), machine.get("z_motion", "?"),
-            machine.get("dock_mount") or "you choose"))
+        style = machine.get("style")
+        print("  {:16} {}".format(key, machine.get("label", "")))
+        print("  {:16} kinematics: {:<10} dock style: {:<7} mount: {}".format(
+            "", machine.get("kinematics", "?"),
+            style or "you choose", machine.get("dock_mount") or "you choose"))
         if machine.get("note"):
-            print("  {:18} {}".format("", machine["note"]))
+            print("  {:16} {}".format("", machine["note"]))
         print("")
 
 
