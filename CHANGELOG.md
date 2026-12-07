@@ -116,6 +116,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R92 | 2026-12-07 | `v0.1.0-test` | Dual part cooling as a choice: `--part-fans 2` adds `[multi_pin]` so two sockets follow one `M106`, and the sheet warns when the board has too few fan outputs |
 | R95 | 2026-12-07 | `v0.1.0-test` | Formbot 2.4, Formbot Trident and Sovol SV08: both kits were refused because the X *endstop* sat on the EBB; a kept section with one pin to move is now told apart from a lost driver |
 | R96 | 2026-12-07 | `v0.1.0-test` | The three tracked fixtures re-ran clean; every stock Voron comments out all three `position_max` sizes, so `--travel-x/--travel-y` and a "fit: not checked" line replace silence |
+| R97 | 2026-12-07 | `v0.1.0-test` | A fourth machine arrived as screenshots of the generator page: Spider v2.2, flying gantry AB, 4 Z, cable bundle. Transcribed to a `manifest.json` fixture; builds direct wiring, but its "sensorless probe" cannot serve a changer |
 
 ---
 
@@ -1879,3 +1880,47 @@ stale. The guard is right; the runs above use `--force`.
 Verified: 87 unit tests (two new: travel supplied, travel absent), the three
 fixtures end to end, macro compile clean. Not verified: Klipper loading the
 copies, hardware.
+
+## R97 — A machine that exists only as screenshots (2026-12-07, no tag move)
+
+The fourth machine came as two photos of the generator's review-and-download page,
+not as a config. What the page states: flying gantry, AB motors (2 XY drivers),
+4 Z motors, 350 mm bed with a 350x350x350 build area, 750 W DC bed, 48 W hotend,
+24 V board plus a 48 V driver rail, enclosed 60 C, B3950 bed thermistor, 20T XY
+pulleys, 120 V/60 Hz mains, **Fysetc Spider v2.2 (F446 @ 12 MHz)**, traditional
+cable bundle, connection `n/a`, dragon_burner toolhead, 2510 hotend fan,
+**probe: sensorless**, **XY homing: sensorless**, **Z homing: endstop at bed
+centre**, start macros none.
+
+It is stored as `Virtual Testing/examples/spider_ab_350/manifest.json` so the
+generator's bundle path stays exercised, and `SOURCES.md` records where it came
+from and that it is a transcription rather than a download.
+
+Reading it through: corexy, AB, 4 Z, QGL, `gantry` docks, fit checked at 350 mm,
+and - because the machine says cable bundle and no CAN - build A, direct wiring.
+All seven toolhead pins land on the Spider with no `toolhead:` prefix.
+
+Three things in the page do not survive contact with a tool changer, and they are
+worth saying plainly rather than silently "fixing":
+
+- **probe: sensorless cannot be used.** The changer's Z datum and every per-tool Z
+  offset come from the Omron switch on each tool (`probe:z_virtual_endstop`). A
+  sensorless probe is not a probe, so a build from this manifest always asks for
+  `PROBE_PIN`. That is the tool working, not a bug.
+- **Z homing on a bed-centre endstop** has to become Z homing on the probe, for the
+  same reason: QGL and the mesh need the tool's own switch as the datum.
+- **Sensorless XY** is allowed and will home, but it trades repeatability for
+  wires, and dock positions are unforgiving about repeatability. Fine to build,
+  worth measuring before trusting.
+
+Board arithmetic checked for the fan question: the Spider v2.2 has three fan
+outputs (FAN0 PA13, FAN1 PA14 on v2.2, FAN2) plus 12/24 V RGB headers that
+Fysetc's own docs say can serve as fans. So direct wiring covers heatsink plus one
+part-cooling output without splicing; a second part-fan output needs an RGB header
+repurposed, which is why the default here stays one output with the blowers in
+parallel.
+
+Verified: 88 unit tests (one new: the manifest builds a direct-wiring copy with no
+`toolhead:` and a 350 mm fit), both runs above, macro compile clean.
+Not verified: hardware, and the Spider pin names above are the board's documented
+ones - the copy still needs the real pins from the machine.

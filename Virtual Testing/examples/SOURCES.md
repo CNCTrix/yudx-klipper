@@ -18,6 +18,7 @@ licence rights.
 | `voron2_octopus/` | [VoronDesign/Voron-2](https://github.com/VoronDesign/Voron-2), branch `Voron2.4`, file `firmware/klipper_configurations/Octopus/Voron2_Octopus_Config.cfg` | `printer.cfg` |
 | `trident_octopus/` | [VoronDesign/Voron-Trident](https://github.com/VoronDesign/Voron-Trident), branch `main`, file `Firmware/Octopus/Trident_Octopus_Config.cfg` | `printer.cfg` |
 | `sv08/` | [Sovol3d/SV08](https://github.com/Sovol3d/SV08), branch `main`, folder `home/sovol/kiauh-backups/configs/240312-0858/printer_data/config/` | `printer.cfg`, `Macro.cfg`, `get_ip.cfg`, `timelapse.cfg` |
+| `spider_ab_350/` | cnctrix.github.io review-and-download page, screenshots taken 2026-12-07, transcribed by hand | `manifest.json` |
 
 Downloaded on 2026-12-02.
 
@@ -28,6 +29,11 @@ Downloaded on 2026-12-02.
 - The SV08 snapshot shows the **stock** printer. It still has its factory
   toolhead board (`[mcu extra_mcu]`). That is correct — it is the "before"
   picture. The conversion guide explains how to remove it.
+- `spider_ab_350/` is not a printer.cfg: it is a `manifest.json` in the
+  generator's bundle format, for exercising `configure.py --from-config`
+  without a config to parse. It says `probe: sensorless` and `Z homing:
+  endstop`, which is what the page offers - and is why a build from it always
+  asks for `PROBE_PIN`: the changer probes with the Omron on the toolhead.
 - `sv08/timelapse.cfg` here is a harmless stub. The real upstream file points
   to a plugin that is not installed in the test, so the stub keeps the
   `[include]` line from failing.

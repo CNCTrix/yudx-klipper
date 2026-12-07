@@ -1115,6 +1115,28 @@ class FromConfigTests(unittest.TestCase):
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("fit: not checked", sheet)
 
+    def test_the_spider_manifest_builds_a_direct_wiring_copy(self):
+        # Transcribed from the generator's review page: flying gantry, AB, 4 Z,
+        # cable bundle instead of CAN, so the extruder goes to the mainboard.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "spider"
+            code = configure.main([
+                "--out", str(out), "--build", "a",
+                "--from-config",
+                str(ROOT / "Virtual Testing/examples/spider_ab_350/manifest.json"),
+                "--dock-style", "gantry", "--hydra", HYDRA_ID,
+                "--pin", "PROBE_PIN=PA1", "--pin", "PART_FAN_PIN=PA13",
+                "--pin", "HOTEND_FAN_PIN=PA14", "--pin", "E_STEP_PIN=PE2",
+                "--pin", "E_DIR_PIN=PE3", "--pin", "E_ENABLE_PIN=!PE4"])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+            texts = "".join(path.read_text(encoding="utf-8")
+                             for path in out.glob("*.cfg"))
+        self.assertEqual(code, 0)
+        self.assertIn("interface: direct", sheet)
+        self.assertIn("fit: inside this machine's X travel (350.0 mm)", sheet)
+        self.assertNotIn("toolhead:", texts)
+        self.assertIn("step_pin: PE2", texts)
+
     def test_a_generated_manifest_is_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
             manifest = Path(tmp) / "manifest.json"

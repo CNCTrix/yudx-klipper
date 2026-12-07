@@ -1,0 +1,40 @@
+{
+  "schema": "cnctrix.machine/1",
+  "transcribed_from": "cnctrix.github.io review-and-download page, screenshots 2026-12-07",
+  "selection": {
+    "printer": "flying_gantry_ab_350",
+    "xy_drive": "ab",
+    "z_motors": 4,
+    "build_area_mm": { "x": 350, "y": 350, "z": 350 }
+  },
+  "machine": {
+    "frame": "flying gantry, AB motors (2 XY drivers), 4 Z motors",
+    "bed_mm": 350,
+    "enclosure_c": 60,
+    "xy_pulleys": "20T",
+    "mains": "120 V / 60 Hz - North America",
+    "psu": "24 V board + 48 V driver rail"
+  },
+  "electronics": {
+    "mainboard": "spider / v2_2 / f446_12mhz",
+    "connection": "n/a",
+    "toolhead_wiring": "traditional cable bundle",
+    "bed_heater": "DC, 750 W",
+    "hotend": "48 W",
+    "bed_thermistor": "Generic 100K NTC B3950",
+    "filament_mm": 1.75
+  },
+  "toolhead": {
+    "design": "dragon_burner",
+    "hotend_fan": "hotend_2510",
+    "probe": "sensorless"
+  },
+  "homing": {
+    "xy": "sensorless",
+    "z": "endstop",
+    "z_switch": "bed centre (default)"
+  },
+  "macros": {
+    "start": "none"
+  }
+}
