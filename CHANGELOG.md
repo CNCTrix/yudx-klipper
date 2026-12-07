@@ -103,6 +103,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R79 | 2026-12-07 | `v0.1.0-test` | Profiles become a 3 motion x 3 dock-style grid, validated as the file loads |
 | R80 | 2026-12-07 | `v0.1.0-test` | Catalogue narrowed to CoreXY and Monolith, each with a flying gantry or a fixed gantry and moving Z bed |
 | R81 | 2026-12-07 | `v0.1.0-test` | Custom builds and conversions describe themselves: `--kinematics` and `--dock-style`, no catalogue entry needed |
+| R82 | 2026-12-07 | `v0.1.0-test` | Custom CoreXY is the main route: every run writes a generated `BUILD_SHEET.txt` and the catalogue is only shortcuts |
 
 ---
 
@@ -1399,3 +1400,32 @@ Verified: 30 unit tests pass, including five custom combinations (monolith/gantr
 corexy/fixed, style only, neither flag, and `--dock-mount` overriding the style);
 four of those were also run for real and wrote the mount each time, with
 `machine: custom build - ...` explaining the choice. Not run on hardware.
+
+## R82 — Custom CoreXY is the way in (2026-12-07, no tag move)
+
+R81 gave custom builds the flags; this makes them the route the page leads with,
+because most CoreXY and Monolith machines are one-off frames, modified kits or
+conversions rather than a named product.
+
+`configure.py` now writes `BUILD_SHEET.txt` into `--out` on every run. It is
+generated from the same values as the configs - machine, dock row, placeholders
+still open, install order - so it cannot disagree with them, and a builder who has
+never seen this repository has one page to follow instead of five. `docs/start.md`
+is reordered to match: "Describe your machine" leads with the two custom flags and
+the sheet, the 2x2 cell table and the named shortcuts come after under "Or start
+from a name", and the page says plainly that the catalogue is not the list of
+supported machines.
+
+Two defects found while wiring the sheet up:
+
+- it recorded `sys.argv`, so a run started from Python (or the test runner) wrote
+  the wrong command line; it now takes the argv `main` was given;
+- `CAN adapter` said "UTOC-1 or U2C" for `--interface direct`, where the toolhead
+  is wired to the mainboard and no adapter is used. Fixed in both the sheet and the
+  end-of-run summary.
+
+Verified: 31 unit tests pass, including the new sheet test (machine line, a missing
+placeholder, `SET_DOCK_ROW`, and the real command line). Ran custom corexy/gantry,
+corexy/fixed with a dock height, and Monolith/fixed for real: each wrote the mount
+it printed, `direct` reported `CAN adapter: none`, and each folder got a sheet.
+Not run on hardware.
