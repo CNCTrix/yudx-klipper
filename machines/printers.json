@@ -1,0 +1,58 @@
+{
+  "custom": {
+    "label": "Custom build, or a printer being converted",
+    "kinematics": "any",
+    "z_motion": "unknown",
+    "dock_mount": null,
+    "note": "pass --dock-mount yourself; the row is measured on the machine"
+  },
+  "voron-24": {
+    "label": "Voron 2.4, Formbot 2.4 kit",
+    "kinematics": "corexy",
+    "z_motion": "gantry",
+    "dock_mount": "flying_gantry",
+    "note": "gantry moves in Z, so docks on the gantry need no Z; frame_front_top also fits"
+  },
+  "voron-trident": {
+    "label": "Voron Trident",
+    "kinematics": "corexy",
+    "z_motion": "bed",
+    "dock_mount": "fixed_gantry",
+    "note": "bed moves in Z and the gantry is fixed, so the dock height is absolute"
+  },
+  "sv08": {
+    "label": "Sovol SV08",
+    "kinematics": "corexy",
+    "z_motion": "gantry",
+    "dock_mount": "flying_gantry",
+    "note": "gantry moves in Z; frame_front_top also fits"
+  },
+  "corexy-gantry": {
+    "label": "CoreXY or CoreXZ where the gantry moves in Z (V-Core 4, VzBot, Mercury One, ...)",
+    "kinematics": "corexy",
+    "z_motion": "gantry",
+    "dock_mount": "flying_gantry",
+    "note": "same motion as the Voron 2.4; frame_front_top also fits"
+  },
+  "corexy-movebed": {
+    "label": "CoreXY where the bed moves in Z and the gantry is fixed (Trident class)",
+    "kinematics": "corexy",
+    "z_motion": "bed",
+    "dock_mount": "fixed_gantry",
+    "note": "dock height is absolute; SET_DOCK_ROW needs Z"
+  },
+  "bed-slinger": {
+    "label": "Cartesian bed-slinger (Ender 3 class and its copies)",
+    "kinematics": "cartesian",
+    "z_motion": "bed",
+    "dock_mount": "fixed_gantry",
+    "note": "X gantry fixed, bed moves in Z; docks on the frame, height absolute"
+  },
+  "cartesian-gantry": {
+    "label": "Cartesian printer with a Z-moving gantry (some enclosed bedslingers)",
+    "kinematics": "cartesian",
+    "z_motion": "gantry",
+    "dock_mount": "flying_gantry",
+    "note": "docks travel with the gantry; no Z needed"
+  }
+}

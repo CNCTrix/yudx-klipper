@@ -30,6 +30,7 @@ Exit status is 0 when the copy is complete, 2 when placeholders remain.
 """
 
 import argparse
+import json
 import re
 import shutil
 import sys
@@ -67,27 +68,36 @@ MCU_BLOCK = re.compile(
 TOOLHEAD_OPTIONAL = re.compile(r"^\[mcu toolhead\][\s\S]*?(?=^\[|\Z)", re.MULTILINE)
 
 
-# Machines people actually convert. The preset only pre-fills --dock-mount, the
-# one choice that follows from the machine's kinematics rather than from a
-# measurement; the dock row, offsets and pins are always the builder's.
-PRESETS = {
-    "custom": {
-        "dock_mount": None,
-        "note": "your own build, or a converted printer; pass --dock-mount yourself",
-    },
-    "voron-24": {
-        "dock_mount": "flying_gantry",
-        "note": "Voron 2.4 / Formbot 2.4 kit: the gantry moves in Z",
-    },
-    "voron-trident": {
-        "dock_mount": "fixed_gantry",
-        "note": "Voron Trident: the bed moves in Z, the gantry is fixed",
-    },
-    "sv08": {
-        "dock_mount": "flying_gantry",
-        "note": "Sovol SV08: the gantry moves in Z",
-    },
-}
+# Machine profiles live in machines/printers.json so a new printer is one entry,
+# not a code change. A profile only pre-fills the dock mount, the one choice that
+# follows from the machine's kinematics rather than from a measurement.
+MACHINES_PATH = Path(__file__).resolve().parent / "machines" / "printers.json"
+
+
+def load_machines():
+    try:
+        return json.loads(MACHINES_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise SystemExit("Cannot find {}".format(MACHINES_PATH))
+    except ValueError as error:
+        raise SystemExit("{} is not valid JSON: {}".format(MACHINES_PATH, error))
+
+
+MACHINES = load_machines()
+
+
+def print_machines():
+    print("Machine profiles in {}".format(MACHINES_PATH.relative_to(
+        Path(__file__).resolve().parent)))
+    print("")
+    for key, machine in MACHINES.items():
+        print("  {:18} {}".format(key, machine.get("label", "")))
+        print("  {:18} kinematics: {}   Z: {}   dock mount: {}".format(
+            "", machine.get("kinematics", "?"), machine.get("z_motion", "?"),
+            machine.get("dock_mount") or "you choose"))
+        if machine.get("note"):
+            print("  {:18} {}".format("", machine["note"]))
+        print("")
 
 
 def build_mcu(interface, hydra, toolhead):
@@ -169,8 +179,9 @@ def parse_pins(values):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", required=True, type=Path,
-                        help="directory to write the finished copy into")
+    parser.add_argument("--out", type=Path,
+                        help="directory to write the finished copy into (required "
+                             "unless --list-printers)")
     parser.add_argument("--interface", default="can",
                         choices=("can", "usb", "mixed", "direct"),
                         help="CAN (default), USB, mixed, or direct wiring")
@@ -184,10 +195,12 @@ def main(argv=None):
                         help="X of the T0 dock centre (default 10)")
     parser.add_argument("--dock-y", type=float, default=0.0,
                         help="Y of the T0 dock centre (default 0)")
-    parser.add_argument("--printer", default="custom", choices=tuple(PRESETS),
-                        help="the machine you are adding the changer to: "
-                             + ", ".join(PRESETS)
-                             + " (default custom). It only pre-fills --dock-mount")
+    parser.add_argument("--printer", default="custom",
+                        help="the machine you are adding the changer to: any key in "
+                             "machines/printers.json (default custom). It only "
+                             "pre-fills --dock-mount; see --list-printers")
+    parser.add_argument("--list-printers", action="store_true",
+                        help="print the machine profiles and exit")
     parser.add_argument("--dock-mount", default=None,
                         choices=("flying_gantry", "fixed_gantry", "frame_front_top"),
                         help="where the docks are bolted: flying_gantry rides on the "
@@ -210,12 +223,22 @@ def main(argv=None):
                         help="overwrite --out if it already exists")
     args = parser.parse_args(argv)
 
-    preset = PRESETS[args.printer]
+    if args.list_printers:
+        print_machines()
+        return 0
+    if args.out is None:
+        parser.error("--out is required")
+    if args.printer not in MACHINES:
+        raise SystemExit("Unknown printer {!r}. Known profiles: {}. Run --list-printers "
+                         "to see them.".format(args.printer, ", ".join(MACHINES)))
+
+    machine = MACHINES[args.printer]
     if args.dock_mount is None:
-        args.dock_mount = preset["dock_mount"] or "frame_front_top"
-    if args.printer != "custom" and args.dock_mount == preset["dock_mount"]:
-        print("printer: {} - dock mount preset to {} ({})".format(
-            args.printer, args.dock_mount, preset["note"]))
+        args.dock_mount = machine.get("dock_mount") or "frame_front_top"
+    if machine.get("dock_mount") and args.dock_mount == machine["dock_mount"]:
+        print("machine: {} - dock mount preset to {} ({})".format(
+            machine.get("label", args.printer), args.dock_mount,
+            machine.get("note", "")))
 
     if not SOURCE.is_dir():
         raise SystemExit("Cannot find toolchanger/ next to configure.py")
@@ -252,6 +275,11 @@ def main(argv=None):
               args.dock_x, args.dock_y,
               "unset" if args.dock_z is None else args.dock_z,
               args.pitch, args.pitch_y))
+    toolhead_board = "none, direct wiring" if args.interface == "direct" else "Mellow Fly Lite"
+    adapter = "none" if args.interface == "usb" else "UTOC-1 or U2C (the host has no CAN)"
+    print("  build: toolhead board: {}; firmware builds: {}; CAN adapter: {}".format(
+        toolhead_board, 2 if args.interface == "direct" else 3, adapter))
+
     if args.dock_z is None and args.dock_mount != "flying_gantry":
         print("warning: no --dock-z, so the copy has no dock height; run "
               "SET_DOCK_ROW X=.. Y=.. Z=.. on the printer before a tool change",

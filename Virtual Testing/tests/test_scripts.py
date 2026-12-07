@@ -9,7 +9,9 @@ preheat placement), the config converter and conflict checker, and the
 configure.py installer. No Klipper install is needed.
 """
 
+import contextlib
 import importlib.util
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -181,6 +183,37 @@ class ConflictTests(unittest.TestCase):
 
 
 class ConfigureTests(unittest.TestCase):
+    def test_every_machine_profile_is_listed(self):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = configure.main(["--list-printers"])
+        self.assertEqual(code, 0)
+        printed = buffer.getvalue()
+        for key in configure.MACHINES:
+            self.assertIn(key, printed)
+
+    def test_unknown_printer_is_refused_with_the_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "x"),
+                                "--printer", "not-a-printer"])
+        message = str(caught.exception)
+        self.assertIn("not-a-printer", message)
+        self.assertIn("voron-24", message)
+
+    def test_out_is_required_unless_listing(self):
+        with self.assertRaises(SystemExit) as caught:
+            configure.main(["--printer", "voron-24"])
+        self.assertNotEqual(caught.exception.code, 0)
+
+    def test_catalogue_is_loaded_from_the_json_file(self):
+        self.assertTrue(configure.MACHINES_PATH.name.endswith(".json"))
+        self.assertTrue(configure.MACHINES_PATH.exists())
+        self.assertIn("custom", configure.MACHINES)
+        for machine in configure.MACHINES.values():
+            self.assertIn(machine.get("dock_mount"), (None, "flying_gantry",
+                                                     "fixed_gantry", "frame_front_top"))
+
     def test_printer_preset_sets_the_dock_mount(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "trident"
