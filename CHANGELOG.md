@@ -126,6 +126,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R105 | 2026-12-07 | this entry | One twelve-step manual in plain language: the tester page opens with what you need and the checklist, and the README uses the same numbering instead of a second list |
 | R106 | 2026-12-07 | this entry | The frozen test build and `main` run on the same three printers: `main` removes the two sections the tag leaves live, needs 1 or 6 typed pins instead of 7, and writes a build sheet |
 | R107 | 2026-12-07 | this entry | The intake reports every value your own sections state and the build keeps the ones that are yours - nozzle, filament, microsteps, temperature and extrude limits - instead of the reference defaults |
+| R108 | 2026-12-07 | this entry | A 31-combination sweep of generated printers (wiring, docks, AWD, split configs, probes, drivers, boards, tool counts) plus every `--printer` preset: all reach a finished copy |
 
 ---
 
@@ -2212,3 +2213,45 @@ and `filament_diameter: 1.75`, and holds `max_temp` at 270 against the donor's
 `microsteps: 32` and `min_temp: 10`, and keep the YUDX `rotation_distance: 10.0`
 rather than the Bondtech 22.679. `--set nozzle_diameter=0.6` reaches all eight
 tool files. 115 unit tests pass. Not verified: any of it on hardware.
+
+## R108 - Coverage sweep: which printer variables hold, and which do not (test record, 2026-12-07)
+
+Thirty-one generated printers through the real pipeline (inspect -> convert ->
+conflict check -> `configure.py --from-config` -> fill every remaining pin), plus
+every `--printer` preset and a `generic_cartesian` four-motor donor. Each run
+checked: the intake's verdict and XY reading, that no section the package defines
+is left live, that `[printer]` still holds the include line, that motion survived,
+that the conflict check is clean, that the build has the MCU blocks its letter
+implies, that `--tools` produced that many tool files, and that no placeholder
+remains once the pins are supplied.
+
+| Axis | Values tested | Result |
+|---|---|---|
+| Carriage wiring | direct, CAN board, USB board, board defined in a file not read | 4/4 |
+| Docks | `quad_gantry_level` (gantry), `z_tilt` (fixed), neither (asks for `--dock-style`) | 3/3 |
+| XY drive | AB (2 motors) and AWD (4, both legacy `x1/y1` and `generic_cartesian` `a*/b*` + `[carriage]`) | pass |
+| Kinematics | corexy, monolith | pass |
+| Config shape | one file, split across `[include]`s, `key = value` syntax | pass |
+| Probe | `[probe]` with a pin, `[probe_eddy_current]`, none at all | pass |
+| Extruder driver | `[tmc2209 extruder]`, `[tmc5160 extruder]` | pass |
+| Tool count | 1, 4, 8 | pass |
+| Mainboard | Octopus, Fly Lite, Spider tables, a name with no table | pass, and the unknown name fills nothing and says so |
+| Overrides | CAN donor forced to build A, direct donor forced to C, `frame_front_top` mount | pass |
+| Presets | all ten `--printer` keys | 10/10 build a sheet |
+| Bed slinger / non-CoreXY | — | refused on purpose (`out of scope`) |
+
+What the sweep found that is not a bug but is worth knowing:
+
+- **Auto-detected wiring needs three functions.** The build is chosen as A only
+  when the donor's own config shows the extruder, part fan and hotend fan on the
+  mainboard. A donor that has no `[heater_fan hotend_fan]` section at all keeps
+  the package default (B) and the sheet does not say why; pass `--build a` if the
+  toolhead really is wired to the mainboard.
+- **A toolhead board whose `[mcu]` block is not in the files read** is still
+  recognised through the pins that name it, so the build stays B. The pins and
+  the board itself stay in the donor copy, which is correct only if the file that
+  defines that board is still included after the conversion.
+- Everything here ran on generated configs and the three tracked fixtures. No
+  untracked machine config was read, and nothing was loaded by Klipper: the
+  copy is checked by the converter's own pass and by `check_conflicts.py`, not by
+  a real `Config Check`. Not verified: heat, motion, CAN, fuses, docking.
