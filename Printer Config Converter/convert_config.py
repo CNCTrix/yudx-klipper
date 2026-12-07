@@ -24,7 +24,8 @@ OUTPUT = HERE / "converted"
 
 SECTION = re.compile(r"^\s*\[([^\]]+)\]")
 
-# Functional equivalents with different names in stock configs.
+# Stock names this package covers with aliases in toolchanger/08_compat.cfg,
+# so disabling them here leaves a working PRINT_START / PRINT_END behind.
 EXTRA_TARGETS = {
     "gcode_macro PRINT_START",
     "gcode_macro PRINT_END",

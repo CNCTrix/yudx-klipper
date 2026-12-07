@@ -392,6 +392,20 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("YUDX 4-tool changer", sheet)
         self.assertIn("height: not used", sheet)
 
+    def test_stock_start_end_names_are_covered_by_aliases(self):
+        """The converter disables a stock PRINT_START, so we must replace it."""
+        ours = convert.our_section_names() if hasattr(convert, "our_section_names") else set()
+        for name in convert.EXTRA_TARGETS:
+            self.assertIn(name, ours, name)
+
+    def test_compat_file_defines_the_aliases(self):
+        path = ROOT / "toolchanger" / "08_compat.cfg"
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("[gcode_macro PRINT_START]", text)
+        self.assertIn("[gcode_macro PRINT_END]", text)
+        self.assertIn("START_PRINT {rawparams}", text)
+        self.assertIn("END_PRINT {rawparams}", text)
+
     def test_build_letters_choose_the_mcu_blocks(self):
         cases = {
             "a": (1, None, "canbus_uuid: " + HYDRA_ID),
