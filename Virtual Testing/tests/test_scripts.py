@@ -181,6 +181,31 @@ class ConflictTests(unittest.TestCase):
 
 
 class ConfigureTests(unittest.TestCase):
+    def test_printer_preset_sets_the_dock_mount(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "trident"
+            configure.main(["--out", str(out), "--printer", "voron-trident",
+                            "--interface", "direct", "--hydra", "abc"])
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+        self.assertIn("variable_dock_mount:              'fixed_gantry'", config)
+
+    def test_explicit_mount_wins_over_the_preset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "trident"
+            configure.main(["--out", str(out), "--printer", "voron-trident",
+                            "--dock-mount", "frame_front_top",
+                            "--interface", "direct", "--hydra", "abc"])
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+        self.assertIn("variable_dock_mount:              'frame_front_top'", config)
+
+    def test_custom_printer_keeps_the_shipped_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "mine"
+            configure.main(["--out", str(out), "--printer", "custom",
+                            "--interface", "direct", "--hydra", "abc"])
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+        self.assertIn("variable_dock_mount:              'frame_front_top'", config)
+
     def test_one_mcu_block_per_board(self):
         base = """[mcu Hydra]
 canbus_uuid: __HYDRA_CAN_UUID__

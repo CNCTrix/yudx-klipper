@@ -16,7 +16,8 @@ What it fills in
     * variable_tool_count when --tools is not 8
     * variable_dock_origin / variable_dock_pitch from --dock-x/--dock-y/--pitch
     * variable_dock_mount from --dock-mount (flying_gantry, fixed_gantry or
-      frame_front_top)
+      frame_front_top), or from the --printer preset (voron-24, voron-trident,
+      sv08, custom) when --dock-mount is omitted
     * variable_dock_position_z from --dock-z (one height for the whole row;
       not used when the docks ride the gantry)
 
@@ -64,6 +65,29 @@ MCU_BLOCK = re.compile(
     r"^\[mcu Hydra\][\s\S]*?(?=^\[|\Z)", re.MULTILINE
 )
 TOOLHEAD_OPTIONAL = re.compile(r"^\[mcu toolhead\][\s\S]*?(?=^\[|\Z)", re.MULTILINE)
+
+
+# Machines people actually convert. The preset only pre-fills --dock-mount, the
+# one choice that follows from the machine's kinematics rather than from a
+# measurement; the dock row, offsets and pins are always the builder's.
+PRESETS = {
+    "custom": {
+        "dock_mount": None,
+        "note": "your own build, or a converted printer; pass --dock-mount yourself",
+    },
+    "voron-24": {
+        "dock_mount": "flying_gantry",
+        "note": "Voron 2.4 / Formbot 2.4 kit: the gantry moves in Z",
+    },
+    "voron-trident": {
+        "dock_mount": "fixed_gantry",
+        "note": "Voron Trident: the bed moves in Z, the gantry is fixed",
+    },
+    "sv08": {
+        "dock_mount": "flying_gantry",
+        "note": "Sovol SV08: the gantry moves in Z",
+    },
+}
 
 
 def build_mcu(interface, hydra, toolhead):
@@ -160,12 +184,17 @@ def main(argv=None):
                         help="X of the T0 dock centre (default 10)")
     parser.add_argument("--dock-y", type=float, default=0.0,
                         help="Y of the T0 dock centre (default 0)")
-    parser.add_argument("--dock-mount", default="frame_front_top",
+    parser.add_argument("--printer", default="custom", choices=tuple(PRESETS),
+                        help="the machine you are adding the changer to: "
+                             + ", ".join(PRESETS)
+                             + " (default custom). It only pre-fills --dock-mount")
+    parser.add_argument("--dock-mount", default=None,
                         choices=("flying_gantry", "fixed_gantry", "frame_front_top"),
-                        help="where the docks are bolted (default frame_front_top): "
-                             "flying_gantry rides on the moving gantry, fixed_gantry "
-                             "is a fixed-gantry printer with a moving Z bed, "
-                             "frame_front_top hangs them on the front of the frame")
+                        help="where the docks are bolted: flying_gantry rides on the "
+                             "moving gantry, fixed_gantry is a fixed-gantry printer "
+                             "with a moving Z bed, frame_front_top hangs them on the "
+                             "front of the frame. Omitted: the --printer preset, "
+                             "else frame_front_top")
     parser.add_argument("--dock-z", type=float, default=None,
                         help="dock height (Z) in mm; one value for the row. "
                              "Ignored for --dock-mount flying_gantry. Without it "
@@ -180,6 +209,13 @@ def main(argv=None):
     parser.add_argument("--force", action="store_true",
                         help="overwrite --out if it already exists")
     args = parser.parse_args(argv)
+
+    preset = PRESETS[args.printer]
+    if args.dock_mount is None:
+        args.dock_mount = preset["dock_mount"] or "frame_front_top"
+    if args.printer != "custom" and args.dock_mount == preset["dock_mount"]:
+        print("printer: {} - dock mount preset to {} ({})".format(
+            args.printer, args.dock_mount, preset["note"]))
 
     if not SOURCE.is_dir():
         raise SystemExit("Cannot find toolchanger/ next to configure.py")
@@ -210,9 +246,10 @@ def main(argv=None):
         (out / src.name).write_text(text, encoding="utf-8")
 
     print("Wrote {} files to {}".format(len(list(out.glob('*.cfg'))), out))
-    print("  interface: {}   tools: {}   dock mount: {}   dock T0: X{} Y{} Z{}   "
-          "pitch: X{} Y{}".format(
-              args.interface, args.tools, args.dock_mount, args.dock_x, args.dock_y,
+    print("  printer: {}   interface: {}   tools: {}   dock mount: {}   "
+          "dock T0: X{} Y{} Z{}   pitch: X{} Y{}".format(
+              args.printer, args.interface, args.tools, args.dock_mount,
+              args.dock_x, args.dock_y,
               "unset" if args.dock_z is None else args.dock_z,
               args.pitch, args.pitch_y))
     if args.dock_z is None and args.dock_mount != "flying_gantry":
