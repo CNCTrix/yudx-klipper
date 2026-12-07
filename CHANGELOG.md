@@ -100,6 +100,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R76 | 2026-12-07 | `v0.1.0-test` | One page picks the build and prints its command; the installer no longer writes two toolhead MCUs |
 | R77 | 2026-12-07 | `v0.1.0-test` | `--printer` takes a named machine or `custom` and presets the dock mount |
 | R78 | 2026-12-07 | `v0.1.0-test` | Machine profiles move to `machines/printers.json`; `--list-printers`, and the run prints the build it inferred |
+| R79 | 2026-12-07 | `v0.1.0-test` | Profiles become a 3 motion x 3 dock-style grid, validated as the file loads |
 
 ---
 
@@ -1312,3 +1313,33 @@ name with the list, `--out` still required for a real run, and the catalogue
 loading from the JSON file; two profiles were run for real (`bed-slinger` and
 `corexy-gantry`) and wrote the mount each advertises. Not run on hardware, and no
 GPIO numbers or dock rows are guessed for any machine.
+
+## R79 — The catalogue is a grid: three motions, three dock styles (2026-12-07, no tag move)
+
+R78 shipped seven profiles picked by hand, which is not the shape of the problem.
+The changer fits three motion systems and the docks park in three ways, so the
+catalogue is now that grid:
+
+| | `gantry` | `fixed` | `front` |
+|---|---|---|---|
+| `corexy` | `corexy-gantry` | `corexy-fixed` | `corexy-front` |
+| `corexz` | `corexz-gantry` | `corexz-fixed` | `corexz-front` |
+| `cartesian` | `cartesian-gantry` | `cartesian-fixed` | `cartesian-front` |
+
+- `gantry` - the docks ride the gantry that moves in Z, so no dock height
+- `fixed` - fixed gantry with a moving Z bed, docks on the frame, height absolute
+- `front` - flying gantry, docks fixed to the front extrusion, height absolute
+
+`voron-24` and `sv08` remain as shortcuts to `corexy-gantry`, `voron-trident` to
+`corexy-fixed`, and `custom` stays for anything the builder specifies.
+`--list-printers` prints the grid, each cell with its note.
+
+The file is validated on load: a kinematics outside corexy/corexz/cartesian, a
+style outside gantry/fixed/front, or a mount that disagrees with the style stops
+the tool and names the entry. Delta and polar machines are out of scope, and the
+page now says so rather than implying `custom` covers them.
+
+Verified: 29 unit tests pass, including that all nine cells exist with the mount
+their style implies, and that a mismatched or unknown entry is refused;
+`--list-printers` prints the grid; `corexy-front` was run for real and wrote
+`frame_front_top`. Not run on hardware.
