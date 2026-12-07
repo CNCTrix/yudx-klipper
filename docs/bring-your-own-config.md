@@ -1,0 +1,106 @@
+# Start from the config you already have
+
+The changer is not tied to a printer, a board or a kit. What it needs to know is
+where the docks are and which way the gantry moves; everything else — motors,
+drivers, endstops, probe, bed — it reads out of *your* `printer.cfg` and leaves
+alone. This page is that intake step.
+
+```
+inspect  ->  convert  ->  configure  ->  copy and include
+```
+
+| Step | Command | What it does |
+|---|---|---|
+| 1 | `inspect_config.py` | reads your config, reports what the changer would add and replace, writes `machine.json` |
+| 2 | `convert_config.py` | writes a copy with the stock toolhead commented out and the include added |
+| 3 | `configure.py --from-config` | builds the changer for the machine step 1 found, and fills `machine.json`'s answer into the build sheet |
+| 4 | copy + `[include toolchanger/*.cfg]` | see [files.md](files.md) |
+
+## Step 1 — read the config
+
+```bash
+python "Printer Config Converter/inspect_config.py" ~/printer_data/config
+```
+
+It writes `Printer Config Converter/inspection/MACHINE_INVENTORY.txt` and
+`machine.json`, and changes nothing. The inventory answers the questions the
+changer would otherwise ask you:
+
+| It reports | Read from |
+|---|---|
+| kinematics | `[printer] kinematics` |
+| XY drive: AB (2 motors) or AWD (4) | `[stepper x]/[stepper y]` or the four-motor `[stepper a0]/[a1]/[b0]/[b1]` + `[carriage]` form |
+| dock style and mount | `[quad_gantry_level]` means the docks ride the moving gantry; `[z_tilt]` means a fixed gantry and a Z-moving bed |
+| Z motor count | `[stepper_z]`, `[stepper z]`, and their `z1..z3` |
+| stock toolhead board | every `[mcu NAME]` that is not the unnamed mainboard |
+| what the changer replaces | the sections pinned to that board: extruder, hotend fan, part fan, probe, accelerometer |
+| probe, heaters, fans | the sections themselves |
+
+Klipper spells the four-motor CoreXY kinematics `generic_cartesian`; the
+inventory reads the carriages rather than the label and reports `corexy`.
+
+MCU identifiers are reported as **set** or **placeholder**, never by value, so an
+inventory can be pasted into an issue.
+
+## Step 2 — convert, with a guard
+
+```bash
+python "Printer Config Converter/convert_config.py" ~/printer_data/config --out ~/yudx-copy
+```
+
+Add `--dry-run` to see every change without writing anything.
+
+The conversion is **refused** when removing the stock toolhead board would also
+remove a stepper, a carriage or its TMC block. That happens on an AWD machine
+whose second X and Y motors were put on the toolhead board because the mainboard
+had no free driver slots; commenting out those sections would leave a printer
+that loads and drives half its axes. Move those motors to the mainboard and run
+it again, or pass `--allow-motion-removal` once you have checked the copy
+yourself.
+
+## Step 3 — build the changer for that machine
+
+```bash
+python configure.py --from-config "Printer Config Converter/inspection/machine.json" \
+    --out ~/yudx-build --build b --hydra <hydra-uuid> --toolhead <flylite-uuid>
+```
+
+`--from-config` fills the kinematics and dock style from the inventory and writes
+a **Detected from your config** block into `BUILD_SHEET.txt`, so the sheet says
+where the machine description came from. Explicit flags still win. An inventory
+that stopped (motion risk, a changer already installed) or an out-of-scope
+machine (a bed-slinger, a delta) is refused here too.
+
+What it still does not decide, because only your machine can: dock row, dock
+height, nozzle offsets, wiper points, park coordinates. Those are step 8 and 9 of
+[For testers](testers.md).
+
+## The three ways in
+
+**A working prebuilt printer.** Steps 1–4 above. Nothing about the printer is
+assumed except that it is CoreXY or Monolith with a fixed or flying gantry; its
+board, drivers and motors stay exactly as they were.
+
+**A new custom build.** Get a working `printer.cfg` first: the mechanical build
+comes from [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer),
+and the machine side — board, drivers, AB or AWD, endstops, probe, bed — from
+[CNCTrix/corexy-klipper-config-gen](https://github.com/CNCTrix/corexy-klipper-config-gen)
+if you want it generated rather than copied from a kit. Then run steps 1–4 on the
+result. The inventory is the same either way, which is the point.
+
+**A kit or vendor config you do not want to edit.** Load it unchanged where
+Klipper can see it (for example `~/printer_data/config/printer.cfg`), run step 1
+to see what it found, then steps 2–3. The converter never touches the original;
+the copy is what you install, and every change it made is listed in
+`CONVERSION_REPORT.txt`.
+
+## What "universal" does not mean
+
+- **Bed-slingers, CoreXZ and deltas** are out of scope by design, and the
+  inventory says so instead of generating a config that cannot dock.
+- **Board pin names** are not guessed. The inventory reports what your config
+  uses; `configure.py` fills only the changer's own placeholders, and the
+  analysis of which pins those are is the same for every machine: probe, part
+  fan, hotend fan and the four extruder pins per tool.
+- **A machine that already has a toolchanger** stops at step 1. Do not convert
+  it twice.

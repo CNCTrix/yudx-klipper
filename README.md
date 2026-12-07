@@ -228,6 +228,7 @@ Files in `mcu/` and `optional/` are examples and are not installed as-is — see
 
 - [MCU interfaces and firmware](docs/interfaces.md) — CAN, USB, mixed and direct, firmware reminders, safety notes.
 - [Files and installation](docs/files.md) — file tree, where files go, disabling features.
+- [Start from your own config](docs/bring-your-own-config.md) — read any `printer.cfg` (prebuilt, kit or custom), see what the changer adds or replaces, and build from that.
 - [Macro reference](docs/macros.md) — setup, commissioning and daily-use macros.
 - [Print flow, slicer and Spoolman](docs/printing.md) — `START_PRINT`, OrcaSlicer `TOOLS_ORDER`, Spoolman.
 - [Hardware, wiring and calibration](docs/hardware.md) — fans, power distribution, Z probe, nozzle offsets, extruder calibration.

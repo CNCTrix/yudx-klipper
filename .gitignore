@@ -17,3 +17,4 @@ Virtual Testing/real_host/
 Printer Config Converter/my_printer/*
 !Printer Config Converter/my_printer/README.md
 Printer Config Converter/converted/
+Printer Config Converter/inspection/

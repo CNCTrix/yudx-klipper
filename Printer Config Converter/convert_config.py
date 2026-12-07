@@ -6,10 +6,16 @@ rather than deleted, so everything can be restored. A report lists every change.
 
 Usage:
     python "Printer Config Converter/convert_config.py" "Printer Config Converter/my_printer"
+    python "Printer Config Converter/convert_config.py" ~/printer_data/config --out ~/yudx-copy
+    python "Printer Config Converter/convert_config.py" ~/printer_data/config --dry-run
 
 Output:
-    Printer Config Converter/converted/        (generated, ignored by Git)
-    Printer Config Converter/converted/CONVERSION_REPORT.txt
+    Printer Config Converter/converted/        (default; ignored by Git)
+    <--out>/CONVERSION_REPORT.txt
+
+The conversion is refused when it would disable a motion section - a stepper,
+a carriage or its TMC block - because losing a motor is not something a report
+can fix. Pass --allow-motion-removal only after checking that by hand.
 """
 
 import re
@@ -30,6 +36,11 @@ EXTRA_TARGETS = {
     "gcode_macro PRINT_START",
     "gcode_macro PRINT_END",
 }
+
+# Sections the machine needs to move. If removing the stock toolhead MCU would
+# also remove one of these, the printer would look fine and drive half its axes,
+# so main() refuses before writing anything.
+MOTION = re.compile(r"^(?:stepper(?:\s|$)|carriage(?:\s|$)|tmc2209\s+stepper)")
 
 # The include the finished install needs. The old value pointed at
 # Virtual Testing/generated/ (the simulated copy), which does not exist on
@@ -119,11 +130,16 @@ def comment_block(block_lines):
     return result
 
 
-def convert_file(src, dest, targets, stock, report):
-    text = src.read_text(encoding="utf-8", errors="replace")
+def convert_text(text, dest, targets, stock, report):
+    """The converted text and the section names it disabled.
+
+    Nothing is written here: main() plans every file first, so a conversion that
+    would remove a motor is refused before it reaches disk.
+    """
     lines = text.splitlines(keepends=True)
     preamble, blocks = split_blocks(lines)
     out = list(preamble)
+    disabled = []
 
     pin_ref = None
     if stock:
@@ -140,6 +156,7 @@ def convert_file(src, dest, targets, stock, report):
         hit = pin_ref.search(body) if pin_ref else None
         disable = name in targets or is_stock_mcu or bool(hit)
         if disable:
+            disabled.append(name)
             reason = []
             if name in targets:
                 reason.append("defined by YUDX")
@@ -172,16 +189,60 @@ def convert_file(src, dest, targets, stock, report):
             out.append("\n" + INCLUDE_MARKER + "\n")
             report.append("{}: added {}".format(shown(dest), INCLUDE_MARKER))
 
+    return "".join(out), disabled
+
+
+def convert_file(src, dest, targets, stock, report):
+    """Convert one file to disk and return what was disabled."""
+    text, disabled = convert_text(
+        src.read_text(encoding="utf-8", errors="replace"), dest, targets, stock,
+        report)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text("".join(out), encoding="utf-8")
+    dest.write_text(text, encoding="utf-8")
+    return disabled
 
 
-def main():
-    if len(sys.argv) < 2:
-        raise SystemExit(
-            'Usage: python "Printer Config Converter/convert_config.py" <config-directory-or-file>'
-        )
-    source = Path(sys.argv[1]).resolve()
+USAGE = 'Usage: python "Printer Config Converter/convert_config.py" <config-directory-or-file> ' \
+        '[--out DIR] [--dry-run] [--allow-motion-removal]'
+
+
+def parse_arguments(argv):
+    source = None
+    out = OUTPUT
+    dry = False
+    allow_motion = False
+    index = 0
+    while index < len(argv):
+        item = argv[index]
+        if item == "--out":
+            index += 1
+            if index >= len(argv):
+                raise SystemExit("--out needs a directory")
+            out = Path(argv[index]).expanduser().resolve()
+        elif item.startswith("--out="):
+            out = Path(item.split("=", 1)[1]).expanduser().resolve()
+        elif item == "--dry-run":
+            dry = True
+        elif item == "--allow-motion-removal":
+            allow_motion = True
+        elif item in ("-h", "--help"):
+            raise SystemExit(USAGE)
+        elif item.startswith("-"):
+            raise SystemExit("Unknown option {}; {}".format(item, USAGE))
+        elif source is None:
+            source = Path(item).expanduser().resolve()
+        else:
+            raise SystemExit("One source at a time; got {} and {}; {}".format(
+                source, item, USAGE))
+        index += 1
+    if source is None:
+        raise SystemExit(USAGE)
+    return source, out, dry, allow_motion
+
+
+def main(argv=None):
+    source, output, dry, allow_motion = parse_arguments(
+        sys.argv[1:] if argv is None else argv)
     if not source.exists():
         raise SystemExit("Not found: {}".format(source))
 
@@ -191,32 +252,69 @@ def main():
         raise SystemExit("No .cfg files found in {}".format(source))
     stock = collect_stock_mcus(files)
 
-    if OUTPUT.exists():
-        shutil.rmtree(OUTPUT)
-    OUTPUT.mkdir(parents=True)
-
     report = []
+    plans = []
+    disabled = []
     for src in files:
         # A single-file source has no path relative to itself, so name the
         # copy after the file instead of writing onto the output folder.
-        dest = OUTPUT / (src.name if source.is_file() else src.relative_to(source))
-        convert_file(src, dest, targets, stock, report)
+        dest = output / (src.name if source.is_file() else src.relative_to(source))
+        text, removed = convert_text(
+            src.read_text(encoding="utf-8", errors="replace"), dest, targets,
+            stock, report)
+        plans.append((dest, text))
+        disabled.extend(removed)
 
-    report_path = OUTPUT / "CONVERSION_REPORT.txt"
+    motion = sorted(name for name in disabled if MOTION.match(name))
+    if motion and not allow_motion:
+        raise SystemExit(
+            "Refusing: this conversion would disable sections the machine needs "
+            "to move: {}.\nThe stock toolhead MCU carries motors as well as the "
+            "hotend, so removing it would leave a printer that loads and drives "
+            "half its axes.\nMove those motors to the mainboard, then run this "
+            "again. If you have already checked the copy by hand, add "
+            "--allow-motion-removal.".format(
+                ", ".join("[{}]".format(name) for name in motion)))
+
+    if dry:
+        print("Dry run on {}: {} file(s), nothing written".format(source, len(files)))
+        for line in report:
+            print("  " + line)
+        if motion:
+            print("  motion sections that would go (allowed by flag): {}".format(
+                ", ".join(motion)))
+        return 0
+
+    if output.exists():
+        shutil.rmtree(output)
+    output.mkdir(parents=True)
+    for dest, text in plans:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(text, encoding="utf-8")
+
+    report_path = output / "CONVERSION_REPORT.txt"
     report.insert(0, "YUDX automatic conversion report")
     report.insert(1, "================================")
     report.insert(2, "Original files were not modified. Review every change below.")
     report.insert(3, "The converted copy is NOT finished: set pins, dock positions,")
     report.insert(4, "offsets, wipers and park coordinates before testing.")
     report.append("")
-    report.append('Next: python "Printer Config Converter/check_conflicts.py" "Printer Config Converter/converted"')
+    if motion:
+        report.append("Motion sections disabled on request (--allow-motion-removal): "
+                      + ", ".join(motion))
+        report.append("")
+    report.append('Next: python "Printer Config Converter/inspect_config.py" "{}"'.format(
+        output))
+    report.append('Then: python "Printer Config Converter/check_conflicts.py" "{}"'.format(
+        output))
     report.append("Then: follow Virtual Testing/REAL_PRINTER.md")
     report_path.write_text("\n".join(report) + "\n", encoding="utf-8")
 
-    print("Converted {} file(s) into {}".format(len(files), OUTPUT))
+    print("Converted {} file(s) into {}".format(len(files), output))
     print("Report: {}".format(report_path))
     for line in report[5:]:
         print("  " + line)
+    return 0
 
 
 if __name__ == "__main__":

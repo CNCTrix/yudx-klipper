@@ -8,6 +8,7 @@ This is a preparation tool, not a test: run it before the virtual tests.
 
 | File | Purpose |
 |---|---|
+| `inspect_config.py` | reads any printer.cfg and reports the machine, what the changer replaces, and what stops it; changes nothing |
 | `check_conflicts.py` | reports sections and macros that clash with YUDX; changes nothing |
 | `convert_config.py` | writes a converted copy: comments the clashing blocks, adds the include, writes a report |
 | `my_printer/` | your private workspace (Git-ignored) |
@@ -16,6 +17,20 @@ This is a preparation tool, not a test: run it before the virtual tests.
 The practice configs live in
 [`../Virtual Testing/examples/`](../Virtual%20Testing/examples/SOURCES.md) —
 they are test fixtures, not your files.
+
+## 0 — Read the config first
+
+```bash
+python "Printer Config Converter/inspect_config.py" "Printer Config Converter/my_printer"
+```
+
+Writes `inspection/MACHINE_INVENTORY.txt` and `inspection/machine.json`: motion,
+AB or four-motor XY, Z motors, gantry style, the stock toolhead board, the
+sections the changer replaces, and any reason to stop. `configure.py` reads that
+JSON with `--from-config`, so the machine description is the printer's own
+config rather than a guess from a catalogue.
+
+Full page: [docs/bring-your-own-config.md](../docs/bring-your-own-config.md).
 
 ## 1 — Put your files in `my_printer/`
 

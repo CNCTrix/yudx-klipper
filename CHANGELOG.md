@@ -108,6 +108,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R84 | 2026-12-07 | `v0.1.0-test` | Every pick-your-build variable is a flag: `--build a-d`, `--toolhead-board`, `--hydra-bus`, a wizard and bus-checked IDs |
 | R85 | 2026-12-07 | `v0.1.0-test` | Vetted the sibling CoreXY generator and proved the generate -> convert -> changer path on its golden configs |
 | R86 | 2026-12-07 | `v0.1.0-test` | Ship `PRINT_START` / `PRINT_END` aliases so generated and Voron configs keep working after conversion |
+| R87 | 2026-12-07 | `v0.1.0-test` | Intake step: read any printer.cfg into `machine.json`, build from it, and refuse a conversion that would remove a motor |
 
 ---
 
@@ -1601,3 +1602,47 @@ and Klipper refuses to load - `docs/start.md` now says which copy to use.
 
 Verified: 47 unit tests, 72 macro bodies compiled, 31 docs pages with 0 broken
 paths. The end-to-end run above is the evidence for the join.
+
+## R87 — Intake: read your config, do not ask (2026-12-07, no tag move)
+
+The catalogue answered "which printer?" with a list, which is the wrong question
+for a prebuilt, a kit with vendor files or a one-off frame. What the changer
+actually needs is four facts, and the printer's own `printer.cfg` already holds
+them.
+
+`Printer Config Converter/inspect_config.py` is that intake. It reads a file or a
+`printer_data/config` folder and writes `MACHINE_INVENTORY.txt` plus
+`machine.json`. It reports kinematics, AB (two motors) or AWD (four), Z count,
+whether `[quad_gantry_level]` puts the docks on the moving gantry or `[z_tilt]`
+means a fixed gantry and a moving bed, the stock toolhead MCU, and the exact
+sections the changer replaces. It never prints an MCU identifier, only `set` or
+`placeholder`.
+
+Two classification defects were found while testing it against real generated
+bundles: Klipper names the four-motor CoreXY kinematics `generic_cartesian`, so
+the label read as a bed-slinger, and its Z motors are `[stepper z]` rather than
+`[stepper_z]`. The analyzer reads the carriages and both spellings instead of
+trusting the label.
+
+`convert_config.py` gained `--out`, `--dry-run` and a **motion guard**: a
+conversion that would disable a `stepper`, `carriage` or `tmc2209 stepper`
+section is refused before anything is written. That is the AWD case where the
+second X and Y motors share the toolhead board for want of driver slots; the
+printer would load and drive half its axes. `--allow-motion-removal` overrides it
+and records the decision in the report.
+
+`configure.py --from-config` takes that `machine.json`, fills kinematics and dock
+style (explicit flags still win), refuses a stopped or out-of-scope inventory,
+and writes a **Detected from your config** block into `BUILD_SHEET.txt` so the
+sheet states where the machine description came from.
+
+New page: `docs/bring-your-own-config.md`, the three ways in (working prebuilt,
+new custom build, vendor config you do not want to edit), linked from `README.md`,
+`docs/start.md` and the converter README.
+
+Verified: 62 unit tests (15 new: AB vs AWD, `generic_cartesian` mapping, a motor
+on the toolhead board, out-of-scope, an existing changer, no identifiers in the
+report, converter refusal and override, dry run writing nothing, `--from-config`
+filling and refusing), the analyzer run on real AB and AWD bundles from the
+sibling generator, and `--from-config` producing a copy whose `00_config.cfg`
+carries `flying_gantry` from that inventory. Not verified: hardware.

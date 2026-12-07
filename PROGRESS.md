@@ -55,7 +55,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Known limits / bugs
 
-- CI gates the 40 unit tests in `Virtual Testing/tests/` first (R83), then dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test. All pass locally on Python 3.15.2; it still says nothing about heat, motion, CAN or fuses. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
+- CI gates the 62 unit tests in `Virtual Testing/tests/` first (R87), then dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test. All pass locally on Python 3.15.2; it still says nothing about heat, motion, CAN or fuses. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
 - A second, docs-only tag was folded back into `v0.1.0-test` before anything was
   sent: one tag, one release, one name, and the settings never differed (R60).
 - This workspace has Python 3.15 but no WSL, Docker or gcc/make (GitHub access arrived later - see the next bullet). `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
@@ -65,34 +65,18 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Converter comments out conflicts but cannot choose pins, docks, offsets, interface or firmware; third-party macro packs such as Demon must be disabled, not merged. It now removes every MCU but the mainboard with the sections whose pins name it, and prints the whole report (R75).
 - `CHANGELOG.md` holds R23 onward; R1-R22 are in `CHANGELOG-archive.md` (R29), and old entries keep old folder names (R19).
 
-## R83 full-revision pass (detail in CHANGELOG)
+## R83-R87 — full revision, choices, intake (detail in CHANGELOG)
 
-- Five owners revised code, converter and docs at once; a read-only verifier
-  re-ran every check. Mixed wiring was inverted (a CAN UUID written into a
-  `serial:` line), plus 11 generator defects, 4 converter defects and the docs.
-- Gates: 40 unit tests, 70 macro bodies compiled, 31 Markdown files with 0 broken
-  paths or anchors. CI now runs the unit suite before anything Klipper needs.
-
-## R85 — the machine-side generator, vetted (detail in CHANGELOG)
-
-- `CNCTrix/corexy-klipper-config-gen` is the matching generator: 392 tests pass
-  here, byte-pinned golden configs, Klipper parse/load gates. It owns the machine,
-  this package owns the changer.
-- Verified join: the converter strips the stock toolhead chain from its golden
-  configs (`[mcu toolhead]`, `[extruder]`, `[tmc2209 extruder]`, `[probe]`,
-  `[fan]`, `[heater_fan hotend_fan]`, `[adxl345]`) and re-check reports no shared
-  sections or macros. Recipe in `docs/start.md`, credit in `docs/references.md`.
-
-## R84-R86 — choices, sibling generator, aliases (detail in CHANGELOG)
-
-- R84: `--build a|b|c|d`, `--toolhead-board`, `--hydra-bus`, `--list-builds` and
-  `--wizard` expose every `docs/start.md` choice; a wrong-bus ID is refused. 47 tests.
-- R85: `CNCTrix/corexy-klipper-config-gen` vetted (392 of its tests pass here); the
-  generate -> convert -> changer chain proved on a freshly generated bundle.
-- R86: that chain exposed a gap - generated and Voron configs call `PRINT_START` /
-  `PRINT_END`, which the converter disabled as "defined by YUDX" while this package
-  defined `START_PRINT` / `END_PRINT`. `08_compat.cfg` now ships forwarding aliases
-  and a test keeps `EXTRA_TARGETS` honest.
+- R83: one revision across generator, converter and docs; mixed wiring was
+  inverted plus 11 generator and 4 converter defects. CI runs the unit suite first.
+- R84: `--build a|d`, `--toolhead-board`, `--hydra-bus`, `--list-builds` and
+  `--wizard` expose every page choice; a wrong-bus ID is refused.
+- R85-R86: `CNCTrix/corexy-klipper-config-gen` vetted (392 of its tests pass here).
+  The chain exposed the `PRINT_START` gap, now aliased in `08_compat.cfg`.
+- R87: `inspect_config.py` reads any prebuilt, kit or custom `printer.cfg` into
+  `MACHINE_INVENTORY.txt` + `machine.json` (AB/AWD, Z motors, dock style, stock
+  toolhead); `configure.py --from-config` builds from it; the converter refuses a
+  conversion that would disable a stepper or carriage. 62 tests.
 
 ## Exact next step
 

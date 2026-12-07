@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""Read an existing Klipper config and say what the YUDX changer adds or replaces.
+
+This is the intake step. It does not modify your files and it does not write a
+converted copy; it reads the config, works out what the machine is, and prints
+the exact next commands. Run it on a prebuilt printer's `printer_data/config`
+or on a folder produced by a custom-build generator.
+
+    python "Printer Config Converter/inspect_config.py" ~/printer_data/config
+    python "Printer Config Converter/inspect_config.py" my_printer/printer.cfg
+
+Output:
+    Printer Config Converter/inspection/MACHINE_INVENTORY.txt   (for you)
+    Printer Config Converter/inspection/machine.json            (for configure.py)
+
+Nothing secret is written or printed: MCU identifiers are reported as set or
+placeholder, never as a value.
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import convert_config as cc
+
+# A section the machine cannot lose. If converting would disable one of these,
+# the conversion is refused rather than producing a printer that looks fine and
+# drives half its motors.
+MOTION = re.compile(r"^(?:stepper(?:\s|$)|carriage(?:\s|$)|tmc2209\s+stepper)")
+GENERIC_XY = re.compile(r"^stepper\s+([ab])(\d+)$")
+INCLUDE = re.compile(r"^\s*\[include\s+([^\]]+)\]", re.IGNORECASE)
+PLACEHOLDER_WORDS = ("REPLACE", "YOUR_", "CHANGEME", "TODO", "__")
+
+OUT = HERE / "inspection"
+X_INCLUDES = "[include toolchanger/*.cfg]"
+
+
+def value(text, key):
+    match = re.search(r"^\s*" + re.escape(key) + r"\s*:\s*(.+?)\s*$", text,
+                      re.MULTILINE)
+    return match.group(1) if match else None
+
+
+def state(text, key):
+    """set, placeholder or missing - never the value itself."""
+    found = value(text, key)
+    if found is None:
+        return "missing"
+    upper = found.upper()
+    if any(word in upper for word in PLACEHOLDER_WORDS):
+        return "placeholder"
+    return "set"
+
+
+def read_sections(source):
+    files = sorted(source.rglob("*.cfg")) if source.is_dir() else [source]
+    sections = {}
+    order = []
+    includes = []
+    duplicates = []
+    for path in files:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for line in text.splitlines():
+            match = INCLUDE.match(line)
+            if match:
+                includes.append(match.group(1).strip())
+        _, blocks = cc.split_blocks(text.splitlines(keepends=True))
+        for name, block in blocks:
+            live = "".join(line for line in block
+                           if not line.lstrip().startswith("#"))
+            if name in sections:
+                duplicates.append(name)
+            sections[name] = live
+            if name not in order:
+                order.append(name)
+    return {
+        "files": files,
+        "base": source if source.is_dir() else source.parent,
+        "sections": sections,
+        "order": order,
+        "includes": includes,
+        "duplicates": sorted(set(duplicates)),
+    }
+
+
+def xy_drive(sections):
+    """AB (two motors) or AWD (four), from either Klipper layout."""
+    generic = {}
+    for name in sections:
+        match = GENERIC_XY.match(name)
+        if match:
+            generic.setdefault(match.group(1), []).append(name)
+    if generic:
+        count = len(generic.get("a", [])) + len(generic.get("b", []))
+        return ("awd" if count >= 4 else "ab"), count, "[stepper a*/b*] carriages"
+    legacy = [name for name in ("stepper_x", "stepper_x1", "stepper_x2",
+                                "stepper_y", "stepper_y1", "stepper_y2")
+              if name in sections]
+    if legacy:
+        return ("awd" if len(legacy) >= 4 else "ab"), len(legacy), "stepper_x/stepper_y"
+    return "unknown", 0, "no XY steppers found"
+
+
+def z_motors(sections):
+    """Z motors in either spelling: [stepper_z] or [stepper z] (carriage style)."""
+    return len([name for name in sections
+                if re.fullmatch(r"stepper_z[0-9]?", name)
+                or re.fullmatch(r"stepper z[0-9]?", name)])
+
+
+def all_mcus(sections):
+    """Every [mcu] block: the unnamed mainboard first, then the named ones."""
+    names = ["mcu"] if "mcu" in sections else []
+    names += [name.split()[1] for name in sections
+              if len(name.split()) == 2 and name.split()[0].lower() == "mcu"]
+    return names
+
+
+def stock_mcus(sections):
+    """Named MCUs only: the stock toolhead boards the changer replaces."""
+    return [name.split()[1] for name in sections
+            if len(name.split()) == 2 and name.split()[0].lower() == "mcu"]
+
+
+def probe_name(sections):
+    for name in sections:
+        head = name.split()[0].lower()
+        if head in ("probe", "bltouch", "smart_effector") or head.startswith("probe_"):
+            return name
+    return None
+
+
+def analyse(source):
+    data = read_sections(source)
+    sections = data["sections"]
+    printer = sections.get("printer", "")
+    kinematics = (value(printer, "kinematics") or "cartesian").lower()
+    klipper_name = kinematics
+    # A four-motor CoreXY is written with [carriage] sections, and Klipper then
+    # calls its kinematics generic_cartesian. It is still a CoreXY machine, so
+    # read the steppers rather than trusting the label.
+    if kinematics == "generic_cartesian" and any(
+            "carriages:" in body and "carriage_x" in body
+            for name, body in sections.items() if name.startswith("stepper")):
+        kinematics = "corexy"
+    drive, motors, drive_from = xy_drive(sections)
+    zs = z_motors(sections)
+
+    leveling = None
+    for name in ("quad_gantry_level", "z_tilt", "bed_mesh", "screws_tilt_adjust"):
+        if name in sections:
+            leveling = leveling or name
+    style = None
+    if "quad_gantry_level" in sections:
+        style = "gantry"
+    elif "z_tilt" in sections:
+        style = "fixed"
+
+    mcus = all_mcus(sections)
+    stock = stock_mcus(sections)
+    removed = []
+    for mcu in stock:
+        pattern = re.compile(r"\b" + re.escape(mcu) + r":")
+        for name, body in sections.items():
+            if name in ("mcu " + mcu,) or pattern.search(body):
+                if name not in removed:
+                    removed.append(name)
+    motion_risk = sorted(name for name in removed if MOTION.match(name))
+
+    ours = cc.our_section_names() | cc.EXTRA_TARGETS
+    clashes = sorted(name for name in sections if name in ours)
+
+    changer = [line for line in data["includes"]
+               if "toolchanger" in line.lower() or "yudx" in line.lower()]
+    changer += [name for name, body in sections.items()
+                if "SET_DOCK_ROW" in body or "CHANGE_TOOL" in body][:1]
+
+    heater = len([name for name in sections if name == "extruder"
+                  or re.fullmatch(r"extruder[0-9]+", name)])
+    fans = len([name for name in sections if name == "fan"
+                or re.fullmatch(r"fan[0-9]+", name)])
+    ids = {mcu: {"serial": state(sections.get(section, ""), "serial"),
+                 "canbus_uuid": state(sections.get(section, ""), "canbus_uuid")}
+           for mcu, section in ((name, "mcu" if name == "mcu" else "mcu " + name)
+                                for name in mcus)}
+
+    out_of_scope = None
+    if kinematics not in ("corexy", "monolith"):
+        out_of_scope = ("this package adapts CoreXY and Monolith machines; the "
+                        "config says kinematics: {}".format(kinematics)
+                        if kinematics not in ("none", "cartesian")
+                        else "the config is a Cartesian machine, and bed-slingers are "
+                             "out of scope")
+    verdict = "ready"
+    if out_of_scope:
+        verdict = "out of scope"
+    elif movement := motion_risk:
+        verdict = "stop: motion sections would be disabled"
+    elif changer:
+        verdict = "stop: a changer include or its macros are already there"
+
+    return {
+        "source": str(source),
+        "base": str(data["base"]),
+        "files": [str(path) for path in data["files"]],
+        "kinematics": kinematics,
+        "kinematics_klipper": klipper_name,
+        "kinematics_set": value(printer, "kinematics"),
+        "dock_style": style,
+        "dock_mount": {"gantry": "flying_gantry",
+                       "fixed": "fixed_gantry"}.get(style),
+        "leveling": leveling,
+        "xy_drive": drive,
+        "xy_motors": motors,
+        "xy_drive_from": drive_from,
+        "z_motors": zs,
+        "mcus": mcus,
+        "probe": probe_name(sections),
+        "heaters": heater,
+        "fans": fans,
+        "removed": sorted(removed),
+        "motion_risk": motion_risk,
+        "clashes": clashes,
+        "changer_found": changer,
+        "duplicates": data["duplicates"],
+        "includes": data["includes"],
+        "ids": ids,
+        "out_of_scope": out_of_scope,
+        "verdict": verdict,
+        "next": next_steps(data, style, verdict),
+    }
+
+
+def next_steps(data, style, verdict):
+    """The commands that follow, in order, for the state this config is in."""
+    convert = ('python "Printer Config Converter/convert_config.py" "{}"'
+               .format(data["base"]))
+    configure = "python configure.py --from-config \"{}\" --out <folder>".format(
+        OUT / "machine.json")
+    steps = [convert, configure, "follow the copy's BUILD_SHEET.txt"]
+    if verdict.startswith("stop: motion"):
+        steps.insert(0, "decide where the extra X/Y motors live before converting "
+                        "(see motion_risk)")
+    if verdict.startswith("stop: a changer"):
+        steps = ["this config already has a toolchanger: do not convert it again"]
+    if style is None:
+        steps.insert(0, "pass --dock-style gantry or fixed to configure.py: this "
+                        "config has no gantry-leveling section to read it from")
+    return steps
+
+
+def sheet_line(value_, ok, warn, bad):
+    return ok if value_ else warn
+
+
+def write_report(data):
+    lines = []
+    add = lines.append
+    add("MACHINE INVENTORY")
+    add("=================")
+    add("")
+    add("Read from: {}".format(data["base"]))
+    add("Files read: {}".format(len(data["files"])))
+    add("")
+    add("Machine")
+    add("  kinematics:     {}{}".format(
+        data["kinematics"],
+        "" if data["kinematics_set"] else " (no [printer] kinematics line)"))
+    add("  XY drive:       {} ({} motors, from {})".format(
+        data["xy_drive"], data["xy_motors"], data["xy_drive_from"]))
+    add("  Z motors:       {}".format(data["z_motors"]))
+    add("  leveling:       {}".format(data["leveling"] or "none found"))
+    add("  dock style:     {}".format(
+        data["dock_style"] or "not detectable: pass --dock-style"))
+    add("  dock mount:     {}".format(data["dock_mount"] or "not detectable"))
+    add("  probe:          {}".format(data["probe"] or "none found"))
+    add("  heaters:        {}   fans: {}".format(data["heaters"], data["fans"]))
+    add("")
+    add("MCUs")
+    for mcu in data["mcus"]:
+        ids = data["ids"].get(mcu, {})
+        add("  [{}]  serial {}   canbus_uuid {}".format(
+            "mcu" if mcu == "mcu" else "mcu " + mcu,
+            ids.get("serial", "n/a"), ids.get("canbus_uuid", "n/a")))
+    add("  (identifiers are reported as set or placeholder, never by value)")
+    add("")
+    add("What the changer replaces")
+    if data["removed"]:
+        for name in data["removed"]:
+            add("  [{}]".format(name))
+    else:
+        add("  nothing: no stock toolhead board found")
+    add("")
+    add("What it keeps")
+    kept = [name for name in data["clashes"] if name not in data["removed"]]
+    add("  every stepper, carriage, endstop and motor section")
+    add("  dock row and offsets: yours to measure (SET_DOCK_ROW)")
+    if kept:
+        add("  sections shared with this package: {} (the converted copy "
+            "comments these out)".format(", ".join(kept)))
+    add("")
+    add("Problems")
+    if data["out_of_scope"]:
+        add("  out of scope: {}".format(data["out_of_scope"]))
+    for name in data["motion_risk"]:
+        add("  motion risk: [{}] would be disabled with the stock toolhead MCU"
+            .format(name))
+    for name in data["duplicates"]:
+        add("  duplicate section: [{}] (Klipper refuses to load)".format(name))
+    if data["changer_found"]:
+        add("  a changer is already installed: {}".format(
+            ", ".join(data["changer_found"])))
+    if not (data["out_of_scope"] or data["motion_risk"] or data["duplicates"]
+            or data["changer_found"]):
+        add("  none found")
+    add("")
+    add("Verdict: {}".format(data["verdict"]))
+    add("")
+    add("Next")
+    for index, step in enumerate(data["next"], 1):
+        add("  {}. {}".format(index, step))
+    add("")
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("source", help="a printer.cfg, or the folder holding it")
+    parser.add_argument("--out", type=Path, default=OUT,
+                        help="where to write the inventory (default: {})".format(OUT))
+    parser.add_argument("--json", action="store_true",
+                        help="print the machine description instead of the summary")
+    args = parser.parse_args(argv)
+
+    source = Path(args.source).expanduser()
+    if not source.exists():
+        raise SystemExit("Not found: {}".format(source))
+    data = analyse(source)
+
+    out = args.out.expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "MACHINE_INVENTORY.txt").write_text(write_report(data), encoding="utf-8")
+    (out / "machine.json").write_text(json.dumps(data, indent=2) + "\n",
+                                     encoding="utf-8")
+
+    if args.json:
+        print(json.dumps(data, indent=2))
+        return 0
+
+    print(write_report(data))
+    print("Written to {}".format(out))
+    if data["verdict"] != "ready":
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

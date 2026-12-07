@@ -344,6 +344,20 @@ def dock_z_label(args):
 SHEET_NAME = "BUILD_SHEET.txt"
 
 
+def load_detection(path):
+    """The machine.json written by Printer Config Converter/inspect_config.py."""
+    path = Path(path).expanduser()
+    if path.is_dir():
+        path = path / "machine.json"
+    if not path.exists():
+        raise SystemExit("--from-config: no machine.json at {}. Run inspect_config.py "
+                         "on the printer config first.".format(path))
+    try:
+        return json.loads(path.read_text(encoding="utf-8")), path
+    except ValueError as error:
+        raise SystemExit("{} is not valid JSON: {}".format(path, error))
+
+
 def write_build_sheet(out, args, style, remaining, argv):
     """One ordered page for the builder, generated from what this run wrote."""
     missing = sorted({name for _, _, name in remaining})
@@ -364,6 +378,20 @@ def write_build_sheet(out, args, style, remaining, argv):
         toolhead_description(board), bus.upper()))
     add("  tools: {}   interface: {}   firmware builds: {}   CAN adapter: {}".format(
         args.tools, args.interface, firmware_count(board), adapter_note(board, bus)))
+    detected = getattr(args, "detected", None)
+    if detected:
+        add("")
+        add("Detected from your config")
+        add("  read: {} ({} file(s))".format(detected.get("source", "?"),
+                                           len(detected.get("files", []))))
+        add("  XY drive: {} ({} motors)   Z motors: {}".format(
+            detected.get("xy_drive", "?"), detected.get("xy_motors", "?"),
+            detected.get("z_motors", "?")))
+        removed = detected.get("removed") or []
+        add("  replaced by the changer: {}".format(
+            ", ".join("[{}]".format(name) for name in removed)
+            if removed else "nothing (no stock toolhead board found)"))
+        add("  kept as it is: every stepper, carriage and endstop")
     add("")
     add("Dock row")
     add("  T0 centre: X{} Y{}   pitch: X{} Y{}   mount: {}".format(
@@ -534,6 +562,11 @@ def main(argv=None):
                         help="print the four builds and what they leave out, then exit")
     parser.add_argument("--wizard", action="store_true",
                         help="ask the build questions on this terminal, then run")
+    parser.add_argument("--from-config", metavar="PATH",
+                        help="machine.json (or the folder holding it) written by "
+                             "Printer Config Converter/inspect_config.py: fills "
+                             "kinematics and dock style from the printer's own "
+                             "config. Explicit flags still win")
     args = parser.parse_args(argv)
     extra_args = list(sys.argv[1:] if argv is None else argv)
 
@@ -550,6 +583,23 @@ def main(argv=None):
     if args.printer not in MACHINES:
         raise SystemExit("Unknown printer {!r}. Known profiles: {}. Run --list-printers "
                          "to see them.".format(args.printer, ", ".join(MACHINES)))
+
+    args.detected = None
+    if args.from_config:
+        detection, detection_path = load_detection(args.from_config)
+        if str(detection.get("verdict", "")).startswith("stop"):
+            raise SystemExit("--from-config: {} ({}). Deal with that first, then run "
+                             "this again.".format(detection["verdict"], detection_path))
+        if detection.get("out_of_scope"):
+            raise SystemExit("--from-config: {} ({}).".format(
+                detection["out_of_scope"], detection_path))
+        args.detected = detection
+        if not args.kinematics and detection.get("kinematics") in KINEMATICS:
+            args.kinematics = detection["kinematics"]
+        if not args.dock_style and detection.get("dock_style") in DOCK_STYLES:
+            args.dock_style = detection["dock_style"]
+        if not args.dock_mount and detection.get("dock_mount") in DOCK_MOUNTS:
+            args.dock_mount = detection["dock_mount"]
 
     board, bus = resolve_wiring(args)
     args.interface = interface_for(board, bus)
@@ -635,6 +685,13 @@ def main(argv=None):
                   firmware_count(board), adapter_note(board, bus)))
     sheet = write_build_sheet(out, args, style, remaining, extra_args)
     print("  build sheet: {}".format(sheet))
+    if args.detected:
+        print("  detected: {} kinematics, dock style {}, XY {} ({} motors) from {}"
+              .format(args.detected.get("kinematics"),
+                      args.detected.get("dock_style") or "unknown",
+                      args.detected.get("xy_drive"),
+                      args.detected.get("xy_motors"),
+                      args.detected.get("source")))
 
     if args.dock_z is None and args.dock_mount != "flying_gantry":
         print("warning: no --dock-z, so the copy has no dock height; run "

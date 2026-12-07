@@ -238,6 +238,25 @@ python configure.py --out ~/yudx-build --interface can --hydra <hydra-uuid> \
   folder beside it as above. The conversion page explains every line it touched:
   [Converting an existing printer](../conversion/README.md).
 
+## Start from the config you already have
+
+Prebuilt, kit or custom build: the intake is the same. Read the printer's own
+config first, then convert and build on top of it. Nothing about the board, the
+drivers or the motors is assumed.
+
+```bash
+python "Printer Config Converter/inspect_config.py" ~/printer_data/config
+python "Printer Config Converter/convert_config.py" ~/printer_data/config --out ~/yudx-copy
+python configure.py --from-config "Printer Config Converter/inspection/machine.json" \
+    --out ~/yudx-build --build b --hydra <hydra-uuid> --toolhead <flylite-uuid>
+```
+
+The first command writes `MACHINE_INVENTORY.txt`: kinematics, AB or four-motor
+XY, Z motors, dock style, exactly which sections the changer replaces, and
+anything that stops the job. The conversion is refused when it would remove a
+stepper with the stock toolhead board. Full page:
+[Start from the config you already have](bring-your-own-config.md).
+
 ## If you have no printer.cfg yet
 
 Building a machine from scratch? Generate the printer side first, then add the

@@ -12,6 +12,7 @@ configure.py installer. No Klipper install is needed.
 import contextlib
 import importlib.util
 import io
+import json
 import re
 import sys
 import tempfile
@@ -36,6 +37,7 @@ orca = load("orca_tools_order", "optional/orca_tools_order.py")
 convert = load("convert_config", "Printer Config Converter/convert_config.py")
 conflicts = load("check_conflicts", "Printer Config Converter/check_conflicts.py")
 configure = load("yudx_configure", "configure.py")
+inspect_config = load("inspect_config", "Printer Config Converter/inspect_config.py")
 
 
 class OrcaToolOrderTests(unittest.TestCase):
@@ -602,6 +604,259 @@ filename: x
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
             self.assertIn("toolhead:gpio22", config)
             self.assertNotIn("__PROBE_PIN__", config)
+
+
+class IntakeTests(unittest.TestCase):
+    """The intake step: read a printer config, say what changes and what stops."""
+
+    AB = """[mcu]
+serial: /dev/serial/by-id/usb-Klipper_stm32f446xx_1234-if00
+
+[mcu toolhead]
+canbus_uuid: 0123456789ab
+
+[printer]
+kinematics: corexy
+
+[stepper_x]
+step_pin: PA0
+
+[stepper_y]
+step_pin: PA1
+
+[stepper_z]
+step_pin: PA2
+
+[stepper_z1]
+step_pin: PA3
+
+[quad_gantry_level]
+gantry_corners: -60,-10
+
+[probe]
+pin: toolhead:gpio0
+
+[extruder]
+step_pin: toolhead:gpio9
+
+[fan]
+pin: toolhead:gpio13
+"""
+
+    AWD = """[mcu]
+serial: /dev/serial/by-id/main
+
+[mcu toolhead]
+canbus_uuid: 0123456789ab
+
+[printer]
+kinematics: generic_cartesian
+
+[stepper a0]
+carriages: carriage_x-carriage_y
+step_pin: PA0
+
+[stepper a1]
+carriages: carriage_x-carriage_y
+step_pin: PA1
+
+[stepper b0]
+carriages: carriage_x+carriage_y
+step_pin: PA2
+
+[stepper b1]
+carriages: carriage_x+carriage_y
+step_pin: PA3
+
+[stepper z]
+step_pin: PA4
+
+[carriage carriage_x]
+endstop_pin: PA5
+
+[carriage carriage_y]
+endstop_pin: PA6
+
+[carriage carriage_z]
+endstop_pin: PA7
+
+[quad_gantry_level]
+gantry_corners: -60,-10
+
+[extruder]
+step_pin: toolhead:gpio9
+"""
+
+    def analyse(self, text, name="printer.cfg"):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / name
+            path.write_text(text, encoding="utf-8")
+            return inspect_config.analyse(path)
+
+    def test_ab_corexy_on_a_flying_gantry(self):
+        data = self.analyse(self.AB)
+        self.assertEqual(data["xy_drive"], "ab")
+        self.assertEqual(data["xy_motors"], 2)
+        self.assertEqual(data["z_motors"], 2)
+        self.assertEqual(data["dock_style"], "gantry")
+        self.assertEqual(data["dock_mount"], "flying_gantry")
+        self.assertIn("extruder", data["removed"])
+        self.assertEqual(data["verdict"], "ready")
+
+    def test_four_motor_corexy_is_read_as_corexy_not_cartesian(self):
+        data = self.analyse(self.AWD)
+        self.assertEqual(data["kinematics_klipper"], "generic_cartesian")
+        self.assertEqual(data["kinematics"], "corexy")
+        self.assertEqual(data["xy_drive"], "awd")
+        self.assertEqual(data["xy_motors"], 4)
+        self.assertEqual(data["z_motors"], 1)
+
+    def test_a_motor_on_the_stock_toolhead_board_is_a_stop(self):
+        text = self.AWD.replace("step_pin: PA1", "step_pin: toolhead:gpio10")
+        data = self.analyse(text)
+        self.assertIn("stepper a1", data["motion_risk"])
+        self.assertTrue(data["verdict"].startswith("stop: motion"))
+
+    def test_a_bed_slinger_is_out_of_scope(self):
+        data = self.analyse(self.AB.replace("kinematics: corexy",
+                                           "kinematics: cartesian"))
+        self.assertIsNotNone(data["out_of_scope"])
+        self.assertEqual(data["verdict"], "out of scope")
+
+    def test_an_existing_changer_is_not_reinstalled(self):
+        data = self.analyse(self.AB + "\n[include toolchanger/*.cfg]\n")
+        self.assertTrue(data["verdict"].startswith("stop: a changer"))
+
+    def test_identifiers_are_never_reported_by_value(self):
+        data = self.analyse(self.AB)
+        report = inspect_config.write_report(data)
+        self.assertNotIn("0123456789ab", report)
+        self.assertIn("placeholder", report)
+        self.assertIn("set", report)
+
+    def test_both_mcus_are_listed(self):
+        data = self.analyse(self.AB)
+        self.assertEqual(data["mcus"], ["mcu", "toolhead"])
+
+
+class ConverterGuardTests(unittest.TestCase):
+    """The converter must never quietly delete a motor."""
+
+    def test_a_motion_section_stops_the_conversion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in"
+            src.mkdir()
+            (src / "printer.cfg").write_text(
+                "[mcu]\nserial: /dev/serial/by-id/main\n\n[mcu toolhead]\n"
+                "canbus_uuid: 0123456789ab\n\n[stepper a1]\n"
+                "step_pin: toolhead:gpio10\n\n[extruder]\n"
+                "step_pin: toolhead:gpio9\n", encoding="utf-8")
+            out = Path(tmp) / "copy"
+            with self.assertRaises(SystemExit) as caught:
+                convert.main([str(src), "--out", str(out)])
+            self.assertIn("stepper a1", str(caught.exception))
+            self.assertFalse(out.exists())
+
+    def test_the_flag_allows_it_after_a_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in"
+            src.mkdir()
+            (src / "printer.cfg").write_text(
+                "[mcu]\nserial: /dev/serial/by-id/main\n\n[mcu toolhead]\n"
+                "canbus_uuid: 0123456789ab\n\n[stepper a1]\n"
+                "step_pin: toolhead:gpio10\n", encoding="utf-8")
+            out = Path(tmp) / "copy"
+            code = convert.main([str(src), "--out", str(out),
+                                 "--allow-motion-removal"])
+            self.assertEqual(code, 0)
+            self.assertTrue((out / "printer.cfg").exists())
+            self.assertIn("Motion sections disabled on request",
+                          (out / "CONVERSION_REPORT.txt").read_text(encoding="utf-8"))
+
+    def test_dry_run_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in"
+            src.mkdir()
+            (src / "printer.cfg").write_text(
+                "[printer]\nkinematics: corexy\n\n[fan]\npin: PA1\n",
+                encoding="utf-8")
+            out = Path(tmp) / "copy"
+            code = convert.main([str(src), "--out", str(out), "--dry-run"])
+            self.assertEqual(code, 0)
+            self.assertFalse(out.exists())
+
+    def test_the_copy_goes_where_it_is_told(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in"
+            src.mkdir()
+            (src / "printer.cfg").write_text(
+                "[printer]\nkinematics: corexy\n", encoding="utf-8")
+            out = Path(tmp) / "elsewhere"
+            code = convert.main([str(src), "--out", str(out), "--dry-run"])
+            self.assertEqual(code, 0)
+            convert.main([str(src), "--out", str(out)])
+            self.assertTrue((out / "printer.cfg").exists())
+
+
+class FromConfigTests(unittest.TestCase):
+    """configure.py reads what inspect_config.py found."""
+
+    def machine_json(self, tmp, **overrides):
+        data = {
+            "source": "somewhere/printer.cfg",
+            "files": ["printer.cfg"],
+            "kinematics": "monolith",
+            "dock_style": "fixed",
+            "dock_mount": "fixed_gantry",
+            "xy_drive": "ab",
+            "xy_motors": 2,
+            "z_motors": 3,
+            "removed": ["extruder"],
+            "verdict": "ready",
+            "out_of_scope": None,
+        }
+        data.update(overrides)
+        path = Path(tmp) / "machine.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return path
+
+    def test_it_fills_the_machine_and_records_the_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp)
+            out = Path(tmp) / "install"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--interface", "direct", "--hydra", HYDRA_ID])
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("variable_dock_mount:              'fixed_gantry'", config)
+        self.assertIn("Detected from your config", sheet)
+        self.assertIn("somewhere/printer.cfg", sheet)
+
+    def test_an_explicit_flag_still_wins(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp)
+            out = Path(tmp) / "install"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--dock-mount", "frame_front_top",
+                            "--interface", "direct", "--hydra", HYDRA_ID])
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+        self.assertIn("variable_dock_mount:              'frame_front_top'", config)
+
+    def test_a_stopped_inventory_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp, verdict="stop: motion sections would be disabled")
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "x"),
+                                "--from-config", str(path)])
+        self.assertIn("stop: motion", str(caught.exception))
+
+    def test_an_out_of_scope_machine_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp, out_of_scope="bed-slingers are out of scope")
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "x"),
+                                "--from-config", str(path)])
+        self.assertIn("out of scope", str(caught.exception))
 
 
 if __name__ == "__main__":
