@@ -119,6 +119,32 @@ jobs:
       - name: Generate test copies of the config
         run: python3 "Virtual Testing/prepare.py"
 
+      # The same package against every CoreXY shape this project covers: two or
+      # four XY motors, gantry or fixed, with each leveling section Klipper
+      # offers. Each runs the smoke test unchanged, so a failure names the shape.
+      - name: Virtual test matrix (AB/AWD x gantry and leveling)
+        run: |
+          set -e
+          python3 "Virtual Testing/variants.py"
+          cd "$HOME/klipper"
+          status=0
+          for test in "$GITHUB_WORKSPACE/Virtual Testing"/variant_*.test; do
+            name=$(basename "$test" .test)
+            set +e
+            "$HOME/klippy-env/bin/python" scripts/test_klippy.py               -d "$GITHUB_WORKSPACE/Virtual Testing/dict" "$test" -v               > "/tmp/$name.log" 2>&1
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ]; then
+              echo "PASS $name"
+            else
+              echo "::error::$name failed in the virtual harness"
+              grep -E -i "error|exception|failed|undefined|expected|invalid|unknown|not defined|could not|cannot|Traceback|Template"                 "/tmp/$name.log" | grep -v "device-tree" | tail -n 10 | cut -c1-220                 | while IFS= read -r line; do echo "::error::$name: $line"; done
+              tail -n 5 "/tmp/$name.log" | cut -c1-220                 | while IFS= read -r line; do echo "::error::$name TAIL: $line"; done
+              status=1
+            fi
+          done
+          exit $status
+
       - name: Run the Klippy config smoke test
         run: |
           cd "$HOME/klipper"
