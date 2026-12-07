@@ -26,21 +26,49 @@ Which firmware each board needs is in
 
 ## Say which printer you have
 
-`--printer` takes the machine you are adding the changer to, or `custom` (the
-default) for a build of your own. It pre-fills the one choice that follows from
-the machine rather than from a measurement - where the docks mount - and prints
-what it set.
+`--printer` takes a machine profile from `machines/printers.json`, or `custom`.
+The profile supplies the one choice that follows from the machine itself - where
+the docks mount - and `--list-printers` prints every profile with its reasoning:
 
-| `--printer` | Machine | Dock mount it presets |
-|---|---|---|
-| `voron-24` | Voron 2.4, Formbot 2.4 kit | `flying_gantry` |
-| `voron-trident` | Voron Trident | `fixed_gantry` |
-| `sv08` | Sovol SV08 | `flying_gantry` |
-| `custom` | your own build, or a converted printer | none - pass `--dock-mount` |
+```bash
+python configure.py --list-printers
+```
 
-Add it to any command below. An explicit `--dock-mount` overrides it, and a name
-it does not know stops with the list. The mount is still your call: the preset
-reads the machine's kinematics, and the row itself is measured in
+| Profile | Machine | Z moves | Dock mount it presets |
+|---|---|---|---|
+| `custom` | your own build, or a printer being converted | your call | none - you pass `--dock-mount` |
+| `voron-24` | Voron 2.4, Formbot 2.4 kit | gantry | `flying_gantry` |
+| `voron-trident` | Voron Trident | bed | `fixed_gantry` |
+| `sv08` | Sovol SV08 | gantry | `flying_gantry` |
+| `corexy-gantry` | CoreXY or CoreXZ with a Z-moving gantry: V-Core 4, VzBot, Mercury One, and their copies | gantry | `flying_gantry` |
+| `corexy-movebed` | CoreXY with a Z-moving bed and a fixed gantry: the Trident class | bed | `fixed_gantry` |
+| `bed-slinger` | Cartesian bed-slinger: Ender 3 and its copies | bed | `fixed_gantry` |
+| `cartesian-gantry` | Cartesian with a Z-moving gantry, as some enclosed bed-slingers have | gantry | `flying_gantry` |
+
+Three named machines and four motion families cover the printers people convert;
+`custom` is the eighth. A name that is not a profile stops with the list of
+profiles, and `--dock-mount` always wins over the profile when you pass both.
+
+### Adding your own printer
+
+One entry, no code. Copy this into `machines/printers.json`, changing the values to
+your machine, and `--printer` accepts it immediately:
+
+```json
+"my-printer": {
+  "label": "RatRig V-Core 4, 500 mm",
+  "kinematics": "corexy",
+  "z_motion": "gantry",
+  "dock_mount": "flying_gantry",
+  "note": "gantry moves in Z, docks ride with it"
+}
+```
+
+`dock_mount` is `flying_gantry`, `fixed_gantry`, `frame_front_top` or `null`; the
+three are described in [Hardware](hardware.md#where-the-docks-can-go).
+
+What no profile decides: the dock row, nozzle offsets, wiper and park positions,
+and the seven pins. The row is measured on the machine in
 [step 8](testers.md#step-by-step).
 
 ## One command per build
