@@ -97,6 +97,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R73 | 2026-12-07 | `v0.1.0-test` | A sample report was filed through the form with dummy values, then closed |
 | R74 | 2026-12-07 | `v0.1.0-test` | Converter run on all three example configs; two bugs found, neither fixed yet |
 | R75 | 2026-12-07 | `v0.1.0-test` | Converter removes any stock toolhead MCU, not only `extra_mcu`, and the tester page says why |
+| R76 | 2026-12-07 | `v0.1.0-test` | One page picks the build and prints its command; the installer no longer writes two toolhead MCUs |
 
 ---
 
@@ -1234,3 +1235,25 @@ Verified: 17 unit tests pass; all three example configs convert with 6, 6 and 20
 changes, zero clashes on re-check, exactly one `[mcu]` left each; the kit-style
 `[mcu EBBCan]` probe now loses the board and all three sections that used its
 pins. Not run on hardware, and no config was booted in Klipper.
+
+## R76 — One page to pick the build, and the installer stopped duplicating an MCU (2026-12-07, no tag move)
+
+Choosing between the combinations meant reading the wiring schemes, the firmware
+page and the install steps and assembling them yourself. `docs/start.md` now does
+that: two questions, four builds (direct wiring; Fly Lite with everything on CAN;
+Fly Lite on CAN with the Hydra on USB; all USB), the parts each one adds, the
+firmware builds it needs, and one `configure.py` command per build. It says which
+seven pins are still to fill, and gives the command that finishes them. It is
+linked from `README.md`, the tester page and the converter page.
+
+Testing the command before writing it down found a real fault: `configure.py`
+replaced the `[mcu Hydra]` block but left the template's `[mcu toolhead]` in place,
+so every CAN, USB and mixed copy came out with two `[mcu toolhead]` sections - a
+duplicate Klipper refuses to load. The toolhead block is now removed first and the
+new text inserted after it; direct wiring still writes no toolhead block at all.
+Two unit tests cover the counts.
+
+Verified: 19 unit tests pass; the four interfaces write one `[mcu Hydra]`, and one
+`[mcu toolhead]` except direct, with no `__TOOLHEAD_CAN_UUID__` left; a direct run
+given the seven pins exits 0 and says "No placeholders left"; every relative link
+on the new page resolves. Not run on hardware.
