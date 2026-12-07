@@ -124,6 +124,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R103 | 2026-12-07 | this entry | The start page asks four questions answerable off the user's own hardware instead of listing products, and `--toolhead-board can` names any CAN board on the carriage, so no build needs a Fly Lite |
 | R104 | 2026-12-07 | this entry | The converter now removes the stock extruder's driver block and anything that only existed for it, and re-reads its own output before writing: a copy that still names a removed board is refused |
 | R105 | 2026-12-07 | this entry | One twelve-step manual in plain language: the tester page opens with what you need and the checklist, and the README uses the same numbering instead of a second list |
+| R106 | 2026-12-07 | this entry | The frozen test build and `main` run on the same three printers: `main` removes the two sections the tag leaves live, needs 1 or 6 typed pins instead of 7, and writes a build sheet |
 
 ---
 
@@ -2141,3 +2142,41 @@ Verified: every anchor both pages link still resolves (`#back-up-first`,
 `testers.md#8-find-where-the-docks-are`); no remaining reference to the removed
 milestones section; 110 unit tests still pass. Not verified: how the page reads
 to someone who has never used a terminal - that needs a reader.
+
+## R106 - The frozen build against main, on three printers (test record, 2026-12-07)
+
+The same three tracked configs through `v0.1.0-test` (the build testers
+downloaded) and `main`, each through its own path: the tag's converter then
+`configure.py --interface can`; main's `inspect_config.py` ->
+`convert_config.py` -> `configure.py --from-config`. Same wiring (build B), same
+Hydra and toolhead IDs, no `--pin` in any run.
+
+| Printer | Version | Sections removed | Left live that should not be | Pins to type | Build sheet |
+|---|---|---|---|---|---|
+| Voron 2.4 (Octopus) | `v0.1.0-test` | 5 | `[tmc2209 extruder]` | 7 | none |
+| Voron 2.4 (Octopus) | `main` | 6 | none | 1 (`__PROBE_PIN__`) | yes |
+| Trident (Octopus) | `v0.1.0-test` | 5 | `[tmc2209 extruder]` | 7 | none |
+| Trident (Octopus) | `main` | 6 | none | 1 (`__PROBE_PIN__`) | yes |
+| SV08 (stock) | `v0.1.0-test` | 19 | `[resonance_tester]` | 7 | none |
+| SV08 (stock) | `main` | 19 | none | 6 | yes |
+
+What the difference is:
+
+- the tag keeps a live `[tmc2209 extruder]` when the extruder driver is on the
+  mainboard, and a `[resonance_tester]` whose accelerometer it just removed. Both
+  are fixed on `main` (R104);
+- the tag's converter ignores `--out` and always writes its own `converted/`
+  folder, so two runs overwrite each other (fixed on `main`, R89);
+- `main` applies the pins the donor freed, so a Voron needs one typed pin instead
+  of seven, and writes `BUILD_SHEET.txt` (R100, R101) where the tag writes none;
+- both versions exit 2 until the remaining pins are supplied, as documented.
+
+Testers on `v0.1.0-test` will meet the first two with their own configs. Whether
+that earns a `v0.1.1-test` tag is a release decision, and it was not taken here.
+
+The three fixtures are mainboard-wired Octopus machines, so `main` chose build A
+for both Vorons and build B for the SV08, whose stock toolhead sits on
+`extra_mcu`. Verified: six runs on the Windows host with Python 3.15, reading
+each converted copy and each configure log; the run outputs are not committed.
+Not verified: whether either converted copy loads in Klipper - that needs the
+virtual harness pointed at a converted donor, not the package smoke test.
