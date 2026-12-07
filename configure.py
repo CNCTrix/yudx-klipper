@@ -60,6 +60,10 @@ canbus_uuid: {toolhead}
 DIRECT_BLOCKS = """[mcu Hydra]
 canbus_uuid: {hydra}
 """
+# Direct wiring with the Hydra on USB: no toolhead board, so no second block.
+DIRECT_USB_BLOCKS = """[mcu Hydra]
+serial: {hydra}
+"""
 
 MCU_BLOCK = re.compile(
     r"^\[mcu Hydra\][\s\S]*?(?=^\[|\Z)", re.MULTILINE
@@ -141,7 +145,108 @@ def build_mcu(interface, hydra, toolhead):
         return USB_BLOCKS.format(hydra=hydra, toolhead=toolhead)
     if interface == "mixed":
         return MIXED_BLOCKS.format(hydra=hydra, toolhead=toolhead)
+    if interface == "direct_usb":
+        return DIRECT_USB_BLOCKS.format(hydra=hydra)
     return DIRECT_BLOCKS.format(hydra=hydra)
+
+
+
+# "Pick your build" offers three choices - the toolhead board, the Hydra bus and
+# the host - and the four numbered builds are only combinations of the first two.
+# The tool implements the choices, so every combination works, including the two
+# the four builds leave out (no toolhead board with a USB Hydra, and a USB
+# toolhead board on a CAN Hydra).
+TOOLHEAD_BOARDS = {
+    "none": "no board: the YUDX extruder is wired to the mainboard",
+    "flylite": "Mellow Fly Lite on the carriage",
+    "usb": "a USB toolhead board (not the Fly Lite)",
+}
+HYDRA_BUSES = ("can", "usb")
+BUILDS = {
+    "a": ("none", "can", "A - direct wiring, Hydra on CAN"),
+    "b": ("flylite", "can", "B - Fly Lite and Hydra both on CAN"),
+    "c": ("flylite", "usb", "C - Fly Lite on CAN, Hydra on USB"),
+    "d": ("usb", "usb", "D - Hydra and toolhead board both on USB"),
+}
+INTERFACE_WIRING = {
+    "can": ("flylite", "can"),
+    "usb": ("usb", "usb"),
+    "mixed": ("flylite", "usb"),
+    "direct": ("none", "can"),
+}
+
+
+def resolve_wiring(args):
+    """The three choices, a build letter, or --interface, whichever was given."""
+    if args.toolhead_board or args.hydra_bus:
+        return args.toolhead_board or "flylite", args.hydra_bus or "can"
+    if args.build:
+        return BUILDS[args.build][0], BUILDS[args.build][1]
+    return INTERFACE_WIRING[args.interface]
+
+
+def interface_for(board, bus):
+    if bus == "can":
+        return "direct" if board == "none" else "can"
+    if board == "none":
+        return "direct_usb"
+    return "mixed" if board == "flylite" else "usb"
+
+
+def toolhead_slot(board, bus):
+    """Which bus the toolhead board sits on, or None when there is no board."""
+    if board == "none":
+        return None
+    if bus == "usb" and board == "flylite":
+        return "can"
+    return bus
+
+
+def build_label(board, bus):
+    for letter, (known_board, known_bus, label) in BUILDS.items():
+        if (known_board, known_bus) == (board, bus):
+            return label
+    return "custom wiring - {} with the Hydra on {}".format(board, bus.upper())
+
+
+def toolhead_description(board):
+    return TOOLHEAD_BOARDS[board]
+
+
+def adapter_note(board, bus):
+    if bus == "can":
+        if board == "flylite":
+            return "UTOC-1 (it also feeds the Fly Lite 24 V)"
+        return "UTOC-1 or U2C"
+    if board == "flylite":
+        return "U2C, for the toolhead only"
+    return "none"
+
+
+def firmware_count(board):
+    return 2 if board == "none" else 3
+
+
+def check_ids(args, board, bus):
+    """Refuse an ID in the wrong form before it reaches the configs."""
+    wanted = [("--hydra", args.hydra, bus)]
+    slot = toolhead_slot(board, bus)
+    if slot:
+        wanted.append(("--toolhead", args.toolhead, slot))
+    for flag, value, kind in wanted:
+        if value.startswith("__"):
+            continue
+        if kind == "can" and not re.fullmatch(r"[0-9a-fA-F]{12}", value):
+            raise SystemExit(
+                "{} expects a 12-character CAN UUID, got {!r}. What "
+                "canbus_query.py can0 prints, for example 1a2b3c4d5e6f.".format(
+                    flag, value))
+        if kind == "usb" and "/" not in value:
+            raise SystemExit(
+                "{} expects the USB path on this bus, got {!r}. What ls "
+                "/dev/serial/by-id/ prints, for example "
+                "/dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00.".format(
+                    flag, value))
 
 
 def apply_config(text, args):
@@ -242,10 +347,7 @@ SHEET_NAME = "BUILD_SHEET.txt"
 def write_build_sheet(out, args, style, remaining, argv):
     """One ordered page for the builder, generated from what this run wrote."""
     missing = sorted({name for _, _, name in remaining})
-    toolhead = "none, direct wiring" if args.interface == "direct" else "Mellow Fly Lite"
-    builds = 2 if args.interface == "direct" else 3
-    adapter = ("none" if args.interface in ("usb", "direct")
-               else "UTOC-1 or U2C (the host has no CAN)")
+    board, bus = args.board, args.bus
     lines = []
     add = lines.append
     title = "YUDX {}-tool changer - build sheet".format(args.tools)
@@ -257,9 +359,11 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("Machine")
     add("  kinematics: {}   dock style: {}   dock mount: {}".format(
         args.kinematics or "corexy", style or "not set", args.dock_mount))
-    add("  tools: {}   interface: {}   toolhead board: {}".format(
-        args.tools, args.interface, toolhead))
-    add("  firmware builds: {}   CAN adapter: {}".format(builds, adapter))
+    add("  build: {}".format(build_label(board, bus)))
+    add("  toolhead board: {}   Hydra bus: {}".format(
+        toolhead_description(board), bus.upper()))
+    add("  tools: {}   interface: {}   firmware builds: {}   CAN adapter: {}".format(
+        args.tools, args.interface, firmware_count(board), adapter_note(board, bus)))
     add("")
     add("Dock row")
     add("  T0 centre: X{} Y{}   pitch: X{} Y{}   mount: {}".format(
@@ -297,6 +401,73 @@ def write_build_sheet(out, args, style, remaining, argv):
     path = Path(out) / SHEET_NAME
     path.write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
     return path
+
+
+def print_builds():
+    print("The four builds from docs/start.md, and the two choices behind them")
+    print("")
+    for letter in ("a", "b", "c", "d"):
+        board, bus, label = BUILDS[letter]
+        print("  {}   toolhead board: {:<8} Hydra: {:<3}  {}".format(
+            letter.upper(), board, bus.upper(), label))
+    print("")
+    print("Any other combination works too, with --toolhead-board none|flylite|usb")
+    print("and --hydra-bus can|usb. That covers no board with a USB Hydra, and a")
+    print("USB toolhead board on a CAN Hydra, which the four builds leave out.")
+
+
+def run_wizard(args):
+    """Ask the three build questions. Enter keeps the value in brackets."""
+    if not sys.stdin.isatty():
+        raise SystemExit("--wizard needs an interactive terminal; pass the flags "
+                         "instead (python configure.py --help)")
+
+    def ask(prompt, default):
+        print("{} [{}]: ".format(prompt, default), end="")
+        reply = sys.stdin.readline().strip()
+        return reply or str(default)
+
+    print("YUDX build wizard - three questions, then one folder.")
+    print("")
+    machine = ask("machine: corexy, monolith, or a name from --list-printers",
+                  args.kinematics or "corexy")
+    if machine in MACHINES:
+        args.printer = machine
+    elif machine in KINEMATICS:
+        args.kinematics = machine
+    else:
+        raise SystemExit("Unknown machine {!r}; use corexy, monolith or a name "
+                         "from --list-printers".format(machine))
+    style = ask("docks: gantry (ride the Z gantry) or fixed (moving Z bed)",
+                args.dock_style or "gantry")
+    if style not in DOCK_STYLES:
+        raise SystemExit("Dock style must be gantry or fixed, got {!r}".format(style))
+    args.dock_style = style
+    build = ask("wiring: A direct/CAN, B Fly Lite+CAN, C Fly Lite CAN/Hydra USB, "
+                "D both USB", args.build or "b").lower()
+    if build not in BUILDS:
+        raise SystemExit("Build must be one of {}, got {!r}".format(
+            ", ".join(letter.upper() for letter in BUILDS), build))
+    args.build = build
+    board, bus = BUILDS[build][0], BUILDS[build][1]
+    wanted = [("Hydra", "CAN UUID (canbus_query.py can0)" if bus == "can"
+               else "USB path (ls /dev/serial/by-id/)")]
+    slot = toolhead_slot(board, bus)
+    if slot:
+        wanted.append(("toolhead board", "CAN UUID" if slot == "can" else "USB path"))
+    for name, description in wanted:
+        current = args.hydra if name == "Hydra" else args.toolhead
+        value = ask("{} {}".format(name, description),
+                    "leave blank" if current.startswith("__") else current)
+        if value != "leave blank":
+            if name == "Hydra":
+                args.hydra = value
+            else:
+                args.toolhead = value
+    if args.out is None:
+        args.out = Path(ask("output folder", "~/yudx-build")).expanduser()
+    print("")
+    return args
 
 
 def main(argv=None):
@@ -350,17 +521,39 @@ def main(argv=None):
                         help="fill __NAME__ with VALUE, e.g. --pin PROBE_PIN=toolhead:gpio22")
     parser.add_argument("--force", action="store_true",
                         help="overwrite --out if it already exists")
+    parser.add_argument("--build", type=str.lower, choices=tuple(BUILDS),
+                        help="a wiring build from docs/start.md: a (direct, Hydra "
+                             "CAN), b (Fly Lite and Hydra on CAN), c (Fly Lite on "
+                             "CAN, Hydra on USB), d (both USB)")
+    parser.add_argument("--toolhead-board", choices=tuple(TOOLHEAD_BOARDS),
+                        help="what sits on the carriage: none, flylite or usb. "
+                             "Wins over --build and --interface")
+    parser.add_argument("--hydra-bus", choices=HYDRA_BUSES,
+                        help="can or usb. Wins over --build and --interface")
+    parser.add_argument("--list-builds", action="store_true",
+                        help="print the four builds and what they leave out, then exit")
+    parser.add_argument("--wizard", action="store_true",
+                        help="ask the build questions on this terminal, then run")
     args = parser.parse_args(argv)
     extra_args = list(sys.argv[1:] if argv is None else argv)
 
+    if args.list_builds:
+        print_builds()
+        return 0
     if args.list_printers:
         print_machines()
         return 0
+    if args.wizard:
+        run_wizard(args)
     if args.out is None:
         parser.error("--out is required")
     if args.printer not in MACHINES:
         raise SystemExit("Unknown printer {!r}. Known profiles: {}. Run --list-printers "
                          "to see them.".format(args.printer, ", ".join(MACHINES)))
+
+    board, bus = resolve_wiring(args)
+    args.interface = interface_for(board, bus)
+    args.board, args.bus = board, bus
 
     machine = MACHINES[args.printer]
     style = args.dock_style or machine.get("style")
@@ -401,8 +594,9 @@ def main(argv=None):
     if unknown:
         raise SystemExit("Unknown --pin name(s): {}. Known names: {}".format(
             ", ".join(unknown), ", ".join(sorted(known))))
+    check_ids(args, board, bus)
 
-    boards = ["Hydra"] if args.interface == "direct" else ["Hydra", "toolhead"]
+    boards = ["Hydra"] if args.board == "none" else ["Hydra", "toolhead"]
     stale = [name for name, value in
              (("Hydra", args.hydra), ("toolhead", args.toolhead))
              if name in boards and value.startswith("__")]
@@ -436,11 +630,9 @@ def main(argv=None):
               args.printer, args.interface, args.tools, args.dock_mount,
               args.dock_x, args.dock_y, dock_z_label(args),
               args.pitch, args.pitch_y))
-    toolhead_board = "none, direct wiring" if args.interface == "direct" else "Mellow Fly Lite"
-    adapter = ("none" if args.interface in ("usb", "direct")
-               else "UTOC-1 or U2C (the host has no CAN)")
-    print("  build: toolhead board: {}; firmware builds: {}; CAN adapter: {}".format(
-        toolhead_board, 2 if args.interface == "direct" else 3, adapter))
+    print("  build: {}; toolhead board: {}; firmware builds: {}; CAN adapter: {}"
+          .format(build_label(board, bus), toolhead_description(board),
+                  firmware_count(board), adapter_note(board, bus)))
     sheet = write_build_sheet(out, args, style, remaining, extra_args)
     print("  build sheet: {}".format(sheet))
 

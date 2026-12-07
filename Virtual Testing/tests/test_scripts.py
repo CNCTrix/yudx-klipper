@@ -12,11 +12,17 @@ configure.py installer. No Klipper install is needed.
 import contextlib
 import importlib.util
 import io
+import re
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+HYDRA_ID = "0123456789ab"
+TOOLHEAD_ID = "89abcdef0123"
 
 
 def load(module_name, relative_path):
@@ -182,7 +188,21 @@ class ConflictTests(unittest.TestCase):
         self.assertEqual(includes[0][1], "../generated/*.cfg")
 
 
+class _FakeStdin:
+    """A terminal that answers with prepared lines."""
+
+    def __init__(self, lines):
+        self.lines = list(lines)
+
+    def isatty(self):
+        return True
+
+    def readline(self):
+        return self.lines.pop(0) if self.lines else ""
+
+
 class ConfigureTests(unittest.TestCase):
+
     def test_every_machine_profile_is_listed(self):
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
@@ -240,7 +260,7 @@ class ConfigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "trident"
             configure.main(["--out", str(out), "--printer", "voron-trident",
-                            "--interface", "direct", "--hydra", "abc"])
+                            "--interface", "direct", "--hydra", HYDRA_ID])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
         self.assertIn("variable_dock_mount:              'fixed_gantry'", config)
 
@@ -249,7 +269,7 @@ class ConfigureTests(unittest.TestCase):
             out = Path(tmp) / "trident"
             configure.main(["--out", str(out), "--printer", "voron-trident",
                             "--dock-mount", "frame_front_top",
-                            "--interface", "direct", "--hydra", "abc"])
+                            "--interface", "direct", "--hydra", HYDRA_ID])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
         self.assertIn("variable_dock_mount:              'frame_front_top'", config)
 
@@ -257,7 +277,7 @@ class ConfigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "mine"
             configure.main(["--out", str(out), "--printer", "custom",
-                            "--interface", "direct", "--hydra", "abc"])
+                            "--interface", "direct", "--hydra", HYDRA_ID])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
         self.assertIn("variable_dock_mount:              'frame_front_top'", config)
 
@@ -266,8 +286,8 @@ class ConfigureTests(unittest.TestCase):
             out = Path(tmp) / "build"
             configure.main(["--out", str(out), "--printer", "custom",
                             "--kinematics", "corexy", "--dock-style", "gantry",
-                            "--interface", "can", "--hydra", "abc",
-                            "--toolhead", "def"])
+                            "--interface", "can", "--hydra", HYDRA_ID,
+                            "--toolhead", TOOLHEAD_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("kinematics: corexy", sheet)
         self.assertIn("dock mount: flying_gantry", sheet)
@@ -288,7 +308,7 @@ class ConfigureTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp:
                 out = Path(tmp) / "mine"
                 configure.main(["--out", str(out), "--printer", "custom",
-                                "--interface", "direct", "--hydra", "abc"] + extra)
+                                "--interface", "direct", "--hydra", HYDRA_ID] + extra)
                 config = (out / "00_config.cfg").read_text(encoding="utf-8")
             self.assertIn("variable_dock_mount:              '{}'".format(expected),
                           config, extra)
@@ -297,7 +317,7 @@ class ConfigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
                 configure.main(["--out", str(Path(tmp) / "x"), "--interface", "direct",
-                                "--hydra", "abc", "--pin", "PROBE_PNI=toolhead:gpio22"])
+                                "--hydra", HYDRA_ID, "--pin", "PROBE_PNI=toolhead:gpio22"])
         message = str(caught.exception)
         self.assertIn("PROBE_PNI", message)
         self.assertIn("PROBE_PIN", message)
@@ -306,7 +326,7 @@ class ConfigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
                 configure.main(["--out", str(Path(tmp) / "x"), "--interface", "direct",
-                                "--hydra", "abc", "--pin", "PROBE_PIN=a",
+                                "--hydra", HYDRA_ID, "--pin", "PROBE_PIN=a",
                                 "--pin", "PROBE_PIN=b"])
         self.assertIn("twice", str(caught.exception))
 
@@ -314,7 +334,7 @@ class ConfigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
                 configure.main(["--out", str(Path(tmp) / "x"), "--interface", "direct",
-                                "--hydra", "abc", "--pin", "PROBE_PIN="])
+                                "--hydra", HYDRA_ID, "--pin", "PROBE_PIN="])
         self.assertIn("has no value", str(caught.exception))
 
     def test_a_bad_pin_does_not_replace_the_previous_copy(self):
@@ -325,7 +345,7 @@ class ConfigureTests(unittest.TestCase):
             marker.write_text("filled in by hand", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 configure.main(["--out", str(out), "--force", "--interface", "direct",
-                                "--hydra", "abc", "--pin", "NOPE=x"])
+                                "--hydra", HYDRA_ID, "--pin", "NOPE=x"])
             self.assertEqual(marker.read_text(encoding="utf-8"), "filled in by hand")
 
     def test_out_that_is_a_file_is_refused_without_a_traceback(self):
@@ -334,7 +354,7 @@ class ConfigureTests(unittest.TestCase):
             target.write_text("x", encoding="utf-8")
             with self.assertRaises(SystemExit) as caught:
                 configure.main(["--out", str(target), "--force",
-                                "--interface", "direct", "--hydra", "abc"])
+                                "--interface", "direct", "--hydra", HYDRA_ID])
             self.assertTrue(target.exists())
         self.assertIn("needs a directory", str(caught.exception))
 
@@ -342,14 +362,14 @@ class ConfigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
                 configure.main(["--out", str(Path(tmp) / "x"), "--tools", "9",
-                                "--interface", "direct", "--hydra", "abc"])
+                                "--interface", "direct", "--hydra", HYDRA_ID])
         self.assertIn("1..8", str(caught.exception))
 
     def test_pitch_must_be_positive(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
                 configure.main(["--out", str(Path(tmp) / "x"), "--pitch", "0",
-                                "--interface", "direct", "--hydra", "abc"])
+                                "--interface", "direct", "--hydra", HYDRA_ID])
         self.assertIn("greater than 0", str(caught.exception))
 
     def test_flying_gantry_ignores_the_dock_height(self):
@@ -367,10 +387,95 @@ class ConfigureTests(unittest.TestCase):
             out = Path(tmp) / "build"
             configure.main(["--out", str(out), "--tools", "4",
                             "--dock-style", "gantry", "--interface", "direct",
-                            "--hydra", "abc"])
+                            "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("YUDX 4-tool changer", sheet)
         self.assertIn("height: not used", sheet)
+
+    def test_build_letters_choose_the_mcu_blocks(self):
+        cases = {
+            "a": (1, None, "canbus_uuid: " + HYDRA_ID),
+            "b": (2, "canbus_uuid: " + TOOLHEAD_ID, "canbus_uuid: " + HYDRA_ID),
+            "c": (2, "canbus_uuid: " + TOOLHEAD_ID, "serial: /dev/serial/by-id/usb-Hydra"),
+            "d": (2, "serial: /dev/serial/by-id/usb-Board", "serial: /dev/serial/by-id/usb-Hydra"),
+        }
+        for letter, (count, toolhead_line, hydra_line) in cases.items():
+            argv = ["--build", letter, "--hydra", HYDRA_ID]
+            if letter == "b":
+                argv += ["--toolhead", TOOLHEAD_ID]
+            if letter in ("c", "d"):
+                argv = ["--build", letter,
+                        "--hydra", "/dev/serial/by-id/usb-Hydra-if00"]
+            if letter == "c":
+                argv += ["--toolhead", TOOLHEAD_ID]
+            if letter == "d":
+                argv += ["--toolhead", "/dev/serial/by-id/usb-Board-if00"]
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "build"
+                configure.main(["--out", str(out)] + argv)
+                config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            self.assertEqual(len(re.findall(r"(?m)^\[mcu", config)), count, letter)
+            self.assertIn(hydra_line, config, letter)
+            if toolhead_line:
+                self.assertIn(toolhead_line, config, letter)
+
+    def test_board_and_bus_cover_the_combinations_left_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "no-board-usb"
+            configure.main(["--out", str(out), "--toolhead-board", "none",
+                            "--hydra-bus", "usb",
+                            "--hydra", "/dev/serial/by-id/usb-Hydra-if00"])
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r"(?m)^\[mcu", config)), 1)
+        self.assertIsNone(re.search(r"(?m)^\[mcu toolhead\]", config))
+        self.assertIn("serial: /dev/serial/by-id/usb-Hydra-if00", config)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "usb-board-can"
+            configure.main(["--out", str(out), "--toolhead-board", "usb",
+                            "--hydra-bus", "can", "--hydra", HYDRA_ID,
+                            "--toolhead", TOOLHEAD_ID])
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r"(?m)^\[mcu", config)), 2)
+        self.assertIn("canbus_uuid: " + TOOLHEAD_ID, config)
+
+    def test_an_id_in_the_wrong_form_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "one"), "--build", "c",
+                                "--hydra", HYDRA_ID])
+            self.assertIn("/dev/serial/by-id/", str(caught.exception))
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "two"), "--build", "a",
+                                "--hydra", "/dev/serial/by-id/usb-Hydra-if00"])
+            self.assertIn("CAN UUID", str(caught.exception))
+
+    def test_wizard_asks_and_applies_the_answers(self):
+        answers = ["monolith", "fixed", "c", "/dev/serial/by-id/usb-Hydra-if00",
+                   TOOLHEAD_ID]
+        fake = _FakeStdin([answer + chr(10) for answer in answers])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "wizard"
+            real = sys.stdin
+            sys.stdin = fake
+            try:
+                configure.main(["--wizard", "--out", str(out)])
+            finally:
+                sys.stdin = real
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("variable_dock_mount:              'fixed_gantry'", config)
+        self.assertIn("serial: /dev/serial/by-id/usb-Hydra-if00", config)
+        self.assertIn("canbus_uuid: " + TOOLHEAD_ID, config)
+        self.assertIn("C - Fly Lite on CAN, Hydra on USB", sheet)
+
+    def test_list_builds_names_the_four(self):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            self.assertEqual(configure.main(["--list-builds"]), 0)
+        printed = buffer.getvalue()
+        for letter in "ABCD":
+            self.assertIn(letter, printed)
 
     def test_one_mcu_block_per_board(self):
         base = """[mcu Hydra]
@@ -464,12 +569,12 @@ filename: x
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "install"
             code = configure.main([
-                "--out", str(out), "--interface", "direct", "--hydra", "abc",
+                "--out", str(out), "--interface", "direct", "--hydra", HYDRA_ID,
                 "--tools", "8", "--dock-x", "10", "--dock-y", "200",
             ])
             self.assertEqual(code, 2)  # pins still missing
             code = configure.main([
-                "--out", str(out), "--interface", "direct", "--hydra", "abc",
+                "--out", str(out), "--interface", "direct", "--hydra", HYDRA_ID,
                 "--force",
                 "--pin", "PROBE_PIN=toolhead:gpio22",
                 "--pin", "PART_FAN_PIN=toolhead:gpio13",
