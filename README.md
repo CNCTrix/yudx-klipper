@@ -37,6 +37,10 @@ budget, CAN discovery and wiring, dock alignment, the latch, nozzle offsets,
 tool-change timing and the print flow. Those are tracked in
 [issues #4-#7](https://github.com/CNCTrix/yudx-klipper/issues).
 
+**Scope:** CoreXY only, with two XY motors (AB) or four (AWD); Monolith is the
+CoreXY variant of the same job. Cartesian, CoreXZ and delta machines are not
+adapted - the intake refuses one and says why.
+
 Klipper version: developed against Klipper master. The harness here used commit
 `e6c3e65` (2026-11-27); CI clones the tip of master on every run. No minimum
 version has been established, so if a macro fails in a way this package does not

@@ -1188,7 +1188,9 @@ def main(argv=None):
     parser.add_argument("--list-mainboards", action="store_true",
                         help="print the board pin tables and where they come from")
     parser.add_argument("--kinematics", choices=KINEMATICS,
-                        help="with --printer custom: corexy or monolith")
+                        help="with --printer custom: corexy (AB, two XY motors, "
+                             "or AWD, four) or monolith. Those are the motions "
+                             "this package adapts")
     parser.add_argument("--dock-style", choices=tuple(DOCK_STYLES),
                         help="gantry (docks ride the gantry that moves in Z) or "
                              "fixed (fixed gantry, bed moves in Z). Overrides the "

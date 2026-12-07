@@ -878,6 +878,17 @@ step_pin: toolhead:gpio9
         self.assertIsNotNone(data["out_of_scope"])
         self.assertEqual(data["verdict"], "out of scope")
 
+    def test_the_scope_names_two_and_four_motor_corexy(self):
+        data = self.analyse(self.AB.replace("kinematics: corexy",
+                                           "kinematics: cartesian"))
+        self.assertIn("AB (2 XY motors) or AWD (4)", data["out_of_scope"])
+
+    def test_a_missing_kinematics_line_is_not_called_cartesian(self):
+        data = self.analyse(self.AB.replace("kinematics: corexy\n", ""))
+        self.assertEqual(data["verdict"], "out of scope")
+        self.assertIn("kinematics: corexy", data["out_of_scope"])
+        self.assertNotIn("Cartesian", data["out_of_scope"])
+
     def test_an_existing_changer_is_not_reinstalled(self):
         data = self.analyse(self.AB + "\n[include toolchanger/*.cfg]\n")
         self.assertTrue(data["verdict"].startswith("stop: a changer"))

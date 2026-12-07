@@ -121,7 +121,8 @@ python configure.py --list-printers
 Monolith is the Monolith3D gantry platform, which LDO sells as milled kits for a
 V2.4 frame and a Trident frame, so it appears in both columns. Bed-slingers,
 CoreXZ and delta machines are out of scope: the changer needs a CoreXY or Monolith
-gantry with either the gantry moving in Z or the bed doing it.
+gantry with either the gantry moving in Z or the bed doing it. Both AB (two XY
+motors) and AWD (four) are the same package; nothing here cares which.
 
 The file is validated as it loads: a kinematics outside `corexy` and `monolith`, a
 style outside `gantry` and `fixed`, or a mount that disagrees with the style stops

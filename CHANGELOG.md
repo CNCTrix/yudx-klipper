@@ -127,6 +127,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R106 | 2026-12-07 | this entry | The frozen test build and `main` run on the same three printers: `main` removes the two sections the tag leaves live, needs 1 or 6 typed pins instead of 7, and writes a build sheet |
 | R107 | 2026-12-07 | this entry | The intake reports every value your own sections state and the build keeps the ones that are yours - nozzle, filament, microsteps, temperature and extrude limits - instead of the reference defaults |
 | R108 | 2026-12-07 | this entry | A 31-combination sweep of generated printers (wiring, docks, AWD, split configs, probes, drivers, boards, tool counts) plus every `--printer` preset: all reach a finished copy |
+| R109 | 2026-12-07 | this entry | The scope is stated and enforced as CoreXY only, AB (2 XY motors) or AWD (4); a config with no kinematics line is reported as missing instead of being called Cartesian |
 
 ---
 
@@ -2255,3 +2256,29 @@ What the sweep found that is not a bug but is worth knowing:
   untracked machine config was read, and nothing was loaded by Klipper: the
   copy is checked by the converter's own pass and by `check_conflicts.py`, not by
   a real `Config Check`. Not verified: heat, motion, CAN, fuses, docking.
+
+## R109 - CoreXY only, AB or AWD, said the same way everywhere (`inspect_config.py`, 2026-12-07)
+
+The scope was already enforced - R80 dropped Cartesian, CoreXZ and delta from the
+catalogue - but the intake said it badly. A config with no `[printer] kinematics`
+line defaulted to `cartesian` and was refused as "a Cartesian machine, and
+bed-slingers are out of scope", which tells a CoreXY owner that their frame is a
+bed-slinger and never says what the package does adapt.
+
+- **No guessed motion.** A missing line is now `unspecified`, and the report says
+  so: no `[printer] kinematics` line, this package adapts CoreXY only, add
+  `kinematics: corexy` if that is what the frame is. Nothing is inferred from
+  stepper names, because a CoreXY and a Cartesian both have `[stepper_x]` and
+  `[stepper_y]`.
+- **The refusal names the supported scope**: "CoreXY is the only motion adapted
+  here: AB (2 XY motors) or AWD (4), Monolith included. This config says
+  kinematics: <what it says>".
+- **Same words at the entry points.** `README.md` states the scope under Status,
+  `docs/start.md` says AB and AWD are the same package, and
+  `docs/bring-your-own-config.md` names a Cartesian, a CoreXZ and a delta when it
+  lists what is refused. `--kinematics` help says corexy is AB or AWD.
+
+Verified: the three fixtures still read `ready`; `kinematics: cartesian` and a
+config with the line removed are both refused with the new text and no mention of
+"Cartesian" in the missing-line case; 117 unit tests pass (2 new); the 31-run
+variable matrix from R108 is still 31/31. Not verified: hardware, as before.

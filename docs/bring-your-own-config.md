@@ -95,7 +95,8 @@ offered, not applied: check nothing else uses them first. It also accepts a bund
 from `CNCTrix/corexy-klipper-config-gen`, so a generated machine feeds the same
 intake without emitting `printer.cfg` first. Explicit flags still win. An inventory
 that stopped (motion risk, a changer already installed) or an out-of-scope
-machine (a bed-slinger, a delta) is refused here too.
+machine (a Cartesian, a CoreXZ or a delta) is refused here too. CoreXY with two
+XY motors (AB) or four (AWD) is the whole scope.
 
 What it still does not decide, because only your machine can: dock row, dock
 height, nozzle offsets, wiper points, park coordinates. Those are step 8 and 9 of

@@ -323,7 +323,12 @@ def analyse(source):
     data = read_sections(source)
     sections = data["sections"]
     printer = sections.get("printer", "")
-    kinematics = (value(printer, "kinematics") or "cartesian").lower()
+    # CoreXY is the only motion adapted here, with two XY motors (AB) or four
+    # (AWD). A missing line is reported as missing rather than assumed to be
+    # Cartesian: guessing "cartesian" told a CoreXY owner their machine was a
+    # bed-slinger.
+    stated = value(printer, "kinematics")
+    kinematics = (stated or "unspecified").lower()
     klipper_name = kinematics
     # A four-motor CoreXY is written with [carriage] sections, and Klipper then
     # calls its kinematics generic_cartesian. It is still a CoreXY machine, so
@@ -402,11 +407,15 @@ def analyse(source):
 
     out_of_scope = None
     if kinematics not in ("corexy", "monolith"):
-        out_of_scope = ("this package adapts CoreXY and Monolith machines; the "
-                        "config says kinematics: {}".format(kinematics)
-                        if kinematics not in ("none", "cartesian")
-                        else "the config is a Cartesian machine, and bed-slingers are "
-                             "out of scope")
+        if stated is None:
+            out_of_scope = ("no [printer] kinematics line: this package adapts "
+                            "CoreXY only - AB (2 XY motors) or AWD (4), Monolith "
+                            "included. Add 'kinematics: corexy' if that is what "
+                            "this frame is")
+        else:
+            out_of_scope = ("CoreXY is the only motion adapted here: AB (2 XY "
+                            "motors) or AWD (4), Monolith included. This config "
+                            "says kinematics: {}".format(kinematics))
     verdict = "ready"
     if out_of_scope:
         verdict = "out of scope"

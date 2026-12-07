@@ -48,7 +48,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Known limits / bugs
 
-- CI gates the 115 unit tests in `Virtual Testing/tests/` first (R101, R107), then both wiring
+- CI gates the 117 unit tests in `Virtual Testing/tests/` first (R101, R107, R109), then both wiring
   extremes (direct must not name `toolhead:`, board must name it once), then dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test. All pass locally on Python 3.15.2; they still say nothing about heat, motion, CAN or fuses. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`.
 - This workspace has Python 3.15 but no WSL, Docker or gcc/make (GitHub access arrived later - see the next bullet). `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - `gh` 2.106.1 is installed (`C:\Program Files\GitHub CLI\`, on the machine PATH for new shells) and was already authenticated as CNCTrix from the keyring, so full logs are reachable with `gh run view <id> --log-failed`; the git credential helper is still `manager`, untouched. Only the dictionary build and the smoke test annotate their last 25 error lines as public check-run annotations, which answer the common failure with no tool at all. The browser is signed in to GitHub through Freebuff (6 Dec), so the issue form and web pages can be opened and filled without submitting; do not post comments, issues or settings changes with it. Repository writes still go through `git` and `gh`; the GitHub integration is a second API path that reads files, issues and releases, which is how issue #7 was re-read on 6 Dec. Neither is a browser session, and a sign-in redirect on a web page says nothing about either.
@@ -92,7 +92,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
   AB/AWD are one copy. R103: the start page asks four questions off your own
   hardware. R104: the converter drops the stock extruder driver and orphaned
   dependents, and refuses a copy that names a removed board. R105: one manual;
-  R106: tag/main x3; R107: values carried; R108: 31/31 variable matrix. 115 tests.
+  R106: tag/main x3; R107: values; R108: 31/31 matrix; R109: CoreXY-only scope. 117 tests.
 
 ## Exact next step
 
