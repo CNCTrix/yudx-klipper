@@ -75,12 +75,11 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - R85-R86: `CNCTrix/corexy-klipper-config-gen` vetted (392 of its tests pass here).
   The chain exposed the `PRINT_START` gap, now aliased in `08_compat.cfg`.
 - R87: `inspect_config.py` reads any prebuilt, kit or custom `printer.cfg` into
-  `MACHINE_INVENTORY.txt` + `machine.json` (AB/AWD, Z motors, dock style, stock
-  toolhead); `configure.py --from-config` builds from it; the converter refuses a
-  conversion that would disable a stepper or carriage.
-- R88: fewer than eight tools really drops `tool_N.cfg` above `--tools` (a 4-tool
-  copy used to carry `[extruder4..7]` on live Hydra heaters); the build sheet now
-  says whether the dock row fits the machine's X travel. 66 tests.
+  `machine.json` (AB/AWD, Z motors, dock style, stock toolhead); `--from-config`
+  builds from it; the converter refuses a conversion that disables a stepper.
+- R88: fewer than eight tools drops `tool_N.cfg` above `--tools` (a 4-tool copy
+  shipped `[extruder4..7]` on live Hydra heaters); the sheet checks the dock row
+  against X travel. 66 tests.
 - R89: the include goes into the file holding `[printer]`; the inventory's
   "replaces" list is the converter's own and follows `[include]` chains; `--out`
   inside the source is refused; the fit check covers Y; `--from-config` accepts
