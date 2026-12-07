@@ -94,6 +94,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R70 | 2026-12-06 | `v0.1.0-test` | Report form: one question per dropdown, and a build field a zip user can answer |
 | R71 | 2026-12-06 | `v0.1.0-test` | Milestones are checkpoints and steps are the work; no more bracket cross-references |
 | R72 | 2026-12-06 | `v0.1.0-test` | Form opened signed in and filled with dummy values: nothing submitted, one truncated option fixed |
+| R73 | 2026-12-07 | `v0.1.0-test` | A sample report was filed through the form with dummy values, then closed |
 
 ---
 
@@ -1155,3 +1156,22 @@ A 404 appears in the browser console on load; it is a GitHub static asset, not
 this template.
 
 *Entries are appended at the bottom as new revisions land.*
+
+## R73 — One sample report filed through the form, then closed (2026-12-07, no tag move)
+
+The form was submitted for real, to see what a finished report looks like rather
+than a filled-in tab. Title marked SAMPLE, and every machine field says DUMMY:
+milestone 4, an example 350 x 350 mm printer, Hydra rev 0.0, no toolhead board,
+CAN, a made-up Klipper version, the build prefilled, 8 x 0 W heaters, current "not
+measured", a pass/pass/fail milestone list, console text, the skipped milestones
+and a closing note. The confirmation box was ticked and Create was pressed.
+
+The issue was filed as #10 and closed straight away (not planned) with a comment
+saying no machine was involved, so it stays out of the open list and nobody reads
+it as a result. The four real issues were untouched.
+
+What the submission confirmed: the template fills the body in form order with one
+`###` heading per question, the console text arrives in a fenced `text` block, the
+optional fields still appear when filled, and the build field keeps its prefill.
+The closed issue stays readable as an example of the layout, which is the point of
+having filed it.
