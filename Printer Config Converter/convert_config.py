@@ -23,7 +23,6 @@ PACKAGE = ROOT / "toolchanger"
 OUTPUT = HERE / "converted"
 
 SECTION = re.compile(r"^\s*\[([^\]]+)\]")
-EXTRA_MCU = re.compile(r"extra_mcu")
 
 # Functional equivalents with different names in stock configs.
 EXTRA_TARGETS = {
@@ -69,6 +68,21 @@ def split_blocks(lines):
     return preamble, blocks
 
 
+def collect_stock_mcus(files):
+    """Stock toolhead MCUs declared anywhere in the given files.
+
+    The section that declares `[mcu EBBCan]` and the sections that use its pins
+    are often in different files (printer.cfg and macros.cfg), so the names are
+    gathered across the whole set before any file is converted.
+    """
+    names = set()
+    for src in files:
+        text = src.read_text(encoding="utf-8", errors="replace")
+        _, blocks = split_blocks(text.splitlines(keepends=True))
+        names |= stock_mcu_names(blocks)
+    return names
+
+
 def stock_mcu_names(blocks):
     """Every MCU that is not the printer's own mainboard.
 
@@ -84,6 +98,14 @@ def stock_mcu_names(blocks):
     return names
 
 
+def shown(path):
+    """Report paths relative to the repo when possible, absolute otherwise."""
+    try:
+        return path.relative_to(ROOT)
+    except ValueError:
+        return path
+
+
 def comment_block(block_lines):
     result = []
     for line in block_lines:
@@ -96,24 +118,26 @@ def comment_block(block_lines):
     return result
 
 
-def convert_file(src, dest, targets, report):
+def convert_file(src, dest, targets, stock, report):
     text = src.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines(keepends=True)
     preamble, blocks = split_blocks(lines)
     out = list(preamble)
 
-    stock = stock_mcu_names(blocks)
     pin_ref = None
     if stock:
         pin_ref = re.compile(r"\b(?:{}):".format("|".join(re.escape(n) for n in sorted(stock))))
 
     for name, block in blocks:
-        body = "".join(block)
+        # Only live lines count: a commented-out pin cannot break Klipper, and
+        # matching comments once disabled a mainboard [mcu] block that merely
+        # mentioned the stock board by name.
+        body = "".join(line for line in block
+                       if not line.lstrip().startswith("#"))
         parts = name.split()
         is_stock_mcu = len(parts) == 2 and parts[0].lower() == "mcu"
         hit = pin_ref.search(body) if pin_ref else None
-        has_extra_mcu = any(EXTRA_MCU.search(line) for line in block)
-        disable = name in targets or is_stock_mcu or bool(hit) or has_extra_mcu
+        disable = name in targets or is_stock_mcu or bool(hit)
         if disable:
             reason = []
             if name in targets:
@@ -123,10 +147,8 @@ def convert_file(src, dest, targets, report):
             elif hit:
                 reason.append("uses {} pins of the removed stock toolhead MCU".format(
                     hit.group(0)[:-1]))
-            elif has_extra_mcu:
-                reason.append("references stock toolhead MCU")
             report.append("{}: [{}] disabled ({})".format(
-                dest.relative_to(ROOT), name, ", ".join(reason)))
+                shown(dest), name, ", ".join(reason)))
             out.append("# YUDX converter: disabled [{}]\n".format(name))
             out.extend(comment_block(block))
         else:
@@ -147,7 +169,7 @@ def convert_file(src, dest, targets, report):
     if dest.name == "printer.cfg":
         if not any(INCLUDE_MARKER in line for line in out):
             out.append("\n" + INCLUDE_MARKER + "\n")
-            report.append("{}: added {}".format(dest.relative_to(ROOT), INCLUDE_MARKER))
+            report.append("{}: added {}".format(shown(dest), INCLUDE_MARKER))
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text("".join(out), encoding="utf-8")
@@ -166,6 +188,7 @@ def main():
     files = sorted(source.rglob("*.cfg")) if source.is_dir() else [source]
     if not files:
         raise SystemExit("No .cfg files found in {}".format(source))
+    stock = collect_stock_mcus(files)
 
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
@@ -173,8 +196,10 @@ def main():
 
     report = []
     for src in files:
-        dest = OUTPUT / src.relative_to(source)
-        convert_file(src, dest, targets, report)
+        # A single-file source has no path relative to itself, so name the
+        # copy after the file instead of writing onto the output folder.
+        dest = OUTPUT / (src.name if source.is_file() else src.relative_to(source))
+        convert_file(src, dest, targets, stock, report)
 
     report_path = OUTPUT / "CONVERSION_REPORT.txt"
     report.insert(0, "YUDX automatic conversion report")

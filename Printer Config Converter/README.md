@@ -46,6 +46,9 @@ Sections defined by both your config and this package:
 
 Macros defined by both:
   gcode_macro START_PRINT  yours: Macro.cfg  package: 03_print.cfg
+
+Include lines found in your config:
+  none
 ```
 
 Nothing is changed. Every item listed has to be resolved before the package is
@@ -62,8 +65,9 @@ This writes `Printer Config Converter/converted/` and, for each file:
 - sections and macros the package also defines are **commented out**, not
   deleted;
 - the printer's stock toolhead MCU - whatever it is called, `extra_mcu`, `EBBCan`,
-  `SB2209` - and every section whose pins name it are commented out; the
-  mainboard's own `[mcu]` is left alone;
+  `SB2209` - and every section whose pins name it are commented out, whichever
+  file those sections are in; the mainboard's own `[mcu]` is left alone, and
+  commented-out pins are ignored;
 - any `[include …toolchanger…]` or `[include …generated…]` line is commented
   out, and `[include toolchanger/*.cfg]` is added to `printer.cfg`;
 - `CONVERSION_REPORT.txt` lists every change.
@@ -83,8 +87,9 @@ disabled but you need it, remove the `# ` prefix from each of its lines.
 python "Printer Config Converter/check_conflicts.py" "Printer Config Converter/converted"
 ```
 
-Both headings should now read "none". If not, comment the remaining block by
-hand.
+The first two headings should now read "none". The third lists include lines:
+`[include toolchanger/*.cfg]` is expected there. If a section or macro still
+clashes, comment the remaining block by hand.
 
 ## 6 — Continue
 
