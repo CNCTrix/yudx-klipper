@@ -83,15 +83,16 @@ State when these agent files were added: `main` at commit `f9c497d`.
   `[fan]`, `[heater_fan hotend_fan]`, `[adxl345]`) and re-check reports no shared
   sections or macros. Recipe in `docs/start.md`, credit in `docs/references.md`.
 
-## R84-R85 — build choices, and the sibling generator (detail in CHANGELOG)
+## R84-R86 — choices, sibling generator, aliases (detail in CHANGELOG)
 
-- R84: `--build a|b|c|d`, `--toolhead-board none|flylite|usb`, `--hydra-bus can|usb`,
-  `--list-builds` and `--wizard` expose every choice from `docs/start.md`; the two
-  combinations its table left out now generate, and an ID in the wrong bus form is
-  refused before anything is written. 45 unit tests.
-- R85: `CNCTrix/corexy-klipper-config-gen` vetted (392 of its tests pass here) and
-  the generate -> convert -> changer path proved on its four golden configs. It
-  owns the machine, this package owns the changer; recipe in `docs/start.md`.
+- R84: `--build a|b|c|d`, `--toolhead-board`, `--hydra-bus`, `--list-builds` and
+  `--wizard` expose every `docs/start.md` choice; a wrong-bus ID is refused. 47 tests.
+- R85: `CNCTrix/corexy-klipper-config-gen` vetted (392 of its tests pass here); the
+  generate -> convert -> changer chain proved on a freshly generated bundle.
+- R86: that chain exposed a gap - generated and Voron configs call `PRINT_START` /
+  `PRINT_END`, which the converter disabled as "defined by YUDX" while this package
+  defined `START_PRINT` / `END_PRINT`. `08_compat.cfg` now ships forwarding aliases
+  and a test keeps `EXTRA_TARGETS` honest.
 
 ## Exact next step
 

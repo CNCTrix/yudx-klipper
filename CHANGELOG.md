@@ -107,6 +107,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R83 | 2026-12-07 | `v0.1.0-test` | Whole-repo revision: mixed wiring corrected, 15 defects fixed, docs and links audited together, unit tests added to CI |
 | R84 | 2026-12-07 | `v0.1.0-test` | Every pick-your-build variable is a flag: `--build a-d`, `--toolhead-board`, `--hydra-bus`, a wizard and bus-checked IDs |
 | R85 | 2026-12-07 | `v0.1.0-test` | Vetted the sibling CoreXY generator and proved the generate -> convert -> changer path on its golden configs |
+| R86 | 2026-12-07 | `v0.1.0-test` | Ship `PRINT_START` / `PRINT_END` aliases so generated and Voron configs keep working after conversion |
 
 ---
 
@@ -1567,3 +1568,36 @@ Verified: 45 of our tests still pass, its 392 pass here, and the convert step ab
 ran against all four of its golden configs with the sections listed. Open question
 for the upstream repo, not this one: whether the generator should offer the
 changer as an output option.
+
+## R86 — The join keeps the slicer's start gcode (2026-12-07, no tag move)
+
+R85 proved the chain on committed samples. Running it on a **freshly generated**
+bundle (`generate.py --printer flying_gantry --bed 300 --board octopus_v1_1
+--toolhead btt_ebb36_42_can_v1_2 --connection can`) found a gap that the samples
+had hidden:
+
+- The generator writes `[gcode_macro PRINT_START]` and `[gcode_macro PRINT_END]`.
+  This package writes `START_PRINT` and `END_PRINT`. The converter lists the stock
+  names in `EXTRA_TARGETS` and disables them as "functional equivalents defined by
+  YUDX" - so after conversion the slicer's start gcode called a macro that no
+  longer existed. Klipper would answer `Unknown command: PRINT_START` at the start
+  of the first print, with the machine homed but nothing heated.
+
+Fix: `toolchanger/08_compat.cfg` defines `PRINT_START` and `PRINT_END` as thin
+aliases forwarding `{rawparams}` to `START_PRINT` and `END_PRINT`. The converter's
+claim is now true, Voron-derived configs work unchanged, and a slicer profile needs
+no edit. Two tests hold it: every name in `EXTRA_TARGETS` must exist in the shipped
+package, and the compat file must define both aliases with the forwarding bodies.
+
+Re-ran the full chain after the fix: generated bundle with 0 errors, converter
+disables `[mcu toolhead]`, `[extruder]`, `[tmc2209 extruder]`, `[probe]`, `[fan]`,
+`[heater_fan hotend_fan]`, `[adxl345]`, `PRINT_START`, `PRINT_END`, then 19 files
+merge to 150 sections with **zero duplicates**, `PRINT_START`/`PRINT_END` coming
+from `08_compat.cfg` and `START_PRINT`/`END_PRINT` from `03_print.cfg`.
+
+Also found and documented: both converted files must be copied. Keeping the
+original `essential_macros.cfg` beside the changer leaves two `PRINT_START` macros
+and Klipper refuses to load - `docs/start.md` now says which copy to use.
+
+Verified: 47 unit tests, 72 macro bodies compiled, 31 docs pages with 0 broken
+paths. The end-to-end run above is the evidence for the join.
