@@ -96,7 +96,9 @@ gantry, moving Z bed), plus the Voron, SV08 and Monolith shortcuts and `custom`.
 It pre-fills `--dock-mount`; an explicit `--dock-mount` wins, including
 `frame_front_top` for docks on the front extrusion. With `--printer custom`, any
 frame, kit modification or conversion describes itself: `--kinematics
-corexy|monolith` and `--dock-style gantry|fixed`. `--list-printers` prints the
+corexy|monolith` and `--dock-style gantry|fixed`. Every run also writes `BUILD_SHEET.txt` into
+`--out`: the machine it settled on, the dock row it was given, the placeholders
+still open, and the install order - generated, so it cannot drift from the configs. `--list-printers` prints the
 profiles and exits, and adding a
 machine is one entry in that JSON file. The run ends by printing the build it
 inferred: toolhead board, number of firmware builds and whether a CAN adapter is

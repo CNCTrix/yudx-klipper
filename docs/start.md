@@ -24,51 +24,16 @@ and C; the wiring page has the pinouts, the fusing and the termination rules.
 Which firmware each board needs is in
 [Interfaces](interfaces.md#firmware-reminder).
 
-## Which printer, and where the docks park
+## Describe your machine
 
-Two motions and two dock mountings, and every machine profile is one of the four
-cells. A named printer is only a shortcut to a cell.
-
-| Motion | `--printer` prefix | What it is |
-|---|---|---|
-| CoreXY | `corexy-` | both XY motors on the frame, belt-driven |
-| Monolith | `monolith-` | the Monolith gantry platform (LDO milled kits), on either frame |
-
-| Dock style | Where the hotends park | Dock height | `--dock-mount` |
-|---|---|---|---|
-| `gantry` | on the gantry that moves in Z, the hotends ride with it | not needed | `flying_gantry` |
-| `fixed` | on the frame, gantry fixed and the bed moving in Z | absolute, required | `fixed_gantry` |
-
-```bash
-python configure.py --list-printers
-```
-
-| Profiles | The cell |
-|---|---|
-| `corexy-gantry`, `monolith-gantry` | flying gantry |
-| `corexy-fixed`, `monolith-fixed` | fixed gantry, bed moves in Z |
-| `voron-24`, `sv08` | shortcut to `corexy-gantry` |
-| `voron-trident` | shortcut to `corexy-fixed` |
-| `monolith-24` | shortcut to `monolith-gantry` |
-| `monolith-trident` | shortcut to `monolith-fixed` |
-| `custom` | your own build or a conversion - described on the command line |
-
-The third mounting the macros support - docks on the front extrusion of a
-flying-gantry machine - is not a catalogue cell, because it is a choice on a
-machine rather than a machine class. Pass `--dock-mount frame_front_top` for it.
-
-Bed-slingers, CoreXZ and delta machines are out of scope: the changer needs a
-CoreXY or Monolith gantry with either the gantry moving in Z or the bed doing it.
-
-The file is validated as it loads: a kinematics outside `corexy` and `monolith`, a
-style outside `gantry` and `fixed`, or a mount that disagrees with the style stops
-the tool and names the entry, so the catalogue cannot drift away from the macros.
+Two things decide the build: the motion, and where the docks park. Custom frames,
+modified kits and conversions are described on the command line, and that is the
+normal way in. The catalogue is a shortcut for machines somebody already named -
+it is not the list of machines the changer supports.
 
 ### Your own build, or a conversion
 
-Most builds are not in any list: a custom frame, a kit someone modified, a Monolith
-gantry on a frame of their own, or an existing printer being converted. None of
-those need a catalogue entry. Two flags describe the machine:
+Most CoreXY and Monolith machines are not in any list. Two flags describe yours:
 
 ```bash
 python configure.py --out ~/yudx-build --printer custom   --kinematics monolith --dock-style gantry   --interface can --hydra <hydra-uuid> --toolhead <flylite-uuid>
@@ -88,8 +53,53 @@ settled on:
 machine: custom build - monolith kinematics, dock style gantry, mount flying_gantry
 ```
 
-Converting an existing printer is the same command plus the conversion pass on
-its own config, which is the section after this one.
+The same run writes `BUILD_SHEET.txt` into the output folder - your machine, your
+dock row as you passed it, every placeholder still open, and the six steps in
+order. It is built from the values that produced the configs, so the sheet cannot
+disagree with them:
+
+```text
+Machine
+  kinematics: corexy   dock style: gantry   dock mount: flying_gantry
+Fill these in before starting Klipper
+  __PROBE_PIN__
+Then, in this order
+  4. Measure and save the row: SET_DOCK_ROW X=.. Y=.. Z=.. PITCH=..
+```
+
+Converting an existing printer is the same command plus the conversion pass on its
+own config, which is the section after this one.
+
+### Or start from a name
+
+If your machine is one of these, the name only pre-fills `--dock-mount`. Every
+cell is one motion and one docking arrangement:
+
+| | `gantry` - docks ride the gantry that moves in Z | `fixed` - fixed gantry, bed moves in Z |
+|---|---|---|
+| `corexy` | `corexy-gantry` | `corexy-fixed` |
+| `monolith` | `monolith-gantry` | `monolith-fixed` |
+
+| Shortcut | Points at |
+|---|---|
+| `voron-24`, `sv08` | `corexy-gantry` |
+| `voron-trident` | `corexy-fixed` |
+| `monolith-24` | `monolith-gantry` |
+| `monolith-trident` | `monolith-fixed` |
+| `custom` | your own build, from the two flags above |
+
+```bash
+python configure.py --list-printers
+```
+
+Monolith is the Monolith3D gantry platform, which LDO sells as milled kits for a
+V2.4 frame and a Trident frame, so it appears in both columns. Bed-slingers,
+CoreXZ and delta machines are out of scope: the changer needs a CoreXY or Monolith
+gantry with either the gantry moving in Z or the bed doing it.
+
+The file is validated as it loads: a kinematics outside `corexy` and `monolith`, a
+style outside `gantry` and `fixed`, or a mount that disagrees with the style stops
+the tool and names the entry.
 
 ### Naming one you will reuse
 
