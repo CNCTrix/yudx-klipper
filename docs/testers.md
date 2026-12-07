@@ -34,7 +34,9 @@ The mainboard, bed, steppers, endstops and leveling stay as they are. This is
 what the converter does automatically and what
 [converting an existing printer](../conversion/README.md) walks through by hand;
 [Printer Config Converter](../Printer%20Config%20Converter/README.md) explains
-the tool.
+the tool. Which of the four builds you are making - direct wiring or Fly Lite,
+CAN or USB - is one choice on [Pick your build](start.md), and it ends in a
+single command.
 
 ## The eight milestones
 

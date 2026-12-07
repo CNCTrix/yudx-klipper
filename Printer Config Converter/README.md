@@ -88,6 +88,9 @@ hand.
 
 ## 6 — Continue
 
+The four builds and the one command each are on
+[Pick your build](../docs/start.md). Otherwise:
+
 1. Manual values and hardware work: [`../conversion/README.md`](../conversion/README.md).
 2. Rebuild the test copies with
    `python "Virtual Testing/prepare.py"` ([Test 1](../Virtual%20Testing/README.md)).

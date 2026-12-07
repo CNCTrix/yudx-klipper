@@ -94,6 +94,9 @@ filesystem or a bad flash. Back up the OrcaSlicer profiles too, since the
 
 ### Which starting point you are in
 
+[Pick your build](docs/start.md) sorts the four combinations - direct wiring or
+Fly Lite, CAN or USB - into one command each. The two paths are:
+
 - **Fresh hardware** → write the host image (below), then do steps 8–11.
 - **Existing working printer** → skip the host image and step 5 unless you are
   changing the CAN/USB interface. Do **not** reflash MCUs that already match.
