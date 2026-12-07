@@ -268,12 +268,14 @@ def part_fan_note(args):
     if int(getattr(args, "part_fans", 1)) < 2:
         return None
     if args.board == "flylite":
-        return ("the Fly Lite has two controllable fan outputs and one is the "
-                "hotend heatsink fan: wire the two part blowers in parallel on "
-                "one output, or put the second part fan on another board")
+        return ("the Fly Lite has two controllable fan outputs (gpio13, gpio14) "
+                "and the hotend heatsink fan uses one of them: wire the two part "
+                "blowers in parallel on the other, or put the second fan on "
+                "another board")
     if args.board == "usb":
         return ("check that this toolhead board has three fan outputs: two part "
-                "cooling and the heatsink fan")
+                "cooling and the heatsink fan (the Fly SB2040 has three; the "
+                "Fly Lite has two)")
     return (
         "no toolhead board: both part fans sit on the mainboard, so it needs "
         "two spare fan outputs (one PWM) plus one for the heatsink fan")

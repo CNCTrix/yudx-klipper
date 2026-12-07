@@ -114,6 +114,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R90 | 2026-12-07 | `v0.1.0-test` | Three real configs ran the intake: the motion guard missed `stepper_x`, `=` values and eddy probes went unread, and missing includes were silent |
 | R91 | 2026-12-07 | `v0.1.0-test` | Direct wiring works: no `toolhead:` prefix without a toolhead board, prefixes normalised, and freed mainboard pins offered for `--pin` |
 | R92 | 2026-12-07 | `v0.1.0-test` | Dual part cooling as a choice: `--part-fans 2` adds `[multi_pin]` so two sockets follow one `M106`, and the sheet warns when the board has too few fan outputs |
+| R93 | 2026-12-07 | `v0.1.0-test` | Fan-count facts checked against Mellow's docs: the Fly Lite has two controllable outputs (gpio13, gpio14), not three; that is the Fly SB2040 |
 
 ---
 
@@ -1813,3 +1814,26 @@ when asked for, a Fly Lite is warned), and both builds generated and read back.
 Not verified: the multi_pin block loaded by Klipper itself — the CI smoke test
 runs a fixed config, and the unit tests check the generated text, not Klippy.
 Not verified: hardware.
+
+## R93 — The Fly Lite has two fan outputs, not three (2026-12-07, no tag move)
+
+R92 left one claim unverified: how many fan sockets a builder actually gets. A
+reading that a Fly Lite carries three would have made `--part-fans 2` look safe on
+it. Mellow's own documentation says otherwise — the introduction lists "2
+controllable fans" (风扇接口: 两路 DC 可控风扇, 1 A at 24 V), and the official
+example config uses exactly two: `[fan] pin: gpio13` and
+`[heater_fan my_hotend_fan] pin: gpio14`. There is no third fan pin in it.
+
+The three-fan board is a different product: **Fly SB2040 / SB2040 V2** expose
+`FAN0/FAN1/FAN2` on `gpio13`, `gpio14`, `gpio15`. Confusing the two is easy and
+the names are nearly identical.
+
+So nothing changed in the generated configs: the default stays one part-cooling
+output with the blowers spliced in parallel, which is the only arrangement a Fly
+Lite allows beyond moving a fan to the mainboard. What changed is that the warning
+now names the pins and the distinction, so the message cannot be read as "three
+exist, use them". `docs/interfaces.md` carries the same facts next to the
+`--part-fans` table.
+
+Verified: 85 unit tests still pass, the Fly Lite note prints the new wording, and
+the docs links resolve. Not verified: hardware, still.

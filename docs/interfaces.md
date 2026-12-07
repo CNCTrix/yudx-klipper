@@ -70,12 +70,16 @@ Either way the slicer keeps sending ordinary `M106`/`M107`; nothing about print
 files or macros changes.
 
 Socket count is the limit, and it is the one place a small toolhead board runs
-out. The **Mellow Fly Lite has two controllable fan outputs**, and the hotend
-heatsink fan already takes one, so a Fly Lite can carry the heatsink fan plus
-**one** part-cooling output: wire the blowers in parallel there, or move the
-second one to the mainboard. With `--part-fans 2` on a Fly Lite build the build
-sheet says so. Direct wiring has no such problem — a mainboard with three spare
-fan outputs (one PWM-capable) covers both part fans and the heatsink fan.
+out. The **Mellow Fly Lite has two controllable fan outputs — `gpio13` (FAN0) and
+`gpio14` (FAN1)** — and the hotend heatsink fan already takes one, so a Fly Lite
+can carry the heatsink fan plus **one** part-cooling output: splice both blowers
+onto it, or move the second one to the mainboard. (The **Fly SB2040 / SB2040 V2**
+are different boards and do have three: `gpio13`, `gpio14`, `gpio15`. They are
+not the Fly Lite, and their config is not this package's.) With `--part-fans 2` on a Fly Lite build the build
+sheet says so. Direct wiring has no such problem: nearly every mainboard carries three or more
+controllable fan outputs, and this build needs two for part cooling (one of them
+PWM-capable) plus one for the heatsink fan. The build sheet states that
+requirement rather than assuming a count.
 
 > The YUDX itself has no firmware — the tool heads are passive. The only
 > "conversion" from RepRapFirmware is replacing the RRF `tfree/tpost` files

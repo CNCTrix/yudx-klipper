@@ -55,8 +55,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Known limits / bugs
 
-- CI gates the 81 unit tests in `Virtual Testing/tests/` first (R91), then both wiring
-  extremes (direct must not name `toolhead:`, board must name it once), then dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test. All pass locally on Python 3.15.2; it still says nothing about heat, motion, CAN or fuses. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`. It still says nothing about heat, motion, CAN or fuses.
+- CI gates the 85 unit tests in `Virtual Testing/tests/` first (R92), then both wiring extremes (direct must not name `toolhead:`, board must name it once, a two-fan copy needs its `[multi_pin]`), then dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test. Latest run green (`7b367df`, 1m43s). It says nothing about heat, motion, CAN or fuses; `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`.
 - A second, docs-only tag was folded back into `v0.1.0-test` before anything was
   sent: one tag, one release, one name, and the settings never differed (R60).
 - This workspace has Python 3.15 but no WSL, Docker or gcc/make (GitHub access arrived later - see the next bullet). `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
@@ -91,8 +90,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
   the donor's freed mainboard pins as `--pin` lines. 81 tests, CI checks both ends.
 - R92: two part-cooling blowers in parallel on one output, or on two sockets
   driven from one `M106` by `[multi_pin]` (`--part-fans 2`); the sheet warns when
-  the board has too few fan outputs (Fly Lite: two, one taken by the heatsink).
-  85 tests, CI builds a two-fan copy.
+  the board has too few fan outputs (Fly Lite: two, gpio13/gpio14, one taken by
+  the heatsink; Fly SB2040 has three and is a different board). 85 tests.
 
 ## Exact next step
 
