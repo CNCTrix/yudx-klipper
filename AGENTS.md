@@ -11,6 +11,8 @@ These rules are mandatory for every agent session in this repository.
   `%USERPROFILE%\OneDrive\Documents\Default Project` is retired (user direction,
   2026-12-07) and must not be used for any session, edit or commit.
 - Work exclusively against the GitHub repository that is the current workspace.
+- Pull from `origin` before starting and push every committed change, so the
+  `G:\Projects` checkout and GitHub stay in step.
 - The only source of truth is the tracked repository and `origin`. Use `git`
   and `gh` for status, history, issues and pushes. If `gh` or a token is
   unavailable, use `git` and the public GitHub API for reads; keep unpublished
