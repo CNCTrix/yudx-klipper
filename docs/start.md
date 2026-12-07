@@ -51,7 +51,7 @@ python configure.py --list-printers
 | `voron-trident` | shortcut to `corexy-fixed` |
 | `monolith-24` | shortcut to `monolith-gantry` |
 | `monolith-trident` | shortcut to `monolith-fixed` |
-| `custom` | you choose the mount yourself |
+| `custom` | your own build or a conversion - described on the command line |
 
 The third mounting the macros support - docks on the front extrusion of a
 flying-gantry machine - is not a catalogue cell, because it is a choice on a
@@ -64,10 +64,37 @@ The file is validated as it loads: a kinematics outside `corexy` and `monolith`,
 style outside `gantry` and `fixed`, or a mount that disagrees with the style stops
 the tool and names the entry, so the catalogue cannot drift away from the macros.
 
-### Adding your own printer
+### Your own build, or a conversion
 
-One entry, no code. Copy this into `machines/printers.json` with your own values,
-and `--printer` accepts it straight away:
+Most builds are not in any list: a custom frame, a kit someone modified, a Monolith
+gantry on a frame of their own, or an existing printer being converted. None of
+those need a catalogue entry. Two flags describe the machine:
+
+```bash
+python configure.py --out ~/yudx-build --printer custom   --kinematics monolith --dock-style gantry   --interface can --hydra <hydra-uuid> --toolhead <flylite-uuid>
+```
+
+| Flag | Values | What it does |
+|---|---|---|
+| `--kinematics` | `corexy`, `monolith` | names the motion in the build summary |
+| `--dock-style` | `gantry`, `fixed` | sets the mount: `flying_gantry` or `fixed_gantry` |
+
+`--dock-mount` wins over both, so a flying-gantry machine with the docks on the
+front extrusion is `--dock-style gantry --dock-mount frame_front_top`. With neither
+flag it keeps the shipped `frame_front_top` default, and the run prints what it
+settled on:
+
+```text
+machine: custom build - monolith kinematics, dock style gantry, mount flying_gantry
+```
+
+Converting an existing printer is the same command plus the conversion pass on
+its own config, which is the section after this one.
+
+### Naming one you will reuse
+
+Only if you want the machine to have a name and be reusable: one entry, no code.
+Copy this into `machines/printers.json` and `--printer` accepts it straight away.
 
 ```json
 "my-printer": {

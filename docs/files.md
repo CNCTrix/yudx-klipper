@@ -94,7 +94,10 @@ two frame-mounted options. `--printer` takes a profile from `machines/printers.j
 times dock style `gantry` (docks ride the Z-moving gantry) or `fixed` (fixed
 gantry, moving Z bed), plus the Voron, SV08 and Monolith shortcuts and `custom`.
 It pre-fills `--dock-mount`; an explicit `--dock-mount` wins, including
-`frame_front_top` for docks on the front extrusion. `--list-printers` prints the profiles and exits, and adding a
+`frame_front_top` for docks on the front extrusion. With `--printer custom`, any
+frame, kit modification or conversion describes itself: `--kinematics
+corexy|monolith` and `--dock-style gantry|fixed`. `--list-printers` prints the
+profiles and exits, and adding a
 machine is one entry in that JSON file. The run ends by printing the build it
 inferred: toolhead board, number of firmware builds and whether a CAN adapter is
 needed. It exits 2 while placeholders remain, so it can run
