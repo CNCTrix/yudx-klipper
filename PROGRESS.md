@@ -92,7 +92,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
   AB/AWD are one copy. R103: the start page asks four questions off your own
   hardware. R104: the converter drops the stock extruder driver and orphaned
   dependents, and refuses one that names a removed board. R105: manual; R107: values;
-  R109: scope; R110: 8 shapes; R111: any name; R112: one menu; R113: prompt flush. 124 tests.
+  R109: scope; R110: 8 shapes; R111: any name; R112: one menu; R113: flush; R114: board question. 125 tests.
 
 ## Exact next step
 

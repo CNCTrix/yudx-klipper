@@ -601,7 +601,8 @@ class ConfigureTests(unittest.TestCase):
 
     def test_the_wizard_asks_a_prebuilt_fewer_questions(self):
         """A prebuilt name answers the motion and dock questions for you."""
-        answers = ["2", "c", "/dev/serial/by-id/usb-Hydra-if00", TOOLHEAD_ID]
+        answers = ["2", "leave blank", "c", "/dev/serial/by-id/usb-Hydra-if00",
+                   TOOLHEAD_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "prebuilt"
@@ -617,8 +618,8 @@ class ConfigureTests(unittest.TestCase):
         self.assertEqual(fake.lines, [])
 
     def test_wizard_asks_and_applies_the_answers(self):
-        answers = ["0", "monolith", "awd", "350x350", "fixed", "c",
-                   "/dev/serial/by-id/usb-Hydra-if00", TOOLHEAD_ID]
+        answers = ["0", "monolith", "awd", "350x350", "fixed", "leave blank",
+                   "c", "/dev/serial/by-id/usb-Hydra-if00", TOOLHEAD_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "wizard"
@@ -635,6 +636,29 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("canbus_uuid: " + TOOLHEAD_ID, config)
         self.assertIn("C - CAN carriage board, Hydra on USB", sheet)
         self.assertIn("XY drive: AWD (4 motors)", sheet)
+
+    def test_the_wizard_fills_the_pins_from_your_mainboard(self):
+        """A Voron 2.4 and its Octopus: one question, then nothing to type."""
+        answers = ["1", "btt_octopus", "a", HYDRA_ID]
+        fake = _FakeStdin([answer + chr(10) for answer in answers])
+        buffer = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "voron"
+            real = sys.stdin
+            sys.stdin = fake
+            try:
+                with contextlib.redirect_stdout(buffer):
+                    code = configure.main(["--wizard", "--out", str(out)])
+            finally:
+                sys.stdin = real
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+        printed = buffer.getvalue()
+        self.assertEqual(code, 0)
+        self.assertIn("filled from btt_octopus", printed)
+        self.assertIn("No placeholders left", printed)
+        self.assertIn("PE2", config)
+        self.assertIn("PE5", config)
+        self.assertEqual(fake.lines, [])
 
     def test_list_builds_names_the_four(self):
         buffer = io.StringIO()

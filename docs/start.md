@@ -62,7 +62,10 @@ No board, adapter or host is chosen here: whatever you already own fits, and the
 pins, MCU IDs and dock row come from your own config or your own board's pinout.
 When one of them is missing, the tool prints what it is, why the copy needs it and
 where to find it - in the terminal and in `BUILD_SHEET.txt`. Prefer being asked?
-`--wizard` prints the same menu and asks only what your answer left open.
+`--wizard` prints the same menu and asks only what your answer left open - the
+machine, your mainboard, then the wiring and the IDs. A board with a table in
+`machines/boards.json` fills the changer's seven pins, so a Voron and its Octopus
+end with nothing left to type.
 
 The answers are also four letters: `--build a`, `--build b`, `--build c`,
 `--build d`. `--list-builds` prints the four with the two choices behind each
@@ -194,8 +197,10 @@ Any other combination is one flag away - `--toolhead-board none|flylite|usb` wit
 `--hydra-bus can|usb`. That includes the two the four builds leave out: no
 toolhead board with a USB Hydra, and a USB toolhead board on a CAN Hydra.
 
-Prefer being asked? `--wizard` prompts for the machine, the dock style, the build
-and the IDs, then writes the same folder.
+Prefer being asked? `--wizard` prompts for the machine, the dock style, the
+mainboard, the build and the IDs, then writes the same folder. The mainboard
+question takes any name; one with a pin table fills the seven pins, and a blank
+answer leaves them to `--pin` as before.
 
 ## Every flag, once
 
@@ -222,7 +227,7 @@ All of them are in `python configure.py --help`. Nothing here needs a worksheet.
 | `--toolhead-board` | from `--build` or `--interface` | `none`, `flylite` or `usb`; wins over both |
 | `--hydra-bus` | from `--build` or `--interface` | `can` or `usb`; wins over both |
 | `--list-builds` | off | print the four builds and what they leave out, then exit |
-| `--wizard` | off | print the menu, then ask only what your answer left open (new build: motion, XY motors, size, docks; both: wiring and IDs) |
+| `--wizard` | off | print the menu, then ask only what your answer left open (new build: motion, XY motors, size, docks; both: mainboard, wiring and IDs) |
 | `--hydra ID` | placeholder | Hydra CAN UUID, or its `/dev/serial/by-id/` path for USB |
 | `--toolhead ID` | placeholder | toolhead board CAN UUID or USB path; unused by `direct` |
 | `--pin NAME=VALUE` | none | fill one `__NAME__`; repeatable, and what you re-run with |

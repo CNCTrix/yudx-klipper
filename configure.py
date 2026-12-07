@@ -191,6 +191,12 @@ def print_boards():
     print("in source; the tests check the entry's shape, not its wiring.")
 
 
+def board_menu():
+    """The boards with a pin table, one line each, for the wizard to print."""
+    return "\n".join("  {:<14} {}".format(key, board.get("label", ""))
+                     for key, board in BOARDS.items())
+
+
 def build_menu():
     """The numbered selection: prebuilt machines, then a new build."""
     lines = []
@@ -1193,8 +1199,23 @@ def run_wizard(args):
             raise SystemExit("Dock style must be gantry or fixed, got {!r}"
                              .format(style))
         args.dock_style = style
+    print("")
+    print("Mainboards with a pin table (name one, or leave it blank for none):")
+    print(board_menu())
+    board_name = ask("mainboard", args.mainboard or "leave blank")
+    if board_name.lower() in ("", "none", "no", "blank", "leave blank", "-"):
+        args.mainboard = None
+    else:
+        args.mainboard = board_key(board_name)
+    args.board_unknown = bool(args.mainboard) and args.mainboard not in BOARDS
+    # The board decides what the default answer to the wiring question is: the
+    # changer's own pins sit on a mainboard (build A) or on the carriage board
+    # (build B), so Enter twice on a Voron and its Octopus is a finished copy.
+    default_build = args.build or (
+        "a" if (BOARDS.get(args.mainboard) or {}).get("role") == "mainboard"
+        else "b")
     build = ask("wiring: A direct/CAN, B CAN carriage board+CAN, C CAN carriage "
-                "board with a USB Hydra, D both USB", args.build or "b").lower()
+                "board with a USB Hydra, D both USB", default_build).lower()
     if build not in BUILDS:
         raise SystemExit("Build must be one of {}, got {!r}".format(
             ", ".join(letter.upper() for letter in BUILDS), build))
@@ -1372,9 +1393,11 @@ def main(argv=None):
         print_boards()
         return 0
     args.mainboard = board_key(args.mainboard) or None
-    args.board_unknown = bool(args.mainboard) and args.mainboard not in BOARDS
     if args.wizard:
         run_wizard(args)
+    # After the wizard: --wizard sets the board itself, so whether the table has
+    # it is only known once that question is answered.
+    args.board_unknown = bool(args.mainboard) and args.mainboard not in BOARDS
     if args.out is None:
         parser.error("--out is required")
     # A printer name is a label, not a requirement: a model with no preset is a

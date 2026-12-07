@@ -101,7 +101,8 @@ any frame, kit modification or conversion describes itself without an entry:
 `--kinematics corexy|monolith` and `--dock-style gantry|fixed`, and `--dock-mount`
 still wins over both. `docs/start.md` has the full flag table. `--build a|b|c|d` picks one of the
 four wiring builds, `--toolhead-board` and `--hydra-bus` pick a combination the
-four leave out, and `--wizard` asks the same questions on a terminal.
+four leave out, and `--wizard` asks the same questions on a terminal, plus which
+mainboard you have so the seven pins come from `machines/boards.json`.
 
 Every run also writes `BUILD_SHEET.txt` into `--out`: the machine it settled
 on, the dock row it was given, the placeholders still open, and the install

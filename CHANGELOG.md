@@ -132,6 +132,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R111 | 2026-12-07 | this entry | Any CoreXY printer name is accepted - a preset fills the dock mount, an unknown model is a custom build - and a custom frame states its motion, XY motors and build area with `--kinematics`, `--xy-drive` and `--size` |
 | R112 | 2026-12-07 | this entry | One menu: five prebuilt printers or a new build from the parts you have - `--printer 1` to `5`, or `0` and four flags - and the wizard asks a prebuilt only the wiring and the IDs |
 | R113 | 2026-12-07 | this entry | The wizard's prompts appear when they are printed instead of waiting for an answer, so a first-time run does not look like a blank terminal |
+| R114 | 2026-12-07 | this entry | The wizard asks which mainboard you have and fills the seven changer pins from `machines/boards.json`, so a prebuilt Voron with an Octopus finishes with no placeholders left to type |
 
 ---
 
@@ -2400,3 +2401,26 @@ immediately after the menu. That run is a pipe, not a keyboard, and this desktop
 terminal did not deliver the Enter, so the full question-and-answer loop is covered
 by the unit tests rather than by a live session. Not verified: a hand-driven
 wizard on a real terminal.
+
+## R114 - The wizard asks for your mainboard (`configure.py`, 2026-12-07)
+
+The pins were already in `machines/boards.json`, but a builder who started the
+wizard still ended with six of them to type: `--mainboard` is a flag, not a
+question. The wizard now prints the boards it has tables for and asks which one
+you have, before the wiring question, so the answer decides what the wiring
+question defaults to - a mainboard means build A (no carriage board), a carriage
+board means build B. A Voron 2.4 and a BigTreeTech Octopus is then: `1`, the
+board name, Enter, one CAN UUID, and the run ends at "No placeholders left".
+
+- Any name is accepted, as with the flag: one that has no table fills nothing,
+  leaves the pins to `--pin`, and the existing suggestion note names the closest
+  match. A blank answer keeps the old behaviour.
+- `--mainboard` given on the command line is the default answer, and an explicit
+  `--build` still wins over the board-derived default.
+- The board question is asked for prebuilt machines and new builds alike, and
+  `--wizard` still asks a prebuilt nothing about motion or size.
+
+`test_the_wizard_fills_the_pins_from_your_mainboard` drives the whole thing
+through a fake terminal and asserts exit 0, "No placeholders left", and the
+Octopus pin names in the written config. 125 unit tests pass. Not verified: a
+hand-driven wizard on a real terminal, and hardware.
