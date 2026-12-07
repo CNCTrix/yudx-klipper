@@ -60,26 +60,34 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Converter comments out conflicts but cannot choose pins, docks, offsets, interface or firmware; third-party macro packs such as Demon must be disabled, not merged. It now removes every MCU but the mainboard with the sections whose pins name it, and prints the whole report (R75).
 - `CHANGELOG.md` holds R23 onward; R1-R22 are in `CHANGELOG-archive.md` (R29), and old entries keep old folder names (R19).
 
-## R83 full-revision pass
+## R83 full-revision pass (detail in CHANGELOG)
 
-- Five parallel owners revised code, converter, docs, root pages and links at
-  once; one read-only verifier then re-ran every check. Nothing was committed
-  per-step.
-- Code: mixed wiring was inverted against `mcu/mixed.cfg.example` C1 (a CAN UUID
-  was written into a `serial:` line); 11 defects fixed in `configure.py` -
-  unknown/duplicate/empty `--pin` refused, pins validated before `--force`
-  deletes, `--out` on a file no longer tracebacks, `--tools` bounded by the
-  shipped tool files, non-positive `--pitch` refused, `--dock-z` skipped for
-  flying gantries, sheet title follows the real tool count.
-- Converter: stock-MCU names are collected across the whole folder, the
-  `extra_mcu` text heuristic that could delete the mainboard is gone, single-file
-  input and out-of-repo paths no longer crash.
-- Docs: step 7 of the tester page was undoable (three `__` look-alikes that must
-  not be edited), `--printer` no longer claims to only pre-fill a mount,
-  `CANCEL_PRINT` and `_TCH_POST_DOCK_COOL` descriptions corrected, USB build no
-  longer names the Fly Lite.
+- Five owners revised code, converter and docs at once; a read-only verifier
+  re-ran every check. Mixed wiring was inverted (a CAN UUID written into a
+  `serial:` line), plus 11 generator defects, 4 converter defects and the docs.
 - Gates: 40 unit tests, 70 macro bodies compiled, 31 Markdown files with 0 broken
   paths or anchors. CI now runs the unit suite before anything Klipper needs.
+
+## R84 — every build variable in one flag or one wizard
+
+- `--build a|b|c|d` is the page's own table as a flag; `--list-builds` prints it.
+- The page's real variables are implemented, not just its four rows:
+  `--toolhead-board none|flylite|usb` and `--hydra-bus can|usb` cover all six
+  combinations, including the two the table leaves out (no board with a USB Hydra,
+  USB toolhead board on a CAN Hydra) - that removes the old "use build D then
+  delete a block by hand" instruction.
+- IDs are checked against the bus they land on: a CAN slot needs the 12 hex
+  characters `canbus_query.py` prints, a USB slot needs the `/dev/serial/by-id/`
+  path. The wrong form is refused with the command that prints the right one,
+  before `--force` touches an existing copy.
+- `--wizard` asks machine, dock style, build and IDs on a terminal and writes the
+  same folder; it refuses to run without a TTY instead of hanging in a script.
+- The summary and `BUILD_SHEET.txt` now state the build letter, the toolhead
+  board, the Hydra bus, the firmware count and the adapter that build needs
+  (UTOC-1 also feeds the Fly Lite 24 V; U2C is toolhead-only on build C).
+- Verified: 45 unit tests pass, all four letters and both extra combinations run
+  for real with the right `[mcu]` blocks, and a wrong-form ID is refused. Not
+  verified on hardware. CI gates the suite.
 
 ## Exact next step
 

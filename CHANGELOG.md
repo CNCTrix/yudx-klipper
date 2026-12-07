@@ -105,6 +105,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R81 | 2026-12-07 | `v0.1.0-test` | Custom builds and conversions describe themselves: `--kinematics` and `--dock-style`, no catalogue entry needed |
 | R82 | 2026-12-07 | `v0.1.0-test` | Custom CoreXY is the main route: every run writes a generated `BUILD_SHEET.txt` and the catalogue is only shortcuts |
 | R83 | 2026-12-07 | `v0.1.0-test` | Whole-repo revision: mixed wiring corrected, 15 defects fixed, docs and links audited together, unit tests added to CI |
+| R84 | 2026-12-07 | `v0.1.0-test` | Every pick-your-build variable is a flag: `--build a-d`, `--toolhead-board`, `--hydra-bus`, a wizard and bus-checked IDs |
 
 ---
 
@@ -1491,3 +1492,41 @@ Gates:
   `jinja2.Environment('{%','%}','{','}')`, 31 Markdown files with zero broken
   paths or anchors, `--list-printers` and a real mixed run checked field by
   field. Not verified: anything on hardware.
+
+## R84 — The build page is the interface (2026-12-07, no tag move)
+
+"The four builds" was a table a user had to translate into an `--interface`
+value, and two of the page's own choices were not reachable at all: no toolhead
+board with a USB Hydra printed an instruction to delete a block by hand, and a
+USB toolhead board on a CAN Hydra was not offered.
+
+The three choices the page actually asks for are now the interface:
+
+- `--build a|b|c|d` reproduces the four rows exactly, one letter per row, and
+  `--list-builds` prints them with the two choices behind each.
+- `--toolhead-board none|flylite|usb` with `--hydra-bus can|usb` covers all six
+  combinations. The two the table leaves out now work, so the "delete the block
+  yourself" paragraph is gone.
+- `--wizard` asks machine, dock style, build and IDs on a terminal, then writes
+  the same folder; without a TTY it says so instead of hanging in a script.
+
+IDs are validated against the bus each one lands on, before `--force` can touch an
+existing copy: a CAN slot needs the twelve hex characters `canbus_query.py can0`
+prints, a USB slot the `/dev/serial/by-id/...` path `ls /dev/serial/by-id/`
+prints. Passing the wrong form used to write a config that could not connect; it
+is now refused with the command that prints the right value.
+
+The end-of-run summary and `BUILD_SHEET.txt` carry the build letter, the toolhead
+board, the Hydra bus, the firmware count and the adapter that build needs -
+including that UTOC-1 also feeds the Fly Lite 24 V, and that U2C is toolhead-only
+on build C.
+
+Docs: the table is described as a flag, the four commands use `--build`, the flag
+table gained the five new flags, and `--tools` no longer claims 1 to 32 when the
+package ships eight tool files.
+
+Verified: 45 unit tests pass, including each build letter's `[mcu]` blocks, both
+extra combinations, the wizard through a fake terminal, wrong-form ID refusal and
+`--list-builds`. All four letters and both extra combinations were also run for
+real and checked by hand. Not verified: anything on hardware, including whether
+the Fly Lite's 24 V really comes off the UTOC-1 on a given bench.
