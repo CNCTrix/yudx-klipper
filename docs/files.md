@@ -90,10 +90,11 @@ It fills the `[mcu]` blocks and the dock row (mounting, centre, height and
 spacing), replaces every `__...__` you give it with `--pin`, and lists the ones
 you left. `--dock-mount` is `frame_front_top` (the default, front of the frame
 near the top), `fixed_gantry` or `flying_gantry`; `--dock-z` is used only by the
-two frame-mounted options. `--printer` takes a profile from `machines/printers.json`: one per motion system
-(`corexy`, `corexz`, `cartesian`) times dock style (`gantry`, `fixed`, `front`),
-plus `voron-24`, `voron-trident` and `sv08` as shortcuts and `custom`. It
-pre-fills `--dock-mount`; an explicit `--dock-mount` wins. `--list-printers` prints the profiles and exits, and adding a
+two frame-mounted options. `--printer` takes a profile from `machines/printers.json`: `corexy` or `monolith`
+times dock style `gantry` (docks ride the Z-moving gantry) or `fixed` (fixed
+gantry, moving Z bed), plus the Voron, SV08 and Monolith shortcuts and `custom`.
+It pre-fills `--dock-mount`; an explicit `--dock-mount` wins, including
+`frame_front_top` for docks on the front extrusion. `--list-printers` prints the profiles and exits, and adding a
 machine is one entry in that JSON file. The run ends by printing the build it
 inferred: toolhead board, number of firmware builds and whether a CAN adapter is
 needed. It exits 2 while placeholders remain, so it can run

@@ -26,23 +26,18 @@ Which firmware each board needs is in
 
 ## Which printer, and where the docks park
 
-The changer fits three motion systems, and the docks park in one of three ways.
-Every machine profile is one cell of that grid; a named printer is only a shortcut
-to a cell, never a special case.
+Two motions and two dock mountings, and every machine profile is one of the four
+cells. A named printer is only a shortcut to a cell.
 
-| Motion | `--printer` prefix | What it means |
+| Motion | `--printer` prefix | What it is |
 |---|---|---|
 | CoreXY | `corexy-` | both XY motors on the frame, belt-driven |
-| CoreXZ | `corexz-` | Z driven by the same belt scheme |
-| Cartesian | `cartesian-` | a bed that moves, or a gantry that does |
+| Monolith | `monolith-` | the Monolith gantry platform (LDO milled kits), on either frame |
 
 | Dock style | Where the hotends park | Dock height | `--dock-mount` |
 |---|---|---|---|
 | `gantry` | on the gantry that moves in Z, the hotends ride with it | not needed | `flying_gantry` |
-| `fixed` | on the frame, with the gantry fixed and the bed moving in Z | absolute, required | `fixed_gantry` |
-| `front` | on the front extrusion of a flying-gantry machine, clear of the gantry travel | absolute, required | `frame_front_top` |
-
-`--list-printers` prints every profile with its reasoning:
+| `fixed` | on the frame, gantry fixed and the bed moving in Z | absolute, required | `fixed_gantry` |
 
 ```bash
 python configure.py --list-printers
@@ -50,20 +45,24 @@ python configure.py --list-printers
 
 | Profiles | The cell |
 |---|---|
-| `corexy-gantry`, `corexz-gantry`, `cartesian-gantry` | docks ride the Z-moving gantry |
-| `corexy-fixed`, `corexz-fixed`, `cartesian-fixed` | fixed gantry, moving bed |
-| `corexy-front`, `corexz-front`, `cartesian-front` | flying gantry, docks on the front frame |
+| `corexy-gantry`, `monolith-gantry` | flying gantry |
+| `corexy-fixed`, `monolith-fixed` | fixed gantry, bed moves in Z |
 | `voron-24`, `sv08` | shortcut to `corexy-gantry` |
 | `voron-trident` | shortcut to `corexy-fixed` |
+| `monolith-24` | shortcut to `monolith-gantry` |
+| `monolith-trident` | shortcut to `monolith-fixed` |
 | `custom` | you choose the mount yourself |
 
-The file is validated as it loads: a profile whose style and mount disagree, or a
-motion system outside these three, stops the tool and names the entry, so the
-catalogue cannot drift away from the macros.
+The third mounting the macros support - docks on the front extrusion of a
+flying-gantry machine - is not a catalogue cell, because it is a choice on a
+machine rather than a machine class. Pass `--dock-mount frame_front_top` for it.
 
-Anything outside these three motions - a delta, a polar machine - is out of scope:
-the dock geometry and the macros assume a moving gantry or a moving bed, and
-`custom` will not turn a delta into one of them.
+Bed-slingers, CoreXZ and delta machines are out of scope: the changer needs a
+CoreXY or Monolith gantry with either the gantry moving in Z or the bed doing it.
+
+The file is validated as it loads: a kinematics outside `corexy` and `monolith`, a
+style outside `gantry` and `fixed`, or a mount that disagrees with the style stops
+the tool and names the entry, so the catalogue cannot drift away from the macros.
 
 ### Adding your own printer
 
@@ -72,18 +71,18 @@ and `--printer` accepts it straight away:
 
 ```json
 "my-printer": {
-  "label": "RatRig V-Core 4, 500 mm",
-  "kinematics": "corexy",
+  "label": "VzBot 330 with a Monolith gantry",
+  "kinematics": "monolith",
   "style": "gantry",
   "dock_mount": "flying_gantry",
   "note": "gantry moves in Z, docks ride with it"
 }
 ```
 
-`style` is `gantry`, `fixed`, `front` or `null`, and the mount must be the one that
-style implies. What no profile decides: the dock row, nozzle offsets, wiper and
-park positions, and the seven pins - the row is measured on the machine in
-[step 8](testers.md#step-by-step).
+`kinematics` is `corexy` or `monolith`; `style` is `gantry`, `fixed` or `null`, and
+the mount must be the one that style implies. What no profile decides: the dock
+row, nozzle offsets, wiper and park positions, and the seven pins - the row is
+measured on the machine in [step 8](testers.md#step-by-step).
 
 ## One command per build
 
