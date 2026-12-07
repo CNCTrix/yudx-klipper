@@ -104,6 +104,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R80 | 2026-12-07 | `v0.1.0-test` | Catalogue narrowed to CoreXY and Monolith, each with a flying gantry or a fixed gantry and moving Z bed |
 | R81 | 2026-12-07 | `v0.1.0-test` | Custom builds and conversions describe themselves: `--kinematics` and `--dock-style`, no catalogue entry needed |
 | R82 | 2026-12-07 | `v0.1.0-test` | Custom CoreXY is the main route: every run writes a generated `BUILD_SHEET.txt` and the catalogue is only shortcuts |
+| R83 | 2026-12-07 | `v0.1.0-test` | Whole-repo revision: mixed wiring corrected, 15 defects fixed, docs and links audited together, unit tests added to CI |
 
 ---
 
@@ -1429,3 +1430,64 @@ placeholder, `SET_DOCK_ROW`, and the real command line). Ran custom corexy/gantr
 corexy/fixed with a dock height, and Monolith/fixed for real: each wrote the mount
 it printed, `direct` reported `CAN adapter: none`, and each folder got a sheet.
 Not run on hardware.
+
+## R83 — One revision across the whole repo (2026-12-07, no tag move)
+
+Five owners worked the repository at once - generator, converter, reference docs,
+tester docs, root pages and links - and a read-only verifier re-ran every check
+afterwards. Single-step changes were producing one defect per turn; this closes
+the backlog in one pass.
+
+Generator (`configure.py`):
+
+- **Mixed wiring was inverted.** `--interface mixed` wrote a CAN UUID into a
+  `serial:` line and a USB path into `canbus_uuid:`, the inverse of
+  `mcu/mixed.cfg.example` Variant C1, the only arrangement sanctioned with a Fly
+  Lite. It now writes Hydra on USB and the toolhead on CAN.
+- `--pin` with an unknown name, a duplicate with a different value, an empty
+  value, or no name is refused and lists the real placeholders.
+- Pins, tool count and pitch are validated **before** `--force` deletes an
+  existing copy, so a typo no longer destroys a filled-in config.
+- `--out` naming a file gives a clear message instead of a `NotADirectoryError`.
+- `--tools` is bounded by the shipped `tool_*.cfg` files (1..8 today).
+- `--pitch` of zero or less is refused; `--pitch-y` stays free to be negative.
+- `--dock-z` is not written for `flying_gantry`, matching `--help` and the
+  template comment; the summary and sheet say the height is not used.
+- The sheet title follows `--tools`, and its dock row is one line with the height
+  in one of three honest states.
+- The still-placeholder warning also covers `direct` wiring.
+- `--list-printers` columns no longer collide, and the help/docstring theming
+  matches the ten profiles.
+
+Converter (`Printer Config Converter/convert_config.py`):
+
+- Stock-MCU names are collected across the whole input folder, so a `[mcu
+  EBBCan]` declared in one file no longer leaves live `EBBCan:` pins in another.
+- The `extra_mcu` text heuristic is gone: a comment mentioning the stock board
+  could previously delete the mainboard block, leaving zero `[mcu]` sections.
+- Single-file input no longer writes to the directory and dies; report paths
+  outside the repo fall back to absolute.
+- README matches the code, including the third report heading.
+
+Docs:
+
+- Tester step 7 was undoable: three `__`-shaped tokens must not be edited (the
+  header comment, the commented dock-sensor blocks, `T{ t }__SPOOL_ID`). It now
+  defines a blank precisely and lists them.
+- `CANCEL_PRINT` was described as heating cold tools; `_TCH_CANCEL_CLEANUP` heats
+  nothing because the latch E-moves are legal cold. The macro comment said the
+  same stale thing and is corrected.
+- `_TCH_POST_DOCK_COOL` never sets a tool to 0 mid-print; `_TCH_POWER_STATUS` and
+  `HEAT_STATUS` output formats were swapped; there is no "carousel".
+- Build D no longer claims the Fly Lite, `--printer` no longer claims to only
+  pre-fill a mount, and the mixed/USB restrictions are stated where they apply.
+- Four internal macros added to the list; two duplicated headings removed.
+
+Gates:
+
+- `virtual-test.yml` now runs the unit suite before the Klipper layers, so the
+  generator and converter are covered by CI for the first time.
+- Verified: 40 unit tests pass, 70 macro bodies compile through
+  `jinja2.Environment('{%','%}','{','}')`, 31 Markdown files with zero broken
+  paths or anchors, `--list-printers` and a real mixed run checked field by
+  field. Not verified: anything on hardware.
