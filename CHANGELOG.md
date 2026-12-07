@@ -112,6 +112,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R88 | 2026-12-07 | `v0.1.0-test` | Fewer than eight tools now really drops the unused tool files, and the sheet says whether the dock row fits the machine's travel |
 | R89 | 2026-12-07 | `v0.1.0-test` | Intake fixes: include goes to the `[printer]` file, inventory matches the converter, includes are followed, Y fit and manifest intake |
 | R90 | 2026-12-07 | `v0.1.0-test` | Three real configs ran the intake: the motion guard missed `stepper_x`, `=` values and eddy probes went unread, and missing includes were silent |
+| R91 | 2026-12-07 | `v0.1.0-test` | Direct wiring works: no `toolhead:` prefix without a toolhead board, prefixes normalised, and freed mainboard pins offered for `--pin` |
 
 ---
 
@@ -1747,3 +1748,38 @@ runs: 2.4 now `stop: motion sections would be disabled` and the converter exits 
 the AWD reads `awd (4 motors)`, travel X300 Y300, probe `beacon`, 5 fans; the Trident
 reads `fixed` with 3 Z motors and reports its commented-out `position_max`. Not
 verified: hardware.
+
+## R91 — Direct wiring, which never worked (2026-12-07, no tag move)
+
+Build A wires the extruder stepper, both fans and the probe straight to the
+printer mainboard: there is no toolhead board. The package writes those seven
+pins as `toolhead:__NAME__`, and nothing rewrote the prefix, so a build-A copy
+came out with `[mcu Hydra]` only and `step_pin: toolhead:gpio24` — an unknown pin
+chip name, from a run that reported "No placeholders left".
+
+Worse, typing `--pin PROBE_PIN=toolhead:gpio22` (which the help text suggested)
+produced `^toolhead:toolhead:gpio22`, because the template already carried the
+prefix.
+
+Both are fixed by deciding the prefix from the wiring instead of from the text a
+user types: `clean_pin` drops any `MCU:` prefix it is given, and a direct build
+rewrites `toolhead:` out of the copies. Board builds are unchanged at one prefix.
+The seven signals are the same seven in every build; the table in
+`docs/interfaces.md` now says which board each lands on, and the generated header
+in `00_config.cfg` no longer claims direct builds keep a `[mcu toolhead]`.
+
+The intake now also offers the donor's own pins: when the stock extruder, fans
+and probe were wired to the mainboard, `inspect_config.py` reports them as
+`suggested_pins`, and `--from-config` prints them as ready `--pin NAME=value`
+lines in `BUILD_SHEET.txt`. Those pins are free once the stock toolhead goes and
+they are exactly what a direct build needs. They are suggested, never applied: a
+toolhead-board pin is not offered at all, since it leaves with the board.
+
+CI gained a **both wiring extremes** step: a direct build must contain no
+`toolhead:` and no `[mcu toolhead]`, a board build must contain `toolhead:PA6`
+once and never `toolhead:toolhead:`.
+
+Verified: 81 unit tests (four new: no doubled prefix, direct pins on the
+mainboard, freed pins suggested, toolhead pins not suggested), real build-A and
+build-B runs with the same seven pins, and the generated `00_config.cfg` checked
+by eye for both. Not verified: hardware.

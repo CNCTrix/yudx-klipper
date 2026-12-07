@@ -511,6 +511,33 @@ filename: x
         self.assertEqual(text.count("[mcu toolhead]"), 1)
         self.assertNotIn("__TOOLHEAD_CAN_UUID__", text)
 
+    def test_a_supplied_prefix_is_not_doubled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "board"
+            pins = ["--pin", "PROBE_PIN=toolhead:gpio22"]
+            for name in ("PART_FAN_PIN", "HOTEND_FAN_PIN", "E_STEP_PIN",
+                         "E_DIR_PIN", "E_ENABLE_PIN", "E_UART_PIN"):
+                pins += ["--pin", "{}=gpio9".format(name)]
+            configure.main(["--out", str(out), "--build", "b",
+                            "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID] + pins)
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+        self.assertNotIn("toolhead:toolhead:", config)
+        self.assertIn("^toolhead:gpio22", config)
+
+    def test_direct_wiring_puts_the_pins_on_the_mainboard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "direct"
+            pins = []
+            for name in ("PROBE_PIN", "PART_FAN_PIN", "HOTEND_FAN_PIN",
+                         "E_STEP_PIN", "E_DIR_PIN", "E_ENABLE_PIN", "E_UART_PIN"):
+                pins += ["--pin", "{}=PA9".format(name)]
+            configure.main(["--out", str(out), "--build", "a",
+                            "--hydra", HYDRA_ID] + pins)
+            texts = "".join(path.read_text(encoding="utf-8")
+                             for path in out.glob("*.cfg"))
+        self.assertNotIn("toolhead:", texts)
+        self.assertIn("step_pin: PA9", texts)
+
     def test_direct_interface_writes_no_toolhead_block(self):
         base = """[mcu Hydra]
 canbus_uuid: __HYDRA_CAN_UUID__
@@ -602,8 +629,11 @@ filename: x
             ])
             self.assertEqual(code, 0)
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
-            self.assertIn("toolhead:gpio22", config)
+            self.assertIn("gpio22", config)
             self.assertNotIn("__PROBE_PIN__", config)
+            # Direct wiring has no toolhead MCU, so no pin may name one.
+            self.assertNotIn("toolhead:", config)
+            self.assertNotIn("\n[mcu toolhead]", config)
 
 
 class IntakeTests(unittest.TestCase):
@@ -777,6 +807,22 @@ step_pin: toolhead:gpio9
                                            "[beacon]\nmodel: beacon\n"
                                            "sensor: toolhead:gpio0"))
         self.assertEqual(data["probe"], "beacon")
+
+    def test_the_stock_toolheads_mainboard_pins_are_suggested(self):
+        data = self.analyse(
+            "[mcu]\nserial: /dev/serial/by-id/x\n\n[printer]\nkinematics: corexy\n\n"
+            "[extruder]\nstep_pin: PA0\ndir_pin: !PA1\nenable_pin: PA2\n"
+            "heater_pin: PA3\n\n[tmc2209 extruder]\nuart_pin: PA4\n\n"
+            "[fan]\npin: PA5\n\n[probe]\npin: ^PA6\n")
+        pins = data["suggested_pins"]
+        self.assertEqual(pins["E_STEP_PIN"], "PA0")
+        self.assertEqual(pins["E_DIR_PIN"], "!PA1")
+        self.assertEqual(pins["E_UART_PIN"], "PA4")
+        self.assertEqual(pins["PROBE_PIN"], "^PA6")
+
+    def test_pins_on_the_toolhead_board_are_not_suggested(self):
+        data = self.analyse(self.AB)
+        self.assertEqual(data["suggested_pins"], {})
 
     def test_an_include_that_is_missing_is_reported(self):
         data = self.analyse(self.AB + "\n[include macros.cfg]\n")

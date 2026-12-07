@@ -73,7 +73,11 @@ python configure.py --from-config "Printer Config Converter/inspection/machine.j
 
 `--from-config` fills the kinematics and dock style from the inventory and writes
 a **Detected from your config** block into `BUILD_SHEET.txt`, so the sheet says
-where the machine description came from. It also accepts a bundle `manifest.json`
+where the machine description came from. When the donor's extruder, fans and
+probe were wired to the **mainboard**, the sheet lists the pins they used as
+ready `--pin NAME=value` lines — those pins are free once the stock toolhead
+goes, and they are the values a direct build (no toolhead board) needs. They are
+offered, not applied: check nothing else uses them first. It also accepts a bundle `manifest.json`
 from `CNCTrix/corexy-klipper-config-gen`, so a generated machine feeds the same
 intake without emitting `printer.cfg` first. Explicit flags still win. An inventory
 that stopped (motion risk, a changer already installed) or an out-of-scope

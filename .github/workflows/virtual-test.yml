@@ -27,6 +27,25 @@ jobs:
       - name: Unit tests
         run: python3 -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"
 
+      # Both wiring extremes, because a direct build has no toolhead MCU: no pin
+      # may name one there, and a toolhead-board build must name it exactly once.
+      - name: Check both wiring extremes
+        run: |
+          set -e
+          PINS="--pin PROBE_PIN=PA3 --pin PART_FAN_PIN=PA4 --pin HOTEND_FAN_PIN=PA5 --pin E_STEP_PIN=PA6 --pin E_DIR_PIN=PA7 --pin E_ENABLE_PIN=PA8 --pin E_UART_PIN=PA9"
+          python3 configure.py --out /tmp/direct --build a --hydra 0123456789ab $PINS > /tmp/direct.log
+          if grep -rq "toolhead:" /tmp/direct --include=*.cfg; then
+            echo "::error::a direct build must not name a toolhead MCU"; exit 1
+          fi
+          if grep -q "^\[mcu toolhead\]" /tmp/direct/00_config.cfg; then
+            echo "::error::a direct build must not write a toolhead MCU block"; exit 1
+          fi
+          python3 configure.py --out /tmp/board --build b --hydra 0123456789ab --toolhead 89abcdef0123 $PINS > /tmp/board.log
+          grep -q "toolhead:PA6" /tmp/board/tool_0.cfg || { echo "::error::a board build must name the toolhead MCU"; exit 1; }
+          if grep -rq "toolhead:toolhead:" /tmp/board; then
+            echo "::error::pin prefix written twice"; exit 1
+          fi
+
       - name: Clone Klipper and create its Python environment
         run: |
           git clone --depth=1 https://github.com/Klipper3d/klipper.git "$HOME/klipper"

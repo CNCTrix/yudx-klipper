@@ -176,6 +176,35 @@ def stock_mcus(sections):
             if len(name.split()) == 2 and name.split()[0].lower() == "mcu"]
 
 
+# The pins the changer has to fill, and where a machine's own config keeps the
+# value that frees them. Used to suggest, never to apply: a pin can be shared.
+PIN_ROLES = (
+    ("extruder", "step_pin", "E_STEP_PIN"),
+    ("extruder", "dir_pin", "E_DIR_PIN"),
+    ("extruder", "enable_pin", "E_ENABLE_PIN"),
+    ("tmc2209 extruder", "uart_pin", "E_UART_PIN"),
+    ("fan", "pin", "PART_FAN_PIN"),
+    ("heater_fan hotend_fan", "pin", "HOTEND_FAN_PIN"),
+    ("probe", "pin", "PROBE_PIN"),
+)
+
+
+def suggested_pins(sections):
+    """Mainboard pins the stock toolhead used, which the changer can reuse.
+
+    Only unprefixed pins are offered: a pin on the toolhead board leaves with the
+    board, so suggesting it would be wrong. The modifier (! or ^) is kept, since
+    an inverted endstop has to stay inverted.
+    """
+    found = {}
+    for section, key, name in PIN_ROLES:
+        raw = value(sections.get(section, ""), key)
+        if not raw or ":" in raw or "__" in raw:
+            continue
+        found[name] = raw
+    return found
+
+
 def travel(sections, axis):
     """Axis travel in mm, in either spelling, when the config states it."""
     for key in ("stepper_" + axis, "stepper " + axis,
@@ -299,6 +328,7 @@ def analyse(source):
         "fans": fans,
         "removed": removed,
         "removed_reasons": reasons,
+        "suggested_pins": suggested_pins(sections),
         "motion_risk": motion_risk,
         "clashes": clashes,
         "changer_found": changer,

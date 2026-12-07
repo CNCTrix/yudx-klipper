@@ -33,6 +33,22 @@ Mixed setups are fully supported: only the `[mcu]` block for the board being
 moved changes. Everything else — pin names, heaters, fans, macros — stays
 the same.
 
+### Pins when the wiring changes
+
+The seven toolhead pins (`E_STEP`, `E_DIR`, `E_ENABLE`, `E_UART`, `PART_FAN`,
+`HOTEND_FAN`, `PROBE`) mean the same signal in every build; only the board they
+belong to changes. Give `--pin` the pin **without an MCU prefix** and the wiring
+decides the rest:
+
+| Build | `--pin PROBE_PIN=PA3` is written as | Where the pin is |
+|---|---|---|
+| A — direct umbilical | `pin: ^PA3` | printer mainboard, bare name |
+| B, C, D — toolhead board | `pin: ^toolhead:PA3` | the `[mcu toolhead]` board |
+
+A prefix you type anyway (`toolhead:PA3`) is stripped rather than doubled. On a
+build with a toolhead board the Hydra keeps its own pins (`Hydra:PE9` for the
+heaters), so nothing about the heater board changes with this choice.
+
 > The YUDX itself has no firmware — the tool heads are passive. The only
 > "conversion" from RepRapFirmware is replacing the RRF `tfree/tpost` files
 > with these Klipper macros. The Hydra is a **native Klipper** board.

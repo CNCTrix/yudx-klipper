@@ -306,6 +306,29 @@ def fill_placeholders(text, pins):
     return text
 
 
+PIN_PREFIX = re.compile(r"^(?P<mods>[!^]*)(?P<mcu>[A-Za-z0-9_]+):(?P<pin>.+)$")
+
+
+def clean_pin(value):
+    """A pin value with any MCU prefix removed, keeping ! and ^ modifiers.
+
+    The wiring decides the prefix, not the user: typing toolhead:gpio22 on a
+    direct build used to produce ^toolhead:toolhead:gpio22, and on a direct build
+    the prefix has to be absent because there is no toolhead MCU to name.
+    """
+    match = PIN_PREFIX.match(value)
+    if not match:
+        return value
+    return match.group("mods") + match.group("pin")
+
+
+def apply_pin_scope(text, board):
+    """Point the toolhead pins at the mainboard when there is no toolhead board."""
+    if board == "none":
+        return text.replace("toolhead:", "")
+    return text
+
+
 def parse_pins(values):
     pins = {}
     for item in values or []:
@@ -468,6 +491,12 @@ def write_build_sheet(out, args, style, remaining, argv):
             ", ".join("[{}]".format(name) for name in removed)
             if removed else "nothing (no stock toolhead board found)"))
         add("  kept as it is: every stepper, carriage and endstop")
+        suggested = detected.get("suggested_pins") or {}
+        if suggested:
+            add("")
+            add("Pins this machine already uses, now free (check them before use)")
+            for name, value in sorted(suggested.items()):
+                add("  --pin {}={}".format(name, value))
     add("")
     add("Dock row")
     add("  T0 centre: X{} Y{}   pitch: X{} Y{}   mount: {}".format(
@@ -629,7 +658,10 @@ def main(argv=None):
     parser.add_argument("--pitch-y", type=float, default=0.0,
                         help="dock spacing along Y (default 0)")
     parser.add_argument("--pin", action="append", metavar="NAME=VALUE",
-                        help="fill __NAME__ with VALUE, e.g. --pin PROBE_PIN=toolhead:gpio22")
+                        help="fill __NAME__ with VALUE, e.g. --pin PROBE_PIN=PA3. "
+                             "Give the pin without an MCU prefix: the wiring adds "
+                             "it (toolhead board) or drops it (direct wiring, "
+                             "where the pin is a mainboard pin)")
     parser.add_argument("--force", action="store_true",
                         help="overwrite --out if it already exists")
     parser.add_argument("--build", type=str.lower, choices=tuple(BUILDS),
@@ -721,7 +753,7 @@ def main(argv=None):
 
     # Everything is checked before --force replaces an existing copy, so a typo
     # cannot cost the builder the copy they already filled in.
-    pins = parse_pins(args.pin)
+    pins = {name: clean_pin(value) for name, value in parse_pins(args.pin).items()}
     known = available_placeholders()
     unknown = sorted(set(pins) - known)
     if unknown:
@@ -759,6 +791,7 @@ def main(argv=None):
         if src.name == "00_config.cfg":
             text = apply_config(text, args)
         text = fill_placeholders(text, pins)
+        text = apply_pin_scope(text, args.board)
         for line_no, line in enumerate(text.splitlines(), 1):
             for match in PLACEHOLDER.finditer(line.split("#", 1)[0]):
                 remaining.append((src.name, line_no, match.group(0)))
