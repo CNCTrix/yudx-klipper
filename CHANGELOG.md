@@ -99,6 +99,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R75 | 2026-12-07 | `v0.1.0-test` | Converter removes any stock toolhead MCU, not only `extra_mcu`, and the tester page says why |
 | R76 | 2026-12-07 | `v0.1.0-test` | One page picks the build and prints its command; the installer no longer writes two toolhead MCUs |
 | R77 | 2026-12-07 | `v0.1.0-test` | `--printer` takes a named machine or `custom` and presets the dock mount |
+| R78 | 2026-12-07 | `v0.1.0-test` | Machine profiles move to `machines/printers.json`; `--list-printers`, and the run prints the build it inferred |
 
 ---
 
@@ -1280,3 +1281,34 @@ Verified: 22 unit tests pass, including preset, override and custom; the four
 values write the mount in the table above; an unknown name exits with the list.
 `docs/start.md` carries the table and `docs/files.md` the flag. Not run on
 hardware.
+
+## R78 — A machine catalogue instead of three hard-coded names (2026-12-07, no tag move)
+
+R77 hard-coded three printers in the code, which is the wrong shape for a package
+that any CoreXY, CoreXZ or bed-slinger can be converted to. Profiles now live in
+`machines/printers.json`, and the code reads them:
+
+| Profile | Covers |
+|---|---|
+| `voron-24`, `voron-trident`, `sv08` | the three machines with fixtures in this repo |
+| `corexy-gantry` | CoreXY/CoreXZ where the gantry moves in Z - V-Core 4, VzBot, Mercury One and their copies |
+| `corexy-movebed` | CoreXY with a Z-moving bed and fixed gantry |
+| `bed-slinger` | Cartesian bed-slinger, Ender 3 class |
+| `cartesian-gantry` | Cartesian with a Z-moving gantry |
+| `custom` | anything else; the builder passes the mount |
+
+Each profile carries label, kinematics, which axis moves in Z, the mount it
+presets and a note saying why, so the reasoning is visible rather than implied.
+`--list-printers` prints all of them and exits (it no longer needs `--out`), an
+unknown name stops with the list, an explicit `--dock-mount` still wins, and
+adding a machine is one JSON entry - no code change and no new test.
+
+The run also prints the build it inferred, because the wiring choice and the
+printer choice only make sense together: toolhead board, number of firmware builds
+(two direct, three otherwise) and whether a CAN adapter is needed.
+
+Verified: 26 unit tests pass, including listing every profile, refusing an unknown
+name with the list, `--out` still required for a real run, and the catalogue
+loading from the JSON file; two profiles were run for real (`bed-slinger` and
+`corexy-gantry`) and wrote the mount each advertises. Not run on hardware, and no
+GPIO numbers or dock rows are guessed for any machine.
