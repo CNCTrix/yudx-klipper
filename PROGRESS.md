@@ -49,7 +49,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 
 ## Known limits / bugs
 
-- CI gates the 105 unit tests in `Virtual Testing/tests/` first (R101), then both wiring
+- CI gates the 110 unit tests in `Virtual Testing/tests/` first (R101), then both wiring
   extremes (direct must not name `toolhead:`, board must name it once), then dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test. All pass locally on Python 3.15.2; they still say nothing about heat, motion, CAN or fuses. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`.
 - This workspace has Python 3.15 but no WSL, Docker or gcc/make (GitHub access arrived later - see the next bullet). `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - `gh` 2.106.1 is installed (`C:\Program Files\GitHub CLI\`, on the machine PATH for new shells) and was already authenticated as CNCTrix from the keyring, so full logs are reachable with `gh run view <id> --log-failed`; the git credential helper is still `manager`, untouched. Only the dictionary build and the smoke test annotate their last 25 error lines as public check-run annotations, which answer the common failure with no tool at all. The browser is signed in to GitHub through Freebuff (6 Dec), so the issue form and web pages can be opened and filled without submitting; do not post comments, issues or settings changes with it. Repository writes still go through `git` and `gh`; the GitHub integration is a second API path that reads files, issues and releases, which is how issue #7 was re-read on 6 Dec. Neither is a browser session, and a sign-in redirect on a web page says nothing about either.
@@ -69,8 +69,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
   `machine.json` (AB/AWD, Z motors, dock style, stock toolhead); `--from-config`
   builds from it; the converter refuses a conversion that disables a stepper.
 - R88: fewer than eight tools drops `tool_N.cfg` above `--tools` (a 4-tool copy
-  shipped `[extruder4..7]` on live Hydra heaters); the sheet checks the dock row
-  against X travel. 66 tests.
+  shipped `[extruder4..7]` on live Hydra heaters); the sheet checks the dock row. 66 tests.
 - R89: the include goes into the file holding `[printer]`; the inventory's
   "replaces" list is the converter's own and follows `[include]` chains; `--out`
   inside the source is refused; the fit check covers Y; `--from-config` accepts
@@ -90,9 +89,10 @@ State when these agent files were added: `main` at commit `f9c497d`.
   build, and every blank or guessed fact says what, why and how to find it. R101:
   `machines/boards.json` + `--mainboard` fill every changer pin (Octopus, Fly
   Lite, Spider), a donor's freed pins apply themselves, and a Voron reaches no
-  placeholders with only the UUIDs typed. R102: any board name is accepted and
-  AB/AWD are one copy. R103: the start page asks four questions answerable from
-  your hardware, and `--toolhead-board can` names any CAN board. 105 tests.
+  placeholders with only the UUIDs typed. R102: any board name is accepted;
+  AB/AWD are one copy. R103: the start page asks four questions off your own
+  hardware. R104: the converter drops the stock extruder driver and orphaned
+  dependents, and refuses a copy that still names a removed board. 110 tests.
 
 ## Exact next step
 

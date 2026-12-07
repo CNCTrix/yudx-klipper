@@ -62,6 +62,14 @@ added to whichever file holds `[printer]`, not to a file assumed to be called
 `printer.cfg`; `--out` refuses to sit inside the source folder, so a second run
 cannot convert its own output.
 
+It removes the stock toolhead and everything that only existed for it - a
+`[tmc... extruder]` block that sat on the mainboard (where no pin names the
+removed board) and a `[resonance_tester]` whose accelerometer went with the
+toolhead included - then re-reads its own output before writing: a live section
+the changer also defines, or a live pin on a board it removed, stops the run
+with the file and section named. Your `[printer]`, steppers, their drivers,
+endstops, bed and leveling are copied unchanged.
+
 The conversion is **refused** when removing the stock toolhead board would also
 remove a stepper, a carriage or its TMC block. That happens on an AWD machine
 whose second X and Y motors were put on the toolhead board because the mainboard

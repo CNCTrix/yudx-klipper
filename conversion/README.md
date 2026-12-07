@@ -21,6 +21,27 @@ actually makes to their own config.
 The factory toolhead board of a donor printer is **removed** in both cases. Do
 not leave its `[mcu ...]` section or its pin references in the final config.
 
+## What the converter removes, and what it never touches
+
+`convert_config.py` does the removal itself. On every config it disables:
+
+- `[extruder]` and any `[tmc... extruder]` - the YUDX supplies `[extruder]`,
+  and its own driver block lives in `tool_0.cfg`;
+- `[fan]`, `[heater_fan hotend_fan]`, `[probe]` and every other section the
+  package defines (the same list `check_conflicts.py` prints);
+- every `[mcu NAME]` that is not the mainboard, and every section whose pins
+  name it - the stock toolhead board and everything it carried;
+- anything that only existed for one of those: a `[resonance_tester]` whose
+  `accel_chip` went with the toolhead, a TMC block whose stepper is gone.
+
+Before writing, it re-reads its own output. A live section the YUDX also
+defines, or a live pin on a board it just removed, stops the conversion with
+the file and the section named - on any config, not only on the ones in the
+tests. What it never touches: `[printer]`, `[stepper_*]`, `[carriage]`, their
+TMC blocks, endstops, `[bed_mesh]`, `[quad_gantry_level]`, `[z_tilt]`,
+`[input_shaper]`, `[exclude_object]`, and displays or LEDs that are not on the
+removed board. Those are the machine, and the changer does not design them.
+
 ## Step 0 — Back up
 
 Make a dated archive of the host's `printer_data/config/` and `klipper/.config`

@@ -122,6 +122,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R101 | 2026-12-07 | this entry | Plug and play: `machines/boards.json` fills the changer's own pins from `--mainboard` (Octopus, Fly Lite, Spider), a converted printer's freed pins are applied automatically, and a Voron now reaches "No placeholders left" with only the two UUIDs typed |
 | R102 | 2026-12-07 | this entry | The board no longer has to be one the repo knows: any `--mainboard` name is accepted, an unknown one fills nothing and says so in the sheet, and AB and AWD are stated to be the same copy |
 | R103 | 2026-12-07 | this entry | The start page asks four questions answerable off the user's own hardware instead of listing products, and `--toolhead-board can` names any CAN board on the carriage, so no build needs a Fly Lite |
+| R104 | 2026-12-07 | this entry | The converter now removes the stock extruder's driver block and anything that only existed for it, and re-reads its own output before writing: a copy that still names a removed board is refused |
 
 ---
 
@@ -2077,3 +2078,37 @@ Verified: 105 unit tests (one new: `--toolhead-board can` produces build B with
 real `--toolhead-board can` run's build sheet and configs read; the one anchor
 other pages link (`start.md#the-four-builds`) still resolves. Not verified: the
 `--wizard` prompt (it needs a terminal) and hardware.
+
+## R104 - The removal is complete, and proved on the copy (`convert_config.py`, 2026-12-07)
+
+The changer's job on a donor printer is narrow and absolute: take out what the
+stock toolhead owned, add the YUDX, leave the machine alone. Two holes against
+that, both found on real configs:
+
+- **A mainboard-wired extruder driver was left behind.** The package defines
+  `[extruder]`, so the donor's `[extruder]` went - but `[tmc2209 extruder]`
+  was only removed when its pins named the stock board. A Voron 2.4 keeps its
+  extruder driver on the Octopus (`uart_pin: PE1`), so its conversion left a
+  live TMC block carrying the old motor's `run_current` for the YUDX motor.
+  Every `[tmc... extruder]` is now removed, with the reason and a pointer to
+  the YUDX block in `tool_0.cfg`.
+- **Dependent sections were orphaned.** The SV08's `[adxl345]` was removed
+  with `extra_mcu`, and `[resonance_tester]` stayed, pointing at an
+  accelerometer that no longer existed. A section that only exists for a
+  removed one now goes with it, across files, until nothing changes.
+
+And the copy is now checked before it is written: `verify_copy()` re-reads every
+planned file and refuses the run when a live section is one the YUDX defines or
+a live pin still names a removed board - with the file and section in the
+message. References inside `gcode_macro` bodies cannot break the load, so they
+are listed as warnings in the report instead. The report now opens with the
+count and names of what was removed, and says that motion, endstops, bed and
+leveling were copied unchanged.
+
+Verified: 110 unit tests (five new: the extruder driver goes, the accelerometer
+takes the resonance tester, the verifier separates hard errors from macro
+warnings, and the tracked Voron 2.4 and SV08 fixtures convert with no orphan and
+their motion sections intact); six real configs converted - the three tracked
+fixtures and the Formbot 2.4, Formbot Trident and SV08 copies - each naming its
+removals (SV08: 19 sections including `[adxl345]` and `[resonance_tester]`;
+Voron: 6 including `[tmc2209 extruder]`). Not verified: hardware.

@@ -37,6 +37,20 @@ EXTRA_TARGETS = {
     "gcode_macro PRINT_END",
 }
 
+# The YUDX defines its own [extruder], so the donor's extruder driver block
+# goes with it. That block often sits on the mainboard, where no pin names the
+# removed board, so it used to survive: a Voron 2.4 conversion kept a
+# [tmc2209 extruder] whose run_current belonged to the old motor. The YUDX
+# block is in tool_0.cfg, commented until the builder sets a pin and current.
+STOCK_EXTRUDER_DRIVER = re.compile(r"^tmc\d{3,4}\s+extruder\d*$")
+
+# Sections that only exist for another section, and cannot load without it.
+# A resonance tester whose accelerometer left with the stock toolhead is not
+# a warning: Klipper refuses a config it cannot resolve.
+DEPENDENT_ON = {
+    "resonance_tester": ("accel_chip",),
+}
+
 # Sections the machine needs to move. If removing the stock toolhead MCU would
 # also remove one of these, the printer would look fine and drive half its axes,
 # so main() refuses before writing anything.
@@ -196,7 +210,9 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
         parts = name.split()
         is_stock_mcu = len(parts) == 2 and parts[0].lower() == "mcu"
         hit = pin_ref.search(body) if pin_ref else None
-        disable = name in targets or is_stock_mcu or bool(hit)
+        is_extruder_driver = bool(STOCK_EXTRUDER_DRIVER.match(name))
+        disable = (name in targets or is_stock_mcu or bool(hit)
+                   or is_extruder_driver)
         if disable and hit and MOTION.match(name) and not driver_lost(block, hit):
             # Keep the section: its driver is on the mainboard and only another
             # pin - usually the endstop - was on the stock toolhead board.
@@ -221,6 +237,9 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
             reason = []
             if name in targets:
                 reason.append("defined by YUDX")
+            elif is_extruder_driver:
+                reason.append("driver block for the stock extruder; the "
+                              "YUDX [extruder] carries its own in tool_0.cfg")
             key = pin_key(block, hit) if hit else None
             if is_stock_mcu:
                 reason.append("stock toolhead MCU, removed with the stock toolhead")
@@ -235,11 +254,14 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
         else:
             out.extend(block)
 
+    here, extra = drop_dependents("".join(out), disabled, report, dest, reasons)
+    disabled.extend(extra)
+
     # Comment out any include of a toolchanger folder or of a Virtual Testing
     # "generated" copy: that path does not exist on a printer, and leaving it
     # in made Klipper fail on the first start.
     cleaned = []
-    for line in out:
+    for line in here.splitlines(keepends=True):
         if re.match(r"^\s*\[include\s+[^\]]*(toolchanger|generated)", line, re.IGNORECASE):
             cleaned.append("# YUDX converter: replaced include\n")
             cleaned.append("# " + line.rstrip("\n") + "\n")
@@ -253,6 +275,83 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
             report.append("{}: added {}".format(shown(dest), INCLUDE_MARKER))
 
     return "".join(out), disabled
+
+
+def drop_dependents(text, disabled, report, dest, reasons):
+    """Disable sections whose reason to exist was just removed.
+
+    Runs until the caller's set of removed sections stops changing: a resonance
+    tester loses its accelerometer with the stock toolhead, and a TMC block
+    cannot outlive the stepper it drives.
+    """
+    lines = text.splitlines(keepends=True)
+    preamble, blocks = split_blocks(lines)
+    out = list(preamble)
+    gone = set(disabled)
+    newly = []
+    for name, block in blocks:
+        live = "".join(line for line in block
+                       if not line.lstrip().startswith("#"))
+        parts = name.split()
+        head = parts[0].lower() if parts else ""
+        target = None
+        if head.startswith("tmc") and len(parts) == 2 and parts[1] in gone:
+            target = parts[1]
+        for key in DEPENDENT_ON.get(head, ()):
+            if target:
+                break
+            match = re.search(r"^\s*" + re.escape(key) + r"\s*[:=]\s*(\S+)",
+                              live, re.MULTILINE)
+            if not match:
+                continue
+            for candidate in (match.group(1), match.group(1).split()[0]):
+                if candidate in gone:
+                    target = candidate
+                    break
+        if target is None:
+            out.extend(block)
+            continue
+        newly.append(name)
+        reasons[name] = "depends on the removed [{}]".format(target)
+        report.append("{}: [{}] disabled (depends on the removed [{}])".format(
+            shown(dest), name, target))
+        out.append("# YUDX converter: disabled [{}]\n".format(name))
+        out.extend(comment_block(block))
+    return "".join(out), newly
+
+
+def verify_copy(plans, stock, targets):
+    """Problems and warnings in the finished copy, before anything is written.
+
+    A conversion that leaves a live section the YUDX also defines, or a live pin
+    on the board that was removed, produces a config that looks converted and
+    will not load. Both are hard errors here, on every config, not only on the
+    fixtures the tests use.
+    """
+    problems = []
+    warnings = []
+    pin_ref = None
+    if stock:
+        pin_ref = re.compile(r"\b(?:{}):".format(
+            "|".join(re.escape(name) for name in sorted(stock))))
+    for dest, text in plans:
+        _, blocks = split_blocks(text.splitlines(keepends=True))
+        for name, block in blocks:
+            if name in targets:
+                problems.append("{}: [{}] is still live; the YUDX defines it"
+                                .format(shown(dest), name))
+            if not pin_ref:
+                continue
+            for line in block:
+                if line.lstrip().startswith("#") or not pin_ref.search(line):
+                    continue
+                message = "{}: [{}] still names a removed board: {}".format(
+                    shown(dest), name, line.strip())
+                if name.startswith("gcode_macro") or name.startswith("delayed_gcode"):
+                    warnings.append(message + " (it will fail when it runs)")
+                else:
+                    problems.append(message)
+    return problems, warnings
 
 
 def convert_file(src, dest, targets, stock, report, add_include=None, reasons=None):
@@ -360,6 +459,27 @@ def main(argv=None):
             "have already checked the copy by hand, add --allow-motion-removal."
             .format(detail))
 
+    # A section whose support lived in another file is caught here, after
+    # every file has been planned, so the order of the folder does not matter.
+    for _ in range(4):
+        changed = False
+        for index, (dest, text) in enumerate(plans):
+            text, newly = drop_dependents(text, disabled, report, dest, reasons)
+            if newly:
+                disabled.extend(newly)
+                changed = True
+            plans[index] = (dest, text)
+        if not changed:
+            break
+
+    problems, warnings = verify_copy(plans, stock, targets)
+    if problems:
+        raise SystemExit(
+            "Refusing: the converted copy would not load, so nothing was "
+            "written:\n{}\nEvery section the stock toolhead used has to go "
+            "before the YUDX include is added. Run with --dry-run to see the "
+            "plan.".format("\n".join("  " + item for item in problems)))
+
     if relocated:
         print("Kept, with a pin to move off the stock toolhead board:")
         for name, key, mcu in relocated:
@@ -387,12 +507,24 @@ def main(argv=None):
     report.insert(2, "Original files were not modified. Review every change below.")
     report.insert(3, "The converted copy is NOT finished: set pins, dock positions,")
     report.insert(4, "offsets, wipers and park coordinates before testing.")
+    report.insert(5, "")
+    removed_names = sorted(set(disabled))
+    report.insert(6, "Removed {} section(s): {}".format(
+        len(removed_names),
+        ", ".join("[{}]".format(name) for name in removed_names) or "none"))
+    report.insert(7, "Everything else - motion, endstops, bed, leveling - "
+                    "is copied unchanged.")
     report.append("")
     if relocated:
         report.append("Sections kept, with one pin to move off the stock toolhead board:")
         for name, key, mcu in relocated:
             report.append("  [{}] {} - was {}. Now needs a mainboard or Fly Lite pin;"
                           " the line is commented out.".format(name, key, mcu))
+        report.append("")
+    if warnings:
+        report.append("Left in the copy, still naming a removed board:")
+        for item in warnings:
+            report.append("  " + item)
         report.append("")
     if motion:
         report.append("Motion sections disabled on request (--allow-motion-removal):")

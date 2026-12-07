@@ -400,6 +400,75 @@ class ConfigureTests(unittest.TestCase):
         for name in convert.EXTRA_TARGETS:
             self.assertIn(name, ours, name)
 
+    def test_a_stock_extruder_driver_goes_with_the_extruder(self):
+        # Voron 2.4: [extruder] and [tmc2209 extruder] are both on the
+        # mainboard, so no pin names the removed board and the driver block
+        # used to survive with the old motor's current.
+        text = ("[mcu]\nserial: /dev/serial/by-id/x\n\n[extruder]\n"
+                "step_pin: PE2\n\n[tmc2209 extruder]\nuart_pin: PE1\n"
+                "run_current: 0.8\n")
+        report = []
+        out, disabled = convert.convert_text(
+            text, Path("printer.cfg"), convert.our_section_names(), set(), report)
+        self.assertIn("tmc2209 extruder", disabled)
+        self.assertNotIn("\n[tmc2209 extruder]", out)
+        self.assertTrue(any("stock extruder" in line for line in report))
+
+    def test_an_accelerometer_takes_its_resonance_tester_with_it(self):
+        # SV08: the ADXL is on the stock toolhead MCU and [resonance_tester]
+        # has no pin of its own, so it used to be left pointing at nothing.
+        text = ("[mcu]\nserial: /dev/serial/by-id/x\n\n[mcu extra_mcu]\n"
+                "canbus_uuid: abc\n\n[adxl345]\ncs_pin: extra_mcu:PB12\n\n"
+                "[resonance_tester]\naccel_chip: adxl345\n"
+                "probe_points: 175, 175, 30\n")
+        report = []
+        out, disabled = convert.convert_text(
+            text, Path("printer.cfg"), convert.our_section_names(),
+            {"extra_mcu"}, report)
+        self.assertIn("adxl345", disabled)
+        self.assertIn("resonance_tester", disabled)
+        self.assertNotIn("\n[resonance_tester]", out)
+
+    def test_the_copy_is_verified_before_it_is_written(self):
+        problems, _ = convert.verify_copy(
+            [(Path("printer.cfg"), "[fan]\npin: EBB:PA1\n")], {"EBB"}, set())
+        self.assertTrue(problems)
+        self.assertIn("EBB:PA1", problems[0])
+        problems, warnings = convert.verify_copy(
+            [(Path("printer.cfg"),
+              "[gcode_macro LIGHT]\ngcode:\n  M106 P0 S1 ; EBB:PA1\n")],
+            {"EBB"}, set())
+        self.assertEqual(problems, [])
+        self.assertTrue(warnings)
+
+    def test_a_converted_voron_2_4_has_no_orphan_extruder_driver(self):
+        source = ROOT / "Virtual Testing" / "examples" / "voron2_octopus"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "copy"
+            convert.main([str(source), "--out", str(out)])
+            text = (out / "printer.cfg").read_text(encoding="utf-8")
+            report = (out / "CONVERSION_REPORT.txt").read_text(encoding="utf-8")
+        live = [line.strip() for line in text.splitlines()
+                if line.strip().startswith("[")]
+        self.assertNotIn("[tmc2209 extruder]", live)
+        self.assertNotIn("[extruder]", live)
+        self.assertIn("[stepper_z]", live)
+        self.assertIn("[tmc2209 stepper_z]", live)
+        self.assertIn("Removed", report)
+
+    def test_a_converted_sv08_loses_the_toolhead_accelerometer_chain(self):
+        source = ROOT / "Virtual Testing" / "examples" / "sv08"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "copy"
+            convert.main([str(source), "--out", str(out)])
+            text = (out / "printer.cfg").read_text(encoding="utf-8")
+        live = [line.strip() for line in text.splitlines()
+                if line.strip().startswith("[")]
+        self.assertNotIn("[adxl345]", live)
+        self.assertNotIn("[resonance_tester]", live)
+        self.assertIn("[stepper_x]", live)
+        self.assertIn("[bed_mesh]", live)
+
     def test_compat_file_defines_the_aliases(self):
         path = ROOT / "toolchanger" / "08_compat.cfg"
         text = path.read_text(encoding="utf-8")
