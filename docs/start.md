@@ -1,28 +1,44 @@
 # Pick your build
 
-Three choices decide everything else: what sits on the carriage, how the Hydra
-reaches the host, and where the docks park. Answer those and this page gives you one command, the parts you
-need, and the two or three steps that follow. There is no per-setting
-worksheet, and if you would rather be asked than type flags, `--wizard` asks the
-three questions below and writes the same folder.
+Nothing on this page assumes a printer, a mainboard or a kit, because yours is
+not in any list this repository could write. It asks four questions about the
+machine in front of you, each one answerable from the hardware, and turns the
+answers into one command. There is no per-setting worksheet, and `--wizard`
+asks the same questions if you would rather be prompted.
 
-| Your choice | The options | What it decides |
+| Question | How to answer it from your own machine | The flag |
 |---|---|---|
-| **Toolhead** | YUDX extruder wired straight to the mainboard, or the optional Mellow Fly Lite on the carriage | whether there is a second (third) MCU |
-| **Hydra bus** | CAN, or USB | what you flash, and whether you need a USB-to-CAN adapter |
-| **Host** | Raspberry Pi 4/5, BTT CB1/CB2, CM4/CM5, a Linux PC | the Pi has no CAN, so a CAN bus needs an adapter |
+| **What sits on the carriage?** | Follow the YUDX extruder's stepper wires. If they run to the printer mainboard through the umbilical, nothing does. If they end at a small board on the carriage, that board does - and whether it is wired CAN or USB | `--toolhead-board none`, `can` or `usb` |
+| **Which bus is the Hydra on?** | The cable from the Hydra to the host: `can0` through an adapter, or USB | `--hydra-bus can` or `usb` |
+| **Where do the docks park?** | Does the whole gantry climb on its Z motors? Then the docks ride it. Does the bed rise while the gantry stays put? Then they bolt to the frame | `--dock-style gantry` or `fixed`; `--dock-mount` overrides |
+| **What motion?** | `[printer] kinematics` in your own `printer.cfg` | `--kinematics corexy` or `monolith` |
 
-The table is also a flag: `--build a`, `--build b`, `--build c`, `--build d`.
-`--list-builds` prints the four with the two choices behind each one.
+Those are the only things this page asks. No board, adapter or host is chosen
+here: whatever you already own fits, and the pins, MCU IDs and dock row come
+from your own config or your own board's pinout. When one of them is missing,
+the tool prints what it is, why the copy needs it and where to find it - in the
+terminal and in `BUILD_SHEET.txt`.
+
+The answers are also four letters: `--build a`, `--build b`, `--build c`,
+`--build d`. `--list-builds` prints the four with the two choices behind each
+one.
 
 ## The four builds
 
-| Build | Toolhead board | Hydra | Adapter you also need | Firmware builds |
+The letters are combinations, not products. Any CAN board on the carriage does
+the job of B or C and any USB board the job of D; the adapter column is
+whatever your host and boards need. The Mellow Fly Lite and the UTOC-1/U2C are
+the parts this repository is built around, not requirements.
+
+| Build | Carriage board | Hydra | Adapter the buses need | Firmware builds |
 |---|---|---|---|---|
-| **A. Direct** | none - YUDX extruder wired to the mainboard | CAN | UTOC-1 or U2C | mainboard, Hydra |
-| **B. Fly Lite, all CAN** | Mellow Fly Lite | CAN | UTOC-1 (it also feeds the Fly Lite 24 V) | mainboard, Hydra, Fly Lite |
-| **C. Fly Lite on CAN, Hydra on USB** | Mellow Fly Lite | USB | U2C, for the toolhead only | mainboard, Hydra, Fly Lite |
-| **D. All USB** | a USB toolhead board - not the Fly Lite | USB | none | mainboard, Hydra, that board |
+| **A. Direct** | none - YUDX extruder wired to the mainboard | CAN | one CAN adapter for the Hydra (UTOC-1 or U2C, for example) | mainboard, Hydra |
+| **B. All CAN** | a CAN board on the carriage (the Fly Lite here) | CAN | one CAN adapter that can also power the carriage board (a UTOC-1 does) | mainboard, Hydra, that board |
+| **C. Carriage CAN, Hydra USB** | a CAN board on the carriage (the Fly Lite here) | USB | one CAN adapter for the carriage board only (a U2C does) | mainboard, Hydra, that board |
+| **D. All USB** | a USB board on the carriage | USB | none | mainboard, Hydra, that board |
+
+`--toolhead-board can` and `--toolhead-board flylite` are the same build: use
+`can` when the board on your carriage is an EBB, an SB2209 or anything else.
 
 The wiring for each is in [Wiring and power](../wiring/README.md) as schemes A, B
 and C; the wiring page has the pinouts, the fusing and the termination rules.
@@ -31,10 +47,12 @@ Which firmware each board needs is in
 
 ## Describe your machine
 
-Two things decide the build: the motion, and where the docks park. Custom frames,
-modified kits and conversions are described on the command line, and that is the
-normal way in. The catalogue is a shortcut for machines somebody already named -
-it is not the list of machines the changer supports.
+Two flags describe the machine itself: the motion, and where the docks park.
+The other two questions - which board sits on the carriage, and which bus the
+Hydra is on - are the wiring, further up this page. Custom frames, modified kits
+and conversions are described on the command line, and that is the normal way in.
+The catalogue is a shortcut for machines somebody already named - it is not the
+list of machines the changer supports.
 
 ### Your own build, or a conversion
 
@@ -43,7 +61,7 @@ Most CoreXY and Monolith machines are not in any list. Two flags describe yours:
 ```bash
 python configure.py --out ~/yudx-build --printer custom \
   --kinematics monolith --dock-style gantry \
-  --interface can --hydra <hydra-uuid> --toolhead <flylite-uuid>
+  --interface can --hydra <hydra-uuid> --toolhead <carriage-board-uuid>
 ```
 
 | Flag | Values | What it does |
@@ -77,10 +95,11 @@ Then, in this order
 Converting an existing printer is the same command plus the conversion pass on its
 own config, which is the section after this one.
 
-### Or start from a name
+### A shortcut for the two machine flags
 
-If your machine is one of these, the name only pre-fills the dock mount and style. Every
-cell is one motion and one docking arrangement:
+No machine needs a name. If your motion and dock arrangement happen to match
+one of the four cells below, the shortcut saves you the two flags; it sets
+nothing else:
 
 | | `gantry` - docks ride the gantry that moves in Z | `fixed` - fixed gantry, bed moves in Z |
 |---|---|---|
@@ -136,14 +155,17 @@ The build letter carries the wiring; the rest is your machine.
 # A. Direct wiring, Hydra on CAN
 python configure.py --out ~/yudx-build --build a --hydra <hydra-uuid>
 
-# B. Fly Lite and Hydra both on CAN
-python configure.py --out ~/yudx-build --build b --hydra <hydra-uuid>   --toolhead <flylite-uuid>
+# B. A CAN board on the carriage, Hydra on CAN
+python configure.py --out ~/yudx-build --build b --hydra <hydra-uuid>   --toolhead <carriage-board-uuid>
 
-# C. Fly Lite on CAN, Hydra on USB
-python configure.py --out ~/yudx-build --build c --hydra /dev/serial/by-id/<hydra>   --toolhead <flylite-uuid>
+# C. A CAN board on the carriage, Hydra on USB
+python configure.py --out ~/yudx-build --build c --hydra /dev/serial/by-id/<hydra>   --toolhead <carriage-board-uuid>
 
-# D. Hydra and the toolhead board both on USB
-python configure.py --out ~/yudx-build --build d --hydra /dev/serial/by-id/<hydra>   --toolhead /dev/serial/by-id/<toolhead-board>
+# D. Hydra and the carriage board both on USB
+python configure.py --out ~/yudx-build --build d --hydra /dev/serial/by-id/<hydra>   --toolhead /dev/serial/by-id/<carriage-board>
+
+# the same as B, without naming a board brand
+python configure.py --out ~/yudx-build --toolhead-board can --hydra <hydra-uuid>   --toolhead <carriage-board-uuid>
 ```
 
 Add `--kinematics monolith --dock-style fixed` (or a `--printer` name), and
@@ -205,21 +227,22 @@ Re-run with --pin NAME=VALUE for each one, then install.
 ```
 
 Seven pins, once. On build A they are mainboard pins (`PA0`, `PE5`, ...); on
-builds B and C they are the Fly Lite's (`toolhead:gpio22`, ...); on build D they
-belong to the USB toolhead board you fitted.
+builds B and C they are the carriage board's (`toolhead:gpio22` on a Fly Lite);
+on build D they belong to the USB board you fitted.
 
-Most of the time you do not type them at all: `--mainboard btt_octopus` (or
-`fly_lite`, `spider_v2_2` - see `--list-mainboards`) fills every pin from
-`machines/boards.json`, and converting an existing printer fills them from the
-pins its old toolhead used. Any other board name is accepted too: it fills
-nothing, says so, and asks for the same seven pins, which are the same seven
-on every board. AB and AWD are the same job as well - this package leaves the
-X/Y motors, drivers and endstops to your own config. Add the rest and run the same command again with
+Most of the time you do not type them at all: `--mainboard btt_octopus` fills
+every pin from `machines/boards.json` when the table knows your board (run
+`--list-mainboards` to see which), and converting an existing printer fills
+them from the pins its old toolhead used. Any other board name is accepted
+too: it fills nothing, says so, and asks for the same seven pins, which are
+the same seven on every board. AB and AWD are the same job as well - this
+package leaves the X/Y motors, drivers and endstops to your own config. Add
+the rest and run the same command again with
 `--force`, and it finishes with "No placeholders left":
 
 ```bash
 python configure.py --out ~/yudx-build --interface can --hydra <hydra-uuid> \
-  --toolhead <flylite-uuid> --dock-mount flying_gantry --force \
+  --toolhead <carriage-board-uuid> --dock-mount flying_gantry --force \
   --pin PROBE_PIN=toolhead:gpio22 --pin PART_FAN_PIN=toolhead:gpio13 \
   --pin HOTEND_FAN_PIN=toolhead:gpio14 --pin E_STEP_PIN=toolhead:gpio24 \
   --pin E_DIR_PIN=toolhead:gpio23 --pin E_ENABLE_PIN=toolhead:gpio29 \
@@ -255,7 +278,7 @@ drivers or the motors is assumed.
 python "Printer Config Converter/inspect_config.py" ~/printer_data/config
 python "Printer Config Converter/convert_config.py" ~/printer_data/config --out ~/yudx-copy
 python configure.py --from-config "Printer Config Converter/inspection/machine.json" \
-    --out ~/yudx-build --build b --hydra <hydra-uuid> --toolhead <flylite-uuid>
+    --out ~/yudx-build --build b --hydra <hydra-uuid> --toolhead <carriage-board-uuid>
 ```
 
 The first command writes `MACHINE_INVENTORY.txt`: kinematics, AB or four-motor
@@ -281,7 +304,7 @@ python corexy-klipper-config-gen/generate.py --help
 python "Printer Config Converter/convert_config.py" ~/printer_data/config
 
 # 3. add the changer to the converted copy
-python configure.py --out ~/yudx-build --build b --hydra <hydra-uuid>   --toolhead <flylite-uuid>
+python configure.py --out ~/yudx-build --build b --hydra <hydra-uuid>   --toolhead <carriage-board-uuid>
 ```
 
 Step 2 is the one that makes this work, and it is tested against that generator's

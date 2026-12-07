@@ -215,15 +215,27 @@ def build_mcu(interface, hydra, toolhead):
 # toolhead board on a CAN Hydra).
 TOOLHEAD_BOARDS = {
     "none": "no board: the YUDX extruder is wired to the mainboard",
-    "flylite": "Mellow Fly Lite on the carriage",
-    "usb": "a USB toolhead board (not the Fly Lite)",
+    "can": "a CAN board on the carriage",
+    "flylite": "a CAN board on the carriage",
+    "usb": "a USB board on the carriage",
 }
+
+
+def normalise_toolhead_board(board):
+    """`can` and `flylite` are one wiring: a board on the carriage, on CAN.
+
+    The Fly Lite is the board this package is built around, and every
+    comparison below is written against it. `can` is the name a builder with
+    an EBB, an SB2209 or anything else should use, so nobody has to call
+    their board a Fly Lite to get the same build.
+    """
+    return "flylite" if board == "can" else board
 HYDRA_BUSES = ("can", "usb")
 BUILDS = {
     "a": ("none", "can", "A - direct wiring, Hydra on CAN"),
-    "b": ("flylite", "can", "B - Fly Lite and Hydra both on CAN"),
-    "c": ("flylite", "usb", "C - Fly Lite on CAN, Hydra on USB"),
-    "d": ("usb", "usb", "D - Hydra and toolhead board both on USB"),
+    "b": ("flylite", "can", "B - CAN carriage board, Hydra on CAN"),
+    "c": ("flylite", "usb", "C - CAN carriage board, Hydra on USB"),
+    "d": ("usb", "usb", "D - Hydra and carriage board both on USB"),
 }
 INTERFACE_WIRING = {
     "can": ("flylite", "can"),
@@ -273,10 +285,11 @@ def toolhead_description(board):
 def adapter_note(board, bus):
     if bus == "can":
         if board == "flylite":
-            return "UTOC-1 (it also feeds the Fly Lite 24 V)"
-        return "UTOC-1 or U2C"
+            return ("a CAN adapter that can also power the carriage board "
+                    "(a UTOC-1 does)")
+        return "a CAN adapter (UTOC-1 or U2C, for example)"
     if board == "flylite":
-        return "U2C, for the toolhead only"
+        return "a CAN adapter for the carriage board only (a U2C does)"
     return "none"
 
 
@@ -324,9 +337,10 @@ def part_fan_note(args):
     if int(getattr(args, "part_fans", 1)) < 2:
         return None
     if args.board == "flylite":
-        return ("the Fly Lite has two controllable fan outputs and one is the "
-                "hotend heatsink fan: wire the two part blowers in parallel on "
-                "one output, or put the second part fan on another board")
+        return ("check how many controllable fan outputs your carriage board "
+                "has: the Fly Lite has two and one is the hotend heatsink fan, "
+                "so wire the two part blowers in parallel on one output, or put "
+                "the second part fan on another board")
     if args.board == "usb":
         return ("check that this toolhead board has three fan outputs: two part "
                 "cooling and the heatsink fan")
@@ -430,14 +444,14 @@ PIN_HELP = {
         "Z homing, bed leveling and the mesh all trigger on it, so this copy "
         "cannot home Z until it has a real pin",
         "the probe header on the toolhead loom. Direct build: a mainboard input "
-        "that can pull up. Fly Lite build: io22, written ^...gpio22 for the "
+        "that can pull up. on a Fly Lite, io22, written ^...gpio22 for the "
         "pull-up",
         "wiring/README.md (toolhead header table) and docs/interfaces.md",
     ),
     "PART_FAN_PIN": (
         "the part-cooling blower output",
         "[fan] is what M106 drives; without a pin the copy has no part cooling",
-        "one free PWM fan output on the board the blowers reach. Fly Lite: io13. "
+        "one free PWM fan output on the board the blowers reach. on a Fly Lite, io13. "
         "Direct build: a mainboard fan header, for example FAN0",
         "docs/interfaces.md (fan outputs) and wiring/README.md (board fan tables)",
     ),
@@ -452,14 +466,14 @@ PIN_HELP = {
         "the heatsink fan output",
         "the hotend overheats and jams within minutes without it; "
         "[fan_generic hotend_fan] drives it",
-        "a fan output on the board the heatsink fan reaches. Fly Lite: io14. "
+        "a fan output on the board the heatsink fan reaches. on a Fly Lite, io14. "
         "Direct build: a mainboard fan header such as FAN1",
         "docs/interfaces.md (fan outputs) and wiring/README.md",
     ),
     "E_STEP_PIN": (
         "the shared extruder motor's step pin",
         "all eight tools drive this one motor; without it nothing extrudes",
-        "the E stepper driver's STEP pad: Fly Lite gpio24, or the mainboard's "
+        "the E stepper driver's STEP pad: on a Fly Lite, gpio24, or the mainboard's "
         "E-MOT header (silkscreen STEP). Reuse the pin your old toolhead used if "
         "it was wired to the mainboard - the intake lists those as suggestions",
         "wiring/README.md (extruder row) and your board's pinout",
@@ -469,7 +483,7 @@ PIN_HELP = {
         "with STEP it sets which way the extruder turns. The file already writes "
         "'!', so give the bare pin and remove that '!' only if the motor runs "
         "backwards",
-        "the E stepper driver's DIR pad: Fly Lite gpio23, or the mainboard's "
+        "the E stepper driver's DIR pad: on a Fly Lite, gpio23, or the mainboard's "
         "E-MOT DIR pad",
         "wiring/README.md (extruder row) and your board's pinout",
     ),
@@ -477,7 +491,7 @@ PIN_HELP = {
         "the shared extruder driver's enable pin",
         "the driver stays disabled until this pin is driven; the file already "
         "writes '!' because almost every driver is active-low",
-        "the E stepper driver's EN pad: Fly Lite gpio29, or the mainboard's "
+        "the E stepper driver's EN pad: on a Fly Lite, gpio29, or the mainboard's "
         "E-MOT EN pad",
         "wiring/README.md (extruder row) and your board's pinout",
     ),
@@ -486,7 +500,7 @@ PIN_HELP = {
         "[tmc2209 extruder] block",
         "nothing runs on it as shipped; uncomment that block to set the motor "
         "current and microsteps from Klipper",
-        "the E driver's UART pad when the driver is a TMC2209: Fly Lite gpio25, "
+        "the E driver's UART pad when the driver is a TMC2209: on a Fly Lite, gpio25, "
         "or the mainboard's UART jumper",
         "docs/interfaces.md and wiring/README.md",
     ),
@@ -933,9 +947,11 @@ def print_builds():
     for letter in ("a", "b", "c", "d"):
         board, bus, label = BUILDS[letter]
         print("  {}   toolhead board: {:<8} Hydra: {:<3}  {}".format(
-            letter.upper(), board, bus.upper(), label))
+            letter.upper(), "can" if board == "flylite" else board,
+            bus.upper(), label))
     print("")
-    print("Any other combination works too, with --toolhead-board none|flylite|usb")
+    print("Any other combination works too, with --toolhead-board none|can|usb")
+    print("(flylite is the older name for can and still works).")
     print("and --hydra-bus can|usb. That covers no board with a USB Hydra, and a")
     print("USB toolhead board on a CAN Hydra, which the four builds leave out.")
 
@@ -967,8 +983,8 @@ def run_wizard(args):
     if style not in DOCK_STYLES:
         raise SystemExit("Dock style must be gantry or fixed, got {!r}".format(style))
     args.dock_style = style
-    build = ask("wiring: A direct/CAN, B Fly Lite+CAN, C Fly Lite CAN/Hydra USB, "
-                "D both USB", args.build or "b").lower()
+    build = ask("wiring: A direct/CAN, B CAN carriage board+CAN, C CAN carriage "
+                "board with a USB Hydra, D both USB", args.build or "b").lower()
     if build not in BUILDS:
         raise SystemExit("Build must be one of {}, got {!r}".format(
             ", ".join(letter.upper() for letter in BUILDS), build))
@@ -1068,8 +1084,10 @@ def main(argv=None):
                              "CAN), b (Fly Lite and Hydra on CAN), c (Fly Lite on "
                              "CAN, Hydra on USB), d (both USB)")
     parser.add_argument("--toolhead-board", choices=tuple(TOOLHEAD_BOARDS),
-                        help="what sits on the carriage: none, flylite or usb. "
-                             "Wins over --build and --interface")
+                        help="what sits on the carriage: none (wired to the "
+                             "mainboard), can (any CAN board, the Fly Lite "
+                             "included) or usb (any USB board). Wins over "
+                             "--build and --interface")
     parser.add_argument("--hydra-bus", choices=HYDRA_BUSES,
                         help="can or usb. Wins over --build and --interface")
     parser.add_argument("--list-builds", action="store_true",
@@ -1088,6 +1106,7 @@ def main(argv=None):
                              "config. A bundle manifest.json also fills the "
                              "carriage wiring and the bus. Explicit flags win")
     args = parser.parse_args(argv)
+    args.toolhead_board = normalise_toolhead_board(args.toolhead_board)
     extra_args = list(sys.argv[1:] if argv is None else argv)
 
     if args.list_builds:
@@ -1129,7 +1148,8 @@ def main(argv=None):
         if not (args.build or args.toolhead_board or args.hydra_bus
                 or args.interface):
             if detection.get("toolhead_board") in TOOLHEAD_BOARDS:
-                args.toolhead_board = detection["toolhead_board"]
+                args.toolhead_board = normalise_toolhead_board(
+                    detection["toolhead_board"])
                 if detection.get("hydra_bus") in HYDRA_BUSES:
                     args.hydra_bus = detection["hydra_bus"]
 

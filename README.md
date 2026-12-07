@@ -59,7 +59,7 @@ first tool change, measure - click by click.
 | 1 | Back up the host and the slicer settings | [below](#back-up-first) |
 | 2 | Decide: fresh host, or an existing working printer | [below](#before-you-start) |
 | 3 | Host OS + Klipper/Moonraker/Mainsail | [below](#host-and-firmware) |
-| 4 | Describe the machine - motion and dock mount, or a named shortcut | [Pick your build](docs/start.md) |
+| 4 | Describe your machine: what is on the carriage, the bus, the motion, where the docks park | [Pick your build](docs/start.md) |
 | 5 | Choose the interface: direct, CAN, USB, mixed | [mcu/](mcu/README.md) |
 | 6 | Flash the mainboard, Hydra and optional toolhead board | [docs/interfaces.md](docs/interfaces.md#firmware-reminder) |
 | 7 | Existing printer only: prepare a converted copy | [Printer Config Converter/](Printer%20Config%20Converter/README.md) |
@@ -96,13 +96,14 @@ filesystem or a bad flash. Back up the OrcaSlicer profiles too, since the
 ### Which starting point you are in
 
 [Pick your build](docs/start.md) starts from your machine, not from a list of
-products. It asks two things: the motion (CoreXY or Monolith) and where the docks
-park (on the moving gantry, or on the frame of a printer whose bed moves in Z) -
-`--printer custom --kinematics ... --dock-style ...` - or a named shortcut from
-`machines/printers.json` if your machine is one of those. The other axis is the
-wiring: direct, Fly Lite on CAN, or USB. It ends in one command per build, and
-that command writes a `BUILD_SHEET.txt` beside the configs with the machine it
-settled on, the placeholders still open and the order to install them.
+products. Four questions, each answerable off the hardware in front of you:
+what sits on the carriage (nothing, a CAN board, a USB board), which bus the
+Hydra is on, where the docks park, and the motion. Your mainboard, adapter and
+host are never picked from a list - whatever you own is described by those
+answers, and `machines/printers.json` is only a shortcut for two of them. It
+ends in one command, and that command writes a `BUILD_SHEET.txt` beside the
+configs with the machine it settled on, the placeholders still open and the
+order to install them.
 
 The two installation paths are:
 

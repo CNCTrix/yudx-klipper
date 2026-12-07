@@ -19,8 +19,9 @@ The YUDX changer is a new toolhead, not an add-on. The printer's stock toolhead
 comes off - the extruder, the hotend and, on a machine that has one, its toolhead
 board and the wiring that fed it - and the YUDX extruder goes into that same spot
 on the same carriage. Its heater and thermistor are wired to the Hydra; its
-stepper, fans and probe go either to the mainboard directly or to the optional
-Mellow Fly Lite.
+stepper, fans and probe go either to the mainboard directly or to a board on
+the carriage - the optional Mellow Fly Lite in this kit, any CAN or USB board
+in the same place on another machine.
 
 The printer's own configuration loses the stock toolhead with it: the `[mcu ...]`
 section for the toolhead board whatever it is called (`extra_mcu` on the SV08,
@@ -34,9 +35,9 @@ The mainboard, bed, steppers, endstops and leveling stay as they are. This is
 what the converter does automatically and what
 [converting an existing printer](../conversion/README.md) walks through by hand;
 [Printer Config Converter](../Printer%20Config%20Converter/README.md) explains
-the tool. Which of the four builds you are making - direct wiring or Fly Lite,
-CAN or USB - is one choice on [Pick your build](start.md), and it ends in a
-single command.
+the tool. Which of the four builds you are making - direct wiring, a CAN board
+on the carriage or a USB one, and the Hydra's bus - is one choice on
+[Pick your build](start.md), and it ends in a single command.
 
 ## The eight milestones
 
@@ -126,8 +127,9 @@ mechanical problem, and it will hide one.
 ### 2. Wire it, with the power off
 
 [Wiring and power](../wiring/README.md) has
-the three schemes: the stock direct wiring with no toolhead board, the Mellow
-Fly Lite with a UTOC, and USB-and-power with no CAN bus at all. Whichever you
+the three schemes: the stock direct wiring with no toolhead board, a CAN board
+on the carriage (the Fly Lite with a UTOC in this kit), and USB-and-power with
+no CAN bus at all. Whichever you
 pick, before any power goes on:
 
 - every 24 V branch is fused, and the Hydra's own 5 A heater fuse is fitted and

@@ -483,7 +483,7 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("variable_dock_mount:              'fixed_gantry'", config)
         self.assertIn("serial: /dev/serial/by-id/usb-Hydra-if00", config)
         self.assertIn("canbus_uuid: " + TOOLHEAD_ID, config)
-        self.assertIn("C - Fly Lite on CAN, Hydra on USB", sheet)
+        self.assertIn("C - CAN carriage board, Hydra on USB", sheet)
 
     def test_list_builds_names_the_four(self):
         buffer = io.StringIO()
@@ -1365,6 +1365,19 @@ class FromConfigTests(unittest.TestCase):
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("PROBE_PIN=PA1", sheet)
         self.assertNotIn("PROBE_PIN=PB7", sheet)
+
+    def test_a_can_toolhead_board_needs_no_brand_name(self):
+        # `flylite` is one board. `can` is the same wiring, so a builder with an
+        # EBB or an SB2209 does not have to call it a Fly Lite to get build B.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "can"
+            configure.main(["--out", str(out), "--toolhead-board", "can",
+                            "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+            texts = "".join(item.read_text(encoding="utf-8")
+                            for item in out.glob("*.cfg"))
+        self.assertIn("B - CAN carriage board, Hydra on CAN", sheet)
+        self.assertIn("toolhead:", texts)
 
     def test_a_generated_manifest_is_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:

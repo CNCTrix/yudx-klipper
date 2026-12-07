@@ -121,6 +121,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R100 | 2026-12-07 | `9e8647c` | Any config, known or not: the donor's own wiring now picks the build, and every blank and every guessed fact prints what it is, why the copy needs it, how to find it and where to read more — on screen, in the build sheet and in the inventory |
 | R101 | 2026-12-07 | this entry | Plug and play: `machines/boards.json` fills the changer's own pins from `--mainboard` (Octopus, Fly Lite, Spider), a converted printer's freed pins are applied automatically, and a Voron now reaches "No placeholders left" with only the two UUIDs typed |
 | R102 | 2026-12-07 | this entry | The board no longer has to be one the repo knows: any `--mainboard` name is accepted, an unknown one fills nothing and says so in the sheet, and AB and AWD are stated to be the same copy |
+| R103 | 2026-12-07 | this entry | The start page asks four questions answerable off the user's own hardware instead of listing products, and `--toolhead-board can` names any CAN board on the carriage, so no build needs a Fly Lite |
 
 ---
 
@@ -2046,3 +2047,32 @@ explained, `BTT Octopus` matches `btt_octopus`, a misspelt board names the entry
 it meant, and an AWD manifest's sheet states the drive design is untouched);
 `--list-mainboards` prints the add-a-board instructions; the Octopus table still
 fills every pin. Not verified: hardware.
+
+## R103 - The start page stops naming parts (`docs/start.md`, `configure.py`, 2026-12-07)
+
+"Pick your build" is the link every path goes through, and it was written around
+this repository's own hardware: three closed lists (Mellow Fly Lite or a USB board
+"not the Fly Lite"; a host list of four computers; a UTOC-1/U2C adapter column)
+and a `--toolhead-board` whose only CAN value was `flylite`. A builder with an
+EBB, an SB2209, a Manta or a host nobody listed had to translate their machine
+into ours before they could start.
+
+- **The page asks about the user's machine, not our parts.** Four questions, each
+  with how to answer it from the hardware in hand (follow the extruder's stepper
+  wires for the carriage board; the cable to the host for the bus; watch which
+  part climbs for the dock mount; read `[printer] kinematics` for the motion).
+  The build table's letters are stated to be combinations, not products, the
+  adapter column is "whatever your host and boards need", and the machine-name
+  catalogue is labelled a shortcut for two flags that no machine needs.
+- **`--toolhead-board can`.** The same wiring as `flylite`, which stays as an
+  accepted alias, so "a board on the carriage, over CAN" has a name that belongs
+  to the user's board. Build labels in `--list-builds`, the build sheet and the
+  wizard prompt are neutral ("CAN carriage board"), the adapter note says what
+  the adapter must do instead of which board it powers, and the two-part-fan
+  warning now says to check your board's fan outputs rather than asserting the
+  Fly Lite's two. Placeholders in examples read `<carriage-board-uuid>`.
+
+Verified: 105 unit tests (one new: `--toolhead-board can` produces build B with
+`toolhead:` pins and a neutral sheet); `--list-builds`, `--help`, `--wizard`'s
+prompt and a real `--toolhead-board can` run inspected; the two anchors other
+pages link (`start.md#the-four-builds`) still resolve. Not verified: hardware.

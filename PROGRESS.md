@@ -90,9 +90,9 @@ State when these agent files were added: `main` at commit `f9c497d`.
   build, and every blank or guessed fact says what, why and how to find it. R101:
   `machines/boards.json` + `--mainboard` fill every changer pin (Octopus, Fly
   Lite, Spider), a donor's freed pins apply themselves, and a Voron reaches no
-  placeholders with only the UUIDs typed. R102: any board name is accepted (an
-  unknown one fills nothing, says so and continues), and the sheet states AB and
-  AWD take the same copy. 104 tests.
+  placeholders with only the UUIDs typed. R102: any board name is accepted and
+  AB/AWD are one copy. R103: the start page asks four questions answerable from
+  your hardware, and `--toolhead-board can` names any CAN board. 105 tests.
 
 ## Exact next step
 

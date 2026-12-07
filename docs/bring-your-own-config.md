@@ -74,7 +74,7 @@ yourself.
 
 ```bash
 python configure.py --from-config "Printer Config Converter/inspection/machine.json" \
-    --out ~/yudx-build --build b --hydra <hydra-uuid> --toolhead <flylite-uuid>
+    --out ~/yudx-build --build b --hydra <hydra-uuid> --toolhead <carriage-board-uuid>
 ```
 
 `--from-config` fills the kinematics and dock style from the inventory and writes
@@ -207,7 +207,7 @@ nothing to disable.
 
 ```bash
 python configure.py --from-config "Printer Config Converter/inspection/machine.json" \
-    --out ~/yudx-build --tools 3 --build b --hydra <hydra-uuid> --toolhead <flylite-uuid>
+    --out ~/yudx-build --tools 3 --build b --hydra <hydra-uuid> --toolhead <carriage-board-uuid>
 ```
 
 Only `tool_0..tool_2.cfg` are copied. The machine gets no `[extruder3..7]`, no
