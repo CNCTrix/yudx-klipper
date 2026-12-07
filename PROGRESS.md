@@ -14,6 +14,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Klipper host with Moonraker and Mainsail/Fluidd; OrcaSlicer 2.5.3 with post-processing.
 - Python 3 helpers; MCU data dictionaries for simulated boards; Docker for UI testing.
 - Hardware examples: Hydra STM32F446, optional Fly Lite RP2040, mainboard STM32F103; CAN/USB/direct wiring.
+- **Fit constraint:** the Fly Lite is the only toolhead board that fits the YUDX rear cavity under
+  the rear cap. Any other board (Fly SB2040, EBB36, NiteHawk) means mounting it outside the housing.
 - Licence: GPL-3.0. KAMP is linked, not copied.
 
 ## What works now
