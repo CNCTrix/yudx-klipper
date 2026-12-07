@@ -17,7 +17,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
 - Main `README.md` has a full order-of-operations table.
 - Eight-tool configs, 170 C idle staging, JIT preheat, Orca `TOOLS_ORDER` script, Spoolman macros, per-tool pressure advance.
 - Virtual helpers exist: `prepare.py`, `yudx.test`, `check_conflicts.py`, `convert_config.py`, Docker UI guide.
-- Verified locally: `prepare.py`, converter and conflict checker exit 0; all three example configs convert and re-check clean, as does a kit-style `[mcu EBBCan]` probe (R74, R75). `configure.py` writes one `[mcu]` block per board and reaches "No placeholders left" with the seven pins; `--printer` reads `machines/printers.json`: three motion systems x three dock styles, Voron/SV08 shortcuts and `custom`, validated on load (R76-R79).
+- Verified locally: `prepare.py`, converter and conflict checker exit 0; all three example configs convert and re-check clean, as does a kit-style `[mcu EBBCan]` probe (R74, R75). `configure.py` writes one `[mcu]` block per board and reaches "No placeholders left" with the seven pins; `--printer` reads `machines/printers.json`: CoreXY and Monolith x docks on the flying gantry or on the frame of a moving-Z-bed machine, validated on load (R76-R80).
 - `AGENTS.md` now includes multi-agent rules: pull first, one topic per commit, never force-push, and use `PROGRESS.md` as the shared handoff.
 - Documentation audit (R20): Fly-Lite-in-USB statements removed everywhere; no config change.
 - Macro templates corrected for Klipper's Jinja delimiters: Klipper uses `{ ... }` (confirmed in v0.13.0 and master `gcode_macro.py`), but the package used `{{ ... }}` in 249 expressions across 8 config files. All converted; a local compile check of 94 macro bodies passes.

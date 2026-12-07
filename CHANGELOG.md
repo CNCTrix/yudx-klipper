@@ -101,6 +101,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R77 | 2026-12-07 | `v0.1.0-test` | `--printer` takes a named machine or `custom` and presets the dock mount |
 | R78 | 2026-12-07 | `v0.1.0-test` | Machine profiles move to `machines/printers.json`; `--list-printers`, and the run prints the build it inferred |
 | R79 | 2026-12-07 | `v0.1.0-test` | Profiles become a 3 motion x 3 dock-style grid, validated as the file loads |
+| R80 | 2026-12-07 | `v0.1.0-test` | Catalogue narrowed to CoreXY and Monolith, each with a flying gantry or a fixed gantry and moving Z bed |
 
 ---
 
@@ -1343,3 +1344,33 @@ Verified: 29 unit tests pass, including that all nine cells exist with the mount
 their style implies, and that a mismatched or unknown entry is refused;
 `--list-printers` prints the grid; `corexy-front` was run for real and wrote
 `frame_front_top`. Not run on hardware.
+
+## R80 — CoreXY and Monolith only, two dock mountings (2026-12-07, no tag move)
+
+R79 offered CoreXZ and Cartesian as well, which the changer is not intended for.
+The catalogue is now four cells:
+
+| | `gantry` (docks ride the Z-moving gantry) | `fixed` (fixed gantry, moving Z bed) |
+|---|---|---|
+| `corexy` | `corexy-gantry` | `corexy-fixed` |
+| `monolith` | `monolith-gantry` | `monolith-fixed` |
+
+Monolith is the Monolith3D gantry platform, which LDO sells as milled kits for
+both a V2.4 frame and a Trident frame, so it gets both columns. Shortcuts:
+`voron-24` and `sv08` to `corexy-gantry`, `voron-trident` to `corexy-fixed`,
+`monolith-24` to `monolith-gantry`, `monolith-trident` to `monolith-fixed`, and
+`custom` for anything the builder specifies.
+
+`frame_front_top` stays a supported mounting - docks on the front extrusion of a
+flying-gantry machine - but it is a choice on a machine rather than a machine
+class, so it is not a catalogue cell; `--dock-mount frame_front_top` still works
+and the page says so. Bed-slingers, CoreXZ and delta machines are now stated as
+out of scope.
+
+Validation narrowed with it: kinematics must be `corexy` or `monolith`, style
+`gantry` or `fixed`, and the mount must match the style, or the tool stops and
+names the entry.
+
+Verified: 29 unit tests pass, including all four cells present with the mount
+their style implies and a mismatched entry refused; `--list-printers` prints
+`Kinematics: corexy, monolith   Dock styles: gantry, fixed`. Not run on hardware.
