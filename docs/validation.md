@@ -135,6 +135,42 @@ Expected: no `Heater extruder not heating at expected rate` warning.
 at 48 W means the gain constant is wrong for these cartridges - record the
 message and the temperature trace.
 
+**2.6 Hydra heater enable (`HEATER ENABLE: PB12`).** PB12 has no pad, header or
+test point on the board - the caption on the rear silkscreen is all there is - so
+this output can only be driven from firmware, and the shipped config names it
+nowhere. Heat one tool exactly as in 2.1 and record whether it heats.
+
+Then, in your own `printer.cfg` only - not in the package - add:
+
+```ini
+[output_pin heater_enable]
+pin: Hydra:PB12
+value: 0
+shutdown_value: 0
+```
+
+Restart, start the same heat, and while it is trying to reach temperature send:
+
+```
+SET_PIN PIN=heater_enable VALUE=1
+```
+
+If the tool still sits at ambient, send `SET_PIN PIN=heater_enable VALUE=0`
+instead: the enable may be active low. Record the settled `heater power`, the
+thermistor reading and which level, if either, made the heater rise.
+
+Expected on a board that gates its heater bank: one of the two levels makes the
+tool heat and the other stops it, and that makes this a real gap in the package,
+because the shipped configs never set PB12 and neither does the vendor example
+config. If neither level heats, PB12 is not the enable on your revision and the
+fault is in the channel instead - stop and send 2.1 to 2.5 as the evidence.
+
+Starting at `value: 0` with `shutdown_value: 0` is deliberate: a Klipper shutdown
+must never leave eight heater outputs enabled. Do not paste this section into a
+shared config, or report it as a fix - it is a local probe of one board until a
+report confirms it, and only then does it become a settings change in a new
+tagged build.
+
 ### If the peak is above 5 A
 
 This is the one reading that changes settings rather than confirming them, so it
