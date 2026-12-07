@@ -45,6 +45,12 @@ inventory reads the carriages rather than the label and reports `corexy`.
 MCU identifiers are reported as **set** or **placeholder**, never by value, so an
 inventory can be pasted into an issue.
 
+Under **What this config does not say, and how to supply it**, the inventory also
+lists every fact it could not read — the dock style when there is no
+`[quad_gantry_level]` or `[z_tilt]`, a missing `position_max`, an absent probe, a
+board ID that is not set, pins that name a board defined in another file — and
+what to do about each one.
+
 ## Step 2 — convert, with a guard
 
 ```bash
@@ -86,6 +92,29 @@ machine (a bed-slinger, a delta) is refused here too.
 What it still does not decide, because only your machine can: dock row, dock
 height, nozzle offsets, wiper points, park coordinates. Those are step 8 and 9 of
 [For testers](testers.md).
+
+### Every blank is explained, in the sheet and on screen
+
+`configure.py` never leaves a blank without saying what it is. Each one prints,
+and is written into `BUILD_SHEET.txt` under **What each blank is, and how to find
+it**:
+
+- **what** the pin or ID actually is,
+- **why** the copy cannot start without it,
+- **how to find it** - the board header or pad, the page with the board's pin
+  table, or the command that prints the ID,
+- **where to read more**, by page.
+
+The same is true of the facts the machine description could not supply. When the
+dock style, the travel or the dock height had to be guessed, the sheet lists the
+guess under **Facts this run had to guess, and how to settle each**, with the
+symptom to look for on the printer (does the gantry climb, or the bed) and the
+flag or macro that settles it.
+
+The build is chosen from the donor too. If the config wired the extruder, fans
+and probe straight to the mainboard, the copy is build A and the sheet says so;
+if sections sit on a carriage board, it stays build B and the sheet says which
+board and what to pass (`--build a`) if that board is coming off.
 
 ## The three ways in
 
@@ -161,6 +190,14 @@ row run off the axis.
 - **Board pin names** are not guessed. The inventory reports what your config
   uses; `configure.py` fills only the changer's own placeholders, and the
   analysis of which pins those are is the same for every machine: probe, part
-  fan, hotend fan and the four extruder pins per tool.
+  fan, hotend fan and the four extruder pins per tool. The sheet says how to
+  find each one, but the package carries no per-board pin database, so a board
+  whose manual you cannot find is a gap this repo cannot close for you.
+- **Nothing is measured for you.** Dock positions, dock height and nozzle
+  offsets come off the machine with `SET_DOCK_ROW` and the calibration macros;
+  there is no automatic probing of where a dock actually is.
+- **CAN IDs are not discovered by the config.** `canbus_query.py` prints them; a
+  machine with several boards powered at once can swap two UUIDs silently, which
+  is why the sheet says one board at a time.
 - **A machine that already has a toolchanger** stops at step 1. Do not convert
   it twice.

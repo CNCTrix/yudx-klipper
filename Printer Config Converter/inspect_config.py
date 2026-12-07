@@ -189,6 +189,22 @@ PIN_ROLES = (
 )
 
 
+def toolhead_pins(sections):
+    """Role pins that name an MCU other than the mainboard.
+
+    A config can name a board it does not define here - an EBB whose [mcu] block
+    lives in another file - and that is still a carriage board: the pin carries
+    a prefix. Knowing this is what keeps a machine with an unseen toolhead board
+    off a direct-wiring build.
+    """
+    found = {}
+    for section, key, name in PIN_ROLES:
+        raw = value(sections.get(section, ""), key)
+        if raw and ":" in raw and "__" not in raw:
+            found[name] = raw
+    return found
+
+
 def suggested_pins(sections):
     """Mainboard pins the stock toolhead used, which the changer can reuse.
 
@@ -351,6 +367,7 @@ def analyse(source):
         "removed": removed,
         "removed_reasons": reasons,
         "suggested_pins": suggested_pins(sections),
+        "toolhead_pins": toolhead_pins(sections),
         "motion_risk": motion_risk,
         "relocations": relocations,
         "clashes": clashes,
@@ -467,6 +484,12 @@ def write_report(data):
             or data["changer_found"] or data.get("missing_includes")
             or data["x_travel"] is None):
         add("  none found")
+    gaps = missing_hints(data)
+    if gaps:
+        add("")
+        add("What this config does not say, and how to supply it")
+        for label, hint in gaps:
+            add("  {}: {}".format(label, hint))
     add("")
     add("Verdict: {}".format(data["verdict"]))
     add("")
@@ -475,6 +498,44 @@ def write_report(data):
         add("  {}. {}".format(index, step))
     add("")
     return "\n".join(lines)
+
+
+def missing_hints(data):
+    """The facts this config cannot state, and where the builder supplies each."""
+    gaps = []
+    if not data["dock_style"]:
+        gaps.append(("dock style", "no [quad_gantry_level] or [z_tilt] to read it "
+                     "from: does the gantry climb on its Z motors, or does the bed "
+                     "rise? Pass --dock-style gantry|fixed to configure.py "
+                     "(docs/interfaces.md, 'Docks')"))
+    if data["x_travel"] is None or data["y_travel"] is None:
+        gaps.append(("travel", "position_max is missing or commented out: read the "
+                     "machine's size or jog to both ends, then pass --travel-x and "
+                     "--travel-y in mm so the dock row can be checked against it"))
+    if not data["probe"]:
+        gaps.append(("probe", "no [probe] here: each YUDX toolhead carries the "
+                     "Omron, which becomes this section, so the build asks for "
+                     "__PROBE_PIN__ and the sheet says how to find it"))
+    for mcu, ids in sorted(data["ids"].items()):
+        if "placeholder" in ids.values() or "missing" in ids.values():
+            gaps.append(("MCU {}".format(mcu), "its identifier is not set here: "
+                         "power that board alone and run "
+                         "'python ~/klipper/scripts/canbus_query.py can0', or read "
+                         "'ls /dev/serial/by-id/' for a USB board"))
+    named = data.get("toolhead_pins") or {}
+    if named:
+        gaps.append(("carriage wiring", "these pins name a board this config does "
+                     "not define ({}), so configure.py keeps a carriage board "
+                     "(build B/C/D); pass --build a only if that board comes off"
+                     .format(", ".join("{}={}".format(k, v)
+                                      for k, v in sorted(named.items())))))
+    elif not data["removed"] or all(
+            "stock toolhead" not in reason
+            for reason in (data.get("removed_reasons") or {}).values()):
+        gaps.append(("carriage wiring", "nothing here sits on a carriage board, so "
+                     "configure.py builds direct wiring (build A) and the copy uses "
+                     "mainboard pins"))
+    return gaps
 
 
 def main(argv=None):

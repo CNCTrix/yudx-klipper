@@ -368,6 +368,152 @@ def fill_placeholders(text, pins):
     return text
 
 
+PIN_HELP = {
+    "PROBE_PIN": (
+        "the Z probe on every YUDX toolhead (Omron D2F-01, normally closed)",
+        "Z homing, bed leveling and the mesh all trigger on it, so this copy "
+        "cannot home Z until it has a real pin",
+        "the probe header on the toolhead loom. Direct build: a mainboard input "
+        "that can pull up. Fly Lite build: io22, written ^...gpio22 for the "
+        "pull-up",
+        "wiring/README.md (toolhead header table) and docs/interfaces.md",
+    ),
+    "PART_FAN_PIN": (
+        "the part-cooling blower output",
+        "[fan] is what M106 drives; without a pin the copy has no part cooling",
+        "one free PWM fan output on the board the blowers reach. Fly Lite: io13. "
+        "Direct build: a mainboard fan header, for example FAN0",
+        "docs/interfaces.md (fan outputs) and wiring/README.md (board fan tables)",
+    ),
+    "PART_FAN2_PIN": (
+        "the second part-cooling output, only asked for with --part-fans 2",
+        "[multi_pin part_fans] drives both outputs from one M106 so the two "
+        "blowers cannot run at different speeds",
+        "a second PWM fan output on the same board as PART_FAN_PIN",
+        "docs/interfaces.md, section on two part fans",
+    ),
+    "HOTEND_FAN_PIN": (
+        "the heatsink fan output",
+        "the hotend overheats and jams within minutes without it; "
+        "[fan_generic hotend_fan] drives it",
+        "a fan output on the board the heatsink fan reaches. Fly Lite: io14. "
+        "Direct build: a mainboard fan header such as FAN1",
+        "docs/interfaces.md (fan outputs) and wiring/README.md",
+    ),
+    "E_STEP_PIN": (
+        "the shared extruder motor's step pin",
+        "all eight tools drive this one motor; without it nothing extrudes",
+        "the E stepper driver's STEP pad: Fly Lite gpio24, or the mainboard's "
+        "E-MOT header (silkscreen STEP). Reuse the pin your old toolhead used if "
+        "it was wired to the mainboard - the intake lists those as suggestions",
+        "wiring/README.md (extruder row) and your board's pinout",
+    ),
+    "E_DIR_PIN": (
+        "the shared extruder motor's direction pin",
+        "with STEP it sets which way the extruder turns. The file already writes "
+        "'!', so give the bare pin and remove that '!' only if the motor runs "
+        "backwards",
+        "the E stepper driver's DIR pad: Fly Lite gpio23, or the mainboard's "
+        "E-MOT DIR pad",
+        "wiring/README.md (extruder row) and your board's pinout",
+    ),
+    "E_ENABLE_PIN": (
+        "the shared extruder driver's enable pin",
+        "the driver stays disabled until this pin is driven; the file already "
+        "writes '!' because almost every driver is active-low",
+        "the E stepper driver's EN pad: Fly Lite gpio29, or the mainboard's "
+        "E-MOT EN pad",
+        "wiring/README.md (extruder row) and your board's pinout",
+    ),
+    "E_UART_PIN": (
+        "the extruder driver's UART pin, used only by the commented "
+        "[tmc2209 extruder] block",
+        "nothing runs on it as shipped; uncomment that block to set the motor "
+        "current and microsteps from Klipper",
+        "the E driver's UART pad when the driver is a TMC2209: Fly Lite gpio25, "
+        "or the mainboard's UART jumper",
+        "docs/interfaces.md and wiring/README.md",
+    ),
+}
+
+ID_HELP = {
+    "HYDRA_CAN_UUID": (
+        "the Hydra's CAN UUID",
+        "Klipper cannot talk to the tool docks' heaters, thermistors or fans "
+        "without it",
+        "power the Hydra on its own and run "
+        "'python ~/klipper/scripts/canbus_query.py can0' - it prints the UUID. "
+        "One board at a time, so the two UUIDs cannot be swapped",
+        "docs/testers.md step 3",
+    ),
+    "TOOLHEAD_CAN_UUID": (
+        "the carriage board's CAN UUID",
+        "the extruder, part fan, hotend fan and probe pins all live on it, so "
+        "the copy has no extruder without it",
+        "power only the carriage board and run "
+        "'python ~/klipper/scripts/canbus_query.py can0'. A USB board instead "
+        "prints its path in 'ls /dev/serial/by-id/'",
+        "docs/testers.md step 3",
+    ),
+}
+
+GAP_HELP = {
+    "dock style": (
+        "which part moves in Z decides where the docks live",
+        "look at the printer: does the whole gantry climb on four Z motors "
+        "([quad_gantry_level], Voron 2.4 class) -> --dock-style gantry; does the "
+        "bed rise while the gantry stays put ([z_tilt], Trident class) -> "
+        "--dock-style fixed. A config with neither section cannot say, so pass it "
+        "yourself",
+        "docs/interfaces.md, 'Docks'",
+    ),
+    "travel": (
+        "the dock row has to fit inside the machine's X and Y travel",
+        "vendor configs comment out every position_max (a Voron ships 250, 300 "
+        "and 350 on one line), so read the size of your machine, or jog the "
+        "carriage to both ends and read the difference, then pass --travel-x and "
+        "--travel-y in mm",
+        "docs/bring-your-own-config.md, 'When the intake stops, and why'",
+    ),
+    "dock height": (
+        "a frame-mounted dock row needs one Z height, shared by every dock",
+        "jog the carriage into dock 1 by hand until the toolhead sits in it, then "
+        "run SET_DOCK_ROW X=.. Y=.. Z=.. PITCH=.. on the printer. Docks that ride "
+        "the gantry need no height because they travel with it",
+        "docs/testers.md step 8",
+    ),
+}
+
+
+def guide_for(token):
+    """(what, why, how, read more) for one placeholder, or None."""
+    name = token.strip("_")
+    return PIN_HELP.get(name) or ID_HELP.get(name)
+
+
+def print_guide(tokens, prefix="  "):
+    for token in sorted(tokens):
+        entry = guide_for(token)
+        if not entry:
+            continue
+        print("{}what:  {}".format(prefix, entry[0]))
+        print("{}why:   {}".format(prefix, entry[1]))
+        print("{}find:  {}".format(prefix, entry[2]))
+        print("{}read:  {}".format(prefix, entry[3]))
+
+
+def sheet_gaps(args, style):
+    """The machine facts this run had to guess, with how to settle each."""
+    gaps = []
+    if not style:
+        gaps.append(("dock style", GAP_HELP["dock style"]))
+    if args.detected is None or args.detected.get("x_travel") is None:
+        gaps.append(("travel", GAP_HELP["travel"]))
+    if args.dock_z is None and args.dock_mount != "flying_gantry":
+        gaps.append(("dock height", GAP_HELP["dock height"]))
+    return gaps
+
+
 PIN_PREFIX = re.compile(r"^(?P<mods>[!^]*)(?P<mcu>[A-Za-z0-9_]+):(?P<pin>.+)$")
 
 
@@ -469,8 +615,15 @@ def load_detection(path):
     if path.is_dir():
         path = path / "machine.json"
     if not path.exists():
-        raise SystemExit("--from-config: no machine.json at {}. Run inspect_config.py "
-                         "on the printer config first.".format(path))
+        raise SystemExit(
+            "--from-config: no machine.json at {}. That file is the inventory "
+            "the builder reads (which sections the changer replaces, the dock "
+            "style, the travel), and it is what --from-config needs. Make it "
+            "with:\n"
+            "  python \"Printer Config Converter/inspect_config.py\" "
+            "<folder holding printer.cfg>\n"
+            "then pass the machine.json it writes. The builder page is "
+            "docs/bring-your-own-config.md.".format(path))
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except ValueError as error:
@@ -572,6 +725,8 @@ def write_build_sheet(out, args, style, remaining, argv):
         toolhead_description(board), bus.upper()))
     add("  tools: {}   interface: {}   firmware builds: {}   CAN adapter: {}".format(
         args.tools, args.interface, firmware_count(board), adapter_note(board, bus)))
+    if getattr(args, "wiring_note", None):
+        add("  wiring: {}".format(args.wiring_note))
     fans = int(getattr(args, "part_fans", 1))
     add("  part cooling: {}".format(
         "two outputs, same speed (multi_pin part_fans)" if fans >= 2
@@ -595,6 +750,11 @@ def write_build_sheet(out, args, style, remaining, argv):
         add("  replaced by the changer: {}".format(
             ", ".join("[{}]".format(name) for name in removed)
             if removed else "nothing (no stock toolhead board found)"))
+        useful = detected.get("toolhead_pins") or {}
+        if useful:
+            add("  pins that name another board: {}".format(
+                ", ".join("{}={}".format(key, value)
+                          for key, value in sorted(useful.items()))))
         add("  kept as it is: every stepper, carriage and endstop")
         suggested = detected.get("suggested_pins") or {}
         if suggested:
@@ -630,6 +790,27 @@ def write_build_sheet(out, args, style, remaining, argv):
         add("    --pin NAME=<value>   for each name above")
     else:
         add("  nothing left: this copy has no placeholders")
+    tokens = ["__{}__".format(name) for name in missing]
+    if tokens:
+        add("")
+        add("What each blank is, and how to find it")
+        for token in sorted(tokens):
+            entry = guide_for(token)
+            if not entry:
+                continue
+            add("  {}".format(token))
+            add("    what:  {}".format(entry[0]))
+            add("    why:   {}".format(entry[1]))
+            add("    find:  {}".format(entry[2]))
+            add("    read:  {}".format(entry[3]))
+    gaps = sheet_gaps(args, style)
+    if gaps:
+        add("")
+        add("Facts this run had to guess, and how to settle each")
+        for label, entry in gaps:
+            add("  {}: {}".format(label, entry[0]))
+            add("    find:  {}".format(entry[1]))
+            add("    read:  {}".format(entry[2]))
     add("")
     add("Then, in this order")
     add("  1. Copy this folder to ~/printer_data/config/toolchanger/ on the host.")
@@ -845,6 +1026,34 @@ def main(argv=None):
                 if detection.get("hydra_bus") in HYDRA_BUSES:
                     args.hydra_bus = detection["hydra_bus"]
 
+    # What sat on the carriage decides the build. A donor whose extruder, fans
+    # and probe were wired straight to the mainboard is a direct-wiring machine:
+    # there is no carriage board left to talk to.
+    args.wiring_note = None
+    reasons = (args.detected or {}).get("removed_reasons") or {}
+    board_wired = sorted({text for text in reasons.values()
+                          if "stock toolhead" in text})
+    named = sorted((args.detected or {}).get("toolhead_pins") or {})
+    suggested = set((args.detected or {}).get("suggested_pins") or {})
+    mainboard_functions = {"E_STEP_PIN", "PART_FAN_PIN", "HOTEND_FAN_PIN"}
+    if not (args.build or args.toolhead_board or args.hydra_bus or args.interface):
+        if mainboard_functions <= suggested and not board_wired and not named:
+            args.build = "a"
+            args.wiring_note = (
+                "the donor's extruder, part fan and hotend fan were wired straight "
+                "to the mainboard and no pin names another board, so this is build "
+                "A, direct wiring. Fitting a carriage board instead? Pass "
+                "--build b, c or d")
+        elif board_wired or named:
+            boards = [name for name in (args.detected or {}).get("mcus") or []
+                      if name != "mcu"]
+            args.wiring_note = (
+                "this machine keeps a carriage board ({}), so the copy is build B. "
+                "If that board comes off and the extruder is wired to the "
+                "mainboard, pass --build a".format(
+                    ", ".join(boards) if boards
+                    else "pins name a board defined elsewhere"))
+
     # Stock Voron files list 250/300/350 and comment all three out, so the fit
     # check has nothing to read; the builder can state the size instead.
     for axis in ("x", "y"):
@@ -946,6 +1155,8 @@ def main(argv=None):
     print("  build: {}; toolhead board: {}; firmware builds: {}; CAN adapter: {}"
           .format(build_label(board, bus), toolhead_description(board),
                   firmware_count(board), adapter_note(board, bus)))
+    if getattr(args, "wiring_note", None):
+        print("  wiring: {}".format(args.wiring_note))
     args.fit = travel_problem(args)
     args.part_fan_note = part_fan_note(args)
     sheet = write_build_sheet(out, args, style, remaining, extra_args)
@@ -964,17 +1175,33 @@ def main(argv=None):
         if args.detected.get("note"):
             print("  note: {}".format(args.detected["note"]), file=sys.stderr)
 
-    if args.dock_z is None and args.dock_mount != "flying_gantry":
-        print("warning: no --dock-z, so the copy has no dock height; run "
-              "SET_DOCK_ROW X=.. Y=.. Z=.. on the printer before a tool change",
-              file=sys.stderr)
+    gaps = sheet_gaps(args, style)
+    if gaps:
+        print("")
+        print("Where this run had to guess (each one has a way to settle it):")
+        for label, entry in gaps:
+            print("  {}: {}".format(label, entry[0]))
+            print("    find:  {}".format(entry[1]))
+            print("    read:  {}".format(entry[2]))
     if remaining:
-        print("\nStill to fill by hand ({}):".format(len(remaining)))
+        print("")
+        print("Still to fill by hand ({}):".format(len(remaining)))
         for name, line_no, token in remaining[:20]:
             print("  {:<16} line {:<4} {}".format(name, line_no, token))
         if len(remaining) > 20:
             print("  ... and {} more".format(len(remaining) - 20))
-        print("\nRe-run with --pin NAME=VALUE for each one, then install.")
+        print("")
+        print("What each blank is, and how to find it:")
+        for token in sorted({token for _, _, token in remaining}):
+            entry = guide_for(token)
+            if not entry:
+                continue
+            print("  {}".format(token))
+            print_guide([token], prefix="    ")
+        print("")
+        print("Re-run with --pin NAME=VALUE for each one, then install.")
+        print("The two UUIDs also have their own flags: --hydra <uuid> and "
+              "--toolhead <uuid>.")
         return 2
     print("\nNo placeholders left. Copy this folder to "
           "~/printer_data/config/toolchanger/ and add "

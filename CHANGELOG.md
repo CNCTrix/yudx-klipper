@@ -117,7 +117,8 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R95 | 2026-12-07 | `v0.1.0-test` | Formbot 2.4, Formbot Trident and Sovol SV08: both kits were refused because the X *endstop* sat on the EBB; a kept section with one pin to move is now told apart from a lost driver |
 | R96 | 2026-12-07 | `v0.1.0-test` | The three tracked fixtures re-ran clean; every stock Voron comments out all three `position_max` sizes, so `--travel-x/--travel-y` and a "fit: not checked" line replace silence |
 | R97 | 2026-12-07 | `v0.1.0-test` | A fourth machine arrived as screenshots of the generator page: Spider v2.2, flying gantry AB, 4 Z, cable bundle. Transcribed to a `manifest.json` fixture; builds direct wiring, but its "sensorless probe" cannot serve a changer |
-| R99 | 2026-12-07 | this entry | The manifest's own wiring and printer choice now decide the build, so the Spider fixture builds direct wiring on a flying gantry with no flags; a marker the file already writes is kept once instead of `!!pin`, and the build sheet links the tester page by URL |
+| R99 | 2026-12-07 | `39e2f99` | The manifest's own wiring and printer choice now decide the build, so the Spider fixture builds direct wiring on a flying gantry with no flags; a marker the file already writes is kept once instead of `!!pin`, and the build sheet links the tester page by URL |
+| R100 | 2026-12-07 | this entry | Any config, known or not: the donor's own wiring now picks the build, and every blank and every guessed fact prints what it is, why the copy needs it, how to find it and where to read more — on screen, in the build sheet and in the inventory |
 
 ---
 
@@ -1955,3 +1956,39 @@ six pins, `enable_pin: !PE4`, no `toolhead:` anywhere); the Voron 2.4 fixture
 re-read and its freed pins applied (`enable_pin: !PD7`, no `!!` in any file);
 the tester link fetched (200, with `## Step by step` and `### 8.` present).
 Not verified: hardware.
+
+## R100 - Any config, and every gap explained (`configure.py`, `inspect_config.py`, 2026-12-07)
+
+The ask was that a generic or prebuilt machine work "no matter what", and that
+anything the tool cannot know be explained rather than left as a blank. Three
+changes:
+
+- **The donor's wiring picks the build.** When the extruder, part fan and hotend
+  fan were wired straight to the mainboard and no pin names another board, the
+  copy is build A. Before, every config without a stated interface fell back to
+  build B (Fly Lite on CAN), which is wrong for a direct-wired machine and was
+  silent about it. The sheet now prints a `wiring:` line saying which way it went
+  and what to pass to choose the other. Pins that name a board the config does
+  not define (an EBB whose `[mcu]` lives in another file) keep the machine on a
+  board build, which is why `inspect_config.py` records `toolhead_pins`.
+- **Every blank explains itself.** Each remaining `__PLACEHOLDER__` prints, and
+  is written into the sheet under *What each blank is, and how to find it*, four
+  lines: what it is, why the copy cannot start without it, how to find it on the
+  board or with which command, and where to read more. The two CAN UUIDs also
+  name their own flags.
+- **Every guess explains itself.** Dock style, travel and dock height, when the
+  config could not supply them, are listed under *Facts this run had to guess,
+  and how to settle each* with the symptom to look for on the printer and the
+  flag or macro that settles it. `inspect_config.py` gained the same block, *What
+  this config does not say, and how to supply it*, and `--from-config` now says
+  exactly how to make the `machine.json` it wants instead of just naming the
+  file.
+
+Verified: 97 unit tests (four new: a mainboard-wired donor builds direct by
+itself, a board-wired donor says why it stays B, every blank prints what/why/find,
+the sheet lists the guesses); a synthetic generic `printer.cfg` (mainboard only,
+no leveling section, commented travel) through inspect and configure, reaching
+build A, "Where this run had to guess" for dock style and travel, and the full
+blank guide; the three tracked fixtures - Voron 2.4 and Trident build A because
+their configs are mainboard-wired, SV08 stays B because `extra_mcu` is on the
+carriage - and the Spider manifest unchanged at build A. Not verified: hardware.

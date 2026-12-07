@@ -1207,6 +1207,67 @@ class FromConfigTests(unittest.TestCase):
             "https://github.com/CNCTrix/yudx-klipper/blob/main/docs/testers.md"
             "#step-by-step", sheet)
 
+    def test_a_mainboard_wired_donor_builds_direct_without_being_told(self):
+        # The generic case: nothing on a carriage board, so the wires go to the
+        # mainboard and no flag should be needed to notice it.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(
+                tmp, dock_style="gantry", dock_mount="flying_gantry",
+                x_travel=350.0, y_travel=350.0,
+                suggested_pins={"E_STEP_PIN": "PE2", "PART_FAN_PIN": "PA8",
+                                "HOTEND_FAN_PIN": "PE5", "PROBE_PIN": "PA1"},
+                removed_reasons={"extruder": "the changer defines it"})
+            out = Path(tmp) / "copy"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("build: A", sheet)
+        self.assertIn("interface: direct", sheet)
+        self.assertIn("wired straight to the mainboard", sheet)
+
+    def test_a_donor_with_a_carriage_board_is_told_why_it_is_build_b(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(
+                tmp, dock_style="gantry", dock_mount="flying_gantry",
+                suggested_pins={"E_STEP_PIN": "PE2"},
+                removed_reasons={"extruder": "on the stock toolhead board"})
+            out = Path(tmp) / "copy"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("build: B", sheet)
+        self.assertIn("pass --build a", sheet)
+
+    def test_every_blank_says_what_it_is_and_where_to_find_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "copy"
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                code = configure.main(["--out", str(out), "--build", "a"])
+            printed = buffer.getvalue()
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertEqual(code, 2)
+        for token in ("__PROBE_PIN__", "__PART_FAN_PIN__", "__E_STEP_PIN__"):
+            self.assertIn(token, printed)
+            self.assertIn(token, sheet)
+        self.assertIn("what:", printed)
+        self.assertIn("find:", printed)
+        self.assertIn("canbus_query.py", printed)
+        self.assertIn("What each blank is, and how to find it", sheet)
+
+    def test_the_sheet_says_how_to_settle_what_it_had_to_guess(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp, dock_style=None, dock_mount=None,
+                                    x_travel=None, y_travel=None)
+            out = Path(tmp) / "copy"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("Facts this run had to guess", sheet)
+        self.assertIn("--dock-style", sheet)
+        self.assertIn("--travel-x", sheet)
+        self.assertIn("SET_DOCK_ROW", sheet)
+
     def test_a_generated_manifest_is_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
             manifest = Path(tmp) / "manifest.json"
