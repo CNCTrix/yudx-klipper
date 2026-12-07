@@ -214,14 +214,46 @@ class ConfigureTests(unittest.TestCase):
         for key in configure.MACHINES:
             self.assertIn(key, printed)
 
-    def test_unknown_printer_is_refused_with_the_list(self):
+    def test_any_printer_name_is_a_custom_build(self):
+        """A model with no preset is described by flags, not refused."""
+        buffer = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            with contextlib.redirect_stderr(buffer):
+                configure.main(["--out", str(Path(tmp) / "x"),
+                                "--printer", "not-a-printer",
+                                "--interface", "direct", "--hydra", HYDRA_ID])
+        message = buffer.getvalue()
+        self.assertIn("no preset", message)
+        self.assertIn("not-a-printer", message)
+
+    def test_a_custom_build_records_its_drive_and_size(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "mine"
+            configure.main(["--out", str(out), "--printer", "my_own_v2",
+                            "--xy-drive", "awd", "--kinematics", "corexy",
+                            "--dock-style", "gantry", "--size", "350x350x330",
+                            "--interface", "can", "--hydra", HYDRA_ID,
+                            "--toolhead", TOOLHEAD_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("printer: my_own_v2", sheet)
+        self.assertIn("XY drive: AWD (4 motors)", sheet)
+        self.assertIn("build area: 350 x 350 mm", sheet)
+
+    def test_the_size_is_used_for_the_dock_row_fit(self):
+        buffer = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            with contextlib.redirect_stderr(buffer):
+                configure.main(["--out", str(Path(tmp) / "x"), "--size", "200x200",
+                                "--pitch", "40", "--tools", "8", "--dock-x", "10",
+                                "--interface", "direct", "--hydra", HYDRA_ID])
+        self.assertIn("do not fit", buffer.getvalue())
+
+    def test_a_malformed_size_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
-                configure.main(["--out", str(Path(tmp) / "x"),
-                                "--printer", "not-a-printer"])
-        message = str(caught.exception)
-        self.assertIn("not-a-printer", message)
-        self.assertIn("voron-24", message)
+                configure.main(["--out", str(Path(tmp) / "x"), "--size", "huge",
+                                "--interface", "direct", "--hydra", HYDRA_ID])
+        self.assertIn("--size", str(caught.exception))
 
     def test_the_grid_has_every_motion_and_style(self):
         for kinematics in configure.KINEMATICS:
@@ -536,8 +568,8 @@ class ConfigureTests(unittest.TestCase):
             self.assertIn("CAN UUID", str(caught.exception))
 
     def test_wizard_asks_and_applies_the_answers(self):
-        answers = ["monolith", "fixed", "c", "/dev/serial/by-id/usb-Hydra-if00",
-                   TOOLHEAD_ID]
+        answers = ["monolith", "awd", "350x350", "fixed", "c",
+                   "/dev/serial/by-id/usb-Hydra-if00", TOOLHEAD_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "wizard"
@@ -553,6 +585,7 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("serial: /dev/serial/by-id/usb-Hydra-if00", config)
         self.assertIn("canbus_uuid: " + TOOLHEAD_ID, config)
         self.assertIn("C - CAN carriage board, Hydra on USB", sheet)
+        self.assertIn("XY drive: AWD (4 motors)", sheet)
 
     def test_list_builds_names_the_four(self):
         buffer = io.StringIO()

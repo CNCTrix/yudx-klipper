@@ -91,8 +91,8 @@ State when these agent files were added: `main` at commit `f9c497d`.
   placeholders with only the UUIDs typed. R102: any board name is accepted;
   AB/AWD are one copy. R103: the start page asks four questions off your own
   hardware. R104: the converter drops the stock extruder driver and orphaned
-  dependents, and refuses one that names a removed board. R105: one manual; R106:
-  tag/main x3; R107: values; R108: 31/31; R109: scope; R110: 8 virtual shapes. 117 tests.
+  dependents, and refuses one that names a removed board. R105: manual; R107:
+  values; R109: scope; R110: 8 shapes; R111: any name or --size. 120 tests.
 
 ## Exact next step
 

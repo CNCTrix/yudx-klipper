@@ -129,6 +129,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R108 | 2026-12-07 | this entry | A 31-combination sweep of generated printers (wiring, docks, AWD, split configs, probes, drivers, boards, tool counts) plus every `--printer` preset: all reach a finished copy |
 | R109 | 2026-12-07 | this entry | The scope is stated and enforced as CoreXY only, AB (2 XY motors) or AWD (4); a config with no kinematics line is reported as missing instead of being called Cartesian |
 | R110 | 2026-12-07 | this entry | `Virtual Testing/variants.py` and a CI matrix: the package loads in virtual Klipper on AB and AWD XY, on a gantry or a fixed gantry, with quad gantry leveling, z tilt, bed mesh, screws tilt adjust or no leveling at all |
+| R111 | 2026-12-07 | this entry | Any CoreXY printer name is accepted - a preset fills the dock mount, an unknown model is a custom build - and a custom frame states its motion, XY motors and build area with `--kinematics`, `--xy-drive` and `--size` |
 
 ---
 
@@ -2322,3 +2323,35 @@ Not verified: heat, motion, CAN timing, fuses, docking - the batch harness
 advances no clock and drives no hardware. Eight shapes is the whole supported
 scope, not every printer ever built: a CoreXY with different stepper names, or
 leveling outside Klipper's five sections, is not covered here.
+
+## R111 - Any CoreXY by name, or a custom frame by type and size (`configure.py`, 2026-12-07)
+
+The preset list had become a gate. `--printer` refused any name that was not one
+of the ten keys, so a VzBot, a V-Core, a RatRig or a one-off frame had to pretend
+to be "custom" and there was no way to say how big it was: the dock row fit check
+had nothing to check against unless the donor config stated `position_max`.
+
+- **A name is a label, not a requirement.** `--printer "VzBot 330"` is accepted.
+  A preset key still pre-fills the dock mount; a name with no preset is built as a
+  custom machine, says so once, offers the closest key if it was a typo, and
+  assumes nothing about motion or docks.
+- **`--xy-drive ab|awd`** records two or four XY motors. It changes nothing in the
+  copy - both take the same package - and it is what a custom build has instead of
+  a preset.
+- **`--size 350x350`** sets the build area, with a third Z number accepted and not
+  used, and feeds the existing dock-row fit check. A row that cannot fit is
+  reported before installation.
+- **The sheet records it**: `printer:`, `XY drive: AWD (4 motors)`, `build area:
+  350 x 350 mm`, so the copy says what machine it was built for.
+- **The wizard got the same shape**: name a printer or say custom; a custom frame
+  is then asked motion, XY motors and build area, and a name it has no preset for
+  says so and asks the same three. `--list-printers` now says the presets are
+  shortcuts, not the supported list, and prints the flags for any other model.
+
+Verified by hand: `--printer "VzBot 330" --xy-drive awd --size 330x330` writes a
+sheet saying exactly that; `--printer voron-24 --size 350x350` fills the dock
+mount from the preset and prints the area; `--size 200x200` with eight 40 mm docks
+reports that the row does not fit; `--size huge` is refused with the format.
+120 unit tests pass (three new, one rewritten: the old test asserted that an
+unknown printer name was refused, which is the behaviour this revision removes),
+and the 31-run variable matrix is still 31/31. Not verified: hardware.

@@ -1,10 +1,20 @@
 # Pick your build
 
 Nothing on this page assumes a printer, a mainboard or a kit, because yours is
-not in any list this repository could write. It asks four questions about the
-machine in front of you, each one answerable from the hardware, and turns the
-answers into one command. There is no per-setting worksheet, and `--wizard`
-asks the same questions if you would rather be prompted.
+not in any list this repository could write. Two ways in, and both end at the
+same command.
+
+**Prebuilt.** Name the printer. `--printer voron-24`, `sv08`, `voron-trident`
+and the other shortcuts pre-fill the dock mount and nothing else; `--list-printers`
+prints them. Any other CoreXY name is accepted too: `--printer "VzBot 330"` builds
+it as a custom machine and assumes nothing about it, so the answers below are
+what fills it in.
+
+**Custom.** A frame you built, or one no list would name: describe its motion,
+its XY motors and its build area, and the rest is the same.
+
+Either way the questions below are answerable from the hardware in front of you,
+and `--wizard` asks them on a terminal if you would rather be prompted.
 
 | Question | How to answer it from your own machine | The flag |
 |---|---|---|
@@ -12,9 +22,13 @@ asks the same questions if you would rather be prompted.
 | **Which bus is the Hydra on?** | The cable from the Hydra to the host: `can0` through an adapter, or USB | `--hydra-bus can` or `usb` |
 | **Where do the docks park?** | Does the whole gantry climb on its Z motors? Then the docks ride it. Does the bed rise while the gantry stays put? Then they bolt to the frame | `--dock-style gantry` or `fixed`; `--dock-mount` overrides |
 | **What motion?** | `[printer] kinematics` in your own `printer.cfg` | `--kinematics corexy` or `monolith` |
+| **How many XY motors?** | Count them: two (AB) or four (AWD). The package takes the same copy either way | `--xy-drive ab` or `awd` |
+| **How big is it?** | The build area on the spec sheet, `position_max` in your config, or a tape measure | `--size 350x350` |
 
-Those are the only things this page asks. No board, adapter or host is chosen
-here: whatever you already own fits, and the pins, MCU IDs and dock row come
+The build area is what the dock row is checked against: eight 40 mm docks need
+at least 280 mm of X travel, and a row that cannot fit is reported before anything
+is installed. No board, adapter or host is chosen here: whatever you already own
+fits, and the pins, MCU IDs and dock row come
 from your own config or your own board's pinout. When one of them is missing,
 the tool prints what it is, why the copy needs it and where to find it - in the
 terminal and in `BUILD_SHEET.txt`.
