@@ -96,6 +96,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R72 | 2026-12-06 | `v0.1.0-test` | Form opened signed in and filled with dummy values: nothing submitted, one truncated option fixed |
 | R73 | 2026-12-07 | `v0.1.0-test` | A sample report was filed through the form with dummy values, then closed |
 | R74 | 2026-12-07 | `v0.1.0-test` | Converter run on all three example configs; two bugs found, neither fixed yet |
+| R75 | 2026-12-07 | `v0.1.0-test` | Converter removes any stock toolhead MCU, not only `extra_mcu`, and the tester page says why |
 
 ---
 
@@ -1209,3 +1210,27 @@ Two bugs, both still open:
 Neither is fixed here: the page still tells people to read every report line and
 to remove the stock toolhead MCU by hand, so the damage is a confusing run rather
 than a silent one.
+
+## R75 — The stock toolhead is removed whatever its MCU is called (2026-12-07, no tag move)
+
+R74 found the converter only recognised a toolhead board named exactly
+`extra_mcu`, which is the SV08's name for it. A Voron kit calls the same thing
+`EBBCan` or `SB2209`, so those configs converted with the removed board's sections
+still live, and the page never said clearly that the stock toolhead goes with it.
+
+Converter, both bugs from R74:
+
+- every `[mcu <name>]` that is not the unnamed mainboard is disabled, whatever the
+  name, and each section whose pins name it goes with it (`neopixel`, `adxl345`,
+  `temperature_sensor`, `extruder`, ...), each one listed in the report;
+- the report is printed from its first change, so the console and the file agree.
+
+The tester page gained a section before the milestones: the changer replaces the
+stock toolhead in the same spot, and the config loses that board's `[mcu]`, its
+extruder, fan, TMC, probe and every pin that named it. The converter README and
+the Test 3 page say the same thing in one line each.
+
+Verified: 17 unit tests pass; all three example configs convert with 6, 6 and 20
+changes, zero clashes on re-check, exactly one `[mcu]` left each; the kit-style
+`[mcu EBBCan]` probe now loses the board and all three sections that used its
+pins. Not run on hardware, and no config was booted in Klipper.
