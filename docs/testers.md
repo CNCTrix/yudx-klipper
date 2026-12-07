@@ -13,6 +13,29 @@ wire it, flash the boards, then put the settings on, then test. Installing the
 settings first does not work - they name boards and pins that only exist once
 the wiring and firmware are done.
 
+## What a conversion does to the printer
+
+The YUDX changer is a new toolhead, not an add-on. The printer's stock toolhead
+comes off - the extruder, the hotend and, on a machine that has one, its toolhead
+board and the wiring that fed it - and the YUDX extruder goes into that same spot
+on the same carriage. Its heater and thermistor are wired to the Hydra; its
+stepper, fans and probe go either to the mainboard directly or to the optional
+Mellow Fly Lite.
+
+The printer's own configuration loses the stock toolhead with it: the `[mcu ...]`
+section for the toolhead board whatever it is called (`extra_mcu` on the SV08,
+`EBBCan` or `SB2209` on a Voron kit), the `[extruder]` block, its `[fan]` and its
+TMC section, the old `[probe]`, and every other section that uses pins from the
+board you just removed. Those blocks are commented out, never deleted, so any of
+them can be brought back - but leaving them live means Klipper will not start,
+because they name hardware that is no longer on the machine.
+
+The mainboard, bed, steppers, endstops and leveling stay as they are. This is
+what the converter does automatically and what
+[converting an existing printer](../conversion/README.md) walks through by hand;
+[Printer Config Converter](../Printer%20Config%20Converter/README.md) explains
+the tool.
+
 ## The eight milestones
 
 The shape of the whole job, so you can see how far you are. These are the

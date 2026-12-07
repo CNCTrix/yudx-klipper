@@ -49,7 +49,8 @@ Also remove these, because the package does the same job:
 - `PAUSE`, `RESUME`, `CANCEL_PRINT`, `CLEAN_NOZZLE`, `LOAD_FILAMENT`,
   `UNLOAD_FILAMENT`
 - the old `[probe]` section
-- the stock toolhead MCU section and any `extra_mcu:` pin lines (SV08)
+- the stock toolhead MCU section, whatever it is called (`extra_mcu` on the
+  SV08, `EBBCan` or similar on a Voron kit), and every pin line that names it
 
 **Keep** `[printer]`, the steppers, bed heater, endstops, `QUAD_GANTRY_LEVEL` /
 `Z_TILT_ADJUST`, bed mesh, `[virtual_sdcard]`, `[pause_resume]`, the display and

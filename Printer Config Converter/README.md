@@ -61,8 +61,9 @@ This writes `Printer Config Converter/converted/` and, for each file:
 
 - sections and macros the package also defines are **commented out**, not
   deleted;
-- the stock toolhead MCU (`extra_mcu`) and sections using its pins are
-  commented out;
+- the printer's stock toolhead MCU - whatever it is called, `extra_mcu`, `EBBCan`,
+  `SB2209` - and every section whose pins name it are commented out; the
+  mainboard's own `[mcu]` is left alone;
 - any `[include …toolchanger…]` or `[include …generated…]` line is commented
   out, and `[include toolchanger/*.cfg]` is added to `printer.cfg`;
 - `CONVERSION_REPORT.txt` lists every change.
