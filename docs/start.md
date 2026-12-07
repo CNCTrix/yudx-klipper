@@ -238,6 +238,37 @@ python configure.py --out ~/yudx-build --interface can --hydra <hydra-uuid> \
   folder beside it as above. The conversion page explains every line it touched:
   [Converting an existing printer](../conversion/README.md).
 
+## If you have no printer.cfg yet
+
+Building a machine from scratch? Generate the printer side first, then add the
+changer on top. [`CNCTrix/corexy-klipper-config-gen`](https://github.com/CNCTrix/corexy-klipper-config-gen)
+is the matching generator: it writes a complete printer.cfg for a CoreXY or
+Monolith frame - mainboard, drivers, motors, endstops, probe, bed, `essential_macros.cfg`,
+wiring and a bill of materials - from a guided form or the command line.
+
+```bash
+# 1. generate the machine (its own repo, its own instructions)
+git clone https://github.com/CNCTrix/corexy-klipper-config-gen
+python corexy-klipper-config-gen/generate.py --help
+
+# 2. remove the stock toolhead from what it wrote
+python "Printer Config Converter/convert_config.py" ~/printer_data/config
+
+# 3. add the changer to the converted copy
+python configure.py --out ~/yudx-build --build b --hydra <hydra-uuid>   --toolhead <flylite-uuid>
+```
+
+Step 2 is the one that makes this work, and it is tested against that generator's
+own golden configs: the converter disables the sections that belong to the stock
+toolhead (`[mcu toolhead]`, `[extruder]`, its `[tmc2209 extruder]`, `[probe]`,
+`[fan]`, `[heater_fan hotend_fan]`, `[adxl345]` when the accelerometer was on the
+toolhead) and adds the include. Re-running the conflict checker afterwards reports
+no shared sections and no shared macros, because the generator keeps its start and
+end macros in `essential_macros.cfg` and this package defines none of them.
+
+That split is deliberate: the generator owns the machine, this package owns the
+changer. Neither one is a second Klipper.
+
 ## The rest is one page, not one setting
 
 Milestones, order and the parts that need a terminal:
