@@ -95,6 +95,19 @@ section. It will not survive as-is.
 
 ## Step 3 — Machine-specific values
 
+Some of these are values your own config already states, and the builder keeps
+them rather than asking twice: `configure.py --from-config` carries
+`nozzle_diameter`, `filament_diameter`, `microsteps`, `min_temp`, `max_temp`,
+`max_extrude_cross_section` and `max_extrude_only_distance` from the sections
+the converter replaces. `max_temp` only moves down, never up: a limit that starts
+stricter stays stricter, and raising it with `--set max_temp=300` is a decision
+about your own toolhead.
+
+Not carried, because they described the extruder that comes off: the old
+`rotation_distance`, `gear_ratio`, PID numbers, `pressure_advance`, the thermistor
+type and the old driver's `run_current`. The build sheet lists each one with what
+to do instead, so nothing is dropped without a line saying so.
+
 Set, then verify on the real machine:
 
 - Dock X/Y coordinates in each `tool_N.cfg`

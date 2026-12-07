@@ -125,6 +125,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R104 | 2026-12-07 | this entry | The converter now removes the stock extruder's driver block and anything that only existed for it, and re-reads its own output before writing: a copy that still names a removed board is refused |
 | R105 | 2026-12-07 | this entry | One twelve-step manual in plain language: the tester page opens with what you need and the checklist, and the README uses the same numbering instead of a second list |
 | R106 | 2026-12-07 | this entry | The frozen test build and `main` run on the same three printers: `main` removes the two sections the tag leaves live, needs 1 or 6 typed pins instead of 7, and writes a build sheet |
+| R107 | 2026-12-07 | this entry | The intake reports every value your own sections state and the build keeps the ones that are yours - nozzle, filament, microsteps, temperature and extrude limits - instead of the reference defaults |
 
 ---
 
@@ -2180,3 +2181,34 @@ for both Vorons and build B for the SV08, whose stock toolhead sits on
 each converted copy and each configure log; the run outputs are not committed.
 Not verified: whether either converted copy loads in Klipper - that needs the
 virtual harness pointed at a converted donor, not the package smoke test.
+
+## R107 - The values your config already set, kept (`inspect_config.py`, `configure.py`, 2026-12-07)
+
+The converter replaces `[extruder]`, the fans and the probe, and the copy's own
+`[extruder]` shipped 0.4 mm, 32 microsteps, `Generic 3950` and `max_temp: 270`.
+So a machine that had set 0.6 mm nozzles, 16 microsteps or a 305 cap came out of
+the conversion with the reference values, and the only record of what the owner
+had chosen was the commented-out block the converter left behind.
+
+- **The intake now reports every value those sections state**, with what the
+  conversion does with it: carried, carried only where stricter, or left out
+  because it described the hardware that comes off. The same table appears in
+  `MACHINE_INVENTORY.txt`, in `machine.json` under `settings`, and on the build
+  sheet.
+- **`configure.py --from-config` applies the carried ones**: `nozzle_diameter`
+  and `filament_diameter` in every tool file, `microsteps`, `min_temp` and
+  `max_temp` on the one shared extruder, and both extrude limits where the donor
+  states them. A temperature limit only moves in the stricter direction, and
+  `--set NAME=VALUE` overrides it deliberately.
+- **Nothing hotend- or motor-specific is copied.** `rotation_distance`,
+  `gear_ratio`, PID, `pressure_advance`, `sensor_type` and the old driver's
+  `run_current` describe the extruder being removed, so carrying them would put
+  a plausible wrong number where a retune is owed. They are listed with the
+  reason instead of being dropped in silence.
+
+Verified on the three fixtures: the SV08 yields `microsteps: 16`, `min_temp: 5`
+and `filament_diameter: 1.75`, and holds `max_temp` at 270 against the donor's
+305 with the reason on screen and in the sheet; Voron and Trident yield
+`microsteps: 32` and `min_temp: 10`, and keep the YUDX `rotation_distance: 10.0`
+rather than the Bondtech 22.679. `--set nozzle_diameter=0.6` reaches all eight
+tool files. 115 unit tests pass. Not verified: any of it on hardware.

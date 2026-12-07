@@ -1483,5 +1483,82 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("out of scope", str(caught.exception))
 
 
+class CarriedValuesTests(unittest.TestCase):
+    """What the machine's own config already set has to survive the conversion."""
+
+    def settings(self, **entries):
+        return {token: {"option": option, "policy": policy, "value": value,
+                        "text": str(value), "section": "extruder"}
+                for token, (option, policy, value) in entries.items()}
+
+    def build(self, tmp, settings=None, extra=()):
+        data = {"source": "somewhere/printer.cfg", "files": ["printer.cfg"],
+                "kinematics": "corexy", "dock_style": "gantry",
+                "dock_mount": "flying_gantry", "xy_drive": "ab",
+                "xy_motors": 2, "z_motors": 3, "removed": ["extruder"],
+                "verdict": "ready", "out_of_scope": None, "settings": settings}
+        path = Path(tmp) / "machine.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        out = Path(tmp) / "install"
+        configure.main(["--out", str(out), "--from-config", str(path),
+                        "--interface", "direct", "--hydra", HYDRA_ID] + list(extra))
+        return out
+
+    def test_the_intake_says_what_happens_to_each_value(self):
+        data = inspect_config.analyse(ROOT / "Virtual Testing" / "examples" / "sv08")
+        settings = data["settings"]
+        self.assertEqual(settings["ROTATION_DISTANCE"]["policy"], "retune")
+        self.assertEqual(settings["MICROSTEPS"]["value"], 16.0)
+        self.assertEqual(settings["MAX_TEMP"]["policy"], "cap")
+        self.assertEqual(settings["RUN_CURRENT"]["policy"], "changer")
+        report = inspect_config.write_report(data)
+        self.assertIn("Values your config already sets", report)
+        self.assertIn("carried into the copy", report)
+        self.assertIn("measure it again", report)
+
+    def test_the_values_the_machine_states_are_kept_in_every_tool_file(self):
+        settings = self.settings(
+            NOZZLE_DIAMETER=("nozzle_diameter", "carry", 0.6),
+            MICROSTEPS=("microsteps", "carry", 16.0),
+            MAX_TEMP=("max_temp", "cap", 250.0),
+            ROTATION_DISTANCE=("rotation_distance", "retune", 6.5),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.build(tmp, settings)
+            tool0 = (out / "tool_0.cfg").read_text(encoding="utf-8")
+            tool3 = (out / "tool_3.cfg").read_text(encoding="utf-8")
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("nozzle_diameter: 0.6", tool0)
+        self.assertIn("nozzle_diameter: 0.6", tool3)
+        self.assertIn("microsteps: 16", tool0)
+        self.assertIn("max_temp: 250", tool0)
+        # 6.5 mm/rev was the old extruder's gears: the YUDX gears are not it.
+        self.assertIn("rotation_distance: 10.0", tool0)
+        self.assertIn("kept in this copy", sheet)
+
+    def test_a_looser_temperature_limit_is_not_carried(self):
+        settings = self.settings(MAX_TEMP=("max_temp", "cap", 305.0))
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.build(tmp, settings)
+            tool0 = (out / "tool_0.cfg").read_text(encoding="utf-8")
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("max_temp: 270", tool0)
+        self.assertIn("stayed 270", sheet)
+        self.assertIn("--set max_temp=305", sheet)
+
+    def test_set_reaches_every_tool_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.build(tmp, None, ("--set", "nozzle_diameter=0.6"))
+            for name in ("tool_0.cfg", "tool_1.cfg", "tool_7.cfg"):
+                self.assertIn("nozzle_diameter: 0.6",
+                              (out / name).read_text(encoding="utf-8"), name)
+
+    def test_an_unknown_setting_is_refused_with_the_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                self.build(tmp, None, ("--set", "rotation_distance=22.67"))
+        self.assertIn("nozzle_diameter", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

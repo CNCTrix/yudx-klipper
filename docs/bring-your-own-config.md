@@ -119,6 +119,30 @@ before anything is asked of you:
 An explicit `--pin` always wins over both. On a Voron 2.4 the two together reach
 *No placeholders left* with nothing typed by hand but the two CAN UUIDs.
 
+### The values you already set are kept
+
+Pins are not the only thing your config already answers. `--from-config` also
+carries the values the copy shares with it, so a machine set up for 0.6 nozzles
+and 16 microsteps comes out of the conversion saying 0.6 and 16:
+
+| Value | What happens |
+|---|---|
+| `nozzle_diameter`, `filament_diameter` | carried, in every tool file |
+| `microsteps` | carried, on the one shared extruder |
+| `min_temp` | carried when it is higher than the copy's (a stricter guard) |
+| `max_temp` | carried when it is lower than the copy's 270 °C, never higher |
+| `max_extrude_cross_section`, `max_extrude_only_distance` | carried when your config states them |
+
+A machine whose config allowed 305 °C keeps the copy's 270 and the output says
+so; `--set max_temp=305` raises it when the toolhead is rated for it. `--set`
+takes any of the names above.
+
+What described the extruder being removed is deliberately left out: the old
+`rotation_distance`, `gear_ratio`, PID numbers, `pressure_advance`, thermistor
+type and driver `run_current` belong to hardware that comes off, and copying them
+onto the YUDX toolhead would be a wrong number that looks right. The sheet lists
+each one with why it was dropped, so the conversion never loses a value silently.
+
 ### Any mainboard, AB or AWD
 
 Neither decides whether a machine can take the changer.

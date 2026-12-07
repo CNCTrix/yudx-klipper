@@ -92,7 +92,7 @@ State when these agent files were added: `main` at commit `f9c497d`.
   AB/AWD are one copy. R103: the start page asks four questions off your own
   hardware. R104: the converter drops the stock extruder driver and orphaned
   dependents, and refuses a copy that names a removed board. R105: one twelve-step
-  manual; README matches. R106: 3 fixtures x tag/main, matrix in CHANGELOG. 110 tests.
+  manual; R106: tag/main on 3 printers; R107: values carried. 115 tests.
 
 ## Exact next step
 

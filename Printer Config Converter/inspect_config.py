@@ -221,6 +221,78 @@ def suggested_pins(sections):
     return found
 
 
+# Values the machine states and the copy also needs. The changer replaces the
+# sections, not the builder's decisions: a config that says `max_temp: 305`,
+# `microsteps: 16` or a 0.6 nozzle should come out the other side saying the
+# same. A config that says `rotation_distance: 22.67` or a Bondtech `gear_ratio`
+# described the extruder that is being removed, so copying it over the YUDX
+# extruder would be wrong - those are listed, never carried.
+SETTING_FIELDS = (
+    ("NOZZLE_DIAMETER", "extruder", "nozzle_diameter", "carry"),
+    ("FILAMENT_DIAMETER", "extruder", "filament_diameter", "carry"),
+    ("MICROSTEPS", "extruder", "microsteps", "carry"),
+    ("MIN_TEMP", "extruder", "min_temp", "carry"),
+    ("MAX_TEMP", "extruder", "max_temp", "cap"),
+    ("MAX_EXTRUDE_ONLY_DISTANCE", "extruder", "max_extrude_only_distance", "carry"),
+    ("MAX_EXTRUDE_CROSS_SECTION", "extruder", "max_extrude_cross_section", "carry"),
+    ("ROTATION_DISTANCE", "extruder", "rotation_distance", "retune"),
+    ("GEAR_RATIO", "extruder", "gear_ratio", "retune"),
+    ("PRESSURE_ADVANCE", "extruder", "pressure_advance", "retune"),
+    ("SENSOR_TYPE", "extruder", "sensor_type", "changer"),
+    ("PID_KP", "extruder", "pid_kp", "retune"),
+    ("PID_KI", "extruder", "pid_ki", "retune"),
+    ("PID_KD", "extruder", "pid_kd", "retune"),
+    ("RUN_CURRENT", "tmc extruder", "run_current", "changer"),
+)
+
+SETTING_POLICY = {
+    "carry": "carried into the copy",
+    "cap": "carried when it is the stricter of the two",
+    "retune": "left out: it described the old toolhead, so measure it again",
+    "changer": "left out: it belongs to the changer's own hardware",
+}
+
+
+def number(raw):
+    """A Klipper value as a number: '0.400  # 0.4 nozzle' -> 0.4, '50:10' -> None."""
+    if not raw:
+        return None
+    head = raw.split("#", 1)[0].strip()
+    try:
+        return float(head)
+    except ValueError:
+        return None
+
+
+def driver_section(sections):
+    """The stock extruder's TMC block, whichever TMC drives it."""
+    for name in sections:
+        parts = name.split()
+        if len(parts) == 2 and parts[0].startswith("tmc") and parts[1] == "extruder":
+            return name
+    return None
+
+
+def carried_settings(sections):
+    """Every value these sections state, with what the conversion does with it."""
+    found = {}
+    for token, section, key, policy in SETTING_FIELDS:
+        name = section
+        if name == "tmc extruder":
+            name = driver_section(sections)
+        raw = value(sections.get(name) or "", key) if name else None
+        if not raw:
+            continue
+        entry = {"section": name, "option": key, "policy": policy,
+                 "text": raw.split("#", 1)[0].strip()}
+        if policy in ("carry", "cap"):
+            entry["value"] = number(raw)
+            if entry["value"] is None:
+                continue
+        found[token] = entry
+    return found
+
+
 def travel(sections, axis):
     """Axis travel in mm, in either spelling, when the config states it."""
     for key in ("stepper_" + axis, "stepper " + axis,
@@ -366,6 +438,7 @@ def analyse(source):
         "fans": fans,
         "removed": removed,
         "removed_reasons": reasons,
+        "settings": carried_settings(sections),
         "suggested_pins": suggested_pins(sections),
         "toolhead_pins": toolhead_pins(sections),
         "motion_risk": motion_risk,
@@ -455,6 +528,17 @@ def write_report(data):
                 name, data.get("removed_reasons", {}).get(name, "replaced")))
     else:
         add("  nothing: this config has no section the changer defines")
+    add("")
+    add("Values your config already sets")
+    settings = data.get("settings") or {}
+    if settings:
+        for entry in sorted(settings.values(), key=lambda item: item["option"]):
+            add("  {:<26} {:<16} [{}]  {}".format(
+                entry["option"], entry["text"], entry["section"],
+                SETTING_POLICY[entry["policy"]]))
+        add("  the changer replaces the sections; these are the decisions it keeps")
+    else:
+        add("  nothing: these sections state none of the values the copy needs")
     add("")
     add("What it keeps")
     add("  every stepper, carriage, endstop and motor section")

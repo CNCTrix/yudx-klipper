@@ -19,6 +19,9 @@ What it fills in
       frame_front_top), --dock-style, or a --printer preset
     * variable_dock_position_z from --dock-z (one height for the whole row;
       not used when the docks ride the gantry)
+    * the values your own config already set, when --from-config can read them
+      (nozzle and filament diameter, microsteps, temperature and extrude
+      limits); --set NAME=VALUE overrides any of them
 
 What it deliberately does not decide
     dock direction, clearance/push distances, nozzle offsets, PID values,
@@ -628,6 +631,123 @@ def apply_pin_scope(text, board):
     return text
 
 
+# The values the copy keeps from the machine it replaces. The sections are the
+# changer's; the numbers in them are the builder's, and a conversion that
+# silently swapped "max_temp: 305" for 270, or 16 microsteps for 32, was losing
+# a decision the printer's owner had already made and tested.
+CARRIED_SETTINGS = (
+    ("NOZZLE_DIAMETER", "nozzle_diameter", "tools"),
+    ("FILAMENT_DIAMETER", "filament_diameter", "tools"),
+    ("MAX_EXTRUDE_CROSS_SECTION", "max_extrude_cross_section", "tools"),
+    ("MAX_EXTRUDE_ONLY_DISTANCE", "max_extrude_only_distance", "tools"),
+    ("MIN_TEMP", "min_temp", "tools"),
+    ("MAX_TEMP", "max_temp", "tools"),
+    ("MICROSTEPS", "microsteps", "extruder"),
+)
+SETTING_OPTIONS = {option: (token, target)
+                   for token, option, target in CARRIED_SETTINGS}
+# Carrying a limit is only safe in the stricter direction: a lower max_temp or a
+# higher min_temp still stops the heaters, a looser one would override the guard
+# the builder wrote.
+LIMIT_DIRECTION = {"max_temp": "lower", "min_temp": "higher"}
+EXTRUDER_FILE = "tool_0.cfg"
+SHEET_POLICY = {
+    "retune": "not carried - measure it on the new toolhead",
+    "changer": "not carried - it belonged to the old hardware",
+}
+
+
+def setting_option(name):
+    """'MAX_TEMP', 'max_temp' or '__MAX_TEMP__' -> the option name, or None."""
+    key = str(name).strip().strip("_").lower()
+    if key in SETTING_OPTIONS:
+        return key
+    for option, (token, _) in SETTING_OPTIONS.items():
+        if token.lower() == key:
+            return option
+    return None
+
+
+def klipper_number(raw):
+    head = str(raw).split("#", 1)[0].strip()
+    try:
+        return float(head)
+    except ValueError:
+        return None
+
+
+def write_number(value):
+    number = float(value)
+    return str(int(number)) if number.is_integer() else repr(number)
+
+
+def parse_settings(values):
+    """--set NAME=VALUE, for the values that are not pins."""
+    out = {}
+    for item in values or []:
+        if "=" not in item:
+            raise SystemExit("--set expects NAME=VALUE, got {!r}".format(item))
+        name, raw = item.split("=", 1)
+        option = setting_option(name)
+        if option is None:
+            raise SystemExit(
+                "--set {}: known values are {}. Pins use --pin.".format(
+                    name.strip(), ", ".join(sorted(SETTING_OPTIONS))))
+        number = klipper_number(raw)
+        if number is None:
+            raise SystemExit("--set {}={}: give a number".format(option, raw.strip()))
+        out[option] = number
+    return out
+
+
+def carried_from(detection, overrides):
+    """The values to keep, from the intake plus any --set, keyed by option."""
+    values = {}
+    for entry in ((detection or {}).get("settings") or {}).values():
+        option = entry.get("option")
+        if option not in SETTING_OPTIONS:
+            continue
+        if entry.get("policy") not in ("carry", "cap"):
+            continue
+        if entry.get("value") is None:
+            continue
+        values[option] = float(entry["value"])
+    values.update(overrides or {})
+    return values
+
+
+def apply_carried(text, name, values, kept, held):
+    """Put the machine's own values back on the lines the copy shares with it."""
+    if not values:
+        return text
+    lines = text.splitlines(keepends=True)
+    for index, line in enumerate(lines):
+        for option, (_, target) in SETTING_OPTIONS.items():
+            if option not in values:
+                continue
+            if target == "extruder" and name != EXTRUDER_FILE:
+                continue
+            if target == "tools" and not TOOL_FILE.match(name):
+                continue
+            match = re.fullmatch(
+                r"([ \t]*" + re.escape(option) + r"[ \t]*[:=][ \t]*)"
+                r"([^#\r\n]*?)([ \t]*(?:#[^\r\n]*)?)(\r?\n)?", line)
+            if not match:
+                continue
+            new = values[option]
+            current = klipper_number(match.group(2))
+            direction = LIMIT_DIRECTION.get(option)
+            if direction and current is not None and new != current:
+                tighter = new < current if direction == "lower" else new > current
+                if not tighter:
+                    held[option] = (new, current)
+                    continue
+            kept[option] = new
+            lines[index] = (match.group(1) + write_number(new) + match.group(3)
+                            + (match.group(4) or ""))
+    return "".join(lines)
+
+
 def parse_pins(values):
     pins = {}
     for item in values or []:
@@ -855,6 +975,28 @@ def write_build_sheet(out, args, style, remaining, argv):
             add("Pins this machine already uses, now free (check them before use)")
             for name, value in sorted(suggested.items()):
                 add("  --pin {}={}".format(name, value))
+        settings = detected.get("settings") or {}
+        kept = getattr(args, "kept", None) or {}
+        held = getattr(args, "held", None) or {}
+        if settings or kept:
+            add("")
+            add("Values your config already set")
+            if kept:
+                add("  kept in this copy: " + ", ".join(
+                    "{} {}".format(option, write_number(value))
+                    for option, value in sorted(kept.items())))
+            for option, (wanted, have) in sorted(held.items()):
+                add("  {} {} stayed {} - a looser limit is not carried; use "
+                    "--set {}={} if the toolhead is rated for it".format(
+                        option, write_number(wanted), write_number(have),
+                        option, write_number(wanted)))
+            for entry in sorted(settings.values(), key=lambda item: item["option"]):
+                if entry["policy"] in ("carry", "cap"):
+                    continue
+                add("  {} {} - {} ({})".format(
+                    entry["option"], entry["text"],
+                    SHEET_POLICY.get(entry["policy"], "not carried"),
+                    entry["section"]))
     add("")
     add("Dock row")
     add("  T0 centre: X{} Y{}   pitch: X{} Y{}   mount: {}".format(
@@ -1077,6 +1219,13 @@ def main(argv=None):
                              "Give the pin without an MCU prefix: the wiring adds "
                              "it (toolhead board) or drops it (direct wiring, "
                              "where the pin is a mainboard pin)")
+    parser.add_argument("--set", action="append", metavar="NAME=VALUE",
+                        default=None,
+                        help="set a value the copy shares with your own config, "
+                             "for example --set max_temp=300 or "
+                             "--set nozzle_diameter=0.6. Known: "
+                             + ", ".join(sorted(SETTING_OPTIONS))
+                             + ". Pins use --pin")
     parser.add_argument("--force", action="store_true",
                         help="overwrite --out if it already exists")
     parser.add_argument("--build", type=str.lower, choices=tuple(BUILDS),
@@ -1259,6 +1408,8 @@ def main(argv=None):
         if name in known_now and name not in pins:
             pins[name] = clean_pin(value)
             args.from_board[name] = pins[name]
+    args.carried = carried_from(args.detected, parse_settings(args.set))
+    args.kept, args.held = {}, {}
     check_ids(args, board, bus)
 
     boards = ["Hydra"] if args.board == "none" else ["Hydra", "toolhead"]
@@ -1292,6 +1443,7 @@ def main(argv=None):
             text = apply_config(text, args)
         text = fill_placeholders(text, pins)
         text = apply_pin_scope(text, args.board)
+        text = apply_carried(text, src.name, args.carried, args.kept, args.held)
         for line_no, line in enumerate(text.splitlines(), 1):
             for match in PLACEHOLDER.finditer(line.split("#", 1)[0]):
                 remaining.append((src.name, line_no, match.group(0)))
@@ -1317,6 +1469,15 @@ def main(argv=None):
     if args.part_fan_note:
         print("note: {}".format(args.part_fan_note), file=sys.stderr)
     print("  build sheet: {}".format(sheet))
+    if args.kept:
+        print("  kept from your config: {}".format(
+            ", ".join("{} {}".format(option, write_number(value))
+                      for option, value in sorted(args.kept.items()))))
+    for option, (wanted, have) in sorted(args.held.items()):
+        print("  not carried: {} {} stays {} - a looser limit is not carried; "
+              "--set {}={} if your toolhead is rated for it".format(
+                  option, write_number(wanted), write_number(have),
+                  option, write_number(wanted)), file=sys.stderr)
     if args.reused:
         print("  filled from your config: {}".format(
             ", ".join("{}={}".format(name, value)
