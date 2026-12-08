@@ -32,3 +32,6 @@ Printer Config Converter/inspection/
 *.pfx
 secrets.*
 credentials.json
+
+# Local backups live outside the repository and are never committed.
+_backups/
