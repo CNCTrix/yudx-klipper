@@ -140,6 +140,9 @@ class WorkflowPinTests(unittest.TestCase):
         self.assertIn("issues: write", drift)
         self.assertIn("gh issue create", drift)
         self.assertIn("gh issue comment", drift)
+        # A green run has to clear the issue again, or an open issue means nothing.
+        self.assertIn("if: success()", drift)
+        self.assertIn("gh issue close", drift)
 
 
 if __name__ == "__main__":

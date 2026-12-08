@@ -45,7 +45,8 @@ adapted - the intake refuses one and says why.
 Klipper version: developed against Klipper master. The harness here used commit
 `e6c3e65` (2026-11-27); CI pins that same commit, so a Klipper master push
 cannot change what the gate tests, and a weekly job runs the gate against master
-to catch upstream breakage. No minimum version has been established, so
+to catch upstream breakage; it opens an issue when a run fails and closes it when
+a green run follows. No minimum version has been established, so
 if a macro fails in a way this package does not explain, include the output of
 `cd ~/klipper && git describe --tags --always` in the report.
 

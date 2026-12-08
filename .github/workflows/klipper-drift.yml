@@ -5,8 +5,9 @@ name: Klipper master drift
 # change that breaks the configs shows up here instead of at a printer.
 #
 # A red scheduled run is easy to miss, so a second job opens a tracking issue on
-# failure and comments on the existing one after that. Nothing here is evidence
-# about heat, motion, CAN or fuses.
+# failure and comments on the existing one after that. A green run closes it
+# again, so an open issue always means the last completed run failed. Nothing
+# here is evidence about heat, motion, CAN or fuses.
 
 on:
   schedule:
@@ -48,7 +49,7 @@ jobs:
             "- Meaning: upstream changed and this repository has not caught up yet." \
             "- Scope: a gate result only; no heat, motion, CAN or fuse behaviour was tested." \
             "" \
-            "Close this issue once a drift run is green again.")
+            "The next green drift run closes this issue automatically.")
           if [ -n "$number" ]; then
             gh issue comment "$number" --body "$body"
             echo "::error::Klipper drift failed on master; added to issue #$number"
@@ -56,3 +57,40 @@ jobs:
             gh issue create --title "$TITLE" --body "$body"
             echo "::error::Klipper drift failed on master; opened a tracking issue"
           fi
+
+  report-success:
+    name: Close the drift issue when the run is green
+    needs: drift
+    if: success()
+    runs-on: ubuntu-latest
+    # Reading one issue and closing it needs write access the repository default
+    # does not grant.
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Close any open drift issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          numbers=$(gh issue list --state open \
+            --search 'in:title "Klipper master drift"' \
+            --json number --jq '.[].number')
+          if [ -z "$numbers" ]; then
+            echo "No open drift issue; nothing to close."
+            exit 0
+          fi
+          body=$(printf '%s\n' \
+            "The weekly Klipper drift run is green again: the configs load on the tip of master." \
+            "" \
+            "- Run: $RUN_URL" \
+            "- Meaning: the failure this issue tracked no longer reproduces." \
+            "- Scope: a gate result only; no heat, motion, CAN or fuse behaviour was tested.")
+          for number in $numbers; do
+            gh issue comment "$number" --body "$body"
+            gh issue close "$number" --reason completed
+            echo "Closed drift issue #$number; a later failure opens a new one."
+          done
