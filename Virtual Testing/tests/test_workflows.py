@@ -6,9 +6,9 @@ upstream, so the gate would silently start running different code with no change
 in this repository. Local composite actions (``./...``) are exempt: they have no
 tag to move and are already fixed to the commit that defines them.
 
-``.github/workflows`` is not the only place an action is named - a local
-composite action in ``.github/actions`` can pull in a remote one, so a tag there
-is the same drift by another route.
+``.github/workflows`` is not the only place an action is named - a composite
+action anywhere in the tree can pull in a remote one, so a tag there is the same
+drift by another route.
 
 Ported from the sibling ``corexy-klipper-config-gen`` repository, whose suite
 enforces the same rule across its workflows and composite actions.
@@ -18,6 +18,7 @@ Run from the repository root:
     python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"
 """
 
+import os
 import re
 import unittest
 from pathlib import Path
@@ -27,6 +28,23 @@ ROOT = Path(__file__).resolve().parents[2]
 PINNED_ACTION = re.compile(
     "uses:[ ]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}[ ]+#[ ]+v[0-9]+([.][0-9]+)*$"
 )
+
+# Not part of the repository: dependencies, virtualenvs and caches can ship their
+# own action.yml files that this project does not control.
+IGNORED_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__"}
+
+
+def find_action_files(root):
+    """Every action.yml/action.yaml in the repository, outside dependencies."""
+    found = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [name for name in dirnames if name not in IGNORED_DIRS]
+        found.extend(
+            Path(dirpath) / name
+            for name in filenames
+            if name in ("action.yml", "action.yaml")
+        )
+    return sorted(found)
 
 
 class WorkflowPinTests(unittest.TestCase):
@@ -67,12 +85,13 @@ class WorkflowPinTests(unittest.TestCase):
         self.assertGreaterEqual(checked, 1, "expected the workflows to use actions")
 
     def test_composite_actions_pin_every_remote_use(self):
-        """Composite action.yml files follow the same rule as workflows."""
-        directory = ROOT / ".github/actions"
-        actions = sorted(
-            set(directory.rglob("action.yml")) | set(directory.rglob("action.yaml"))
-        )
-        self._assert_actions_pinned(actions, "composite action")
+        """Composite action.yml files follow the same rule as workflows.
+
+        Any directory can be used as ``uses: ./<path>``, so the whole tree is
+        scanned rather than just ``.github/actions``. Dependency and cache
+        directories are skipped: their contents are not this project's to pin.
+        """
+        self._assert_actions_pinned(find_action_files(ROOT), "composite action")
 
 
 if __name__ == "__main__":
