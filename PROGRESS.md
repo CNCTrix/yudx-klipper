@@ -114,3 +114,11 @@ Pages for `docs/`. Change this repo only from verified logs.
   `inspection/`, 16 generated under `Virtual Testing/`, 34 `variant_*.cfg`/
   `.test` files, `__pycache__`, and 7 `.cloud-attachments`. They are local-only
   by design, so GitHub does not back them up.
+
+## 2026-12-08 working output archived
+
+- `Printer Config Converter/converted`, `my_printer`, `inspection`, the generated
+  `Virtual Testing/` variants and `.cloud-attachments/` moved to
+  `G:Projects-archive6-12-08yudx-workspace`; the tracked
+  `my_printer/README.md` stays. The checkout now matches GitHub apart from
+  `.freebuff/`.
