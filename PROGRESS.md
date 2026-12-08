@@ -40,11 +40,14 @@ public, 2 uncommitted files) and `voron-config-gen` (shares corexy's remote); al
 - `Virtual Testing/tests/test_workflows.py` enforces that rule for workflows and
   any `action.yml`/`action.yaml` in the tree (dependency and cache directories
   skipped): a `uses:` line naming a remote action by tag or branch fails the unit
-  suite (128 tests; verified failing on a reverted `@v4` and on stray `tools/`
+  suite (130 tests; verified failing on a reverted `@v4` and on stray `tools/`
   probes). Local `./` references are exempt - they have no tag to move.
-- The gate builds Klipper at `e6c3e65` (2026-11-27), the harness commit named in
-  `README.md`, fetched by SHA instead of cloning master, so a Klipper push cannot
-  change what the gate tests. Bump it deliberately, with its own green run.
+- The gate builds Klipper at `e6c3e65` (2026-11-27): the `README.md` harness
+  commit, 7 commits past v0.14.0 and 1 behind master when chosen, fetched by SHA
+  instead of cloned from master. `klipper-drift.yml` runs the same gate weekly
+  against master (green on `61b19ef`), and tests fail if the pin, the README name
+  or the drift watch go away (130 tests). Bump the pin deliberately, with its own
+  green run.
   - Early failures in order: `arm-none-eabi-gcc` missing (#2, installed `gcc-arm-none-eabi`), `{{ ... }}` delimiters in macro bodies (#5, `d0beaa9`), `SET_KINEMATIC_POSITION` needing `[force_move] enable_force_move` (`2766eb1`), and an off-bed dock standoff needing `position_min: -100` (`a5b3b68`). The annotation grep also ate its limit on `/proc/device-tree` noise until `c0f503e`.
 ## 2026-12-05 review fixes (branch fix/toolchange-wipe-standby-preheat, PR #1)
 
@@ -64,7 +67,7 @@ public, 2 uncommitted files) and `voron-config-gen` (shares corexy's remote); al
 
 ## Known limits / bugs
 
-- CI gates the 124 unit tests in `Virtual Testing/tests/` first (R101, R107, R109), then both wiring
+- CI gates the 130 unit tests in `Virtual Testing/tests/` first (R101, R107, R109), then both wiring
   extremes (direct must not name `toolhead:`, board must name it once), then dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test. All pass locally on Python 3.15.2; they still say nothing about heat, motion, CAN or fuses. `v0.1.0-test` is frozen for the test window (R52, R57) and no longer follows `main`.
 - This workspace has Python 3.15 but no WSL, Docker or gcc/make (GitHub access arrived later - see the next bullet). `wsl --install -d Ubuntu-24.04` failed because the Windows Subsystem for Linux feature is not installed, so local Test 1/3 runs need CI or a Linux host. Run Python as `python`: `python3` is the Microsoft Store alias stub here (exit 49, "Python was not found"), and a pipe hides it.
 - `gh` 2.106.1 is installed (`C:\Program Files\GitHub CLI\`, on the machine PATH for new shells) and was already authenticated as CNCTrix from the keyring, so full logs are reachable with `gh run view <id> --log-failed`; the git credential helper is still `manager`, untouched. Only the dictionary build and the smoke test annotate their last 25 error lines as public check-run annotations, which answer the common failure with no tool at all. The browser is signed in to GitHub through Freebuff (6 Dec), so the issue form and web pages can be opened and filled without submitting; do not post comments, issues or settings changes with it. Repository writes still go through `git` and `gh`; the GitHub integration is a second API path that reads files, issues and releases, which is how issue #7 was re-read on 6 Dec. Neither is a browser session, and a sign-in redirect on a web page says nothing about either.
