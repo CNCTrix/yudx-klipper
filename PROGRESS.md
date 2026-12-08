@@ -1,6 +1,6 @@
 # Progress — YUDX Klipper conversion
 
-Agent rule: keep this file under 120 lines. Hardware validation is the test group's job and
+Agent rule: keep this file under 200 lines. Hardware validation is the test group's job and
 `docs/testers.md` states once what the package does not cover; never imply a simulation proved it.
 
 Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is retired (236 commits
