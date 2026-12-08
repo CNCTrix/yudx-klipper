@@ -69,9 +69,19 @@ jobs:
             exit 1
           }
 
+      # Pinned to the commit the harness was validated against (README.md) and the
+      # one the sibling generator uses: a Klipper master push must not change what
+      # the gate tests. Bump it deliberately, with its own green run.
       - name: Clone Klipper and create its Python environment
+        env:
+          KLIPPER_COMMIT: e6c3e65fd583f2759f60dbec20a559e45d08fbd3   # 2026-11-27
         run: |
-          git clone --depth=1 https://github.com/Klipper3d/klipper.git "$HOME/klipper"
+          set -e
+          git init -q "$HOME/klipper"
+          git -C "$HOME/klipper" remote add origin https://github.com/Klipper3d/klipper.git
+          git -C "$HOME/klipper" fetch -q --depth=1 origin "$KLIPPER_COMMIT"
+          git -C "$HOME/klipper" checkout -q --detach FETCH_HEAD
+          git -C "$HOME/klipper" rev-parse HEAD
           python3 -m venv "$HOME/klippy-env"
           "$HOME/klippy-env/bin/pip" install -r "$HOME/klipper/scripts/klippy-requirements.txt"
 

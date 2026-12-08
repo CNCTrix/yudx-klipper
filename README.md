@@ -43,10 +43,10 @@ CoreXY variant of the same job. Cartesian, CoreXZ and delta machines are not
 adapted - the intake refuses one and says why.
 
 Klipper version: developed against Klipper master. The harness here used commit
-`e6c3e65` (2026-11-27); CI clones the tip of master on every run. No minimum
-version has been established, so if a macro fails in a way this package does not
-explain, include the output of `cd ~/klipper && git describe --tags --always` in
-the report.
+`e6c3e65` (2026-11-27); CI pins that same commit, so a Klipper master push
+cannot change what the gate tests. No minimum version has been established, so
+if a macro fails in a way this package does not explain, include the output of
+`cd ~/klipper && git describe --tags --always` in the report.
 
 Testing on a machine? Work through [docs/first-change.md](docs/first-change.md)
 and then [docs/validation.md](docs/validation.md) in order, and report what
