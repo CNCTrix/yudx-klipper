@@ -37,10 +37,11 @@ public, 2 uncommitted files) and `voron-config-gen` (shares corexy's remote); al
 - `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: four draft issues for hardware validation, opt-in features, HelixScreen mapping and converter scope — published as issues #4-#7; this file stays the source text.
 - `.github/workflows/virtual-test.yml` (new): Test 1 on Ubuntu, on push, PR and manual dispatch — clones Klipper, builds three dictionaries from direct `.config` files, runs `prepare.py` and `test_klippy.py`. Run history, in order:
 - `.github/workflows/virtual-test.yml` pins `actions/checkout` by commit SHA (`v4.4.0`), not the movable `v4` tag, so a tag move cannot change what the gate runs. The run for `07a18ba` is green.
-- `Virtual Testing/tests/test_workflows.py` enforces that rule: any workflow
-  `uses:` line naming a remote action by tag or branch fails the unit suite
-  (127 tests, verified failing on a reverted `@v4`). Local `./` composite
-  actions are exempt - they have no tag to move.
+- `Virtual Testing/tests/test_workflows.py` enforces that rule for workflows and
+  composite `action.yml` files under `.github/actions/`: a `uses:` line naming a
+  remote action by tag or branch fails the unit suite (128 tests; verified
+  failing on a reverted `@v4` and on a throwaway `action.yml` probe). Local `./`
+  references are exempt - they have no tag to move.
   - Early failures in order: `arm-none-eabi-gcc` missing (#2, installed `gcc-arm-none-eabi`), `{{ ... }}` delimiters in macro bodies (#5, `d0beaa9`), `SET_KINEMATIC_POSITION` needing `[force_move] enable_force_move` (`2766eb1`), and an off-bed dock standoff needing `position_min: -100` (`a5b3b68`). The annotation grep also ate its limit on `/proc/device-tree` noise until `c0f503e`.
 ## 2026-12-05 review fixes (branch fix/toolchange-wipe-standby-preheat, PR #1)
 
