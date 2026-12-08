@@ -1,0 +1,21 @@
+name: Klipper master drift
+
+# The gate itself builds a pinned Klipper commit, so its result is repeatable.
+# This job runs the same gate against the tip of master, weekly, so an upstream
+# change that breaks the configs shows up here instead of at a printer.
+#
+# A red run here is not a failure of this repository: read the annotation, then
+# either bump the pin in virtual-test.yml (with its own green run) or open an
+# issue upstream. Nothing here is evidence about heat, motion, CAN or fuses.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  drift:
+    name: Gate against Klipper master
+    uses: ./.github/workflows/virtual-test.yml
+    with:
+      klipper_ref: master

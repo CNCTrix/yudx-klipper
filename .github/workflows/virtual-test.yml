@@ -9,6 +9,14 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  # Called by klipper-drift.yml, which passes klipper_ref: master.
+  workflow_call:
+    inputs:
+      klipper_ref:
+        description: Klipper commit, tag or branch to build against
+        required: false
+        type: string
+        default: ""
 
 jobs:
   test-klippy:
@@ -74,7 +82,8 @@ jobs:
       # the gate tests. Bump it deliberately, with its own green run.
       - name: Clone Klipper and create its Python environment
         env:
-          KLIPPER_COMMIT: e6c3e65fd583f2759f60dbec20a559e45d08fbd3   # 2026-11-27
+          # Default is the pinned commit; only the drift watch overrides it.
+          KLIPPER_COMMIT: ${{ inputs.klipper_ref || 'e6c3e65fd583f2759f60dbec20a559e45d08fbd3' }}   # 2026-11-27
         run: |
           set -e
           git init -q "$HOME/klipper"
