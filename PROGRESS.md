@@ -103,3 +103,14 @@ Pages for `docs/`. Change this repo only from verified logs.
 - `AGENTS.md` now states that the shared rules cover every CNCTrix repository,
   present and future; the canonical copy is `AGENTS-TEMPLATE.md` in
   `CNCTrix/CNCTrix`, and a repo may add rules but never weaken them.
+
+## 2026-12-08 checkout verified against GitHub
+
+- `HEAD` = `origin/main` = `284df39`, identical tree hash, 87 tracked files, no
+  diff, no stash, one branch. The GitHub API reports the same commit and 87
+  blobs, and spot-checked file hashes match.
+- The checkout does hold 274 extra files that `.gitignore` excludes: 189 under
+  `Printer Config Converter/converted/`, 25 in `my_printer/`, 14 in
+  `inspection/`, 16 generated under `Virtual Testing/`, 34 `variant_*.cfg`/
+  `.test` files, `__pycache__`, and 7 `.cloud-attachments`. They are local-only
+  by design, so GitHub does not back them up.
