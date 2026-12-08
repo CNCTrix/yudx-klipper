@@ -43,7 +43,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - The gate builds Klipper at `e6c3e65` (2026-11-27): the `README.md` harness commit, 7 past v0.14.0 and
   1 behind master when chosen, fetched by SHA rather than cloned. `klipper-drift.yml` runs the same
   gate against master every Monday, opens or comments on one tracking issue when it fails and closes
-  it on the next green run; the suite fails if the pin, the README name or that alert go away.
+  it on the next green run; the suite fails if the pin, the README name or that alert go away. Both paths were exercised end to end on 2026-12-08 with throwaway probe issues (a forced failure opened one, the next green run commented on it and closed it).
 
 ## Known limits / bugs
 
