@@ -10,6 +10,10 @@ tag to move and are already fixed to the commit that defines them.
 action anywhere in the tree can pull in a remote one, so a tag there is the same
 drift by another route.
 
+The Klipper commit the gate builds is guarded the same way, and the weekly
+drift watch has to keep existing: a gate that quietly goes back to cloning
+master is the drift these tests exist to stop.
+
 Ported from the sibling ``corexy-klipper-config-gen`` repository, whose suite
 enforces the same rule across its workflows and composite actions.
 
@@ -92,6 +96,44 @@ class WorkflowPinTests(unittest.TestCase):
         directories are skipped: their contents are not this project's to pin.
         """
         self._assert_actions_pinned(find_action_files(ROOT), "composite action")
+
+    def test_klipper_is_pinned_in_the_gate(self):
+        """The gate builds a fixed Klipper commit, not the tip of master."""
+        workflow = (ROOT / ".github/workflows/virtual-test.yml").read_text(
+            encoding="utf-8"
+        )
+        pinned = re.search(
+            r"KLIPPER_COMMIT:\s*\$\{\{\s*inputs\.klipper_ref\s*\|\|\s*"
+            r"'([0-9a-f]{40})'\s*\}\}",
+            workflow,
+        )
+        self.assertIsNotNone(
+            pinned, "virtual-test.yml must default KLIPPER_COMMIT to a 40-hex commit"
+        )
+        self.assertNotIn(
+            "git clone --depth=1 https://github.com/Klipper3d/klipper.git",
+            workflow,
+            "the gate must fetch the pinned commit, not clone the tip of master",
+        )
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(
+            pinned.group(1)[:7],
+            readme,
+            "README.md must name the Klipper commit the gate builds",
+        )
+
+    def test_klipper_drift_watch_runs_the_gate_against_master(self):
+        """The weekly job must reuse the gate, not a second copy of it."""
+        drift = (ROOT / ".github/workflows/klipper-drift.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("cron:", drift, "the drift watch must run on a schedule")
+        self.assertIn(
+            "uses: ./.github/workflows/virtual-test.yml",
+            drift,
+            "the drift watch must call the gate workflow",
+        )
+        self.assertIn("klipper_ref: master", drift)
 
 
 if __name__ == "__main__":
