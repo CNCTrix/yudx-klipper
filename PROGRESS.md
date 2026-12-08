@@ -97,3 +97,9 @@ Validate on a real machine: `docs/first-change.md`, then `docs/validation.md`, r
 hardware validation form (#7 no longer takes reports). No tester has reported yet. With a Linux/Docker
 host, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`); decide whether to enable GitHub
 Pages for `docs/`. Change this repo only from verified logs.
+
+## 2026-12-08 rule scope
+
+- `AGENTS.md` now states that the shared rules cover every CNCTrix repository,
+  present and future; the canonical copy is `AGENTS-TEMPLATE.md` in
+  `CNCTrix/CNCTrix`, and a repo may add rules but never weaken them.

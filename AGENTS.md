@@ -2,6 +2,10 @@
 
 These rules are mandatory for every agent session in this repository.
 
+These rules apply to every CNCTrix repository, present and future, and to its
+checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
+`CNCTrix/CNCTrix`; this file may add rules for this project, never weaken them.
+
 ## 1. Work only in the GitHub repository
 
 - Every project on this PC lives under `G:\Projects\`. The working clone for this
