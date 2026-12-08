@@ -4,9 +4,9 @@ name: Klipper master drift
 # This job runs the same gate against the tip of master, weekly, so an upstream
 # change that breaks the configs shows up here instead of at a printer.
 #
-# A red run here is not a failure of this repository: read the annotation, then
-# either bump the pin in virtual-test.yml (with its own green run) or open an
-# issue upstream. Nothing here is evidence about heat, motion, CAN or fuses.
+# A red scheduled run is easy to miss, so a second job opens a tracking issue on
+# failure and comments on the existing one after that. Nothing here is evidence
+# about heat, motion, CAN or fuses.
 
 on:
   schedule:
@@ -19,3 +19,40 @@ jobs:
     uses: ./.github/workflows/virtual-test.yml
     with:
       klipper_ref: master
+
+  report-failure:
+    name: Open or update the drift issue
+    needs: drift
+    if: failure()
+    runs-on: ubuntu-latest
+    # The repository default is read-only; this job needs to write one issue.
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: "Klipper master drift: the gate fails on master"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          number=$(gh issue list --state open \
+            --search 'in:title "Klipper master drift"' \
+            --json number --jq '.[0].number // empty')
+          body=$(printf '%s\n' \
+            "The weekly Klipper drift run failed: the configs no longer load on the tip of master." \
+            "" \
+            "- Run: $RUN_URL" \
+            "- Meaning: upstream changed and this repository has not caught up yet." \
+            "- Scope: a gate result only; no heat, motion, CAN or fuse behaviour was tested." \
+            "" \
+            "Close this issue once a drift run is green again.")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+            echo "::error::Klipper drift failed on master; added to issue #$number"
+          else
+            gh issue create --title "$TITLE" --body "$body"
+            echo "::error::Klipper drift failed on master; opened a tracking issue"
+          fi

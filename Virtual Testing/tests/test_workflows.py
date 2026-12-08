@@ -134,6 +134,12 @@ class WorkflowPinTests(unittest.TestCase):
             "the drift watch must call the gate workflow",
         )
         self.assertIn("klipper_ref: master", drift)
+        # A red scheduled run must not be silent: the failure has to open or
+        # update an issue, which needs write access the repo default does not give.
+        self.assertIn("if: failure()", drift)
+        self.assertIn("issues: write", drift)
+        self.assertIn("gh issue create", drift)
+        self.assertIn("gh issue comment", drift)
 
 
 if __name__ == "__main__":
