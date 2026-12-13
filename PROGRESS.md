@@ -272,7 +272,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - `prepare_layouts.py --scenarios` writes the 48 cases of `Virtual Testing/scenarios.py`: the
   nine answers that change a copy, pairwise, each with its own machine shape. 48 of 48 load in WSL2
   `e6c3e65`, exit 0, no warnings; `--matrix` (60), baseline and 8 variants pass; 153 tests.
-- Micro 4 page: adapter 120 Ω ends the bus, power is a star, two fuse layers, USB gives no UUID, the one-at-a-time UUID order. Both board pages now give flashing as one short list of physical acts per board (one file, hold `BOOT`, plug in, `flashtool.py`): the boards have only `BOOT`, no reset, so no page says a board enters Katapult by itself (Mellow: hold `BOOT`, then plug in).
+- Micro 4 page: adapter 120 Ω ends the bus, power is a star, two fuse layers, USB gives no UUID, the one-at-a-time UUID order. Both board pages now give flashing as one short list of physical acts per board (one file, hold `BOOT`, plug in, `flashtool.py`): the boards have only `BOOT`, no reset, so no page says a board enters Katapult by itself (Mellow: hold `BOOT`, then plug in). Mellow's Micro 4 flash page still says "press the reset button twice", which this board cannot do; its CAN tab body is script-loaded, so only the page frame can be read.
 - Faults fixed: a USB carriage board on a CAN Hydra was written as `canbus_uuid: /dev/serial/...`;
   a mainboard table filled carriage pins (`PA8` on an RP2040); `[multi_pin]` came after `[fan]`;
   the Tool-Lite table used `io13`/`io14`/`io22`; the test mainboard shared PE2/PE3/PE5/PD4.
