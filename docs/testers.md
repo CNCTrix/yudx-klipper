@@ -96,8 +96,8 @@ the macros look for `[extruderN]` and `[dock_fan_tN]`, not for a board.
 | **Mellow Fly Tool-Lite CAN** (shown as the shipped example) | the board this package's seven pins were written for. The screw-terminal version is the **Fly Tool-Lite KF CAN**: one board | [Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none) |
 | **Nothing - direct wiring** | the seven signals run to your printer mainboard | [MCU options](../mcu/direct.cfg.example) |
 
-Steps 4 to 12 and every macro are the same in all eight combinations. Four things
-do differ, so check them on your build:
+Steps 4 to 12 and every macro are the same in every combination of heater
+boards and carriage wiring. Four things do differ, so check them on your build:
 
 - **Pass the layout to `configure.py`** for either board set:
   `--heater-board micro4` or `--heater-board tool-lite-x9`. It writes that set's

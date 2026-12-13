@@ -30,7 +30,7 @@ yudx-klipper/
 │   └── mellow-micro4-x4/     four Micro 4 boards in place of the one Hydra
 │       ├── README.md         pin map, power budget, CAN chain, install, checks
 │       ├── 00_boards.cfg.example  the four [mcu] blocks
-│       ├── 00_leds.cfg.example    four chained dock LEDs
+│       ├── 00_leds.cfg.example    four outputs, two dock LEDs in series each
 │       ├── prepare_virtual.py     test copy for virtual Klipper
 │       └── prebuilt_check.py      the same, inside a bundled prebuilt config
 ├── wiring/README.md          power, USB and CAN wiring, board by board

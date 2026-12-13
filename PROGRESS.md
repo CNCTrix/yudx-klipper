@@ -105,7 +105,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - The folder holds `README.md`, `00_boards.cfg.example` and
   `00_leds.cfg.example`. It replaces `[mcu Hydra]`, deletes
   `[controller_fan hydra_fan]`, turns the eight `[neopixel]` blocks into four
-  chained pairs, and moves 24 pins in `tool_0.cfg`..`tool_7.cfg`. Section names
+  two LEDs in series on each output, and moves 24 pins in `tool_0.cfg`..`tool_7.cfg`. Section names
   stay `extruderN` / `dock_fan_tN`, so every macro and the startup check work
   unchanged.
 - Pins checked against Mellow's own tables (Micro 4: heater 20/21, thermistor
@@ -279,7 +279,8 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - R126 repaired the copies that still named a board they do not have: the micro4 and x9 files
   said "Hydra" in 01/02/03/06/07, the sheet said "Hydra bus: USB", and `_TCH_POWER_STATUS` and
   the scheduler comments quoted the Hydra's 120 W. `SET_TOOL_LED` reads `led_layout`
-  (`per_tool`, `pairs`, `none`), so the Micro 4 pairs light and the x9 says it has no LEDs.
+  (`per_dock`, `two_in_series`, `none`), so the Micro 4 LEDs light and the x9 says
+  it has none. The names state the LED wiring, not a pair of docks.
 - Neither board-set page nor `docs/testers.md` says "do not run configure.py" now; both give
   the `--heater-board` command. Link and anchor check: 0 problems over 35 files.
 - NOT verified: no heat, motion, CAN, fuses or docking, no hardware. A simulated load does not

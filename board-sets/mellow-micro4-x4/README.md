@@ -342,7 +342,8 @@ probe_points: 100, 100, 20
 4. Write the copy with the flag for this set. It writes the four `[mcu]`
    blocks, deletes `[controller_fan hydra_fan]` (these boards cool themselves
    from their always-on fan header), swaps the eight `[neopixel]` blocks for
-   the four pairs, and moves each tool's heater, thermistor and dock fan:
+   the four sections (two LEDs in series on each board output), and moves each
+   tool's heater, thermistor and dock fan:
 
    ```bash
    python configure.py --out ~/yudx-install --heater-board micro4 \
@@ -381,9 +382,14 @@ the 24 V rail.
 ## Known differences from the shipped build
 
 - **Dock LEDs work through `SET_TOOL_LED`.** The copy sets
-  `_TOOLHEAD_CFG.led_layout` to `pairs`, so the macro picks the chain
-  (`dock_led_1_2` …) and the index in it. By hand it is
+  `_TOOLHEAD_CFG.led_layout` to `two_in_series`, so the macro picks the section
+  (`dock_led_1_2` …) and the position on it. By hand it is
   `SET_LED LED=dock_led_1_2 INDEX=1 RED=0.2 GREEN=0.8 BLUE=0.2`.
+- **One LED on each dock is a different wiring.** If your build has one LED per
+  dock instead of two in series, keep one `[neopixel dock_led_tN]` per dock and
+  set `_TOOLHEAD_CFG.led_layout` to `per_dock`. The macro then addresses each
+  dock's LED by its tool number. No board output is shared, so it needs one
+  addressable output per dock.
 - **The heater budget is per board, not per rack.** `configure.py` words the
   copy for this set: one 5 A (about 120 W) fuse holds the two hotends of each
   board, so `_TCH_POWER_STATUS` and the scheduler comments say so.

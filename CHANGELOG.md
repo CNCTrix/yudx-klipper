@@ -2710,10 +2710,12 @@ What each copy now says:
   on each Micro 4, or one per Tool-Lite CAN. The numbers do not change.
 - `_TCH_POWER_STATUS` ends with that layout's limit, for example "one 5 A fuse
   per board, ~120 W".
-- `SET_TOOL_LED` reads a new `_TOOLHEAD_CFG.led_layout`. `per_tool` keeps the
-  shipped loop over `dock_led_tN`; `pairs` picks the chain from the tool number
-  and its index in the chain, so the Micro 4 dock LEDs light; `none` answers
-  that the layout has no addressable output instead of finding nothing.
+- `SET_TOOL_LED` reads a new `_TOOLHEAD_CFG.led_layout`. The values name the
+  LED wiring, not a pair of docks: `per_dock` keeps the shipped loop over
+  `dock_led_tN` with one LED on its own output; `two_in_series` picks the
+  section from the tool number and the position on that output, so the Micro 4
+  dock LEDs light; `none` answers that the wiring has no addressable output
+  instead of finding nothing.
 - The build sheet and the console name the rear board bus, not a Hydra bus, and
   a `--hydra-bus usb` on a multi-board layout prints a note that the rear
   boards are CAN and the choice applies to the Hydra only.

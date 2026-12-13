@@ -110,7 +110,7 @@ class HeaterBoardTests(unittest.TestCase):
                       self.read(out, "BUILD_SHEET.txt"))
 
     def test_a_layout_copy_never_names_a_board_it_does_not_have(self):
-        for layout, led in (("micro4", "pairs"),
+        for layout, led in (("micro4", "two_in_series"),
                             ("tool-lite-x9", "none")):
             out, _, _, _ = self.run_layout("--heater-board", layout)
             for path in out.glob("*.cfg"):
@@ -120,7 +120,7 @@ class HeaterBoardTests(unittest.TestCase):
             self.assertIn("variable_led_layout:              '{}'".format(led),
                           self.read(out, "00_config.cfg"))
         out, _, _, _ = self.run_layout()
-        self.assertIn("variable_led_layout:              'per_tool'",
+        self.assertIn("variable_led_layout:              'per_dock'",
                       self.read(out, "00_config.cfg"))
 
     def test_each_rear_board_asks_for_its_own_can_id(self):

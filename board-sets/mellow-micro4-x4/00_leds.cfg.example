@@ -4,13 +4,15 @@
 #  These four blocks REPLACE the eight [neopixel dock_led_t0] ...
 #  [dock_led_t7] blocks in toolchanger/00_config.cfg.
 #
-#  Each Micro 4 has one RGB output (GPIO11), so the two LEDs of a pair are
-#  chained: LED 1 DOUT to LED 2 DIN. The section covers both docks, which is
-#  why it is named for the pair and not for one tool.
+#  Each Micro 4 has one RGB output (GPIO11), so two LEDs sit in series on it:
+#  LED 1 DOUT to LED 2 DIN. One section covers both docks the board heats,
+#  which is why it is named for those hotends and not for one tool.
 #
 #  configure.py --heater-board micro4 also sets
-#  _TOOLHEAD_CFG.led_layout to 'pairs', and SET_TOOL_LED then finds these
-#  sections and picks the index from the tool number. To light one by hand:
+#  _TOOLHEAD_CFG.led_layout to 'two_in_series', and SET_TOOL_LED then finds
+#  these sections and picks the position from the tool number. A build with
+#  one LED on each dock keeps one [neopixel dock_led_tN] per dock and sets
+#  `led_layout` to 'per_dock'. To light one by hand:
 #     SET_LED LED=dock_led_1_2 INDEX=1 RED=0.2 GREEN=0.8 BLUE=0.2 WHITE=0.0
 #     SET_LED LED=dock_led_1_2 INDEX=2 RED=0.2 GREEN=0.8 BLUE=0.2 WHITE=0.0
 #  INDEX is 1-based, first pixel of the chain first.

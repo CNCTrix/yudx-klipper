@@ -41,7 +41,7 @@ LAYOUTS = {
         "tools": None,
         "controller_fan": True,
         "leds": "keep",
-        "led_layout": "per_tool",
+        "led_layout": "per_dock",
         "heat": (),
         "page": ("https://github.com/CNCTrix/yudx-klipper/blob/main/"
                  "wiring/README.md"),
@@ -52,7 +52,7 @@ LAYOUTS = {
         "tools": MICRO4_PINS,
         "controller_fan": False,
         "leds": "board-sets/mellow-micro4-x4/00_leds.cfg.example",
-        "led_layout": "pairs",
+        "led_layout": "two_in_series",
         "heat": (
             # 96 W is two heaters on one board, not two on a shared fuse.
             (r"inside the Hydra's 120 W\s+#\s+limit",
@@ -72,8 +72,8 @@ LAYOUTS = {
             (r"the Hydra's 120 W\s+#\s+aggregate limit is respected",
              "the 120 W limit each board has is respected"),
             (r"Hydra dock LEDs \(8 Neopixel outputs\)\. Lights only the active dock\.",
-             "Dock LEDs: four chained pairs on the Micro 4 boards. Lights the\n"
-             "#  active dock only, through the pair that holds it."),
+             "Dock LEDs: four board outputs, two LEDs in series on each. Lights\n"
+             "#  the active dock only, at its place on the output."),
         ),
         "page": ("https://github.com/CNCTrix/yudx-klipper/blob/main/"
                  "board-sets/mellow-micro4-x4/README.md"),
@@ -161,7 +161,7 @@ def leds_note(layout):
     if layout["leds"]:
         return [
             "# ---------------------------------------------------------------------",
-            "#  Dock LEDs - four chained pairs on the Micro 4 boards.",
+            "#  Dock LEDs - four board outputs, two LEDs in series on each.",
             "#  The blocks at the end of this file come from",
             "#  ../board-sets/mellow-micro4-x4/00_leds.cfg.example.",
             "#  SET_TOOL_LED lights only the active dock.",
@@ -203,7 +203,7 @@ def relayout_comments(text, layout):
 
 
 def apply_leds(text, layout):
-    """Keep the shipped blocks, copy the Micro 4 pairs, or drop them."""
+    """Keep the shipped blocks, copy the Micro 4 LED sections, or drop them."""
     if layout["leds"] == "keep":
         return text
     text = NEOPIXEL_BLOCK.sub("", text)
@@ -229,7 +229,7 @@ def relayout_heat(text, heater_board):
     layout = layout_for(heater_board)
     for pattern, replacement in layout["heat"]:
         text = re.sub(pattern, replacement, text)
-    if layout["led_layout"] != "per_tool":
+    if layout["led_layout"] != "per_dock":
         text = LED_LAYOUT_LINE.sub(
             "variable_led_layout:              '{}'".format(
                 layout["led_layout"]), text, count=1)
