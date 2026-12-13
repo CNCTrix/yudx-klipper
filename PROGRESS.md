@@ -150,10 +150,24 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   that differ (no `configure.py`, 24 V dock fans, probe on `toolhead:gpio22`).
   Link check on 13 Dec: the 8 Mellow and Klipper URLs in the folder all answer
   200, the folder has no relative links, and its 15 headings are distinct.
+- The board set now loads in virtual Klipper (WSL2 Ubuntu, Klipper `e6c3e65`):
+  `board-sets/mellow-micro4-x4/prepare_virtual.py` writes test copies plus
+  `micro4.test`, and the run passes with six MCUs. Each rear board reports
+  `CANBUS_FREQUENCY=1000000` and `RESERVE_PINS_CAN=gpio4,gpio5`, which matches
+  the build settings in the page. The three board dictionaries were built here
+  with `make olddefconfig`, not by hand.
+- That check found a real fault: Klipper names RP2040 pins in lower case
+  (`gpio20`), so the `GPIO20` form used in this folder would have stopped with
+  `Unable to find pin name`. The pin table, the 24 edits and
+  `00_leds.cfg.example` now use `gpioNN`, and the page says why. This is the
+  first fault the virtual check has caught in the board set; 130 unit tests
+  still pass. Nothing has been built, flashed or run on hardware.
 
 ## Exact next step
 
-Validate on a real machine: `docs/first-change.md`, then `docs/validation.md`, reporting with the
+Test 3 against the stock SV08 snapshot with this board set is not done: it needs
+the stock toolhead MCU and the clashing sections trimmed first. Virtual Test 1
+for the board set passes. Validate on a real machine: `docs/first-change.md`, then `docs/validation.md`, reporting with the
 hardware validation form (#7 no longer takes reports). No tester has reported yet. With a Linux/Docker
 host, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`); decide whether to enable GitHub
 Pages for `docs/`. Change this repo only from verified logs.

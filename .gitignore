@@ -16,6 +16,11 @@ Virtual Testing/variant_*.cfg
 Virtual Testing/variant_*.test
 Virtual Testing/real_host/
 
+# Products of board-sets/mellow-micro4-x4/prepare_virtual.py
+board-sets/mellow-micro4-x4/generated/
+board-sets/mellow-micro4-x4/printer_micro4.cfg
+board-sets/mellow-micro4-x4/micro4.test
+
 # Printer Config Converter artifacts
 Printer Config Converter/my_printer/*
 !Printer Config Converter/my_printer/README.md

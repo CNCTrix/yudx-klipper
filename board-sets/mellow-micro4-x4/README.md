@@ -154,11 +154,16 @@ position 2 the higher one.
 
 | Function | Position 1 | Position 2 |
 |---|---|---|
-| Hotend heater | `HE0` — `GPIO20` | `BED_HE` — `GPIO21` |
-| Hotend thermistor | `TH0` — `GPIO28` | `TH1` — `GPIO29` |
-| Dock axial fan (24 V) | `FAN0` — `GPIO16` | `FAN1` — `GPIO17` |
-| Dock LED, chained | `RGB` — `GPIO11`, first pixel | second pixel on the same output |
-| Dock switch (optional) | `IO3` — `GPIO12` + GND | `IO2` — `GPIO13` + GND |
+| Hotend heater | `HE0` — `gpio20` | `BED_HE` — `gpio21` |
+| Hotend thermistor | `TH0` — `gpio28` | `TH1` — `gpio29` |
+| Dock axial fan (24 V) | `FAN0` — `gpio16` | `FAN1` — `gpio17` |
+| Dock LED, chained | `RGB` — `gpio11`, first pixel | second pixel on the same output |
+| Dock switch (optional) | `IO3` — `gpio12` + GND | `IO2` — `gpio13` + GND |
+
+Mellow prints these as `GPIO20` on the board and in its diagrams. Klipper wants
+lower case on this chip: write `gpio20`, not `GPIO20`. The name is case
+sensitive, and a config with the upper-case form stops with `Unable to find pin
+name`.
 
 The two dock-switch pins are also the `DIAG` pins of drivers 3 and 0. Leave the
 `DIAG` jumpers **off** on every Micro 4, or the switch input is held by the
@@ -168,7 +173,7 @@ driver.
 board-cooling fan on it.
 
 Unused on each Micro 4: the four TMC2209 drivers and their motors, `LASER`
-(`GPIO10`), the `PROBE` and `SERVO` pins (`GPIO18`, `GPIO19`) and the `BOOT`
+(`gpio10`), the `PROBE` and `SERVO` pins (`gpio18`, `gpio19`) and the `BOOT`
 button. In this build the probe and its servo belong to the Tool-Lite, so do not
 configure them twice.
 
@@ -345,14 +350,14 @@ comment; update it so the file does not mislead.
 
 | File | `heater_pin` | `sensor_pin` | dock `pin:` |
 |---|---|---|---|
-| `tool_0.cfg` (`[extruder]`) | `HOTEND_1_2:GPIO20` | `HOTEND_1_2:GPIO28` | `HOTEND_1_2:GPIO16` |
-| `tool_1.cfg` (`[extruder1]`) | `HOTEND_1_2:GPIO21` | `HOTEND_1_2:GPIO29` | `HOTEND_1_2:GPIO17` |
-| `tool_2.cfg` (`[extruder2]`) | `HOTEND_3_4:GPIO20` | `HOTEND_3_4:GPIO28` | `HOTEND_3_4:GPIO16` |
-| `tool_3.cfg` (`[extruder3]`) | `HOTEND_3_4:GPIO21` | `HOTEND_3_4:GPIO29` | `HOTEND_3_4:GPIO17` |
-| `tool_4.cfg` (`[extruder4]`) | `HOTEND_5_6:GPIO20` | `HOTEND_5_6:GPIO28` | `HOTEND_5_6:GPIO16` |
-| `tool_5.cfg` (`[extruder5]`) | `HOTEND_5_6:GPIO21` | `HOTEND_5_6:GPIO29` | `HOTEND_5_6:GPIO17` |
-| `tool_6.cfg` (`[extruder6]`) | `HOTEND_7_8:GPIO20` | `HOTEND_7_8:GPIO28` | `HOTEND_7_8:GPIO16` |
-| `tool_7.cfg` (`[extruder7]`) | `HOTEND_7_8:GPIO21` | `HOTEND_7_8:GPIO29` | `HOTEND_7_8:GPIO17` |
+| `tool_0.cfg` (`[extruder]`) | `HOTEND_1_2:gpio20` | `HOTEND_1_2:gpio28` | `HOTEND_1_2:gpio16` |
+| `tool_1.cfg` (`[extruder1]`) | `HOTEND_1_2:gpio21` | `HOTEND_1_2:gpio29` | `HOTEND_1_2:gpio17` |
+| `tool_2.cfg` (`[extruder2]`) | `HOTEND_3_4:gpio20` | `HOTEND_3_4:gpio28` | `HOTEND_3_4:gpio16` |
+| `tool_3.cfg` (`[extruder3]`) | `HOTEND_3_4:gpio21` | `HOTEND_3_4:gpio29` | `HOTEND_3_4:gpio17` |
+| `tool_4.cfg` (`[extruder4]`) | `HOTEND_5_6:gpio20` | `HOTEND_5_6:gpio28` | `HOTEND_5_6:gpio16` |
+| `tool_5.cfg` (`[extruder5]`) | `HOTEND_5_6:gpio21` | `HOTEND_5_6:gpio29` | `HOTEND_5_6:gpio17` |
+| `tool_6.cfg` (`[extruder6]`) | `HOTEND_7_8:gpio20` | `HOTEND_7_8:gpio28` | `HOTEND_7_8:gpio16` |
+| `tool_7.cfg` (`[extruder7]`) | `HOTEND_7_8:gpio21` | `HOTEND_7_8:gpio29` | `HOTEND_7_8:gpio17` |
 
 **Use 24 V dock fans.** The shipped tool files say "5 V fan, set the Hydra fan
 selector to 5 V". That note does not apply here: the Micro 4 fan outputs switch
@@ -377,6 +382,36 @@ the 24 V rail.
   in its own revision.
 - **The comment in each tool file about the 120 W Hydra limit is stale.** The
   value and the two-heater rule still work, so leave the numbers alone.
+
+## Virtual check, before any hardware
+
+This layout can be loaded by Klipper on a computer. That does not heat or move
+anything, but it proves the pins exist, the sections are valid and the macros
+still load with four rear boards instead of one.
+
+Set up Klipper first, once, as [Virtual Testing](../../Virtual%20Testing/README.md)
+says; the same three board descriptions serve this check.
+
+```bash
+cd ~/yudx-klipper
+python "board-sets/mellow-micro4-x4/prepare_virtual.py"
+cd ~/klipper
+~/klippy-env/bin/python scripts/test_klippy.py \
+    -d "$HOME/yudx-klipper/Virtual Testing/dict" \
+    "$HOME/yudx-klipper/board-sets/mellow-micro4-x4/micro4.test" -v
+```
+
+`prepare_virtual.py` writes test copies into this folder's `generated/`, and
+uses `00_boards.cfg.example` and `00_leds.cfg.example` as they stand, so a bad
+pin or option in either file fails the check. Success is the last line reading
+`All 1 test cases passed`.
+
+It loads six MCUs: the mainboard, `HOTEND_1_2`, `HOTEND_3_4`, `HOTEND_5_6`,
+`HOTEND_7_8` and `toolhead`. Each rear board reports `CANBUS_FREQUENCY=1000000`
+and `RESERVE_PINS_CAN=gpio4,gpio5`, which is the Micro 4 build in this page.
+
+What it does **not** prove: heating, PID, the 5 A fuse per board, the CAN chain,
+dock alignment or the latch. Those need the machine.
 
 ## Before you power it on
 

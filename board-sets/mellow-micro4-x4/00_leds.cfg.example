@@ -17,10 +17,13 @@
 #
 #  color_order is GRBW because the LED is SK6812 RGBW. An RGB LED in a GRBW
 #  section looks pale and its white channel does nothing.
+#
+#  Pin names are lower case on this chip: gpio11, not GPIO11. Mellow prints
+#  GPIO11 on the board, and Klipper rejects the upper-case form.
 # =====================================================================
 
 [neopixel dock_led_1_2]
-pin: HOTEND_1_2:GPIO11
+pin: HOTEND_1_2:gpio11
 chain_count: 2
 color_order: GRBW
 initial_RED: 0
@@ -29,7 +32,7 @@ initial_BLUE: 0
 initial_WHITE: 0
 
 [neopixel dock_led_3_4]
-pin: HOTEND_3_4:GPIO11
+pin: HOTEND_3_4:gpio11
 chain_count: 2
 color_order: GRBW
 initial_RED: 0
@@ -38,7 +41,7 @@ initial_BLUE: 0
 initial_WHITE: 0
 
 [neopixel dock_led_5_6]
-pin: HOTEND_5_6:GPIO11
+pin: HOTEND_5_6:gpio11
 chain_count: 2
 color_order: GRBW
 initial_RED: 0
@@ -47,7 +50,7 @@ initial_BLUE: 0
 initial_WHITE: 0
 
 [neopixel dock_led_7_8]
-pin: HOTEND_7_8:GPIO11
+pin: HOTEND_7_8:gpio11
 chain_count: 2
 color_order: GRBW
 initial_RED: 0
