@@ -126,15 +126,13 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   showed Mellow's two tables disagree on the probe pair; the Tool-Lite Broad Pin
   diagram settled it: `io22` is the BLTouch signal, `io19` a 24 V `Probe` header.
 - Mellow's Micro 4 flash page (screenshots, 13 Dec) gives the CAN bridge build:
-  RP2040, 16 KiB offset, interface "USB to CAN bus bridge", CAN RX `4`, CAN TX
-  `5`, 1 Mbps, step-on-both-edges, GPIO startup `Not set`. The Tool-Lite is RX
-  `1` / TX `0`, so two firmware files are needed, not one. With no UTOC or
-  mainboard CAN, one Micro 4 on bridge firmware can be the host's adapter and
-  still heat its two hotends.
-- Mellow's flashing pages (screenshots, 13 Dec) add the steps the folder now
-  carries: Type-C data cable, double-click reset for Katapult mode (blinking
-  LED), `sudo systemctl stop klipper` first, `make -j4` to `out/klipper.bin`, and
-  the four failure messages worth knowing. None of it has been run here.
+  RP2040, 16 KiB offset, "USB to CAN bus bridge", CAN RX `4`, TX `5`, 1 Mbps,
+  step on both edges, GPIO startup `Not set`. The Tool-Lite is RX `1` / TX `0`, so
+  two firmware files are needed. With no UTOC or mainboard CAN, one Micro 4 on
+  bridge firmware can be the host's adapter and still heat its two hotends.
+- Mellow's flashing pages (13 Dec) add the steps the folder carries: Type-C data
+  cable, double-click reset for Katapult (blinking LED), `systemctl stop klipper`
+  first, `make -j4` to `out/klipper.bin`, four failure messages. Not run here.
 - Tool-Lite Broad Pin and flash pages (13 Dec) also give: probe `io22` (3.3 V,
   BLTouch header), servo `io7`, 24 V probe header `io19`, endstops io16/17/20,
   fans io13/io14, LIS2DW 9/10/11/8; the `120Ω` cap sits by the CAN terminal;
