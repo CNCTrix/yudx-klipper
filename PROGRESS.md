@@ -284,7 +284,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Choice tables on `README.md`, `docs/testers.md`, `docs/start.md`, `mcu/README.md`,
   `wiring/README.md`, the Micro 4 intro, `docs/glossary.md` and `docs/files.md` now say four
   ways. NOT verified: no virtual load, no hardware, `_TCH_POWER_STATUS` still prints 120 W.
-- User note 13 Dec: the chain is parallel, not series, so the 120 Ω goes at two places only -
+- User note 13 Dec: one daisy chain for CAN comms, so the 120 Ω goes at two places only -
   source and last board. `wiring/README.md` and the x9 page now say so.
 - The x9 page opens with what the machine must give you (user note, 13 Dec): existing CAN, or
   a UTOC-1/U2C, or the bridge build; the host and a free USB port; any Klipper mainboard, with no

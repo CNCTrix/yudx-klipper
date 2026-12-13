@@ -383,16 +383,16 @@ measure across CAN_H and CAN_L:
 | ~120 Ω | Only one terminator enabled |
 | ~40 Ω | Three terminators — remove one |
 
-**Every node is wired in parallel, never in series.** CAN H of every board
-joins one CAN H run and CAN L joins one CAN L run, so each board taps the same
-two wires. A series loop would break the bus for every board when one is
-unplugged, and it puts the signal through each board in turn. The chain is only
-the order of the taps.
+**Use one daisy chain.** Run one pair of wires from the source through every
+board in turn: source to board 1, board 1 to board 2, and on to the last board.
+Each board taps the same CAN H and CAN L pair, so unplugging one does not stop
+the others. Do not run a star of separate branches back to the source: the chain
+is the shortest wiring and the easiest to check.
 
-So the resistors go in two places and two only: the **source** end and the
-**last board** at the far end of the chain. Every board between them has its
-120 Ω off. On a ten-node chain, that means the adapter or mainboard port, and
-the carriage board at the end of the run.
+The resistors go in two places and two only: the **source** end and the **last
+board** of the chain. Every board between them has its 120 Ω off. On a ten-node
+chain that is the adapter or mainboard port, and the carriage board at the far
+end.
 
 All nodes must run at 1,000,000 baud.
 

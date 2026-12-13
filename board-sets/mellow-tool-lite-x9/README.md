@@ -92,9 +92,9 @@ source (mainboard CAN, or UTOC-1 / U2C)
 Each drop is short, 75-150 mm with service slack, so one board can tilt out
 without unplugging the rest.
 
-The chain is **parallel**, not in series: every board taps the same CAN H and
-CAN L pair, so unplugging one does not break the bus for the others. The chain
-order only says where the taps are.
+Wire it as one **daisy chain**: source to expander 1, expander 1 to expander 2,
+expander 2 to expander 3, and the last drop to the carriage board. Each board
+taps the same CAN H and CAN L pair, so unplugging one does not stop the others.
 
 Termination, 120 Ω at the two physical ends only:
 
