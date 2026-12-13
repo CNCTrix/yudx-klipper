@@ -15,10 +15,10 @@
     "notes": "E_DIR and E_ENABLE are written with '!' in the file already. PB7 is the PROBE header: fine for the Omron switch, and the same port the Voron config uses for its inductive probe.",
     "role": "mainboard"
   },
-  "fly_lite": {
-    "label": "Mellow Fly Lite (carriage board, CAN)",
+  "tool_lite": {
+    "label": "Mellow Fly Tool-Lite CAN (carriage board; Mellow also writes it Fly Lite)",
     "fans": 2,
-    "source": "wiring/README.md, the Fly Lite pinout taken from Mellow's board diagram.",
+    "source": "wiring/README.md, the pinout taken from Mellow's TOOL-LITE-CAN pin page.",
     "pins": {
       "E_STEP_PIN": "gpio24",
       "E_DIR_PIN": "gpio23",

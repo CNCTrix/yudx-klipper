@@ -782,12 +782,12 @@ filename: x
         self.assertNotIn("__PART_FAN2_PIN__", one.getvalue())
         self.assertIn("__PART_FAN2_PIN__", two.getvalue())
 
-    def test_a_fly_lite_is_told_two_part_fans_need_another_output(self):
+    def test_the_tool_lite_is_told_two_part_fans_need_another_output(self):
         note = configure.part_fan_note(
-            configure.argparse.Namespace(board="flylite", part_fans=2))
+            configure.argparse.Namespace(board="tool-lite", part_fans=2))
         self.assertIn("parallel", note)
         self.assertIsNone(configure.part_fan_note(
-            configure.argparse.Namespace(board="flylite", part_fans=1)))
+            configure.argparse.Namespace(board="tool-lite", part_fans=1)))
 
     def test_direct_interface_writes_no_toolhead_block(self):
         base = """[mcu Hydra]
@@ -1574,8 +1574,8 @@ class FromConfigTests(unittest.TestCase):
         self.assertNotIn("PROBE_PIN=PB7", sheet)
 
     def test_a_can_toolhead_board_needs_no_brand_name(self):
-        # `flylite` is one board. `can` is the same wiring, so a builder with an
-        # EBB or an SB2209 does not have to call it a Fly Lite to get build B.
+        # `can` is the same wiring as Mellow's board, so a builder with an EBB or
+        # an SB2209 does not have to name a Mellow board to get build B.
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "can"
             configure.main(["--out", str(out), "--toolhead-board", "can",
@@ -1586,10 +1586,12 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("B - CAN carriage board, Hydra on CAN", sheet)
         self.assertIn("toolhead:", texts)
 
-    def test_tool_lite_is_accepted_for_the_carriage_board(self):
-        # Mellow sells the board as the FLY Tool-Lite CAN and also writes it Fly
-        # Lite. `--toolhead-board tool-lite` must write the same copy as
-        # `--toolhead-board flylite`, so the documented name cannot fail.
+    def test_tool_lite_is_the_one_name_for_the_carriage_board(self):
+        # `tool-lite` is the offered name, and it must write one copy. The older
+        # `flylite` spelling is still accepted, so old commands and old pages
+        # keep working, and must produce exactly the same files.
+        self.assertIn("tool-lite", configure.TOOLHEAD_BOARDS)
+        self.assertNotIn("flylite", configure.TOOLHEAD_BOARDS)
         copies = {}
         for name in ("flylite", "tool-lite", "tool_lite"):
             with tempfile.TemporaryDirectory() as tmp:
@@ -1606,7 +1608,8 @@ class FromConfigTests(unittest.TestCase):
         self.assertTrue(copies["flylite"])
 
     def test_tool_lite_is_accepted_for_the_board_table(self):
-        # `--mainboard tool-lite` must find the same pin table as `fly_lite`.
+        # `--mainboard tool-lite` must find the board table, and the older
+        # `fly_lite` name must lead to it as well.
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "pins"
             configure.main(["--out", str(out), "--mainboard", "tool-lite",

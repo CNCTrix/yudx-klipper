@@ -164,10 +164,10 @@ def board_key(name):
     # The board table keeps the short name. Mellow's own name for the same
     # board, and the shorter spellings, resolve to it.
     return {
-        "tool_lite": "fly_lite",
-        "tool_lite_can": "fly_lite",
-        "toollite": "fly_lite",
-        "flylite": "fly_lite",
+        "fly_lite": "tool_lite",
+        "flylite": "tool_lite",
+        "tool_lite_can": "tool_lite",
+        "toollite": "tool_lite",
     }.get(key, key)
 
 
@@ -251,52 +251,53 @@ def build_mcu(interface, hydra, toolhead):
 # toolhead board on a CAN Hydra).
 TOOLHEAD_BOARDS = {
     "none": "no board: the YUDX extruder is wired to the mainboard",
-    "can": "a CAN board on the carriage",
-    "flylite": "a CAN board on the carriage (the Mellow Fly Lite, which is the "
-               "same board as the Tool-Lite)",
+    "can": "any CAN board on the carriage",
+    "tool-lite": "the Mellow Fly Tool-Lite CAN on the carriage",
     "usb": "a USB board on the carriage",
 }
 
-# The same board answers to all of these. Mellow sells it as the FLY Tool-Lite
-# CAN and also writes it Fly Lite; `can` is what a builder with an EBB, an
-# SB2209 or anything else on the carriage uses.
+# One name is offered for Mellow's board: `tool-lite`, which is how Mellow
+# writes it, so a builder following Mellow's own pages types what Mellow prints.
+# The older spellings still work, because they are in released docs and in this
+# package's files; they are not offered in the help, so there is one name to
+# learn and one name in an error message.
 CAN_CARRIAGE_NAMES = {
     "can",
-    "flylite",
-    "fly-lite",
     "tool-lite",
     "tool_lite",
     "toollite",
-    "fly-tool-lite",
     "tool-lite-can",
     "tool_lite_can",
+    "fly-lite",
+    "flylite",
+    "fly_lite",
+    "fly-tool-lite",
 }
 
 
 def normalise_toolhead_board(board):
-    """`can`, `flylite` and `tool-lite` are one wiring: a board on CAN.
+    """Every name for a CAN carriage board becomes `tool-lite`.
 
-    Every comparison below is written against `flylite`, the short name this
-    package's files have always used. The board Mellow sells as the Fly
-    Tool-Lite CAN is the same board, so `--toolhead-board tool-lite` and
-    `--toolhead-board flylite` write the same copy.
+    `tool-lite` is the offered name and the one every comparison below uses.
+    `can` stays as the generic name for an EBB, an SB2209 or anything else, and
+    the old `flylite` spelling keeps working silently.
     """
     if board is None:
         return None
     key = re.sub(r"[^a-z0-9-]+", "-", str(board).strip().lower()).strip("-")
     key = key.replace("_", "-")
-    return "flylite" if key in CAN_CARRIAGE_NAMES else key
+    return "tool-lite" if key in CAN_CARRIAGE_NAMES else key
 HYDRA_BUSES = ("can", "usb")
 BUILDS = {
     "a": ("none", "can", "A - direct wiring, Hydra on CAN"),
-    "b": ("flylite", "can", "B - CAN carriage board, Hydra on CAN"),
-    "c": ("flylite", "usb", "C - CAN carriage board, Hydra on USB"),
+    "b": ("tool-lite", "can", "B - CAN carriage board, Hydra on CAN"),
+    "c": ("tool-lite", "usb", "C - CAN carriage board, Hydra on USB"),
     "d": ("usb", "usb", "D - Hydra and carriage board both on USB"),
 }
 INTERFACE_WIRING = {
-    "can": ("flylite", "can"),
+    "can": ("tool-lite", "can"),
     "usb": ("usb", "usb"),
-    "mixed": ("flylite", "usb"),
+    "mixed": ("tool-lite", "usb"),
     "direct": ("none", "can"),
 }
 
@@ -304,7 +305,7 @@ INTERFACE_WIRING = {
 def resolve_wiring(args):
     """The three choices, a build letter, or --interface, whichever was given."""
     if args.toolhead_board or args.hydra_bus:
-        return args.toolhead_board or "flylite", args.hydra_bus or "can"
+        return args.toolhead_board or "tool-lite", args.hydra_bus or "can"
     if args.build:
         return BUILDS[args.build][0], BUILDS[args.build][1]
     return INTERFACE_WIRING[args.interface or "can"]
@@ -315,14 +316,14 @@ def interface_for(board, bus):
         return "direct" if board == "none" else "can"
     if board == "none":
         return "direct_usb"
-    return "mixed" if board == "flylite" else "usb"
+    return "mixed" if board == "tool-lite" else "usb"
 
 
 def toolhead_slot(board, bus):
     """Which bus the toolhead board sits on, or None when there is no board."""
     if board == "none":
         return None
-    if bus == "usb" and board == "flylite":
+    if bus == "usb" and board == "tool-lite":
         return "can"
     return bus
 
@@ -361,11 +362,11 @@ def toolhead_description(board):
 
 def adapter_note(board, bus):
     if bus == "can":
-        if board == "flylite":
+        if board == "tool-lite":
             return ("a CAN adapter that can also power the carriage board "
                     "(a UTOC-1 does)")
         return "a CAN adapter (UTOC-1 or U2C, for example)"
-    if board == "flylite":
+    if board == "tool-lite":
         return "a CAN adapter for the carriage board only (a U2C does)"
     return "none"
 
@@ -413,9 +414,9 @@ def part_fan_note(args):
     """What to check about fan sockets for this board and fan count."""
     if int(getattr(args, "part_fans", 1)) < 2:
         return None
-    if args.board == "flylite":
+    if args.board == "tool-lite":
         return ("check how many controllable fan outputs your carriage board "
-                "has: the Fly Lite has two and one is the hotend heatsink fan, "
+                "has: the Tool-Lite has two and one is the hotend heatsink fan, "
                 "so wire the two part blowers in parallel on one output, or put "
                 "the second part fan on another board")
     if args.board == "usb":
@@ -521,14 +522,14 @@ PIN_HELP = {
         "Z homing, bed leveling and the mesh all trigger on it, so this copy "
         "cannot home Z until it has a real pin",
         "the probe header on the toolhead loom. Direct build: a mainboard input "
-        "that can pull up. on a Fly Lite, io22, written ^...gpio22 for the "
+        "that can pull up. on the Tool-Lite, io22, written ^...gpio22 for the "
         "pull-up",
         "wiring/README.md (toolhead header table) and docs/interfaces.md",
     ),
     "PART_FAN_PIN": (
         "the part-cooling blower output",
         "[fan] is what M106 drives; without a pin the copy has no part cooling",
-        "one free PWM fan output on the board the blowers reach. on a Fly Lite, io13. "
+        "one free PWM fan output on the board the blowers reach. on the Tool-Lite, io13. "
         "Direct build: a mainboard fan header, for example FAN0",
         "docs/interfaces.md (fan outputs) and wiring/README.md (board fan tables)",
     ),
@@ -543,14 +544,14 @@ PIN_HELP = {
         "the heatsink fan output",
         "the hotend overheats and jams within minutes without it; "
         "[fan_generic hotend_fan] drives it",
-        "a fan output on the board the heatsink fan reaches. on a Fly Lite, io14. "
+        "a fan output on the board the heatsink fan reaches. on the Tool-Lite, io14. "
         "Direct build: a mainboard fan header such as FAN1",
         "docs/interfaces.md (fan outputs) and wiring/README.md",
     ),
     "E_STEP_PIN": (
         "the shared extruder motor's step pin",
         "all eight tools drive this one motor; without it nothing extrudes",
-        "the E stepper driver's STEP pad: on a Fly Lite, gpio24, or the mainboard's "
+        "the E stepper driver's STEP pad: on the Tool-Lite, gpio24, or the mainboard's "
         "E-MOT header (silkscreen STEP). Reuse the pin your old toolhead used if "
         "it was wired to the mainboard - the intake lists those as suggestions",
         "wiring/README.md (extruder row) and your board's pinout",
@@ -1197,8 +1198,14 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("  6. Calibrate nozzle offsets and the wiper (step 9), then the heating check")
     add("     (step 11) and report with the hardware validation form (step 12).")
     add("")
+    # Echo the run that wrote the sheet, with the carriage board under the one
+    # name this package offers, so the sheet never shows a second spelling.
+    shown = list(argv or [])
+    for i, item in enumerate(shown[:-1]):
+        if item == "--toolhead-board":
+            shown[i + 1] = normalise_toolhead_board(shown[i + 1])
     add("The run that wrote this sheet:")
-    add("  python configure.py " + " ".join(argv) if argv
+    add("  python configure.py " + " ".join(shown) if shown
         else "  (called with defaults)")
     path = Path(out) / SHEET_NAME
     path.write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
@@ -1210,15 +1217,15 @@ def print_builds():
     print("")
     for letter in ("a", "b", "c", "d"):
         board, bus, label = BUILDS[letter]
-        print("  {}   toolhead board: {:<8} Hydra: {:<3}  {}".format(
-            letter.upper(), "can" if board == "flylite" else board,
-            bus.upper(), label))
+        print("  {}   toolhead board: {:<9} Hydra: {:<3}  {}".format(
+            letter.upper(), board, bus.upper(), label))
     print("")
-    print("Any other combination works too, with --toolhead-board none|can|usb")
-    print("  (`tool-lite` is accepted for `can`: it is the same carriage board)")
-    print("(flylite is the older name for can and still works).")
-    print("and --hydra-bus can|usb. That covers no board with a USB Hydra, and a")
-    print("USB toolhead board on a CAN Hydra, which the four builds leave out.")
+    print("Any other combination works too, with --toolhead-board")
+    print("none|can|tool-lite|usb and --hydra-bus can|usb. That covers no board")
+    print("with a USB Hydra, and a USB toolhead board on a CAN Hydra, which the")
+    print("four builds leave out.")
+    print("`tool-lite` is Mellow's Fly Tool-Lite; `can` is any CAN carriage board;")
+    print("the older name flylite still works.")
 
 
 def run_wizard(args):
@@ -1416,7 +1423,7 @@ def main(argv=None):
                         help="overwrite --out if it already exists")
     parser.add_argument("--build", type=str.lower, choices=tuple(BUILDS),
                         help="a wiring build from docs/start.md: a (direct, Hydra "
-                             "CAN), b (Fly Lite and Hydra on CAN), c (Fly Lite on "
+                             "CAN), b (Tool-Lite and Hydra on CAN), c (Tool-Lite on "
                              "CAN, Hydra on USB), d (both USB)")
     parser.add_argument("--toolhead-board", type=normalise_toolhead_board,
                         choices=tuple(TOOLHEAD_BOARDS),

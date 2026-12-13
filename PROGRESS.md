@@ -194,6 +194,13 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   `configure.py` also accepts `tool-lite` (and `can`) wherever the carriage
   board is named, on `--toolhead-board` and on `--mainboard`, while `flylite`
   and `fly_lite` keep working; two tests cover it. 132 unit tests pass.
+- Then narrowed to **one offered name**, as asked: the command line says
+  `tool-lite`, Mellow's own name, in `--help`, `--list-builds`, the pin-help
+  text, the BUILD_SHEET echo and the board table key (`tool_lite` in
+  `machines/boards.json`). `flylite`, `fly_lite` and `can` still run and write
+  the same copy, but no page or message offers them any more; only one line says
+  the old spelling still works. `--list-builds` now prints `tool-lite` for B and
+  C. 132 tests pass.
 - Test 3 on a known printer passes too: `sv08_check.py` loads this set into the
   stock SV08 snapshot (Test 1 machine replaced by the real SV08 config). It
   found the stock file does not load on mainline Klipper: main_led

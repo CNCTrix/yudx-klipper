@@ -111,7 +111,7 @@ before anything is asked of you:
   intake found on the sections the changer replaces, because those sections are
   exactly what comes off. The sheet lists them under **Filled for you**, with
   the section that used to hold them.
-- **The mainboard pin table.** `--mainboard btt_octopus` (or `fly_lite`,
+- **The mainboard pin table.** `--mainboard btt_octopus` (or `tool_lite`,
   `spider_v2_2`) fills the rest from `machines/boards.json`. `--list-mainboards`
   prints every table, the pins it fills and the file its pins were taken from.
   A board this repo has no verified pins for fills nothing and says so, rather

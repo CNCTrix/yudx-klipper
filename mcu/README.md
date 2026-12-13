@@ -38,10 +38,9 @@ independent of that, and both are covered page by page:
 
 The seven changer pins are `gpio22` (probe), `gpio13` (part fan), `gpio14`
 (hotend fan) and `gpio24`, `gpio23`, `gpio29`, `gpio25` (E stepper) on that
-board. On the direct umbilical they are mainboard pins of your own board. The
-package still calls the board `flylite` in its files (`--toolhead-board
-flylite`, the `fly_lite` key in `machines/boards.json`); that is the same board
-as the Tool-Lite.
+board. On the direct umbilical they are mainboard pins of your own board. On the command line the board is `tool-lite`, Mellow's own name:
+`--toolhead-board tool-lite`, and `--mainboard tool-lite` reads its pin table.
+The older spelling `flylite` is still accepted.
 
 ## Finding your values
 

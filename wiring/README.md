@@ -71,11 +71,12 @@ Tool-Lite KF CAN** for the version with KF screw terminals instead of the XT30
 plug. It is one board: same pins, same 1 Mbps, same 120 Ω cap by the CAN
 terminal, same 12-24 V feed, same firmware.
 
-This package keeps the short name in its own files, and that is not a second
-board: `--toolhead-board flylite` on the command line, and the `fly_lite` key in
-`machines/boards.json`. Both of Mellow's names work as well:
-`--toolhead-board tool-lite` and `--mainboard tool-lite` write the same copy as
-`flylite` and `fly_lite`. The build settings and the full pin map are in
+On the command line the board is **`tool-lite`**, Mellow's own name:
+`--toolhead-board tool-lite`, and `--mainboard tool-lite` reads its pin table. One
+name is offered, so a message or an error names the same board a user finds on
+Mellow's pages. Older commands that say `flylite` still run and write the same
+copy, but nothing new uses that spelling. The build settings and the full pin
+map are in
 [4 x Mellow Fly Micro 4](../board-sets/mellow-micro4-x4/README.md#toolhead-fly-tool-lite-can).
 
 ## Scheme A — stock direct wiring (no toolhead board)

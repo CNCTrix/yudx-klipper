@@ -94,8 +94,9 @@ Two more choices sit beside the build letter, and neither changes it:
 | **C. Carriage CAN, Hydra USB** | a CAN board on the carriage (the Fly Lite here) | USB | one CAN adapter for the carriage board only (a U2C does) | mainboard, Hydra, that board |
 | **D. All USB** | a USB board on the carriage | USB | none | mainboard, Hydra, that board |
 
-`--toolhead-board can` and `--toolhead-board flylite` are the same build: use
-`can` when the board on your carriage is an EBB, an SB2209 or anything else.
+`--toolhead-board tool-lite` names Mellow's board, and `--toolhead-board can` is
+the same build for any other CAN board: use `can` when the board on your
+carriage is an EBB, an SB2209 or anything else.
 
 The wiring for each is in [Wiring and power](../wiring/README.md) as schemes A, B
 and C; the wiring page has the pinouts, the fusing and the termination rules.
@@ -202,7 +203,7 @@ The ID form follows the bus, and the tool refuses the wrong one rather than
 writing it: a CAN UUID is the twelve hex characters `canbus_query.py can0` prints,
 a USB ID is the `/dev/serial/by-id/...` path `ls /dev/serial/by-id/` prints.
 
-Any other combination is one flag away - `--toolhead-board none|flylite|usb` with
+Any other combination is one flag away - `--toolhead-board none|can|tool-lite|usb` with
 `--hydra-bus can|usb`. That includes the two the four builds leave out: no
 toolhead board with a USB Hydra, and a USB toolhead board on a CAN Hydra.
 
@@ -233,7 +234,7 @@ All of them are in `python configure.py --help`. Nothing here needs a worksheet.
 | `--pitch-y MM` | 0 | dock spacing along Y |
 | `--interface` | `can` | `can`, `usb`, `mixed` or `direct`: which `[mcu]` blocks are written |
 | `--build LETTER` | unset | `a`, `b`, `c` or `d`: the wiring table above in one flag |
-| `--toolhead-board` | from `--build` or `--interface` | `none`, `flylite` or `usb`; wins over both. `tool-lite` and `can` are accepted for `flylite`, because they are the same board |
+| `--toolhead-board` | from `--build` or `--interface` | `none`, `can`, `tool-lite` or `usb`; wins over both. `tool-lite` is Mellow's Fly Tool-Lite; the older `flylite` spelling is still accepted |
 | `--hydra-bus` | from `--build` or `--interface` | `can` or `usb`; wins over both |
 | `--list-builds` | off | print the four builds and what they leave out, then exit |
 | `--wizard` | off | print the menu, then ask only what your answer left open (new build: motion, XY motors, size, docks; both: mainboard, wiring and IDs) |
