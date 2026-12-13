@@ -78,31 +78,34 @@ python "Virtual Testing/prepare.py"
 `prepare.py` makes test copies of the config in `generated/` and never edits the
 real files. Run it again after changing anything in `toolchanger/`.
 
-## Check every heater layout
+## Check every answer, not one printer
 
-`prepare_layouts.py` runs `configure.py` once per `--heater-board` answer and
-leaves a ready test copy for each layout:
+The package has to fit any CoreXY or Monolith the builder starts from, so the
+virtual check does not pick one machine. `prepare_layouts.py` writes one ready
+test copy for every case of `scenarios.py`:
 
 ```bash
-python "Virtual Testing/prepare_layouts.py"
+python "Virtual Testing/prepare_layouts.py" --scenarios --out /tmp/yudx-cases
 cd ~/klipper
-~/klippy-env/bin/python scripts/test_klippy.py     -d "$HOME/yudx-klipper/Virtual Testing/dict" /tmp/yudx-layouts/micro4/run.test -v
-```
-
-`--tools N` and `--interface MODE` write one case. `--matrix` writes all 60:
-three layouts, four carriage wiring modes (CAN, USB, mixed and direct) and five
-tool counts (4 to 8). On direct wiring the carriage has no board, so the copy
-puts its pins on the test mainboard (STM32F103). `own` has no copy:
-`configure.py` stops and points at `mcu/`. The copies go to the system temp
-folder, so the repository stays clean.
-
-To run a whole matrix:
-
-```bash
 for t in /tmp/yudx-cases/*/run.test; do
-  ~/klippy-env/bin/python scripts/test_klippy.py       -d "$HOME/yudx-klipper/Virtual Testing/dict" "$t" -v || echo "FAILED: $t"
+  ~/klippy-env/bin/python scripts/test_klippy.py     -d "$HOME/yudx-klipper/Virtual Testing/dict" "$t" -v || echo "FAILED: $t"
 done
 ```
+
+`--scenarios` (48 cases) covers the nine answers `configure.py` asks for: the
+heater layout, the carriage wiring, the tool count, the part-fan count, the
+mainboard table, the dock mounting, the build area, the motion, and the
+machine shape (`variants.py`). A full cross product is 57,600 copies, more
+than anyone can load, so the list keeps every PAIR of answers instead: each
+answer meets every other answer in at least one case. A fault that needs two
+answers at once is still found. Every case loads the machine shape it names,
+so AB and AWD and all four leveling sections are in the run.
+
+`--tools N` and `--interface MODE` write one case. `--matrix` writes the 60
+heater-layout cases: three layouts, four wiring modes and five tool counts.
+On direct wiring the carriage has no board, so the copy puts its pins on the
+test mainboard. `own` has no copy: `configure.py` stops and points at `mcu/`.
+The copies go to a folder you name, so the repository stays clean.
 
 Success is the last line reading:
 

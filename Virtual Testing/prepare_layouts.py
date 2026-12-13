@@ -40,6 +40,7 @@ DICTIONARY_LINE = "DICTIONARY "
 # are free pins on it, and none of them appears in Virtual Testing/printer.cfg.
 DIRECT_PINS = {
     "__PART_FAN_PIN__": "PB0",
+    "__PART_FAN2_PIN__": "PB10",
     "__HOTEND_FAN_PIN__": "PB1",
     "__PROBE_PIN__": "PC6",
     "__E_STEP_PIN__": "PC7",
@@ -76,6 +77,7 @@ def load(module_name, path):
 
 
 prepare = load("yudx_prepare", HERE / "prepare.py")
+scenarios = load("yudx_scenarios", HERE / "scenarios.py")
 # configure.py already writes a real ID for every board, so the two
 # placeholder swaps in prepare.py would only print a warning here.
 prepare.CONFIG_REPLACEMENTS = {
@@ -92,24 +94,37 @@ def option(extra, name):
     return None
 
 
+def wiring(extra):
+    """(carriage board, Hydra bus) for the flags this copy is built with."""
+    interface = option(extra, "--interface")
+    if interface:
+        return {"can": ("tool-lite", "can"), "usb": ("usb", "usb"),
+                "mixed": ("tool-lite", "usb"),
+                "direct": ("none", "can")}[interface]
+    return (option(extra, "--toolhead-board") or "tool-lite",
+            option(extra, "--hydra-bus") or "can")
+
+
 def board_ids(extra):
     """IDs that fit the wiring: a USB board wants a serial path, not a UUID."""
-    interface = option(extra, "--interface") or "can"
-    hydra = HYDRA_ID
-    toolhead = TOOLHEAD_ID
-    if interface in ("usb", "mixed"):
-        hydra = "/dev/serial/by-id/usb-Klipper_test_hydra"
-    if interface == "usb":
-        toolhead = "/dev/serial/by-id/usb-Klipper_test_toolhead"
-    return hydra, toolhead
+    board, bus = wiring(extra)
+    hydra = (HYDRA_ID if bus == "can"
+             else "/dev/serial/by-id/usb-Klipper_test_hydra")
+    if board == "usb":
+        return hydra, "/dev/serial/by-id/usb-Klipper_test_toolhead"
+    return hydra, TOOLHEAD_ID
 
 
-def write_layout(layout, dest, extra=(), label=None):
-    """Build one layout's test copy and return its run.test path."""
+def write_layout(layout, dest, extra=(), label=None, machine=None):
+    """Build one layout's test copy and return its run.test path.
+
+    `machine` is one shape from variants.py: the case then carries that
+    printer.cfg, so AB or AWD and the leveling section change with the case.
+    """
     folder = dest / (label or layout)
     generated = folder / "generated"
     generated.mkdir(parents=True, exist_ok=True)
-    direct = option(extra, "--interface") == "direct"
+    direct = wiring(extra)[0] == "none"
     hydra, toolhead = board_ids(extra)
     quiet_out, quiet_err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(quiet_out),             contextlib.redirect_stderr(quiet_err):
@@ -132,10 +147,14 @@ def write_layout(layout, dest, extra=(), label=None):
                 text = text.replace(pin, real)
         else:
             text = prepare.test_copy(text, cfg.name)
+            # --part-fans 2 asks for a second part-fan pin, which no board
+            # table here fills: the test copy takes a free RP2040 pin.
+            text = text.replace("toolhead:__PART_FAN2_PIN__", "toolhead:gpio15")
         text = text.replace("/tmp/yudx_test_variables.cfg", variables)
         cfg.write_text(text, encoding="utf-8")
-    (folder / "printer.cfg").write_text(
-        (HERE / "printer.cfg").read_text(encoding="utf-8"), encoding="utf-8")
+    printer = (scenarios.machine_text(machine) if machine
+               else (HERE / "printer.cfg").read_text(encoding="utf-8"))
+    (folder / "printer.cfg").write_text(printer, encoding="utf-8")
     boards = dict(LAYOUT_DICTS[layout])
     boards["toolhead"] = "rp2040.dict"
     mapping = " ".join(
@@ -164,6 +183,9 @@ def main():
     parser.add_argument("--matrix", action="store_true",
                         help="one copy per layout, interface and tool count "
                              "(3 x 4 x 5 = 60 cases)")
+    parser.add_argument("--scenarios", action="store_true",
+                        help="one copy per case of scenarios.py: every answer "
+                             "configure.py reads, as a covering array")
     args = parser.parse_args()
     extra = []
     if args.tools:
@@ -172,6 +194,13 @@ def main():
         extra += ["--interface", args.interface]
     dest = args.out or Path(tempfile.mkdtemp(prefix="yudx-layouts-"))
     dest.mkdir(parents=True, exist_ok=True)
+    if args.scenarios:
+        for number, case in enumerate(scenarios.cases(), 1):
+            name = scenarios.label(number, case)
+            print("{}: {}".format(name, write_layout(
+                case["heater"], dest, scenarios.configure_args(case), name,
+                machine=case["machine"])))
+        return
     if args.matrix:
         for layout in LAYOUT_DICTS:
             for interface in INTERFACES:

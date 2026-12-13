@@ -76,6 +76,14 @@ serial: {hydra}
 [mcu toolhead]
 canbus_uuid: {toolhead}
 """
+# The reverse of mixed: a CAN Hydra and a USB carriage board. No build letter
+# covers it, but --toolhead-board usb --hydra-bus can asks for it.
+SPLIT_BLOCKS = """[mcu Hydra]
+canbus_uuid: {hydra}
+
+[mcu toolhead]
+serial: {toolhead}
+"""
 DIRECT_BLOCKS = """[mcu Hydra]
 canbus_uuid: {hydra}
 """
@@ -183,6 +191,8 @@ def build_mcu(interface, hydra, toolhead):
         return USB_BLOCKS.format(hydra=hydra, toolhead=toolhead)
     if interface == "mixed":
         return MIXED_BLOCKS.format(hydra=hydra, toolhead=toolhead)
+    if interface == "split":
+        return SPLIT_BLOCKS.format(hydra=hydra, toolhead=toolhead)
     if interface == "direct_usb":
         return DIRECT_USB_BLOCKS.format(hydra=hydra)
     return DIRECT_BLOCKS.format(hydra=hydra)
@@ -257,6 +267,10 @@ def resolve_wiring(args):
 
 
 def interface_for(board, bus):
+    # A USB board has its own serial path, so it owns the copy's interface
+    # whatever the Hydra uses: split is the reverse of mixed.
+    if board == "usb":
+        return "split" if bus == "can" else "usb"
     if bus == "can":
         return "direct" if board == "none" else "can"
     if board == "none":
@@ -268,6 +282,10 @@ def toolhead_slot(board, bus):
     """Which bus the toolhead board sits on, or None when there is no board."""
     if board == "none":
         return None
+    # A USB board is on USB whatever the Hydra uses. The Tool-Lite is a CAN
+    # board, so a USB Hydra still reaches it through a CAN adapter.
+    if board == "usb":
+        return "usb"
     if bus == "usb" and board == "tool-lite":
         return "can"
     return bus
@@ -350,7 +368,13 @@ def set_part_fans(text, count):
     """One part-cooling output, or two that Klipper drives from one M106."""
     if int(count) < 2:
         return text
-    text = text.replace(MULTI_PIN_OFF, MULTI_PIN_ON)
+    # Klipper reads the [fan] pin when it creates that section, and the
+    # [multi_pin] section registers the pin type it names. So the block has
+    # to come before [fan] in the file, or Klipper stops with "Unknown pin
+    # chip name 'multi_pin'".
+    text = text.replace(MULTI_PIN_OFF, "")
+    text = re.sub(r"^\[fan\]$", MULTI_PIN_ON + "\n\n[fan]", text, count=1,
+                  flags=re.MULTILINE)
     return re.sub(r"^pin: toolhead:__PART_FAN_PIN__$", "pin: multi_pin:part_fans",
                   text, count=1, flags=re.MULTILINE)
 
@@ -1600,8 +1624,21 @@ def main(argv=None):
         if name in known_now and name not in pins and value:
             pins[name] = clean_pin(value)
             args.reused[name] = pins[name]
+    # A board table fills the seven pins only for the board that carries
+    # them: a mainboard table's pins are not valid on a carriage board, and
+    # a carriage table's pins are not valid on the mainboard. Klipper stops
+    # on the first such pin, so the table is skipped with a note instead.
+    role = (selected or {}).get("role")
+    table_fits = role == ("mainboard" if board == "none" else "carriage")
+    if selected and not table_fits:
+        print("note: the {} table lists {} pins, and this copy has {}. No pin "
+              "was filled from it; pass --pin for the seven pins on that "
+              "board, or change the wiring.".format(
+                  args.mainboard, role or "board",
+                  "no carriage board" if board == "none"
+                  else "a carriage board"), file=sys.stderr)
     for name, value in ((selected or {}).get("pins") or {}).items():
-        if name in known_now and name not in pins:
+        if table_fits and name in known_now and name not in pins:
             pins[name] = clean_pin(value)
             args.from_board[name] = pins[name]
     args.carried = carried_from(args.detected, parse_settings(args.set))

@@ -18,15 +18,15 @@
   "tool_lite": {
     "label": "Mellow Fly Tool-Lite CAN (carriage board, RP2040)",
     "fans": 2,
-    "source": "wiring/README.md, the pinout taken from Mellow's TOOL-LITE-CAN pin page.",
+    "source": "wiring/README.md, the pinout taken from Mellow's TOOL-LITE-CAN pin page. Mellow prints these as io13/io14/io22; Klipper wants the gpio names.",
     "pins": {
       "E_STEP_PIN": "gpio24",
       "E_DIR_PIN": "gpio23",
       "E_ENABLE_PIN": "gpio29",
       "E_UART_PIN": "gpio25",
-      "PART_FAN_PIN": "io13",
-      "HOTEND_FAN_PIN": "io14",
-      "PROBE_PIN": "io22"
+      "PART_FAN_PIN": "gpio13",
+      "HOTEND_FAN_PIN": "gpio14",
+      "PROBE_PIN": "gpio22"
     },
     "notes": "Only two controllable fans (FAN0 io13, FAN1 io14), so two part-cooling outputs are not possible on this board: use one output with the blowers in parallel.",
     "role": "carriage"

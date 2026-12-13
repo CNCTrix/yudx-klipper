@@ -39,7 +39,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   MCU dictionaries from direct `.config` files, `prepare.py`, then `test_klippy.py`.
 - Every action is pinned by SHA with a version comment, and `Virtual Testing/tests/test_workflows.py`
   fails the suite if a remote `uses:` line names a tag - in any workflow or `action.yml` in the tree,
-  local `./` refs exempt. 130 tests.
+  local `./` refs exempt. 152 tests.
 - The gate builds Klipper at `e6c3e65` (2026-11-27), fetched by SHA rather than cloned.
   `klipper-drift.yml` runs the same gate against master every Monday and keeps one tracking issue
   open while it fails; both paths were exercised end to end on 2026-12-08.
@@ -275,25 +275,25 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Checked at Mellow: one expander is 1 in / 4 out, XH2.54 for CAN, `KF128-5.08-2P` for
   power, no MCU. The Tool-Lite has no addressable RGB output, so the eight dock LEDs move
   to another board or go dark. Heater port 10 A rated, 5 A at 24 V.
-- Choice tables on `README.md`, `docs/testers.md`, `docs/start.md`, `mcu/README.md`,
-  `wiring/README.md`, the Micro 4 intro, `docs/glossary.md` and `docs/files.md` now say four
-  ways. NOT verified: no virtual load, no hardware, `_TCH_POWER_STATUS` still prints 120 W.
-- User note 13 Dec: one daisy chain for CAN comms, so the 120 Ω goes at two places only -
-  source and last board. `wiring/README.md` and the x9 page now say so.
-- The x9 page opens with what the machine must give you: existing CAN, or a UTOC-1/U2C, or
-  the bridge build; host and USB port; any Klipper mainboard; ten MCUs. A stock board stays.
+- Choice tables on the pages that list the ways now say four, and one CAN daisy chain puts the
+  120 Ω at the source and the last board only (`README.md`, `docs/start.md`, `mcu/`).
 - `configure.py --heater-board hydra|micro4|tool-lite-x9` writes the chosen rear boards and
-  moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/`.
-  `layout_boards.py` holds the table. Verified 13 Dec in WSL2 (Klipper `e6c3e65`): the full
-  60-case matrix (3 layouts x CAN/USB/mixed/direct x 4-8 tools) loads in klippy, exit 0, no
-  warnings. Faults found and fixed: a 4-tool copy named `extruder4..7` in `hydra_fan`; rig
-  bed-thermistor points off the curve; the direct copy kept the `~/printer_data` variables path.
-  `prepare_layouts.py --matrix` repeats it; 145 unit tests pass.
+  moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/`;
+  `layout_boards.py` holds the table.
+
+## 2026-12-13 every answer loads (R122-R125)
+
+- `prepare_layouts.py --scenarios` writes the 48 cases of `Virtual Testing/scenarios.py`: the
+  nine answers that change a copy, pairwise, each with its own machine shape. 48 of 48 load
+  in WSL2 `e6c3e65`, exit 0, no warnings; `--matrix` (60), baseline and 8 variants pass; 152 tests.
+- Faults fixed: a USB carriage board on a CAN Hydra was written as `canbus_uuid: /dev/serial/...`;
+  a mainboard table filled carriage pins (`PA8` on an RP2040); `[multi_pin]` came after `[fan]`;
+  the Tool-Lite table used `io13`/`io14`/`io22`; the test mainboard shared PE2/PE3/PE5/PD4.
+- NOT verified: no heat, motion, CAN, fuses or docking, no hardware. A simulated load does not
+  prove a pin suits a board.
 
 ## Exact next step
 
-All four heater layouts are stated on every page that lists them, and the three buildable ones
-load in virtual Klipper without warnings in every case of the 60-case matrix. Next: a real
-machine via `docs/first-change.md` and `docs/validation.md`, reporting with the hardware
-validation form. No tester has reported yet. With a Linux/Docker host, run Test 2
-(`DOCKER_UI.md`).
+Every heater layout and every answer `configure.py` reads now loads in virtual Klipper without
+warnings. Next: a real machine via `docs/first-change.md` and `docs/validation.md`, reported
+with the hardware validation form. No tester has reported yet. Run Test 2 with a Docker host.

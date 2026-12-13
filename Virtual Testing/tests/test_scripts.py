@@ -624,12 +624,15 @@ class ConfigureTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "usb-board-can"
+            # A USB board stays on USB whatever the Hydra uses, so it is
+            # asked for a /dev/serial/by-id path, not a CAN UUID.
             configure.main(["--out", str(out), "--toolhead-board", "usb",
                             "--hydra-bus", "can", "--hydra", HYDRA_ID,
-                            "--toolhead", TOOLHEAD_ID])
+                            "--toolhead", "/dev/serial/by-id/usb-Board-if00"])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(r"(?m)^\[mcu", config)), 2)
-        self.assertIn("canbus_uuid: " + TOOLHEAD_ID, config)
+        self.assertIn("canbus_uuid: " + HYDRA_ID, config)
+        self.assertIn("serial: /dev/serial/by-id/usb-Board-if00", config)
 
     def test_an_id_in_the_wrong_form_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -796,6 +799,10 @@ filename: x
         self.assertIn("pins: PA9, PA8", config)
         self.assertIn("pin: multi_pin:part_fans", config)
         self.assertNotIn("#[multi_pin part_fans]", config)
+        # [fan] resolves its pin when it is created, so the chip type has to
+        # be registered first: the block comes before [fan].
+        self.assertLess(config.index("[multi_pin part_fans]"),
+                        config.index(chr(10) + "[fan]" + chr(10)))
 
     def test_one_part_fan_leaves_the_second_socket_commented(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1725,7 +1732,7 @@ class FromConfigTests(unittest.TestCase):
                             "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("E_STEP_PIN=gpio24", sheet)
-        self.assertIn("PROBE_PIN=io22", sheet)
+        self.assertIn("PROBE_PIN=gpio22", sheet)
 
     def test_a_generated_manifest_is_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:

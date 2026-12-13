@@ -36,6 +36,7 @@ def load(module_name, relative_path):
 configure = load("yudx_configure_boards", "configure.py")
 prepare_layouts = load("yudx_prepare_layouts",
                        "Virtual Testing/prepare_layouts.py")
+scenarios = load("yudx_scenarios", "Virtual Testing/scenarios.py")
 
 
 class HeaterBoardTests(unittest.TestCase):
@@ -177,6 +178,103 @@ class LayoutHarnessTests(unittest.TestCase):
             len(prepare_layouts.LAYOUT_DICTS) *
             len(prepare_layouts.INTERFACES) *
             len(prepare_layouts.TOOL_COUNTS), 60)
+
+
+class ScenarioTests(unittest.TestCase):
+    """scenarios.py covers every answer configure.py reads, two at a time."""
+
+    def test_every_value_meets_every_other_value(self):
+        rows = scenarios.cases()
+        seen = set()
+        for case in rows:
+            seen.update(scenarios.case_pairs(case))
+        missing = []
+        for index, first in enumerate(scenarios.NAMES):
+            for second in scenarios.NAMES[index + 1:]:
+                for one in scenarios.VALUES[first]:
+                    for two in scenarios.VALUES[second]:
+                        if (first, one, second, two) not in seen:
+                            missing.append((first, one, second, two))
+        self.assertEqual(missing, [])
+        for name in scenarios.NAMES:
+            self.assertEqual({case[name] for case in rows},
+                             set(scenarios.VALUES[name]))
+
+    def test_the_same_answers_give_the_same_cases(self):
+        rows = scenarios.cases()
+        self.assertEqual(rows, scenarios.cases())
+        labels = [scenarios.label(number, case)
+                  for number, case in enumerate(rows, 1)]
+        self.assertEqual(len(labels), len(set(labels)))
+        self.assertLess(len(rows), 60, "the full cross product is too many")
+
+    def test_every_case_carries_the_flags_for_its_answers(self):
+        case = {name: scenarios.VALUES[name][0] for name in scenarios.NAMES}
+        args = scenarios.configure_args(case)
+        for flag in ("--heater-board", "--tools", "--part-fans",
+                     "--kinematics", "--dock-mount", "--xy-drive",
+                     "--mainboard", "--size"):
+            self.assertIn(flag, args)
+        case["board"] = "none"
+        self.assertNotIn("--mainboard", scenarios.configure_args(case))
+
+    def test_a_second_part_fan_case_leaves_no_placeholder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prepare_layouts.write_layout(
+                "hydra", Path(tmp),
+                ["--part-fans", "2", "--interface", "can"], "fans2")
+            config = (Path(tmp) / "fans2" / "generated" /
+                      "00_config.cfg").read_text(encoding="utf-8")
+            self.assertNotIn("__PART_FAN2_PIN__", config)
+            self.assertIn("[multi_pin part_fans]", config)
+
+    def test_a_usb_carriage_board_on_a_can_hydra_asks_for_a_usb_path(self):
+        # The covering array holds both combinations the four builds leave out.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "bundle"
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), \
+                    contextlib.redirect_stderr(stderr):
+                code = configure.main([
+                    "--out", str(out), "--toolhead-board", "usb",
+                    "--hydra-bus", "can", "--hydra", HYDRA_ID,
+                    "--toolhead", "/dev/serial/by-id/usb-Klipper_test",
+                    # A carriage table fills the carriage pins.
+                    "--mainboard", "tool_lite",
+                ])
+            self.assertEqual(code, 0)
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            self.assertIn("canbus_uuid: {}".format(HYDRA_ID), config)
+            self.assertIn("serial: /dev/serial/by-id/usb-Klipper_test", config)
+
+    def test_a_mainboard_table_does_not_fill_carriage_pins(self):
+        # Klipper stops at "Pin 'PA8' is not a valid pin name on mcu
+        # 'toolhead'" if a mainboard table fills a carriage board's pin.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "bundle"
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), \
+                    contextlib.redirect_stderr(stderr):
+                code = configure.main([
+                    "--out", str(out), "--interface", "can",
+                    "--mainboard", "btt_octopus", "--hydra", HYDRA_ID,
+                    "--toolhead", TOOLHEAD_ID,
+                ])
+            self.assertEqual(code, 2)          # carriage pins still to fill
+            self.assertIn("No pin was filled from it", stderr.getvalue())
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            self.assertNotIn("toolhead:PA8", config)
+
+    def test_a_case_carries_its_machine_shape(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prepare_layouts.write_layout(
+                "hydra", Path(tmp), ["--interface", "can"], "awd",
+                machine="awd-bed-mesh")
+            printer = (Path(tmp) / "awd" / "printer.cfg").read_text(
+                encoding="utf-8")
+            self.assertIn("[stepper_x1]", printer)
+            self.assertIn("[bed_mesh]", printer)
+            self.assertNotIn("[quad_gantry_level]", printer)
 
 
 if __name__ == "__main__":

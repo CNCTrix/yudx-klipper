@@ -80,7 +80,7 @@ def toolhead_block(interface, toolhead):
     """The carriage board's block, or nothing on direct wiring."""
     if interface in ("can", "mixed"):
         return "[mcu toolhead]\ncanbus_uuid: {}\n".format(toolhead)
-    if interface == "usb":
+    if interface in ("usb", "split"):
         return "[mcu toolhead]\nserial: {}\n".format(toolhead)
     return ""
 

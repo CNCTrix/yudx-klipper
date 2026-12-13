@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against `CNCTrix/yudx-config-gen`: no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R125 | 2026-12-13 | this entry | Every answer `configure.py` reads is loaded in virtual Klipper: nine axes as a 48-case covering array, five faults fixed on the way |
 | R124 | 2026-12-13 | this entry | The whole case matrix loads in virtual Klipper: 3 layouts x CAN/USB/mixed/direct x 4-8 tools = 60 copies, and the direct copy puts the carriage pins on the test mainboard |
 | R123 | 2026-12-13 | this entry | Every layout loads in virtual Klipper: a repeatable `prepare_layouts.py`, a 4-tool `hydra_fan` that no longer names missing heaters, and a test bed thermistor stated as a beta so klippy starts without a warning |
 | R122 | 2026-12-13 | this entry | `configure.py --heater-board` writes the rear boards of the chosen layout and moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/` |
@@ -2640,3 +2641,55 @@ exit 0, no warnings. 145 unit tests pass.
 
 Not verified: no heat, motion, CAN bus, fuses or docking; no hardware. A CAN
 daisy chain is the wiring the package assumes; that is not tested here.
+
+## R125 — Every answer the builder gives loads (`Virtual Testing/`, 2026-12-13)
+
+`configure.py` is written for any CoreXY or Monolith a builder starts from,
+so the virtual check no longer picks one shape. `Virtual Testing/scenarios.py`
+lists the nine answers that change a copy, and keeps every PAIR of answers in
+at least one case: a full cross product is 57,600 copies, a pairwise list is
+48, and a fault that needs two answers at once still shows up.
+
+| Axis | Values |
+|---|---|
+| heater boards | `hydra`, `micro4`, `tool-lite-x9` |
+| carriage wiring | `can`, `usb`, `mixed`, `direct`, `direct_usb`, `usb_can` |
+| tool count | 4, 5, 6, 7, 8 |
+| part fans | 1, 2 |
+| board table | `btt_octopus`, `spider_v2_2`, `tool_lite`, none |
+| dock mounting | `flying_gantry`, `fixed_gantry`, `frame_front_top` |
+| build area | `350x350`, not given |
+| motion | `corexy`, `monolith` |
+| machine shape | the eight of `variants.py` |
+
+`prepare_layouts.py --scenarios` writes the 48 copies, and each one carries
+the machine shape it names, so AB or AWD and all four leveling sections are in
+the same run. The list is fixed: the same answers give the same cases.
+
+Five faults turned up that the 60-case layout matrix could not reach:
+
+- A USB carriage board on a CAN Hydra (one of the two combinations the four
+  builds leave out) was asked for a CAN UUID and written as
+  `canbus_uuid: /dev/serial/by-id/...`. `interface_for` and `toolhead_slot` now
+  put a USB board on its own serial path, and a new `split` block writes
+  Hydra on CAN and the carriage board on USB.
+- A mainboard table filled the carriage board's seven pins, and Klipper
+  stopped at `Pin 'PA8' is not a valid pin name on mcu 'toolhead'`. A table
+  now fills only the board that carries those pins, and the run says so when
+  it does not.
+- `--part-fans 2` wrote `[multi_pin part_fans]` after `[fan]`, and Klipper
+  stopped at `Unknown pin chip name 'multi_pin'`: it reads the `[fan]` pin when
+  it creates that section. The block now comes before `[fan]`.
+- `machines/boards.json` gave the Tool-Lite entry Mellow's silkscreen names
+  (`io13`, `io14`, `io22`), which Klipper rejects; they are `gpio13`, `gpio14`
+  and `gpio22`, as every page already writes them.
+- The virtual mainboard shared PE2, PE3, PE5 and PD4 with the Octopus table,
+  so a direct copy stopped at `pin PE5 used multiple times`. The test machine
+  now uses PB3, PB4, PC4 and PA5, and a two-fan direct copy uses PB10.
+
+Verified on WSL2 Ubuntu 24.04 with Klipper `e6c3e65`: 48 of 48 scenario cases
+pass, exit 0, no warnings; the 60-case layout matrix and the baseline
+`yudx.test` with its eight variant shapes also pass. 152 unit tests pass.
+
+Not verified: no heat, motion, CAN bus, fuses or docking; no hardware. A
+simulated load does not prove a pin is right for a given board.
