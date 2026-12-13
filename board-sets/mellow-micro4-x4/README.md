@@ -253,48 +253,49 @@ The build ends with `out/klipper.bin`. Press `Q`, then `Y` to save, then `make
 
 ### Flashing a Micro 4
 
-- Connect the board to the host with a Type-C **data** cable. A charge-only
-  cable is the most common reason a board is not found.
-- The Micro 4 has **no reset button**, only `BOOT`. You do not need to press
-  anything for a first flash: a board with no Klipper on it enters Katapult by
-  itself, so `ls /dev/serial/by-id/` shows `usb-katapult_...` as soon as you
-  plug the cable in.
-- If that line does not appear, unplug the cable, hold `BOOT`, plug the cable
-  in, keep holding for 5 s, then let go. The host then shows a drive named
-  `RPI-RP2`. That path needs the `uf2` build below.
-- Stop Klipper before you flash it, or the service holds the serial port:
-  `sudo systemctl stop klipper`.
-- Choose first-flash for a new board, update for one that already runs an older
-  Klipper.
+One file serves all four boards: `micro4-can.bin`, built as above (16 KiB,
+`CAN bus`, RX `gpio4`, TX `gpio5`, 1000000).
 
-Four failures cover almost everything:
+The board has one button, `BOOT`. It has no reset button. Mellow's rule for a
+`BOOT`-only board is: hold `BOOT`, then plug in.
 
-| Message | Cause | Do this |
-|---|---|---|
-| `usb-katapult_... cannot be found` | wrong cable or port, or the board already runs Klipper | check the cable, then hold `BOOT` and plug in; `lsusb` shows `1d50:` |
-| `Invalid firmware path ''` | the build did not finish | check `~/klipper/out` |
-| `Device is not Katapult, exiting` | the board left Katapult | hold `BOOT` and plug in, then flash through `RPI-RP2` |
-| Flash is fine but Klipper cannot connect | wrong firmware type, or the `[mcu]` line still holds the old UUID | check the type, then the UUID |
+Do this for each board, one at a time:
 
-The board's LED lights when the new firmware starts. That is the first sign the
-flash worked, before you touch `printer.cfg`.
+1. Stop Klipper on the host: `sudo systemctl stop klipper`.
+2. Hold the board's `BOOT` button down.
+3. Plug the Type-C data cable into the board, then into the host.
+4. Let go of `BOOT` when the host sees the board. The status LED blinks.
+5. Run `ls /dev/serial/by-id/` and write down the `usb-katapult_rp2040_...` name.
+6. Flash the file:
+   `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -f ~/micro4-can.bin -d /dev/serial/by-id/<the name from step 5>`
+7. Unplug the cable. The board LED lights when Klipper starts.
+
+That LED is the first sign the flash worked, before you touch `printer.cfg`.
+
+Three things go wrong in practice. A charge-only Type-C cable gives no serial
+line, so use a data cable. Klipper on the host holds the port, so stop it first.
+A bridge build on a plain board, or a plain build on the bridge board, flashes
+fine and then cannot connect.
+
+If step 5 shows no `usb-katapult_...` line but the host shows a drive named
+`RPI-RP2`, the board has no working Katapult. Use the section below.
 
 ### No Katapult on the board
 
-The **16 KiB** build makes `out/klipper.bin` only, and that file needs Katapult
-to write it. If Katapult is missing or broken, build once more with the same CAN
-pins and **No bootloader** (offset `0`). That build makes `out/klipper.uf2`.
-Then:
+The **16 KiB** build makes `out/klipper.bin`, and that file needs Katapult to
+write it. With no Katapult, build once more with the same CAN pins and **No
+bootloader** (offset `0`). That build makes `out/klipper.uf2`.
 
-1. Hold `BOOT` and plug the USB cable in. Keep holding for 5 s, then let go.
-2. A drive named `RPI-RP2` appears.
-3. Copy `out/klipper.uf2` onto it. The board restarts by itself.
+1. Hold the board's `BOOT` button down.
+2. Plug the Type-C data cable in.
+3. Let go of `BOOT` when a drive named `RPI-RP2` appears on the host.
+4. Copy `out/klipper.uf2` onto that drive.
+5. Wait. The board restarts by itself and the drive goes away.
 
-This erases Katapult, so later updates use the same `BOOT` and `RPI-RP2` method.
-
-The last one matters with four boards on one bus: **only the board wired to the
-host takes the bridge file.** A bridge file on a board in the middle of the bus,
-or a plain file on the host board, gives exactly that error.
+This erases Katapult. Later updates then use the same `BOOT` and `RPI-RP2` steps.
+Mellow's [bootloader recovery
+page](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/bl)
+has the files if a board never shows `RPI-RP2`.
 
 ### UUID order: four boards and the toolhead
 
@@ -304,10 +305,8 @@ and that one is the board you just added.
 
 1. Build **one** plain `CAN bus` file (RX `gpio4`, TX `gpio5`, 16 KiB). With a
    U2C as the adapter, all four Micro 4 boards take this same file.
-2. Flash it to each board over USB first: Type-C data cable, then Katapult's
-   `flashtool.py` with the `usb-katapult_...` path. A fresh board is already in
-   Katapult, so there is no button to press. No CAN bus and no 24 V are needed
-   for this step. Do all four boards.
+2. Flash it to each board with the list in "Flashing a Micro 4" above, one
+   board at a time. No CAN bus and no 24 V are needed for this step.
 3. Connect the U2C to the host and bring up `can0` at 1 Mbps. Put its 120 Ω
    jumper **on**. A U2C that already shows `can0` needs **no** flash: leave its
    candleLight firmware alone. Flash it only if the host never sees it.
@@ -412,11 +411,10 @@ probe_points: 100, 100, 20
    bus bridge** version for the Micro 4 that wires to the host, and the plain
    **CAN bus** version for the other three. The menu settings are in each board's
    section above. The motion mainboard keeps its own build as today.
-3. Flash them over USB, then record the IDs. Both boards ship with **Katapult**,
-   so Klipper goes on over a Type-C data cable and the bootloader is never
-   touched. Hold `BOOT` and replug if a board does not appear; a blinking LED means
-   Katapult mode. The UUID does not change when Klipper replaces Katapult, so one
-   scan per board is enough.
+3. Flash them over USB with the lists in each board's section, then record the
+   IDs. Both boards ship with **Katapult**, so Klipper goes on over a Type-C data
+   cable and the bootloader is never touched. The UUID does not change when
+   Klipper replaces Katapult, so one scan per board is enough.
 4. Write the copy with the flag for this set. It writes the four `[mcu]`
    blocks, deletes `[controller_fan hydra_fan]` (these boards cool themselves
    from their always-on fan header), swaps the eight `[neopixel]` blocks for
