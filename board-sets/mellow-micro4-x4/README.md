@@ -188,6 +188,33 @@ one for the Tool-Lite (RX 1 / TX 0). If your motion mainboard has its own CAN
 port, or you use a UTOC-1 / U2C, then all four Micro 4 boards take the same
 plain `CAN bus` file.
 
+The build ends with `out/klipper.bin`. Press `Q`, then `Y` to save, then `make
+-j4`.
+
+### Flashing a Micro 4
+
+- Connect the board to the host with a Type-C **data** cable. A charge-only
+  cable is the most common reason a board is not found.
+- Double-click the reset button. A blinking LED means Katapult mode. No blink
+  means Katapult must be re-flashed first.
+- Stop Klipper before you flash it, or the service holds the serial port:
+  `sudo systemctl stop klipper`.
+- Choose first-flash for a new board, update for one that already runs an older
+  Klipper.
+
+Four failures cover almost everything:
+
+| Message | Cause | Do this |
+|---|---|---|
+| `usb-katapult_... cannot be found` | wrong cable or port, or not in Katapult mode | double-click reset, check `lsusb` for `1d50:` |
+| `Invalid firmware path ''` | the build did not finish | check `~/klipper/out` |
+| `Device is not Katapult, exiting` | the board left Katapult | double-click reset and retry |
+| Flash is fine but Klipper cannot connect | wrong firmware type, or the `[mcu]` line still holds the old UUID | check the type, then the UUID |
+
+The last one matters with four boards on one bus: **only the board wired to the
+host takes the bridge file.** A bridge file on a board in the middle of the bus,
+or a plain file on the host board, gives exactly that error.
+
 ## Toolhead: Fly Tool-Lite CAN
 
 These are the vendor pins. They match what `wiring/README.md` already documents

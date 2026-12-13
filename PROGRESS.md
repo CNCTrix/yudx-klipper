@@ -132,6 +132,10 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   `1` / TX `0`, so two firmware files are needed, not one. With no UTOC or
   mainboard CAN, one Micro 4 on bridge firmware can be the host's adapter and
   still heat its two hotends.
+- Mellow's flashing pages (screenshots, 13 Dec) add the steps the folder now
+  carries: Type-C data cable, double-click reset for Katapult mode (blinking
+  LED), `sudo systemctl stop klipper` first, `make -j4` to `out/klipper.bin`, and
+  the four failure messages worth knowing. None of it has been run here.
 
 ## Exact next step
 
