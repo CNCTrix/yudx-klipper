@@ -268,8 +268,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   verdict ready, and finds corexy, AB, Z motors, travel and `z_tilt` to a dock style. Its manifest also
   loads, with four gaps: `wiring_from_manifest` reads `electronics`, which the manifest no longer
   carries (it is under `selection.wiring`), so a direct bundle silently becomes build B; `build_area_mm`
-  is ignored; `~!PB7` fails the marker rule; `schema_version` is unchecked. Open: two repos with a
-  changer profile here, or one.
+  is ignored; `~!PB7` fails the marker rule; `schema_version` is unchecked. Open: a second front end
+  that reads a changer profile, or one repo. A second front end has no `pyproject.toml` to import
+  `corexycfg` from, and the generator has no Monolith kinematics (only a toolhead-design label).
 
 ## Exact next step
 
