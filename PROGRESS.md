@@ -285,7 +285,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   survives a manifest round trip (462 tests there; 135 here). On 13 Dec later it
   became the changer generator: no toolhead or probe question, "My own build" or
   a prebuilt record, a single-toolhead flag refused, and `docs/CUSTOM_BUILD.md`
-  for the custom route (462 tests, 43 form tests, no hardware).
+  for the custom route (467 tests, 43 form tests, CI green, no hardware).
 
 ## Exact next step
 
