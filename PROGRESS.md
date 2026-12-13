@@ -117,9 +117,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   does not appear in a search. The folder states all three.
 - Read back from Mellow's Tool-Lite CAN pages the same day: its CAN build is
   RX `1` / TX `0` at 16 KiB offset, so it cannot share the Micro 4 binary unless
-  that board uses the same pair, and `gpio22` is the board's high-voltage input
-  while `gpio19` is the probe input. The folder now gives `gpio19` for the bare
-  Omron switch and names the one place `wiring/README.md` disagrees.
+  that board uses the same pair. That reading was later overruled: the Broad Pin
+  diagram below puts the probe on `io22` and `gpio19` on a separate 24 V header,
+  so the folder uses `io22`, as `wiring/README.md` already did.
 - The Micro 4 wiring diagram (13 Dec) confirmed every other pin in the folder:
   heater 20/21, thermistor 28/29, fan 16/17, `FAN2` always on, RGB 11, laser 10,
   `120Ω` jumper by `BOOT`, CAN L/H on the edge, endstop ports on 12/13/14/15. It
