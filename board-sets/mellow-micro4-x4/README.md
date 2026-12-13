@@ -151,8 +151,8 @@ Tool-Lite.
   on. Count it as the source above, not as a heater board.
 - Power-off check across CAN H and CAN L with everything connected: about
   **60 Ω**. One 120 Ω reads 120 Ω; three or more read below 60 Ω.
-- Run power to each board from the busbar. Do not carry 24 V through the CAN
-  connectors.
+- Run power to each board from the busbar: a star from the PSU, not part of the
+  chain. Do not carry 24 V through the CAN connectors.
 - Rear links can be short (75–150 mm) with service slack. Use high-flex twisted
   pair on the 1–1.2 m moving umbilical.
 - The Micro 4 breaks CAN out on a two-pin terminal marked `L` and `H` on the

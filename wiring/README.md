@@ -385,9 +385,16 @@ measure across CAN_H and CAN_L:
 
 **Use one daisy chain.** Run one pair of wires from the source through every
 board in turn: source to board 1, board 1 to board 2, and on to the last board.
-Each board taps the same CAN H and CAN L pair, so unplugging one does not stop
-the others. Do not run a star of separate branches back to the source: the chain
-is the shortest wiring and the easiest to check.
+Each board taps the same CAN H and CAN L pair. A break at any board, or a pulled
+connector, stops every board behind it until the pair is joined again: service
+the chain with the power off. Do not run a star of separate branches back to
+the source: the chain is the shortest wiring and the easiest to check.
+
+**The chain is for CAN only. Power is a star.** Run a separate +24 V and −24 V
+pair from the busbar (or the PSU terminals) to each board, with its own fuse.
+Do not carry the heater current through the CAN connectors from board to board:
+the wire is thin, the drop is large, and one loose screw removes power from
+every board behind it.
 
 The resistors go in two places and two only: the **source** end and the **last
 board** of the chain. Every board between them has its 120 Ω off. On a ten-node
