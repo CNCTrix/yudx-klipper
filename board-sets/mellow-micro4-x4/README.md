@@ -121,9 +121,9 @@ The 5 V rail on each Micro 4 feeds two LEDs. Two SK6812 at full white draw about
 
 ## CAN bus
 
-Six nodes: the CAN source (the motion mainboard's own port, a UTOC-1 / U2C
-adapter, or a Micro 4 on bridge firmware), the four heater boards, and the
-Tool-Lite.
+Six nodes: the CAN source (the motion mainboard's own CAN port, or **one**
+USB-to-CAN adapter: a BTT U2C or a Mellow FLY-UTOC-1), the four heater boards,
+and the Tool-Lite.
 
 - Bitrate: **1000000**. That is Mellow's default (FlyOS sets 1 Mbps) and the
   rate in Klipper's own example. Every board, the adapter and the host must use
@@ -136,18 +136,14 @@ Tool-Lite.
       up ip link set $IFACE txqueuelen 128
   ```
 
-- **Bridge mode.** A Micro 4 on bridge firmware replaces the adapter. Klipper
-  gives it a UUID like any other board, so its `[mcu]` line keeps
-  `canbus_uuid:`, and the board no longer appears under `/dev/serial/by-id`. Pick
-  "USB to CAN bus bridge" in `make menuconfig`; a normal USB build does not
-  bridge. Klipper 0.12.0 or newer has this mode, and Mellow asks for Linux 6.6 or
-  newer. A bridge reset drops `can0` for a moment, which is why the file above
-  uses `allow-hotplug`. The bridge needs at least one other board on the bus,
-  and its own traffic is not seen by a second adapter. Scan with **no** other
-  board connected first: the one UUID you get is the bridge board itself, and it
-  needs its own `[mcu]` line before you add the rest.
+- **One adapter, U2C or UTOC-1.** It takes USB from the host and puts one CAN
+  bus on its terminals. The four heater boards and the Tool-Lite share that one
+  bus. A U2C needs its 120 Ω jumper **on**, and its candleLight firmware left
+  alone if the host already shows `can0`. A UTOC-1 has its 120 Ω fixed on, and
+  its USB-A sockets are for STM32 CAN boards, not for a second bus. The adapter
+  has no UUID of its own: every UUID you read belongs to a board.
 - The USB-C port gives no UUID. The UUID belongs to the CAN bus, so you need the
-  adapter (or a bridge board), 24 V on the board, and `canbus_query.py` on the
+  adapter, 24 V on the board, and `canbus_query.py` on the
   Linux host. A USB plug into a PC shows the RP2040 `RPI-RP2` drive in BOOT mode,
   or a `katapult` entry: both are for flashing, not for a config file.
 - A UUID that is already in `printer.cfg` does not appear in a search. Configure
@@ -173,9 +169,8 @@ Tool-Lite.
   the CAN terminal at the top-left of the board. On the Micro 4 it is the 2-pin
   header marked `120Ω`, next to the `BOOT` button. Power off before you move
   either one.
-- **Off** on every Micro 4 that sits mid-chain. One exception: if a Micro 4 is
-  the bridge, it is the first node, so its jumper **is** the source end and stays
-  on. Count it as the source above, not as a heater board.
+- **Off** on all four boards. The adapter is the source end, so the first
+  Micro 4 next to it stays **off** too.
 - Power-off check across CAN H and CAN L with everything connected: about
   **60 Ω**. One 120 Ω reads 120 Ω; three or more read below 60 Ω.
 - Run power to each board from the busbar: a star from the PSU, not part of the
@@ -186,11 +181,8 @@ Tool-Lite.
   board edge. Land the incoming and outgoing pair there, or use a small 2-way
   splice next to the board. Do not put three wires in one clamp. Mellow's
   toolboard diagram shows an XT30 lead running to that terminal.
-- You do not need a UTOC-1 or U2C at all. One Micro 4 can run the **USB to CAN
-  bridge** firmware and be the host's adapter: USB to the Pi, CAN out to the
-  other three. It still heats its own two hotends, because Klipper makes the
-  bridge board a bus node as well, with its own `[mcu]` line. The count stays
-  six nodes: bridge, three plain heater boards, toolhead.
+- Do not put a board on bridge firmware in this build. The adapter is the
+  source, so all four Micro 4 boards take the same plain `CAN bus` file.
 
 Tool-Lite CAN terminal labels: `OUT/H` = CAN H, `IN/L` = CAN L, `VIN-` = GND,
 `VIN+` = +24 V.
@@ -240,8 +232,7 @@ Mellow's settings for the rear boards, in `make menuconfig`:
 
 - Architecture Raspberry Pi RP2040/RP235x, processor model `rp2040`
 - Bootloader offset **16 KiB**
-- Communication interface: **USB to CAN bus bridge** on the one board wired to
-  the host; plain **CAN bus** on the other three
+- Communication interface **CAN bus**
 - CAN RX gpio **4**, CAN TX gpio **5**
 - CAN bus speed **1000000**
 - `Optimize stepper code for step on both edges`
@@ -249,10 +240,9 @@ Mellow's settings for the rear boards, in `make menuconfig`:
 - GPIO at startup: leave **Not set** on plain Klipper. Mellow's `!gpio18` is a
   FlyOS extension.
 
-So you need **two files at most**: one for the Micro 4 boards (RX 4 / TX 5) and
-one for the Tool-Lite (RX 1 / TX 0). If your motion mainboard has its own CAN
-port, or you use a UTOC-1 / U2C, then all four Micro 4 boards take the same
-plain `CAN bus` file.
+So you need **two files**: one for the four Micro 4 boards (RX 4 / TX 5) and one
+for the Tool-Lite (RX 1 / TX 0). All four Micro 4 boards take the same plain
+`CAN bus` file, because the adapter is the CAN source.
 
 The build ends with `out/klipper.bin`. Press `Q`, then `Y` to save, then `make
 -j4`.
@@ -281,8 +271,8 @@ Mellow's page runs `~/klipper/lib/canboot/flash_can.py` in place of
 
 Three things go wrong in practice. A charge-only Type-C cable gives no serial
 line, so use a data cable. Klipper on the host holds the port, so stop it first.
-A bridge build on a plain board, or a plain build on the bridge board, flashes
-fine and then cannot connect.
+A build with the `USB` interface instead of `CAN bus` flashes fine and then
+cannot connect.
 
 ### Updating a board that already runs Klipper
 
@@ -394,9 +384,9 @@ Mellow's build settings, in `make menuconfig`:
 - GPIO-at-startup: leave unset on plain Klipper. Mellow shows `!gpio18` there,
   but that is a FlyOS extension.
 
-Flashing goes over the XT30 cable: connect the board to a UTOC-1 or to a board
-with bridge firmware. Until it has Klipper on it, the board answers as
-`Application: CanBoot`.
+Flashing uses the Type-C list on the Tool-Lite page. On the chain, the board
+reaches the host through the U2C or UTOC-1. Until it has Klipper on it, it
+answers as `Application: CanBoot`.
 
 ### Optional: input shaping
 
@@ -422,9 +412,8 @@ probe_points: 100, 100, 20
    - the Micro 4 file, CAN RX `4` / TX `5`, for the four rear boards;
    - the Tool-Lite file, CAN RX `1` / TX `0`, for the toolhead.
 
-   With no UTOC-1 and no CAN port on the motion mainboard, build the **USB to CAN
-   bus bridge** version for the Micro 4 that wires to the host, and the plain
-   **CAN bus** version for the other three. The menu settings are in each board's
+   If the motion mainboard has no CAN port, add one USB-to-CAN adapter, a U2C or
+   a UTOC-1, and plug it into the host. The menu settings are in each board's
    section above. The motion mainboard keeps its own build as today.
 3. Flash them over USB with the lists in each board's section, then record the
    IDs. Both boards ship with **Katapult**, so Klipper goes on over a Type-C data
@@ -556,9 +545,8 @@ the toolhead, the heaters and the probe.
 
 ## Before you power it on
 
-1. Power off. Check the 120 Ω jumpers: the source end on (a Micro 4 used as the
-   bridge **is** the source), the Tool-Lite on, the other Micro 4 boards off.
-   Meter across CAN H and CAN L: about 60 Ω.
+1. Power off. Check the 120 Ω jumpers: on at the adapter and at the Tool-Lite,
+   off on all four Micro 4 boards. Meter across CAN H and CAN L: about 60 Ω.
 2. One ground between the two supplies, if you run two.
 3. Every fuse on the +24 V side, 5 A per Micro 4.
 4. Every dock fan is a 24 V fan.

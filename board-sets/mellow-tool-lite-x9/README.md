@@ -50,7 +50,7 @@ the machine around it. Check them before you buy nine boards.
 
 | Question | What you need | If you do not have it |
 |---|---|---|
-| Does the printer already have a CAN bus? | a CAN port on the motion mainboard, or one USB-to-CAN adapter | a FLY-UTOC-1 or BTT U2C (22 AWG, 1 A fuse), or one Tool-Lite on the USB-to-CAN bridge build |
+| Does the printer already have a CAN bus? | a CAN port on the motion mainboard, or one USB-to-CAN adapter | a FLY-UTOC-1 or BTT U2C (22 AWG, 1 A fuse) |
 | What host do you have? | a Linux host with a free USB port: a Pi, CB1/CB2, CM4/CM5 or a PC | a host with its own CAN port also works. Klipper needs `can0` up at 1 Mbps either way |
 | Which mainboard? | any board that runs Klipper today. It keeps motion, the bed and the endstops | no mainboard change is needed for this way: the eight docks never touch it |
 
@@ -58,7 +58,7 @@ the machine around it. Check them before you buy nine boards.
   before you buy an adapter: if it has one, add no adapter. Its Klipper config
   keeps working, and the package's one include line is the only addition.
 - **A new build.** Prefer a mainboard with a CAN port, then no adapter is needed.
-  A board without one needs the adapter, or the bridge build on one dock board.
+  A board without one needs the adapter.
 - **The node count.** The host runs ten MCUs: the mainboard, eight dock boards
   and the carriage. On a small host that is the number to check. Nothing here
   measures host load.
@@ -178,10 +178,6 @@ instead of two:
 - `Optimize stepper code for step on both edges`
 - GPIO at startup: leave **Not set**
 
-If your mainboard has no CAN port and you use no adapter, one board can take the
-**USB to CAN bus bridge** build instead: CAN RX `gpio4`, TX `gpio5`. That board
-is then the source end and keeps its terminator on.
-
 ### Flashing a Tool-Lite
 
 The boards ship with Katapult, so Klipper goes on over a Type-C **data** cable.
@@ -200,7 +196,7 @@ Do this for each board, one at a time:
 
 The UUID does not change when Klipper replaces Katapult, so one scan per board
 is enough. Mellow's own page flashes this board over the XT30 CAN cable, from a
-UTOC-1 or a bridge board: `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -i can0 -u <that board's UUID> -f ~/tool-lite-can.bin`.
+UTOC-1 or U2C: `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -i can0 -u <that board's UUID> -f ~/tool-lite-can.bin`.
 Use that when a board sits on the chain and a USB cable cannot reach it.
 
 If step 3 shows no `usb-katapult_...` line but the host shows a drive named
