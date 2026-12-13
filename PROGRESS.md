@@ -135,13 +135,11 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Tool-Lite Broad Pin and flash pages (13 Dec) also give: servo `io7`, 24 V probe
   header `io19`, endstops io16/17/20, fans io13/io14, LIS2DW 9/10/11/8; Katapult and
   Klipper share one CAN ID. The folder uses `io22`, which matches `wiring/README.md`.
-- Read back over the folder: CAN is a two-pin `L`/`H` terminal, not an XT30; a
-  bridge board keeps its 120 ohm jumper ON. No shipped file changed.
-- The board set was reachable from nowhere, so `README.md` now lists it under
-  reference guides and `docs/testers.md` says the three things that differ (no
-  `configure.py`, 24 V dock fans, probe on `toolhead:gpio22`). Link check: the
-  8 Mellow and Klipper URLs in the folder answer 200, no relative links, 15
-  distinct headings.
+- Read back over the folder: CAN is a two-pin `L`/`H` terminal, not an XT30; a bridge
+  board keeps its 120 ohm jumper ON.
+- The board set was reachable from nowhere, so `README.md` lists it under reference
+  guides and `docs/testers.md` gives the three differences. Link check: the 8 Mellow and
+  Klipper URLs answer 200, no relative links.
 - The board set now loads in virtual Klipper (WSL2 Ubuntu, Klipper `e6c3e65`):
   `board-sets/mellow-micro4-x4/prepare_virtual.py` writes test copies plus
   `micro4.test`, and the run passes with six MCUs. Each rear board reports
@@ -286,6 +284,8 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Choice tables on `README.md`, `docs/testers.md`, `docs/start.md`, `mcu/README.md`,
   `wiring/README.md`, the Micro 4 intro, `docs/glossary.md` and `docs/files.md` now say four
   ways. NOT verified: no virtual load, no hardware, `_TCH_POWER_STATUS` still prints 120 W.
+- User note 13 Dec: the chain is parallel, not series, so the 120 Ω goes at two places only -
+  source and last board. `wiring/README.md` and the x9 page now say so.
 - The x9 page opens with what the machine must give you (user note, 13 Dec): existing CAN, or
   a UTOC-1/U2C, or the bridge build; the host and a free USB port; any Klipper mainboard, with no
   change; the ten-MCU count. A prebuilt printer keeps its stock board.
