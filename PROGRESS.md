@@ -295,4 +295,4 @@ Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is
 Every layout, answer and board-set page agree; all 108 cases load with the macros and the heat
 queue. What no simulation covers, and what a tester must do: heat, motion, CAN and terminators,
 fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
-`--heater-board own` writes nothing: it needs the builder's own board list. No tester has reported.
+`--heater-board own` writes nothing: it needs the builder's own board list. No tester has reported. The order was walked on 13 Dec from unboxing to a first print for all four builds: eleven missing steps or pages, listed in `Virtual Testing/KNOWN_LIMITS_ISSUES.md` section 5; each is a step with no page, not a wrong instruction.
