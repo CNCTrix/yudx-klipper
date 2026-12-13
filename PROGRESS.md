@@ -120,6 +120,12 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   that board uses the same pair, and `gpio22` is the board's high-voltage input
   while `gpio19` is the probe input. The folder now gives `gpio19` for the bare
   Omron switch and names the one place `wiring/README.md` disagrees.
+- The Micro 4 wiring diagram (13 Dec) confirmed every other pin in the folder:
+  heater 20/21, thermistor 28/29, fan 16/17, `FAN2` always on, RGB 11, laser 10,
+  `120Ω` jumper by `BOOT`, CAN L/H on the edge, endstop ports on 12/13/14/15. It
+  also showed that Mellow's own two tables disagree on the probe pair (18 as
+  probe or 19 as probe), so the folder tells the tester to start at `gpio18`
+  and check with `QUERY_PROBE`.
 
 ## Exact next step
 

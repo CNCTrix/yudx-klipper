@@ -113,8 +113,9 @@ Tool-Lite.
   to the Tool-Lite at the far end.
 - 120 Ω **on** at the two physical ends only: the source, and the Tool-Lite.
   On the Tool-Lite it is a 2-pin header with a **jumper cap**, not a DIP switch:
-  the cap connects the resistor, taking it off disconnects it. Power off before
-  you move the cap. **Off** on all four Micro 4 boards.
+  the cap connects the resistor, taking it off disconnects it. On the Micro 4 it
+  is the 2-pin header marked `120Ω`, next to the `BOOT` button. Power off before
+  you move either one. **Off** on all four Micro 4 boards.
 - Power-off check across CAN H and CAN L with everything connected: about
   **60 Ω**. One 120 Ω reads 120 Ω; three or more read below 60 Ω.
 - Run power to each board from the busbar. Do not carry 24 V through the CAN
@@ -151,8 +152,11 @@ The two dock-switch pins are also the `DIAG` pins of drivers 3 and 0. Leave the
 `DIAG` jumpers **off** on every Micro 4, or the switch input is held by the
 driver.
 
-Unused on each Micro 4: the four TMC2209 drivers and their motors, `PWM1`
-(`GPIO10`), `PROBE` (`GPIO18`) and `SERVO` (`GPIO19`). Do not configure them.
+`FAN2` has no control pin. It is always on while the board has 24 V, so keep a
+board-cooling fan on it.
+
+Unused on each Micro 4: the four TMC2209 drivers and their motors, `LASER`
+(`GPIO10`) and the `BOOT` button. Do not configure them.
 
 Board order on the chain, and the hotends it owns:
 
@@ -176,15 +180,23 @@ for the Fly Lite, except for the probe pin, which is called out below.
 | E-MOT `UART` | `gpio25` | `uart_pin` in `[tmc2209 extruder]` |
 | `FAN0`, part cooling | `gpio13` | `[fan]` |
 | `FAN1`, heat break | `gpio14` | `[fan_generic hotend_fan]` |
-| Probe input | `gpio19` | `[probe]`, NC switch, `^`, no `!` |
+| Probe input | `gpio18`, or `gpio19` | `[probe]`, NC switch, `^`, no `!`; both sit on the BLTouch header |
 | `HV-IN` input | `gpio22` | not for a bare switch; it is the high-voltage input |
 
-Mellow calls `gpio19` the probe input and `gpio22` the **high-voltage** input,
-which has a divider in front of it. A bare Omron switch to ground belongs on
-`gpio19`. The package's `wiring/README.md` names `io22` for the probe, so this
-is the one pin where this board set and the shipped page disagree. Use `gpio19`
-unless your own test says otherwise, and confirm with `QUERY_PROBE` before the
-first `G28`.
+This pair is the one place Mellow's pages disagree. The BL-Touch table names
+`gpio18` as the **probe signal** and `gpio19` as the **servo**; the summary table
+calls `gpio19` the probe input. The board's own wiring diagram shows one 5-pin
+BLTouch header holding both: `GPIO18`, `GND`, `GPIO19`, `5 V`, `GND`. So both
+work as a plain input; only one is the intended probe pin.
+
+Do this at commissioning:
+
+1. Set `[probe] pin: ^toolhead:gpio18` and run `QUERY_PROBE`.
+2. Press the switch by hand. The state must change.
+3. If it does not, move the wire to `gpio19` and repeat.
+
+Do not use `gpio22`: Mellow calls it the high-voltage input, and it has a
+divider in front of it.
 
 Keep the NC contact: an open wire then reads as triggered, which stops the
 machine instead of driving the nozzle into the bed.
