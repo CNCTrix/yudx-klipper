@@ -256,7 +256,11 @@ python configure.py --from-config "Printer Config Converter/inspection/machine.j
 
 The first command writes `MACHINE_INVENTORY.txt`: kinematics, AB or four-motor
 XY, Z motors, dock style, exactly which sections the changer replaces, and
-anything that stops the job. The conversion is refused when it would remove a
+anything that stops the job. If the folder also holds the `manifest.json` from
+the generator, the same report starts with **From the machine generator (bundle
+handoff)**: the machine it describes, what that bundle already covers, what this
+package adds, whether there is anything to remove, where the docks park, and
+what is still to get for the changer. The conversion is refused when it would remove a
 stepper with the stock toolhead board. Full page:
 [Start from the config you already have](bring-your-own-config.md).
 

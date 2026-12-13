@@ -319,6 +319,44 @@ def probe_name(sections):
     return None
 
 
+def bundle_facts(base):
+    """What a sibling manifest.json says the machine generator chose.
+
+    yudx-config-gen writes manifest.json beside printer.cfg. Reading it turns the
+    intake into the hand-off the user asked for: what the bundle already covers,
+    what this package adds, and what to remove or buy next.
+    """
+    path = Path(base) / "manifest.json"
+    if not path.is_file():
+        return None
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    selection = document.get("selection")
+    if not isinstance(selection, dict):
+        return None
+    changer = selection.get("changer") if isinstance(selection.get("changer"), dict) else None
+    return {
+        "generator": str(document.get("generator_version") or "unknown"),
+        "klipper": (document.get("provenance") or {}).get("klipper"),
+        "machine": (
+            selection.get("machine_id")
+            if isinstance(selection.get("machine_id"), str)
+            else selection.get("machine")
+            if isinstance(selection.get("machine"), str)
+            else None
+        ),
+        "printer": selection.get("printer"),
+        "xy_drive": selection.get("xy_drive"),
+        "z_motors": selection.get("z_motors"),
+        "board": selection.get("board"),
+        "build_area_mm": selection.get("build_area_mm") or {},
+        "changer": changer,
+        "changer_dock_row": (changer or {}).get("dock_row") or {},
+    }
+
+
 def analyse(source):
     data = read_sections(source)
     sections = data["sections"]
@@ -432,6 +470,7 @@ def analyse(source):
     return {
         "source": str(source),
         "base": str(data["base"]),
+        "bundle": bundle_facts(data["base"]),
         "files": [str(path) for path in data["files"]],
         "kinematics": kinematics,
         "kinematics_klipper": klipper_name,
@@ -538,6 +577,42 @@ def write_report(data):
             "mcu" if mcu == "mcu" else "mcu " + mcu,
             ids.get("serial", "n/a"), ids.get("canbus_uuid", "n/a")))
     add("  (identifiers are reported as set or placeholder, never by value)")
+    bundle = data.get("bundle")
+    if bundle:
+        area = bundle.get("build_area_mm") or {}
+        row = bundle.get("changer_dock_row") or {}
+        add("")
+        add("From the machine generator (bundle handoff)")
+        add("  generator:      {}  (Klipper {})".format(
+            bundle.get("generator"), (bundle.get("klipper") or "not recorded")[:12]))
+        add("  printer:        {}".format(bundle.get("machine") or "custom build"))
+        add("  shape:          {} {}, {} Z motors".format(
+            bundle.get("printer") or "?",
+            (bundle.get("xy_drive") or "ab").upper(),
+            bundle.get("z_motors") or "?"))
+        add("  build area:     {} x {} x {} mm".format(
+            area.get("x"), area.get("y"), area.get("z")))
+        add("  mainboard:      {}".format(bundle.get("board") or "not recorded"))
+        if bundle.get("changer"):
+            add("  changer:        included: {} hotends at {:g} mm pitch, {:g} mm row".format(
+                row.get("tools"), float(row.get("pitch_mm") or 0),
+                float(row.get("row_mm") or 0)))
+        else:
+            add("  changer:        not included: this is a single-toolhead bundle")
+        add("  bundle covers:  mainboard, X/Y/Z motors, endstops, bed, frame geometry")
+        add("  package adds:   the extruder, the hotends, the probe, the part and "
+            "hotend fans, the docks and the tool macros")
+        if data["changer_found"]:
+            add("  remove:         nothing: keep the include, do not convert this copy")
+        else:
+            add("  remove:         the {} section(s) listed below, with "
+                "convert_config.py, which adds the include".format(len(data["removed"])))
+        add("  dock mounting:  {}".format(
+            "docks ride the Z-moving gantry (flying_gantry)"
+            if data["dock_style"] == "gantry" else
+            "docks bolt to the fixed frame (frame front top)"
+            if data["dock_style"] == "fixed" else
+            "not detectable: pass --dock-style gantry or fixed"))
     add("")
     add("What the changer replaces")
     if data["removed"]:
@@ -561,6 +636,15 @@ def write_report(data):
     add("What it keeps")
     add("  every stepper, carriage, endstop and motor section")
     add("  dock row and offsets: yours to measure (SET_DOCK_ROW)")
+    if bundle:
+        add("")
+        add("Still to get for the changer")
+        add("  rear heater board:  one Pulsar3D Hydra, or four Mellow Fly Micro 4 boards")
+        add("  carriage board:     one Mellow Fly Tool-Lite, or none with direct wiring")
+        add("  with the hotends:   the hotends, their fans, and the Omron probe on each")
+        add("  docks:              eight docks and their fans, in the mounting above")
+        add("  wiring and fuses:   see wiring/README.md")
+        add("  (the kit or the upstream bill of materials lists these; no prices here)")
     add("")
     add("Problems")
     if data["out_of_scope"]:

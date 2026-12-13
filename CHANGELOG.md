@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against `CNCTrix/yudx-config-gen`: no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R120 | 2026-12-13 | this entry | A generator bundle hands off to the builder: step 1 prints the machine, what the bundle covers, what to remove, where the docks go and what is still to get |
 
 ---
 
@@ -2548,3 +2549,23 @@ in place, once; a new test covers it. The docs also name
 
 132 unit tests pass. Not verified: no Klipper load of a merged copy, no
 hardware.
+
+## R120 — The generator hands off to the builder (`inspect_config.py`, `docs/`, 2026-12-13)
+
+Step 1 reads a `manifest.json` from `CNCTrix/yudx-config-gen` and prints one
+intermingled report, so the machine generator and this builder join without the
+user matching two documents by hand.
+
+| It prints | From |
+|---|---|
+| **From the machine generator (bundle handoff)**: the prebuilt record or `custom build`, frame shape, build area, mainboard | `selection.machine_id`, `printer`, `xy_drive`, `z_motors`, `build_area_mm`, `board` |
+| what the bundle covers, what the package adds | fixed: the generator writes no extruder, hotend, probe, dock or tool macro |
+| `remove: nothing` or the section list | whether the bundle already carries the include |
+| dock mounting | the dock style the intake found |
+| **Still to get for the changer** | the items this package owns: Hydra or four Micro 4 boards, Tool-Lite or direct wiring, the hotends with fans and probe, eight docks, wiring |
+
+The generator now records `selection.machine_id`, so the prebuilt record
+survives `--from-config` and appears in the handoff (462 tests there). A custom
+build prints `custom build`. 135 tests here.
+
+Not verified: no hardware, no Klipper load of a merged copy.

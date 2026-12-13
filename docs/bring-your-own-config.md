@@ -51,6 +51,25 @@ lists every fact it could not read — the dock style when there is no
 board ID that is not set, pins that name a board defined in another file — and
 what to do about each one.
 
+## If the folder came from the generator
+
+When `manifest.json` from [`CNCTrix/yudx-config-gen`](https://github.com/CNCTrix/yudx-config-gen)
+sits beside the config, step 1 adds one block to the inventory, so a generated
+machine leads straight into this builder instead of needing a second document:
+
+| Line it prints | What it tells you |
+|---|---|
+| `printer:` | the prebuilt record you chose, or `custom build` |
+| `shape:`, `build area:`, `mainboard:` | what the bundle already designed |
+| `changer:` | the eight-hotend row, or that the bundle is single-toolhead |
+| `bundle covers:` / `package adds:` | the split: the generator never writes an extruder, probe, dock or tool macro |
+| `remove:` | `nothing` when the include is already there, else the section list step 2 acts on |
+| `dock mounting:` | where the docks go, read from the frame shape |
+| **Still to get for the changer** | the rear heater board, the carriage board, the hotends with their fans and probe, the eight docks, the wiring |
+
+The block is also in `machine.json` under `bundle`, so a later step can read the
+same facts. A bundle with the include needs step 2 skipped: keep it as it is.
+
 ## Step 2 — convert, with a guard
 
 ```bash

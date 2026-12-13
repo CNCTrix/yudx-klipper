@@ -205,17 +205,12 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   what was true on their date.
 - Then narrowed to **one offered name**, as asked: the command line says
   `tool-lite`, Mellow's own name, in `--help`, `--list-builds`, the pin-help
-  text, the BUILD_SHEET echo and the board table key (`tool_lite` in
-  `machines/boards.json`). `flylite`, `fly_lite` and `can` still run and write
-  the same copy, but no page or message offers them any more; only one line says
-  the old spelling still works. `--list-builds` now prints `tool-lite` for B and
-  C. 132 tests pass.
-- Test 3 on a known printer passes too: `sv08_check.py` loads this set into the
-  stock SV08 snapshot (Test 1 machine replaced by the real SV08 config). It
-  found the stock file does not load on mainline Klipper: main_led
-  `cycle_time: 5` (cap 3.0), `max_accel_to_decel` (removed 2022),
-  `[z_offset_calibration]` and `[gcode_shell_command get_ip]` (Sovol and
-  Moonraker plugins). The script drops those plus `extra_mcu` and its sections.
+  text, the BUILD_SHEET echo and the board table key. `flylite`, `fly_lite` and
+  `can` still run and write the same copy; one line says the old spelling works.
+- Test 3 passes too: `sv08_check.py` loads this set into the SV08 snapshot and
+  drops the stock keys mainline Klipper rejects (`cycle_time: 5`,
+  `max_accel_to_decel`, `[z_offset_calibration]`, `[gcode_shell_command get_ip]`)
+  plus `extra_mcu` and its sections.
 
 ## 2026-12-13 names of printers and boards taken out of the guidance
 
@@ -237,8 +232,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - The test fixtures under `Virtual Testing/examples/` keep their folder names:
   they are provenance for real stock files, listed in `examples/SOURCES.md`.
   The issue form placeholder no longer names a printer.
-- Link and anchor check: 0 problems. 132 unit tests pass. CI runs the renamed
-  board-set script, so a wrong path fails the push.
+- Link and anchor check: 0 problems; CI runs the renamed board-set script.
 
 ## 2026-12-13 no machine in the repo; a glossary of every name
 
@@ -274,17 +268,21 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   pin open with a warning instead of stopping the run, and a missing include is
   `stop: an include file is missing` instead of `ready`. Checked with real generated bundles (direct and
   EBB36 CAN) and 5 new tests; 131 pass. No hardware, no real Klipper run.
-- Built: `CNCTrix/yudx-config-gen` (from `8699f0f`): the machine side and
-  questionnaire stay, the single-toolhead choices become the eight-tool changer.
-  It includes this repo, which owns all changer hardware (13 Dec).
+- Built: `CNCTrix/yudx-config-gen`: the machine side and questionnaire stay, the
+  single-toolhead choices become the eight-tool changer, and it includes this
+  repo, which owns all changer hardware.
 
-## 2026-12-13 cross-repo check with yudx-config-gen (R119)
+## 2026-12-13 the generator hands off to the builder (R119, R120)
 
-- Three changer bundles (flying gantry AB, moving bed AB, AWD) and one
-  single-toolhead bundle: no section or macro overlap with `toolchanger/*.cfg`,
-  one include line, and the converter then leaves no conflicts.
-- Fault fixed: converting a copy that already had the include commented it and
-  added nothing back. It is kept once now, with a test. 132 tests pass.
+- Cross-repo check: three changer bundles and one single-toolhead bundle share
+  no section or macro, one include line; a copy that already had the include
+  keeps it once.
+- `inspect_config.py` reads a bundle's `manifest.json`: the inventory gains
+  **From the machine generator** (machine or custom build, shape, area, board,
+  changer row), what the bundle covers, what the package adds, `remove: nothing`
+  against the section list, the dock mounting, and **Still to get**.
+- `yudx-config-gen` records `selection.machine_id`, so the prebuilt record
+  survives a manifest round trip (462 tests there; 135 here).
 
 ## Exact next step
 
@@ -295,5 +293,7 @@ third layout still has to be described on every page that lists the choices
 validation form (#7 no longer takes reports). No tester has reported yet. With a
 Linux/Docker host, also run Test 2 (`DOCKER_UI.md`); decide whether to enable
 GitHub Pages for `docs/`. Change this repo only from verified logs.
+
+
 
 

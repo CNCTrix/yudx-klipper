@@ -194,6 +194,82 @@ step_pin: EBBCan:gpio9
         self.assertIn("[include toolchanger/*.cfg]", text)
 
 
+class BundleHandoffTests(unittest.TestCase):
+    """The intake reads a generator's manifest.json and says what is left."""
+
+    CONFIG = """[mcu]
+serial: /dev/serial/by-id/usb-Klipper_stm32f446xx_1234-if00
+
+[printer]
+kinematics: corexy
+
+[stepper_x]
+step_pin: PA0
+position_max: 350
+
+[stepper_y]
+step_pin: PA1
+position_max: 350
+
+[stepper_z]
+step_pin: PA2
+position_max: 300
+
+[quad_gantry_level]
+gantry_corners: -60,-10
+"""
+
+    def report(self, config, changer=None, machine="sovol-sv08"):
+        manifest = {
+            "schema_version": 1,
+            "generator_version": "0.1.0",
+            "provenance": {"klipper": "e6c3e65fd583f2759f60dbec20a559e45d08fbd3"},
+            "selection": {
+                "printer": "flying_gantry",
+                "machine_id": machine,
+                "xy_drive": "ab",
+                "z_motors": 4,
+                "board": "mellow_flyboard_407zg",
+                "build_area_mm": {"x": "350", "y": "350", "z": "310"},
+                "changer": changer,
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "printer.cfg").write_text(config, encoding="utf-8")
+            (base / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            data = inspect_config.analyse(base / "printer.cfg")
+            return data, inspect_config.write_report(data)
+
+    def test_a_bundle_says_what_it_covers_and_what_is_still_to_get(self):
+        data, report = self.report(self.CONFIG)
+        self.assertEqual(data["bundle"]["machine"], "sovol-sv08")
+        self.assertIn("From the machine generator (bundle handoff)", report)
+        self.assertIn("sovol-sv08", report)
+        self.assertIn("not included: this is a single-toolhead bundle", report)
+        self.assertIn("convert_config.py", report)
+        self.assertIn("Still to get for the changer", report)
+        self.assertIn("eight docks", report)
+
+    def test_a_bundle_with_the_changer_says_to_remove_nothing(self):
+        data, report = self.report(
+            self.CONFIG + "\n[include toolchanger/*.cfg]\n",
+            changer={
+                "id": "yudx",
+                "include": "toolchanger/*.cfg",
+                "url": "https://github.com/CNCTrix/yudx-klipper",
+                "dock_row": {"pitch_mm": 40, "tools": 8, "row_mm": 280},
+            },
+        )
+        self.assertTrue(data["verdict"].startswith("stop: a changer"))
+        self.assertIn("included: 8 hotends at 40 mm pitch, 280 mm row", report)
+        self.assertIn("remove:         nothing: keep the include", report)
+
+    def test_a_bundle_from_a_custom_build_says_so(self):
+        _, report = self.report(self.CONFIG, machine=None)
+        self.assertIn("printer:        custom build", report)
+
+
 class ConflictTests(unittest.TestCase):
     def test_sections_and_includes_are_collected(self):
         with tempfile.TemporaryDirectory() as tmp:
