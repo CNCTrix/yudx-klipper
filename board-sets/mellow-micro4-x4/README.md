@@ -413,6 +413,40 @@ and `RESERVE_PINS_CAN=gpio4,gpio5`, which is the Micro 4 build in this page.
 What it does **not** prove: heating, PID, the 5 A fuse per board, the CAN chain,
 dock alignment or the latch. Those need the machine.
 
+### The same check on a known printer: the SV08
+
+Test 1 uses a pretend machine. This one loads the board set into the **stock
+Sovol SV08** config in `Virtual Testing/examples/sv08/` — the printer this
+package is tried on most often — with the Micro 4 boards in place of the Hydra
+and the Tool-Lite on the carriage.
+
+```bash
+python "board-sets/mellow-micro4-x4/prepare_virtual.py"
+python "board-sets/mellow-micro4-x4/sv08_check.py"
+cd ~/klipper
+~/klippy-env/bin/python scripts/test_klippy.py \
+    -d "$HOME/yudx-klipper/Virtual Testing/dict" \
+    "$HOME/yudx-klipper/board-sets/mellow-micro4-x4/generated/sv08/sv08_micro4.test" -v
+```
+
+It passes. The copy it writes is in `generated/sv08/`.
+
+The stock SV08 file does not load on mainline Klipper as it stands, and the
+script says what it changed. Four things belong to Sovol's fork, not Klipper:
+
+| In the stock file | Why it has to change |
+|---|---|
+| `[output_pin main_led]` `cycle_time: 5` | mainline caps `cycle_time` at 3.0 |
+| `max_accel_to_decel` in `[printer]` | removed from Klipper in 2022; use `minimum_cruise_ratio` |
+| `[z_offset_calibration]` | a Sovol plugin, not a Klipper section |
+| `[include get_ip.cfg]` | defines `[gcode_shell_command]`, a Moonraker plugin |
+
+The stock toolhead MCU `extra_mcu` and the sections that used it (`[adxl345]`,
+`[resonance_tester]`, `[probe]`, `[extruder]`, its `[fan]`) are removed too,
+because the package replaces them. That is what a real conversion does to this
+printer: the machine keeps its motion, bed and leveling, and the package brings
+the toolhead, the heaters and the probe.
+
 ## Before you power it on
 
 1. Power off. Check the 120 Ω jumpers: the source end on (a Micro 4 used as the

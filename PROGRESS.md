@@ -162,15 +162,22 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   `00_leds.cfg.example` now use `gpioNN`, and the page says why. This is the
   first fault the virtual check has caught in the board set; 130 unit tests
   still pass. Nothing has been built, flashed or run on hardware.
+- Test 3 on a known printer passes too: `sv08_check.py` loads this set into the
+  stock SV08 snapshot (Test 1 machine replaced by the real SV08 config). It
+  found the stock file does not load on mainline Klipper: main_led
+  `cycle_time: 5` (cap 3.0), `max_accel_to_decel` (removed 2022),
+  `[z_offset_calibration]` and `[gcode_shell_command get_ip]` (Sovol and
+  Moonraker plugins). The script drops those plus `extra_mcu` and its sections.
 
 ## Exact next step
 
-Test 3 against the stock SV08 snapshot with this board set is not done: it needs
-the stock toolhead MCU and the clashing sections trimmed first. Virtual Test 1
-for the board set passes. Validate on a real machine: `docs/first-change.md`, then `docs/validation.md`, reporting with the
-hardware validation form (#7 no longer takes reports). No tester has reported yet. With a Linux/Docker
-host, also run Test 2 (`DOCKER_UI.md`) and Test 3 (`REAL_PRINTER.md`); decide whether to enable GitHub
-Pages for `docs/`. Change this repo only from verified logs.
+Virtual Test 1 and the SV08 Test 3 both pass for the Micro 4 board set. Open: the
+third layout still has to be described on every page that lists the choices
+(user request, 13 Dec), then a real machine. Validate with
+`docs/first-change.md`, then `docs/validation.md`, reporting with the hardware
+validation form (#7 no longer takes reports). No tester has reported yet. With a
+Linux/Docker host, also run Test 2 (`DOCKER_UI.md`); decide whether to enable
+GitHub Pages for `docs/`. Change this repo only from verified logs.
 
 ## 2026-12-08 rule scope
 
@@ -183,11 +190,9 @@ Pages for `docs/`. Change this repo only from verified logs.
 - `HEAD` = `origin/main` = `284df39`, identical tree hash, 87 tracked files, no
   diff, no stash, one branch. The GitHub API reports the same commit and 87
   blobs, and spot-checked file hashes match.
-- The checkout does hold 274 extra files that `.gitignore` excludes: 189 under
-  `Printer Config Converter/converted/`, 25 in `my_printer/`, 14 in
-  `inspection/`, 16 generated under `Virtual Testing/`, 34 `variant_*.cfg`/
-  `.test` files, `__pycache__`, and 7 `.cloud-attachments`. They are local-only
-  by design, so GitHub does not back them up.
+- The checkout holds 274 untracked files that `.gitignore` excludes (converted/
+  `my_printer/`, `inspection/`, generated `Virtual Testing/` output, `.cloud-attachments`).
+  They are local-only by design, so GitHub does not back them up.
 
 ## 2026-12-08 working output archived
 
