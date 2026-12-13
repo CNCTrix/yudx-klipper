@@ -182,9 +182,8 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   behaviour changed. Link and anchor check: 0 problems. 132 tests pass.
   `CHANGELOG*.md` and `PROGRESS.md` keep their old wording, because they record
   what was true on their date.
-- Then narrowed to **one offered name**: the command line says `tool-lite` in `--help`,
-  `--list-builds`, the pin-help text, the BUILD_SHEET echo and the board table key;
-  `flylite`, `fly_lite` and `can` still run. One line says the old spelling works.
+- Then narrowed to **one offered name**: the command line says `tool-lite` everywhere, and
+  `flylite`, `fly_lite` and `can` still run; one line says the old spelling works.
 - Test 3 passes too: `sv08_check.py` loads this set into the SV08 snapshot and
   drops the stock keys mainline Klipper rejects (`cycle_time: 5`,
   `max_accel_to_decel`, `[z_offset_calibration]`, `[gcode_shell_command get_ip]`)
