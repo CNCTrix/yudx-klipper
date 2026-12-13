@@ -137,17 +137,13 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   step on both edges, GPIO startup `Not set`. The Tool-Lite is RX `1` / TX `0`, so
   two firmware files are needed. With no UTOC or mainboard CAN, one Micro 4 on
   bridge firmware can be the host's adapter and still heat its two hotends.
-- Mellow's flashing pages (13 Dec) add the steps the folder carries: Type-C data
-  cable, double-click reset for Katapult (blinking LED), `systemctl stop klipper`
-  first, `make -j4` to `out/klipper.bin`, four failure messages. Not run here.
-- Tool-Lite Broad Pin and flash pages (13 Dec) also give: probe `io22` (3.3 V,
-  BLTouch header), servo `io7`, 24 V probe header `io19`, endstops io16/17/20,
-  fans io13/io14, LIS2DW 9/10/11/8; the `120Ω` cap sits by the CAN terminal;
-  Katapult and Klipper share one CAN ID, so a UUID is not re-scanned after
-  flashing. The folder now uses `io22` again, which matches `wiring/README.md`.
-- Read back over the folder: the Micro 4 side of the CAN link is the two-pin
-  `L`/`H` terminal, not an XT30 (a lead runs to it), and a bridge board keeps its
-  120 ohm jumper ON. No shipped file changed.
+- Mellow's flashing pages (13 Dec) are the source of the folder's flash steps and
+  four failure messages. Not run here.
+- Tool-Lite Broad Pin and flash pages (13 Dec) also give: servo `io7`, 24 V probe
+  header `io19`, endstops io16/17/20, fans io13/io14, LIS2DW 9/10/11/8; Katapult and
+  Klipper share one CAN ID. The folder uses `io22`, which matches `wiring/README.md`.
+- Read back over the folder: CAN is a two-pin `L`/`H` terminal, not an XT30; a
+  bridge board keeps its 120 ohm jumper ON. No shipped file changed.
 - The board set was reachable from nowhere, so `README.md` now lists it under
   reference guides and `docs/testers.md` says the three things that differ (no
   `configure.py`, 24 V dock fans, probe on `toolhead:gpio22`). Link check: the
@@ -211,6 +207,12 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   drops the stock keys mainline Klipper rejects (`cycle_time: 5`,
   `max_accel_to_decel`, `[z_offset_calibration]`, `[gcode_shell_command get_ip]`)
   plus `extra_mcu` and its sections.
+- Three ways to heat the eight hotends are now stated on every page that lists the
+  choices (user direction, 13 Dec): your own heater outputs, one Hydra (one board to
+  flash, CAN or USB), or four Micro 4. Hydra is the worked example, not a need; the
+  set page gives what it buys (a 5 A fuse per pair) and what it costs (four boards,
+  24 V dock fans). Pages: `README.md`, `docs/testers.md`, `docs/start.md`,
+  `mcu/README.md`, `wiring/README.md`, the board-set page.
 
 ## 2026-12-13 names of printers and boards taken out of the guidance
 
@@ -290,10 +292,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 
 ## Exact next step
 
-Virtual Test 1 and the SV08 Test 3 both pass for the Micro 4 board set. Open: the
-third layout still has to be described on every page that lists the choices
-(user request, 13 Dec), then a real machine. Validate with
-`docs/first-change.md`, then `docs/validation.md`, reporting with the hardware
-validation form (#7 no longer takes reports). No tester has reported yet. With a
-Linux/Docker host, also run Test 2 (`DOCKER_UI.md`); decide whether to enable
-GitHub Pages for `docs/`. Change this repo only from verified logs.
+All three heater layouts are stated on every page that lists them, and both virtual
+checks pass. Next is a real machine: `docs/first-change.md`, then `docs/validation.md`,
+reporting with the hardware validation form. No tester has reported yet. With a
+Linux/Docker host, run Test 2 (`DOCKER_UI.md`); decide whether to enable GitHub Pages.

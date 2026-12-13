@@ -26,16 +26,26 @@ option. Every revision is recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## The layouts you can build
 
-Two choices, independent of each other. Every page works for all six
+Two questions, independent of each other. Every page works for all six
 combinations; only the `[mcu]` blocks, the heater and fan pins, the dock fan
 voltage and the dock LEDs change.
 
-| Choice | Option | Detail |
-|---|---|---|
-| **What heats the eight hotends** | one Pulsar3D Hydra — the shipped build, 8 heaters on one board | [wiring/README.md](wiring/README.md), [mcu/README.md](mcu/README.md) |
-| | four Mellow Fly Micro 4 boards, two hotends each | [board-sets/mellow-micro4-x4](board-sets/mellow-micro4-x4/README.md) |
-| **What sits on the carriage** | Mellow Fly Tool-Lite CAN — the board the shipped pins are written for. The KF version is the same board with screw terminals | [the pin map](wiring/README.md#the-toolhead-board-fly-tool-lite-or-none) |
-| | nothing — direct umbilical to the printer mainboard | [direct.cfg.example](mcu/direct.cfg.example) |
+**What heats the eight hotends.** There are three ways, and the macros do not
+care which: they ask for `[extruderN]` and `[dock_fan_tN]`, not for a board. The
+shipped files use the Hydra as the worked example, nothing more.
+
+| Way | Boards to flash | Heater power | Read |
+|---|---|---|---|
+| **Your own design** — your own heater outputs, wired and configured by you | whatever you already use | yours | [mcu/README.md](mcu/README.md) |
+| **One Pulsar3D Hydra** — 8 heaters, 8 thermistors, 8 dock fans and 8 LEDs on one board, on CAN or USB | one | one 5 A heater fuse for all eight, about 120 W, so heat-ups stagger | [wiring/README.md](wiring/README.md) |
+| **Four Mellow Fly Micro 4 boards** — two hotends each, 24 V dock fans, 5 A heater fuse per board | four, or three plus a USB-to-CAN bridge | about 100 W per pair, so each pair can heat together | [board-sets/mellow-micro4-x4](board-sets/mellow-micro4-x4/README.md) |
+
+**What sits on the carriage.**
+
+| Option | Detail |
+|---|---|
+| Mellow Fly Tool-Lite CAN — the board the shipped pins are written for. The KF version is the same board with screw terminals | [the pin map](wiring/README.md#the-toolhead-board-fly-tool-lite-or-none) |
+| nothing — direct umbilical to the printer mainboard | [direct.cfg.example](mcu/direct.cfg.example) |
 
 The macros, the dock row, the nozzle offsets and the twelve steps below are the
 same in every combination. The four-board set does not use `configure.py`; read

@@ -79,12 +79,14 @@ you may not need to flash them again: leave a board alone if it already matches.
 Two choices are yours, and the pages above are written for one of each. Check
 yours before step 2, because both change the wiring page you follow.
 
-**1. What heats the eight hotends.**
+**1. What heats the eight hotends.** Three answers. Any of them works, because
+the macros look for `[extruderN]` and `[dock_fan_tN]`, not for a board.
 
 | Rear board | What it is | Read |
 |---|---|---|
-| **One Pulsar3D Hydra** (shipped) | eight heaters, eight thermistors, eight dock fans and the controller fan on one board; 5 V dock fans; one LED per dock | [Wiring](../wiring/README.md), this page as written |
-| **Four Mellow Fly Micro 4 boards** | two hotends per board, 24 V dock fans, two LEDs chained per board, no controller fan | [4 × Mellow Fly Micro 4](../board-sets/mellow-micro4-x4/README.md) |
+| **Your own heater control** | any board or boards that give eight heater outputs and eight thermistor inputs; you write the `[mcu]` blocks and the pins | [MCU options](../mcu/README.md) |
+| **One Pulsar3D Hydra** (the shipped example) | eight heaters, eight thermistors, eight dock fans and the controller fan on one board; 5 V dock fans; one LED per dock; one board to flash, on CAN or USB | [Wiring](../wiring/README.md), this page as written |
+| **Four Mellow Fly Micro 4 boards** | two hotends per board, 24 V dock fans, two LEDs chained per board, no controller fan; four boards to flash, one 5 A heater fuse each | [4 × Mellow Fly Micro 4](../board-sets/mellow-micro4-x4/README.md) |
 
 **2. What sits on the carriage.**
 

@@ -16,8 +16,14 @@ the reasoning behind them, and a real build is what will correct them.
 
 ## How the printer can be wired
 
-Two choices decide the layout, and they are independent of each other:
+Three choices decide the layout, and they are independent of each other:
 
+- **What heats the eight hotends.** Three answers: your own heater outputs, one
+  Pulsar3D Hydra (the shipped files; one board to flash, on CAN or USB), or
+  four Mellow Fly Micro 4 boards, two hotends each, in
+  [the board set](../board-sets/mellow-micro4-x4/README.md). The three schemes
+  below work for all of them; only the `[mcu]` blocks, the heater and fan pins
+  and the dock fan voltage change.
 - **Where the moving toolhead's wires go.** Either straight down the umbilical
   to the printer mainboard, which is what the stock YUDX does, or to a Mellow
   board on the toolhead that carries its own MCU and is reached over CAN

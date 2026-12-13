@@ -58,9 +58,11 @@ Two more choices sit beside the build letter, and neither changes it:
 - **The carriage board.** A **Mellow Fly Tool-Lite**, or none at all on the
   direct umbilical — both are described in
   [Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none).
-- **What heats the hotends.** One Pulsar3D Hydra, which every build above
-  assumes, or four Mellow Fly Micro 4 boards, two hotends each, in
+- **What heats the hotends.** Three ways, and the build letter stays the same:
+  your own heater outputs, one Pulsar3D Hydra (one board to flash, CAN or USB),
+  or four Mellow Fly Micro 4 boards, two hotends each, in
   [the alternative rear board set](../board-sets/mellow-micro4-x4/README.md).
+  The Hydra is the worked example in the shipped files, not a requirement.
 
 | Build | Carriage board | Hydra | Adapter the buses need | Firmware builds |
 |---|---|---|---|---|

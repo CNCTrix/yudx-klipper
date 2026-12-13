@@ -1,8 +1,14 @@
 # 4 × Mellow Fly Micro 4 — alternative rear board set
 
-This folder is an **option**. The package ships with one Pulsar3D Hydra, which
-holds all eight heaters. This set replaces that one board with four Mellow Fly
-Micro 4 V1.0 boards at the rear of the frame, two hotends each.
+This folder is the **third way** to heat the eight hotends. The other two are
+your own heater outputs, and one Pulsar3D Hydra, which holds all eight heaters
+on one board and is the easiest to flash — one board, CAN or USB. This set
+replaces that one board with four Mellow Fly Micro 4 V1.0 boards at the rear of
+the frame, two hotends each.
+
+Why choose it: each board has its own 5 A heater fuse, about 100 W per pair, so
+a pair can heat together instead of all eight sharing one fuse. Why not: four
+boards to build, flash and record an ID for, and 24 V dock fans.
 
 Nothing else in the package changes. The same `toolchanger/` files, macros, dock
 rows, offsets and docs are used. Only the rear board, its pins and its dock fans
