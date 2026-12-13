@@ -272,16 +272,14 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - `prepare_layouts.py --scenarios` writes the 48 cases of `Virtual Testing/scenarios.py`: the
   nine answers that change a copy, pairwise, each with its own machine shape. 48 of 48 load in WSL2
   `e6c3e65`, exit 0, no warnings; `--matrix` (60), baseline and 8 variants pass; 153 tests.
-- The Micro 4 page now says how to use the first board as the CAN bridge: `canbus_uuid` like any
-  node, no `/dev/serial/by-id`, Klipper 0.12.0+, kernel 6.6+, and `allow-hotplug` for a reset.
+- The Micro 4 page says how to use the first board as the CAN bridge (`canbus_uuid`, Klipper 0.12.0+, kernel 6.6+).
 - Faults fixed: a USB carriage board on a CAN Hydra was written as `canbus_uuid: /dev/serial/...`;
   a mainboard table filled carriage pins (`PA8` on an RP2040); `[multi_pin]` came after `[fan]`;
   the Tool-Lite table used `io13`/`io14`/`io22`; the test mainboard shared PE2/PE3/PE5/PD4.
 - R126 repaired the copies that still named a board they do not have: the micro4 and x9 files
   said "Hydra" in 01/02/03/06/07, the sheet said "Hydra bus: USB", and `_TCH_POWER_STATUS` and
   the scheduler comments quoted the Hydra's 120 W. `SET_TOOL_LED` reads `led_layout`
-  (`per_dock`, `two_in_series`, `none`), so the Micro 4 LEDs light and the x9 says
-  it has none. The names state the LED wiring, not a pair of docks.
+  (`per_dock`, `two_in_series`, `none`), so the Micro 4 LEDs light and the x9 says it has none.
 - Neither board-set page nor `docs/testers.md` says "do not run configure.py" now; both give
   the `--heater-board` command. Link and anchor check: 0 problems over 35 files.
 - R127 gives each dock a saved LED colour (`SET_TOOL_LED ... SAVE=1`, restored by
