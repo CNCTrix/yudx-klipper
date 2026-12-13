@@ -75,13 +75,13 @@ one.
 
 The letters are combinations, not products. Any CAN board on the carriage does
 the job of B or C and any USB board the job of D; the adapter column is
-whatever your host and boards need. The Mellow Fly Lite and the UTOC-1/U2C are
+whatever your host and boards need. The Mellow Fly Tool-Lite and the UTOC-1/U2C are
 the parts this repository is built around, not requirements.
 
 Two more choices sit beside the build letter, and neither changes it:
 
-- **The carriage board.** A **Mellow Fly Tool-Lite** (Mellow also writes it Fly
-  Lite), or none at all on the direct umbilical — both are described in
+- **The carriage board.** A **Mellow Fly Tool-Lite**, or none at all on the
+  direct umbilical — both are described in
   [Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none).
 - **What heats the hotends.** One Pulsar3D Hydra, which every build above
   assumes, or four Mellow Fly Micro 4 boards, two hotends each, in
@@ -90,8 +90,8 @@ Two more choices sit beside the build letter, and neither changes it:
 | Build | Carriage board | Hydra | Adapter the buses need | Firmware builds |
 |---|---|---|---|---|
 | **A. Direct** | none - YUDX extruder wired to the mainboard | CAN | one CAN adapter for the Hydra (UTOC-1 or U2C, for example) | mainboard, Hydra |
-| **B. All CAN** | a CAN board on the carriage (the Fly Lite here) | CAN | one CAN adapter that can also power the carriage board (a UTOC-1 does) | mainboard, Hydra, that board |
-| **C. Carriage CAN, Hydra USB** | a CAN board on the carriage (the Fly Lite here) | USB | one CAN adapter for the carriage board only (a U2C does) | mainboard, Hydra, that board |
+| **B. All CAN** | a CAN board on the carriage (the Tool-Lite here) | CAN | one CAN adapter that can also power the carriage board (a UTOC-1 does) | mainboard, Hydra, that board |
+| **C. Carriage CAN, Hydra USB** | a CAN board on the carriage (the Tool-Lite here) | USB | one CAN adapter for the carriage board only (a U2C does) | mainboard, Hydra, that board |
 | **D. All USB** | a USB board on the carriage | USB | none | mainboard, Hydra, that board |
 
 `--toolhead-board tool-lite` names Mellow's board, and `--toolhead-board can` is
@@ -258,7 +258,7 @@ Re-run with --pin NAME=VALUE for each one, then install.
 ```
 
 Seven pins, once. On build A they are mainboard pins (`PA0`, `PE5`, ...); on
-builds B and C they are the carriage board's (`toolhead:gpio22` on a Fly Lite);
+builds B and C they are the carriage board's (`toolhead:gpio22` on a Tool-Lite);
 on build D they belong to the USB board you fitted.
 
 Most of the time you do not type them at all: `--mainboard btt_octopus` fills

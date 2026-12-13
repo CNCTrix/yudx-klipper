@@ -16,7 +16,7 @@
     "role": "mainboard"
   },
   "tool_lite": {
-    "label": "Mellow Fly Tool-Lite CAN (carriage board; Mellow also writes it Fly Lite)",
+    "label": "Mellow Fly Tool-Lite CAN (carriage board, RP2040)",
     "fans": 2,
     "source": "wiring/README.md, the pinout taken from Mellow's TOOL-LITE-CAN pin page.",
     "pins": {

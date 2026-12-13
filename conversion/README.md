@@ -11,12 +11,12 @@ actually makes to their own config.
 
 ## The two possible end states
 
-| | Direct wiring (stock YUDX style) | With Mellow Fly Lite |
+| | Direct wiring (stock YUDX style) | With Mellow Fly Tool-Lite |
 |---|---|---|
 | Toolhead MCU | None | `[mcu toolhead]` (RP2040) |
-| Extruder stepper, fans, Z probe | Wired to printer mainboard | Wired to Fly Lite |
+| Extruder stepper, fans, Z probe | Wired to printer mainboard | Wired to Tool-Lite |
 | Hotend heaters / thermistors | Hydra docks | Hydra docks |
-| Final MCU count | Mainboard + Hydra | Mainboard + Hydra + Fly Lite |
+| Final MCU count | Mainboard + Hydra | Mainboard + Hydra + Tool-Lite |
 
 The factory toolhead board of a donor printer is **removed** in both cases. Do
 not leave its `[mcu ...]` section or its pin references in the final config.
@@ -80,7 +80,7 @@ Keep:
 - UI/LED/display sections that do not belong to the removed toolhead
 
 If a kept section uses a pin from the removed toolhead MCU (for example an
-ADXL345 `cs_pin:`), either re-pin it to the mainboard/Fly Lite or remove that
+ADXL345 `cs_pin:`), either re-pin it to the mainboard/Tool-Lite or remove that
 section. It will not survive as-is.
 
 ## Step 2 — Install the package
@@ -89,7 +89,7 @@ section. It will not survive as-is.
 2. Add `[include toolchanger/*.cfg]` to `printer.cfg`.
 3. Copy the `[mcu]` blocks from the chosen example in `mcu/` into
    `toolchanger/00_config.cfg`. Keep exactly one `[mcu Hydra]` and, for the
-   Fly Lite option, one `[mcu toolhead]`.
+   Tool-Lite option, one `[mcu toolhead]`.
 4. Replace every `__PLACEHOLDER__` with real pins, UUIDs or USB paths. Record
    them in a note.
 
@@ -124,16 +124,16 @@ Set, then verify on the real machine:
 
 Follow `wiring/README.md` for:
 
-- The three schemes: A stock direct wiring, B Fly Lite with the UTOC-1, C USB
+- The three schemes: A stock direct wiring, B Tool-Lite with the UTOC-1, C USB
   and power — and which boards each one connects
-- 24 V distribution to the Hydra and, if fitted, the Fly Lite, with the fusing
+- 24 V distribution to the Hydra and, if fitted, the Tool-Lite, with the fusing
   and the one-ground-reference rule
-- USB wiring, or UTOC/U2C CAN bus wiring with the 60 Ω termination check
+- USB wiring, or UTOC-1/U2C CAN bus wiring with the 60 Ω termination check
 - The Hydra CAN header pinout (`CH`, `CL`, `+24V`, `GND`)
-- Fly Lite pin map, the fact that its `+24V` CAN pin order differs from UTOC, and
-  one section per board (mainboard, extruder head, Hydra, Fly Lite, U2C, UTOC-1)
+- Tool-Lite pin map, the fact that its `+24V` CAN pin order differs from UTOC-1, and
+  one section per board (mainboard, extruder head, Hydra, Tool-Lite, U2C, UTOC-1)
 
-Flash the mainboard and Hydra with the interface you chose; flash the Fly Lite
+Flash the mainboard and Hydra with the interface you chose; flash the Tool-Lite
 only if it is fitted. Do not reflash a board whose firmware already matches.
 
 ## Step 5 — First power-on and commissioning

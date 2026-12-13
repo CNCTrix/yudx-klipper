@@ -9,7 +9,7 @@ It copies every toolchanger/*.cfg into "Virtual Testing/generated/" and applies
 test-only substitutions:
 
   * CAN MCUs become /dev/null serial MCUs (batch mode uses data dictionaries)
-  * toolhead pin placeholders become real Fly Lite RP2040 pin names
+  * toolhead pin placeholders become real Tool-Lite RP2040 pin names
   * save_variables goes to /tmp
   * delayed_gcode blocks become plain macros, so a test can call the heater
     scheduler and the state restore directly (the harness never advances the

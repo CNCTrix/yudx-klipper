@@ -10,7 +10,7 @@ with their respective authors.
   `01_core.cfg` is derived from. The mechanical build lives there too: STLs,
   bill of materials, CAD, CNC parts and the assembly instruction PDF. GPL-3.0.
   https://github.com/dumplinglab/YUDX-tool-changer
-- **Mellow** — Mellow Fly Lite CAN toolhead board, the example toolhead
+- **Mellow** — Mellow Fly Tool-Lite CAN toolhead board, the example toolhead
   board for this package and the only one that fits the YUDX rear access
   under the cover.
   https://github.com/Mellow-3D

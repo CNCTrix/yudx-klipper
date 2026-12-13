@@ -3,7 +3,7 @@
 #  Copy these [mcu] blocks into toolchanger/00_config.cfg, replacing the
 #  default CAN blocks there. Do not leave duplicate [mcu] sections.
 #
-#  Not for the Fly Lite — use canbus.cfg.example for it.
+#  Not for the Tool-Lite — use canbus.cfg.example for it.
 # =====================================================================
 
 [mcu Hydra]

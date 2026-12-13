@@ -42,7 +42,7 @@ isn't, the download is there, and it links the page to start from. Everyone has
 the same one, `v0.1.0-test`, and it won't change while people are testing.
 
 **One line back when you reply:** which of the three wirings you have - the stock
-direct wiring, a Mellow Fly Lite with a UTOC, or USB and power with no CAN bus.
+direct wiring, a Mellow Fly Tool-Lite with a UTOC-1, or USB and power with no CAN bus.
 It decides which of my instructions apply to you, and I would like at least one of
 each in the group.
 

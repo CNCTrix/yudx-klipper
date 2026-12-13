@@ -54,7 +54,7 @@ body:
       description: What is fitted on the carriage. This is a different question from the connection below.
       options:
         - None - carriage wired to the mainboard
-        - Mellow Fly Lite with a FLY-UTOC-1
+        - Mellow Fly Tool-Lite with a FLY-UTOC-1
         - Other toolhead board (say which under "Anything else")
         - Not sure
     validations:

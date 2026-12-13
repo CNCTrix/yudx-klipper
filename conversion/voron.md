@@ -42,7 +42,7 @@ Delete any `M104`/`M109` wrappers if you enable our
 1. Copy `toolchanger/` next to `printer.cfg`.
 2. Add `[include toolchanger/*.cfg]`.
 3. In `toolchanger/00_config.cfg`, keep `[mcu Hydra]`; add `[mcu toolhead]`
-   only if you fitted the Fly Lite. The Voron has no toolhead MCU in stock
+   only if you fitted the Tool-Lite. The Voron has no toolhead MCU in stock
    form, so there is no `extra_mcu` to remove here.
 4. Replace every placeholder, set dock positions, offsets, wipers and park
    coordinates. Set `variable_tool_count: 8` unless you install fewer tools.
@@ -53,7 +53,7 @@ Delete any `M104`/`M109` wrappers if you enable our
 |---|---|---|
 | `[mcu]` | Octopus mainboard, STM32F446 | `stm32f446.dict` |
 | `[mcu Hydra]` | Hydra, STM32F446 | `stm32f446.dict` |
-| `[mcu toolhead]` | Fly Lite, RP2040 — optional | `rp2040.dict` |
+| `[mcu toolhead]` | Tool-Lite, RP2040 — optional | `rp2040.dict` |
 
 Direct wiring:
 
@@ -61,7 +61,7 @@ Direct wiring:
 DICTIONARY stm32f446.dict Hydra=stm32f446.dict
 ```
 
-With the Fly Lite:
+With the Tool-Lite:
 
 ```
 DICTIONARY stm32f446.dict Hydra=stm32f446.dict toolhead=rp2040.dict

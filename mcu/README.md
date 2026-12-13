@@ -8,9 +8,9 @@ Pick **one** of these options:
 
 | Option | File | When to use it |
 |---|---|---|
-| **CAN only** | [canbus.cfg.example](canbus.cfg.example) | The rear board on `can0` via a BTT U2C or Mellow FLY-UTOC USB-to-CAN adapter, and a toolhead board on the same bus if you fitted one. **The stock YUDX has no toolhead MCU** — its hotend wires run to the mainboard. |
-| **USB only** | [usb.cfg.example](usb.cfg.example) | Both boards on USB. Simplest wiring; adds a USB cable to the drag chain. Not with the Fly Lite or the Tool-Lite, which have CAN firmware only. |
-| **Mixed** | [mixed.cfg.example](mixed.cfg.example) | One board on CAN and the other on USB — e.g. frame-mounted rear board on USB, moving toolhead on CAN. With a Fly Lite or a Tool-Lite, use this arrangement. |
+| **CAN only** | [canbus.cfg.example](canbus.cfg.example) | The rear board on `can0` via a BTT U2C or Mellow FLY-UTOC-1 USB-to-CAN adapter, and a toolhead board on the same bus if you fitted one. **The stock YUDX has no toolhead MCU** — its hotend wires run to the mainboard. |
+| **USB only** | [usb.cfg.example](usb.cfg.example) | Both boards on USB. Simplest wiring; adds a USB cable to the drag chain. Not with the Tool-Lite, which has CAN firmware only. |
+| **Mixed** | [mixed.cfg.example](mixed.cfg.example) | One board on CAN and the other on USB — e.g. frame-mounted rear board on USB, moving toolhead on CAN. With a Tool-Lite, use this arrangement. |
 | **Direct umbilical (stock YUDX)** | [direct.cfg.example](direct.cfg.example) | No toolhead board at all — the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard. Delete `[mcu toolhead]` instead of replacing it. This is the factory wiring; use it unless you have added a toolhead MCU. |
 
 For CAN, USB or mixed, copy the chosen `[mcu]` blocks into
@@ -34,7 +34,7 @@ independent of that, and both are covered page by page:
 | Choice | Options | Where it is written down |
 |---|---|---|
 | **What heats the hotends** | one Pulsar3D Hydra (the shipped build) or four Mellow Fly Micro 4 boards, two hotends each | [board-sets/mellow-micro4-x4](../board-sets/mellow-micro4-x4/README.md) |
-| **What sits on the carriage** | a Mellow Fly Tool-Lite CAN (Mellow also writes it Fly Lite; the KF version is the same board), or nothing (direct umbilical) | [wiring/README.md](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none) |
+| **What sits on the carriage** | a Mellow Fly Tool-Lite CAN (the KF version is the same board with screw terminals), or nothing (direct umbilical) | [wiring/README.md](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none) |
 
 The seven changer pins are `gpio22` (probe), `gpio13` (part fan), `gpio14`
 (hotend fan) and `gpio24`, `gpio23`, `gpio29`, `gpio25` (E stepper) on that
@@ -58,7 +58,7 @@ Replace `__HYDRA_CAN_UUID__` and `__TOOLHEAD_CAN_UUID__` with the reported IDs
 
 ### USB-to-CAN adapters
 
-The BTT U2C and the Mellow FLY-UTOC are equivalent
+The BTT U2C and the Mellow FLY-UTOC-1 are equivalent
 choices here. The FLY-UTOC-1 connects to the host by USB-C and offers two
 XH2.54-4P CAN sockets (CAN_H, CAN_L, 5 V, GND) and two KF128 screw terminals
 (12–24 V, GND, CAN_H, CAN_L) for powering CAN devices. It has a built-in
@@ -66,7 +66,7 @@ XH2.54-4P CAN sockets (CAN_H, CAN_L, 5 V, GND) and two KF128 screw terminals
 second 120 Ω at the far end of the bus. If a CAN board is powered from its
 own supply instead of the adapter, tie that supply's GND to the adapter's GND
 for a common signal reference, and ground any cable shield at one end only.
-Wiring details: [Mellow FLY-UTOC wiring](https://mellow.klipper.cn/en/docs/ProductDoc/ExtensionBoard/fly-utoc/wiring).
+Wiring details: [Mellow FLY-UTOC-1 wiring](https://mellow.klipper.cn/en/docs/ProductDoc/ExtensionBoard/fly-utoc/wiring).
 
 ### USB
 
@@ -89,7 +89,7 @@ Replace `__HYDRA_USB_ID__` and `__TOOLHEAD_USB_ID__` with those full paths
   `make flash FLASH_DEVICE=0483:df11`.
 - **Toolhead board (optional):** only relevant if you have fitted one. Use the
   board vendor's firmware variant for the interface you selected — for the
-  Mellow Fly Lite CAN toolhead board, Mellow's CAN firmware and documented
+  Mellow Fly Tool-Lite CAN toolhead board, Mellow's CAN firmware and documented
   build settings. With the stock direct wiring there is no toolhead firmware
   to build.
 

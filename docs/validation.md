@@ -346,7 +346,7 @@ with the step numbers from this page.
 ```
 Machine / printer model:
 Hydra revision and firmware config (CAN / USB):
-Toolhead board (none / Mellow Fly Lite / other):
+Toolhead board (none / Mellow Fly Tool-Lite / other):
 Host and Klipper version (git describe):
 Heater cartridges (W each, if known):
 Package build (the zip file name, or `git rev-parse HEAD` if you cloned):

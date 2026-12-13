@@ -221,7 +221,7 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
             out.append("# YUDX converter: [{}] keeps its mainboard driver.\n".format(name))
             out.append("# {}: {} was on the removed stock toolhead board. Wire it to the\n"
                        .format(key, moved))
-            out.append("# Fly Lite or the mainboard, set the pin, then uncomment the line.\n")
+            out.append("# Tool-Lite or the mainboard, set the pin, then uncomment the line.\n")
             for line in block:
                 if hit.group(0) in line and not line.lstrip().startswith("#"):
                     out.append("#" + line)
@@ -518,7 +518,7 @@ def main(argv=None):
     if relocated:
         report.append("Sections kept, with one pin to move off the stock toolhead board:")
         for name, key, mcu in relocated:
-            report.append("  [{}] {} - was {}. Now needs a mainboard or Fly Lite pin;"
+            report.append("  [{}] {} - was {}. Now needs a mainboard or Tool-Lite pin;"
                           " the line is commented out.".format(name, key, mcu))
         report.append("")
     if warnings:

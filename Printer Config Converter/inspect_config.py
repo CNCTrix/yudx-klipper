@@ -561,7 +561,7 @@ def write_report(data):
             .format(name))
     for item in data.get("relocations") or []:
         add("  pin to move: [{}] {} is on the stock toolhead MCU {}; the section "
-            "is kept, so give that pin a home on the Fly Lite or the mainboard"
+            "is kept, so give that pin a home on the Tool-Lite or the mainboard"
             .format(item["section"], item["pin"], item["mcu"]))
     for name in data["duplicates"]:
         add("  duplicate section: [{}] (Klipper refuses to load)".format(name))

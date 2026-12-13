@@ -194,6 +194,16 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   `configure.py` also accepts `tool-lite` (and `can`) wherever the carriage
   board is named, on `--toolhead-board` and on `--mainboard`, while `flylite`
   and `fly_lite` keep working; two tests cover it. 132 unit tests pass.
+- Name sweep over the whole repo (13 Dec): every live page, comment and message
+  now uses one name per component. The carriage board is **Mellow Fly Tool-Lite
+  CAN** / **Tool-Lite** / `tool-lite`; the earlier "Fly Lite" wording is gone
+  except in one note that lists Mellow's own spellings. The adapter is
+  **Mellow FLY-UTOC-1**, then `UTOC-1`; the probe is **Omron D2F-01**; the rear
+  boards are **Mellow Fly Micro 4**; the heater board is **Pulsar3D Hydra**.
+  22 files changed, all prose and comments: no config key, pin, macro or script
+  behaviour changed. Link and anchor check: 0 problems. 132 tests pass.
+  `CHANGELOG*.md` and `PROGRESS.md` keep their old wording, because they record
+  what was true on their date.
 - Then narrowed to **one offered name**, as asked: the command line says
   `tool-lite`, Mellow's own name, in `--help`, `--list-builds`, the pin-help
   text, the BUILD_SHEET echo and the board table key (`tool_lite` in

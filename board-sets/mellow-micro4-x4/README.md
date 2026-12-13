@@ -19,7 +19,7 @@ Sources, all from Mellow:
 [pin distribution](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/pin),
 [firmware flashing](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/flash/),
 [toolboard wiring and UUID search](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/toolboard),
-and [FLY Tool-Lite CAN
+and [Mellow Fly Tool-Lite CAN
 pinout](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/pin),
 [Tool-Lite CAN firmware
 build](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/can),
@@ -42,7 +42,7 @@ side.
 | Dock fans | Hydra 5 V outputs | Micro 4 `FAN0`/`FAN1`, **24 V** fans |
 | Dock LEDs | 8 outputs, one LED each | 4 outputs, 2 LEDs chained on each |
 | Board cooling | `[controller_fan hydra_fan]` on `Hydra:PB10` | none; Micro 4 has an always-on fan header |
-| Toolhead board | Mellow Fly Tool-Lite CAN | the same board; Mellow also writes it Fly Lite |
+| Toolhead board | Mellow Fly Tool-Lite CAN | the same board; this rear board set does not change it |
 | Part fan, hotend fan, probe, extruder stepper, TMC | unchanged | unchanged |
 
 ## What stays the same
@@ -243,7 +243,7 @@ or a plain file on the host board, gives exactly that error.
 ## Toolhead: Fly Tool-Lite CAN
 
 These are the vendor pins, and they match what `wiring/README.md` already
-documents for the Fly Lite.
+documents for the Tool-Lite.
 
 | Function | Pin | Section |
 |---|---|---|
@@ -265,7 +265,7 @@ The board has two probe headers, and which one you use matters:
   sensor such as a PL08N.
 
 So `io22` is the right pin, which is what the package's `wiring/README.md`
-already says. Wire the Omron D2F C + NC to `io22` and `GND`, and set:
+already says. Wire the Omron D2F-01 C + NC to `io22` and `GND`, and set:
 
 ```ini
 [probe]
@@ -295,7 +295,7 @@ Mellow's build settings, in `make menuconfig`:
 - GPIO-at-startup: leave unset on plain Klipper. Mellow shows `!gpio18` there,
   but that is a FlyOS extension.
 
-Flashing goes over the XT30 cable: connect the board to a UTOC or to a board
+Flashing goes over the XT30 cable: connect the board to a UTOC-1 or to a board
 with bridge firmware. Until it has Klipper on it, the board answers as
 `Application: CanBoot`.
 
@@ -323,7 +323,7 @@ probe_points: 100, 100, 20
    - the Micro 4 file, CAN RX `4` / TX `5`, for the four rear boards;
    - the Tool-Lite file, CAN RX `1` / TX `0`, for the toolhead.
 
-   With no UTOC and no CAN port on the motion mainboard, build the **USB to CAN
+   With no UTOC-1 and no CAN port on the motion mainboard, build the **USB to CAN
    bus bridge** version for the Micro 4 that wires to the host, and the plain
    **CAN bus** version for the other three. The menu settings are in each board's
    section above. The motion mainboard keeps its own build as today.

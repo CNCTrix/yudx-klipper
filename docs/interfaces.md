@@ -7,19 +7,19 @@ config is not enough. Pick one option and copy its `[mcu]` blocks into
 `toolchanger/00_config.cfg`, replacing the CAN blocks that ship there
 (for the direct umbilical, delete the `[mcu toolhead]` block instead):
 
-- **[CAN only](../mcu/canbus.cfg.example)** — both boards on `can0` via BTT U2C or Mellow FLY-UTOC; thin moving harness.
-- **[USB only](../mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring. The toolhead board has to be one whose vendor ships USB firmware: not the Fly Lite or the Tool-Lite, which are CAN only.
-- **[Mixed CAN + USB](../mcu/mixed.cfg.example)** — one board on each bus. The arrangement for the Fly Lite is the frame-mounted Hydra on USB and the moving toolhead board on CAN, which is build C on [Pick your build](start.md#the-four-builds).
+- **[CAN only](../mcu/canbus.cfg.example)** — both boards on `can0` via BTT U2C or Mellow FLY-UTOC-1; thin moving harness.
+- **[USB only](../mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring. The toolhead board has to be one whose vendor ships USB firmware. The Tool-Lite is not: it has CAN firmware only.
+- **[Mixed CAN + USB](../mcu/mixed.cfg.example)** — one board on each bus. The arrangement for the Tool-Lite is the frame-mounted Hydra on USB and the moving toolhead board on CAN, which is build C on [Pick your build](start.md#the-four-builds).
 - **[Direct umbilical](../mcu/direct.cfg.example)** — no toolhead board: the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard through the umbilical.
 
 See [mcu/README.md](../mcu/README.md) for UUID/device-path lookup, firmware notes,
 and exactly which blocks to copy. For how power, USB and CAN are routed between
-the supplies, mainboard, Hydra, UTOC/U2C and optional toolhead board, and for the
+the supplies, mainboard, Hydra, UTOC-1/U2C and optional toolhead board, and for the
 three schemes that combine them, see [wiring/README.md](../wiring/README.md).
 
 | | CAN | USB |
 |---|---|---|
-| Host hardware | BTT U2C or Mellow FLY-UTOC, `can0`, 120 Ω termination at bus ends | Plain USB cable, no bus or termination |
+| Host hardware | BTT U2C or Mellow FLY-UTOC-1, `can0`, 120 Ω termination at bus ends | Plain USB cable, no bus or termination |
 | Board firmware | CAN at 1 Mbps, UUID lookup | USB firmware, `/dev/serial/by-id/` path |
 | `[mcu ...]` setting | `canbus_uuid: __..._CAN_UUID__` | `serial: /dev/serial/by-id/__..._USB_ID__` |
 | Moving harness | Thin — preferred for a moving toolhead board | Adds a USB cable to the drag chain |
@@ -70,10 +70,10 @@ Either way the slicer keeps sending ordinary `M106`/`M107`; nothing about print
 files or macros changes.
 
 Socket count is the limit, and it is the one place a small toolhead board runs
-out. The **Mellow Fly Lite has two controllable fan outputs**, and the hotend
-heatsink fan already takes one, so a Fly Lite can carry the heatsink fan plus
+out. The **Mellow Fly Tool-Lite has two controllable fan outputs**, and the hotend
+heatsink fan already takes one, so a Tool-Lite can carry the heatsink fan plus
 **one** part-cooling output: wire the blowers in parallel there, or move the
-second one to the mainboard. With `--part-fans 2` on a Fly Lite build the build
+second one to the mainboard. With `--part-fans 2` on a Tool-Lite build the build
 sheet says so. Direct wiring has no such problem — a mainboard with three spare
 fan outputs (one PWM-capable) covers both part fans and the heatsink fan.
 
@@ -121,7 +121,7 @@ fan outputs (one PWM-capable) covers both part fans and the heatsink fan.
    swap during a print.
 5. Hall sensors / dock switches are **not implemented** by the YUDX macros.
    The placeholders are commented out in the per-tool `tool_N.cfg` files and
-   `optional/`, and the design prefers Omron D2F switches over hall sensors for
+   `optional/`, and the design prefers Omron D2F-01 switches over hall sensors for
    any future tool-presence detection.
 
 ## Firmware reminder
@@ -134,7 +134,7 @@ MCU blocks to copy into `00_config.cfg`.
   CAN bus (PB8/PB9), 1,000,000 baud. Flash Katapult first, then Klipper with
   `flashtool.py`.
 - **Toolhead board:** use the board vendor's recommended Klipper settings,
-  with CAN at the same 1,000,000 baud (for the Mellow Fly Lite, Mellow's
+  with CAN at the same 1,000,000 baud (for the Mellow Fly Tool-Lite, Mellow's
   documented CAN firmware and settings).
 - Terminate the CAN bus with 120 Ω at the two **physical ends** only.
 - Get UUIDs with `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.

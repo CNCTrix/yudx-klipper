@@ -87,7 +87,7 @@ yours before step 2, because both change the wiring page you follow.
 
 | Carriage board | What it is | Read |
 |---|---|---|
-| **Mellow Fly Tool-Lite CAN** (shown as the shipped example) | the board this package's seven pins were written for. Mellow also writes it **Fly Lite**, and **Fly Tool-Lite KF CAN** for the screw-terminal version: one board | [Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none) |
+| **Mellow Fly Tool-Lite CAN** (shown as the shipped example) | the board this package's seven pins were written for. The screw-terminal version is the **Fly Tool-Lite KF CAN**: one board | [Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none) |
 | **Nothing - direct wiring** | the seven signals run to your printer mainboard | [MCU options](../mcu/direct.cfg.example) |
 
 Steps 4 to 12 and every macro are the same in all six combinations. Four things
@@ -146,7 +146,7 @@ mechanical problem, and it will hide one.
 
 [Wiring and power](../wiring/README.md) has
 the three schemes: the stock direct wiring with no toolhead board, a CAN board
-on the carriage (the Fly Lite with a UTOC in this kit), and USB-and-power with
+on the carriage (the Tool-Lite with a UTOC-1 in this kit), and USB-and-power with
 no CAN bus at all. Whichever you
 pick, before any power goes on:
 
@@ -386,7 +386,7 @@ while installing it.
 - **Pulsar3D Hydra** -
   [Pulsar3D-Official/Hydra](https://github.com/Pulsar3D-Official/Hydra), the
   eight-hotend controller.
-- **Mellow Fly Lite** - [Mellow-3D on GitHub](https://github.com/Mellow-3D), the
+- **Mellow Fly Tool-Lite** - [Mellow-3D on GitHub](https://github.com/Mellow-3D), the
   optional CAN toolhead board.
 - **Katapult** - [Arksine/katapult](https://github.com/Arksine/katapult), the
   bootloader used when flashing.

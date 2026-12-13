@@ -19,9 +19,8 @@ Verify and edit these values for each machine:
   of each. If you have no toolhead board, delete the `[mcu toolhead]` block and
   re-pin the `toolhead:` references to mainboard pins — see
   [direct.cfg.example](../mcu/direct.cfg.example). Otherwise verify the
-  toolhead board pin names. For the Mellow Fly Tool-Lite CAN — which Mellow
-  also writes as Fly Lite, the KF version being the same board — the pin map
-  and the UTOC wiring order are in
+  toolhead board pin names. For the Mellow Fly Tool-Lite CAN the pin map and
+  the UTOC-1 wiring order are in
   [wiring/README.md](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none);
   note that the two 4-pin connectors have different pin orders.
 - The dock row: `SET_DOCK_ROW X=… Y=… [Z=…] [PITCH=…]` (T0's dock centre, the dock
@@ -80,7 +79,7 @@ Verify and edit these values for each machine:
   that is already past the ~3 mm point where the one-way bearing locks.
   That is why `UNLOAD_FILAMENT` uses the staged retract (2.5 mm steps with a
   0.5 mm reset) and `FILAMENT_REMOVE` is the explicit full-pull operation.
-- The Mellow Fly Lite pin map for `toolhead:__E_STEP_PIN__`,
+- The Mellow Fly Tool-Lite pin map for `toolhead:__E_STEP_PIN__`,
   `__E_DIR_PIN__`, `__E_ENABLE_PIN__`, `__E_UART_PIN__`,
   `__PART_FAN_PIN__`, `__HOTEND_FAN_PIN__` and `__PROBE_PIN__`.
 - The bed-leveling macro names: `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST` and
