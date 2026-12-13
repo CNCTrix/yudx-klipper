@@ -261,4 +261,5 @@ Files in `mcu/` and `optional/` are examples and are not installed as-is — see
 - [First tool change](docs/first-change.md) — the cold, one-dock-at-a-time checklist for a new machine.
 - [For testers](docs/testers.md) — wiring, firmware, install and first test in build order, click by click, for someone who has never used a terminal.
 - [Hardware validation runbook](docs/validation.md) — the power-on-to-endurance sequence for issue #7, with the expected reading at every step.
+- [Alternative rear board set: 4 × Mellow Fly Micro 4](board-sets/mellow-micro4-x4/README.md) — an optional build that swaps the one Hydra for four boards, two hotends each, with its own pin map, power budget and firmware build.
 - [References and acknowledgements](docs/references.md) — upstream projects and licences.

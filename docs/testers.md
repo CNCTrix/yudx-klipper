@@ -71,6 +71,26 @@ with you for steps 2 and 3. That is about twenty minutes, and the rest is
 clicking. If your boards are already flashed for the connection you are using,
 you may not need to flash them again: leave a board alone if it already matches.
 
+## If you use four Mellow Fly Micro 4 boards
+
+The package ships for one Pulsar3D Hydra. There is a second, optional rear board
+set that replaces it with four Mellow Fly Micro 4 boards, two hotends each. If
+that is your build, read its page before step 2 and keep it open for step 3:
+[4 × Mellow Fly Micro 4](../board-sets/mellow-micro4-x4/README.md).
+
+It changes the rear board, its pins and the dock fans, and nothing else. Steps 4
+to 12 and every macro stay as written here. Three points differ enough to say on
+this page:
+
+- **Do not run `configure.py`** for that set. It writes the Hydra layout.
+- **The dock fans must be 24 V fans.** The Micro 4 fan outputs switch 24 V, so
+  the note in the shipped tool files about a 5 V fan does not apply.
+- **The probe stays on the toolhead board**, `^toolhead:gpio22`, as in the
+  shipped files.
+
+That set has not been loaded in Klipper or run on hardware either. Expect to
+check its pins against your own boards before you power on.
+
 ## What this package does not cover
 
 - **Building the machine.** The printed parts, bill of materials, CAD, CNC
