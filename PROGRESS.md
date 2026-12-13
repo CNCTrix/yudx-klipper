@@ -286,13 +286,13 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - R127 gives each dock a saved LED colour (`SET_TOOL_LED ... SAVE=1`, restored by
   `_TCH_RESTORE_STATE`) and writes a `heat.test` beside `run.test` for every case, so each
   case runs the macros and the heat queue: 108 cases, 216 loads, exit 0, no warnings.
-- NOT verified: no heat, motion, CAN, fuses or docking, no hardware. A simulated load does not
-  prove a pin suits a board.
+- NOT verified: no heat, motion, CAN, fuses, docking or hardware; a load does not prove a pin fits.
+- The user confirmed the Micro 4 wiring in chat (two hotends, `FAN0`/`FAN1` per dock, one RGBW
+  output with two LEDs in series). Open: `SET_TOOL_LED` has no `W=`, so the white die stays off.
 
 ## Exact next step
 
-Every heater layout, every answer `configure.py` reads and every board-set page now agree, and
-all 108 cases load without warnings with the macros and the heat queue. What no simulation
-covers, and what a tester must do: heat, motion, CAN and terminators, fuses, dock latching,
-LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker). `--heater-board own` still
-writes nothing: it needs the builder's own board list. No tester has reported yet.
+Every layout, answer and board-set page agree; all 108 cases load with the macros and the heat
+queue. What no simulation covers, and what a tester must do: heat, motion, CAN and terminators,
+fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
+`--heater-board own` writes nothing: it needs the builder's own board list. No tester has reported.
