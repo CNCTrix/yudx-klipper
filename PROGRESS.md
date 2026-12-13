@@ -50,9 +50,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - CI covers the unit suite, both wiring extremes (direct names no `toolhead:`, board names it once),
   dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test - nothing about heat,
   motion, CAN or fuses. KAMP and filament sensors are opt-in and untested.
-- This workspace has Python 3.15 but no WSL, Docker or gcc/make, so local Test 1/3 runs need CI or a
-  Linux host (`wsl --install` failed, feature absent). Run Python as `python`; `python3` is the Store
-  stub (exit 49). `gh` 2.106.1 is authenticated, so `gh run view <id> --log-failed` works.
+- This workspace has Python 3.15 and WSL2 Ubuntu 24.04 (`~/klipper`, `~/klippy-env`), so Test 1 runs
+  here; no Docker, so Test 2 needs a host. Run Python as `python`; `python3` is the Store stub
+  (exit 49). `gh` 2.106.1 is authenticated, so `gh run view <id> --log-failed` works.
 - No live printer validation: no real heat, motion, CAN, fuse, docking or timing tests, and HelixScreen
   may not show per-tool mapping for a macro-based changer; Spoolman tracking still works.
 - The converter comments out conflicts but cannot choose pins, docks, offsets, interface or firmware;
@@ -285,7 +285,8 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   survives a manifest round trip (462 tests there; 135 here). On 13 Dec later it
   became the changer generator: no toolhead or probe question, "My own build" or
   a prebuilt record, a single-toolhead flag refused, and `docs/CUSTOM_BUILD.md`
-  for the custom route (467 tests, 43 form tests, CI green, no hardware).
+  for the custom route (467 tests, 43 form tests, CI green, no hardware). Its
+  bundle loads beside this package in virtual Klipper (WSL2, three MCUs).
 
 ## Exact next step
 
@@ -296,4 +297,3 @@ third layout still has to be described on every page that lists the choices
 validation form (#7 no longer takes reports). No tester has reported yet. With a
 Linux/Docker host, also run Test 2 (`DOCKER_UI.md`); decide whether to enable
 GitHub Pages for `docs/`. Change this repo only from verified logs.
-
