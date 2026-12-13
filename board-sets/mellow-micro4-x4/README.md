@@ -124,18 +124,20 @@ Tool-Lite.
   the cap connects the resistor, taking it off disconnects it. It sits next to
   the CAN terminal at the top-left of the board. On the Micro 4 it is the 2-pin
   header marked `120Ω`, next to the `BOOT` button. Power off before you move
-  either one. **Off** on all four Micro 4 boards.
+  either one.
+- **Off** on every Micro 4 that sits mid-chain. One exception: if a Micro 4 is
+  the bridge, it is the first node, so its jumper **is** the source end and stays
+  on. Count it as the source above, not as a heater board.
 - Power-off check across CAN H and CAN L with everything connected: about
   **60 Ω**. One 120 Ω reads 120 Ω; three or more read below 60 Ω.
 - Run power to each board from the busbar. Do not carry 24 V through the CAN
   connectors.
 - Rear links can be short (75–150 mm) with service slack. Use high-flex twisted
   pair on the 1–1.2 m moving umbilical.
-- Each Micro 4 has one CAN socket (XT30, the same cable Mellow uses to a tool
-  board). Land the incoming and outgoing pair in that one connector, or use a
-  small 2-way splice next to the board. Do not put three wires in one clamp.
-- The 120 Ω jumper on the Micro 4 is part of the board, drawn in Mellow's own
-  wiring diagrams. Mid-chain boards have it off.
+- The Micro 4 breaks CAN out on a two-pin terminal marked `L` and `H` on the
+  board edge. Land the incoming and outgoing pair there, or use a small 2-way
+  splice next to the board. Do not put three wires in one clamp. Mellow's
+  toolboard diagram shows an XT30 lead running to that terminal.
 - You do not need a UTOC-1 or U2C at all. One Micro 4 can run the **USB to CAN
   bridge** firmware and be the host's adapter: USB to the Pi, CAN out to the
   other three. It still heats its own two hotends, because Klipper makes the
@@ -166,7 +168,9 @@ driver.
 board-cooling fan on it.
 
 Unused on each Micro 4: the four TMC2209 drivers and their motors, `LASER`
-(`GPIO10`) and the `BOOT` button. Do not configure them.
+(`GPIO10`), the `PROBE` and `SERVO` pins (`GPIO18`, `GPIO19`) and the `BOOT`
+button. In this build the probe and its servo belong to the Tool-Lite, so do not
+configure them twice.
 
 Board order on the chain, and the hotends it owns:
 
@@ -306,30 +310,32 @@ probe_points: 100, 100, 20
 ## Install
 
 1. Do the backup in the main `README.md` first.
-2. Flash the five boards and record their IDs. The Micro 4 ships with
-   **Katapult**, so you flash Klipper over USB and never touch the bootloader;
-   press reset twice if a board does not appear (a blinking LED means Katapult
-   mode). Build **two** files, both at **1000000** bit/s:
-   - the Micro 4 file, CAN RX `4` / TX `5`, for all four rear boards;
+2. Build the firmware. Two files, both at **1000000** bit/s:
+   - the Micro 4 file, CAN RX `4` / TX `5`, for the four rear boards;
    - the Tool-Lite file, CAN RX `1` / TX `0`, for the toolhead.
 
-   If you have no UTOC or mainboard CAN port, flash the **USB to CAN bus bridge**
-   firmware to the Micro 4 that is wired to the host and the plain **CAN bus**
-   firmware to the other three. The exact menu settings are in each board's
+   With no UTOC and no CAN port on the motion mainboard, build the **USB to CAN
+   bus bridge** version for the Micro 4 that wires to the host, and the plain
+   **CAN bus** version for the other three. The menu settings are in each board's
    section above. The motion mainboard keeps its own build as today.
-3. Install `toolchanger/` as the main `README.md` says. **Do not run
+3. Flash them over USB, then record the IDs. Both boards ship with **Katapult**,
+   so Klipper goes on over a Type-C data cable and the bootloader is never
+   touched. Double-click reset if a board does not appear; a blinking LED means
+   Katapult mode. The UUID does not change when Klipper replaces Katapult, so one
+   scan per board is enough.
+4. Install `toolchanger/` as the main `README.md` says. **Do not run
    `configure.py` for this board set** — it writes the Hydra layout.
-4. In `toolchanger/00_config.cfg`, replace the single `[mcu Hydra]` block with
+5. In `toolchanger/00_config.cfg`, replace the single `[mcu Hydra]` block with
    the four blocks from `00_boards.cfg.example`. Keep `[mcu toolhead]`.
-5. In the same file, delete `[controller_fan hydra_fan]`. The Micro 4 boards
+6. In the same file, delete `[controller_fan hydra_fan]`. The Micro 4 boards
    cool themselves from their always-on fan header.
-6. In the same file, replace the eight `[neopixel dock_led_t0]` …
+7. In the same file, replace the eight `[neopixel dock_led_t0]` …
    `[dock_led_t7]` blocks with the four from `00_leds.cfg.example`.
-7. In `tool_0.cfg` … `tool_7.cfg`, make the edits in the next table.
-8. In `tool_0.cfg`, uncomment `[tmc2209 extruder]` and set `uart_pin:
+8. In `tool_0.cfg` … `tool_7.cfg`, make the edits in the next table.
+9. In `tool_0.cfg`, uncomment `[tmc2209 extruder]` and set `uart_pin:
    toolhead:gpio25`, `run_current` for your motor.
-9. `FIRMWARE_RESTART`, then fix every `Toolchanger: Error:` line until the
-   config check is `[OK]`. Continue at `docs/first-change.md`.
+10. `FIRMWARE_RESTART`, then fix every `Toolchanger: Error:` line until the
+    config check is `[OK]`. Continue at `docs/first-change.md`.
 
 ## The 24 edits in `tool_0.cfg` … `tool_7.cfg`
 
@@ -374,8 +380,9 @@ the 24 V rail.
 
 ## Before you power it on
 
-1. Power off. Check the 120 Ω jumpers: source on, Tool-Lite on, all four Micro 4
-   off. Meter across CAN H and CAN L: about 60 Ω.
+1. Power off. Check the 120 Ω jumpers: the source end on (a Micro 4 used as the
+   bridge **is** the source), the Tool-Lite on, the other Micro 4 boards off.
+   Meter across CAN H and CAN L: about 60 Ω.
 2. One ground between the two supplies, if you run two.
 3. Every fuse on the +24 V side, 5 A per Micro 4.
 4. Every dock fan is a 24 V fan.

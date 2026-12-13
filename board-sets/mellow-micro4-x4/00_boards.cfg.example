@@ -12,6 +12,10 @@
 #  belongs to which UUID. Placeholders start with __ on purpose, so Klipper
 #  will not boot until all four are real.
 #
+#  A board whose UUID is already written here does not answer a later search:
+#  comment the line out, restart Klipper, power-cycle the board and search again.
+#  Katapult and Klipper on one board use the same UUID, so one scan is enough.
+#
 #  Do not run configure.py for this board set: it writes the Hydra layout.
 # =====================================================================
 

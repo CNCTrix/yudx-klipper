@@ -141,6 +141,10 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   fans io13/io14, LIS2DW 9/10/11/8; the `120Ω` cap sits by the CAN terminal;
   Katapult and Klipper share one CAN ID, so a UUID is not re-scanned after
   flashing. The folder now uses `io22` again, which matches `wiring/README.md`.
+- Read back over the whole folder the same day: the Micro 4 side of the CAN link
+  is the two-pin `L`/`H` terminal, not an XT30 (an XT30 lead runs to it), a
+  Micro 4 used as the bridge keeps its 120 ohm jumper ON as the first node, and
+  the install list now builds before it flashes. No shipped file changed.
 
 ## Exact next step
 
