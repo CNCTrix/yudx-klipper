@@ -170,6 +170,13 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   `mcu/README.md` and `wiring/README.md` (new section and its anchor). A link
   and anchor check over those nine pages reports 0 problems.
 - `AGENTS.md`: the PROGRESS.md limit is now 300 lines, not 200 (user direction).
+- Fly Lite and Fly Tool-Lite CAN share the **whole** pin map, not only the seven
+  changer pins: Mellow's Tool-Lite pin table gives io13/io14 fans, io22 probe,
+  io19 24 V probe input, io7 servo, io16/17/20 endstops, LIS2DW 9/10/11/8, io6
+  heater, io28 thermistor. Only the board differs (15 A XT30(2+2) feed, 10 A
+  heater port, PT1000, bundled 1 m twisted harness). No current Mellow page for
+  a board called "Fly Lite" was found; the wiring row was corrected to say the
+  map is the same instead of claiming the Tool-Lite adds parts.
 - Test 3 on a known printer passes too: `sv08_check.py` loads this set into the
   stock SV08 snapshot (Test 1 machine replaced by the real SV08 config). It
   found the stock file does not load on mainline Klipper: main_led
