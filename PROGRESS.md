@@ -25,8 +25,8 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Eight-tool configs, 170 C idle staging, JIT preheat, Orca `TOOLS_ORDER`, Spoolman macros, per-tool
   pressure advance; `prepare.py`, `yudx.test`, `check_conflicts.py`, `convert_config.py`, Docker UI.
 - `configure.py` writes one `[mcu]` per board and reaches "No placeholders left" with the seven pins;
-  `--printer` reads `machines/printers.json` (CoreXY and Monolith x docks on the flying gantry or a
-  moving-Z frame, validated on load); `--kinematics`/`--dock-style` cover custom builds (R76-R83);
+  `--printer` is a label on the build sheet only; `--kinematics`/`--dock-style`/`--xy-drive` cover
+  custom builds (R76-R116);
   every run writes `BUILD_SHEET.txt`; mixed wiring writes Hydra USB + toolhead CAN. Verified locally:
   `prepare.py`, converter and conflict checker exit 0, all three example configs convert and re-check
   clean, as does a kit-style `[mcu EBBCan]` probe (R74, R75).
@@ -117,9 +117,6 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - NOT verified: no Micro 4 dictionary exists, so Test 1 cannot load this layout,
   and nothing has run on hardware. `docs/files.md` does not list the new folder
   yet, by request (no other file changed).
-- Read back from Mellow's docs: CAN rate is 1 Mbps, not 500 k; the Micro 4 ships with
-  Katapult, so Klipper goes on over USB; a UUID already in `printer.cfg` does not answer a
-  search.
 - Read back from Mellow's Tool-Lite CAN pages (13 Dec): CAN build RX `1` / TX `0`
   at 16 KiB offset, and the probe settled on `io22`, as `wiring/README.md` had it.
 - The Micro 4 wiring diagram (13 Dec) confirmed every pin in the folder and showed
@@ -128,7 +125,6 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Mellow's Micro 4 flash page (13 Dec) gives the bridge build (RX `4`, TX `5`), so
   two firmware files are needed. One Micro 4 on bridge firmware can be the host's
   adapter and still heat its pair.
-- Mellow's flashing pages are the source of the folder's flash steps and failures.
 - Tool-Lite Broad Pin and flash pages (13 Dec) also give: servo `io7`, 24 V probe header,
   endstops io16/17/20, fans io13/io14, LIS2DW 9/10/11/8; Katapult and Klipper share one
   CAN ID. The folder uses `io22`.
@@ -149,19 +145,10 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Docs carry the layout choices on every page that lists them (13 Dec): `README.md`,
   `docs/testers.md`, `docs/start.md`, `docs/files.md`, `docs/interfaces.md`,
   `docs/verify.md`, `mcu/README.md`, `wiring/README.md`. Link and anchor check: 0 problems.
-- Fly Lite and Fly Tool-Lite CAN share the whole pin map (io13/io14 fans, io22 probe,
-  io19 24 V probe input, io7 servo, io16/17/20 endstops, LIS2DW 9/10/11/8, io6 heater,
-  io28 thermistor); only the board differs. No Mellow page for a board called "Fly
-  Lite" was found, so the wiring row says the map is the same.
 - Confirmed by the user: Fly Lite and Fly Tool-Lite are **one** board, and "KF CAN" is
   that board with screw terminals, so the carriage has two options, not three. The three
   pages that listed two boards list one, and `wiring/README.md` has a "One board, three
   names" note (it also explains the `flylite` flag and `fly_lite` key kept in the files).
-- Mellow's TOOL-LITE-CAN section lists one board only (no "Fly Lite" page), and
-  gives the pinout, CAN firmware, reference config, wiring, accelerometer and
-  bootloader-recovery pages. `wiring/README.md` and the board-set page now cite
-  all of them, and say Katapult is pre-flashed so the recovery page is for a
-  corrupted bootloader only. All 7 URLs answer 200.
 - Two changes asked for on 13 Dec. CI now runs the board set: a new step in
   `virtual-test.yml` runs `prepare_virtual.py` and `sv08_check.py`, then both
   `.test` files, so a broken pin or section in `board-sets/` fails the push.
@@ -281,19 +268,25 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/`;
   `layout_boards.py` holds the table.
 
-## 2026-12-13 every answer loads (R122-R125)
+## 2026-12-13 every answer loads (R122-R126)
 
 - `prepare_layouts.py --scenarios` writes the 48 cases of `Virtual Testing/scenarios.py`: the
   nine answers that change a copy, pairwise, each with its own machine shape. 48 of 48 load
-  in WSL2 `e6c3e65`, exit 0, no warnings; `--matrix` (60), baseline and 8 variants pass; 152 tests.
+  in WSL2 `e6c3e65`, exit 0, no warnings; `--matrix` (60), baseline and 8 variants pass; 153 tests.
 - Faults fixed: a USB carriage board on a CAN Hydra was written as `canbus_uuid: /dev/serial/...`;
   a mainboard table filled carriage pins (`PA8` on an RP2040); `[multi_pin]` came after `[fan]`;
   the Tool-Lite table used `io13`/`io14`/`io22`; the test mainboard shared PE2/PE3/PE5/PD4.
+- R126 repaired the copies that still named a board they do not have: the micro4 and x9 files
+  said "Hydra" in 01/02/03/06/07, the sheet said "Hydra bus: USB", and `_TCH_POWER_STATUS` and
+  the scheduler comments quoted the Hydra's 120 W. `SET_TOOL_LED` reads `led_layout`
+  (`per_tool`, `pairs`, `none`), so the Micro 4 pairs light and the x9 says it has no LEDs.
+- Neither board-set page nor `docs/testers.md` says "do not run configure.py" now; both give
+  the `--heater-board` command. Link and anchor check: 0 problems over 35 files.
 - NOT verified: no heat, motion, CAN, fuses or docking, no hardware. A simulated load does not
   prove a pin suits a board.
 
 ## Exact next step
 
-Every heater layout and every answer `configure.py` reads now loads in virtual Klipper without
-warnings. Next: a real machine via `docs/first-change.md` and `docs/validation.md`, reported
-with the hardware validation form. No tester has reported yet. Run Test 2 with a Docker host.
+Every heater layout, every answer `configure.py` reads and every board-set page now agree, and
+all 108 cases load without warnings. Next: a real machine via `docs/first-change.md` and
+`docs/validation.md`, reported with the hardware validation form. No tester has reported yet.

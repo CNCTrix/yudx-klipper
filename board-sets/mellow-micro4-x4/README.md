@@ -339,19 +339,23 @@ probe_points: 100, 100, 20
    touched. Double-click reset if a board does not appear; a blinking LED means
    Katapult mode. The UUID does not change when Klipper replaces Katapult, so one
    scan per board is enough.
-4. Install `toolchanger/` as the main `README.md` says. **Do not run
-   `configure.py` for this board set** — it writes the Hydra layout.
-5. In `toolchanger/00_config.cfg`, replace the single `[mcu Hydra]` block with
-   the four blocks from `00_boards.cfg.example`. Keep `[mcu toolhead]`.
-6. In the same file, delete `[controller_fan hydra_fan]`. The Micro 4 boards
-   cool themselves from their always-on fan header.
-7. In the same file, replace the eight `[neopixel dock_led_t0]` …
-   `[dock_led_t7]` blocks with the four from `00_leds.cfg.example`.
-8. In `tool_0.cfg` … `tool_7.cfg`, make the edits in the next table.
-9. In `tool_0.cfg`, uncomment `[tmc2209 extruder]` and set `uart_pin:
+4. Write the copy with the flag for this set. It writes the four `[mcu]`
+   blocks, deletes `[controller_fan hydra_fan]` (these boards cool themselves
+   from their always-on fan header), swaps the eight `[neopixel]` blocks for
+   the four pairs, and moves each tool's heater, thermistor and dock fan:
+
+   ```bash
+   python configure.py --out ~/yudx-install --heater-board micro4 \
+       --interface can --mainboard <your board> \
+       --hydra 0123456789ab --toolhead <the Tool-Lite UUID>
+   ```
+
+   The two `.example` files in this folder are what that copy contains, and
+   the table below gives the per-tool pins if you would rather edit by hand.
+5. In `tool_0.cfg`, uncomment `[tmc2209 extruder]` and set `uart_pin:
    toolhead:gpio25`, `run_current` for your motor.
-10. `FIRMWARE_RESTART`, then fix every `Toolchanger: Error:` line until the
-    config check is `[OK]`. Continue at `docs/first-change.md`.
+6. `FIRMWARE_RESTART`, then fix every `Toolchanger: Error:` line until the
+   config check is `[OK]`. Continue at `docs/first-change.md`.
 
 ## The 24 edits in `tool_0.cfg` … `tool_7.cfg`
 
@@ -376,23 +380,18 @@ the 24 V rail.
 
 ## Known differences from the shipped build
 
-- **Dock LEDs do not light from `SET_TOOL_LED`.** That macro looks for one
-  section per tool (`dock_led_t0` … `dock_led_t7`) because the Hydra has one LED
-  output per dock. Two LEDs on one chain share a section, so the macro finds
-  nothing and does nothing — no error, no light. Light a dock by hand until a
-  later revision adds the index:
-  `SET_LED LED=dock_led_1_2 INDEX=1 RED=0.2 GREEN=0.8 BLUE=0.2 WHITE=0.0`
-  (and `INDEX=2` for the second dock of the pair).
-- **`_TCH_POWER_STATUS` prints "~120 W fuse limit".** That number belongs to the
-  Hydra. In this build the limit is 5 A per board, about 100 W per pair. The
-  macro's numbers are still right per heater; only that sentence is stale.
+- **Dock LEDs work through `SET_TOOL_LED`.** The copy sets
+  `_TOOLHEAD_CFG.led_layout` to `pairs`, so the macro picks the chain
+  (`dock_led_1_2` …) and the index in it. By hand it is
+  `SET_LED LED=dock_led_1_2 INDEX=1 RED=0.2 GREEN=0.8 BLUE=0.2`.
+- **The heater budget is per board, not per rack.** `configure.py` words the
+  copy for this set: one 5 A (about 120 W) fuse holds the two hotends of each
+  board, so `_TCH_POWER_STATUS` and the scheduler comments say so.
 - **The heating scheduler still ramps two heaters at a time.** That is safe here
   and needs no change. Raising it would allow all eight at once, which is
   16 A of heaters; it is a settings change in `_TCH_HEAT_STATE`
   (`max_watts`, `hard_watts`, `max_ramping`), not a wiring one, and it belongs
   in its own revision.
-- **The comment in each tool file about the 120 W Hydra limit is stale.** The
-  value and the two-heater rule still work, so leave the numbers alone.
 
 ## Virtual check, before any hardware
 

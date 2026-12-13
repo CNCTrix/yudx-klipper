@@ -35,6 +35,10 @@ SET_DOCK_ROW X=10 Y=100 Z=200 PITCH=40
 TEST_DOCK TOOL=0 DRY=1
 CHANGE_TOOL TOOL=1
 CHANGE_TOOL TOOL=0
+
+# Dock LEDs take a different shape in each layout: one [neopixel] per dock
+# (Hydra), one chain per two docks (Micro 4), or none (Tool-Lite CAN).
+SET_TOOL_LED TOOL=0
 PAUSE
 RESUME
 CANCEL_PRINT

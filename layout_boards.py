@@ -41,6 +41,8 @@ LAYOUTS = {
         "tools": None,
         "controller_fan": True,
         "leds": "keep",
+        "led_layout": "per_tool",
+        "heat": (),
         "page": ("https://github.com/CNCTrix/yudx-klipper/blob/main/"
                  "wiring/README.md"),
     },
@@ -50,6 +52,29 @@ LAYOUTS = {
         "tools": MICRO4_PINS,
         "controller_fan": False,
         "leds": "board-sets/mellow-micro4-x4/00_leds.cfg.example",
+        "led_layout": "pairs",
+        "heat": (
+            # 96 W is two heaters on one board, not two on a shared fuse.
+            (r"inside the Hydra's 120 W\s+#\s+limit",
+             "inside the 120 W one Micro 4\n    # shares between its two hotends"),
+            (r"The Hydra's eight heater outputs share one 120 W \(5 A @ 24 V\)"
+             r"\s+#\s+aggregate limit\.",
+             "Each Micro 4 shares one 120 W (5 A @ 24 V) heater limit\n"
+             "#  between its two hotends."),
+            (r"W budget \(~120 W fuse limit\)",
+             "W budget (one 5 A fuse per board, ~120 W)"),
+            (r"120 W fuse limit", "120 W board limit"),
+            (r"headroom under the 120 W limit",
+             "headroom under the board's 120 W limit"),
+            (r"Hydra's 120 W heater budget", "rear boards' 120 W heater budget"),
+            (r"the Hydra's 120 W aggregate limit is respected",
+             "the 120 W limit each board has is respected"),
+            (r"the Hydra's 120 W\s+#\s+aggregate limit is respected",
+             "the 120 W limit each board has is respected"),
+            (r"Hydra dock LEDs \(8 Neopixel outputs\)\. Lights only the active dock\.",
+             "Dock LEDs: four chained pairs on the Micro 4 boards. Lights the\n"
+             "#  active dock only, through the pair that holds it."),
+        ),
         "page": ("https://github.com/CNCTrix/yudx-klipper/blob/main/"
                  "board-sets/mellow-micro4-x4/README.md"),
     },
@@ -59,6 +84,28 @@ LAYOUTS = {
         "tools": X9_PINS,
         "controller_fan": False,
         "leds": None,
+        "led_layout": "none",
+        "heat": (
+            (r"inside the Hydra's 120 W\s+#\s+limit",
+             "inside the 120 W the Tool-Lite CAN has"),
+            (r"The Hydra's eight heater outputs share one 120 W \(5 A @ 24 V\)"
+             r"\s+#\s+aggregate limit\.",
+             "Each Tool-Lite CAN heater output has its own 120 W (5 A @ 24 V)\n"
+             "#  limit: one hotend each, so no heater waits for another."),
+            (r"W budget \(~120 W fuse limit\)",
+             "W budget (one 5 A fuse per board, ~120 W)"),
+            (r"120 W fuse limit", "120 W board limit"),
+            (r"headroom under the 120 W limit",
+             "headroom under the board's 120 W limit"),
+            (r"Hydra's 120 W heater budget", "rear boards' 120 W heater budget"),
+            (r"the Hydra's 120 W aggregate limit is respected",
+             "the 120 W limit each board has is respected"),
+            (r"the Hydra's 120 W\s+#\s+aggregate limit is respected",
+             "the 120 W limit each board has is respected"),
+            (r"Hydra dock LEDs \(8 Neopixel outputs\)\. Lights only the active dock\.",
+             "Dock LEDs: the Tool-Lite CAN has no addressable LED output, so\n"
+             "#  SET_TOOL_LED only reports that on this layout."),
+        ),
         "page": ("https://github.com/CNCTrix/yudx-klipper/blob/main/"
                  "board-sets/mellow-tool-lite-x9/README.md"),
     },
@@ -122,7 +169,7 @@ def leds_note(layout):
         ]
     return [
         "# Dock LEDs: the Tool-Lite CAN has no addressable LED output, so this",
-        "# copy keeps no [neopixel] section and SET_TOOL_LED does nothing.",
+        "# copy keeps no [neopixel] section and SET_TOOL_LED only says so.",
     ]
 
 
@@ -166,6 +213,27 @@ def apply_leds(text, layout):
     blocks = NEOPIXEL_BLOCK.findall(example)
     return text.rstrip() + "\n\n" + "".join(
         block if block.endswith("\n") else block + "\n" for block in blocks)
+
+
+LED_LAYOUT_LINE = re.compile(r"^variable_led_layout:.*$", re.MULTILINE)
+
+
+def relayout_heat(text, heater_board):
+    """Word the heater budget for the boards that carry the heaters.
+
+    The numbers stay the same: every layout has a 120 W (5 A at 24 V) heater
+    limit. What changes is who shares it - eight hotends on one Hydra, two
+    on each Micro 4, or none on the Tool-Lite CAN - so the copy does not tell
+    a builder to check a Hydra they do not own.
+    """
+    layout = layout_for(heater_board)
+    for pattern, replacement in layout["heat"]:
+        text = re.sub(pattern, replacement, text)
+    if layout["led_layout"] != "per_tool":
+        text = LED_LAYOUT_LINE.sub(
+            "variable_led_layout:              '{}'".format(
+                layout["led_layout"]), text, count=1)
+    return text
 
 
 def apply_tool_pins(text, heater_board, tool_index):

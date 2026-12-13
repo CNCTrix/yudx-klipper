@@ -37,8 +37,9 @@ heater, a thermistor, two fans, five endstops and one servo/PWM pin. It has no
 addressable RGB output, so `[neopixel dock_led_t0]` … `[dock_led_t7]` have
 nowhere to go on these boards. Two choices:
 
-- Delete the eight `[neopixel]` blocks. `SET_TOOL_LED` then finds no section and
-  lights nothing, without an error.
+- Delete the eight `[neopixel]` blocks. `configure.py --heater-board
+  tool-lite-x9` does this, and `SET_TOOL_LED` then reports that the layout has
+  no LED output instead of failing.
 - Keep the LEDs on a board that has an RGB output — your mainboard's `[neopixel]`
   pin, or one Micro 4 kept for lighting — and give the section that pin.
 
@@ -193,20 +194,24 @@ is then the source end and keeps its terminator on.
 3. Flash them one at a time and write down each UUID with the board it belongs
    to. Search with one board connected at a time:
    `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.
-4. Install `toolchanger/` as the main `README.md` says. **Do not run
-   `configure.py`** for this board set — it writes the Hydra layout.
-5. In `toolchanger/00_config.cfg`, replace the single `[mcu Hydra]` block with
-   the eight blocks from `00_boards.cfg.example`. Keep `[mcu toolhead]`.
-6. In the same file, delete `[controller_fan hydra_fan]`: it names `Hydra:PB10`,
-   and there is no Hydra. A board that needs cooling uses its own `FAN1`.
-7. In the same file, delete the eight `[neopixel dock_led_t0]` …
-   `[dock_led_t7]` blocks, or move them to a board with an RGB output.
-8. In `tool_0.cfg` … `tool_7.cfg`, make the six edits in the table below:
-   heater, thermistor and dock fan, plus the comment on line 1.
-9. In `tool_0.cfg`, uncomment `[tmc2209 extruder]` and set `uart_pin:
+4. Write the copy with the flag for this set. It writes the eight `[mcu]`
+   blocks, deletes `[controller_fan hydra_fan]` (there is no Hydra, and a board
+   that needs cooling uses its own `FAN1`), keeps no `[neopixel]` section
+   because these boards have no addressable output, and moves each tool's
+   heater, thermistor and dock fan to its own board:
+
+   ```bash
+   python configure.py --out ~/yudx-install --heater-board tool-lite-x9 \
+       --interface can --mainboard <your board> \
+       --hydra 0123456789ab --toolhead <the carriage UUID>
+   ```
+
+   The `.example` file in this folder is what that copy contains, and the
+   table below gives the per-tool pins if you would rather edit by hand.
+5. In `tool_0.cfg`, uncomment `[tmc2209 extruder]` and set `uart_pin:
    toolhead:gpio25`, `run_current` for your motor.
-10. `FIRMWARE_RESTART`, then fix every `Toolchanger: Error:` line until the
-    config check is `[OK]`. Continue at `docs/first-change.md`.
+6. `FIRMWARE_RESTART`, then fix every `Toolchanger: Error:` line until the
+   config check is `[OK]`. Continue at `docs/first-change.md`.
 
 ## The edits in `tool_0.cfg` … `tool_7.cfg`
 
@@ -235,11 +240,12 @@ The carriage board keeps the package's seven pins: E stepper `gpio24`/`gpio23`/
 ## Known differences from the shipped build
 
 - **No dock LEDs** unless you move them to a board with an RGB output.
+  `SET_TOOL_LED` says so instead of doing nothing.
 - **Ten CAN nodes.** Each board adds a UUID to keep in step, and one failed
   board takes its own hotend offline instead of all eight.
-- **`_TCH_POWER_STATUS` prints "~120 W fuse limit".** That number belongs to the
-  Hydra. Here the limit is 5 A per board, about 120 W each. The per-heater
-  numbers are still right; only that sentence is stale.
+- **The heater budget is per board.** `configure.py` words the copy for this
+  set: one 5 A (about 120 W) fuse holds one hotend, so `_TCH_POWER_STATUS` and
+  the scheduler comments say that, not "eight share one fuse".
 - **The heating scheduler still ramps two heaters at a time.** That is safe here
   and needs no change. Raising it is a settings change in `_TCH_HEAT_STATE`
   (`max_watts`, `hard_watts`, `max_ramping`), and it belongs in its own

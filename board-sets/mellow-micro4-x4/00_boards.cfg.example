@@ -16,7 +16,8 @@
 #  comment the line out, restart Klipper, power-cycle the board and search again.
 #  Katapult and Klipper on one board use the same UUID, so one scan is enough.
 #
-#  Do not run configure.py for this board set: it writes the Hydra layout.
+#  configure.py --heater-board micro4 writes these blocks for you. This file
+#  is the hand-edit copy of them, and the reason for each line.
 # =====================================================================
 
 [mcu HOTEND_1_2]

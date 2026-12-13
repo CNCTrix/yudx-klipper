@@ -312,7 +312,12 @@ def align_id_placeholders(args, board, bus):
             setattr(args, name, ID_PLACEHOLDERS[(name, kind)])
 
 
-def build_label(board, bus):
+def build_label(board, bus, heater_board="hydra"):
+    # The rear heater boards of the Micro 4 and Tool-Lite layouts are always
+    # CAN, and there is no Hydra, so the bus in a build letter does not apply.
+    if heater_board != "hydra":
+        return ("custom wiring - {} with the rear heater boards on CAN"
+                .format(board))
     for letter, (known_board, known_bus, label) in BUILDS.items():
         if (known_board, known_bus) == (board, bus):
             return label
@@ -1080,9 +1085,13 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("  XY drive: {} ({} motors)   build area: {}".format(
         args.xy_drive.upper(), 4 if args.xy_drive == "awd" else 2,
         size_label(args) or "not given"))
-    add("  build: {}".format(build_label(board, bus)))
-    add("  toolhead board: {}   Hydra bus: {}".format(
-        toolhead_description(board), bus.upper()))
+    hydra = getattr(args, "heater_board", "hydra") == "hydra"
+    add("  build: {}".format(build_label(board, bus, getattr(
+        args, "heater_board", "hydra"))))
+    add("  toolhead board: {}   {}: {}".format(
+        toolhead_description(board),
+        "Hydra bus" if hydra else "rear board bus",
+        bus.upper() if hydra else "CAN"))
     layout = layouts.layout_for(getattr(args, "heater_board", "hydra"))
     add("  rear heater boards: {} - {}".format(layout["name"], layout["page"]))
     add("  tools: {}   interface: {}   firmware builds: {}   CAN adapter: {}".format(
@@ -1589,6 +1598,11 @@ def main(argv=None):
     if args.dock_style and args.dock_mount and DOCK_STYLES[args.dock_style] != args.dock_mount:
         print("note: --dock-mount {} overrides --dock-style {}".format(
             args.dock_mount, args.dock_style), file=sys.stderr)
+    if getattr(args, "heater_board", "hydra") != "hydra" and bus != "can":
+        print("note: the {} layout reaches its rear heater boards over one CAN "
+              "daisy chain, so the Hydra bus choice ({}) does not apply to "
+              "them; the carriage board still follows the interface."
+              .format(args.heater_board, bus.upper()), file=sys.stderr)
     if args.dock_mount is None:
         args.dock_mount = (DOCK_STYLES.get(args.dock_style)
                            or "frame_front_top")
@@ -1645,7 +1659,10 @@ def main(argv=None):
     args.kept, args.held = {}, {}
     check_ids(args, board, bus)
 
-    boards = ["Hydra"] if args.board == "none" else ["Hydra", "toolhead"]
+    # A layout with rear heater boards has no Hydra, so its ID blank is not
+    # part of the copy and must not be reported as missing from it.
+    rear = ["Hydra"] if getattr(args, "heater_board", "hydra") == "hydra" else []
+    boards = rear if args.board == "none" else rear + ["toolhead"]
     stale = [name for name, value in
              (("Hydra", args.hydra), ("toolhead", args.toolhead))
              if name in boards and value.startswith("__")]
@@ -1679,6 +1696,9 @@ def main(argv=None):
             text = layouts.apply_tool_pins(
                 text, getattr(args, "heater_board", "hydra"),
                 int(match.group(1)))
+        # The heater budget and the LED shape belong to the rear boards, so
+        # every file is worded for the layout this copy is built for.
+        text = layouts.relayout_heat(text, getattr(args, "heater_board", "hydra"))
         text = fill_placeholders(text, pins, pin_notes)
         text = apply_pin_scope(text, args.board)
         text = apply_carried(text, src.name, args.carried, args.kept, args.held)
@@ -1702,7 +1722,8 @@ def main(argv=None):
     layout = layouts.layout_for(args.heater_board)
     print("  rear heater boards: {} - {}".format(layout["name"], layout["page"]))
     print("  build: {}; toolhead board: {}; firmware builds: {}; CAN adapter: {}"
-          .format(build_label(board, bus), toolhead_description(board),
+          .format(build_label(board, bus, getattr(args, "heater_board", "hydra")),
+                  toolhead_description(board),
                   firmware_count(board), adapter_note(board, bus)))
     if getattr(args, "wiring_note", None):
         print("  wiring: {}".format(args.wiring_note))

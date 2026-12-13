@@ -99,8 +99,11 @@ the macros look for `[extruderN]` and `[dock_fan_tN]`, not for a board.
 Steps 4 to 12 and every macro are the same in all eight combinations. Four things
 do differ, so check them on your build:
 
-- **Do not run `configure.py`** for the four-board set. It writes the Hydra
-  layout.
+- **Pass the layout to `configure.py`** for either board set:
+  `--heater-board micro4` or `--heater-board tool-lite-x9`. It writes that set's
+  `[mcu]` blocks, drops the Hydra board and its fan, and moves each tool's
+  heater, thermistor and dock fan to its own board. `own` writes nothing and
+  stops at `mcu/`.
 - **Dock fans are 24 V fans** on the four-board set. The note in the shipped
   tool files about a 5 V fan and a fan-voltage selector does not apply there.
 - **The probe stays on `^toolhead:gpio22`**, and the switch is wired normally

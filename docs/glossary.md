@@ -105,7 +105,7 @@ The tables below list the names in the order you meet them: parts, then buses, t
 | `SET_STANDBY_TEMP` | The standby command. | Saves the temperature a tool waits at. |
 | `SET_TOOL_PA` | The pressure-advance command. | Saves one tool's pressure advance and applies it if mounted. |
 | `SET_TOOL_Z_ADJUST` | The Z-trim command. | Adds a small Z value to one tool and saves it. |
-| `SET_TOOL_LED` | The LED command. | Lights one dock LED, with an optional colour. |
+| `SET_TOOL_LED` | The LED command. | Lights one dock LED, with an optional colour. The copy's `led_layout` says whether there is one LED per dock, one chain per two docks, or none. |
 | `SET_TOOL_SPOOL`, `CLEAR_TOOL_SPOOL` | The spool commands. | Tie a Spoolman spool to one tool, or clear it. |
 | `SET_ACTIVE_SPOOL`, `CLEAR_ACTIVE_SPOOL` | The loaded-spool commands. | Tell Spoolman which spool is in the extruder now. |
 | `START_PRINT`, `END_PRINT` | Print start and end. | Stage the tools, heat the active one, and park safely at the end. |

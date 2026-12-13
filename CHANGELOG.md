@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against `CNCTrix/yudx-config-gen`: no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R126 | 2026-12-13 | this entry | A copy stops naming a board the builder does not have: the Micro 4 and Tool-Lite copies drop every Hydra sentence, `_TCH_POWER_STATUS` names their own heater budget, and `SET_TOOL_LED` follows `led_layout` |
 | R125 | 2026-12-13 | this entry | Every answer `configure.py` reads is loaded in virtual Klipper: nine axes as a 48-case covering array, five faults fixed on the way |
 | R124 | 2026-12-13 | this entry | The whole case matrix loads in virtual Klipper: 3 layouts x CAN/USB/mixed/direct x 4-8 tools = 60 copies, and the direct copy puts the carriage pins on the test mainboard |
 | R123 | 2026-12-13 | this entry | Every layout loads in virtual Klipper: a repeatable `prepare_layouts.py`, a 4-tool `hydra_fan` that no longer names missing heaters, and a test bed thermistor stated as a beta so klippy starts without a warning |
@@ -2693,3 +2694,44 @@ pass, exit 0, no warnings; the 60-case layout matrix and the baseline
 
 Not verified: no heat, motion, CAN bus, fuses or docking; no hardware. A
 simulated load does not prove a pin is right for a given board.
+
+## R126 — A copy names only the boards it has (`configure.py`, `layout_boards.py`, `toolchanger/`, docs, 2026-12-13)
+
+`--heater-board micro4` and `--heater-board tool-lite-x9` wrote the right MCU
+blocks and pins, but the rest of the copy still spoke of the Hydra. A tester
+with four Micro 4 boards read "The Hydra's eight heater outputs share one
+120 W fuse", and the build sheet said `Hydra bus: USB` although those boards
+are always one CAN daisy chain.
+
+What each copy now says:
+
+- `01_core`, `02_setup`, `03_print`, `06_maintenance` and `07_recovery` word the
+  heater budget for the boards that carry it: eight hotends on one Hydra, two
+  on each Micro 4, or one per Tool-Lite CAN. The numbers do not change.
+- `_TCH_POWER_STATUS` ends with that layout's limit, for example "one 5 A fuse
+  per board, ~120 W".
+- `SET_TOOL_LED` reads a new `_TOOLHEAD_CFG.led_layout`. `per_tool` keeps the
+  shipped loop over `dock_led_tN`; `pairs` picks the chain from the tool number
+  and its index in the chain, so the Micro 4 dock LEDs light; `none` answers
+  that the layout has no addressable output instead of finding nothing.
+- The build sheet and the console name the rear board bus, not a Hydra bus, and
+  a `--hydra-bus usb` on a multi-board layout prints a note that the rear
+  boards are CAN and the choice applies to the Hydra only.
+- A Hydra ID left as a placeholder is no longer reported as missing from a copy
+  that has no Hydra.
+
+Pages that said not to run the installer are repaired: `docs/testers.md` and
+both board-set pages give the `--heater-board` command and keep the hand edits
+as the alternative. The two `.example` headers, `docs/macros.md`,
+`docs/glossary.md` and `docs/files.md` follow. Link and anchor check: 0
+problems over 35 tracked pages.
+
+Found by the virtual run: `SET_LED` counts its LEDs from 1, so the pair index
+is `i % 2 + 1`; with `INDEX=0` every Micro 4 case failed on four warnings.
+
+Verified on WSL2 Ubuntu 24.04 with Klipper `e6c3e65`: 48 scenario cases and 60
+matrix cases load, exit 0, no warnings, and so do the baseline `yudx.test` and
+its eight variant shapes. 153 unit tests pass.
+
+Not verified: no heat, motion, CAN bus, fuses or docking; no hardware. The LED
+colours were not seen on a real strip.
