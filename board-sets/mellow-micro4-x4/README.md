@@ -140,6 +140,10 @@ Tool-Lite.
   newer. A bridge reset drops `can0` for a moment, which is why the file above
   uses `allow-hotplug`. The bridge needs at least one other board on the bus,
   and its own traffic is not seen by a second adapter.
+- The USB-C port gives no UUID. The UUID belongs to the CAN bus, so you need the
+  adapter (or a bridge board), 24 V on the board, and `canbus_query.py` on the
+  Linux host. A USB plug into a PC shows the RP2040 `RPI-RP2` drive in BOOT mode,
+  or a `katapult` entry: both are for flashing, not for a config file.
 - A UUID that is already in `printer.cfg` does not appear in a search. Configure
   one board at a time, or comment its line out, restart Klipper, power-cycle and
   search again.
