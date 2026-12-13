@@ -179,7 +179,8 @@ instead of two:
 - GPIO at startup: leave **Not set**
 
 The boards ship with Katapult, so Klipper goes on over a Type-C **data** cable.
-Double-click reset for Katapult mode; the LED blinks. Stop Klipper before you
+A board with no Klipper on it enters Katapult by itself; if it does not, hold
+`BOOT` and plug in, then use the `RPI-RP2` drive. Stop Klipper before you
 flash: `sudo systemctl stop klipper`. The UUID does not change when Klipper
 replaces Katapult, so one scan per board is enough.
 
