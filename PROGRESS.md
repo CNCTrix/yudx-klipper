@@ -188,6 +188,12 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   bootloader-recovery pages. `wiring/README.md` and the board-set page now cite
   all of them, and say Katapult is pre-flashed so the recovery page is for a
   corrupted bootloader only. All 7 URLs answer 200.
+- Two changes asked for on 13 Dec. CI now runs the board set: a new step in
+  `virtual-test.yml` runs `prepare_virtual.py` and `sv08_check.py`, then both
+  `.test` files, so a broken pin or section in `board-sets/` fails the push.
+  `configure.py` also accepts `tool-lite` (and `can`) wherever the carriage
+  board is named, on `--toolhead-board` and on `--mainboard`, while `flylite`
+  and `fly_lite` keep working; two tests cover it. 132 unit tests pass.
 - Test 3 on a known printer passes too: `sv08_check.py` loads this set into the
   stock SV08 snapshot (Test 1 machine replaced by the real SV08 config). It
   found the stock file does not load on mainline Klipper: main_led

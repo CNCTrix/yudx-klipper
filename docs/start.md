@@ -233,7 +233,7 @@ All of them are in `python configure.py --help`. Nothing here needs a worksheet.
 | `--pitch-y MM` | 0 | dock spacing along Y |
 | `--interface` | `can` | `can`, `usb`, `mixed` or `direct`: which `[mcu]` blocks are written |
 | `--build LETTER` | unset | `a`, `b`, `c` or `d`: the wiring table above in one flag |
-| `--toolhead-board` | from `--build` or `--interface` | `none`, `flylite` or `usb`; wins over both |
+| `--toolhead-board` | from `--build` or `--interface` | `none`, `flylite` or `usb`; wins over both. `tool-lite` and `can` are accepted for `flylite`, because they are the same board |
 | `--hydra-bus` | from `--build` or `--interface` | `can` or `usb`; wins over both |
 | `--list-builds` | off | print the four builds and what they leave out, then exit |
 | `--wizard` | off | print the menu, then ask only what your answer left open (new build: motion, XY motors, size, docks; both: mainboard, wiring and IDs) |

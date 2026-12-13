@@ -164,6 +164,41 @@ jobs:
           done
           exit $status
 
+      # The alternative rear board set: four Micro 4 boards replace the one
+      # Hydra. prepare_virtual.py writes its own copies under board-sets/, so it
+      # does not touch the generated/ folder used above, and sv08_check.py loads
+      # the same set into the stock SV08 config. A broken pin or section in that
+      # folder fails here instead of on a tester's printer.
+      - name: Virtual check of the Micro 4 board set
+        run: |
+          set -e
+          python3 "board-sets/mellow-micro4-x4/prepare_virtual.py"
+          python3 "board-sets/mellow-micro4-x4/sv08_check.py"
+          cd "$HOME/klipper"
+          for test in \
+            "$GITHUB_WORKSPACE/board-sets/mellow-micro4-x4/micro4.test" \
+            "$GITHUB_WORKSPACE/board-sets/mellow-micro4-x4/generated/sv08/sv08_micro4.test"
+          do
+            name=$(basename "$test" .test)
+            set +e
+            "$HOME/klippy-env/bin/python" scripts/test_klippy.py \
+              -d "$GITHUB_WORKSPACE/Virtual Testing/dict" "$test" -v \
+              > "/tmp/$name.log" 2>&1
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ]; then
+              echo "PASS $name"
+            else
+              echo "::error::$name failed in the virtual harness"
+              grep -E -i "error|exception|failed|undefined|expected|invalid|unknown|not defined|could not|cannot|Traceback|Template" \
+                "/tmp/$name.log" | tail -n 10 | cut -c1-220 \
+                | while IFS= read -r line; do echo "::error::$name: $line"; done
+              tail -n 5 "/tmp/$name.log" | cut -c1-220 \
+                | while IFS= read -r line; do echo "::error::$name TAIL: $line"; done
+              exit 1
+            fi
+          done
+
       - name: Run the Klippy config smoke test
         run: |
           cd "$HOME/klipper"

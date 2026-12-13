@@ -160,7 +160,15 @@ def board_key(name):
     A name that is not in the table is not an error: it only means no pins come
     from a table, and the run says so.
     """
-    return re.sub(r"[^a-z0-9]+", "_", str(name or "").strip().lower()).strip("_")
+    key = re.sub(r"[^a-z0-9]+", "_", str(name or "").strip().lower()).strip("_")
+    # The board table keeps the short name. Mellow's own name for the same
+    # board, and the shorter spellings, resolve to it.
+    return {
+        "tool_lite": "fly_lite",
+        "tool_lite_can": "fly_lite",
+        "toollite": "fly_lite",
+        "flylite": "fly_lite",
+    }.get(key, key)
 
 
 def print_boards():
@@ -244,20 +252,40 @@ def build_mcu(interface, hydra, toolhead):
 TOOLHEAD_BOARDS = {
     "none": "no board: the YUDX extruder is wired to the mainboard",
     "can": "a CAN board on the carriage",
-    "flylite": "a CAN board on the carriage",
+    "flylite": "a CAN board on the carriage (the Mellow Fly Lite, which is the "
+               "same board as the Tool-Lite)",
     "usb": "a USB board on the carriage",
+}
+
+# The same board answers to all of these. Mellow sells it as the FLY Tool-Lite
+# CAN and also writes it Fly Lite; `can` is what a builder with an EBB, an
+# SB2209 or anything else on the carriage uses.
+CAN_CARRIAGE_NAMES = {
+    "can",
+    "flylite",
+    "fly-lite",
+    "tool-lite",
+    "tool_lite",
+    "toollite",
+    "fly-tool-lite",
+    "tool-lite-can",
+    "tool_lite_can",
 }
 
 
 def normalise_toolhead_board(board):
-    """`can` and `flylite` are one wiring: a board on the carriage, on CAN.
+    """`can`, `flylite` and `tool-lite` are one wiring: a board on CAN.
 
-    The Fly Lite is the board this package is built around, and every
-    comparison below is written against it. `can` is the name a builder with
-    an EBB, an SB2209 or anything else should use, so nobody has to call
-    their board a Fly Lite to get the same build.
+    Every comparison below is written against `flylite`, the short name this
+    package's files have always used. The board Mellow sells as the Fly
+    Tool-Lite CAN is the same board, so `--toolhead-board tool-lite` and
+    `--toolhead-board flylite` write the same copy.
     """
-    return "flylite" if board == "can" else board
+    if board is None:
+        return None
+    key = re.sub(r"[^a-z0-9-]+", "-", str(board).strip().lower()).strip("-")
+    key = key.replace("_", "-")
+    return "flylite" if key in CAN_CARRIAGE_NAMES else key
 HYDRA_BUSES = ("can", "usb")
 BUILDS = {
     "a": ("none", "can", "A - direct wiring, Hydra on CAN"),
@@ -1187,6 +1215,7 @@ def print_builds():
             bus.upper(), label))
     print("")
     print("Any other combination works too, with --toolhead-board none|can|usb")
+    print("  (`tool-lite` is accepted for `can`: it is the same carriage board)")
     print("(flylite is the older name for can and still works).")
     print("and --hydra-bus can|usb. That covers no board with a USB Hydra, and a")
     print("USB toolhead board on a CAN Hydra, which the four builds leave out.")
@@ -1389,7 +1418,8 @@ def main(argv=None):
                         help="a wiring build from docs/start.md: a (direct, Hydra "
                              "CAN), b (Fly Lite and Hydra on CAN), c (Fly Lite on "
                              "CAN, Hydra on USB), d (both USB)")
-    parser.add_argument("--toolhead-board", choices=tuple(TOOLHEAD_BOARDS),
+    parser.add_argument("--toolhead-board", type=normalise_toolhead_board,
+                        choices=tuple(TOOLHEAD_BOARDS),
                         help="what sits on the carriage: none (wired to the "
                              "mainboard), can (any CAN board, the Fly Lite "
                              "included) or usb (any USB board). Wins over "

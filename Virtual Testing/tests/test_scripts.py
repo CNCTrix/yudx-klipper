@@ -1586,6 +1586,35 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("B - CAN carriage board, Hydra on CAN", sheet)
         self.assertIn("toolhead:", texts)
 
+    def test_tool_lite_is_accepted_for_the_carriage_board(self):
+        # Mellow sells the board as the FLY Tool-Lite CAN and also writes it Fly
+        # Lite. `--toolhead-board tool-lite` must write the same copy as
+        # `--toolhead-board flylite`, so the documented name cannot fail.
+        copies = {}
+        for name in ("flylite", "tool-lite", "tool_lite"):
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "board"
+                configure.main(["--out", str(out), "--toolhead-board", name,
+                                "--hydra", HYDRA_ID,
+                                "--toolhead", TOOLHEAD_ID])
+                copies[name] = {
+                    item.name: item.read_text(encoding="utf-8")
+                    for item in sorted(out.glob("*.cfg"))
+                }
+        self.assertEqual(copies["flylite"], copies["tool-lite"])
+        self.assertEqual(copies["flylite"], copies["tool_lite"])
+        self.assertTrue(copies["flylite"])
+
+    def test_tool_lite_is_accepted_for_the_board_table(self):
+        # `--mainboard tool-lite` must find the same pin table as `fly_lite`.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "pins"
+            configure.main(["--out", str(out), "--mainboard", "tool-lite",
+                            "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("E_STEP_PIN=gpio24", sheet)
+        self.assertIn("PROBE_PIN=io22", sheet)
+
     def test_a_generated_manifest_is_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
             manifest = Path(tmp) / "manifest.json"

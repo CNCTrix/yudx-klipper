@@ -73,7 +73,9 @@ terminal, same 12-24 V feed, same firmware.
 
 This package keeps the short name in its own files, and that is not a second
 board: `--toolhead-board flylite` on the command line, and the `fly_lite` key in
-`machines/boards.json`. The build settings and the full pin map are in
+`machines/boards.json`. Both of Mellow's names work as well:
+`--toolhead-board tool-lite` and `--mainboard tool-lite` write the same copy as
+`flylite` and `fly_lite`. The build settings and the full pin map are in
 [4 x Mellow Fly Micro 4](../board-sets/mellow-micro4-x4/README.md#toolhead-fly-tool-lite-can).
 
 ## Scheme A — stock direct wiring (no toolhead board)
