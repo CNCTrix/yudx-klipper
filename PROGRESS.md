@@ -145,10 +145,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   fans io13/io14, LIS2DW 9/10/11/8; the `120Ω` cap sits by the CAN terminal;
   Katapult and Klipper share one CAN ID, so a UUID is not re-scanned after
   flashing. The folder now uses `io22` again, which matches `wiring/README.md`.
-- Read back over the whole folder the same day: the Micro 4 side of the CAN link
-  is the two-pin `L`/`H` terminal, not an XT30 (an XT30 lead runs to it), a
-  Micro 4 used as the bridge keeps its 120 ohm jumper ON as the first node, and
-  the install list now builds before it flashes. No shipped file changed.
+- Read back over the folder: the Micro 4 side of the CAN link is the two-pin
+  `L`/`H` terminal, not an XT30 (a lead runs to it), and a bridge board keeps its
+  120 ohm jumper ON. No shipped file changed.
 - The board set was reachable from nowhere, so `README.md` now lists it under
   reference guides and `docs/testers.md` says the three things that differ (no
   `configure.py`, 24 V dock fans, probe on `toolhead:gpio22`). Link check: the
@@ -160,12 +159,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   `CANBUS_FREQUENCY=1000000` and `RESERVE_PINS_CAN=gpio4,gpio5`, which matches
   the build settings in the page. The three board dictionaries were built here
   with `make olddefconfig`, not by hand.
-- That check found a real fault: Klipper names RP2040 pins in lower case
-  (`gpio20`), so the `GPIO20` form used in this folder would have stopped with
-  `Unable to find pin name`. The pin table, the 24 edits and
-  `00_leds.cfg.example` now use `gpioNN`, and the page says why. This is the
-  first fault the virtual check has caught in the board set; 130 unit tests
-  still pass. Nothing has been built, flashed or run on hardware.
+- That check found a fault: Klipper names RP2040 pins in lower case (`gpio20`),
+  so `GPIO20` would stop with `Unable to find pin name`. The pin table, the
+  edits and `00_leds.cfg.example` use `gpioNN`. Nothing built or flashed.
 - Docs now carry both layout choices on every page that lists them (user
   request, 13 Dec): heaters (one Hydra or four Micro 4 boards) and carriage
   (Mellow Fly Lite, Mellow Fly Tool-Lite with the same seven pins, or direct
@@ -278,10 +274,17 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   pin open with a warning instead of stopping the run, and a missing include is
   `stop: an include file is missing` instead of `ready`. Checked with real generated bundles (direct and
   EBB36 CAN) and 5 new tests; 131 pass. No hardware, no real Klipper run.
-- Direction agreed: a new repository derived from `corexy-klipper-config-gen`, tailored to this
-  package: its machine side and questionnaire stay, its single-toolhead choices become the eight-tool
-  changer. Shapes: flying gantry (AB or AWD), or fixed gantry with a moving bed and 2-4 Z motors.
-  Built: `CNCTrix/yudx-config-gen` (private, from `8699f0f`) at `G:\Projects\yudx-config-gen`; it includes this repo, which owns all changer hardware (13 Dec).
+- Built: `CNCTrix/yudx-config-gen` (from `8699f0f`): the machine side and
+  questionnaire stay, the single-toolhead choices become the eight-tool changer.
+  It includes this repo, which owns all changer hardware (13 Dec).
+
+## 2026-12-13 cross-repo check with yudx-config-gen (R119)
+
+- Three changer bundles (flying gantry AB, moving bed AB, AWD) and one
+  single-toolhead bundle: no section or macro overlap with `toolchanger/*.cfg`,
+  one include line, and the converter then leaves no conflicts.
+- Fault fixed: converting a copy that already had the include commented it and
+  added nothing back. It is kept once now, with a test. 132 tests pass.
 
 ## Exact next step
 
@@ -293,7 +296,4 @@ validation form (#7 no longer takes reports). No tester has reported yet. With a
 Linux/Docker host, also run Test 2 (`DOCKER_UI.md`); decide whether to enable
 GitHub Pages for `docs/`. Change this repo only from verified logs.
 
-## 2026-12-08 checkout verified against GitHub
 
-- `HEAD` = `origin/main` = `284df39`, same tree hash, 87 tracked files; 274
-  untracked files are `.gitignore` local-only output.

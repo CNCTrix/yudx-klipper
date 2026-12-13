@@ -92,7 +92,7 @@ probe were wired to the **mainboard**, the sheet lists the pins they used as
 ready `--pin NAME=value` lines — those pins are free once the stock toolhead
 goes, and they are the values a direct build (no toolhead board) needs. They are
 offered, not applied: check nothing else uses them first. It also accepts a bundle `manifest.json`
-from `CNCTrix/corexy-klipper-config-gen`, so a generated machine feeds the same
+from `CNCTrix/yudx-config-gen` or its `corexy-klipper-config-gen` ancestor, so a generated machine feeds the same
 intake without emitting `printer.cfg` first: its `selection.wiring` decides the
 build (a direct bundle is build A, not a carriage board), and its build area
 becomes the travel unless a flag states one. A manifest whose `schema_version`
@@ -206,9 +206,11 @@ board, drivers and motors stay exactly as they were.
 **A new custom build.** Get a working `printer.cfg` first: the mechanical build
 comes from [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer),
 and the machine side — board, drivers, AB or AWD, endstops, probe, bed — from
-[CNCTrix/corexy-klipper-config-gen](https://github.com/CNCTrix/corexy-klipper-config-gen)
-if you want it generated rather than copied from a kit. Then run steps 1–4 on the
-result. The inventory is the same either way, which is the point.
+[CNCTrix/yudx-config-gen](https://github.com/CNCTrix/yudx-config-gen)
+if you want it generated rather than copied from a kit. Answer its changer
+question and it writes the include line too, so that copy goes straight to the
+pins; leave the changer off and run steps 1–4 on the result. The inventory is
+the same either way, which is the point.
 
 **A kit or vendor config you do not want to edit.** Load it unchanged where
 Klipper can see it (for example `~/printer_data/config/printer.cfg`), run step 1

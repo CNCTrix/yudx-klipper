@@ -263,24 +263,32 @@ stepper with the stock toolhead board. Full page:
 ## If you have no printer.cfg yet
 
 Building a machine from scratch? Generate the printer side first, then add the
-changer on top. [`CNCTrix/corexy-klipper-config-gen`](https://github.com/CNCTrix/corexy-klipper-config-gen)
-is the matching generator: it writes a complete printer.cfg for a CoreXY or
-Monolith frame - mainboard, drivers, motors, endstops, probe, bed, `essential_macros.cfg`,
-wiring and a bill of materials - from a guided form or the command line.
+changer on top. [`CNCTrix/yudx-config-gen`](https://github.com/CNCTrix/yudx-config-gen)
+is the matching generator, and it knows this package: it writes a complete
+printer.cfg for a CoreXY or Monolith frame - mainboard, drivers, motors,
+endstops, bed, wiring and a bill of materials - and, with its changer question
+answered, one `[include toolchanger/*.cfg]` line and nothing this package
+defines. That copy is already converted, so it needs no second pass.
 
 ```bash
-# 1. generate the machine (its own repo, its own instructions)
-git clone https://github.com/CNCTrix/corexy-klipper-config-gen
-python corexy-klipper-config-gen/generate.py --help
+# 1. generate the machine with the changer (its own repo, its own instructions)
+git clone https://github.com/CNCTrix/yudx-config-gen
+cd yudx-config-gen
+python generate.py --printer flying_gantry --bed 350 \
+    --board <your board> --changer yudx --out ~/yudx-machine
 
-# 2. remove the stock toolhead from what it wrote
-python "Printer Config Converter/convert_config.py" ~/printer_data/config
+# 2. put this package's toolchanger/ folder beside printer.cfg
+cp -r ../yudx-klipper/toolchanger ~/printer_data/config/
 
-# 3. add the changer to the converted copy
-python configure.py --out ~/yudx-build --build b --hydra <hydra-uuid>   --toolhead <carriage-board-uuid>
+# 3. fill the pins the copy still asks for, then install
 ```
 
-Step 2 is the one that makes this work, and it is tested against that generator's
+The single-toolhead generator it came from,
+[`CNCTrix/corexy-klipper-config-gen`](https://github.com/CNCTrix/corexy-klipper-config-gen),
+still works as a donor for a config that keeps a stock toolhead: run
+`convert_config.py` on what it wrote before you add this package.
+
+The converter is tested against that generator's
 own golden configs: the converter disables the sections that belong to the stock
 toolhead (`[mcu toolhead]`, `[extruder]`, its `[tmc2209 extruder]`, `[probe]`,
 `[fan]`, `[heater_fan hotend_fan]`, `[adxl345]` when the accelerometer was on the

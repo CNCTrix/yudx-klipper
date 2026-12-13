@@ -259,18 +259,29 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
 
     # Comment out any include of a toolchanger folder or of a Virtual Testing
     # "generated" copy: that path does not exist on a printer, and leaving it
-    # in made Klipper fail on the first start.
+    # in made Klipper fail on the first start. This package's own include is
+    # the exception: a bundle from yudx-config-gen already carries it, so keep
+    # that line in place instead of commenting it and adding nothing back.
     cleaned = []
+    kept_include = False
     for line in here.splitlines(keepends=True):
         if re.match(r"^\s*\[include\s+[^\]]*(toolchanger|generated)", line, re.IGNORECASE):
+            if line.strip().lower() == INCLUDE_MARKER.lower():
+                kept_include = True
+                cleaned.append(line)
+                continue
             cleaned.append("# YUDX converter: replaced include\n")
             cleaned.append("# " + line.rstrip("\n") + "\n")
         else:
             cleaned.append(line)
     out = cleaned
 
-    if add_include:
-        if not any(INCLUDE_MARKER in line for line in out):
+    if add_include and not kept_include:
+        if not any(
+            line.strip().lower() == INCLUDE_MARKER.lower()
+            for line in out
+            if not line.lstrip().startswith("#")
+        ):
             out.append("\n" + INCLUDE_MARKER + "\n")
             report.append("{}: added {}".format(shown(dest), INCLUDE_MARKER))
 

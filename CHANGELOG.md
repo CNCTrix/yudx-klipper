@@ -137,6 +137,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R116 | 2026-12-13 | `10414f2`, this entry | The `--printer` menu is removed: the machine shape comes from `--kinematics` and `--dock-style`, `--list-printers` stops working, and preset names are labels only |
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
+| R119 | 2026-12-13 | this entry | Checked against `CNCTrix/yudx-config-gen`: no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
 
 ---
 
@@ -2521,3 +2522,29 @@ user found is the all-inclusive one.
 No config, script, pin or macro changed, and no price is stated. The link and
 the variant names were seen in a browser; what a box holds is not verified, so
 check it against the bill of materials.
+
+## R119 — The generator join, and an include that was dropped (`convert_config.py`, `docs/`, 2026-12-13)
+
+Compared `CNCTrix/yudx-config-gen` with this package. Three changer bundles
+(flying gantry AB, moving bed AB, flying gantry AWD) went through the generator
+and one single-toolhead bundle through the converter.
+
+| Check | Result |
+|---|---|
+| Section names shared with `toolchanger/*.cfg` | none, for all three changer bundles |
+| `gcode_macro` names shared | none |
+| Include line | exactly `[include toolchanger/*.cfg]` |
+| Manifest | schema 1, `selection.wiring`, `build_area_mm` and `dock_row` read; `configure.py --from-config` accepted it and asked for 1 pin |
+| Intake on a changer bundle | `stop: a changer include or its macros are already there`, as designed |
+| Converter on a single-toolhead bundle | 6 sections and the two starter macros disabled, include added, conflict check then reports none |
+
+One fault found and fixed. Converting a bundle that already carried this
+package's include commented that line out ("replaced include") and added
+nothing back, so the copy kept `endstop_pin: probe:z_virtual_endstop` with no
+`[probe]` to supply it: Klipper would refuse that file. The include is now kept
+in place, once; a new test covers it. The docs also name
+`yudx-config-gen` as the matching generator, in `docs/start.md`,
+`docs/references.md` and `docs/bring-your-own-config.md`.
+
+132 unit tests pass. Not verified: no Klipper load of a merged copy, no
+hardware.

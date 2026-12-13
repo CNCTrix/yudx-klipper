@@ -59,8 +59,12 @@ with their respective authors.
   https://github.com/Pulsar3D-Official/Hydra
 - **Moonraker** — host API and Spoolman bridge.
   https://moonraker.readthedocs.io/
-- **corexy-klipper-config-gen** — the matching machine-side generator for CoreXY
-  and Monolith frames (printer.cfg, wiring, BOM). GPL-3.0, same author.
+- **yudx-config-gen** — the matching machine-side generator for this package:
+  CoreXY and Monolith frames, and `--changer yudx` writes the machine side plus
+  the include line. GPL-3.0, same author.
+  https://github.com/CNCTrix/yudx-config-gen
+- **corexy-klipper-config-gen** — the single-toolhead generator it came from,
+  still usable as a donor through the converter. GPL-3.0, same author.
   https://github.com/CNCTrix/corexy-klipper-config-gen
 
 **License:** `01_core.cfg` is derived from dumplinglab's GPL-3.0 YUDX
