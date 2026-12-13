@@ -266,6 +266,17 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   (`--printer "my frame"`, Tool-Lite) wrote 17 files and put the name on the
   sheet.
 
+## 2026-12-13 interop check with the generator (no file changed)
+
+- A bundle from `corexy-klipper-config-gen` converts here: `inspect_config.py` reads its
+  `printer.cfg` + `essential_macros.cfg`, verdict ready, and finds corexy, AB, 3 Z motors, travel and
+  `z_tilt` to a dock style. `--from-config <bundle>/manifest.json` also loads, but with four gaps: its
+  `wiring_from_manifest` reads `electronics`, a key the manifest no longer carries (wiring is under
+  `selection.wiring`/`connection`), so a direct-wiring bundle silently becomes build B; the manifest's
+  `build_area_mm` is not applied to travel; the generated probe pin `~!PB7` fails the pin-marker rule;
+  and `schema_version` is not checked. Open with the user: two repos with a changer profile here, or
+  one. Nothing implemented.
+
 ## Exact next step
 
 Virtual Test 1 and the SV08 Test 3 both pass for the Micro 4 board set. Open: the
