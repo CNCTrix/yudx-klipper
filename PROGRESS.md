@@ -115,6 +115,11 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   (FlyOS default and Klipper's own `can0` example), the Micro 4 ships with
   Katapult so Klipper is flashed over USB, and a UUID already in `printer.cfg`
   does not appear in a search. The folder states all three.
+- Read back from Mellow's Tool-Lite CAN pages the same day: its CAN build is
+  RX `1` / TX `0` at 16 KiB offset, so it cannot share the Micro 4 binary unless
+  that board uses the same pair, and `gpio22` is the board's high-voltage input
+  while `gpio19` is the probe input. The folder now gives `gpio19` for the bare
+  Omron switch and names the one place `wiring/README.md` disagrees.
 
 ## Exact next step
 

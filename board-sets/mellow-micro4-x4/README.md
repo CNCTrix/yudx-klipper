@@ -20,7 +20,10 @@ Sources, all from Mellow:
 [firmware flashing](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/flash/),
 [toolboard wiring and UUID search](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/toolboard),
 and [FLY Tool-Lite CAN
-pinout](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/pin).
+pinout](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/pin),
+[Tool-Lite CAN firmware
+build](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/can)
+and the [Tool-Lite CAN docs](https://mellow.klipper.cn/en/docs/category/tool-lite-can).
 Also [Klipper's CANBUS page](https://www.klipper3d.org/CANBUS.html) for the host
 side.
 
@@ -108,8 +111,10 @@ Tool-Lite.
   power alone may not answer.
 - One line, not a star. Chain the four rear boards in order, then the umbilical
   to the Tool-Lite at the far end.
-- 120 Ω **on** at the two physical ends only: the source, and the Tool-Lite
-  (top-left jumper next to the Type-C port). **Off** on all four Micro 4 boards.
+- 120 Ω **on** at the two physical ends only: the source, and the Tool-Lite.
+  On the Tool-Lite it is a 2-pin header with a **jumper cap**, not a DIP switch:
+  the cap connects the resistor, taking it off disconnects it. Power off before
+  you move the cap. **Off** on all four Micro 4 boards.
 - Power-off check across CAN H and CAN L with everything connected: about
   **60 Ω**. One 120 Ω reads 120 Ω; three or more read below 60 Ω.
 - Run power to each board from the busbar. Do not carry 24 V through the CAN
@@ -160,8 +165,8 @@ Board order on the chain, and the hotends it owns:
 
 ## Toolhead: Fly Tool-Lite CAN
 
-These are the vendor pins, and they match what `wiring/README.md` already
-documents for the Fly Lite.
+These are the vendor pins. They match what `wiring/README.md` already documents
+for the Fly Lite, except for the probe pin, which is called out below.
 
 | Function | Pin | Section |
 |---|---|---|
@@ -171,16 +176,55 @@ documents for the Fly Lite.
 | E-MOT `UART` | `gpio25` | `uart_pin` in `[tmc2209 extruder]` |
 | `FAN0`, part cooling | `gpio13` | `[fan]` |
 | `FAN1`, heat break | `gpio14` | `[fan_generic hotend_fan]` |
-| Probe input | `gpio22` | `[probe]`, NC switch, `^`, no `!` |
+| Probe input | `gpio19` | `[probe]`, NC switch, `^`, no `!` |
+| `HV-IN` input | `gpio22` | not for a bare switch; it is the high-voltage input |
 
-`gpio22` is the pin the package already uses, and the wiring page documents it.
-Mellow's own table names `gpio19` as "Probe" and `gpio22` as "HV-IN", so confirm
-the input you use at commissioning with `QUERY_PROBE`, and keep the NC contact:
-an open wire then reads as triggered, which stops the machine instead of
-crashing the nozzle into the bed.
+Mellow calls `gpio19` the probe input and `gpio22` the **high-voltage** input,
+which has a divider in front of it. A bare Omron switch to ground belongs on
+`gpio19`. The package's `wiring/README.md` names `io22` for the probe, so this
+is the one pin where this board set and the shipped page disagree. Use `gpio19`
+unless your own test says otherwise, and confirm with `QUERY_PROBE` before the
+first `G28`.
+
+Keep the NC contact: an open wire then reads as triggered, which stops the
+machine instead of driving the nozzle into the bed.
 
 The Tool-Lite's own heater (`gpio6`) and thermistor (`gpio28`) stay unused,
 because every hotend is heated from its rear board. Do not configure them twice.
+
+### Firmware build for this board
+
+Mellow's build settings, in `make menuconfig`:
+
+- Architecture Raspberry Pi RP2040/RP235x, processor model `rp2040`
+- Bootloader offset **16 KiB**
+- Communication interface **CAN bus**
+- CAN RX gpio **1**, CAN TX gpio **0**
+- CAN bus speed **1000000**
+- `Optimize stepper code for step on both edges`
+- GPIO-at-startup: leave unset on plain Klipper. Mellow shows `!gpio18` there,
+  but that is a FlyOS extension.
+
+Flashing goes over the XT30 cable: connect the board to a UTOC or to a board
+with bridge firmware. Until it has Klipper on it, the board answers as
+`Application: CanBoot`.
+
+### Optional: input shaping
+
+The board has an onboard LIS2DW. Nothing in the shipped package sets it up; add
+this yourself after the machine moves:
+
+```ini
+[lis2dw]
+cs_pin: toolhead:gpio9
+spi_software_sclk_pin: toolhead:gpio10
+spi_software_mosi_pin: toolhead:gpio11
+spi_software_miso_pin: toolhead:gpio8
+
+[resonance_tester]
+accel_chip: lis2dw
+probe_points: 100, 100, 20
+```
 
 ## Install
 
@@ -189,11 +233,12 @@ because every hotend is heated from its rear board. Do not configure them twice.
    **Katapult**, so you flash Klipper over USB and never touch the bootloader;
    press reset twice if a board does not appear (a blinking LED means Katapult
    mode). Build one RP2040 CAN binary at **1000000** bit/s: architecture
-   Raspberry Pi RP2040, 16 KiB bootloader offset, CAN bus, the board's own CAN
-   RX/TX GPIO numbers (Mellow's Micro 4 firmware page gives them; they are not
-   the same on every RP2040 board). Flash that one file to all four Micro 4
-   boards and to the Tool-Lite. The motion mainboard keeps its own build as
-   today.
+   Raspberry Pi RP2040, 16 KiB bootloader offset, CAN bus, and the board's own
+   CAN RX/TX GPIO numbers. The four Micro 4 boards are the same board, so one
+   file serves all four; the Tool-Lite is a different board with RX `1` and TX
+   `0`, so build a second file for it (see the Tool-Lite section above) unless
+   the Micro 4 page shows the same pair. The motion mainboard keeps its own
+   build as today.
 3. Install `toolchanger/` as the main `README.md` says. **Do not run
    `configure.py` for this board set** — it writes the Hydra layout.
 4. In `toolchanger/00_config.cfg`, replace the single `[mcu Hydra]` block with
