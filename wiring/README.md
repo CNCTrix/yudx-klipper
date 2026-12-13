@@ -264,7 +264,7 @@ UTOC KF128 #2 ──4 wires──> Fly Lite KF            (Scheme B)
 With a U2C (Scheme C) only the CAN pair comes from the adapter: the 24 V pair
 is a fused branch of the motion supply, and the grounds are bonded at the U2C.
 
-#### Fly Lite CAN board pinout (from Mellow's board diagram)
+#### Fly Tool-Lite CAN board pinout
 
 | Connector / pin | Meaning | Use in this package |
 |---|---|---|
@@ -288,6 +288,17 @@ is a fused branch of the motion supply, and the grounds are bonded at the U2C.
 The board has an **onboard 120 Ω** CAN termination resistor. Together with
 the UTOC's always-on 120 Ω, that gives exactly two terminators — do not add a
 third. Verify with the powered-off 60 Ω measurement below.
+
+Mellow's own pages, which these pins come from:
+[TOOL-LITE-CAN section](https://mellow.klipper.cn/en/docs/category/tool-lite-can),
+[pinout](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/pin),
+[CAN firmware and burning](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/can),
+[reference config](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/cfg),
+[wiring](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/wiring),
+[accelerometer](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/adxl) and
+[bootloader recovery](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/bl).
+Mellow pre-flashes Katapult at the factory. The recovery page is for a corrupted
+bootloader only — not for a normal Klipper update.
 
 ### BTT U2C (USB-to-CAN, no power distribution)
 

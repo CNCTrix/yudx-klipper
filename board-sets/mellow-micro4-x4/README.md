@@ -22,8 +22,12 @@ Sources, all from Mellow:
 and [FLY Tool-Lite CAN
 pinout](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/pin),
 [Tool-Lite CAN firmware
-build](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/can)
-and the [Tool-Lite CAN docs](https://mellow.klipper.cn/en/docs/category/tool-lite-can).
+build](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/can),
+and the [Tool-Lite CAN section](https://mellow.klipper.cn/en/docs/category/tool-lite-can)
+and its [bootloader recovery
+page](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/bl)
+— the board arrives with Katapult already flashed, so that page is for a
+corrupted bootloader only.
 Also [Klipper's CANBUS page](https://www.klipper3d.org/CANBUS.html) for the host
 side.
 

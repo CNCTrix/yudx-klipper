@@ -183,6 +183,11 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   pages that listed two boards now list one, `wiring/README.md` gained a "One
   board, three names" note (which also explains the `flylite` flag and `fly_lite`
   key kept in the files), and a link and anchor check over 9 pages is clean.
+- Mellow's TOOL-LITE-CAN section lists one board only (no "Fly Lite" page), and
+  gives the pinout, CAN firmware, reference config, wiring, accelerometer and
+  bootloader-recovery pages. `wiring/README.md` and the board-set page now cite
+  all of them, and say Katapult is pre-flashed so the recovery page is for a
+  corrupted bootloader only. All 7 URLs answer 200.
 - Test 3 on a known printer passes too: `sv08_check.py` loads this set into the
   stock SV08 snapshot (Test 1 machine replaced by the real SV08 config). It
   found the stock file does not load on mainline Klipper: main_led
