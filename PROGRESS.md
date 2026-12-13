@@ -145,6 +145,11 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   is the two-pin `L`/`H` terminal, not an XT30 (an XT30 lead runs to it), a
   Micro 4 used as the bridge keeps its 120 ohm jumper ON as the first node, and
   the install list now builds before it flashes. No shipped file changed.
+- The board set was reachable from nowhere, so `README.md` now lists it under
+  reference guides and `docs/testers.md` has a short section on the three things
+  that differ (no `configure.py`, 24 V dock fans, probe on `toolhead:gpio22`).
+  Link check on 13 Dec: the 8 Mellow and Klipper URLs in the folder all answer
+  200, the folder has no relative links, and its 15 headings are distinct.
 
 ## Exact next step
 
