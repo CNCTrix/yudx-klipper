@@ -203,6 +203,9 @@ is enough.
 To tell a tool board's UUID from the mainboard's: power off, unplug that board's
 CAN cable, power on and scan. The UUID that disappears is the board's.
 
+Mellow's [TOOL-LITE-CAN pages](https://mellow.klipper.cn/en/docs/category/tool-lite-can)
+cover this board: pinout, CAN firmware, burning and bootloader recovery.
+
 If a board never answers on the bus, it has no working Katapult. Hold `BOOT`,
 plug in a Type-C data cable and copy a `uf2` build onto the `RPI-RP2` drive;
 Mellow's [bootloader recovery

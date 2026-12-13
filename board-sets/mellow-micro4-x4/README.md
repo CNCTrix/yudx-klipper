@@ -283,6 +283,9 @@ line, so use a data cable. Klipper on the host holds the port, so stop it first.
 A build with the `USB` interface instead of `CAN bus` flashes fine and then
 cannot connect.
 
+Mellow's [FLY-Micro4 pages](https://mellow.klipper.cn/en/docs/category/fly-micro4/)
+cover this board: pinout, firmware, flashing and bootloader recovery.
+
 ### No Katapult on the board
 
 The **16 KiB** build makes `out/klipper.bin`, and that file needs Katapult to
