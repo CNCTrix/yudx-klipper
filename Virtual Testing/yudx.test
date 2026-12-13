@@ -38,6 +38,8 @@ CHANGE_TOOL TOOL=0
 
 # Dock LEDs follow the wiring: one [neopixel] per dock with one LED (Hydra),
 # two LEDs in series on one board output (Micro 4), or none (Tool-Lite CAN).
+# A saved colour is reused by the next call without R, G and B.
+SET_TOOL_LED TOOL=0 SAVE=1 R=1.0 G=0.4 B=0.0
 SET_TOOL_LED TOOL=0
 PAUSE
 RESUME

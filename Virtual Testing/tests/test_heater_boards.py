@@ -162,6 +162,8 @@ class LayoutHarnessTests(unittest.TestCase):
             self.assertIn("DICTIONARY stm32f103.dict", test)
             for name in ("HOTEND_1_2", "HOTEND_7_8", "toolhead"):
                 self.assertIn("{}=".format(name), test)
+            heat = (Path(tmp) / "micro4" / "heat.test").read_text(encoding="utf-8")
+            self.assertIn("HOTEND_5_6=rp2040.dict", heat)
             config = (Path(tmp) / "micro4" / "generated" /
                       "00_config.cfg").read_text(encoding="utf-8")
             self.assertIn("[mcu HOTEND_5_6]", config)

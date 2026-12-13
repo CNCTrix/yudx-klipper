@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against `CNCTrix/yudx-config-gen`: no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R127 | 2026-12-13 | this entry | Each dock keeps its own LED colour (`SET_TOOL_LED ... SAVE=1`, restored after a restart), and every virtual case now runs the heating scheduler beside the macros |
 | R126 | 2026-12-13 | this entry | A copy stops naming a board the builder does not have: the Micro 4 and Tool-Lite copies drop every Hydra sentence, `_TCH_POWER_STATUS` names their own heater budget, and `SET_TOOL_LED` follows `led_layout` |
 | R125 | 2026-12-13 | this entry | Every answer `configure.py` reads is loaded in virtual Klipper: nine axes as a 48-case covering array, five faults fixed on the way |
 | R124 | 2026-12-13 | this entry | The whole case matrix loads in virtual Klipper: 3 layouts x CAN/USB/mixed/direct x 4-8 tools = 60 copies, and the direct copy puts the carriage pins on the test mainboard |
@@ -2737,3 +2738,32 @@ its eight variant shapes. 153 unit tests pass.
 
 Not verified: no heat, motion, CAN bus, fuses or docking; no hardware. The LED
 colours were not seen on a real strip.
+
+## R127 — Each dock keeps its LED colour, and every case runs the heater queue (`toolchanger/`, `Virtual Testing/`, 2026-12-13)
+
+A dock colour was typed again after every restart, because `SET_TOOL_LED` had
+no memory. Each tool's `_VARS_Tn` now carries `led_r`, `led_g` and `led_b`.
+`SET_TOOL_LED TOOL=n` uses them when R, G and B are left out, and
+`SET_TOOL_LED TOOL=n R=.. G=.. B=.. SAVE=1` writes them to `variables.cfg`;
+`_TCH_RESTORE_STATE` puts them back at startup, so a colour is set once. The
+new variables are also in `optional/tool_X.cfg.example`.
+
+The virtual cases checked the macros but not the heating scheduler. Every
+case now gets a `heat.test` beside its `run.test`, with that case's board
+dictionaries, so a case passes only when the macros and the heat queue both
+run. That is 108 cases and 216 loads.
+
+`Virtual Testing/README.md` now says what a green run proves and what only
+hardware can prove, and why Moonraker, Mainsail and Fluidd need nothing from
+these files beyond a clean Klipper start: they read Moonraker, not this
+config. The shared pages (`README.md`, `docs/validation.md`, `docs/verify.md`,
+`docs/printing.md`) now say that 5 A / ~120 W is the Hydra build, so a
+micro-board builder is not told to check a fuse they do not have.
+
+Verified on WSL2 Ubuntu 24.04 with Klipper `e6c3e65`: 108 cases, 216 loads,
+exit 0, no warnings; the baseline `yudx.test` and `heat.test` pass, and so do
+the eight variant shapes. 153 unit tests pass.
+
+Not verified: no heat, motion, CAN bus, fuses or docking; no hardware. A saved
+colour was proved to be written and read back by the simulator, not seen on a
+strip.

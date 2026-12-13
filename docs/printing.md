@@ -51,8 +51,9 @@ real figures with `_TCH_POWER_STATUS`.
 
 `STANDBY_ALL=1` is an opt-in override that holds every used tool at its
 slicer temperature from the start (or at `STANDBY_TEMP` default 180, when
-the print supplies no per-tool temperature). That can exceed the Hydra's
-120 W aggregate limit — check `_TCH_POWER_STATUS` before using it.
+the print supplies no per-tool temperature). That can exceed the heater budget
+(the Hydra's 120 W, or the limit your board set states) — check
+`_TCH_POWER_STATUS` before using it.
 
 Machine start G-code (the post-processor appends `TOOLS_ORDER` and the per-tool
 temperatures):

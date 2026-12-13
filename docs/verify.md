@@ -55,7 +55,9 @@ Verify and edit these values for each machine:
   its pickup wipe is skipped rather than run at an unset coordinate.
 - `variable_max_watts`, `variable_hard_watts` and `variable_heater_watts`
   in `_TCH_HEAT_STATE` (`02_setup.cfg`) — the scheduler's estimate of the
-  Hydra's 120 W aggregate heater budget. `variable_max_watts` (100 W) is the
+  heater budget. On the shipped Hydra that is 120 W shared by eight hotends;
+  a Micro 4 or Tool-Lite build has its own limit, and its copy says which.
+  `variable_max_watts` (100 W) is the
   soft budget for concurrent ramps; `variable_hard_watts` (115 W) is the
   ceiling one ramp may still start under when several tools are already
   holding.

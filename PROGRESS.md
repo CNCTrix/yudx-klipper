@@ -268,7 +268,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/`;
   `layout_boards.py` holds the table.
 
-## 2026-12-13 every answer loads (R122-R126)
+## 2026-12-13 every answer loads (R122-R127)
 
 - `prepare_layouts.py --scenarios` writes the 48 cases of `Virtual Testing/scenarios.py`: the
   nine answers that change a copy, pairwise, each with its own machine shape. 48 of 48 load
@@ -283,11 +283,16 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   it has none. The names state the LED wiring, not a pair of docks.
 - Neither board-set page nor `docs/testers.md` says "do not run configure.py" now; both give
   the `--heater-board` command. Link and anchor check: 0 problems over 35 files.
+- R127 gives each dock a saved LED colour (`SET_TOOL_LED ... SAVE=1`, restored by
+  `_TCH_RESTORE_STATE`) and writes a `heat.test` beside `run.test` for every case, so each
+  case runs the macros and the heat queue: 108 cases, 216 loads, exit 0, no warnings.
 - NOT verified: no heat, motion, CAN, fuses or docking, no hardware. A simulated load does not
   prove a pin suits a board.
 
 ## Exact next step
 
 Every heater layout, every answer `configure.py` reads and every board-set page now agree, and
-all 108 cases load without warnings. Next: a real machine via `docs/first-change.md` and
-`docs/validation.md`, reported with the hardware validation form. No tester has reported yet.
+all 108 cases load without warnings with the macros and the heat queue. What no simulation
+covers, and what a tester must do: heat, motion, CAN and terminators, fuses, dock latching,
+LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker). `--heater-board own` still
+writes nothing: it needs the builder's own board list. No tester has reported yet.

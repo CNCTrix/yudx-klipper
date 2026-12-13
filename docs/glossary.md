@@ -141,6 +141,7 @@ The tables below list the names in the order you meet them: parts, then buses, t
 | `variable_nozzle_offset_x/y/z` (per tool) | One nozzle's offset against T0. | Corrects the height and position of each tool. |
 | `variable_pa_tN` | One tool's pressure advance. | Applied after every pickup. |
 | `variable_standby_temp` (per tool) | One tool's waiting temperature. | `0` means use the shared idle temperature. |
+| `variable_led_r`, `_g`, `_b` (per tool) | One tool's dock LED colour. | Set with `SET_TOOL_LED TOOL=n R=.. G=.. B=.. SAVE=1`, kept in `variables.cfg`. |
 | `variable_wipe_x`, `variable_wipe_y`, `variable_wipe_dir`, `variable_wipe_set` | One tool's wiper point and direction. | The wipe is skipped until the point is saved. |
 | `variable_spool_id`, `variable_color` | One tool's spool and fallback colour. | Spoolman's colour wins when a spool is set. |
 | `variable_has_hall_sensor` | Whether a dock sensor exists for that tool. | The startup check then requires the matching section. |

@@ -10,9 +10,34 @@ flying gantry (`[quad_gantry_level]`) or a fixed gantry leveling by `[z_tilt]`,
 from `printer.cfg`, and CI runs the same test against each; a failure names the
 shape it belongs to. The package itself is identical in all eight.
 
+Every case runs two scripts: `run.test` for the macros (dock row, tool change,
+pause and resume, the LED call and its saved colour, the power report) and
+`heat.test` for the heating scheduler (its queue, the two-ramp cap and the
+release of a waiting tool). The runs cover the heater layouts, the carriage
+wiring, the tool count, the part fans, the board table, the dock mounting, the
+build area, the motion and eight machine shapes.
+
 There are three tests in this folder: this one, [Test 2](DOCKER_UI.md) (the
 Mainsail web page) and [Test 3](REAL_PRINTER.md) (your own printer config). If
 something fails, follow [Getting help](GETTING_HELP.md).
+
+## What this proves, and what it does not
+
+Klipper is the only program that reads the toolchanger files. Moonraker starts
+Klipper, and Mainsail and Fluidd read what Moonraker reports, so a clean load
+here is what all three need from this package; none of them parses these
+files. The web page itself is [Test 2](DOCKER_UI.md), which needs Docker.
+
+A green run proves that every section, pin name, macro and Jinja expression
+loads and that the macro commands run in the simulator. It does **not** prove:
+
+- that a heater heats, a thermistor reads, a motor moves or a dock latches;
+- that a CAN ID, a 120 ohm terminator or a wire is right on your machine;
+- that an LED lights, or that its colour is the one you see;
+- that a power budget is safe, because the simulator draws no current.
+
+Those are the stages in [docs/validation.md](../docs/validation.md). A green
+run makes them safe to start; it never replaces them.
 
 ## Before you start
 
@@ -87,10 +112,16 @@ test copy for every case of `scenarios.py`:
 ```bash
 python "Virtual Testing/prepare_layouts.py" --scenarios --out /tmp/yudx-cases
 cd ~/klipper
-for t in /tmp/yudx-cases/*/run.test; do
+for t in /tmp/yudx-cases/*/*.test; do
+  echo "$t"
   ~/klippy-env/bin/python scripts/test_klippy.py     -d "$HOME/yudx-klipper/Virtual Testing/dict" "$t" -v || echo "FAILED: $t"
 done
 ```
+
+Each case has two scripts. `run.test` runs the macros: dock row, tool change,
+pause and resume, the LED call and the power report. `heat.test` runs the
+heating scheduler: its queue, the two-ramp cap and the release of a waiting
+tool. A case only passes when both load and run.
 
 `--scenarios` (48 cases) covers the nine answers `configure.py` asks for: the
 heater layout, the carriage wiring, the tool count, the part-fan count, the

@@ -61,9 +61,10 @@ What is verified today: the config loads and every macro body compiles in a
 virtual Klipper harness ([Virtual Testing/](Virtual%20Testing/README.md)) on
 eight machine shapes - AB or AWD XY, gantry or fixed, each leveling section
 Klipper offers - the setup and post-processing scripts have unit tests, and CI
-runs the harness on every push. What is **not** verified: heating and PID, the shared ~120 W heater
-budget, CAN discovery and wiring, dock alignment, the latch, nozzle offsets,
-tool-change timing and the print flow. Those are tracked in
+runs the harness on every push. What is **not** verified: heating and PID, the
+heater budget (5 A / ~120 W on the shipped Hydra, one fuse per board on the
+micro-board sets), CAN discovery and wiring, dock alignment, the latch, nozzle
+offsets, tool-change timing and the print flow. Those are tracked in
 [issues #4-#7](https://github.com/CNCTrix/yudx-klipper/issues).
 
 **Scope:** CoreXY only, with two XY motors (AB) or four (AWD); Monolith is the

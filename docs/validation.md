@@ -73,7 +73,10 @@ wiring fault - fix it before heating anything.
 ## Stage 2 - Heaters and the shared budget
 
 This stage decides whether the 5 A / ~120 W fuse claim is true on your machine.
-Do it before any motion.
+That figure is the shipped Hydra build: eight heater outputs on one fuse. A
+Micro 4 build has one 5 A fuse per board and a Tool-Lite build has one per
+board too, and each copy states its own limit in `_TCH_POWER_STATUS`. Do this
+stage before any motion.
 
 **2.1 One heater, timed.**
 

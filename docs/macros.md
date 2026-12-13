@@ -98,7 +98,7 @@ never over the part. All coordinates need printer-specific values.
 |---|---|
 | `SET_TOOL_Z_ADJUST TOOL=n DELTA=0.05` | Add a Z trim to one tool and persist it. |
 | `SET_TOOL_PA TOOL=n ADVANCE=0.04` | Set per-tool pressure advance; applied after every tool change. |
-| `SET_TOOL_LED TOOL=n [R=0.2] [G=0.8] [B=0.2]` | Light only the active tool's dock LED. The copy sets `led_layout` for the LED wiring: `per_dock` (one LED on its own output for each dock), `two_in_series` (two LEDs in series on one board output), or `none`. |
+| `SET_TOOL_LED TOOL=n [R=0.2] [G=0.8] [B=0.2] [SAVE=1]` | Light only the active tool's dock LED. Without R, G and B it uses that tool's saved colour; `SAVE=1` stores the colour in `_VARS_Tn` and `variables.cfg`, so it survives a restart. The copy sets `led_layout` for the LED wiring: `per_dock` (one LED on its own output for each dock), `two_in_series` (two LEDs in series on one board output), or `none`. |
 | `LOAD_FILAMENT [TOOL=n] [TEMP=220] [AMOUNT=50]` | Heat and load filament. If TOOL=n is not mounted, a real tool change is performed first. |
 | `UNLOAD_FILAMENT [TOOL=n] [TEMP=220] [DISTANCE=50] [STAGED=1]` | Heat and unload filament; 40-59 mm. Staged retract (default) keeps the gear clamp engaged; `STAGED=0` does one continuous pull. |
 | `FILAMENT_REMOVE [TOOL=n] [TEMP=220] [DISTANCE=150] [STAGED=1]` | Explicit full-filament removal for spool replacement/hotend service - a different operation from a normal unload. |

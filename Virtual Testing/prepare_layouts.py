@@ -168,6 +168,16 @@ def write_layout(layout, dest, extra=(), label=None, machine=None):
     run_test = folder / "run.test"
     run_test.write_text("\n".join(cases) + "\n",
                        encoding="utf-8")
+    # The heater scheduler has its own script. It gets the same boards, so a
+    # layout is checked for its macros and for its heat queue in one case.
+    heat = (HERE / "heat.test").read_text(encoding="utf-8")
+    heat_cases = [
+        DICTIONARY_LINE + MAIN_DICT + " " + mapping
+        if line.startswith(DICTIONARY_LINE) else line
+        for line in heat.splitlines()
+    ]
+    (folder / "heat.test").write_text("\n".join(heat_cases) + "\n",
+                                      encoding="utf-8")
     return run_test
 
 def main():
