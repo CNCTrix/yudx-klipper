@@ -61,9 +61,8 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   sections whose pins name it, and prints the whole report (R75).
 - `CHANGELOG.md` holds R23 onward (R1-R22 in `CHANGELOG-archive.md`, R29); old entries keep old names.
 
-- Both CNCTrix repositories are PUBLIC since 2026-12-13, by user decision, so the free
-  GitHub Pages and Actions allowances apply: https://cnctrix.github.io/yudx-config-gen/ is
-  the generator site. Actions still refuses to start jobs (account payment failure).
+- Both repos are PUBLIC since 13 Dec (user decision), so the free allowances apply:
+  https://cnctrix.github.io/yudx-config-gen/ is live and Actions starts jobs again.
 
 ## v0.1.0-test freeze
 
@@ -122,10 +121,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - NOT verified: no Micro 4 dictionary exists, so Test 1 cannot load this layout,
   and nothing has run on hardware. `docs/files.md` does not list the new folder
   yet, by request (no other file changed).
-- Read back from Mellow's docs the same day: the CAN rate is 1 Mbps, not 500 k
-  (FlyOS default and Klipper's `can0` example), the Micro 4 ships with Katapult
-  so Klipper is flashed over USB, and a UUID already in `printer.cfg` does not
-  appear in a search.
+- Read back from Mellow's docs: CAN rate is 1 Mbps, not 500 k; the Micro 4 ships with
+  Katapult, so Klipper goes on over USB; a UUID already in `printer.cfg` does not answer a
+  search.
 - Read back from Mellow's Tool-Lite CAN pages (13 Dec): CAN build RX `1` / TX `0`
   at 16 KiB offset, and the probe settled on `io22`, as `wiring/README.md` had it.
 - The Micro 4 wiring diagram (13 Dec) confirmed every pin in the folder and showed
@@ -134,8 +132,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Mellow's Micro 4 flash page (13 Dec) gives the bridge build (RX `4`, TX `5`), so
   two firmware files are needed. One Micro 4 on bridge firmware can be the host's
   adapter and still heat its pair.
-- Mellow's flashing pages (13 Dec) are the source of the folder's flash steps and
-  four failure messages. Not run here.
+- Mellow's flashing pages are the source of the folder's flash steps and failures.
 - Tool-Lite Broad Pin and flash pages (13 Dec) also give: servo `io7`, 24 V probe header,
   endstops io16/17/20, fans io13/io14, LIS2DW 9/10/11/8; Katapult and Klipper share one
   CAN ID. The folder uses `io22`.
