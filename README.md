@@ -26,11 +26,11 @@ option. Every revision is recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## The layouts you can build
 
-Two questions, independent of each other. Every page works for all six
+Two questions, independent of each other. Every page works for all eight
 combinations; only the `[mcu]` blocks, the heater and fan pins, the dock fan
 voltage and the dock LEDs change.
 
-**What heats the eight hotends.** There are three ways, and the macros do not
+**What heats the eight hotends.** There are four ways, and the macros do not
 care which: they ask for `[extruderN]` and `[dock_fan_tN]`, not for a board. The
 shipped files use the Hydra as the worked example, nothing more.
 
@@ -39,6 +39,7 @@ shipped files use the Hydra as the worked example, nothing more.
 | **Your own design** — your own heater outputs, wired and configured by you | whatever you already use | yours | [mcu/README.md](mcu/README.md) |
 | **One Pulsar3D Hydra** — 8 heaters, 8 thermistors, 8 dock fans and 8 LEDs on one board, on CAN or USB | one | one 5 A heater fuse for all eight, about 120 W, so heat-ups stagger | [wiring/README.md](wiring/README.md) |
 | **Four Mellow Fly Micro 4 boards** — two hotends each, 24 V dock fans, 5 A heater fuse per board | four, or three plus a USB-to-CAN bridge | about 100 W per pair, so each pair can heat together | [board-sets/mellow-micro4-x4](board-sets/mellow-micro4-x4/README.md) |
+| **Nine Mellow Fly Tool-Lite CAN boards** — one at each dock, three FLY-CANBUS expanders split CAN and 24 V | nine | one 5 A branch per hotend, no shared limit; no addressable LED output on this board | [board-sets/mellow-tool-lite-x9](board-sets/mellow-tool-lite-x9/README.md) |
 
 **What sits on the carriage.**
 

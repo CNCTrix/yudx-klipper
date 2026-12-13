@@ -122,21 +122,14 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   (FlyOS default and Klipper's `can0` example), the Micro 4 ships with Katapult
   so Klipper is flashed over USB, and a UUID already in `printer.cfg` does not
   appear in a search.
-- Read back from Mellow's Tool-Lite CAN pages the same day: its CAN build is
-  RX `1` / TX `0` at 16 KiB offset, so it cannot share the Micro 4 binary unless
-  that board uses the same pair. That reading was later overruled: the Broad Pin
-  diagram below puts the probe on `io22` and `gpio19` on a separate 24 V header,
-  so the folder uses `io22`, as `wiring/README.md` already did.
-- The Micro 4 wiring diagram (13 Dec) confirmed every other pin in the folder:
-  heater 20/21, thermistor 28/29, fan 16/17, `FAN2` always on, RGB 11, laser 10,
-  `120Ω` jumper by `BOOT`, CAN L/H on the edge, endstops on 12/13/14/15. It also
-  showed Mellow's two tables disagree on the probe pair; the Tool-Lite Broad Pin
-  diagram settled it: `io22` is the BLTouch signal, `io19` a 24 V `Probe` header.
-- Mellow's Micro 4 flash page (screenshots, 13 Dec) gives the CAN bridge build:
-  RP2040, 16 KiB offset, "USB to CAN bus bridge", CAN RX `4`, TX `5`, 1 Mbps,
-  step on both edges, GPIO startup `Not set`. The Tool-Lite is RX `1` / TX `0`, so
-  two firmware files are needed. With no UTOC or mainboard CAN, one Micro 4 on
-  bridge firmware can be the host's adapter and still heat its two hotends.
+- Read back from Mellow's Tool-Lite CAN pages (13 Dec): CAN build RX `1` / TX `0`
+  at 16 KiB offset, and the probe settled on `io22`, as `wiring/README.md` had it.
+- The Micro 4 wiring diagram (13 Dec) confirmed every pin in the folder and showed
+  Mellow's two tables disagree on the probe pair; the Tool-Lite Broad Pin diagram
+  settled it: `io22` is the BLTouch signal, `io19` a 24 V `Probe` header.
+- Mellow's Micro 4 flash page (13 Dec) gives the bridge build (RX `4`, TX `5`), so
+  two firmware files are needed. One Micro 4 on bridge firmware can be the host's
+  adapter and still heat its pair.
 - Mellow's flashing pages (13 Dec) are the source of the folder's flash steps and
   four failure messages. Not run here.
 - Tool-Lite Broad Pin and flash pages (13 Dec) also give: servo `io7`, 24 V probe
@@ -158,20 +151,13 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - That check found a fault: Klipper names RP2040 pins in lower case (`gpio20`),
   so `GPIO20` would stop with `Unable to find pin name`. The pin table, the
   edits and `00_leds.cfg.example` use `gpioNN`. Nothing built or flashed.
-- Docs now carry both layout choices on every page that lists them (user
-  request, 13 Dec): heaters (one Hydra or four Micro 4 boards) and carriage
-  (Mellow Fly Lite, Mellow Fly Tool-Lite with the same seven pins, or direct
-  wiring). Pages changed: `README.md`, `docs/testers.md` (the choices table),
-  `docs/start.md`, `docs/files.md`, `docs/interfaces.md`, `docs/verify.md`,
-  `mcu/README.md` and `wiring/README.md` (new section and its anchor). A link
-  and anchor check over those nine pages reports 0 problems.
-- Fly Lite and Fly Tool-Lite CAN share the **whole** pin map, not only the seven
-  changer pins: Mellow's Tool-Lite pin table gives io13/io14 fans, io22 probe,
-  io19 24 V probe input, io7 servo, io16/17/20 endstops, LIS2DW 9/10/11/8, io6
-  heater, io28 thermistor. Only the board differs (15 A XT30(2+2) feed, 10 A
-  heater port, PT1000, bundled 1 m twisted harness). No current Mellow page for
-  a board called "Fly Lite" was found; the wiring row was corrected to say the
-  map is the same instead of claiming the Tool-Lite adds parts.
+- Docs carry the layout choices on every page that lists them (13 Dec): `README.md`,
+  `docs/testers.md`, `docs/start.md`, `docs/files.md`, `docs/interfaces.md`,
+  `docs/verify.md`, `mcu/README.md`, `wiring/README.md`. Link and anchor check: 0 problems.
+- Fly Lite and Fly Tool-Lite CAN share the whole pin map (io13/io14 fans, io22 probe,
+  io19 24 V probe input, io7 servo, io16/17/20 endstops, LIS2DW 9/10/11/8, io6 heater,
+  io28 thermistor); only the board differs. No Mellow page for a board called "Fly
+  Lite" was found, so the wiring row says the map is the same.
 - Confirmed by the user later the same day: Fly Lite and Fly Tool-Lite are **one
   board**, and "Fly Tool-Lite KF CAN" is that board with screw terminals. So the
   carriage has two options, not three: the board, or direct wiring. The three
@@ -290,9 +276,24 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   for the custom route (467 tests, 43 form tests, CI green, no hardware). Its
   bundle loads beside this package in virtual Klipper (WSL2, three MCUs).
 
+## 2026-12-13 fourth way: a Tool-Lite at each dock (R121)
+
+- User design: eight Tool-Lite CAN boards, one per hotend at the docks (heater `gpio6`,
+  thermistor `gpio28`, `FAN0` `gpio13` for a 24 V dock fan), a ninth on the carriage, and
+  three Mellow FLY-CANBUS expanders splitting CAN and 24 V into short drops. New
+  `board-sets/mellow-tool-lite-x9/` (README and eight `[mcu]` blocks); no shipped config touched.
+- Checked at Mellow: one expander is 1 in / 4 out, XH2.54 for CAN and `KF128-5.08-2P` for
+  power, input voltage passed through, no MCU. The Tool-Lite has no addressable RGB output
+  (11 connectors: motor, heater, thermistor, two fans, five endstops, servo), so the eight
+  dock LEDs move to another board or go dark. Heater port 10 A rated, 5 A at 24 V.
+- Choice tables on `README.md`, `docs/testers.md`, `docs/start.md`, `mcu/README.md`,
+  `wiring/README.md`, the Micro 4 intro, `docs/glossary.md` and `docs/files.md` now say four
+  ways. NOT verified: no virtual load, no hardware, `_TCH_POWER_STATUS` still prints 120 W.
+
 ## Exact next step
 
-All three heater layouts are stated on every page that lists them, and both virtual
-checks pass. Next is a real machine: `docs/first-change.md`, then `docs/validation.md`,
-reporting with the hardware validation form. No tester has reported yet. With a
-Linux/Docker host, run Test 2 (`DOCKER_UI.md`); decide whether to enable GitHub Pages.
+All four heater layouts are stated on every page that lists them; the two older sets pass
+their virtual checks. Next: a `prepare_virtual.py` for the x9 set so it loads in virtual
+Klipper, then a real machine via `docs/first-change.md` and `docs/validation.md`, reporting
+with the hardware validation form. No tester has reported yet. With a Linux/Docker host,
+run Test 2 (`DOCKER_UI.md`); decide whether to enable GitHub Pages.

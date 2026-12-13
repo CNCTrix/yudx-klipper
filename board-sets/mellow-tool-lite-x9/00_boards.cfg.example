@@ -1,0 +1,61 @@
+# =====================================================================
+#  One board per hotend: 8 x Mellow Fly Tool-Lite CAN (RP2040)
+#
+#  These eight blocks REPLACE the single [mcu Hydra] block in
+#  toolchanger/00_config.cfg. Keep [mcu toolhead] as it is.
+#
+#  This file is not installed as-is and is not in any include glob.
+#  Read README.md in this folder first.
+#
+#  Fill each UUID from:
+#     ~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
+#  Run it with one board connected at a time, and write down which board
+#  belongs to which UUID. Placeholders start with __ on purpose, so Klipper
+#  will not boot until all eight are real.
+#
+#  A board whose UUID is already written here does not answer a later search:
+#  comment the line out, restart Klipper, power-cycle the board and search again.
+#  Katapult and Klipper on one board use the same UUID, so one scan is enough.
+#
+#  Do not run configure.py for this board set: it writes the Hydra layout.
+# =====================================================================
+
+[mcu HOTEND_1]
+canbus_uuid: __HOTEND_1_CAN_UUID__
+
+[mcu HOTEND_2]
+canbus_uuid: __HOTEND_2_CAN_UUID__
+
+[mcu HOTEND_3]
+canbus_uuid: __HOTEND_3_CAN_UUID__
+
+[mcu HOTEND_4]
+canbus_uuid: __HOTEND_4_CAN_UUID__
+
+[mcu HOTEND_5]
+canbus_uuid: __HOTEND_5_CAN_UUID__
+
+[mcu HOTEND_6]
+canbus_uuid: __HOTEND_6_CAN_UUID__
+
+[mcu HOTEND_7]
+canbus_uuid: __HOTEND_7_CAN_UUID__
+
+[mcu HOTEND_8]
+canbus_uuid: __HOTEND_8_CAN_UUID__
+
+# ---------------------------------------------------------------------
+#  Also in 00_config.cfg:
+#    - delete [controller_fan hydra_fan]; it names Hydra:PB10.
+#    - delete [neopixel dock_led_t0] ... [dock_led_t7], because this board
+#      has no addressable RGB output, or move them to a board that has one.
+# ---------------------------------------------------------------------
+
+# ---------------------------------------------------------------------
+#  Per tool, in tool_0.cfg ... tool_7.cfg, the heater, the thermistor and
+#  the dock fan move to that tool's own board:
+#     heater_pin:  HOTEND_n:gpio6    (10 A port, 5 A at 24 V)
+#     sensor_pin:  HOTEND_n:gpio28   (Generic 3950 or PT1000)
+#     dock fan:    HOTEND_n:gpio13   (FAN0, 24 V fan)
+#  The full table is in README.md.
+# ---------------------------------------------------------------------

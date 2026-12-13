@@ -1,10 +1,11 @@
 # 4 × Mellow Fly Micro 4 — alternative rear board set
 
-This folder is the **third way** to heat the eight hotends. The other two are
-your own heater outputs, and one Pulsar3D Hydra, which holds all eight heaters
-on one board and is the easiest to flash — one board, CAN or USB. This set
-replaces that one board with four Mellow Fly Micro 4 V1.0 boards at the rear of
-the frame, two hotends each.
+This folder is one of the **four ways** to heat the eight hotends. The others
+are your own heater outputs, one Pulsar3D Hydra (all eight heaters on one board,
+the easiest to flash), and nine Tool-Lite CAN boards, one at each dock, in
+[the other board set](../mellow-tool-lite-x9/README.md). This set replaces the
+one Hydra with four Mellow Fly Micro 4 V1.0 boards at the rear of the frame, two
+hotends each.
 
 Why choose it: each board has its own 5 A heater fuse, about 100 W per pair, so
 a pair can heat together instead of all eight sharing one fuse. Why not: four

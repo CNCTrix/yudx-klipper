@@ -24,6 +24,9 @@ yudx-klipper/
 │   ├── README.md             decision guide, firmware notes, how to find IDs
 │   └── canbus / usb / mixed / direct .cfg.example
 ├── board-sets/               ← alternative rear board layouts, one folder each
+│   ├── mellow-tool-lite-x9/  a Tool-Lite at each dock, three CANBUS expanders
+│   │   ├── README.md         pin map, power budget, CAN chain, install, checks
+│   │   └── 00_boards.cfg.example  the eight [mcu] blocks
 │   └── mellow-micro4-x4/     four Micro 4 boards in place of the one Hydra
 │       ├── README.md         pin map, power budget, CAN chain, install, checks
 │       ├── 00_boards.cfg.example  the four [mcu] blocks
