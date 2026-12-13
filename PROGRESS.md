@@ -158,12 +158,10 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   io19 24 V probe input, io7 servo, io16/17/20 endstops, LIS2DW 9/10/11/8, io6 heater,
   io28 thermistor); only the board differs. No Mellow page for a board called "Fly
   Lite" was found, so the wiring row says the map is the same.
-- Confirmed by the user later the same day: Fly Lite and Fly Tool-Lite are **one
-  board**, and "Fly Tool-Lite KF CAN" is that board with screw terminals. So the
-  carriage has two options, not three: the board, or direct wiring. The three
-  pages that listed two boards now list one, `wiring/README.md` gained a "One
-  board, three names" note (which also explains the `flylite` flag and `fly_lite`
-  key kept in the files), and a link and anchor check over 9 pages is clean.
+- Confirmed by the user: Fly Lite and Fly Tool-Lite are **one** board, and "KF CAN" is
+  that board with screw terminals, so the carriage has two options, not three. The three
+  pages that listed two boards list one, and `wiring/README.md` has a "One board, three
+  names" note (it also explains the `flylite` flag and `fly_lite` key kept in the files).
 - Mellow's TOOL-LITE-CAN section lists one board only (no "Fly Lite" page), and
   gives the pinout, CAN firmware, reference config, wiring, accelerometer and
   bootloader-recovery pages. `wiring/README.md` and the board-set page now cite
@@ -185,10 +183,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   behaviour changed. Link and anchor check: 0 problems. 132 tests pass.
   `CHANGELOG*.md` and `PROGRESS.md` keep their old wording, because they record
   what was true on their date.
-- Then narrowed to **one offered name**, as asked: the command line says
-  `tool-lite`, Mellow's own name, in `--help`, `--list-builds`, the pin-help
-  text, the BUILD_SHEET echo and the board table key. `flylite`, `fly_lite` and
-  `can` still run and write the same copy; one line says the old spelling works.
+- Then narrowed to **one offered name**: the command line says `tool-lite` in `--help`,
+  `--list-builds`, the pin-help text, the BUILD_SHEET echo and the board table key;
+  `flylite`, `fly_lite` and `can` still run. One line says the old spelling works.
 - Test 3 passes too: `sv08_check.py` loads this set into the SV08 snapshot and
   drops the stock keys mainline Klipper rejects (`cycle_time: 5`,
   `max_accel_to_decel`, `[z_offset_calibration]`, `[gcode_shell_command get_ip]`)
@@ -289,6 +286,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Choice tables on `README.md`, `docs/testers.md`, `docs/start.md`, `mcu/README.md`,
   `wiring/README.md`, the Micro 4 intro, `docs/glossary.md` and `docs/files.md` now say four
   ways. NOT verified: no virtual load, no hardware, `_TCH_POWER_STATUS` still prints 120 W.
+- The x9 page opens with what the machine must give you (user note, 13 Dec): existing CAN, or
+  a UTOC-1/U2C, or the bridge build; the host and a free USB port; any Klipper mainboard, with no
+  change; the ten-MCU count. A prebuilt printer keeps its stock board.
 
 ## Exact next step
 

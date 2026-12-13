@@ -42,6 +42,26 @@ nowhere to go on these boards. Two choices:
 - Keep the LEDs on a board that has an RGB output — your mainboard's `[neopixel]`
   pin, or one Micro 4 kept for lighting — and give the section that pin.
 
+## What your printer and host must give you
+
+This way needs nothing new from the changer, but it does need three things from
+the machine around it. Check them before you buy nine boards.
+
+| Question | What you need | If you do not have it |
+|---|---|---|
+| Does the printer already have a CAN bus? | a CAN port on the motion mainboard, or one USB-to-CAN adapter | a FLY-UTOC-1 or BTT U2C (22 AWG, 1 A fuse), or one Tool-Lite on the USB-to-CAN bridge build |
+| What host do you have? | a Linux host with a free USB port: a Pi, CB1/CB2, CM4/CM5 or a PC | a host with its own CAN port also works. Klipper needs `can0` up at 1 Mbps either way |
+| Which mainboard? | any board that runs Klipper today. It keeps motion, the bed and the endstops | no mainboard change is needed for this way: the eight docks never touch it |
+
+- **A prebuilt printer.** The stock mainboard stays. Look for a CAN header on it
+  before you buy an adapter: if it has one, add no adapter. Its Klipper config
+  keeps working, and the package's one include line is the only addition.
+- **A new build.** Prefer a mainboard with a CAN port, then no adapter is needed.
+  A board without one needs the adapter, or the bridge build on one dock board.
+- **The node count.** The host runs ten MCUs: the mainboard, eight dock boards
+  and the carriage. On a small host that is the number to check. Nothing here
+  measures host load.
+
 ## Parts
 
 | Part | Count | Job |
