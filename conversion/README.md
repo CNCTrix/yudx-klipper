@@ -153,9 +153,14 @@ only if it is fitted. Do not reflash a board whose firmware already matches.
 
 ## Worked examples
 
-- [SV08](sv08.md) — the bundled stock snapshot, including removal of the
-  factory toolhead MCU and its `extra_mcu:` pins
-- [Voron 2.4 and Trident](voron.md) — single-Octopus configs
+Two cases cover most machines. Pick the one that matches yours, whatever its
+brand:
 
-These examples use the snapshots in `Virtual Testing/examples/`. They are
-instructional: always work from a copy of your own config.
+- [A prebuilt printer](prebuilt-printer.md) — the factory toolhead has its own
+  MCU, so that block and its pins come off first
+- [A kit or a new build](single-board-printer.md) — one mainboard, no toolhead
+  board
+
+Both use the snapshots in `Virtual Testing/examples/` as samples only. Your
+printer, its mainboard and its pins are what count: always work from a copy of
+your own config.

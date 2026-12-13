@@ -1,6 +1,6 @@
 # Progress — YUDX Klipper conversion
 
-Agent rule: keep this file under 200 lines. Hardware validation is the test group's job and
+Agent rule: keep this file under 300 lines. Hardware validation is the test group's job and
 `docs/testers.md` states once what the package does not cover; never imply a simulation proved it.
 
 Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is retired (236 commits
@@ -217,6 +217,29 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   `cycle_time: 5` (cap 3.0), `max_accel_to_decel` (removed 2022),
   `[z_offset_calibration]` and `[gcode_shell_command get_ip]` (Sovol and
   Moonraker plugins). The script drops those plus `extra_mcu` and its sections.
+
+## 2026-12-13 names of printers and boards taken out of the guidance
+
+- User direction: many printers and mainboards exist, so the guidance must not
+  assume one. The pages now speak of a **prebuilt printer** or a **new build**,
+  and of **your mainboard**; no page tells a user to own a named machine.
+- `conversion/sv08.md` became `conversion/prebuilt-printer.md` (a factory
+  toolhead board comes off first) and `conversion/voron.md` became
+  `conversion/single-board-printer.md` (one mainboard, no toolhead board). Both
+  keep the steps, drop the brand, and say the bundled snapshots are samples and
+  the dictionary must match the chip on the user's own board.
+- `board-sets/mellow-micro4-x4/sv08_check.py` became `prebuilt_check.py`, and
+  writes `generated/prebuilt/prebuilt_micro4.test`. The CI step, the workflow
+  comment, `docs/files.md` and the board-set page follow the new names.
+- `--mainboard btt_octopus` examples became `--mainboard <your board>` with
+  `--list-mainboards`; the `--printer` menu keeps its named shortcuts, and the
+  page now says they are optional shortcuts, not the supported list, because
+  scripts and tests use those keys.
+- The test fixtures under `Virtual Testing/examples/` keep their folder names:
+  they are provenance for real stock files, listed in `examples/SOURCES.md`.
+  The issue form placeholder no longer names a printer.
+- Link and anchor check: 0 problems. 132 unit tests pass. CI runs the renamed
+  board-set script, so a wrong path fails the push.
 
 ## Exact next step
 

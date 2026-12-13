@@ -417,26 +417,26 @@ and `RESERVE_PINS_CAN=gpio4,gpio5`, which is the Micro 4 build in this page.
 What it does **not** prove: heating, PID, the 5 A fuse per board, the CAN chain,
 dock alignment or the latch. Those need the machine.
 
-### The same check on a known printer: the SV08
+### The same check inside a real prebuilt config
 
-Test 1 uses a pretend machine. This one loads the board set into the **stock
-Sovol SV08** config in `Virtual Testing/examples/sv08/` — the printer this
-package is tried on most often — with the Micro 4 boards in place of the Hydra
-and the Tool-Lite on the carriage.
+Test 1 uses a pretend machine. This one loads the board set into a **stock
+prebuilt printer config** kept in `Virtual Testing/examples/`, with the Micro 4
+boards in place of the Hydra and the Tool-Lite on the carriage. It is one sample,
+not a machine you must own.
 
 ```bash
 python "board-sets/mellow-micro4-x4/prepare_virtual.py"
-python "board-sets/mellow-micro4-x4/sv08_check.py"
+python "board-sets/mellow-micro4-x4/prebuilt_check.py"
 cd ~/klipper
 ~/klippy-env/bin/python scripts/test_klippy.py \
     -d "$HOME/yudx-klipper/Virtual Testing/dict" \
-    "$HOME/yudx-klipper/board-sets/mellow-micro4-x4/generated/sv08/sv08_micro4.test" -v
+    "$HOME/yudx-klipper/board-sets/mellow-micro4-x4/generated/prebuilt/prebuilt_micro4.test" -v
 ```
 
-It passes. The copy it writes is in `generated/sv08/`.
+It passes. The copy it writes is in `generated/prebuilt/`.
 
-The stock SV08 file does not load on mainline Klipper as it stands, and the
-script says what it changed. Four things belong to Sovol's fork, not Klipper:
+The bundled file does not load on mainline Klipper as it stands, and the script
+says what it changed. Four things belong to that vendor's fork, not Klipper:
 
 | In the stock file | Why it has to change |
 |---|---|

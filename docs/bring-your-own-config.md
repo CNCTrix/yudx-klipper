@@ -111,14 +111,14 @@ before anything is asked of you:
   intake found on the sections the changer replaces, because those sections are
   exactly what comes off. The sheet lists them under **Filled for you**, with
   the section that used to hold them.
-- **The mainboard pin table.** `--mainboard btt_octopus` (or `tool_lite`,
-  `spider_v2_2`) fills the rest from `machines/boards.json`. `--list-mainboards`
-  prints every table, the pins it fills and the file its pins were taken from.
-  A board this repo has no verified pins for fills nothing and says so, rather
-  than guessing.
+- **The mainboard pin table.** `--mainboard <your board>` fills the rest from
+  `machines/boards.json`. `--list-mainboards` prints every key, the pins it
+  fills and the file its pins were taken from. A board this repo has no
+  verified pins for fills nothing and says so, rather than guessing.
 
-An explicit `--pin` always wins over both. On a Voron 2.4 the two together reach
-*No placeholders left* with nothing typed by hand but the two CAN UUIDs.
+An explicit `--pin` always wins over both. With a board table and a converted
+config the two together reach *No placeholders left* with nothing typed by hand
+but the two CAN UUIDs.
 
 ### The values you already set are kept
 
@@ -208,9 +208,9 @@ the copy is what you install, and every change it made is listed in
 
 ## When the intake stops, and why
 
-A CAN toolhead board usually carries more than the hotend. On a Voron 2.4 with
-an EBB, the common wiring puts the **X endstop** on the EBB (`endstop_pin:
-EBB:PB6`) because the board sits right there. The changer replaces that board, so
+A CAN toolhead board usually carries more than the hotend. On many CoreXY kits
+the **X endstop** sits on that board (for example `endstop_pin: EBB:PB6`) because
+the board is right there at the end of the gantry. The changer replaces that board, so
 the conversion removes the endstop with it — and that config is refused rather
 than produced:
 

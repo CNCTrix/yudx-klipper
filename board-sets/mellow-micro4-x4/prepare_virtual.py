@@ -183,7 +183,7 @@ def main():
 #       -d "<repo>/Virtual Testing/dict" \\
 #       "<repo>/board-sets/mellow-micro4-x4/micro4.test" -v
 #
-# stm32f103 is the unnamed [mcu], a pretend SV08 mainboard. The four rear
+# stm32f103 is the unnamed [mcu], a pretend prebuilt mainboard. The four rear
 # boards and the Tool-Lite are all RP2040, but they are built with their own
 # CAN pins: RX 4 / TX 5 on the Micro 4, RX 1 / TX 0 on the Tool-Lite.
 

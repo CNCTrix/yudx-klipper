@@ -1,8 +1,11 @@
-# Worked example: Voron 2.4 / Trident → YUDX
+# Worked example: a kit or a new build → YUDX
 
-Starting points: `Virtual Testing/examples/voron2_octopus/printer.cfg` and
-`Virtual Testing/examples/trident_octopus/printer.cfg`. Both are single-file
-configs for a BigTreeTech Octopus (STM32F446). Work on a copy.
+Starting point: the bundled single-file configs in `Virtual Testing/examples/`.
+One is a flying-gantry machine, one has a fixed gantry and a moving bed. Both
+are configs for **one mainboard** and no toolhead board. Work on a copy.
+
+This is the case with no factory toolhead MCU. A prebuilt printer whose toolhead
+has its own small board is the [other worked example](prebuilt-printer.md).
 
 ## 1. Remove the stock extruder side
 
@@ -17,22 +20,22 @@ toolhead.
 
 ## 2. Change Z homing to the YUD probe
 
-The Voron snapshots use physical Z endstops (`PG6`, `PG9`, `PG10`). YUDX uses a
-single nozzle-contact Omron switch as the Z probe. Change the `[stepper_z]`
-endstop to:
+The bundled snapshots use physical Z endstops. YUDX uses a single nozzle-contact
+Omron switch as the Z probe. Change the `[stepper_z]` endstop to:
 
 ```ini
 endstop_pin: probe:z_virtual_endstop
 ```
 
-Keep `[quad_gantry_level]` (Voron 2.4) or `[z_tilt]` (Trident), `[bed_mesh]`
-if present, and `[safe_z_home]` — they will use the YUDX probe.
+Keep `[quad_gantry_level]` on a flying-gantry machine or `[z_tilt]` on a fixed
+gantry, `[bed_mesh]` if present, and `[safe_z_home]` — they will use the YUDX
+probe.
 
 ## 3. Remove or replace stock print macros
 
 The snapshots define `PRINT_START` and `PRINT_END`. YUDX uses `START_PRINT`
 and `END_PRINT`, so the names don't clash, but the behaviour does. Remove both
-stock macros (Voron 2.4 also has `PARK` and `G32`; keep `G32` if you use it).
+stock macros. Keep any park or gantry macro you still call yourself.
 
 Delete any `M104`/`M109` wrappers if you enable our
 `optional/m104_m109_override.cfg.example`.
@@ -42,8 +45,7 @@ Delete any `M104`/`M109` wrappers if you enable our
 1. Copy `toolchanger/` next to `printer.cfg`.
 2. Add `[include toolchanger/*.cfg]`.
 3. In `toolchanger/00_config.cfg`, keep `[mcu Hydra]`; add `[mcu toolhead]`
-   only if you fitted the Tool-Lite. The Voron has no toolhead MCU in stock
-   form, so there is no `extra_mcu` to remove here.
+   only if you fitted the Tool-Lite. There is no `extra_mcu` to remove here.
 4. Replace every placeholder, set dock positions, offsets, wipers and park
    coordinates. Set `variable_tool_count: 8` unless you install fewer tools.
 
@@ -51,9 +53,12 @@ Delete any `M104`/`M109` wrappers if you enable our
 
 | Section | Board | Dictionary for virtual test |
 |---|---|---|
-| `[mcu]` | Octopus mainboard, STM32F446 | `stm32f446.dict` |
+| `[mcu]` | your mainboard, one board | `stm32f446.dict` in the snapshots |
 | `[mcu Hydra]` | Hydra, STM32F446 | `stm32f446.dict` |
 | `[mcu toolhead]` | Tool-Lite, RP2040 — optional | `rp2040.dict` |
+
+The dictionary must match the chip on **your** board, not the snapshot. The two
+bundled files happen to use an STM32F446 mainboard.
 
 Direct wiring:
 

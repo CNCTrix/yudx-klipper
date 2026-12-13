@@ -1366,7 +1366,7 @@ def main(argv=None):
     parser.add_argument("--printer", default="custom", metavar="NUMBER|NAME",
                         help="which machine you have: a number from the menu "
                              "(--list-printers), a prebuilt name such as "
-                             "voron-24, or 0 for a new build. A name that is not "
+                             "custom, or 0 for a new build. A name that is not "
                              "in the menu is a new build too, described by "
                              "--xy-drive, --kinematics, --dock-style and --size")
     parser.add_argument("--list-printers", action="store_true",

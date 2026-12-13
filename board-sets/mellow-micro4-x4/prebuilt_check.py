@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
-"""Load this board set into a stock Sovol SV08 config, on a computer.
+"""Load this board set into a stock prebuilt-printer config, on a computer.
 
-This is Test 3 in `Virtual Testing/REAL_PRINTER.md`, done by script for a known
-printer: the stock SV08 snapshot in `Virtual Testing/examples/sv08/`, with the
-Micro 4 boards in place of the Hydra and the Tool-Lite on the carriage. Nothing
-is heated or moved; it answers one question:
+This is Test 3 in `Virtual Testing/REAL_PRINTER.md`, done by script: the bundled
+snapshot of a prebuilt printer in `Virtual Testing/examples/`, with the Micro 4
+boards in place of the Hydra and the Tool-Lite on the carriage. Nothing is
+heated or moved; it answers one question:
 
-    Will the package load into a real SV08 config that was not written for it?
+    Will the package load into a real stock config that was not written for it?
 
     python board-sets/mellow-micro4-x4/prepare_virtual.py   # first
-    python board-sets/mellow-micro4-x4/sv08_check.py
+    python board-sets/mellow-micro4-x4/prebuilt_check.py
     cd ~/klipper
     ~/klippy-env/bin/python scripts/test_klippy.py \\
         -d "<repo>/Virtual Testing/dict" \\
-        "<repo>/board-sets/mellow-micro4-x4/generated/sv08/sv08_micro4.test" -v
+        "<repo>/board-sets/mellow-micro4-x4/generated/prebuilt/prebuilt_micro4.test" -v
 
-The copy is written to `generated/sv08/`; nothing else is touched.
+The copy is written to `generated/prebuilt/`; nothing else is touched. The
+snapshot is one sample: its vendor fork adds settings that mainline Klipper does
+not have, as every vendor fork does.
 
-The stock SV08 file does not load on mainline Klipper as it stands. Four things
-in it belong to Sovol's fork, and this script deals with them so the test shows
+The snapshot does not load on mainline Klipper as it stands. Four things in it
+belong to the vendor's fork, and this script deals with them so the test shows
 the package and not the fork:
 
   * `[output_pin main_led]` has `cycle_time: 5`; mainline caps it at 3.0.
@@ -41,7 +43,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 SRC = REPO / "Virtual Testing" / "examples" / "sv08"
 GEN = HERE / "generated"
-OUT = GEN / "sv08"
+OUT = GEN / "prebuilt"
 
 # Sections the package owns, or that only worked because of `extra_mcu`.
 DROP = {
@@ -114,8 +116,8 @@ def main():
     text += "\n\n[include toolchanger/*.cfg]\n"
     (OUT / "printer.cfg").write_text(text, encoding="utf-8")
 
-    test = """# Stock Sovol SV08 + the 4 x Micro 4 board set, virtual only.
-# Built by board-sets/mellow-micro4-x4/sv08_check.py.
+    test = """# Stock prebuilt config + the 4 x Micro 4 board set, virtual only.
+# Built by board-sets/mellow-micro4-x4/prebuilt_check.py.
 DICTIONARY stm32f103.dict HOTEND_1_2=rp2040.dict HOTEND_3_4=rp2040.dict HOTEND_5_6=rp2040.dict HOTEND_7_8=rp2040.dict toolhead=rp2040.dict
 CONFIG printer.cfg
 
@@ -130,7 +132,7 @@ CANCEL_PRINT
 HEAT_STATUS
 _TCH_POWER_STATUS
 """
-    (OUT / "sv08_micro4.test").write_text(test, encoding="utf-8")
+    (OUT / "prebuilt_micro4.test").write_text(test, encoding="utf-8")
 
     print("wrote {}".format(OUT / "printer.cfg"))
     print("removed from the stock file: {}".format(", ".join(dropped)))

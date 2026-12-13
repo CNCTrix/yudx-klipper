@@ -1,20 +1,25 @@
-# Worked example: SV08 → YUDX
+# Worked example: a prebuilt printer → YUDX
 
-Starting point: the stock snapshot in `Virtual Testing/examples/sv08/`
-(`printer.cfg`, `Macro.cfg`, `get_ip.cfg`, `timelapse.cfg`). Work on a **copy**,
-not on your running printer.
+Starting point: the bundled snapshot of a prebuilt printer in
+`Virtual Testing/examples/`. It is one real stock config, kept as a sample. Your
+own printer will differ. Work on a **copy**, never on your running printer.
+
+This is the case where the factory toolhead has its own small MCU. A printer
+with one mainboard and no toolhead board is the
+[other worked example](single-board-printer.md).
 
 ## 1. Remove the factory toolhead MCU
 
-The stock config has:
+A prebuilt printer with a toolhead board has two MCU blocks:
 
 ```ini
-[mcu]            # mainboard, STM32F103
-[mcu extra_mcu]  # factory toolhead, STM32F103
+[mcu]            # mainboard
+[mcu extra_mcu]  # factory toolhead
 ```
 
-The factory toolhead is removed during a YUDX conversion. Delete `[mcu
-extra_mcu]` and every reference to it. In the snapshot those references are:
+The factory toolhead comes off in a YUDX conversion. Delete that `[mcu ...]`
+block, whatever your printer calls it, and every reference to it. In the
+bundled snapshot those references are:
 
 | Section | Line to remove / re-pin |
 |---|---|
@@ -25,6 +30,9 @@ extra_mcu]` and every reference to it. In the snapshot those references are:
 | `[tmc2209 extruder]` | `uart_pin` |
 | `[multi_pin fan_pins]` | `pins: extra_mcu:PA7, extra_mcu:PB1` |
 | `[heater_fan hotend_fan]` | `pin`, `tachometer_pin` |
+
+Your list will differ. The rule is the same: no live pin may name a board you
+removed. The converter refuses to finish if one does.
 
 If you want to keep the accelerometer, move `[adxl345]` to the Tool-Lite's
 onboard LIS2DW or to a mainboard pin instead. Otherwise remove `[adxl345]` and
@@ -41,10 +49,10 @@ From the copied `printer.cfg`, delete:
 - `[save_variables]` — or keep the stock block and delete ours in
   `00_config.cfg`; either way there must be only one
 
-Keep `[thermistor my_thermistor]` — the bed uses it — along with `[heater_bed]`,
-all steppers/TMCs, `[printer]`, `[quad_gantry_level]`, `[bed_mesh]`,
-`[homing_override]`, `[input_shaper]`, `[virtual_sdcard]`, `[pause_resume]`,
-`[exclude_object]`, display/LED sections and `[gcode_arcs]`.
+Keep the bed thermistor section and `[heater_bed]`, all steppers/TMCs,
+`[printer]`, `[quad_gantry_level]`, `[bed_mesh]`, `[homing_override]`,
+`[input_shaper]`, `[virtual_sdcard]`, `[pause_resume]`, `[exclude_object]`,
+display/LED sections and `[gcode_arcs]`.
 
 In the printer's own `[stepper_z]`, replace its stock endstop with:
 
@@ -83,9 +91,13 @@ report no remaining clashes.
 
 | Section | Board | Dictionary for virtual test |
 |---|---|---|
-| `[mcu]` | SV08 mainboard, STM32F103 | `stm32f103.dict` |
+| `[mcu]` | your printer's mainboard (the snapshot is an STM32F103) | `stm32f103.dict` |
 | `[mcu Hydra]` | Hydra, STM32F446 | `stm32f446.dict` |
 | `[mcu toolhead]` | Tool-Lite, RP2040 — optional | `rp2040.dict` |
+
+The dictionary must match the chip on **your** board. Read it from the firmware
+you built, not from this table: an STM32F446 mainboard needs
+`stm32f446.dict`.
 
 For direct wiring, the test dictionary line is:
 

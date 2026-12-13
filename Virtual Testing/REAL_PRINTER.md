@@ -10,10 +10,12 @@ Work on a copy. Use the same paste-and-Enter conventions as [Test 1](README.md).
 ```bash
 cd ~/yudx-klipper
 mkdir -p "Virtual Testing/real_host"
-cp -r "Virtual Testing/examples/voron2_octopus/"* "Virtual Testing/real_host/"
+ls "Virtual Testing/examples"
+cp -r "Virtual Testing/examples/<sample>/"* "Virtual Testing/real_host/"
 ```
 
-Swap `voron2_octopus` for `trident_octopus`, `sv08`, or use your own:
+Each folder under `examples/` is one stock config, kept as a sample. Use your
+own files when you have them:
 
 ```bash
 cp -r "Printer Config Converter/my_printer/"* "Virtual Testing/real_host/"
@@ -49,16 +51,17 @@ Also remove these, because the package does the same job:
 - `PAUSE`, `RESUME`, `CANCEL_PRINT`, `CLEAN_NOZZLE`, `LOAD_FILAMENT`,
   `UNLOAD_FILAMENT`
 - the old `[probe]` section
-- the stock toolhead MCU section, whatever it is called (`extra_mcu` on the
-  SV08, `EBBCan` or similar on a Voron kit), and every pin line that names it
+- the stock toolhead MCU section, whatever it is called (`extra_mcu`, `EBBCan`
+  or another name), and every pin line that names it
 
 **Keep** `[printer]`, the steppers, bed heater, endstops, `QUAD_GANTRY_LEVEL` /
 `Z_TILT_ADJUST`, bed mesh, `[virtual_sdcard]`, `[pause_resume]`, the display and
 the electronics fans. Keep only one `[save_variables]` block — if you keep
 yours, delete ours from `00_config.cfg`.
 
-Printer-specific notes: [SV08](../conversion/sv08.md),
-[Voron](../conversion/voron.md), [general conversion guide](../conversion/README.md).
+Then read the worked example that matches your printer: [prebuilt with a
+toolhead board](../conversion/prebuilt-printer.md) or [one mainboard](../conversion/single-board-printer.md),
+plus the [general conversion guide](../conversion/README.md).
 
 ## 4 — Point Klipper at the test copies
 
@@ -85,8 +88,9 @@ RESUME
 CANCEL_PRINT
 ```
 
-The first line names the pretend boards: `stm32f446.dict` for an Octopus-style
-mainboard, `stm32f103.dict` for the SV08. Drop `toolhead=rp2040.dict` if the
+The first line names the pretend boards: `stm32f446.dict` for an STM32F446
+mainboard, `stm32f103.dict` for an STM32F103. The chip is what matters, not the
+brand: read it from the firmware you built. Drop `toolhead=rp2040.dict` if the
 machine is wired directly, without a toolhead board.
 
 `CHANGE_TOOL` is refused until the dock row is saved, so add

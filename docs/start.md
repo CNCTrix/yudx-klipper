@@ -16,11 +16,17 @@ Prebuilt printers - motion, dock side and mount come with the name:
   0  New build - you provide the parts (type, size, wiring)
 ```
 
+The three named machines are shortcuts for owners of that printer. They are not
+required and they are not the supported list: no printer is preferred. `0` plus
+the four questions below fits any frame, and `--printer "Any name"` works too.
+
 ## Prebuilt: one number
 
-`--printer 1` (or `--printer voron-24`) is the whole machine question. The name
-decides the motion, which side of the frame the docks hang on and the dock mount,
-so nothing else is asked about the frame:
+**Prebuilt printer.** If the menu lists your machine, `--printer 1` (or its name,
+for example `--printer voron-24`) is the whole machine question. The name decides
+the motion, which side of the frame the docks hang on and the dock mount, so
+nothing else is asked about the frame. If your printer is not listed, use
+`--printer 0` below; that is the normal way in.
 
 ```bash
 python configure.py --out ~/yudx-build --printer 1 \
@@ -64,8 +70,8 @@ When one of them is missing, the tool prints what it is, why the copy needs it a
 where to find it - in the terminal and in `BUILD_SHEET.txt`. Prefer being asked?
 `--wizard` prints the same menu and asks only what your answer left open - the
 machine, your mainboard, then the wiring and the IDs. A board with a table in
-`machines/boards.json` fills the changer's seven pins, so a Voron and its Octopus
-end with nothing left to type.
+`machines/boards.json` fills the changer's seven pins, so a printer whose
+mainboard has a table there ends with nothing left to type.
 
 The answers are also four letters: `--build a`, `--build b`, `--build c`,
 `--build d`. `--list-builds` prints the four with the two choices behind each
@@ -261,9 +267,9 @@ Seven pins, once. On build A they are mainboard pins (`PA0`, `PE5`, ...); on
 builds B and C they are the carriage board's (`toolhead:gpio22` on a Tool-Lite);
 on build D they belong to the USB board you fitted.
 
-Most of the time you do not type them at all: `--mainboard btt_octopus` fills
+Most of the time you do not type them at all: `--mainboard <your board>` fills
 every pin from `machines/boards.json` when the table knows your board (run
-`--list-mainboards` to see which), and converting an existing printer fills
+`--list-mainboards` to see the keys), and converting an existing printer fills
 them from the pins its old toolhead used. Any other board name is accepted
 too: it fills nothing, says so, and asks for the same seven pins, which are
 the same seven on every board. AB and AWD are the same job as well - this
@@ -346,7 +352,7 @@ toolhead) and adds the include. Re-running the conflict checker afterwards repor
 no shared sections and no shared macros, because the generator keeps its start and
 end macros in `essential_macros.cfg` and this package defines none of them.
 
-The slicer side needs no edit either: the generator and Voron-derived configs call
+The slicer side needs no edit either: the generator and most stock configs call
 `PRINT_START` and `PRINT_END`, and this package ships those two as aliases that
 forward to `START_PRINT` and `END_PRINT`. Copy the **converted** `essential_macros.cfg`
 too - keeping the original next to the changer leaves two `PRINT_START` macros and

@@ -30,10 +30,12 @@ yudx-klipper/
 │       ├── 00_boards.cfg.example  the four [mcu] blocks
 │       ├── 00_leds.cfg.example    four chained dock LEDs
 │       ├── prepare_virtual.py     test copy for virtual Klipper
-│       └── sv08_check.py          the same, inside the stock SV08 config
+│       └── prebuilt_check.py      the same, inside a bundled prebuilt config
 ├── wiring/README.md          power, USB and CAN wiring, board by board
 ├── conversion/               converting an existing Klipper printer
-│   ├── README.md             generic procedure · sv08.md · voron.md
+│   ├── README.md             generic procedure
+│   ├── prebuilt-printer.md   worked example: factory toolhead board
+│   └── single-board-printer.md  worked example: one mainboard
 ├── Printer Config Converter/ prepare a converted copy of an existing config
 │   ├── README.md             guide for a first conversion
 │   ├── check_conflicts.py    report clashing sections/macros
@@ -100,8 +102,9 @@ you left. `--dock-mount` is `frame_front_top` (front of the frame, near the top)
 profile or flag sets it, or `fixed_gantry` or `flying_gantry`; `--dock-z` is used only by the
 two frame-mounted options. `--printer` takes a profile from `machines/printers.json` and defaults to
 `custom`: two motions (`corexy`, `monolith`) times two dock styles (`gantry`,
-docks ride the Z-moving gantry; `fixed`, fixed gantry with a moving Z bed), the
-Voron, SV08 and Monolith shortcuts, and `custom` itself. A profile only
+docks ride the Z-moving gantry; `fixed`, fixed gantry with a moving Z bed), a
+few named shortcuts, and `custom` itself. The shortcuts are samples, not a
+list of supported printers. A profile only
 pre-fills the dock mount and style; an explicit `--dock-mount` wins, including
 `frame_front_top` for docks on the front extrusion. With `--printer custom`,
 any frame, kit modification or conversion describes itself without an entry:

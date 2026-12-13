@@ -34,7 +34,7 @@ body:
     attributes:
       label: Printer
       description: The machine the changer is fitted to, and its bed size if it matters.
-      placeholder: Sovol SV08, 350 x 350 mm
+      placeholder: your printer, 350 x 350 mm
     validations:
       required: true
 
