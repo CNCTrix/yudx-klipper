@@ -252,9 +252,13 @@ The build ends with `out/klipper.bin`. Press `Q`, then `Y` to save, then `make
 One file serves all four boards: `micro4-can.bin`, built as above (16 KiB,
 `CAN bus`, RX `gpio4`, TX `gpio5`, 1000000).
 
-Mellow ships the Micro 4 with Katapult on it and flashes it over USB. A board
-with no Klipper starts Katapult by itself when you plug the cable in, so it needs
-no button. The board has one button, `BOOT`, and no reset button.
+This board flashes over **USB**, for the first flash and for updates alike.
+Mellow's only Katapult file for it is the USB one (`Mico_Katapult_USB.uf2`), so a
+Micro 4 never answers as Katapult on the CAN bus. The Tool-Lite flashes over the
+bus because its Katapult is a CAN build.
+
+A board with no Klipper starts Katapult by itself when you plug the cable in, so
+it needs no button. The board has one button, `BOOT`, and no reset button.
 
 Do this for each board, one at a time:
 
@@ -269,19 +273,15 @@ That LED is the first sign the flash worked, before you touch `printer.cfg`.
 Mellow's page runs `~/klipper/lib/canboot/flash_can.py` in place of
 `flashtool.py`. That script is in Mellow's own Klipper, not in mainline Klipper.
 
+For a board that already runs Klipper, do one thing before step 2: run
+`~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -i can0 -u <that board's UUID> -r`.
+That reboots the board into Katapult, and the rest of the list works as written.
+The board still shows no serial line before this, because Klipper holds it.
+
 Three things go wrong in practice. A charge-only Type-C cable gives no serial
 line, so use a data cable. Klipper on the host holds the port, so stop it first.
 A build with the `USB` interface instead of `CAN bus` flashes fine and then
 cannot connect.
-
-### Updating a board that already runs Klipper
-
-A board with Klipper on it shows no serial line, and it has no reset button.
-Ask Katapult on the bus to reboot the board into its bootloader:
-
-1. Run `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -i can0 -u <that board's UUID> -r`.
-2. Plug the Type-C data cable into that board.
-3. Flash it with steps 3 to 5 above.
 
 ### No Katapult on the board
 
