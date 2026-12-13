@@ -1,0 +1,230 @@
+# 4 × Mellow Fly Micro 4 — alternative rear board set
+
+This folder is an **option**. The package ships with one Pulsar3D Hydra, which
+holds all eight heaters. This set replaces that one board with four Mellow Fly
+Micro 4 V1.0 boards at the rear of the frame, two hotends each.
+
+Nothing else in the package changes. The same `toolchanger/` files, macros, dock
+rows, offsets and docs are used. Only the rear board, its pins and its dock fans
+differ. Two files here carry the parts that must be replaced, and a table below
+lists the 24 single-line edits in `tool_0.cfg` … `tool_7.cfg`.
+
+**Status: not loaded in Klipper and not tested on hardware.** The virtual
+harness (`Virtual Testing/`) has no Micro 4 dictionary, so Test 1 cannot check
+this layout. Treat it as a wiring plan until a real machine confirms it. Check
+every pin in this page against your own board and its silkscreen.
+
+Pin sources: [FLY-Micro4 pin
+distribution](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/pin)
+and [FLY Tool-Lite CAN
+pinout](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/pin).
+
+## What changes
+
+| Item | Shipped build (Hydra) | This board set |
+|---|---|---|
+| Rear board | 1 × Pulsar3D Hydra, STM32F446 | 4 × Mellow Fly Micro 4 V1.0, RP2040 |
+| Heaters | 8 outputs on one board | 2 per board (`HE0` = `GPIO20`, `BED_HE` = `GPIO21`) |
+| Heater fuse | one 5 A fuse for all eight (~120 W) | one 5 A fuse per board (~100 W) |
+| Thermistors | 8 on the Hydra | 2 per board (`TH0` = `GPIO28`, `TH1` = `GPIO29`) |
+| Dock fans | Hydra 5 V outputs | Micro 4 `FAN0`/`FAN1`, **24 V** fans |
+| Dock LEDs | 8 outputs, one LED each | 4 outputs, 2 LEDs chained on each |
+| Board cooling | `[controller_fan hydra_fan]` on `Hydra:PB10` | none; Micro 4 has an always-on fan header |
+| Toolhead board | Mellow Fly Lite CAN | Mellow Fly Tool-Lite CAN, same pin shape |
+| Part fan, hotend fan, probe, extruder stepper, TMC | unchanged | unchanged |
+
+## What stays the same
+
+- Every section name the macros look for: `[extruder]` … `[extruder7]`,
+  `[heater_fan dock_fan_t0]` … `[dock_fan_t7]`, `[fan_generic hotend_fan]`.
+  The startup check in `01_core.cfg` passes unchanged.
+- All macros: `CHANGE_TOOL`, `SCHEDULE_HEAT`, `PREHEAT_TOOL`, `START_STANDBY`,
+  `SET_DOCK_ROW`, `SET_TOOL_PA`, `SET_TOOL_Z_ADJUST`, `LOAD_FILAMENT`, and the
+  rest.
+- `[save_variables]`, the dock row, the nozzle offsets, `[verify_heater
+  extruderN]`, the part fan and the gantry hotend fan.
+- Everything in `docs/`, `mcu/`, `conversion/` and `Printer Config Converter/`.
+
+## Power budget at 24 V (add-on hardware)
+
+| Load | Power | Current |
+|---|---|---|
+| 8 hotend heaters, 48 W each | 384.0 W | 16.00 A |
+| 8 dock axial fans, ~0.08 A each | 15.4 W | 0.64 A |
+| 8 SK6812 RGBW LEDs (from the boards' 5 V) | 3.2 W | 0.13 A |
+| 4 Micro 4 boards, ~1.5 W each | 6.0 W | 0.25 A |
+| Tool-Lite CAN, 19.2–36 W | 19.2–36.0 W | 0.80–1.50 A |
+| **Peak, all eight heaters at once** | **427.8–444.6 W** | **17.8–18.5 A** |
+
+The shipped scheduler never reaches that peak: `_TCH_HEAT_TICK` lets at most two
+heaters ramp at once, which is about 96 W of heaters. So a 500 W PSU is
+comfortable in normal use, but 445 W is 89 % of 500 W. Use **600 W (25 A)** if
+you want headroom and all eight heaters at 100 % at some point.
+
+## Fusing and cable
+
+Put every fuse on the **+24 V** side, near the busbar.
+
+| Load | Cable | Fuse |
+|---|---|---|
+| Each Micro 4 pair board (2 heaters, 2 fans, logic, ≈4.3 A) | 18 AWG | 5 A |
+| Tool-Lite CAN (≈1.5 A) | 18–20 AWG high-flex | 3 A |
+| UTOC-1 or U2C adapter, if used (< 0.2 A) | 22 AWG | 1 A |
+| PSU to the +24 V / −24 V busbars (18.5 A) | 14–16 AWG | one 25 A breaker or fuse |
+
+Two 24 V supplies on a retrofit: tie the two **−24 V** rails together with one
+reference wire so every CAN node shares a ground. Never tie the two **+24 V**
+rails together.
+
+The 5 V rail on each Micro 4 feeds two LEDs. Two SK6812 at full white draw about
+160 mA, so keep the dock LEDs dim (the shipped files start them at 0).
+
+## CAN bus
+
+Six nodes: the CAN source (the motion mainboard's own port, or a UTOC-1 / U2C
+adapter), the four Micro 4 boards, and the Tool-Lite.
+
+- Bitrate: **500000**. Use the same rate in the firmware of every board and in
+  `can0` on the host.
+- One line, not a star. Chain the four rear boards in order, then the umbilical
+  to the Tool-Lite at the far end.
+- 120 Ω **on** at the two physical ends only: the source, and the Tool-Lite
+  (top-left jumper next to the Type-C port). **Off** on all four Micro 4 boards.
+- Power-off check across CAN H and CAN L with everything connected: about
+  **60 Ω**. One 120 Ω reads 120 Ω; three or more read below 60 Ω.
+- Run power to each board from the busbar. Do not carry 24 V through the CAN
+  connectors.
+- Rear links can be short (75–150 mm) with service slack. Use high-flex twisted
+  pair on the 1–1.2 m moving umbilical.
+- Each Micro 4 has one CAN header. Land the incoming and outgoing pair in the
+  same terminal, or use a small 2-way splice next to the board. Do not put three
+  wires in one clamp.
+
+Tool-Lite CAN terminal labels: `OUT/H` = CAN H, `IN/L` = CAN L, `VIN-` = GND,
+`VIN+` = +24 V.
+
+## Pin map, per Micro 4 board
+
+Each board runs two hotend positions: position 1 is the lower hotend number,
+position 2 the higher one.
+
+| Function | Position 1 | Position 2 |
+|---|---|---|
+| Hotend heater | `HE0` — `GPIO20` | `BED_HE` — `GPIO21` |
+| Hotend thermistor | `TH0` — `GPIO28` | `TH1` — `GPIO29` |
+| Dock axial fan (24 V) | `FAN0` — `GPIO16` | `FAN1` — `GPIO17` |
+| Dock LED, chained | `RGB` — `GPIO11`, first pixel | second pixel on the same output |
+| Dock switch (optional) | `IO3` — `GPIO12` + GND | `IO2` — `GPIO13` + GND |
+
+The two dock-switch pins are also the `DIAG` pins of drivers 3 and 0. Leave the
+`DIAG` jumpers **off** on every Micro 4, or the switch input is held by the
+driver.
+
+Unused on each Micro 4: the four TMC2209 drivers and their motors, `PWM1`
+(`GPIO10`), `PROBE` (`GPIO18`) and `SERVO` (`GPIO19`). Do not configure them.
+
+Board order on the chain, and the hotends it owns:
+
+| Board | Hotends | Tools |
+|---|---|---|
+| `HOTEND_1_2` | 1 and 2 | T0, T1 |
+| `HOTEND_3_4` | 3 and 4 | T2, T3 |
+| `HOTEND_5_6` | 5 and 6 | T4, T5 |
+| `HOTEND_7_8` | 7 and 8 | T6, T7 |
+
+## Toolhead: Fly Tool-Lite CAN
+
+These are the vendor pins, and they match what `wiring/README.md` already
+documents for the Fly Lite.
+
+| Function | Pin | Section |
+|---|---|---|
+| E-MOT `STEP` | `gpio24` | `step_pin` in `[extruder]` |
+| E-MOT `DIR` | `gpio23` | `dir_pin` |
+| E-MOT `EN` | `gpio29` | `enable_pin` |
+| E-MOT `UART` | `gpio25` | `uart_pin` in `[tmc2209 extruder]` |
+| `FAN0`, part cooling | `gpio13` | `[fan]` |
+| `FAN1`, heat break | `gpio14` | `[fan_generic hotend_fan]` |
+| Probe input | `gpio22` | `[probe]`, NC switch, `^`, no `!` |
+
+`gpio22` is the pin the package already uses, and the wiring page documents it.
+Mellow's own table names `gpio19` as "Probe" and `gpio22` as "HV-IN", so confirm
+the input you use at commissioning with `QUERY_PROBE`, and keep the NC contact:
+an open wire then reads as triggered, which stops the machine instead of
+crashing the nozzle into the bed.
+
+The Tool-Lite's own heater (`gpio6`) and thermistor (`gpio28`) stay unused,
+because every hotend is heated from its rear board. Do not configure them twice.
+
+## Install
+
+1. Do the backup in the main `README.md` first.
+2. Flash the five boards and record their IDs. Run `canbus_query.py can0` with
+   one board connected at a time. Klipper's RP2040 build has no board option, so
+   one CAN binary at 500000 serves all five; the motion mainboard keeps its own
+   build as today.
+3. Install `toolchanger/` as the main `README.md` says. **Do not run
+   `configure.py` for this board set** — it writes the Hydra layout.
+4. In `toolchanger/00_config.cfg`, replace the single `[mcu Hydra]` block with
+   the four blocks from `00_boards.cfg.example`. Keep `[mcu toolhead]`.
+5. In the same file, delete `[controller_fan hydra_fan]`. The Micro 4 boards
+   cool themselves from their always-on fan header.
+6. In the same file, replace the eight `[neopixel dock_led_t0]` …
+   `[dock_led_t7]` blocks with the four from `00_leds.cfg.example`.
+7. In `tool_0.cfg` … `tool_7.cfg`, make the edits in the next table.
+8. In `tool_0.cfg`, uncomment `[tmc2209 extruder]` and set `uart_pin:
+   toolhead:gpio25`, `run_current` for your motor.
+9. `FIRMWARE_RESTART`, then fix every `Toolchanger: Error:` line until the
+   config check is `[OK]`. Continue at `docs/first-change.md`.
+
+## The 24 edits in `tool_0.cfg` … `tool_7.cfg`
+
+The heater, the thermistor and the dock fan move to the rear board. Nothing else
+in those files changes. Line 1 of each file also names the old Hydra pins in a
+comment; update it so the file does not mislead.
+
+| File | `heater_pin` | `sensor_pin` | dock `pin:` |
+|---|---|---|---|
+| `tool_0.cfg` (`[extruder]`) | `HOTEND_1_2:GPIO20` | `HOTEND_1_2:GPIO28` | `HOTEND_1_2:GPIO16` |
+| `tool_1.cfg` (`[extruder1]`) | `HOTEND_1_2:GPIO21` | `HOTEND_1_2:GPIO29` | `HOTEND_1_2:GPIO17` |
+| `tool_2.cfg` (`[extruder2]`) | `HOTEND_3_4:GPIO20` | `HOTEND_3_4:GPIO28` | `HOTEND_3_4:GPIO16` |
+| `tool_3.cfg` (`[extruder3]`) | `HOTEND_3_4:GPIO21` | `HOTEND_3_4:GPIO29` | `HOTEND_3_4:GPIO17` |
+| `tool_4.cfg` (`[extruder4]`) | `HOTEND_5_6:GPIO20` | `HOTEND_5_6:GPIO28` | `HOTEND_5_6:GPIO16` |
+| `tool_5.cfg` (`[extruder5]`) | `HOTEND_5_6:GPIO21` | `HOTEND_5_6:GPIO29` | `HOTEND_5_6:GPIO17` |
+| `tool_6.cfg` (`[extruder6]`) | `HOTEND_7_8:GPIO20` | `HOTEND_7_8:GPIO28` | `HOTEND_7_8:GPIO16` |
+| `tool_7.cfg` (`[extruder7]`) | `HOTEND_7_8:GPIO21` | `HOTEND_7_8:GPIO29` | `HOTEND_7_8:GPIO17` |
+
+**Use 24 V dock fans.** The shipped tool files say "5 V fan, set the Hydra fan
+selector to 5 V". That note does not apply here: the Micro 4 fan outputs switch
+the 24 V rail.
+
+## Known differences from the shipped build
+
+- **Dock LEDs do not light from `SET_TOOL_LED`.** That macro looks for one
+  section per tool (`dock_led_t0` … `dock_led_t7`) because the Hydra has one LED
+  output per dock. Two LEDs on one chain share a section, so the macro finds
+  nothing and does nothing — no error, no light. Light a dock by hand until a
+  later revision adds the index:
+  `SET_LED LED=dock_led_1_2 INDEX=1 RED=0.2 GREEN=0.8 BLUE=0.2 WHITE=0.0`
+  (and `INDEX=2` for the second dock of the pair).
+- **`_TCH_POWER_STATUS` prints "~120 W fuse limit".** That number belongs to the
+  Hydra. In this build the limit is 5 A per board, about 100 W per pair. The
+  macro's numbers are still right per heater; only that sentence is stale.
+- **The heating scheduler still ramps two heaters at a time.** That is safe here
+  and needs no change. Raising it would allow all eight at once, which is
+  16 A of heaters; it is a settings change in `_TCH_HEAT_STATE`
+  (`max_watts`, `hard_watts`, `max_ramping`), not a wiring one, and it belongs
+  in its own revision.
+- **The comment in each tool file about the 120 W Hydra limit is stale.** The
+  value and the two-heater rule still work, so leave the numbers alone.
+
+## Before you power it on
+
+1. Power off. Check the 120 Ω jumpers: source on, Tool-Lite on, all four Micro 4
+   off. Meter across CAN H and CAN L: about 60 Ω.
+2. One ground between the two supplies, if you run two.
+3. Every fuse on the +24 V side, 5 A per Micro 4.
+4. Every dock fan is a 24 V fan.
+5. Nothing is wired to the Micro 4 `DIAG` jumpers.
+6. `QUERY_PROBE` reads `open` with the nozzle in the air.
+7. Config check `[OK]`, then `docs/first-change.md`, cold, one dock at a time.

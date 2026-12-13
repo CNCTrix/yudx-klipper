@@ -91,6 +91,27 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   `[output_pin heater_enable]` on Hydra:PB12 both ways, record which level heats. If heaters need it
   driven, every Hydra build is incomplete as shipped - a change for the next test tag.
 
+## 2026-12-13 alternative board set: 4 x Fly Micro 4
+
+- Added `board-sets/mellow-micro4-x4/` as an OPTION beside the Hydra build: four
+  Mellow Fly Micro 4 V1.0 rear boards, two hotends each, plus the Fly Tool-Lite
+  CAN on the toolhead. No shipped file changed except this entry.
+- The folder holds `README.md`, `00_boards.cfg.example` and
+  `00_leds.cfg.example`. It replaces `[mcu Hydra]`, deletes
+  `[controller_fan hydra_fan]`, turns the eight `[neopixel]` blocks into four
+  chained pairs, and moves 24 pins in `tool_0.cfg`..`tool_7.cfg`. Section names
+  stay `extruderN` / `dock_fan_tN`, so every macro and the startup check work
+  unchanged.
+- Pins checked against Mellow's own tables (Micro 4: heater 20/21, thermistor
+  28/29, fan 16/17, RGB 11, endstop 12/13; Tool-Lite: 24/23/29/25, fan 13/14,
+  probe 22).
+- Known gap: `SET_TOOL_LED` looks for `dock_led_tN`, so it lights nothing on this
+  layout; the README gives the `SET_LED ... INDEX=` form instead. Not changed
+  here, and no macro was touched.
+- NOT verified: no Micro 4 dictionary exists, so Test 1 cannot load this layout,
+  and nothing has run on hardware. `docs/files.md` does not list the new folder
+  yet, by request (no other file changed).
+
 ## Exact next step
 
 Validate on a real machine: `docs/first-change.md`, then `docs/validation.md`, reporting with the

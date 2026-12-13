@@ -1,0 +1,56 @@
+# =====================================================================
+#  Alternative rear board set: dock LEDs on 4 x Mellow Fly Micro 4
+#
+#  These four blocks REPLACE the eight [neopixel dock_led_t0] ...
+#  [dock_led_t7] blocks in toolchanger/00_config.cfg.
+#
+#  Each Micro 4 has one RGB output (GPIO11), so the two LEDs of a pair are
+#  chained: LED 1 DOUT to LED 2 DIN. The section covers both docks, which is
+#  why it is named for the pair and not for one tool.
+#
+#  SET_TOOL_LED looks for dock_led_t0 ... dock_led_t7 and will not find
+#  these. It skips a missing section without an error, so a tool change still
+#  works; the docks simply stay dark. Light one by hand:
+#     SET_LED LED=dock_led_1_2 INDEX=1 RED=0.2 GREEN=0.8 BLUE=0.2 WHITE=0.0
+#     SET_LED LED=dock_led_1_2 INDEX=2 RED=0.2 GREEN=0.8 BLUE=0.2 WHITE=0.0
+#  INDEX is 1-based, first pixel of the chain first.
+#
+#  color_order is GRBW because the LED is SK6812 RGBW. An RGB LED in a GRBW
+#  section looks pale and its white channel does nothing.
+# =====================================================================
+
+[neopixel dock_led_1_2]
+pin: HOTEND_1_2:GPIO11
+chain_count: 2
+color_order: GRBW
+initial_RED: 0
+initial_GREEN: 0
+initial_BLUE: 0
+initial_WHITE: 0
+
+[neopixel dock_led_3_4]
+pin: HOTEND_3_4:GPIO11
+chain_count: 2
+color_order: GRBW
+initial_RED: 0
+initial_GREEN: 0
+initial_BLUE: 0
+initial_WHITE: 0
+
+[neopixel dock_led_5_6]
+pin: HOTEND_5_6:GPIO11
+chain_count: 2
+color_order: GRBW
+initial_RED: 0
+initial_GREEN: 0
+initial_BLUE: 0
+initial_WHITE: 0
+
+[neopixel dock_led_7_8]
+pin: HOTEND_7_8:GPIO11
+chain_count: 2
+color_order: GRBW
+initial_RED: 0
+initial_GREEN: 0
+initial_BLUE: 0
+initial_WHITE: 0
