@@ -135,9 +135,10 @@ repository](https://github.com/dumplinglab/YUDX-tool-changer) has the STLs to
 print, the bill of materials, the CAD and the assembly instruction PDF. The same
 changer is sold ready to assemble as one all-inclusive kit -
 [YUDX tool changer kit on
-AliExpress](https://a.aliexpress.com/_mOCdVkR) - so check what is in the box
-against the published bill of materials before you start, because kit contents
-change between sellers and revisions. Come back when the tool changer moves freely by hand, all
+AliExpress](https://a.aliexpress.com/_mOCdVkR). The listing opens on **Basic
+kit**, so choose **All-inclusive kit** in its Color list, then check what is in
+the box against the published bill of materials before you start, because kit
+contents change between sellers and revisions. Come back when the tool changer moves freely by hand, all
 eight docks are fitted where the assembly guide puts them (in one of the three
 mountings in [Hardware](hardware.md#where-the-docks-can-go) - the
 `variable_dock_mount` line in the settings says which), and the printer homes

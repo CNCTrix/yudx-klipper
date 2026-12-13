@@ -93,10 +93,10 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 
 ## 2026-12-13 parts: one all-inclusive kit (R118)
 
-- `docs/testers.md` step 1 and the `README.md` step table link one
-  ready-to-assemble, all-inclusive kit (the user's AliExpress listing,
-  `a.aliexpress.com/_mOCdVkR`); the self-build stays on the BOM. Docs only, no
-  price, no config change, and no agent opened the short link.
+- `docs/testers.md` and the `README.md` step table link one ready-to-assemble,
+  all-inclusive kit (item 3256813129964405, `a.aliexpress.com/_mOCdVkR`); it
+  opens on Basic kit, so the page says to pick All-inclusive. The self-build
+  stays on the BOM. Docs only, no price, no config change.
 
 ## 2026-12-13 alternative board set: 4 x Fly Micro 4
 

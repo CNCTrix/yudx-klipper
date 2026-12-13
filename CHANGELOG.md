@@ -2507,11 +2507,17 @@ user found is the all-inclusive one.
 - `docs/testers.md` step 1 names one ready-to-assemble, all-inclusive kit and
   links that listing. The check against the published bill of materials stays,
   because kit contents still change between sellers and revisions.
+- The listing was opened in a browser on 2026-12-13: the short link answers 302
+  to `aliexpress.us/item/3256813129964405.html`, then 200, and the title reads
+  "YUDX Tool Changer Extruder Kit for Multi-Color 3D Printing". Its Color list
+  offers All-inclusive kit, Basic kit and Expansion kit, and opens on **Basic
+  kit**, so the page now says to choose the all-inclusive one. Prices on the
+  page are not copied into this repository.
 - `README.md` step 1 of the order-of-operations table links the same kit beside
   the upstream build files.
 - The self-build path is unchanged: `dumplinglab/YUDX-tool-changer` holds the
   STLs, bill of materials, CAD and assembly PDF.
 
-No config, script, pin or macro changed, and no price is stated. The new address
-is an AliExpress short link; no agent opened it, so what the box holds is not
-verified here. Check it against the bill of materials.
+No config, script, pin or macro changed, and no price is stated. The link and
+the variant names were seen in a browser; what a box holds is not verified, so
+check it against the bill of materials.
