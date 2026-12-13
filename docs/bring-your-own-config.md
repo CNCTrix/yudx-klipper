@@ -93,10 +93,20 @@ ready `--pin NAME=value` lines — those pins are free once the stock toolhead
 goes, and they are the values a direct build (no toolhead board) needs. They are
 offered, not applied: check nothing else uses them first. It also accepts a bundle `manifest.json`
 from `CNCTrix/corexy-klipper-config-gen`, so a generated machine feeds the same
-intake without emitting `printer.cfg` first. Explicit flags still win. An inventory
-that stopped (motion risk, a changer already installed) or an out-of-scope
-machine (a Cartesian, a CoreXZ or a delta) is refused here too. CoreXY with two
-XY motors (AB) or four (AWD) is the whole scope.
+intake without emitting `printer.cfg` first: its `selection.wiring` decides the
+build (a direct bundle is build A, not a carriage board), and its build area
+becomes the travel unless a flag states one. A manifest whose `schema_version`
+is not the one this copy reads is named in the sheet, so a moved field is not
+mistaken for a machine fact. Explicit flags still win. An inventory that stopped
+(motion risk, a changer already installed, an include file missing) or an
+out-of-scope machine (a Cartesian, a CoreXZ or a delta) is refused here too.
+CoreXY with two XY motors (AB) or four (AWD) is the whole scope.
+
+A pin recovered from the donor keeps its `^`, `~` or `!` marker only when the
+file writes the same one. When the two differ, the part itself changed: an
+inductive probe with `~!` is not this changer's switch with `^`. The pin is then
+left open with a warning that names the bare pin to pass, so the sheet still
+asks for it instead of the copy carrying a wrong one.
 
 What it still does not decide, because only your machine can: dock row, dock
 height, nozzle offsets, wiper points, park coordinates. Those are step 8 and 9 of
@@ -222,16 +232,20 @@ Refusing: this conversion would disable sections the machine needs to move:
 Rewire that endstop to the mainboard, then run the conversion again. Every other
 refusal in this class reads the same way: the section, the key, and the board.
 
-Two warnings worth reading before you trust a clean verdict:
+A verdict of `ready` means every file the config includes was read. Two cases to
+know before you trust one:
 
-- **`not read:`** — the config includes files that are not beside it
-  (`mainsail.cfg`, `macros/*.cfg`). Macros and sections in those files are
-  invisible to the analysis, so copy them into the folder and run it again. A
-  `PRINT_START` living in an unseen file would otherwise survive conversion and
-  collide with this package's own.
+- **`stop: an include file is missing`** — the config includes files that are not
+  beside it (`mainsail.cfg`, `macros/*.cfg`). Macros and sections in those files
+  are invisible to the analysis, so copy them into the folder and run it again.
+  A `PRINT_START` living in an unseen file would otherwise survive conversion
+  and collide with this package's own. This stops the run: a config half read
+  cannot be reported as ready.
 - **`X travel not stated`** — `position_max` is missing or commented out, which
   is how vendor templates ship. The dock row cannot be checked against the
-  machine until it is known; the fit line is simply absent from the sheet.
+  machine until it is known; the fit line is simply absent from the sheet. Pass
+  `--travel-x` and `--travel-y`, or let `--from-config` read the travel the
+  inventory found.
 
 ## Fewer than eight tools
 

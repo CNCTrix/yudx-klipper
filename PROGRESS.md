@@ -262,16 +262,17 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   (`--printer "my frame"`, Tool-Lite) wrote 17 files and put the name on the
   sheet.
 
-## 2026-12-13 interop check with the generator (no file changed)
+## 2026-12-13 a generated machine, and five faults fixed (R117)
 
-- A `corexy-klipper-config-gen` bundle converts here: `inspect_config.py` reads its `printer.cfg`,
-  verdict ready, and finds corexy, AB, Z motors, travel and `z_tilt` to a dock style. Its manifest also
-  loads, with four gaps: `wiring_from_manifest` reads `electronics`, which the manifest no longer
-  carries (it is under `selection.wiring`), so a direct bundle silently becomes build B; `build_area_mm`
-  is ignored; `~!PB7` fails the marker rule; `schema_version` is unchecked. A lone `printer.cfg` still
-  reports `ready` while `missing_includes` holds its `essential_macros.cfg`, so the intake must flag
-  that before any page tells a user to bring a generated folder. Open: a second front end that reads a
-  changer profile, or one repo. A second front end has no `pyproject.toml` to import
+- Bundles from `corexy-klipper-config-gen` now convert cleanly. Fixed in `configure.py` and
+  `inspect_config.py`: the wiring is read from `selection.wiring`/`connection` (a direct bundle is
+  build A, not build B), its `build_area_mm` becomes the travel (sheet and fit line), a
+  `schema_version` this copy does not read is named on the sheet, a contradicted pin marker leaves the
+  pin open with a warning instead of stopping the run, and a missing include is
+  `stop: an include file is missing` instead of `ready`. Checked with real generated bundles (direct and
+  EBB36 CAN) and 5 new tests; 131 pass. No hardware, no real Klipper run.
+- Still open with the user: link to a builder first, then the new repository, and whether the builder
+  is a flag in the generator or a second front end. A second front end has no `pyproject.toml` to import
   `corexycfg` from, and the generator has no Monolith kinematics (only a toolhead-design label).
 
 ## Exact next step

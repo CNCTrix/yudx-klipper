@@ -135,6 +135,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R114 | 2026-12-07 | this entry | The wizard asks which mainboard you have and fills the seven changer pins from `machines/boards.json`, so a prebuilt Voron with an Octopus finishes with no placeholders left to type |
 | R115 | 2026-12-07 | this entry | A USB board's ID blank is named for the bus it is on: build C asks for `__HYDRA_USB_ID__` and the `ls /dev/serial/by-id/` steps instead of a CAN UUID and `canbus_query.py can0` |
 | R116 | 2026-12-13 | `10414f2`, this entry | The `--printer` menu is removed: the machine shape comes from `--kinematics` and `--dock-style`, `--list-printers` stops working, and preset names are labels only |
+| R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 
 ---
 
@@ -2472,3 +2473,26 @@ file, command and setting in one place.
 `test_the_printer_flag_is_only_a_name` and `test_there_is_no_printer_menu` cover
 the new behaviour; the menu tests are gone. 127 unit tests pass. Not verified:
 hardware.
+
+## R117 — A generated machine in, and an include that was never read (`configure.py`, `inspect_config.py`, 2026-12-13)
+
+Five faults, found by running bundles from
+`CNCTrix/corexy-klipper-config-gen` through this package.
+
+| Fault | What happened | Now |
+|---|---|---|
+| Manifest wiring | `wiring_from_manifest` read only `electronics`, which the generator's manifest does not carry, so a machine with no carriage board was silently given a Tool-Lite and build B | it reads `selection.wiring` and `selection.connection` too: a direct bundle is build A, a CAN bundle build B |
+| Build area | `selection.build_area_mm` reached the inventory but was never applied, so the sheet said `build area: not given` and the dock-row fit was skipped | the manifest's area becomes the travel when no flag states one, so the sheet and the fit line use it |
+| Probe pin | a generated probe pin `~!PB7` was refused with "give the pin with one marker or none", which also refused `!PB7`; the run stopped dead with no usable command | the pin is left open with a warning that names the bare pin to pass, and the run ends with that placeholder in the sheet |
+| Schema | `schema_version` was never read | the sheet says when the schema is not the one this copy reads (1), or is absent |
+| Missing include | a lone `printer.cfg` whose include was absent still reported `ready` | the verdict is `stop: an include file is missing`, and the first next step is to copy the file beside it |
+
+The marker rule itself is unchanged: a `^` in the file and a `~!` from a donor pin
+describe different parts, and the copy must not guess which one is fitted. What
+changed is that a contradiction no longer ends the run: the pin stays open and
+is still asked for.
+
+Five new tests cover the four manifest fields, the missing include and the open
+pin; `test_a_contradicting_marker_is_refused` became
+`test_a_contradicting_marker_leaves_the_pin_open`. 131 unit tests pass. Not
+verified: hardware, and no run against real Klipper.
