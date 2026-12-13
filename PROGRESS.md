@@ -61,8 +61,8 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   sections whose pins name it, and prints the whole report (R75).
 - `CHANGELOG.md` holds R23 onward (R1-R22 in `CHANGELOG-archive.md`, R29); old entries keep old names.
 
-- Both repos are PRIVATE (user preference). Private Actions minutes are billed on this plan and the
-  payment failed, so jobs do not start; Pages is public-only. Checks run locally: 135 here, 473 there.
+- All eight CNCTrix repos are PUBLIC until this work is done, then go back to private (user
+  decision). Pages and Actions work on public; the site is https://cnctrix.github.io/yudx-config-gen/.
 
 ## v0.1.0-test freeze
 
