@@ -1,11 +1,12 @@
 # Progress — YUDX Klipper conversion
 
-Agent rule: keep this file under 300 lines. Hardware validation is the test group's job and
-`docs/testers.md` states once what the package does not cover; never imply a simulation proved it.
+Agent rule: keep this file under 300 lines. Hardware validation is the test group's job and `docs/testers.md` states once what the package does not cover; never imply a simulation proved it.
 
-Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is retired (236 commits
-behind, nothing unpushed). `voron-config-gen` shares corexy's remote, `CNC-Pendant` is public, and all
-five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); agent files at `f9c497d`.
+Build stage (user direction, 2026-12-13): no parts are on hand. This work writes the whole procedure
+for later use. Do not ask the user to plug in, power, measure, scan or flash a board until the user
+asks about that part.
+
+Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is retired (236 commits behind, nothing unpushed). `voron-config-gen` shares corexy's remote, `CNC-Pendant` is public, and all five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); agent files at `f9c497d`.
 
 ## Privacy pass (2026-12-07)
 
