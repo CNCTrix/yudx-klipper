@@ -2462,6 +2462,8 @@ comes from four flags, so any printer can be built without adding it here.
   `BUILD_SHEET.txt` and select nothing. The dock mount falls back to
   `frame_front_top`, so an old command needs `--dock-style gantry` or
   `--dock-mount flying_gantry` to get the result it used to have.
+- `--mainboard sovol_sv08` fills nothing now: that pin table is gone from
+  `machines/boards.json`, and the run says so.
 
 `--printer NAME` stays for a label only: the name appears in the run summary and
 on `BUILD_SHEET.txt`. The new `docs/glossary.md` explains every board, section,
