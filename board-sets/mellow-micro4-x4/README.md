@@ -278,6 +278,33 @@ The last one matters with four boards on one bus: **only the board wired to the
 host takes the bridge file.** A bridge file on a board in the middle of the bus,
 or a plain file on the host board, gives exactly that error.
 
+### UUID order: four boards and the toolhead
+
+Do not wire all six boards and scan once. You get six UUIDs and no way to tell
+which board is which. Build the chain up instead. Each scan shows one new UUID,
+and that one is the board you just added.
+
+1. Build **one** plain `CAN bus` file (RX `gpio4`, TX `gpio5`, 16 KiB). With a
+   U2C as the adapter, all four Micro 4 boards take this same file.
+2. Flash it to each board over USB first: Type-C data cable, double-click the
+   reset button, then Katapult's `flashtool.py` with the `usb-katapult_...`
+   path. No CAN bus and no 24 V are needed for this step. Do all four boards.
+3. Connect the U2C to the host and bring up `can0` at 1 Mbps. Put its 120 Ω
+   jumper **on**.
+4. Connect board 1 to the U2C, and give board 1 its 24 V. Board 1 is now the
+   far end of a two-node bus, so its 120 Ω jumper is **on**. Scan
+   `canbus_query.py can0` and write down the UUID next to `HOTEND_1_2`.
+5. Add board 2 between board 1 and nothing: 120 Ω **off** on board 1, **on**
+   on board 2. Scan again: the extra UUID is `HOTEND_3_4`. Repeat for boards 3
+   and 4, and move the jumper the same way each time.
+6. Flash the Tool-Lite with its own `CAN bus` file (RX `gpio1`, TX `gpio0`),
+   add it at the far end with its 120 Ω **on**, and scan for the last UUID.
+
+At the end the jumpers are on in two places only: the U2C, and the Tool-Lite.
+Stop Klipper before each scan, and keep the list of UUIDs on paper as you go.
+If you already put a UUID in `printer.cfg`, that board stops appearing in a
+scan, so add the lines to `printer.cfg` after all the scans are done.
+
 ## Toolhead: Fly Tool-Lite CAN
 
 These are the vendor pins, and they match what `wiring/README.md` already
