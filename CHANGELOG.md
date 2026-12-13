@@ -136,6 +136,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R115 | 2026-12-07 | this entry | A USB board's ID blank is named for the bus it is on: build C asks for `__HYDRA_USB_ID__` and the `ls /dev/serial/by-id/` steps instead of a CAN UUID and `canbus_query.py can0` |
 | R116 | 2026-12-13 | `10414f2`, this entry | The `--printer` menu is removed: the machine shape comes from `--kinematics` and `--dock-style`, `--list-printers` stops working, and preset names are labels only |
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
+| R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 
 ---
 
@@ -2496,3 +2497,21 @@ Five new tests cover the four manifest fields, the missing include and the open
 pin; `test_a_contradicting_marker_is_refused` became
 `test_a_contradicting_marker_leaves_the_pin_open`. 131 unit tests pass. Not
 verified: hardware, and no run against real Klipper.
+
+## R118 — One all-inclusive kit (`docs/testers.md`, `README.md`, 2026-12-13)
+
+The tester page offered a kit in basic, expansion and all-inclusive versions.
+That made the reader compare boxes before they could start, and the listing the
+user found is the all-inclusive one.
+
+- `docs/testers.md` step 1 names one ready-to-assemble, all-inclusive kit and
+  links that listing. The check against the published bill of materials stays,
+  because kit contents still change between sellers and revisions.
+- `README.md` step 1 of the order-of-operations table links the same kit beside
+  the upstream build files.
+- The self-build path is unchanged: `dumplinglab/YUDX-tool-changer` holds the
+  STLs, bill of materials, CAD and assembly PDF.
+
+No config, script, pin or macro changed, and no price is stated. The new address
+is an AliExpress short link; no agent opened it, so what the box holds is not
+verified here. Check it against the bill of materials.

@@ -91,7 +91,7 @@ Before step 1, two things:
 
 | Step | What you do | Read |
 |---|---|---|
-| 1 | Build and fit the changer | [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer) |
+| 1 | Build and fit the changer: print it from the upstream files, or buy the all-inclusive kit | [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer), [kit](https://a.aliexpress.com/_mOCdVkR) |
 | 2 | Wire it with the power off: fuses, one ground, CAN check | [Wiring and power](wiring/README.md) |
 | 3 | Flash the boards and write down their IDs | [MCU options](mcu/README.md), [Firmware reminder](docs/interfaces.md#firmware-reminder) |
 | 4 | Download the release zip | [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test) |

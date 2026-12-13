@@ -132,13 +132,12 @@ moving to the next.
 If the changer is still in pieces,
 build it first: the [upstream YUDX
 repository](https://github.com/dumplinglab/YUDX-tool-changer) has the STLs to
-print, the bill of materials, the CAD and the assembly instruction PDF. A kit is
-also sold ready to assemble -
-[YUDX Tool Changer Extruder Kit on
-AliExpress](https://www.aliexpress.com/item/3256813129964405.html) comes in
-basic, expansion and all-inclusive versions - but check what is in the box
-against the published bill of materials, because kit contents change between
-sellers and revisions. Come back when the tool changer moves freely by hand, all
+print, the bill of materials, the CAD and the assembly instruction PDF. The same
+changer is sold ready to assemble as one all-inclusive kit -
+[YUDX tool changer kit on
+AliExpress](https://a.aliexpress.com/_mOCdVkR) - so check what is in the box
+against the published bill of materials before you start, because kit contents
+change between sellers and revisions. Come back when the tool changer moves freely by hand, all
 eight docks are fitted where the assembly guide puts them (in one of the three
 mountings in [Hardware](hardware.md#where-the-docks-can-go) - the
 `variable_dock_mount` line in the settings says which), and the printer homes

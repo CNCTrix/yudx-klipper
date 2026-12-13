@@ -91,6 +91,13 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   `[output_pin heater_enable]` on Hydra:PB12 both ways, record which level heats. If heaters need it
   driven, every Hydra build is incomplete as shipped - a change for the next test tag.
 
+## 2026-12-13 parts: one all-inclusive kit (R118)
+
+- `docs/testers.md` step 1 and the `README.md` step table link one
+  ready-to-assemble, all-inclusive kit (the user's AliExpress listing,
+  `a.aliexpress.com/_mOCdVkR`); the self-build stays on the BOM. Docs only, no
+  price, no config change, and no agent opened the short link.
+
 ## 2026-12-13 alternative board set: 4 x Fly Micro 4
 
 - Added `board-sets/mellow-micro4-x4/` as an OPTION beside the Hydra build: four
@@ -288,12 +295,5 @@ GitHub Pages for `docs/`. Change this repo only from verified logs.
 
 ## 2026-12-08 checkout verified against GitHub
 
-- `HEAD` = `origin/main` = `284df39`, identical tree hash, 87 tracked files, no
-  diff, no stash, one branch. The GitHub API reports the same commit and 87
-  blobs, and spot-checked file hashes match.
-- The checkout holds 274 untracked files that `.gitignore` excludes (converted/
-  `my_printer/`, `inspection/`, generated `Virtual Testing/` output, `.cloud-attachments`).
-  They are local-only by design, so GitHub does not back them up.
-- Workspace output was archived to
-  `G:\Projects\_backups\yudx-klipper\workspace-output`; the tracked
-  `my_printer/README.md` stays.
+- `HEAD` = `origin/main` = `284df39`, same tree hash, 87 tracked files; 274
+  untracked files are `.gitignore` local-only output.
