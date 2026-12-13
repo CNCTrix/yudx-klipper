@@ -81,8 +81,7 @@ real files. Run it again after changing anything in `toolchanger/`.
 ## Check every heater layout
 
 `prepare_layouts.py` runs `configure.py` once per `--heater-board` answer and
-leaves a ready test copy for each: the Hydra, the four Micro 4 boards, and the
-eight Tool-Lite boards. It prints the three `run.test` paths:
+leaves a ready test copy for each layout:
 
 ```bash
 python "Virtual Testing/prepare_layouts.py"
@@ -90,9 +89,20 @@ cd ~/klipper
 ~/klippy-env/bin/python scripts/test_klippy.py     -d "$HOME/yudx-klipper/Virtual Testing/dict" /tmp/yudx-layouts/micro4/run.test -v
 ```
 
-Add `--tools 4` for a four-tool machine, or `--interface usb` (or `mixed`) for
-that carriage wiring. `own` has no copy: `configure.py` stops and points at
-`mcu/`. The copies go to the system temp folder, so the repository stays clean.
+`--tools N` and `--interface MODE` write one case. `--matrix` writes all 60:
+three layouts, four carriage wiring modes (CAN, USB, mixed and direct) and five
+tool counts (4 to 8). On direct wiring the carriage has no board, so the copy
+puts its pins on the test mainboard (STM32F103). `own` has no copy:
+`configure.py` stops and points at `mcu/`. The copies go to the system temp
+folder, so the repository stays clean.
+
+To run a whole matrix:
+
+```bash
+for t in /tmp/yudx-cases/*/run.test; do
+  ~/klippy-env/bin/python scripts/test_klippy.py       -d "$HOME/yudx-klipper/Virtual Testing/dict" "$t" -v || echo "FAILED: $t"
+done
+```
 
 Success is the last line reading:
 

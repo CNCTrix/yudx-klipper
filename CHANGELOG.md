@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against `CNCTrix/yudx-config-gen`: no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R124 | 2026-12-13 | this entry | The whole case matrix loads in virtual Klipper: 3 layouts x CAN/USB/mixed/direct x 4-8 tools = 60 copies, and the direct copy puts the carriage pins on the test mainboard |
 | R123 | 2026-12-13 | this entry | Every layout loads in virtual Klipper: a repeatable `prepare_layouts.py`, a 4-tool `hydra_fan` that no longer names missing heaters, and a test bed thermistor stated as a beta so klippy starts without a warning |
 | R122 | 2026-12-13 | this entry | `configure.py --heater-board` writes the rear boards of the chosen layout and moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/` |
 | R120 | 2026-12-13 | this entry | A generator bundle hands off to the builder: step 1 prints the machine, what the bundle covers, what to remove, where the docks go and what is still to get |
@@ -2612,3 +2613,30 @@ runs, exit 0, no warnings. The baseline and the Micro 4 board-set check are
 also clean. 143 unit tests pass.
 
 Not verified: no heat, motion, CAN bus, fuses or docking; no hardware.
+
+## R124 — Every case of the matrix loads (`Virtual Testing/`, 2026-12-13)
+
+`prepare_layouts.py --matrix` now writes every combination a builder can ask
+for, so the layouts are checked the same way in each one.
+
+| Axis | Values |
+|---|---|
+| heater boards | `hydra`, `micro4`, `tool-lite-x9` |
+| carriage wiring | `can`, `usb`, `mixed`, `direct` |
+| tool count | 4, 5, 6, 7, 8 |
+
+That is 60 copies. On direct wiring there is no carriage board, so the copy
+puts the part fan, hotend fan, probe and extruder pins on the test mainboard
+(STM32F103: PB0, PB1, PC6, PC7, PC8, PC9, PC10). Each case gets its own
+variables file, so saved state never leaks from one run to the next.
+
+Two more faults turned up and are fixed. A direct copy kept the
+`~/printer_data/config/variables.cfg` path, because the swap lived in the map
+that direct wiring skips. The shared comment that explained the dropped prefix
+named it literally, so the direct copy read `drops the  prefix`.
+
+Verified on WSL2 Ubuntu 24.04 with Klipper `e6c3e65`: 60 of 60 cases pass,
+exit 0, no warnings. 145 unit tests pass.
+
+Not verified: no heat, motion, CAN bus, fuses or docking; no hardware. A CAN
+daisy chain is the wiring the package assumes; that is not tested here.

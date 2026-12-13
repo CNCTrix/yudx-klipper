@@ -35,6 +35,23 @@ HYDRA_ID = "0123456789ab"
 TOOLHEAD_ID = "89abcdef0123"
 DICTIONARY_LINE = "DICTIONARY "
 
+# On direct wiring the carriage has no board of its own, so configure.py
+# leaves these as bare placeholders. The test mainboard is an STM32F103; these
+# are free pins on it, and none of them appears in Virtual Testing/printer.cfg.
+DIRECT_PINS = {
+    "__PART_FAN_PIN__": "PB0",
+    "__HOTEND_FAN_PIN__": "PB1",
+    "__PROBE_PIN__": "PC6",
+    "__E_STEP_PIN__": "PC7",
+    "__E_DIR_PIN__": "PC8",
+    "__E_ENABLE_PIN__": "PC9",
+    "__E_UART_PIN__": "PC10",
+}
+INTERFACES = ("can", "usb", "mixed", "direct")
+
+
+TOOL_COUNTS = (4, 5, 6, 7, 8)
+
 # The rear boards of each layout and the firmware dictionary that describes
 # them. Every rear board in the two multi-board sets is an RP2040.
 LAYOUT_DICTS = {
@@ -67,11 +84,17 @@ prepare.CONFIG_REPLACEMENTS = {
 configure = load("yudx_configure", ROOT / "configure.py")
 
 
+def option(extra, name):
+    """The value of one option in the extra argument list, or None."""
+    extra = list(extra)
+    if name in extra:
+        return extra[extra.index(name) + 1]
+    return None
+
+
 def board_ids(extra):
     """IDs that fit the wiring: a USB board wants a serial path, not a UUID."""
-    interface = "can"
-    if "--interface" in extra:
-        interface = extra[list(extra).index("--interface") + 1]
+    interface = option(extra, "--interface") or "can"
     hydra = HYDRA_ID
     toolhead = TOOLHEAD_ID
     if interface in ("usb", "mixed"):
@@ -81,39 +104,52 @@ def board_ids(extra):
     return hydra, toolhead
 
 
-def write_layout(layout, dest, extra=()):
+def write_layout(layout, dest, extra=(), label=None):
     """Build one layout's test copy and return its run.test path."""
-    folder = dest / layout
+    folder = dest / (label or layout)
     generated = folder / "generated"
     generated.mkdir(parents=True, exist_ok=True)
-    with contextlib.redirect_stdout(io.StringIO()), \
-            contextlib.redirect_stderr(io.StringIO()):
-        hydra, toolhead = board_ids(extra)
+    direct = option(extra, "--interface") == "direct"
+    hydra, toolhead = board_ids(extra)
+    quiet_out, quiet_err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(quiet_out),             contextlib.redirect_stderr(quiet_err):
         configure.main(["--out", str(generated), "--heater-board", layout,
                         "--hydra", hydra, "--toolhead", toolhead,
                         "--force"] + list(extra))
     # A Linux temp path: klippy runs in WSL and cannot open a Windows path.
-    variables = "/tmp/yudx_{}_variables.cfg".format(layout)
+    variables = "/tmp/yudx_{}_variables.cfg".format(label or layout)
     for cfg in sorted(generated.glob("*.cfg")):
-        text = prepare.test_copy(cfg.read_text(encoding="utf-8"), cfg.name)
+        text = cfg.read_text(encoding="utf-8")
+        if direct:
+            # Keep the variables-file swap; drop the `toolhead:` pin swaps.
+            config_map = {
+                key: value
+                for key, value in prepare.CONFIG_REPLACEMENTS.items()
+                if key.startswith("~/printer_data")
+            }
+            text = prepare.test_copy(text, cfg.name, config_map, {})
+            for pin, real in DIRECT_PINS.items():
+                text = text.replace(pin, real)
+        else:
+            text = prepare.test_copy(text, cfg.name)
         text = text.replace("/tmp/yudx_test_variables.cfg", variables)
         cfg.write_text(text, encoding="utf-8")
     (folder / "printer.cfg").write_text(
         (HERE / "printer.cfg").read_text(encoding="utf-8"), encoding="utf-8")
     boards = dict(LAYOUT_DICTS[layout])
-    boards["toolhead"] = "rp2040.dict"   # the carriage board in every layout
+    boards["toolhead"] = "rp2040.dict"
     mapping = " ".join(
         "{}={}".format(name, dictionary) for name, dictionary in boards.items())
     test = (HERE / "yudx.test").read_text(encoding="utf-8")
-    lines = [
+    cases = [
         DICTIONARY_LINE + MAIN_DICT + " " + mapping
         if line.startswith(DICTIONARY_LINE) else line
         for line in test.splitlines()
     ]
     run_test = folder / "run.test"
-    run_test.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    run_test.write_text("\n".join(cases) + "\n",
+                       encoding="utf-8")
     return run_test
-
 
 def main():
     parser = argparse.ArgumentParser(
@@ -123,8 +159,11 @@ def main():
     parser.add_argument("--tools", default=None,
                         help="tool count to generate (default: 8)")
     parser.add_argument("--interface", default=None,
-                        choices=("can", "usb", "mixed", "direct"),
+                        choices=INTERFACES,
                         help="carriage wiring to generate (default: CAN)")
+    parser.add_argument("--matrix", action="store_true",
+                        help="one copy per layout, interface and tool count "
+                             "(3 x 4 x 5 = 60 cases)")
     args = parser.parse_args()
     extra = []
     if args.tools:
@@ -133,6 +172,15 @@ def main():
         extra += ["--interface", args.interface]
     dest = args.out or Path(tempfile.mkdtemp(prefix="yudx-layouts-"))
     dest.mkdir(parents=True, exist_ok=True)
+    if args.matrix:
+        for layout in LAYOUT_DICTS:
+            for interface in INTERFACES:
+                for tools in TOOL_COUNTS:
+                    label = "{}-{}-t{}".format(layout, interface, tools)
+                    case = ["--interface", interface, "--tools", str(tools)]
+                    print("{}: {}".format(
+                        label, write_layout(layout, dest, case, label)))
+        return
     for layout, _ in LAYOUT_DICTS.items():
         print("{}: {}".format(layout, write_layout(layout, dest, extra)))
 

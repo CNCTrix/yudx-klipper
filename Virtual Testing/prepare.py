@@ -56,12 +56,20 @@ def apply(text, replacements, label):
     return text
 
 
-def test_copy(text, name):
-    """The test-only substitutions for one config file."""
+def test_copy(text, name, config_replacements=None, tool_replacements=None):
+    """The test-only substitutions for one config file.
+
+    A caller can pass its own maps; direct wiring has no `toolhead:` prefix,
+    so prepare_layouts.py sends empty ones there.
+    """
+    if config_replacements is None:
+        config_replacements = CONFIG_REPLACEMENTS
+    if tool_replacements is None:
+        tool_replacements = TOOL0_REPLACEMENTS
     if name == "00_config.cfg":
-        text = apply(text, CONFIG_REPLACEMENTS, name)
+        text = apply(text, config_replacements, name)
     elif name == "tool_0.cfg":
-        text = apply(text, TOOL0_REPLACEMENTS, name)
+        text = apply(text, tool_replacements, name)
     # A real CAN ID would make klippy look for a bus. The batch harness
     # gives every MCU a data dictionary, so each one opens /dev/null.
     text = re.sub(r"^canbus_uuid: .*$", "serial: /dev/null", text,

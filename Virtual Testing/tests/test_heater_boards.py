@@ -153,6 +153,31 @@ class LayoutHarnessTests(unittest.TestCase):
             self.assertNotIn("canbus_uuid:", config)
             self.assertNotIn("__HOTEND", config)
 
+    def test_direct_wiring_puts_the_carriage_pins_on_the_mainboard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prepare_layouts.write_layout(
+                "micro4", Path(tmp),
+                ["--interface", "direct", "--tools", "4"],
+                "micro4-direct-t4")
+            config = (Path(tmp) / "micro4-direct-t4" / "generated" /
+                      "00_config.cfg").read_text(encoding="utf-8")
+            self.assertIn("pin: PB0", config)      # part fan
+            self.assertIn("pin: PB1", config)      # hotend fan
+            for line in config.splitlines():
+                if line.startswith("pin:"):
+                    self.assertNotIn("toolhead:", line)
+            self.assertNotIn(chr(10) + "[mcu toolhead]", config)
+
+    def test_the_matrix_covers_every_case(self):
+        self.assertEqual(prepare_layouts.INTERFACES,
+                         ("can", "usb", "mixed", "direct"))
+        self.assertEqual(prepare_layouts.TOOL_COUNTS, (4, 5, 6, 7, 8))
+        self.assertEqual(len(prepare_layouts.LAYOUT_DICTS), 3)
+        self.assertEqual(
+            len(prepare_layouts.LAYOUT_DICTS) *
+            len(prepare_layouts.INTERFACES) *
+            len(prepare_layouts.TOOL_COUNTS), 60)
+
 
 if __name__ == "__main__":
     unittest.main()

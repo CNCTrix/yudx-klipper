@@ -284,16 +284,16 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   the bridge build; host and USB port; any Klipper mainboard; ten MCUs. A stock board stays.
 - `configure.py --heater-board hydra|micro4|tool-lite-x9` writes the chosen rear boards and
   moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/`.
-  `layout_boards.py` holds the table. Verified 13 Dec in WSL2 (Klipper `e6c3e65`): all three
-  layouts load in klippy at 8 and 4 tools on CAN, USB and mixed, no warnings, exit 0.
-  It found two faults, both fixed: a 4-tool Hydra copy named `extruder4..7` in `hydra_fan`
-  (Klipper refused it), and the rig's bed thermistor points were off the curve.
-  `Virtual Testing/prepare_layouts.py` repeats the check; 143 unit tests pass.
+  `layout_boards.py` holds the table. Verified 13 Dec in WSL2 (Klipper `e6c3e65`): the full
+  60-case matrix (3 layouts x CAN/USB/mixed/direct x 4-8 tools) loads in klippy, exit 0, no
+  warnings. Faults found and fixed: a 4-tool copy named `extruder4..7` in `hydra_fan`; rig
+  bed-thermistor points off the curve; the direct copy kept the `~/printer_data` variables path.
+  `prepare_layouts.py --matrix` repeats it; 145 unit tests pass.
 
 ## Exact next step
 
 All four heater layouts are stated on every page that lists them, and the three buildable ones
-load in virtual Klipper without warnings; direct wiring (`--interface direct`) has no layout
-copy yet, because `prepare.py` fills the toolhead pins it does not have. Next: a real machine
-via `docs/first-change.md` and `docs/validation.md`, reporting with the hardware validation
-form. No tester has reported yet. With a Linux/Docker host, run Test 2 (`DOCKER_UI.md`).
+load in virtual Klipper without warnings in every case of the 60-case matrix. Next: a real
+machine via `docs/first-change.md` and `docs/validation.md`, reporting with the hardware
+validation form. No tester has reported yet. With a Linux/Docker host, run Test 2
+(`DOCKER_UI.md`).
