@@ -21,8 +21,8 @@ Two choices decide the layout, and they are independent of each other:
 - **Where the moving toolhead's wires go.** Either straight down the umbilical
   to the printer mainboard, which is what the stock YUDX does, or to a Mellow
   board on the toolhead that carries its own MCU and is reached over CAN
-  through a four-wire harness. The **Fly Lite** and the newer **Fly Tool-Lite**
-  both do this job, and they use the same seven pin numbers.
+  through a four-wire harness. Mellow sells that board as the **Fly Tool-Lite
+  CAN**, and also writes it **Fly Lite**; it is one board.
 - **How the Hydra reaches the host.** Either USB, like any other serial board,
   or CAN through a BTT U2C or a Mellow FLY-UTOC-1.
 
@@ -48,29 +48,33 @@ and the Hydra's heaters stay on separate branches or separate supplies. Each
 scheme shows the arrangement for its boards, and the component sections that
 follow give the connectors and pin maps board by board.
 
-## The toolhead board: Fly Lite, Tool-Lite, or none
+## The toolhead board: Fly Tool-Lite, or none
 
-Three things can sit on the carriage. The changer's seven pins are the **same
-seven numbers** on both Mellow boards, so a config written for one runs on the
-other with no pin edit:
+Two things can sit on the carriage:
 
-| Carriage board | Firmware | What differs |
+| Carriage board | Firmware | The pins |
 |---|---|---|
-| **Mellow Fly Lite CAN** | RP2040, CAN, 16 KiB bootloader, RX 1 / TX 0, 1 Mbps | the board this package's pin table was written for |
-| **Mellow Fly Tool-Lite CAN** | RP2040, CAN, 16 KiB bootloader, RX 1 / TX 0, 1 Mbps | the **whole** map is the same: fans `io13`/`io14`, probe on the BLTouch header `io22`, 24 V probe input `io19`, servo `io7`, endstops `io16`/`io17`/`io20`, LIS2DW on 9/10/11/8, heater `io6`, thermistor `io28`. The board differs, not the pins: XT30(2+2) feed rated 15 A, a 10 A heater port, PT1000 as well as NTC |
+| **Mellow Fly Tool-Lite CAN** (Mellow also writes it **Fly Lite**) | RP2040, CAN, 16 KiB bootloader, RX 1 / TX 0, 1 Mbps | fans `io13`/`io14`, probe on the BLTouch header `io22`, 24 V probe input `io19`, servo `io7`, endstops `io16`/`io17`/`io20`, LIS2DW on 9/10/11/8, heater `io6`, thermistor `io28` |
 | **Nothing - direct umbilical** | no toolhead firmware | the seven signals are printer mainboard pins |
 
-The seven pins on both boards: probe `gpio22`, part fan `gpio13`, hotend fan
-`gpio14`, and the E stepper on `gpio24` (step), `gpio23` (dir), `gpio29`
-(enable), `gpio25` (UART). The Tool-Lite puts the probe signal on its
-`Probe/servo/BLTOUCH` header, next to `io7` for a BLTouch servo; its separate
-`Probe` header carries 24 V and `io19` for a powered sensor.
+The seven pins: probe `gpio22`, part fan `gpio13`, hotend fan `gpio14`, and the
+E stepper on `gpio24` (step), `gpio23` (dir), `gpio29` (enable), `gpio25` (UART).
+The probe signal sits on the `Probe/servo/BLTOUCH` header, next to `io7` for a
+BLTouch servo; the separate `Probe` header carries 24 V and `io19` for a powered
+sensor. The heater port (`io6`) and thermistor (`io28`) stay empty in this
+build, because the heaters are on the rear board.
 
-Wherever this page says Fly Lite, a Tool-Lite can take its place: same CAN
-pair, same 1 Mbps, same 120 Ω cap by the CAN terminal, same 24 V feed. The
-Tool-Lite build settings and its pinout are recorded in
-[4 x Mellow Fly Micro 4](../board-sets/mellow-micro4-x4/README.md#toolhead-fly-tool-lite-can),
-which is where this package first used it.
+### One board, three names
+
+Mellow writes this board as **Fly Tool-Lite CAN**, as **Fly Lite**, and as **Fly
+Tool-Lite KF CAN** for the version with KF screw terminals instead of the XT30
+plug. It is one board: same pins, same 1 Mbps, same 120 Ω cap by the CAN
+terminal, same 12-24 V feed, same firmware.
+
+This package keeps the short name in its own files, and that is not a second
+board: `--toolhead-board flylite` on the command line, and the `fly_lite` key in
+`machines/boards.json`. The build settings and the full pin map are in
+[4 x Mellow Fly Micro 4](../board-sets/mellow-micro4-x4/README.md#toolhead-fly-tool-lite-can).
 
 ## Scheme A — stock direct wiring (no toolhead board)
 

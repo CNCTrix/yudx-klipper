@@ -19,10 +19,10 @@ Verify and edit these values for each machine:
   of each. If you have no toolhead board, delete the `[mcu toolhead]` block and
   re-pin the `toolhead:` references to mainboard pins — see
   [direct.cfg.example](../mcu/direct.cfg.example). Otherwise verify the
-  toolhead board pin names. For the Mellow Fly Lite CAN and the newer Fly
-  Tool-Lite CAN — which share the same seven pin numbers — the pin map and the
-  UTOC wiring order are in
-  [wiring/README.md](../wiring/README.md#the-toolhead-board-fly-lite-tool-lite-or-none);
+  toolhead board pin names. For the Mellow Fly Tool-Lite CAN — which Mellow
+  also writes as Fly Lite, the KF version being the same board — the pin map
+  and the UTOC wiring order are in
+  [wiring/README.md](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none);
   note that the two 4-pin connectors have different pin orders.
 - The dock row: `SET_DOCK_ROW X=… Y=… [Z=…] [PITCH=…]` (T0's dock centre, the dock
   height, and the measured spacing between neighbours) sets all eight docks and

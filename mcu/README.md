@@ -34,12 +34,14 @@ independent of that, and both are covered page by page:
 | Choice | Options | Where it is written down |
 |---|---|---|
 | **What heats the hotends** | one Pulsar3D Hydra (the shipped build) or four Mellow Fly Micro 4 boards, two hotends each | [board-sets/mellow-micro4-x4](../board-sets/mellow-micro4-x4/README.md) |
-| **What sits on the carriage** | a Mellow Fly Lite CAN, a Mellow Fly Tool-Lite CAN, or nothing (direct umbilical) | [wiring/README.md](../wiring/README.md#the-toolhead-board-fly-lite-tool-lite-or-none) |
+| **What sits on the carriage** | a Mellow Fly Tool-Lite CAN (Mellow also writes it Fly Lite; the KF version is the same board), or nothing (direct umbilical) | [wiring/README.md](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none) |
 
 The seven changer pins are `gpio22` (probe), `gpio13` (part fan), `gpio14`
-(hotend fan) and `gpio24`, `gpio23`, `gpio29`, `gpio25` (E stepper) on **both**
-Mellow boards; only the wiring and the board anatomy differ. On the direct
-umbilical they are mainboard pins of your own board.
+(hotend fan) and `gpio24`, `gpio23`, `gpio29`, `gpio25` (E stepper) on that
+board. On the direct umbilical they are mainboard pins of your own board. The
+package still calls the board `flylite` in its files (`--toolhead-board
+flylite`, the `fly_lite` key in `machines/boards.json`); that is the same board
+as the Tool-Lite.
 
 ## Finding your values
 

@@ -38,7 +38,7 @@ side.
 | Dock fans | Hydra 5 V outputs | Micro 4 `FAN0`/`FAN1`, **24 V** fans |
 | Dock LEDs | 8 outputs, one LED each | 4 outputs, 2 LEDs chained on each |
 | Board cooling | `[controller_fan hydra_fan]` on `Hydra:PB10` | none; Micro 4 has an always-on fan header |
-| Toolhead board | Mellow Fly Lite CAN | Mellow Fly Tool-Lite CAN, same pin shape |
+| Toolhead board | Mellow Fly Tool-Lite CAN | the same board; Mellow also writes it Fly Lite |
 | Part fan, hotend fan, probe, extruder stepper, TMC | unchanged | unchanged |
 
 ## What stays the same

@@ -87,8 +87,7 @@ yours before step 2, because both change the wiring page you follow.
 
 | Carriage board | What it is | Read |
 |---|---|---|
-| **Mellow Fly Lite CAN** (shipped example) | the board this package's seven pins were written for | [Wiring](../wiring/README.md#the-toolhead-board-fly-lite-tool-lite-or-none) |
-| **Mellow Fly Tool-Lite CAN** | the newer board with the same seven pin numbers | [Wiring](../wiring/README.md#the-toolhead-board-fly-lite-tool-lite-or-none) |
+| **Mellow Fly Tool-Lite CAN** (shown as the shipped example) | the board this package's seven pins were written for. Mellow also writes it **Fly Lite**, and **Fly Tool-Lite KF CAN** for the screw-terminal version: one board | [Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none) |
 | **Nothing - direct wiring** | the seven signals run to your printer mainboard | [MCU options](../mcu/direct.cfg.example) |
 
 Steps 4 to 12 and every macro are the same in all six combinations. Four things
@@ -98,8 +97,8 @@ do differ, so check them on your build:
   layout.
 - **Dock fans are 24 V fans** on the four-board set. The note in the shipped
   tool files about a 5 V fan and a fan-voltage selector does not apply there.
-- **The probe stays on `^toolhead:gpio22`** with either Mellow board, and in
-  both cases the switch is wired normally closed.
+- **The probe stays on `^toolhead:gpio22`**, and the switch is wired normally
+  closed.
 - **One `[save_variables]`, one `[probe]`, one `[fan]`** — the package's, not
   the old ones. The four-board set replaces the whole `[mcu Hydra]` block and
   the dock LED blocks as well.

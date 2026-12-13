@@ -13,7 +13,7 @@ value is left in the files for you to change.
 | Component | Connection | What it owns |
 |---|---|---|
 | **Pulsar3D Hydra** | CAN (`can0`, via BTT U2C or Mellow FLY-UTOC) or USB | 8 hotend heaters, 8 thermistors, 8 dock fans, controller fan |
-| **Toolhead board — optional** (Mellow Fly Lite CAN, or the newer Fly Tool-Lite CAN; both fit the YUDX rear cavity, or wire the toolhead direct and use no board) | CAN via a UTOC/U2C adapter, 24 V from the printer PSU | shared YUDX extruder stepper, gantry hotend fan, part fan, Omron D2F-01 probe |
+| **Toolhead board — optional** (Mellow Fly Tool-Lite CAN, which Mellow also writes as Fly Lite; it fits the YUDX rear cavity, or wire the toolhead direct and use no board) | CAN via a UTOC/U2C adapter, 24 V from the printer PSU | shared YUDX extruder stepper, gantry hotend fan, part fan, Omron D2F-01 probe |
 | **Klipper host** — Pi, CB1/CB2, CM4/CM5 or Linux PC | USB to the mainboard, CAN/USB to Hydra, CAN to the toolhead board | runs Klipper and Moonraker, holds the config |
 | **Printer mainboard** (motion MCU) | USB to the host, own 24 V PSU | X/Y/Z, endstops, bed heater, frame fans, LEDs |
 
@@ -34,8 +34,7 @@ voltage and the dock LEDs change.
 |---|---|---|
 | **What heats the eight hotends** | one Pulsar3D Hydra — the shipped build, 8 heaters on one board | [wiring/README.md](wiring/README.md), [mcu/README.md](mcu/README.md) |
 | | four Mellow Fly Micro 4 boards, two hotends each | [board-sets/mellow-micro4-x4](board-sets/mellow-micro4-x4/README.md) |
-| **What sits on the carriage** | Mellow Fly Lite CAN — the board the shipped pins are written for | [the seven pins](wiring/README.md#the-toolhead-board-fly-lite-tool-lite-or-none) |
-| | Mellow Fly Tool-Lite CAN — the newer board, same seven pin numbers | [the same section](wiring/README.md#the-toolhead-board-fly-lite-tool-lite-or-none) |
+| **What sits on the carriage** | Mellow Fly Tool-Lite CAN — the board the shipped pins are written for; Mellow also writes it Fly Lite, and the KF version is the same board with screw terminals | [the pin map](wiring/README.md#the-toolhead-board-fly-tool-lite-or-none) |
 | | nothing — direct umbilical to the printer mainboard | [direct.cfg.example](mcu/direct.cfg.example) |
 
 The macros, the dock row, the nozzle offsets and the twelve steps below are the

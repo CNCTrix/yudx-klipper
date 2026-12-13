@@ -177,6 +177,12 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   heater port, PT1000, bundled 1 m twisted harness). No current Mellow page for
   a board called "Fly Lite" was found; the wiring row was corrected to say the
   map is the same instead of claiming the Tool-Lite adds parts.
+- Confirmed by the user later the same day: Fly Lite and Fly Tool-Lite are **one
+  board**, and "Fly Tool-Lite KF CAN" is that board with screw terminals. So the
+  carriage has two options, not three: the board, or direct wiring. The three
+  pages that listed two boards now list one, `wiring/README.md` gained a "One
+  board, three names" note (which also explains the `flylite` flag and `fly_lite`
+  key kept in the files), and a link and anchor check over 9 pages is clean.
 - Test 3 on a known printer passes too: `sv08_check.py` loads this set into the
   stock SV08 snapshot (Test 1 machine replaced by the real SV08 config). It
   found the stock file does not load on mainline Klipper: main_led
