@@ -106,7 +106,9 @@ Termination, 120 Ω at the two physical ends only:
 | `HOTEND_1` … `HOTEND_8` | **OFF** on all eight |
 | `toolhead` | **ON**, next to the Type-C port |
 
-Power off, meter across CAN H and CAN L: about **60 Ω**.
+Power off, with every node still connected, meter across CAN H and CAN L: about
+**60 Ω**. About 120 Ω means one terminator is off; about 40 Ω means a third one
+is on.
 
 ## Power and fusing
 
@@ -180,27 +182,30 @@ instead of two:
 
 ### Flashing a Tool-Lite
 
-The boards ship with Katapult, so Klipper goes on over a Type-C **data** cable.
-One file serves all nine boards: `tool-lite-can.bin`, built as above.
-
-The board has one button, `BOOT`.
+One file serves all nine boards: `tool-lite-can.bin`, built as above. Mellow
+flashes this board over its XT30 **CAN** cable, with the board on the bus, so no
+USB cable is needed at a dock or at the carriage.
 
 Do this for each board, one at a time:
 
 1. Stop Klipper on the host: `sudo systemctl stop klipper`.
-2. Plug the Type-C data cable into the board, then into the host.
-3. Run `ls /dev/serial/by-id/` and write down the `usb-katapult_rp2040_...` name.
+2. Connect the board's XT30 cable to the adapter, and give the board its 24 V.
+3. Run `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0` and write
+   down the UUID. The line says `Application: CanBoot`.
 4. Flash the file:
-   `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -f ~/tool-lite-can.bin -d /dev/serial/by-id/<the name from step 3>`
-5. Unplug the cable. The board LED lights when Klipper starts.
+   `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -i can0 -u <the UUID from step 3> -f ~/tool-lite-can.bin`
+5. Scan again. The same UUID now says `Application: Klipper`, and the board LED
+   lights.
 
 The UUID does not change when Klipper replaces Katapult, so one scan per board
-is enough. Mellow's own page flashes this board over the XT30 CAN cable, from a
-UTOC-1 or U2C: `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -i can0 -u <that board's UUID> -f ~/tool-lite-can.bin`.
-Use that when a board sits on the chain and a USB cable cannot reach it.
+is enough.
 
-If step 3 shows no `usb-katapult_...` line but the host shows a drive named
-`RPI-RP2`, the board has no working Katapult: Mellow's [bootloader recovery
+To tell a tool board's UUID from the mainboard's: power off, unplug that board's
+CAN cable, power on and scan. The UUID that disappears is the board's.
+
+If a board never answers on the bus, it has no working Katapult. Hold `BOOT`,
+plug in a Type-C data cable and copy a `uf2` build onto the `RPI-RP2` drive;
+Mellow's [bootloader recovery
 page](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/bl)
 has the files.
 

@@ -321,8 +321,9 @@ and that one is the board you just added.
 5. Add board 2 between board 1 and nothing: 120 Ω **off** on board 1, **on**
    on board 2. Scan again: the extra UUID is `HOTEND_3_4`. Repeat for boards 3
    and 4, and move the jumper the same way each time.
-6. Flash the Tool-Lite with its own `CAN bus` file (RX `gpio1`, TX `gpio0`),
-   add it at the far end with its 120 Ω **on**, and scan for the last UUID.
+6. Add the Tool-Lite at the far end with its 120 Ω **on**, give it 24 V and
+   scan. It answers as `Application: CanBoot` with one UUID: write it next to
+   `toolhead`, then flash it over the bus, as the Tool-Lite page says.
 
 At the end the jumpers are on in two places only: the U2C, and the Tool-Lite.
 Stop Klipper before each scan, and keep the list of UUIDs on paper as you go.
