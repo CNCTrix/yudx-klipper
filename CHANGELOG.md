@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against `CNCTrix/yudx-config-gen`: no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R123 | 2026-12-13 | this entry | Every layout loads in virtual Klipper: a repeatable `prepare_layouts.py`, a 4-tool `hydra_fan` that no longer names missing heaters, and a test bed thermistor stated as a beta so klippy starts without a warning |
 | R122 | 2026-12-13 | this entry | `configure.py --heater-board` writes the rear boards of the chosen layout and moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/` |
 | R120 | 2026-12-13 | this entry | A generator bundle hands off to the builder: step 1 prints the machine, what the bundle covers, what to remove, where the docks go and what is still to get |
 
@@ -2592,3 +2593,22 @@ and sentences that named the Hydra are rewritten for the chosen layout.
 refusal; 141 tests pass.
 
 Not verified: no Klipper load of the Micro 4 or x9 copy, no hardware.
+
+## R123 — Every heater layout loads in virtual Klipper (`Virtual Testing/`, 2026-12-13)
+
+The three buildable layouts now have a repeatable klippy check, and that check
+found two faults.
+
+| Item | Change |
+|---|---|
+| `Virtual Testing/prepare_layouts.py` | runs `configure.py --heater-board` once per layout into a temp folder, applies the test-only pin and CAN substitutions, and writes `run.test` with a dictionary for every board. `--tools 4` and `--interface usb\|mixed` check those cases too |
+| `Virtual Testing/prepare.py` | the per-file substitutions moved into `test_copy()`, so both scripts share them; a real CAN ID now becomes `serial: /dev/null` for any board name |
+| `configure.py` | a copy with fewer than eight tools rewrites `hydra_fan`'s `heater:` list and drops the `[verify_heater extruderN]` blocks it has no heater for. Klipper refused the fan before |
+| `Virtual Testing/printer.cfg`, `board-sets/mellow-micro4-x4/printer_micro4.cfg` | the test bed thermistor states `beta: 3950` instead of three points that did not sit on one curve; klippy used to fall back to beta and warn at every start |
+
+Verified on WSL2 Ubuntu 24.04 with Klipper `e6c3e65`: Hydra, Micro 4 and
+Tool-Lite x9 each pass at 8 and 4 tools, on CAN, USB and mixed wiring - 13
+runs, exit 0, no warnings. The baseline and the Micro 4 board-set check are
+also clean. 143 unit tests pass.
+
+Not verified: no heat, motion, CAN bus, fuses or docking; no hardware.

@@ -56,29 +56,37 @@ def apply(text, replacements, label):
     return text
 
 
+def test_copy(text, name):
+    """The test-only substitutions for one config file."""
+    if name == "00_config.cfg":
+        text = apply(text, CONFIG_REPLACEMENTS, name)
+    elif name == "tool_0.cfg":
+        text = apply(text, TOOL0_REPLACEMENTS, name)
+    # A real CAN ID would make klippy look for a bus. The batch harness
+    # gives every MCU a data dictionary, so each one opens /dev/null.
+    text = re.sub(r"^canbus_uuid: .*$", "serial: /dev/null", text,
+                  flags=re.MULTILINE)
+    # Delayed gcode never fires in the batch harness: expose those bodies
+    # as ordinary macros so the tests can invoke them, and drop the
+    # scheduling that would otherwise be dead code.
+    text = DELAYED_TO_CALLABLE.sub(r"[gcode_macro \1]", text)
+    if "[gcode_macro _TCH_HEAT_TICK]" in text or "[gcode_macro _TCH_RESTORE_STATE]" in text:
+        text = re.sub(r"^\s*initial_duration:.*\n", "", text,
+                      flags=re.MULTILINE)
+    return re.sub(
+        r"^\s*UPDATE_DELAYED_GCODE.*$",
+        "  RESPOND MSG=\"test copy: reschedule disabled\"",
+        text,
+        flags=re.MULTILINE,
+    )
+
 def main():
     if not SOURCE.is_dir():
         raise SystemExit("Cannot find toolchanger directory: {}".format(SOURCE))
     DEST.mkdir(parents=True, exist_ok=True)
 
     for src in sorted(SOURCE.glob("*.cfg")):
-        text = src.read_text(encoding="utf-8")
-        if src.name == "00_config.cfg":
-            text = apply(text, CONFIG_REPLACEMENTS, src.name)
-        elif src.name == "tool_0.cfg":
-            text = apply(text, TOOL0_REPLACEMENTS, src.name)
-        # Delayed gcode never fires in the batch harness: expose those bodies
-        # as ordinary macros so the tests can invoke them, and drop the
-        # scheduling that would otherwise be dead code.
-        text = DELAYED_TO_CALLABLE.sub(r"[gcode_macro \1]", text)
-        if "[gcode_macro _TCH_HEAT_TICK]" in text or "[gcode_macro _TCH_RESTORE_STATE]" in text:
-            text = re.sub(r"^\s*initial_duration:.*\n", "", text, flags=re.MULTILINE)
-        text = re.sub(
-            r"^\s*UPDATE_DELAYED_GCODE.*$",
-            "  RESPOND MSG=\"test copy: reschedule disabled\"",
-            text,
-            flags=re.MULTILINE,
-        )
+        text = test_copy(src.read_text(encoding="utf-8"), src.name)
         code_lines = [line.split("#", 1)[0] for line in text.splitlines()]
         leftover = [
             line.strip()

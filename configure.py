@@ -53,6 +53,10 @@ layouts = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(layouts)
 PLACEHOLDER = re.compile(r"__[A-Z0-9_]+__")
 TOOL_FILE = re.compile(r"^tool_(\d+)\.cfg$")
+# One [verify_heater extruderN] block, numbered.
+VERIFY_HEATER_BLOCK = re.compile(
+    r"^\[verify_heater extruder(\d+)\]\n(?:.*\n)*?(?=^\[|\Z)",
+    re.MULTILINE)
 
 CAN_BLOCKS = """[mcu Hydra]
 canbus_uuid: {hydra}
@@ -389,6 +393,18 @@ def apply_config(text, args):
         count=1,
         flags=re.MULTILINE,
     )
+    # The Hydra controller fan cools every hotend it lists. A 4-tool copy has
+    # no extruder4..7, and Klipper refuses a fan that names a missing heater.
+    heaters = ", ".join(
+        "extruder" if n == 0 else "extruder{}".format(n)
+        for n in range(args.tools))
+    text = re.sub(r"^heater: extruder.*$", "heater: " + heaters, text,
+                  count=1, flags=re.MULTILINE)
+    # [verify_heater extruderN] for a tool the copy does not have is dead
+    # weight; Klipper skips it, but the build sheet should describe this copy.
+    text = VERIFY_HEATER_BLOCK.sub(
+        lambda match: ("" if int(match.group(1)) >= args.tools
+                       else match.group(0)), text)
     text = re.sub(
         r"^variable_dock_origin:\s*\{[^}]*\}",
         "variable_dock_origin:             {{'x': {x}, 'y': {y}}}".format(

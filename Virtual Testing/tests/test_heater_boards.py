@@ -34,6 +34,8 @@ def load(module_name, relative_path):
 
 
 configure = load("yudx_configure_boards", "configure.py")
+prepare_layouts = load("yudx_prepare_layouts",
+                       "Virtual Testing/prepare_layouts.py")
 
 
 class HeaterBoardTests(unittest.TestCase):
@@ -112,6 +114,13 @@ class HeaterBoardTests(unittest.TestCase):
         for n in range(1, 9):
             self.assertIn("__HOTEND_{}_CAN_UUID__".format(n), sheet)
 
+    def test_a_fewer_tool_machine_lists_only_its_own_heaters(self):
+        # Klipper refuses a controller fan that names a heater the copy lacks.
+        out, _, _, _ = self.run_layout("--tools", "4")
+        config = self.read(out, "00_config.cfg")
+        self.assertIn("heater: extruder, extruder1, extruder2, extruder3", config)
+        self.assertNotIn("extruder7", config)
+
     def test_own_is_refused_with_the_page_to_read(self):
         out, _, stderr, code = self.run_layout("--heater-board", "own")
         self.assertEqual(code, 2)
@@ -126,6 +135,23 @@ class HeaterBoardTests(unittest.TestCase):
         self.assertIn("[mcu HOTEND_7_8]", config)
         self.assertFalse((out / "tool_4.cfg").exists())
         self.assertFalse((out / "tool_7.cfg").exists())
+
+
+class LayoutHarnessTests(unittest.TestCase):
+    """prepare_layouts.py must build a copy klippy can load."""
+
+    def test_every_board_gets_a_dictionary_and_no_real_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run_test = prepare_layouts.write_layout("micro4", Path(tmp))
+            test = run_test.read_text(encoding="utf-8")
+            self.assertIn("DICTIONARY stm32f103.dict", test)
+            for name in ("HOTEND_1_2", "HOTEND_7_8", "toolhead"):
+                self.assertIn("{}=".format(name), test)
+            config = (Path(tmp) / "micro4" / "generated" /
+                      "00_config.cfg").read_text(encoding="utf-8")
+            self.assertIn("[mcu HOTEND_5_6]", config)
+            self.assertNotIn("canbus_uuid:", config)
+            self.assertNotIn("__HOTEND", config)
 
 
 if __name__ == "__main__":

@@ -49,6 +49,7 @@ yudx-klipper/
 │   ├── REAL_PRINTER.md       Test 3 — integration with a real config
 │   ├── heat.test             the heating scheduler and its power cap
 │   ├── prepare.py            build the test copies in generated/
+│   ├── prepare_layouts.py    copy per --heater-board, for the layout check
 │   ├── tests/                unit tests for the Python tools (unittest)
 │   ├── GETTING_HELP.md       how to report a failed test
 │   └── examples/             stock config snapshots

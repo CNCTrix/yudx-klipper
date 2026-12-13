@@ -78,6 +78,22 @@ python "Virtual Testing/prepare.py"
 `prepare.py` makes test copies of the config in `generated/` and never edits the
 real files. Run it again after changing anything in `toolchanger/`.
 
+## Check every heater layout
+
+`prepare_layouts.py` runs `configure.py` once per `--heater-board` answer and
+leaves a ready test copy for each: the Hydra, the four Micro 4 boards, and the
+eight Tool-Lite boards. It prints the three `run.test` paths:
+
+```bash
+python "Virtual Testing/prepare_layouts.py"
+cd ~/klipper
+~/klippy-env/bin/python scripts/test_klippy.py     -d "$HOME/yudx-klipper/Virtual Testing/dict" /tmp/yudx-layouts/micro4/run.test -v
+```
+
+Add `--tools 4` for a four-tool machine, or `--interface usb` (or `mixed`) for
+that carriage wiring. `own` has no copy: `configure.py` stops and points at
+`mcu/`. The copies go to the system temp folder, so the repository stays clean.
+
 Success is the last line reading:
 
 ```text

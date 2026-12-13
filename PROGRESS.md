@@ -40,19 +40,16 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Every action is pinned by SHA with a version comment, and `Virtual Testing/tests/test_workflows.py`
   fails the suite if a remote `uses:` line names a tag - in any workflow or `action.yml` in the tree,
   local `./` refs exempt. 130 tests.
-- The gate builds Klipper at `e6c3e65` (2026-11-27): the `README.md` harness commit, 7 past v0.14.0 and
-  1 behind master when chosen, fetched by SHA rather than cloned. `klipper-drift.yml` runs the same
-  gate against master every Monday, opens or comments on one tracking issue when it fails and closes
-  it on the next green run; the suite fails if the pin, the README name or that alert go away. Both paths were exercised end to end on 2026-12-08 with throwaway probe issues (a forced failure opened one, the next green run commented on it and closed it).
+- The gate builds Klipper at `e6c3e65` (2026-11-27), fetched by SHA rather than cloned.
+  `klipper-drift.yml` runs the same gate against master every Monday and keeps one tracking issue
+  open while it fails; both paths were exercised end to end on 2026-12-08.
 
 ## Known limits / bugs
 
-- CI covers the unit suite, both wiring extremes (direct names no `toolhead:`, board names it once),
-  dictionaries, `prepare.py`, Jinja compile, virtual MCUs and the smoke test - nothing about heat,
-  motion, CAN or fuses. KAMP and filament sensors are opt-in and untested.
+- CI covers the unit suite, both wiring extremes, dictionaries, `prepare.py`, Jinja compile, virtual
+  MCUs and the smoke test - nothing about heat, motion, CAN or fuses. KAMP is opt-in and untested.
 - This workspace has Python 3.15 and WSL2 Ubuntu 24.04 (`~/klipper`, `~/klippy-env`), so Test 1 runs
-  here; no Docker, so Test 2 needs a host. Run Python as `python`; `python3` is the Store stub
-  (exit 49). `gh` 2.106.1 is authenticated, so `gh run view <id> --log-failed` works.
+  here; no Docker, so Test 2 needs a host. Use `python` (`python3` is the Store stub). `gh` works.
 - No live printer validation: no real heat, motion, CAN, fuse, docking or timing tests, and HelixScreen
   may not show per-tool mapping for a macro-based changer; Spoolman tracking still works.
 - The converter comments out conflicts but cannot choose pins, docks, offsets, interface or firmware;
@@ -60,7 +57,6 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   with its orphaned dependents, refuses one naming a removed board, removes every other MCU with the
   sections whose pins name it, and prints the whole report (R75).
 - `CHANGELOG.md` holds R23 onward (R1-R22 in `CHANGELOG-archive.md`, R29); old entries keep old names.
-
 - All eight CNCTrix repos are PUBLIC until this work is done, then go back to private (user
   decision). Pages and Actions work on public; the site is https://cnctrix.github.io/yudx-config-gen/.
 
@@ -286,14 +282,18 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   source and last board. `wiring/README.md` and the x9 page now say so.
 - The x9 page opens with what the machine must give you: existing CAN, or a UTOC-1/U2C, or
   the bridge build; host and USB port; any Klipper mainboard; ten MCUs. A stock board stays.
-- `configure.py --heater-board hydra|micro4|tool-lite-x9` now writes the chosen rear boards
-  and moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/`.
-  `layout_boards.py` holds the table, six tests cover it, 141 tests pass.
+- `configure.py --heater-board hydra|micro4|tool-lite-x9` writes the chosen rear boards and
+  moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/`.
+  `layout_boards.py` holds the table. Verified 13 Dec in WSL2 (Klipper `e6c3e65`): all three
+  layouts load in klippy at 8 and 4 tools on CAN, USB and mixed, no warnings, exit 0.
+  It found two faults, both fixed: a 4-tool Hydra copy named `extruder4..7` in `hydra_fan`
+  (Klipper refused it), and the rig's bed thermistor points were off the curve.
+  `Virtual Testing/prepare_layouts.py` repeats the check; 143 unit tests pass.
 
 ## Exact next step
 
-All four heater layouts are stated on every page that lists them; the two older sets pass
-their virtual checks. Next: a `prepare_virtual.py` for the x9 set so it loads in virtual
-Klipper, then a real machine via `docs/first-change.md` and `docs/validation.md`, reporting
-with the hardware validation form. No tester has reported yet. With a Linux/Docker host,
-run Test 2 (`DOCKER_UI.md`); decide whether to enable GitHub Pages.
+All four heater layouts are stated on every page that lists them, and the three buildable ones
+load in virtual Klipper without warnings; direct wiring (`--interface direct`) has no layout
+copy yet, because `prepare.py` fills the toolhead pins it does not have. Next: a real machine
+via `docs/first-change.md` and `docs/validation.md`, reporting with the hardware validation
+form. No tester has reported yet. With a Linux/Docker host, run Test 2 (`DOCKER_UI.md`).
