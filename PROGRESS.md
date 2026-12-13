@@ -126,6 +126,12 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   also showed that Mellow's own two tables disagree on the probe pair (18 as
   probe or 19 as probe), so the folder tells the tester to start at `gpio18`
   and check with `QUERY_PROBE`.
+- Mellow's Micro 4 flash page (screenshots, 13 Dec) gives the CAN bridge build:
+  RP2040, 16 KiB offset, interface "USB to CAN bus bridge", CAN RX `4`, CAN TX
+  `5`, 1 Mbps, step-on-both-edges, GPIO startup `Not set`. The Tool-Lite is RX
+  `1` / TX `0`, so two firmware files are needed, not one. With no UTOC or
+  mainboard CAN, one Micro 4 on bridge firmware can be the host's adapter and
+  still heat its two hotends.
 
 ## Exact next step
 

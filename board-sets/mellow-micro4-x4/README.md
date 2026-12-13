@@ -127,10 +127,11 @@ Tool-Lite.
   small 2-way splice next to the board. Do not put three wires in one clamp.
 - The 120 Ω jumper on the Micro 4 is part of the board, drawn in Mellow's own
   wiring diagrams. Mid-chain boards have it off.
-- A Micro 4 can also run the **USB to CAN bridge** firmware and act as the
-  host's adapter instead of a UTOC-1 or U2C. Klipper then treats that board as a
-  bus node too, so it needs its own `[mcu]` line. With a bridge board the count
-  is still six nodes: bridge, four heater boards, toolhead.
+- You do not need a UTOC-1 or U2C at all. One Micro 4 can run the **USB to CAN
+  bridge** firmware and be the host's adapter: USB to the Pi, CAN out to the
+  other three. It still heats its own two hotends, because Klipper makes the
+  bridge board a bus node as well, with its own `[mcu]` line. The count stays
+  six nodes: bridge, three plain heater boards, toolhead.
 
 Tool-Lite CAN terminal labels: `OUT/H` = CAN H, `IN/L` = CAN L, `VIN-` = GND,
 `VIN+` = +24 V.
@@ -166,6 +167,26 @@ Board order on the chain, and the hotends it owns:
 | `HOTEND_3_4` | 3 and 4 | T2, T3 |
 | `HOTEND_5_6` | 5 and 6 | T4, T5 |
 | `HOTEND_7_8` | 7 and 8 | T6, T7 |
+
+### Firmware build for the Micro 4
+
+Mellow's settings for the rear boards, in `make menuconfig`:
+
+- Architecture Raspberry Pi RP2040/RP235x, processor model `rp2040`
+- Bootloader offset **16 KiB**
+- Communication interface: **USB to CAN bus bridge** on the one board wired to
+  the host; plain **CAN bus** on the other three
+- CAN RX gpio **4**, CAN TX gpio **5**
+- CAN bus speed **1000000**
+- `Optimize stepper code for step on both edges`
+- `USB ids`: leave the default
+- GPIO at startup: leave **Not set** on plain Klipper. Mellow's `!gpio18` is a
+  FlyOS extension.
+
+So you need **two files at most**: one for the Micro 4 boards (RX 4 / TX 5) and
+one for the Tool-Lite (RX 1 / TX 0). If your motion mainboard has its own CAN
+port, or you use a UTOC-1 / U2C, then all four Micro 4 boards take the same
+plain `CAN bus` file.
 
 ## Toolhead: Fly Tool-Lite CAN
 
@@ -244,13 +265,14 @@ probe_points: 100, 100, 20
 2. Flash the five boards and record their IDs. The Micro 4 ships with
    **Katapult**, so you flash Klipper over USB and never touch the bootloader;
    press reset twice if a board does not appear (a blinking LED means Katapult
-   mode). Build one RP2040 CAN binary at **1000000** bit/s: architecture
-   Raspberry Pi RP2040, 16 KiB bootloader offset, CAN bus, and the board's own
-   CAN RX/TX GPIO numbers. The four Micro 4 boards are the same board, so one
-   file serves all four; the Tool-Lite is a different board with RX `1` and TX
-   `0`, so build a second file for it (see the Tool-Lite section above) unless
-   the Micro 4 page shows the same pair. The motion mainboard keeps its own
-   build as today.
+   mode). Build **two** files, both at **1000000** bit/s:
+   - the Micro 4 file, CAN RX `4` / TX `5`, for all four rear boards;
+   - the Tool-Lite file, CAN RX `1` / TX `0`, for the toolhead.
+
+   If you have no UTOC or mainboard CAN port, flash the **USB to CAN bus bridge**
+   firmware to the Micro 4 that is wired to the host and the plain **CAN bus**
+   firmware to the other three. The exact menu settings are in each board's
+   section above. The motion mainboard keeps its own build as today.
 3. Install `toolchanger/` as the main `README.md` says. **Do not run
    `configure.py` for this board set** — it writes the Hydra layout.
 4. In `toolchanger/00_config.cfg`, replace the single `[mcu Hydra]` block with
