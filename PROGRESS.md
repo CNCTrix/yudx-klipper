@@ -111,6 +111,10 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - NOT verified: no Micro 4 dictionary exists, so Test 1 cannot load this layout,
   and nothing has run on hardware. `docs/files.md` does not list the new folder
   yet, by request (no other file changed).
+- Read back from Mellow's docs the same day: the CAN rate is 1 Mbps, not 500 k
+  (FlyOS default and Klipper's own `can0` example), the Micro 4 ships with
+  Katapult so Klipper is flashed over USB, and a UUID already in `printer.cfg`
+  does not appear in a search. The folder states all three.
 
 ## Exact next step
 

@@ -14,10 +14,15 @@ harness (`Virtual Testing/`) has no Micro 4 dictionary, so Test 1 cannot check
 this layout. Treat it as a wiring plan until a real machine confirms it. Check
 every pin in this page against your own board and its silkscreen.
 
-Pin sources: [FLY-Micro4 pin
-distribution](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/pin)
+Sources, all from Mellow:
+[FLY-Micro4 docs](https://mellow.klipper.cn/en/docs/category/fly-micro4),
+[pin distribution](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/pin),
+[firmware flashing](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/flash/),
+[toolboard wiring and UUID search](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/toolboard),
 and [FLY Tool-Lite CAN
 pinout](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/pin).
+Also [Klipper's CANBUS page](https://www.klipper3d.org/CANBUS.html) for the host
+side.
 
 ## What changes
 
@@ -81,11 +86,26 @@ The 5 V rail on each Micro 4 feeds two LEDs. Two SK6812 at full white draw about
 
 ## CAN bus
 
-Six nodes: the CAN source (the motion mainboard's own port, or a UTOC-1 / U2C
-adapter), the four Micro 4 boards, and the Tool-Lite.
+Six nodes: the CAN source (the motion mainboard's own port, a UTOC-1 / U2C
+adapter, or a Micro 4 on bridge firmware), the four heater boards, and the
+Tool-Lite.
 
-- Bitrate: **500000**. Use the same rate in the firmware of every board and in
-  `can0` on the host.
+- Bitrate: **1000000**. That is Mellow's default (FlyOS sets 1 Mbps) and the
+  rate in Klipper's own example. Every board, the adapter and the host must use
+  the same number. On the host, in `/etc/network/interfaces.d/can0`:
+
+  ```
+  allow-hotplug can0
+  iface can0 can static
+      bitrate 1000000
+      up ip link set $IFACE txqueuelen 128
+  ```
+
+- A UUID that is already in `printer.cfg` does not appear in a search. Configure
+  one board at a time, or comment its line out, restart Klipper, power-cycle and
+  search again.
+- Power each board from the 24 V busbar before you search for it. A board on USB
+  power alone may not answer.
 - One line, not a star. Chain the four rear boards in order, then the umbilical
   to the Tool-Lite at the far end.
 - 120 Ω **on** at the two physical ends only: the source, and the Tool-Lite
@@ -96,9 +116,15 @@ adapter), the four Micro 4 boards, and the Tool-Lite.
   connectors.
 - Rear links can be short (75–150 mm) with service slack. Use high-flex twisted
   pair on the 1–1.2 m moving umbilical.
-- Each Micro 4 has one CAN header. Land the incoming and outgoing pair in the
-  same terminal, or use a small 2-way splice next to the board. Do not put three
-  wires in one clamp.
+- Each Micro 4 has one CAN socket (XT30, the same cable Mellow uses to a tool
+  board). Land the incoming and outgoing pair in that one connector, or use a
+  small 2-way splice next to the board. Do not put three wires in one clamp.
+- The 120 Ω jumper on the Micro 4 is part of the board, drawn in Mellow's own
+  wiring diagrams. Mid-chain boards have it off.
+- A Micro 4 can also run the **USB to CAN bridge** firmware and act as the
+  host's adapter instead of a UTOC-1 or U2C. Klipper then treats that board as a
+  bus node too, so it needs its own `[mcu]` line. With a bridge board the count
+  is still six nodes: bridge, four heater boards, toolhead.
 
 Tool-Lite CAN terminal labels: `OUT/H` = CAN H, `IN/L` = CAN L, `VIN-` = GND,
 `VIN+` = +24 V.
@@ -159,10 +185,15 @@ because every hotend is heated from its rear board. Do not configure them twice.
 ## Install
 
 1. Do the backup in the main `README.md` first.
-2. Flash the five boards and record their IDs. Run `canbus_query.py can0` with
-   one board connected at a time. Klipper's RP2040 build has no board option, so
-   one CAN binary at 500000 serves all five; the motion mainboard keeps its own
-   build as today.
+2. Flash the five boards and record their IDs. The Micro 4 ships with
+   **Katapult**, so you flash Klipper over USB and never touch the bootloader;
+   press reset twice if a board does not appear (a blinking LED means Katapult
+   mode). Build one RP2040 CAN binary at **1000000** bit/s: architecture
+   Raspberry Pi RP2040, 16 KiB bootloader offset, CAN bus, the board's own CAN
+   RX/TX GPIO numbers (Mellow's Micro 4 firmware page gives them; they are not
+   the same on every RP2040 board). Flash that one file to all four Micro 4
+   boards and to the Tool-Lite. The motion mainboard keeps its own build as
+   today.
 3. Install `toolchanger/` as the main `README.md` says. **Do not run
    `configure.py` for this board set** — it writes the Hydra layout.
 4. In `toolchanger/00_config.cfg`, replace the single `[mcu Hydra]` block with
