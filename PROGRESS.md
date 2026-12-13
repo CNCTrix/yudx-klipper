@@ -271,10 +271,10 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   pin open with a warning instead of stopping the run, and a missing include is
   `stop: an include file is missing` instead of `ready`. Checked with real generated bundles (direct and
   EBB36 CAN) and 5 new tests; 131 pass. No hardware, no real Klipper run.
-- Direction agreed: a new repository derived from `corexy-klipper-config-gen` and tailored to this
-  package. Its machine side and questionnaire stay; its single-toolhead choices become the eight-tool
-  changer. Shapes: flying gantry (AB or AWD), or fixed gantry with a moving bed and 2, 3 or 4 Z motors;
-  Monolith included. A builder link on our pages waits until that repository exists.
+- Direction agreed: a new repository derived from `corexy-klipper-config-gen`, tailored to this
+  package: its machine side and questionnaire stay, its single-toolhead choices become the eight-tool
+  changer. Shapes: flying gantry (AB or AWD), or fixed gantry with a moving bed and 2-4 Z motors;
+  Monolith too.
 
 ## Exact next step
 
