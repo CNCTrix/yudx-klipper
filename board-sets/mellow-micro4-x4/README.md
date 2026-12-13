@@ -290,7 +290,8 @@ and that one is the board you just added.
    reset button, then Katapult's `flashtool.py` with the `usb-katapult_...`
    path. No CAN bus and no 24 V are needed for this step. Do all four boards.
 3. Connect the U2C to the host and bring up `can0` at 1 Mbps. Put its 120 Ω
-   jumper **on**.
+   jumper **on**. A U2C that already shows `can0` needs **no** flash: leave its
+   candleLight firmware alone. Flash it only if the host never sees it.
 4. Connect board 1 to the U2C, and give board 1 its 24 V. Board 1 is now the
    far end of a two-node bus, so its 120 Ω jumper is **on**. Scan
    `canbus_query.py can0` and write down the UUID next to `HOTEND_1_2`.
