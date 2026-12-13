@@ -35,6 +35,10 @@ and its [bootloader recovery
 page](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/bl)
 — the board arrives with Katapult already flashed, so that page is for a
 corrupted bootloader only.
+The same pages as plain markdown, which is easier to read than the site's tabs:
+[Mellow-3D/klipper-docs,
+docs/board/fly_micro](https://github.com/Mellow-3D/klipper-docs/tree/master/docs/board/fly_micro)
+(`flash.md` for flashing, `cfg.md` for the pins, `id.md` for the UUID search).
 Also [Klipper's CANBUS page](https://www.klipper3d.org/CANBUS.html) for the host
 side.
 
@@ -256,29 +260,36 @@ The build ends with `out/klipper.bin`. Press `Q`, then `Y` to save, then `make
 One file serves all four boards: `micro4-can.bin`, built as above (16 KiB,
 `CAN bus`, RX `gpio4`, TX `gpio5`, 1000000).
 
-The board has one button, `BOOT`. It has no reset button. Mellow's rule for a
-`BOOT`-only board is: hold `BOOT`, then plug in.
+Mellow ships the Micro 4 with Katapult on it and flashes it over USB. A board
+with no Klipper starts Katapult by itself when you plug the cable in, so it needs
+no button. The board has one button, `BOOT`, and no reset button.
 
 Do this for each board, one at a time:
 
 1. Stop Klipper on the host: `sudo systemctl stop klipper`.
-2. Hold the board's `BOOT` button down.
-3. Plug the Type-C data cable into the board, then into the host.
-4. Let go of `BOOT` when the host sees the board. The status LED blinks.
-5. Run `ls /dev/serial/by-id/` and write down the `usb-katapult_rp2040_...` name.
-6. Flash the file:
-   `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -f ~/micro4-can.bin -d /dev/serial/by-id/<the name from step 5>`
-7. Unplug the cable. The board LED lights when Klipper starts.
+2. Plug the Type-C data cable into the board, then into the host.
+3. Run `ls /dev/serial/by-id/` and write down the `usb-katapult_rp2040_...` name.
+4. Flash the file:
+   `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -f ~/micro4-can.bin -d /dev/serial/by-id/<the name from step 3>`
+5. Unplug the cable. The LED stops blinking and stays on when Klipper starts.
 
 That LED is the first sign the flash worked, before you touch `printer.cfg`.
+Mellow's page runs `~/klipper/lib/canboot/flash_can.py` in place of
+`flashtool.py`. That script is in Mellow's own Klipper, not in mainline Klipper.
 
 Three things go wrong in practice. A charge-only Type-C cable gives no serial
 line, so use a data cable. Klipper on the host holds the port, so stop it first.
 A bridge build on a plain board, or a plain build on the bridge board, flashes
 fine and then cannot connect.
 
-If step 5 shows no `usb-katapult_...` line but the host shows a drive named
-`RPI-RP2`, the board has no working Katapult. Use the section below.
+### Updating a board that already runs Klipper
+
+A board with Klipper on it shows no serial line, and it has no reset button.
+Ask Katapult on the bus to reboot the board into its bootloader:
+
+1. Run `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -i can0 -u <that board's UUID> -r`.
+2. Plug the Type-C data cable into that board.
+3. Flash it with steps 3 to 5 above.
 
 ### No Katapult on the board
 
@@ -292,10 +303,12 @@ bootloader** (offset `0`). That build makes `out/klipper.uf2`.
 4. Copy `out/klipper.uf2` onto that drive.
 5. Wait. The board restarts by itself and the drive goes away.
 
-This erases Katapult. Later updates then use the same `BOOT` and `RPI-RP2` steps.
-Mellow's [bootloader recovery
-page](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/bl)
-has the files if a board never shows `RPI-RP2`.
+`BOOT` is the RP2040's own USB boot mode, not Katapult, so this writes the flash
+directly and erases Katapult. Mellow's rule if a board stays on `RPI-RP2`: let go
+of `BOOT` and power-cycle it. Later updates then use the same `BOOT` and
+`RPI-RP2` steps. Mellow's [Micro 4 bootloader recovery
+page](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/flash/bl)
+has the files.
 
 ### UUID order: four boards and the toolhead
 

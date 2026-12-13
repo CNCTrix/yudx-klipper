@@ -187,24 +187,25 @@ is then the source end and keeps its terminator on.
 The boards ship with Katapult, so Klipper goes on over a Type-C **data** cable.
 One file serves all nine boards: `tool-lite-can.bin`, built as above.
 
-The board has one button, `BOOT`. Mellow's rule for a `BOOT`-only board is:
-hold `BOOT`, then plug in.
+The board has one button, `BOOT`.
 
 Do this for each board, one at a time:
 
 1. Stop Klipper on the host: `sudo systemctl stop klipper`.
-2. Hold the board's `BOOT` button down.
-3. Plug the Type-C data cable into the board, then into the host.
-4. Let go of `BOOT` when the host sees the board. The status LED blinks.
-5. Run `ls /dev/serial/by-id/` and write down the `usb-katapult_rp2040_...` name.
-6. Flash the file:
-   `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -f ~/tool-lite-can.bin -d /dev/serial/by-id/<the name from step 5>`
-7. Unplug the cable. The board LED lights when Klipper starts.
+2. Plug the Type-C data cable into the board, then into the host.
+3. Run `ls /dev/serial/by-id/` and write down the `usb-katapult_rp2040_...` name.
+4. Flash the file:
+   `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -f ~/tool-lite-can.bin -d /dev/serial/by-id/<the name from step 3>`
+5. Unplug the cable. The board LED lights when Klipper starts.
 
 The UUID does not change when Klipper replaces Katapult, so one scan per board
-is enough. If step 5 shows no `usb-katapult_...` line but the host shows a drive
-named `RPI-RP2`, the board has no working Katapult: Mellow's [bootloader
-recovery page](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/bl)
+is enough. Mellow's own page flashes this board over the XT30 CAN cable, from a
+UTOC-1 or a bridge board: `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -i can0 -u <that board's UUID> -f ~/tool-lite-can.bin`.
+Use that when a board sits on the chain and a USB cable cannot reach it.
+
+If step 3 shows no `usb-katapult_...` line but the host shows a drive named
+`RPI-RP2`, the board has no working Katapult: Mellow's [bootloader recovery
+page](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/bl)
 has the files.
 
 ## Install
