@@ -8,9 +8,9 @@ Pick **one** of these options:
 
 | Option | File | When to use it |
 |---|---|---|
-| **CAN only** | [canbus.cfg.example](canbus.cfg.example) | Hydra on `can0` via a BTT U2C or Mellow FLY-UTOC USB-to-CAN adapter. Add the toolhead board only if you have fitted one. **The stock YUDX has no toolhead MCU** — its hotend wires run to the mainboard. The Mellow Fly Lite is an optional upgrade that fits the rear cavity under the rear cap. |
-| **USB only** | [usb.cfg.example](usb.cfg.example) | Both boards on USB. Simplest wiring; adds a USB cable to the drag chain. Not with the Fly Lite. |
-| **Mixed** | [mixed.cfg.example](mixed.cfg.example) | One board on CAN and the other on USB — e.g. frame-mounted Hydra on USB, moving toolhead on CAN. With a Fly Lite, use this arrangement. |
+| **CAN only** | [canbus.cfg.example](canbus.cfg.example) | The rear board on `can0` via a BTT U2C or Mellow FLY-UTOC USB-to-CAN adapter, and a toolhead board on the same bus if you fitted one. **The stock YUDX has no toolhead MCU** — its hotend wires run to the mainboard. |
+| **USB only** | [usb.cfg.example](usb.cfg.example) | Both boards on USB. Simplest wiring; adds a USB cable to the drag chain. Not with the Fly Lite or the Tool-Lite, which have CAN firmware only. |
+| **Mixed** | [mixed.cfg.example](mixed.cfg.example) | One board on CAN and the other on USB — e.g. frame-mounted rear board on USB, moving toolhead on CAN. With a Fly Lite or a Tool-Lite, use this arrangement. |
 | **Direct umbilical (stock YUDX)** | [direct.cfg.example](direct.cfg.example) | No toolhead board at all — the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard. Delete `[mcu toolhead]` instead of replacing it. This is the factory wiring; use it unless you have added a toolhead MCU. |
 
 For CAN, USB or mixed, copy the chosen `[mcu]` blocks into
@@ -25,6 +25,21 @@ safety limits — is communication-agnostic.
 > Keep exactly **one** `[mcu Hydra]` section and, unless you chose the direct
 > umbilical, exactly **one** `[mcu toolhead]` section in `00_config.cfg`. Do
 > not leave a CAN and USB block for the same board active.
+
+## The two hardware choices behind these blocks
+
+The blocks above describe how a board talks to the host. Two other choices are
+independent of that, and both are covered page by page:
+
+| Choice | Options | Where it is written down |
+|---|---|---|
+| **What heats the hotends** | one Pulsar3D Hydra (the shipped build) or four Mellow Fly Micro 4 boards, two hotends each | [board-sets/mellow-micro4-x4](../board-sets/mellow-micro4-x4/README.md) |
+| **What sits on the carriage** | a Mellow Fly Lite CAN, a Mellow Fly Tool-Lite CAN, or nothing (direct umbilical) | [wiring/README.md](../wiring/README.md#the-toolhead-board-fly-lite-tool-lite-or-none) |
+
+The seven changer pins are `gpio22` (probe), `gpio13` (part fan), `gpio14`
+(hotend fan) and `gpio24`, `gpio23`, `gpio29`, `gpio25` (E stepper) on **both**
+Mellow boards; only the wiring and the board anatomy differ. On the direct
+umbilical they are mainboard pins of your own board.
 
 ## Finding your values
 

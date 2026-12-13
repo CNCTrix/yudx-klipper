@@ -8,7 +8,7 @@ config is not enough. Pick one option and copy its `[mcu]` blocks into
 (for the direct umbilical, delete the `[mcu toolhead]` block instead):
 
 - **[CAN only](../mcu/canbus.cfg.example)** — both boards on `can0` via BTT U2C or Mellow FLY-UTOC; thin moving harness.
-- **[USB only](../mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring. The toolhead board has to be one whose vendor ships USB firmware: not the Fly Lite.
+- **[USB only](../mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring. The toolhead board has to be one whose vendor ships USB firmware: not the Fly Lite or the Tool-Lite, which are CAN only.
 - **[Mixed CAN + USB](../mcu/mixed.cfg.example)** — one board on each bus. The arrangement for the Fly Lite is the frame-mounted Hydra on USB and the moving toolhead board on CAN, which is build C on [Pick your build](start.md#the-four-builds).
 - **[Direct umbilical](../mcu/direct.cfg.example)** — no toolhead board: the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard through the umbilical.
 

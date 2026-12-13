@@ -78,6 +78,15 @@ the job of B or C and any USB board the job of D; the adapter column is
 whatever your host and boards need. The Mellow Fly Lite and the UTOC-1/U2C are
 the parts this repository is built around, not requirements.
 
+Two more choices sit beside the build letter, and neither changes it:
+
+- **The carriage board.** Mellow Fly Lite, the newer **Mellow Fly Tool-Lite**
+  (same seven pin numbers), or none at all on the direct umbilical — all three
+  are described in [Wiring](../wiring/README.md#the-toolhead-board-fly-lite-tool-lite-or-none).
+- **What heats the hotends.** One Pulsar3D Hydra, which every build above
+  assumes, or four Mellow Fly Micro 4 boards, two hotends each, in
+  [the alternative rear board set](../board-sets/mellow-micro4-x4/README.md).
+
 | Build | Carriage board | Hydra | Adapter the buses need | Firmware builds |
 |---|---|---|---|---|
 | **A. Direct** | none - YUDX extruder wired to the mainboard | CAN | one CAN adapter for the Hydra (UTOC-1 or U2C, for example) | mainboard, Hydra |

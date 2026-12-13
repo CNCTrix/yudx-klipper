@@ -24,6 +24,13 @@ yudx-klipper/
 ├── mcu/                      ← pick CAN, USB, mixed, or direct here
 │   ├── README.md             decision guide, firmware notes, how to find IDs
 │   └── canbus / usb / mixed / direct .cfg.example
+├── board-sets/               ← alternative rear board layouts, one folder each
+│   └── mellow-micro4-x4/     four Micro 4 boards in place of the one Hydra
+│       ├── README.md         pin map, power budget, CAN chain, install, checks
+│       ├── 00_boards.cfg.example  the four [mcu] blocks
+│       ├── 00_leds.cfg.example    four chained dock LEDs
+│       ├── prepare_virtual.py     test copy for virtual Klipper
+│       └── sv08_check.py          the same, inside the stock SV08 config
 ├── wiring/README.md          power, USB and CAN wiring, board by board
 ├── conversion/               converting an existing Klipper printer
 │   ├── README.md             generic procedure · sv08.md · voron.md

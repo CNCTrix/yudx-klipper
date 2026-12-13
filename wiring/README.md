@@ -20,8 +20,9 @@ Two choices decide the layout, and they are independent of each other:
 
 - **Where the moving toolhead's wires go.** Either straight down the umbilical
   to the printer mainboard, which is what the stock YUDX does, or to a Mellow
-  Fly Lite board on the toolhead that carries its own MCU and is reached over
-  CAN through a four-wire harness.
+  board on the toolhead that carries its own MCU and is reached over CAN
+  through a four-wire harness. The **Fly Lite** and the newer **Fly Tool-Lite**
+  both do this job, and they use the same seven pin numbers.
 - **How the Hydra reaches the host.** Either USB, like any other serial board,
   or CAN through a BTT U2C or a Mellow FLY-UTOC-1.
 
@@ -46,6 +47,30 @@ Power is common to all three: every 24 V branch is fused, and the motion side
 and the Hydra's heaters stay on separate branches or separate supplies. Each
 scheme shows the arrangement for its boards, and the component sections that
 follow give the connectors and pin maps board by board.
+
+## The toolhead board: Fly Lite, Tool-Lite, or none
+
+Three things can sit on the carriage. The changer's seven pins are the **same
+seven numbers** on both Mellow boards, so a config written for one runs on the
+other with no pin edit:
+
+| Carriage board | Firmware | What differs |
+|---|---|---|
+| **Mellow Fly Lite CAN** | RP2040, CAN, 16 KiB bootloader, RX 1 / TX 0, 1 Mbps | the board this package's pin table was written for |
+| **Mellow Fly Tool-Lite CAN** | RP2040, CAN, 16 KiB bootloader, RX 1 / TX 0, 1 Mbps | same seven pins; adds an onboard LIS2DW accelerometer, a BLTouch servo header on `io7`, a 24 V probe input on `io19`, and a motor socket per driver |
+| **Nothing - direct umbilical** | no toolhead firmware | the seven signals are printer mainboard pins |
+
+The seven pins on both boards: probe `gpio22`, part fan `gpio13`, hotend fan
+`gpio14`, and the E stepper on `gpio24` (step), `gpio23` (dir), `gpio29`
+(enable), `gpio25` (UART). The Tool-Lite puts the probe signal on its
+`Probe/servo/BLTOUCH` header, next to `io7` for a BLTouch servo; its separate
+`Probe` header carries 24 V and `io19` for a powered sensor.
+
+Wherever this page says Fly Lite, a Tool-Lite can take its place: same CAN
+pair, same 1 Mbps, same 120 Ω cap by the CAN terminal, same 24 V feed. The
+Tool-Lite build settings and its pinout are recorded in
+[4 x Mellow Fly Micro 4](../board-sets/mellow-micro4-x4/README.md#toolhead-fly-tool-lite-can),
+which is where this package first used it.
 
 ## Scheme A — stock direct wiring (no toolhead board)
 

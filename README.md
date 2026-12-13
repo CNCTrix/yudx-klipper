@@ -13,7 +13,7 @@ value is left in the files for you to change.
 | Component | Connection | What it owns |
 |---|---|---|
 | **Pulsar3D Hydra** | CAN (`can0`, via BTT U2C or Mellow FLY-UTOC) or USB | 8 hotend heaters, 8 thermistors, 8 dock fans, controller fan |
-| **Toolhead board — optional** (e.g. Mellow Fly Lite CAN, which fits the YUDX rear cavity) | CAN via a UTOC/U2C adapter, 24 V from the printer PSU | shared YUDX extruder stepper, gantry hotend fan, part fan, Omron D2F-01 probe |
+| **Toolhead board — optional** (Mellow Fly Lite CAN, or the newer Fly Tool-Lite CAN; both fit the YUDX rear cavity, or wire the toolhead direct and use no board) | CAN via a UTOC/U2C adapter, 24 V from the printer PSU | shared YUDX extruder stepper, gantry hotend fan, part fan, Omron D2F-01 probe |
 | **Klipper host** — Pi, CB1/CB2, CM4/CM5 or Linux PC | USB to the mainboard, CAN/USB to Hydra, CAN to the toolhead board | runs Klipper and Moonraker, holds the config |
 | **Printer mainboard** (motion MCU) | USB to the host, own 24 V PSU | X/Y/Z, endstops, bed heater, frame fans, LEDs |
 
@@ -23,6 +23,24 @@ directly to the mainboard pins, and adding a CAN board replaces those wires with
 a bus connection; the package refers to it generically as `[mcu toolhead]` with
 `toolhead:`-prefixed pins. See [mcu/](mcu/README.md) for the direct-umbilical
 option. Every revision is recorded in [CHANGELOG.md](CHANGELOG.md).
+
+## The layouts you can build
+
+Two choices, independent of each other. Every page works for all six
+combinations; only the `[mcu]` blocks, the heater and fan pins, the dock fan
+voltage and the dock LEDs change.
+
+| Choice | Option | Detail |
+|---|---|---|
+| **What heats the eight hotends** | one Pulsar3D Hydra — the shipped build, 8 heaters on one board | [wiring/README.md](wiring/README.md), [mcu/README.md](mcu/README.md) |
+| | four Mellow Fly Micro 4 boards, two hotends each | [board-sets/mellow-micro4-x4](board-sets/mellow-micro4-x4/README.md) |
+| **What sits on the carriage** | Mellow Fly Lite CAN — the board the shipped pins are written for | [the seven pins](wiring/README.md#the-toolhead-board-fly-lite-tool-lite-or-none) |
+| | Mellow Fly Tool-Lite CAN — the newer board, same seven pin numbers | [the same section](wiring/README.md#the-toolhead-board-fly-lite-tool-lite-or-none) |
+| | nothing — direct umbilical to the printer mainboard | [direct.cfg.example](mcu/direct.cfg.example) |
+
+The macros, the dock row, the nozzle offsets and the twelve steps below are the
+same in every combination. The four-board set does not use `configure.py`; read
+its page first.
 
 ## Status
 

@@ -71,25 +71,41 @@ with you for steps 2 and 3. That is about twenty minutes, and the rest is
 clicking. If your boards are already flashed for the connection you are using,
 you may not need to flash them again: leave a board alone if it already matches.
 
-## If you use four Mellow Fly Micro 4 boards
+## The layouts you can build
 
-The package ships for one Pulsar3D Hydra. There is a second, optional rear board
-set that replaces it with four Mellow Fly Micro 4 boards, two hotends each. If
-that is your build, read its page before step 2 and keep it open for step 3:
-[4 × Mellow Fly Micro 4](../board-sets/mellow-micro4-x4/README.md).
+Two choices are yours, and the pages above are written for one of each. Check
+yours before step 2, because both change the wiring page you follow.
 
-It changes the rear board, its pins and the dock fans, and nothing else. Steps 4
-to 12 and every macro stay as written here. Three points differ enough to say on
-this page:
+**1. What heats the eight hotends.**
 
-- **Do not run `configure.py`** for that set. It writes the Hydra layout.
-- **The dock fans must be 24 V fans.** The Micro 4 fan outputs switch 24 V, so
-  the note in the shipped tool files about a 5 V fan does not apply.
-- **The probe stays on the toolhead board**, `^toolhead:gpio22`, as in the
-  shipped files.
+| Rear board | What it is | Read |
+|---|---|---|
+| **One Pulsar3D Hydra** (shipped) | eight heaters, eight thermistors, eight dock fans and the controller fan on one board; 5 V dock fans; one LED per dock | [Wiring](../wiring/README.md), this page as written |
+| **Four Mellow Fly Micro 4 boards** | two hotends per board, 24 V dock fans, two LEDs chained per board, no controller fan | [4 × Mellow Fly Micro 4](../board-sets/mellow-micro4-x4/README.md) |
 
-That set has not been loaded in Klipper or run on hardware either. Expect to
-check its pins against your own boards before you power on.
+**2. What sits on the carriage.**
+
+| Carriage board | What it is | Read |
+|---|---|---|
+| **Mellow Fly Lite CAN** (shipped example) | the board this package's seven pins were written for | [Wiring](../wiring/README.md#the-toolhead-board-fly-lite-tool-lite-or-none) |
+| **Mellow Fly Tool-Lite CAN** | the newer board with the same seven pin numbers | [Wiring](../wiring/README.md#the-toolhead-board-fly-lite-tool-lite-or-none) |
+| **Nothing - direct wiring** | the seven signals run to your printer mainboard | [MCU options](../mcu/direct.cfg.example) |
+
+Steps 4 to 12 and every macro are the same in all six combinations. Four things
+do differ, so check them on your build:
+
+- **Do not run `configure.py`** for the four-board set. It writes the Hydra
+  layout.
+- **Dock fans are 24 V fans** on the four-board set. The note in the shipped
+  tool files about a 5 V fan and a fan-voltage selector does not apply there.
+- **The probe stays on `^toolhead:gpio22`** with either Mellow board, and in
+  both cases the switch is wired normally closed.
+- **One `[save_variables]`, one `[probe]`, one `[fan]`** — the package's, not
+  the old ones. The four-board set replaces the whole `[mcu Hydra]` block and
+  the dock LED blocks as well.
+
+Neither the four-board set nor the Tool-Lite has been loaded on hardware or
+flashed. Both load in virtual Klipper; the board set page has the commands.
 
 ## What this package does not cover
 

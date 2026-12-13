@@ -162,6 +162,14 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   `00_leds.cfg.example` now use `gpioNN`, and the page says why. This is the
   first fault the virtual check has caught in the board set; 130 unit tests
   still pass. Nothing has been built, flashed or run on hardware.
+- Docs now carry both layout choices on every page that lists them (user
+  request, 13 Dec): heaters (one Hydra or four Micro 4 boards) and carriage
+  (Mellow Fly Lite, Mellow Fly Tool-Lite with the same seven pins, or direct
+  wiring). Pages changed: `README.md`, `docs/testers.md` (the choices table),
+  `docs/start.md`, `docs/files.md`, `docs/interfaces.md`, `docs/verify.md`,
+  `mcu/README.md` and `wiring/README.md` (new section and its anchor). A link
+  and anchor check over those nine pages reports 0 problems.
+- `AGENTS.md`: the PROGRESS.md limit is now 300 lines, not 200 (user direction).
 - Test 3 on a known printer passes too: `sv08_check.py` loads this set into the
   stock SV08 snapshot (Test 1 machine replaced by the real SV08 config). It
   found the stock file does not load on mainline Klipper: main_led
@@ -181,9 +189,8 @@ GitHub Pages for `docs/`. Change this repo only from verified logs.
 
 ## 2026-12-08 rule scope
 
-- `AGENTS.md` now states that the shared rules cover every CNCTrix repository,
-  present and future; the canonical copy is `AGENTS-TEMPLATE.md` in
-  `CNCTrix/CNCTrix`, and a repo may add rules but never weaken them.
+- `AGENTS.md` covers every CNCTrix repo, present and future; the canonical copy
+  is `AGENTS-TEMPLATE.md` in `CNCTrix/CNCTrix`. A repo adds rules, never weakens.
 
 ## 2026-12-08 checkout verified against GitHub
 
@@ -194,10 +201,6 @@ GitHub Pages for `docs/`. Change this repo only from verified logs.
   `my_printer/`, `inspection/`, generated `Virtual Testing/` output, `.cloud-attachments`).
   They are local-only by design, so GitHub does not back them up.
 
-## 2026-12-08 working output archived
-
-- `Printer Config Converter/converted`, `my_printer`, `inspection`, the generated
-  `Virtual Testing/` variants and `.cloud-attachments/` moved to
+- Workspace output was archived to
   `G:\Projects\_backups\yudx-klipper\workspace-output`; the tracked
-  `my_printer/README.md` stays. The checkout now matches GitHub apart from
-  `.freebuff/`.
+  `my_printer/README.md` stays.
