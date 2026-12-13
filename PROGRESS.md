@@ -272,7 +272,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - `prepare_layouts.py --scenarios` writes the 48 cases of `Virtual Testing/scenarios.py`: the
   nine answers that change a copy, pairwise, each with its own machine shape. 48 of 48 load in WSL2
   `e6c3e65`, exit 0, no warnings; `--matrix` (60), baseline and 8 variants pass; 153 tests.
-- The Micro 4 page says how to use the first board as the CAN bridge (`canbus_uuid`, Klipper 0.12.0+, kernel 6.6+).
+- The Micro 4 page says how to use a first board as the CAN bridge (`canbus_uuid`, Klipper 0.12.0+), and that with a U2C/UTOC source its own 120 Ω is the end, so all four jumpers stay off.
 - Faults fixed: a USB carriage board on a CAN Hydra was written as `canbus_uuid: /dev/serial/...`;
   a mainboard table filled carriage pins (`PA8` on an RP2040); `[multi_pin]` came after `[fan]`;
   the Tool-Lite table used `io13`/`io14`/`io22`; the test mainboard shared PE2/PE3/PE5/PD4.

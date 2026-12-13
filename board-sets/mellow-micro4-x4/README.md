@@ -138,7 +138,9 @@ Tool-Lite.
 - Search and flash while the printer is **not** printing.
 - One line, not a star. Chain the four rear boards in order, then the umbilical
   to the Tool-Lite at the far end.
-- 120 Ω **on** at the two physical ends only: the source, and the Tool-Lite.
+- 120 Ω **on** at the two physical ends only: the source, and the Tool-Lite. When
+  a U2C or a UTOC is the source, its own resistor **is** the source end, so all
+  four Micro 4 jumpers stay **off**, including the first one next to the adapter.
   On the Tool-Lite it is a 2-pin header with a **jumper cap**, not a DIP switch:
   the cap connects the resistor, taking it off disconnects it. It sits next to
   the CAN terminal at the top-left of the board. On the Micro 4 it is the 2-pin
