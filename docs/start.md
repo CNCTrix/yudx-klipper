@@ -1,44 +1,10 @@
 # Pick your build
 
-Which machine are you adding the changer to? Two answers, one command either way.
+The repository stores no printer, because the frames are many. You describe your
+machine with four answers, and that is the whole record. A prebuilt printer and a
+new build use the same four:
 
-```bash
-python configure.py --list-printers
-```
-
-```text
-Prebuilt printers - motion, dock side and mount come with the shape:
-  1  CoreXY, docks on the flying gantry
-  2  CoreXY, fixed gantry and a bed that moves in Z
-  3  Monolith gantry, docks on the flying gantry
-  4  Monolith gantry, fixed gantry and a bed that moves in Z
-  0  New build - you provide the parts (type, size, wiring)
-```
-
-No printer brand is named here, because the shape is what matters and the frames
-are many. Pick the row that matches your machine, whether you bought it or built
-it. `0` plus the four questions below fits any other frame, and
-`--printer "Any name"` works too.
-
-## Prebuilt: one number
-
-**Prebuilt printer.** If one row describes your machine, `--printer 1` (or its
-name, for example `--printer corexy-gantry`) is the whole machine question. The
-row decides the motion, which side of the frame the docks hang on and the dock
-mount, so nothing else is asked about the frame. If no row fits, use
-`--printer 0` below; that is the normal way in.
-
-```bash
-python configure.py --out ~/yudx-build --printer 1 \
-  --interface can --hydra <hydra-uuid>
-```
-
-## New build: your parts
-
-`--printer 0` for a machine that is not in the menu - your own frame, a
-conversion, or a CoreXY nobody has listed. The name is free text, so
-`--printer "VzBot 330"` works too, and the four questions below are what the
-menu would otherwise have answered for you:
+Answer these four, off the hardware in front of you:
 
 | Question | How to answer it from your own machine | The flag |
 |---|---|---|
@@ -48,10 +14,13 @@ menu would otherwise have answered for you:
 | **Where do the docks park?** | Does the whole gantry climb on its Z motors? Then the docks ride it. Does the bed rise while the gantry stays put? Then they bolt to the frame | `--dock-style gantry` or `fixed`; `--dock-mount` overrides |
 
 ```bash
-python configure.py --out ~/yudx-build --printer 0 \
+python configure.py --out ~/yudx-build \
   --kinematics corexy --xy-drive ab --size 350x350 --dock-style gantry \
   --interface can --hydra <hydra-uuid>
 ```
+
+`--printer "Name"` is optional. It only labels `BUILD_SHEET.txt`, so use the
+model name or a nickname you will recognise. It selects nothing.
 
 The build area is what the dock row is checked against: eight 40 mm docks need
 at least 280 mm of X travel, and a row that cannot fit is reported before anything
@@ -68,8 +37,8 @@ No board, adapter or host is chosen here: whatever you already own fits, and the
 pins, MCU IDs and dock row come from your own config or your own board's pinout.
 When one of them is missing, the tool prints what it is, why the copy needs it and
 where to find it - in the terminal and in `BUILD_SHEET.txt`. Prefer being asked?
-`--wizard` prints the same menu and asks only what your answer left open - the
-machine, your mainboard, then the wiring and the IDs. A board with a table in
+`--wizard` asks the same questions - motion, XY motors, build area, dock style,
+your mainboard - then the wiring and the IDs. A board with a table in
 `machines/boards.json` fills the changer's seven pins, so a printer whose
 mainboard has a table there ends with nothing left to type.
 
@@ -137,47 +106,16 @@ Then, in this order
 Converting an existing printer is the same command plus the conversion pass on its
 own config, which is the section after this one.
 
-### The menu asks for a shape, not a brand
+### The shapes this package suits
 
-| # | Machine | Motion | Docks |
-|---|---|---|---|
-| 1 | CoreXY, docks on the flying gantry | corexy | ride the flying gantry, no dock height |
-| 2 | CoreXY, fixed gantry and a bed that moves in Z | corexy | fixed gantry, bed moves in Z, dock height absolute |
-| 3 | Monolith gantry, docks on the flying gantry | monolith | ride the flying gantry, no dock height |
-| 4 | Monolith gantry, fixed gantry and a bed that moves in Z | monolith | fixed gantry, bed moves in Z, dock height absolute |
-
-Everything else is `--printer 0` and the four flags above, which is the normal way
-in. The four combinations keep keys of their own (`corexy-gantry`, `corexy-fixed`,
-`monolith-gantry`, `monolith-fixed`) for scripts, but they are answers, not menu
-items - nobody owns a printer called "corexy-fixed".
+Four combinations cover every machine here: CoreXY or Monolith motion, with the
+docks riding the gantry that moves in Z or bolted to a fixed frame.
 
 Monolith is the Monolith3D gantry platform, which LDO sells as milled kits for a
 V2.4 frame and a Trident frame, so it appears in both rows. Bed-slingers,
 CoreXZ and delta machines are out of scope: the changer needs a CoreXY or Monolith
 gantry with either the gantry moving in Z or the bed doing it. Both AB (two XY
 motors) and AWD (four) are the same package; nothing here cares which.
-
-### Naming one you will reuse
-
-Only if you want the machine to have a name and be reusable: one entry, no code.
-Copy this into `machines/printers.json`, add `"prebuilt": true` and it joins the
-menu with the next `--list-printers`; leave that line out and `--printer` still
-accepts the key for scripts. Either way the name works straight away.
-
-```json
-"my-printer": {
-  "label": "VzBot 330 with a Monolith gantry",
-  "kinematics": "monolith",
-  "style": "gantry",
-  "dock_mount": "flying_gantry",
-  "note": "gantry moves in Z, docks ride with it"
-}
-```
-
-`kinematics` is `corexy` or `monolith`; `style` is `gantry`, `fixed` or `null`, and
-the mount must be the one that style implies. What no profile decides: the dock
-row, nozzle offsets, wiper and park positions, and the seven pins - the row is
-measured on the machine in [step 8](testers.md#step-by-step).
 
 ## One command per build
 
@@ -200,8 +138,8 @@ python configure.py --out ~/yudx-build --build d --hydra /dev/serial/by-id/<hydr
 python configure.py --out ~/yudx-build --toolhead-board can --hydra <hydra-uuid>   --toolhead <carriage-board-uuid>
 ```
 
-Add `--kinematics monolith --dock-style fixed` (or a `--printer` name), and
-`--dock-z` when the bed moves. Add `--tools 4`, `--dock-x`, `--dock-y`, `--pitch`
+Add `--kinematics monolith --dock-style fixed`, and `--dock-z` when the bed
+moves. Add `--tools 4`, `--dock-x`, `--dock-y`, `--pitch`
 and `--pitch-y` when you already know the row.
 
 The ID form follows the bus, and the tool refuses the wrong one rather than
@@ -223,14 +161,13 @@ All of them are in `python configure.py --help`. Nothing here needs a worksheet.
 
 | Flag | Default | What it does |
 |---|---|---|
-| `--out DIR` | required | where the finished copy is written; required unless `--list-printers` |
-| `--printer NUMBER\|NAME` | `custom` | a menu number (`1`-`5`), a prebuilt name, or `0` for a new build |
-| `--list-printers` | off | print the menu - five prebuilt machines and a new build - then exit |
+| `--out DIR` | required | where the finished copy is written |
+| `--printer NAME` | `custom` | a label for your machine on the build sheet only; it selects nothing |
 | `--xy-drive ab\|awd` | `ab` | two or four XY motors: the copy is the same, and a new build records it on the sheet |
 | `--size XxY` | unset | build area in mm, e.g. `--size 350x350`; checks the dock row fits |
 | `--kinematics` | `corexy` | `corexy` or `monolith`; named in the summary and on the build sheet |
 | `--dock-style` | unset | `gantry` = docks ride the Z-moving gantry; `fixed` = fixed gantry, bed moves in Z |
-| `--dock-mount MOUNT` | preset, else `frame_front_top` | `flying_gantry`, `fixed_gantry` or `frame_front_top`; wins over `--dock-style` |
+| `--dock-mount MOUNT` | from `--dock-style`, else `frame_front_top` | `flying_gantry`, `fixed_gantry` or `frame_front_top`; wins over `--dock-style` |
 | `--tools N` | 8 | tools, 1 to the number of shipped tool files (8 today) |
 | `--dock-x MM` | 10 | X of the T0 dock centre |
 | `--dock-y MM` | 0 | Y of the T0 dock centre |

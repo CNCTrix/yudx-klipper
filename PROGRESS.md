@@ -241,29 +241,28 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Link and anchor check: 0 problems. 132 unit tests pass. CI runs the renamed
   board-set script, so a wrong path fails the push.
 
-## 2026-12-13 no printer or mainboard is named as the assumed one
+## 2026-12-13 no machine in the repo; a glossary of every name
 
-- User direction: all pages and files must reflect the prebuilt-or-new-build
-  wording, not one machine. Done in the code as well as the pages.
-- `machines/printers.json`: the five named machines are gone. Four shapes remain
-  and carry `prebuilt: true` (CoreXY or Monolith x flying or fixed gantry), plus
-  `custom`. `--list-printers` prints 1-4 and 0, and `--printer 1` still answers
-  the whole machine question. `--printer voron-24` is no longer a key: it is
-  read as a typed name and becomes a new build, as any unknown name does.
-- `machines/boards.json`: the `sovol_sv08` entry is removed, because it was a
-  printer with no pins. The two mainboard tables stay: a user names the board
-  they own, and that is what fills the pins.
-- `--help`, the wizard text, the gap hints and the workflow messages no longer
-  cite a machine. `configure.py` examples use `corexy-gantry` and the Tool-Lite.
-- Page and comment changes: `docs/start.md` (menu, table 4 rows, sections),
-  `docs/files.md`, `board-sets/mellow-micro4-x4/README.md` ("vendor plugin"),
-  `toolchanger/08_compat.cfg` comment, `Virtual Testing/printer.cfg`,
-  `yudx.test`, both converter modules. Tests renamed to kit/prebuilt wording.
-- Kept on purpose: the fixture folders in `Virtual Testing/examples/` and their
-  `SOURCES.md` provenance, the `docs/references.md` product link, and the
-  `btt_octopus` / `spider_v2_2` pin tables.
-- 132 unit tests pass. Link and anchor check: 0 problems. CI runs the board-set
-  check and the pin-table check under the new names.
+- User direction: no page may assume a printer or a mainboard, the `--printer`
+  menu must leave the repository, and every given name needs an explanation.
+- The menu is gone: `machines/printers.json`, `--list-printers`, the numbers,
+  the presets and `validate_machines` are removed. `--printer NAME` now labels
+  `BUILD_SHEET.txt` and selects nothing; the shape comes from `--kinematics`,
+  `--xy-drive`, `--size`, `--dock-style` and `--from-config`. Five menu tests
+  became tests for the label, `--dock-style` and the wizard defaults; 127 pass.
+- `machines/boards.json`: `sovol_sv08` removed, because it held no pins. The two
+  mainboard tables stay, because the user names the board they own;
+  `btt_octopus` stays as the CI key for the pin-table check.
+- Pages: `docs/start.md`, `docs/files.md`, `README.md` rewritten around the four
+  questions; `docs/testers.md` and `docs/files.md` gained the glossary link.
+- New `docs/glossary.md` (197 lines, 9 groups): every board, section, file,
+  command, setting, placeholder, wiring and dock word, with the real item and
+  what it does. It is terminology only; deeper pages are linked.
+- Kept on purpose: the fixture folders in `Virtual Testing/examples/` with their
+  `SOURCES.md` provenance, and the `docs/references.md` product link.
+- 127 tests pass. Link and anchor check: 0 problems. A sample build
+  (`--printer "my frame"`, Tool-Lite) wrote 17 files and put the name on the
+  sheet.
 
 ## Exact next step
 

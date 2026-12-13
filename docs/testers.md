@@ -7,6 +7,9 @@ The build it installs is `v0.1.0-test`. That download is fixed for the test
 window, so the files stay the same; if these instructions gain a clarification,
 it appears on this page, not in the download.
 
+If a name in a step is new to you, the [glossary](glossary.md) says what the real
+item is and what it does.
+
 ## What you need
 
 - The changer built and fitted, moving freely by hand.

@@ -205,58 +205,22 @@ class _FakeStdin:
 
 class ConfigureTests(unittest.TestCase):
 
-    def test_the_menu_offers_prebuilt_or_new_build(self):
-        """One numbered list: real machines, then a new build from your parts."""
-        buffer = io.StringIO()
-        with contextlib.redirect_stdout(buffer):
-            code = configure.main(["--list-printers"])
-        self.assertEqual(code, 0)
-        printed = buffer.getvalue()
-        for number, (key, machine) in enumerate(configure.PREBUILT, start=1):
-            self.assertIn("{}  {}".format(number, machine["label"]), printed)
-        self.assertIn("  0  New build", printed)
-        # The descriptor keys still resolve, they are just not menu items.
-        self.assertEqual(configure.resolve_printer("corexy-fixed")[0],
-                         "corexy-fixed")
-
-    def test_a_menu_number_selects_a_prebuilt(self):
+    def test_the_printer_flag_is_only_a_name(self):
+        """No menu and no stored machine: the name labels the sheet, nothing more."""
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "one"
-            configure.main(["--out", str(out), "--printer", "1",
-                            "--hydra", HYDRA_ID])
+            out = Path(tmp) / "named"
+            configure.main(["--out", str(out), "--printer", "my own frame",
+                            "--interface", "direct", "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
-        self.assertIn("printer: CoreXY, docks on the flying gantry", sheet)
-        self.assertIn("dock mount: flying_gantry", sheet)
+        self.assertIn("printer: my own frame", sheet)
+        self.assertIn("dock mount: frame_front_top", sheet)
 
-    def test_zero_is_a_new_build(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "zero"
-            configure.main(["--out", str(out), "--printer", "0",
-                            "--xy-drive", "awd", "--size", "300x300",
-                            "--hydra", HYDRA_ID])
-            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
-        self.assertIn("printer: new build", sheet)
-        self.assertIn("XY drive: AWD (4 motors)", sheet)
-        self.assertIn("build area: 300 x 300 mm", sheet)
-
-    def test_a_number_outside_the_menu_is_refused(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(SystemExit) as caught:
-                configure.main(["--out", str(Path(tmp) / "x"), "--printer", "9",
-                                "--hydra", HYDRA_ID])
-        self.assertIn("menu runs 0 to", str(caught.exception))
-
-    def test_any_printer_name_is_a_custom_build(self):
-        """A model with no preset is described by flags, not refused."""
-        buffer = io.StringIO()
-        with tempfile.TemporaryDirectory() as tmp:
-            with contextlib.redirect_stderr(buffer):
-                configure.main(["--out", str(Path(tmp) / "x"),
-                                "--printer", "not-a-printer",
-                                "--interface", "direct", "--hydra", HYDRA_ID])
-        message = buffer.getvalue()
-        self.assertIn("not in the menu", message)
-        self.assertIn("not-a-printer", message)
+    def test_there_is_no_printer_menu(self):
+        # The repository stores no machine: the flag and the catalogue are gone.
+        with self.assertRaises(SystemExit):
+            configure.main(["--list-printers"])
+        self.assertFalse(hasattr(configure, "MACHINES"))
+        self.assertFalse(hasattr(configure, "PREBUILT"))
 
     def test_a_custom_build_records_its_drive_and_size(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -287,53 +251,40 @@ class ConfigureTests(unittest.TestCase):
                                 "--interface", "direct", "--hydra", HYDRA_ID])
         self.assertIn("--size", str(caught.exception))
 
-    def test_the_grid_has_every_motion_and_style(self):
+    def test_every_motion_and_style_pair_is_reachable_from_flags(self):
         for kinematics in configure.KINEMATICS:
-            for style in configure.DOCK_STYLES:
-                key = "{}-{}".format(kinematics, style)
-                self.assertIn(key, configure.MACHINES)
-                self.assertEqual(configure.MACHINES[key]["dock_mount"],
-                                 configure.DOCK_STYLES[style])
-
-    def test_a_profile_whose_mount_disagrees_is_refused(self):
-        with self.assertRaises(SystemExit) as caught:
-            configure.validate_machines({
-                "bad": {"kinematics": "corexy", "style": "fixed",
-                        "dock_mount": "flying_gantry"}})
-        self.assertIn("fixed_gantry", str(caught.exception))
+            for style, mount in configure.DOCK_STYLES.items():
+                with tempfile.TemporaryDirectory() as tmp:
+                    out = Path(tmp) / (kinematics + style)
+                    configure.main(["--out", str(out), "--interface", "direct",
+                                    "--kinematics", kinematics,
+                                    "--dock-style", style, "--hydra", HYDRA_ID])
+                    config = (out / "00_config.cfg").read_text(encoding="utf-8")
+                self.assertIn("variable_dock_mount:              '{}'".format(mount),
+                              config)
 
     def test_an_unknown_kinematics_is_refused(self):
         with self.assertRaises(SystemExit) as caught:
-            configure.validate_machines({
-                "delta": {"kinematics": "delta", "style": None,
-                          "dock_mount": None}})
-        self.assertIn("kinematics", str(caught.exception))
-
-    def test_out_is_required_unless_listing(self):
-        with self.assertRaises(SystemExit) as caught:
-            configure.main(["--printer", "corexy-gantry"])
+            configure.main(["--out", "x", "--kinematics", "delta"])
         self.assertNotEqual(caught.exception.code, 0)
 
-    def test_catalogue_is_loaded_from_the_json_file(self):
-        self.assertTrue(configure.MACHINES_PATH.name.endswith(".json"))
-        self.assertTrue(configure.MACHINES_PATH.exists())
-        self.assertIn("custom", configure.MACHINES)
-        for machine in configure.MACHINES.values():
-            self.assertIn(machine.get("dock_mount"), (None, "flying_gantry",
-                                                     "fixed_gantry", "frame_front_top"))
+    def test_out_is_required(self):
+        with self.assertRaises(SystemExit) as caught:
+            configure.main(["--printer", "my machine"])
+        self.assertNotEqual(caught.exception.code, 0)
 
-    def test_printer_preset_sets_the_dock_mount(self):
+    def test_dock_style_sets_the_dock_mount(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "trident"
-            configure.main(["--out", str(out), "--printer", "corexy-fixed",
+            out = Path(tmp) / "fixed"
+            configure.main(["--out", str(out), "--dock-style", "fixed",
                             "--interface", "direct", "--hydra", HYDRA_ID])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
         self.assertIn("variable_dock_mount:              'fixed_gantry'", config)
 
-    def test_explicit_mount_wins_over_the_preset(self):
+    def test_explicit_mount_wins_over_the_style(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "trident"
-            configure.main(["--out", str(out), "--printer", "corexy-fixed",
+            out = Path(tmp) / "fixed"
+            configure.main(["--out", str(out), "--dock-style", "fixed",
                             "--dock-mount", "frame_front_top",
                             "--interface", "direct", "--hydra", HYDRA_ID])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
@@ -599,26 +550,29 @@ class ConfigureTests(unittest.TestCase):
                                 "--hydra", "/dev/serial/by-id/usb-Hydra-if00"])
             self.assertIn("CAN UUID", str(caught.exception))
 
-    def test_the_wizard_asks_a_prebuilt_fewer_questions(self):
-        """A prebuilt name answers the motion and dock questions for you."""
-        answers = ["2", "leave blank", "c", "/dev/serial/by-id/usb-Hydra-if00",
-                   TOOLHEAD_ID]
+    def test_the_wizard_keeps_the_flags_as_defaults(self):
+        """Enter at every question keeps the shape the command line already gave."""
+        answers = ["", "", "", "leave blank", "a", HYDRA_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "prebuilt"
+            out = Path(tmp) / "kept"
             real = sys.stdin
             sys.stdin = fake
             try:
-                configure.main(["--wizard", "--out", str(out)])
+                configure.main(["--wizard", "--out", str(out),
+                                "--kinematics", "monolith",
+                                "--dock-style", "fixed",
+                                "--size", "350x350"])
             finally:
                 sys.stdin = real
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
-        self.assertIn("printer: CoreXY, fixed gantry", sheet)
+        self.assertIn("printer: custom", sheet)
         self.assertIn("dock mount: fixed_gantry", sheet)
+        self.assertIn("dock style: fixed", sheet)
         self.assertEqual(fake.lines, [])
 
     def test_wizard_asks_and_applies_the_answers(self):
-        answers = ["0", "monolith", "awd", "350x350", "fixed", "leave blank",
+        answers = ["monolith", "awd", "350x350", "fixed", "leave blank",
                    "c", "/dev/serial/by-id/usb-Hydra-if00", TOOLHEAD_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         with tempfile.TemporaryDirectory() as tmp:
@@ -659,8 +613,9 @@ class ConfigureTests(unittest.TestCase):
                     self.assertIn("the Hydra's USB device path", sheet, build)
 
     def test_the_wizard_fills_the_pins_from_your_mainboard(self):
-        """A listed shape and a board with a table: two answers, nothing typed."""
-        answers = ["1", "btt_octopus", "a", HYDRA_ID]
+        """A shape from flags and a board with a table: the pins come free."""
+        answers = ["corexy", "ab", "350x350", "gantry", "btt_octopus", "a",
+                   HYDRA_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         buffer = io.StringIO()
         with tempfile.TemporaryDirectory() as tmp:

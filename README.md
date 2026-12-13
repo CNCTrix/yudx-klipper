@@ -139,7 +139,7 @@ products. Four questions, each answerable off the hardware in front of you:
 what sits on the carriage (nothing, a CAN board, a USB board), which bus the
 Hydra is on, where the docks park, and the motion. Your mainboard, adapter and
 host are never picked from a list - whatever you own is described by those
-answers, and `machines/printers.json` is only a shortcut for two of them. It
+answers, and a `--printer` name is only a label on the sheet. It
 ends in one command, and that command writes a `BUILD_SHEET.txt` beside the
 configs with the machine it settled on, the placeholders still open and the
 order to install them.
@@ -209,14 +209,15 @@ Steps 4 to 8 of the twelve, with the exact clicks, files and commands.
    filled-in copy — it also does step 6:
 
    ```bash
-   python configure.py --out ~/yudx-install --printer 1 \
+   python configure.py --out ~/yudx-install \
+       --kinematics corexy --dock-style gantry \
        --interface can --hydra <uuid> --toolhead <uuid> \
        --dock-x 10 --dock-y 200 --pitch 40 \
        --pin PROBE_PIN=toolhead:gpio22
    ```
 
-   `--list-printers` prints the menu: five prebuilt machines, or `0` for a new
-   build described by `--kinematics`, `--xy-drive`, `--size` and `--dock-style`.
+   The shape comes from `--kinematics`, `--xy-drive`, `--size` and
+   `--dock-style`; `--printer "Name"` only labels the sheet.
    It lists any placeholder you have not supplied and exits
    non-zero while one remains, so it can run in a script, and it writes
    `BUILD_SHEET.txt` next to the configs - machine, open placeholders, install
@@ -268,6 +269,7 @@ Files in `mcu/` and `optional/` are examples and are not installed as-is — see
 
 ## Reference guides
 
+- [Glossary of names](docs/glossary.md) — every board, section, file, command and setting this package names, what the real item is and what it does.
 - [MCU interfaces and firmware](docs/interfaces.md) — CAN, USB, mixed and direct, firmware reminders, safety notes.
 - [Files and installation](docs/files.md) — file tree, where files go, disabling features.
 - [Start from your own config](docs/bring-your-own-config.md) — read any `printer.cfg` (prebuilt, kit or custom), see what the changer adds or replaces, and build from that.

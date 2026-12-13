@@ -16,7 +16,7 @@ What it fills in
     * variable_tool_count when --tools is not 8
     * variable_dock_origin / variable_dock_pitch from --dock-x/--dock-y/--pitch
     * variable_dock_mount from --dock-mount (flying_gantry, fixed_gantry or
-      frame_front_top), --dock-style, or a --printer preset
+      frame_front_top) or --dock-style
     * variable_dock_position_z from --dock-z (one height for the whole row;
       not used when the docks ride the gantry)
     * the values your own config already set, when --from-config can read them
@@ -76,21 +76,6 @@ MCU_BLOCK = re.compile(
 TOOLHEAD_OPTIONAL = re.compile(r"^\[mcu toolhead\][\s\S]*?(?=^\[|\Z)", re.MULTILINE)
 
 
-# Machine profiles live in machines/printers.json so a new printer is one entry,
-# not a code change. A profile only pre-fills the dock mount and style, the choices
-# follows from the machine's kinematics rather than from a measurement.
-MACHINES_PATH = Path(__file__).resolve().parent / "machines" / "printers.json"
-
-
-def load_machines():
-    try:
-        return json.loads(MACHINES_PATH.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        raise SystemExit("Cannot find {}".format(MACHINES_PATH))
-    except ValueError as error:
-        raise SystemExit("{} is not valid JSON: {}".format(MACHINES_PATH, error))
-
-
 # The package supports three motion systems and three ways of mounting the docks.
 # Every profile is one cell of that grid, so a printer is only ever a shortcut to
 # a cell - never a special case.
@@ -106,34 +91,6 @@ DOCK_STYLES = {
 # flying-gantry machine rather than a machine class, so it is not a catalogue cell.
 DOCK_MOUNTS = ("flying_gantry", "fixed_gantry", "frame_front_top")
 
-
-def validate_machines(machines):
-    problems = []
-    for key, machine in machines.items():
-        kinematics = machine.get("kinematics")
-        style = machine.get("style")
-        if kinematics not in KINEMATICS and kinematics != "any":
-            problems.append("{}: kinematics must be one of {}".format(
-                key, ", ".join(KINEMATICS)))
-        if style is not None and style not in DOCK_STYLES:
-            problems.append("{}: style must be one of {} or null".format(
-                key, ", ".join(DOCK_STYLES)))
-        if style in DOCK_STYLES and machine.get("dock_mount") != DOCK_STYLES[style]:
-            problems.append("{}: style {} needs dock_mount {}".format(
-                key, style, DOCK_STYLES[style]))
-    if problems:
-        raise SystemExit("{}: {}".format(MACHINES_PATH.name, "; ".join(problems)))
-
-
-MACHINES = load_machines()
-validate_machines(MACHINES)
-
-# The menu a person picks from is the real machines, then "new build". The
-# descriptor keys (corexy-gantry, monolith-fixed, ...) stay valid for scripts and
-# for --printer, but they are answers to a question, not printers anyone owns, so
-# they are not menu items.
-PREBUILT = [(key, machine) for key, machine in MACHINES.items()
-            if machine.get("prebuilt")]
 
 # Mainboard pin tables live in machines/boards.json: the changer's own pins are
 # the same on every machine with that board, so they should not be looked up by
@@ -203,32 +160,6 @@ def board_menu():
     """The boards with a pin table, one line each, for the wizard to print."""
     return "\n".join("  {:<14} {}".format(key, board.get("label", ""))
                      for key, board in BOARDS.items())
-
-
-def build_menu():
-    """The numbered selection: prebuilt machines, then a new build."""
-    lines = []
-    for number, (key, machine) in enumerate(PREBUILT, start=1):
-        lines.append("  {}  {}".format(number, machine.get("label", key)))
-    lines.append("  0  New build - you provide the parts (type, size, wiring)")
-    return "\n".join(lines)
-
-
-def print_machines():
-    print("Machines in {}".format(MACHINES_PATH.relative_to(
-        Path(__file__).resolve().parent)))
-    print("")
-    print("Prebuilt printers - motion, dock side and mount come with the shape:")
-    print(build_menu())
-    print("")
-    print("Answer with the number or the shape's name:")
-    print("  --printer 1                 {}".format(PREBUILT[0][1]["label"]))
-    print("  --printer {:<17} a shape by name".format(PREBUILT[-1][0] + " "))
-    print("  --printer 0                 new build, described by the flags below")
-    print("")
-    print("A new build states the parts you have: --xy-drive ab|awd,")
-    print("--kinematics corexy|monolith, --dock-style gantry|fixed, --size 350x350.")
-    print("Any other CoreXY name is accepted and treated as a new build.")
 
 
 def build_mcu(interface, hydra, toolhead):
@@ -1241,41 +1172,31 @@ def run_wizard(args):
         reply = sys.stdin.readline().strip()
         return reply or str(default)
 
-    print("YUDX build wizard - pick the machine, then one folder.")
+    print("YUDX build wizard - a few answers, then one folder.")
     print("")
-    print(build_menu())
-    print("")
-    answer = ask("what are you building? a number, or your printer's name",
-                 getattr(args, "machine_name", None) or "0")
-    key, label = resolve_printer(answer)
-    if key is None:
-        print("  {!r} is not in the menu, so it is a new build from your own "
-              "parts.".format(answer))
-    args.printer = key or "custom"
-    args.printer_unknown = key is None
-    args.machine_name = label
-    if args.printer == "custom":
-        # A prebuilt name already answered these; a new build has to say them.
-        if not args.kinematics:
-            motion = ask("motion: corexy or monolith", "corexy").lower()
-            if motion not in KINEMATICS:
-                raise SystemExit("Motion must be corexy or monolith, got {!r}"
-                                 .format(motion))
-            args.kinematics = motion
-        drive = ask("XY motors: ab (two) or awd (four)",
-                    args.xy_drive or "ab").lower()
-        if drive not in XY_DRIVES:
-            raise SystemExit("XY motors must be ab or awd, got {!r}".format(drive))
-        args.xy_drive = drive
-        if not (args.travel_x and args.travel_y):
-            args.travel_x, args.travel_y = parse_size(
-                ask("build area XxY in mm", "350x350"))
-        style = ask("docks: gantry (ride the Z gantry) or fixed (moving Z bed)",
-                    args.dock_style or "gantry")
-        if style not in DOCK_STYLES:
-            raise SystemExit("Dock style must be gantry or fixed, got {!r}"
-                             .format(style))
-        args.dock_style = style
+    args.machine_name = args.printer or "custom"
+    # No machine is stored in the repository, so the shape is asked here with the
+    # flags as the defaults. Enter keeps whatever the command line already said.
+    if not args.kinematics:
+        motion = ask("motion: corexy or monolith", "corexy").lower()
+        if motion not in KINEMATICS:
+            raise SystemExit("Motion must be corexy or monolith, got {!r}"
+                             .format(motion))
+        args.kinematics = motion
+    drive = ask("XY motors: ab (two) or awd (four)",
+                args.xy_drive or "ab").lower()
+    if drive not in XY_DRIVES:
+        raise SystemExit("XY motors must be ab or awd, got {!r}".format(drive))
+    args.xy_drive = drive
+    if not (args.travel_x and args.travel_y):
+        args.travel_x, args.travel_y = parse_size(
+            ask("build area XxY in mm", "350x350"))
+    style = ask("docks: gantry (ride the Z gantry) or fixed (moving Z bed)",
+                args.dock_style or "gantry")
+    if style not in DOCK_STYLES:
+        raise SystemExit("Dock style must be gantry or fixed, got {!r}"
+                         .format(style))
+    args.dock_style = style
     print("")
     print("Mainboards with a pin table (name one, or leave it blank for none):")
     print(board_menu())
@@ -1319,35 +1240,11 @@ def run_wizard(args):
     return args
 
 
-def resolve_printer(value):
-    """A menu number, a preset key or a model name -> (key, label).
-
-    key is None for a name with no preset: the caller builds it as a new build
-    and keeps the typed name on the sheet.
-    """
-    text = str(value).strip()
-    if text.isdigit():
-        number = int(text)
-        if number == 0:
-            return "custom", "new build"
-        if 1 <= number <= len(PREBUILT):
-            key = PREBUILT[number - 1][0]
-            return key, MACHINES[key].get("label", key)
-        raise SystemExit("There is no machine {}: the menu runs 0 to {} "
-                         "(--list-printers).".format(number, len(PREBUILT)))
-    if text in MACHINES:
-        return text, MACHINES[text].get("label", text)
-    if text.lower() in ("new", "new-build", "new_build"):
-        return "custom", "new build"
-    return None, text
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path,
-                        help="directory to write the finished copy into (required "
-                             "unless --list-printers)")
+                        help="directory to write the finished copy into")
     parser.add_argument("--interface", default=None,
                         choices=("can", "usb", "mixed", "direct"),
                         help="CAN (default), USB, mixed, or direct wiring; "
@@ -1364,14 +1261,11 @@ def main(argv=None):
                         help="X of the T0 dock centre (default 10)")
     parser.add_argument("--dock-y", type=float, default=0.0,
                         help="Y of the T0 dock centre (default 0)")
-    parser.add_argument("--printer", default="custom", metavar="NUMBER|NAME",
-                        help="which machine you have: a number from the menu "
-                             "(--list-printers), a shape name such as "
-                             "corexy-gantry, or 0 for a new build. A name that is not "
-                             "in the menu is a new build too, described by "
-                             "--xy-drive, --kinematics, --dock-style and --size")
-    parser.add_argument("--list-printers", action="store_true",
-                        help="print the machine profiles and exit")
+    parser.add_argument("--printer", default="custom", metavar="NAME",
+                        help="a name for your machine, written on the build sheet "
+                             "only (default 'custom'). It chooses nothing: motion, "
+                             "XY motors and build area come from --kinematics, "
+                             "--xy-drive, --size, --from-config or --wizard")
     parser.add_argument("--mainboard", metavar="NAME",
                         help="the mainboard, to fill the changer's own pins from "
                              "machines/boards.json instead of looking them up. "
@@ -1380,19 +1274,18 @@ def main(argv=None):
     parser.add_argument("--list-mainboards", action="store_true",
                         help="print the board pin tables and where they come from")
     parser.add_argument("--kinematics", choices=KINEMATICS,
-                        help="with --printer custom: corexy (AB, two XY motors, "
-                             "or AWD, four) or monolith. Those are the motions "
-                             "this package adapts")
+                        help="corexy (AB, two XY motors, or AWD, four) or "
+                             "monolith. Those are the motions this package adapts")
     parser.add_argument("--dock-style", choices=tuple(DOCK_STYLES),
                         help="gantry (docks ride the gantry that moves in Z) or "
-                             "fixed (fixed gantry, bed moves in Z). Overrides the "
-                             "profile's style; --dock-mount still wins")
+                             "fixed (fixed gantry, bed moves in Z). --dock-mount "
+                             "wins when both are given")
     parser.add_argument("--dock-mount", default=None,
                         choices=("flying_gantry", "fixed_gantry", "frame_front_top"),
                         help="where the docks are bolted: flying_gantry rides on the "
                              "moving gantry, fixed_gantry is a fixed-gantry printer "
                              "with a moving Z bed, frame_front_top hangs them on the "
-                             "front of the frame. Omitted: the --printer preset, "
+                             "front of the frame. Omitted: from --dock-style, "
                              "else frame_front_top")
     parser.add_argument("--dock-z", type=float, default=None,
                         help="dock height (Z) in mm; one value for the row. "
@@ -1465,9 +1358,6 @@ def main(argv=None):
     if args.list_builds:
         print_builds()
         return 0
-    if args.list_printers:
-        print_machines()
-        return 0
     if args.list_mainboards:
         print_boards()
         return 0
@@ -1479,23 +1369,10 @@ def main(argv=None):
     args.board_unknown = bool(args.mainboard) and args.mainboard not in BOARDS
     if args.out is None:
         parser.error("--out is required")
-    # A printer name is a label, not a requirement: a model with no preset is a
-    # new build, and every fact about it comes from a flag, --from-config or the
-    # wizard. Refusing the name would turn the menu into the scope.
-    key, label = resolve_printer(args.printer)
-    args.printer_unknown = key is None
-    if args.printer_unknown:
-        close = difflib.get_close_matches(label, [name for name, _ in PREBUILT],
-                                          n=1)
-        print("note: {!r} is not in the menu, so it is built as a new build: "
-              "motion, XY motors and build area come from the flags, "
-              "--from-config or --wizard.{}".format(
-                  label,
-                  " Did you mean --printer {}?".format(close[0]) if close else ""),
-              file=sys.stderr)
-        key = "custom"
-    args.printer = key
-    args.machine_name = label
+    # The name is a label for the build sheet. No machine is stored in the
+    # repository: motion, XY motors and build area come from the flags,
+    # --from-config or the wizard.
+    args.machine_name = args.printer or "custom"
     if args.size:
         size = parse_size(args.size)
         args.travel_x = args.travel_x or size[0]
@@ -1586,24 +1463,18 @@ def main(argv=None):
     args.interface = interface_for(board, bus)
     args.board, args.bus = board, bus
 
-    machine = MACHINES[args.printer]
-    style = args.dock_style or machine.get("style")
     if args.dock_style and args.dock_mount and DOCK_STYLES[args.dock_style] != args.dock_mount:
         print("note: --dock-mount {} overrides --dock-style {}".format(
             args.dock_mount, args.dock_style), file=sys.stderr)
     if args.dock_mount is None:
-        args.dock_mount = (DOCK_STYLES.get(style) or machine.get("dock_mount")
+        args.dock_mount = (DOCK_STYLES.get(args.dock_style)
                            or "frame_front_top")
 
-    label = ("{} (no preset - motion and docks from the flags)".format(
-        args.machine_name) if args.printer_unknown
-        else machine.get("label", args.printer))
     print("machine: {} - {} XY motors, {} kinematics, dock mount {}".format(
-        label, args.xy_drive.upper(), args.kinematics or "corexy", args.dock_mount))
+        args.machine_name, args.xy_drive.upper(), args.kinematics or "corexy",
+        args.dock_mount))
     if size_label(args):
         print("  build area: {}".format(size_label(args)))
-    if not args.printer_unknown and machine.get("note"):
-        print("  preset: {}".format(machine["note"]))
 
     if not SOURCE.is_dir():
         raise SystemExit("Cannot find toolchanger/ next to configure.py")
@@ -1692,7 +1563,7 @@ def main(argv=None):
         print("  wiring: {}".format(args.wiring_note))
     args.fit = travel_problem(args)
     args.part_fan_note = part_fan_note(args)
-    sheet = write_build_sheet(out, args, style, remaining, extra_args)
+    sheet = write_build_sheet(out, args, args.dock_style, remaining, extra_args)
     if args.part_fan_note:
         print("note: {}".format(args.part_fan_note), file=sys.stderr)
     print("  build sheet: {}".format(sheet))
@@ -1725,7 +1596,7 @@ def main(argv=None):
         if args.detected.get("note"):
             print("  note: {}".format(args.detected["note"]), file=sys.stderr)
 
-    gaps = sheet_gaps(args, style)
+    gaps = sheet_gaps(args, args.dock_style)
     if gaps:
         print("")
         print("Where this run had to guess (each one has a way to settle it):")
