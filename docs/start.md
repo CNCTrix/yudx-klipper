@@ -179,6 +179,7 @@ All of them are in `python configure.py --help`. Nothing here needs a worksheet.
 | `--pitch MM` | 40 | dock spacing along X |
 | `--pitch-y MM` | 0 | dock spacing along Y |
 | `--interface` | `can` | `can`, `usb`, `mixed` or `direct`: which `[mcu]` blocks are written |
+| `--heater-board` | `hydra` | `hydra`, `micro4`, `tool-lite-x9` or `own`: what heats the eight hotends. `micro4` writes four `[mcu]` blocks and `tool-lite-x9` writes eight, then each tool's heater, thermistor and dock fan move to its own board; `own` stops and points at `mcu/` |
 | `--build LETTER` | unset | `a`, `b`, `c` or `d`: the wiring table above in one flag |
 | `--toolhead-board` | from `--build` or `--interface` | `none`, `can`, `tool-lite` or `usb`; wins over both. `tool-lite` is Mellow's Fly Tool-Lite; the older `flylite` spelling is still accepted |
 | `--hydra-bus` | from `--build` or `--interface` | `can` or `usb`; wins over both |

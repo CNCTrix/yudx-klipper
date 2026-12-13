@@ -10,7 +10,9 @@ directory that you copy into ~/printer_data/config/ (or point [include] at).
         --dock-mount frame_front_top
 
 What it fills in
-    * the [mcu] blocks (CAN UUIDs, USB paths, mixed, or direct/no toolhead)
+    * the [mcu] blocks (CAN UUIDs, USB paths, mixed, or direct/no toolhead),
+      and the rear heater boards from --heater-board (hydra, micro4,
+      tool-lite-x9)
     * every __PLACEHOLDER__ pin it is given with --pin NAME=VALUE; any pin you
       leave out is reported so you can search for it and fill it by hand
     * variable_tool_count when --tools is not 8
@@ -33,6 +35,7 @@ Exit status is 0 when the copy is complete, 2 when placeholders remain.
 
 import argparse
 import difflib
+import importlib.util
 import json
 import re
 import shutil
@@ -41,6 +44,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "toolchanger"
+# The rear-board table and the text it writes live in their own module so
+# this file stays about the printer, not about three ways to heat eight
+# hotends. Load it by path: configure.py also runs from a copied folder.
+_SPEC = importlib.util.spec_from_file_location(
+    "yudx_layout_boards", HERE / "layout_boards.py")
+layouts = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(layouts)
 PLACEHOLDER = re.compile(r"__[A-Z0-9_]+__")
 TOOL_FILE = re.compile(r"^tool_(\d+)\.cfg$")
 
@@ -364,7 +374,14 @@ def apply_config(text, args):
     # [mcu toolhead] for CAN, USB and mixed, and keeping the original as well
     # produced a duplicate section that Klipper refuses to load.
     text = TOOLHEAD_OPTIONAL.sub("", text)
-    text = MCU_BLOCK.sub(build_mcu(args.interface, args.hydra, args.toolhead), text, count=1)
+    heater_board = getattr(args, "heater_board", "hydra")
+    if heater_board == "hydra":
+        text = MCU_BLOCK.sub(
+            build_mcu(args.interface, args.hydra, args.toolhead),
+            text, count=1)
+    else:
+        text = layouts.rewrite_rear_boards(
+            text, args.interface, args.toolhead, heater_board)
     text = re.sub(
         r"^variable_tool_count:\s*\d+",
         "variable_tool_count:              {}".format(args.tools),
@@ -1026,6 +1043,8 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("  build: {}".format(build_label(board, bus)))
     add("  toolhead board: {}   Hydra bus: {}".format(
         toolhead_description(board), bus.upper()))
+    layout = layouts.layout_for(getattr(args, "heater_board", "hydra"))
+    add("  rear heater boards: {} - {}".format(layout["name"], layout["page"]))
     add("  tools: {}   interface: {}   firmware builds: {}   CAN adapter: {}".format(
         args.tools, args.interface, firmware_count(board), adapter_note(board, bus)))
     add("  XY layout: AB and AWD take the same copy; nothing here changes the "
@@ -1290,6 +1309,11 @@ def main(argv=None):
                         choices=("can", "usb", "mixed", "direct"),
                         help="CAN (default), USB, mixed, or direct wiring; "
                              "a bundle manifest that states the wiring fills it in")
+    parser.add_argument(
+        "--heater-board", choices=layouts.HEATER_BOARDS, default="hydra",
+        help="what heats the eight hotends: hydra (default, one board), "
+             "micro4 (four boards), tool-lite-x9 (nine boards), own "
+             "(your own outputs)")
     parser.add_argument("--hydra", default="__HYDRA_CAN_UUID__",
                         help="Hydra CAN UUID, or its USB path for --interface usb")
     parser.add_argument("--toolhead", default="__TOOLHEAD_CAN_UUID__",
@@ -1393,6 +1417,14 @@ def main(argv=None):
                              "config. A bundle manifest.json also fills the "
                              "carriage wiring and the bus. Explicit flags win")
     args = parser.parse_args(argv)
+    if args.heater_board == "own":
+        print("--heater-board own: this installer cannot write your heater "
+              "pins, because it does not know your boards. Copy the "
+              "toolchanger/ folder, follow mcu/README.md for the [mcu] "
+              "blocks, and set each extruder heater_pin, sensor_pin and dock "
+              "fan pin yourself. For one of the three documented layouts "
+              "pass hydra, micro4 or tool-lite-x9.", file=sys.stderr)
+        return 2
     args.toolhead_board = normalise_toolhead_board(args.toolhead_board)
     extra_args = list(sys.argv[1:] if argv is None else argv)
 
@@ -1590,6 +1622,10 @@ def main(argv=None):
         text = src.read_text(encoding="utf-8")
         if src.name == "00_config.cfg":
             text = apply_config(text, args)
+        if match:
+            text = layouts.apply_tool_pins(
+                text, getattr(args, "heater_board", "hydra"),
+                int(match.group(1)))
         text = fill_placeholders(text, pins, pin_notes)
         text = apply_pin_scope(text, args.board)
         text = apply_carried(text, src.name, args.carried, args.kept, args.held)
@@ -1610,6 +1646,8 @@ def main(argv=None):
               args.tools, args.dock_mount,
               args.dock_x, args.dock_y, dock_z_label(args),
               args.pitch, args.pitch_y))
+    layout = layouts.layout_for(args.heater_board)
+    print("  rear heater boards: {} - {}".format(layout["name"], layout["page"]))
     print("  build: {}; toolhead board: {}; firmware builds: {}; CAN adapter: {}"
           .format(build_label(board, bus), toolhead_description(board),
                   firmware_count(board), adapter_note(board, bus)))

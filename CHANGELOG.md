@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against `CNCTrix/yudx-config-gen`: no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R122 | 2026-12-13 | this entry | `configure.py --heater-board` writes the rear boards of the chosen layout and moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/` |
 | R120 | 2026-12-13 | this entry | A generator bundle hands off to the builder: step 1 prints the machine, what the bundle covers, what to remove, where the docks go and what is still to get |
 
 ---
@@ -2569,3 +2570,25 @@ survives `--from-config` and appears in the handoff (462 tests there). A custom
 build prints `custom build`. 135 tests here.
 
 Not verified: no hardware, no Klipper load of a merged copy.
+
+## R122 — The heater boards become a choice (`configure.py`, `layout_boards.py`, 2026-12-13)
+
+The four ways to heat eight hotends were described but not selectable, so a
+builder on four Micro 4 boards or nine Tool-Lite CAN boards still received the
+single-Hydra copy and had to rewrite it by hand.
+
+| `--heater-board` | What the copy gets |
+|---|---|
+| `hydra` (default) | the shipped copy: one `[mcu Hydra]`, `hydra_fan`, eight dock LEDs |
+| `micro4` | four `[mcu HOTEND_*]` blocks; each tool's heater, thermistor and dock fan on its pair; `hydra_fan` dropped; dock LEDs from `board-sets/mellow-micro4-x4/00_leds.cfg.example` |
+| `tool-lite-x9` | eight `[mcu HOTEND_1..8]` blocks; `gpio6`, `gpio28` and `gpio13` per tool; `hydra_fan` dropped; no `[neopixel]`, because the board has no LED output |
+| `own` | nothing: the run stops with a pointer to `mcu/README.md` |
+
+Rear boards are always CAN and keep `__HOTEND_*_CAN_UUID__` placeholders, so
+the copy still reports what it cannot know. `layout_boards.py` holds the table,
+and sentences that named the Hydra are rewritten for the chosen layout.
+`BUILD_SHEET.txt` names the layout and its page. Six tests in
+`Virtual Testing/tests/test_heater_boards.py` cover the three layouts and the
+refusal; 141 tests pass.
+
+Not verified: no Klipper load of the Micro 4 or x9 copy, no hardware.

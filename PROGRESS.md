@@ -274,21 +274,21 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 ## 2026-12-13 fourth way: a Tool-Lite at each dock (R121)
 
 - User design: eight Tool-Lite CAN boards, one per hotend at the docks (heater `gpio6`,
-  thermistor `gpio28`, `FAN0` `gpio13` for a 24 V dock fan), a ninth on the carriage, and
-  three Mellow FLY-CANBUS expanders splitting CAN and 24 V into short drops. New
-  `board-sets/mellow-tool-lite-x9/` (README and eight `[mcu]` blocks); no shipped config touched.
-- Checked at Mellow: one expander is 1 in / 4 out, XH2.54 for CAN and `KF128-5.08-2P` for
-  power, input voltage passed through, no MCU. The Tool-Lite has no addressable RGB output
-  (11 connectors: motor, heater, thermistor, two fans, five endstops, servo), so the eight
-  dock LEDs move to another board or go dark. Heater port 10 A rated, 5 A at 24 V.
+  thermistor `gpio28`, `FAN0` `gpio13` for a 24 V dock fan), a ninth on the carriage, three
+  FLY-CANBUS expanders splitting CAN and 24 V. New `board-sets/mellow-tool-lite-x9/`.
+- Checked at Mellow: one expander is 1 in / 4 out, XH2.54 for CAN, `KF128-5.08-2P` for
+  power, no MCU. The Tool-Lite has no addressable RGB output, so the eight dock LEDs move
+  to another board or go dark. Heater port 10 A rated, 5 A at 24 V.
 - Choice tables on `README.md`, `docs/testers.md`, `docs/start.md`, `mcu/README.md`,
   `wiring/README.md`, the Micro 4 intro, `docs/glossary.md` and `docs/files.md` now say four
   ways. NOT verified: no virtual load, no hardware, `_TCH_POWER_STATUS` still prints 120 W.
 - User note 13 Dec: one daisy chain for CAN comms, so the 120 Ω goes at two places only -
   source and last board. `wiring/README.md` and the x9 page now say so.
-- The x9 page opens with what the machine must give you (user note, 13 Dec): existing CAN, or
-  a UTOC-1/U2C, or the bridge build; the host and a free USB port; any Klipper mainboard, with no
-  change; the ten-MCU count. A prebuilt printer keeps its stock board.
+- The x9 page opens with what the machine must give you: existing CAN, or a UTOC-1/U2C, or
+  the bridge build; host and USB port; any Klipper mainboard; ten MCUs. A stock board stays.
+- `configure.py --heater-board hydra|micro4|tool-lite-x9` now writes the chosen rear boards
+  and moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/`.
+  `layout_boards.py` holds the table, six tests cover it, 141 tests pass.
 
 ## Exact next step
 
