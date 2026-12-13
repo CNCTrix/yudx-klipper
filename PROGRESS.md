@@ -262,8 +262,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Checked at Mellow: one expander is 1 in / 4 out, XH2.54 for CAN, `KF128-5.08-2P` for
   power, no MCU. The Tool-Lite has no addressable RGB output, so the eight dock LEDs move
   to another board or go dark. Heater port 10 A rated, 5 A at 24 V.
-- Choice tables on the pages that list the ways now say four, and one CAN daisy chain puts the
-  120 Ω at the source and the last board only (`README.md`, `docs/start.md`, `mcu/`).
+- Choice tables say four ways now, and one CAN daisy chain puts the 120 Ω at the source and the last board only.
 - `configure.py --heater-board hydra|micro4|tool-lite-x9` writes the chosen rear boards and
   moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/`;
   `layout_boards.py` holds the table.
@@ -289,6 +288,8 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - NOT verified: no heat, motion, CAN, fuses, docking or hardware; a load does not prove a pin fits.
 - The user confirmed the Micro 4 wiring in chat (two hotends, `FAN0`/`FAN1` per dock, one RGBW
   output with two LEDs in series). Open: `SET_TOOL_LED` has no `W=`, so the white die stays off.
+- User's dock: 48 W hotend + 3950 + 24 V fan + RGBW LED + a D2F switch (not hall). One board is
+  2 docks: 96 W and 4 A, inside 120 W / 5 A. Switch pins `gpio12`/`gpio13` are mapped, unused by macros.
 
 ## Exact next step
 
