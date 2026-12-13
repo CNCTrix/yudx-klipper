@@ -274,8 +274,7 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Direction agreed: a new repository derived from `corexy-klipper-config-gen`, tailored to this
   package: its machine side and questionnaire stay, its single-toolhead choices become the eight-tool
   changer. Shapes: flying gantry (AB or AWD), or fixed gantry with a moving bed and 2-4 Z motors.
-  Built: `CNCTrix/yudx-config-gen` (private, from `8699f0f`), clone `G:\Projects\yudx-config-gen`;
-  Monolith dropped there on request, 13 Dec: Klipper has no such kinematics.
+  Built: `CNCTrix/yudx-config-gen` (private, from `8699f0f`) at `G:\Projects\yudx-config-gen`; Monolith dropped there on request, 13 Dec.
 
 ## Exact next step
 
