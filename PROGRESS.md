@@ -282,7 +282,10 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   changer row), what the bundle covers, what the package adds, `remove: nothing`
   against the section list, the dock mounting, and **Still to get**.
 - `yudx-config-gen` records `selection.machine_id`, so the prebuilt record
-  survives a manifest round trip (462 tests there; 135 here).
+  survives a manifest round trip (462 tests there; 135 here). On 13 Dec later it
+  became the changer generator: no toolhead or probe question, "My own build" or
+  a prebuilt record, a single-toolhead flag refused, and `docs/CUSTOM_BUILD.md`
+  for the custom route (462 tests, 43 form tests, no hardware).
 
 ## Exact next step
 
@@ -293,7 +296,4 @@ third layout still has to be described on every page that lists the choices
 validation form (#7 no longer takes reports). No tester has reported yet. With a
 Linux/Docker host, also run Test 2 (`DOCKER_UI.md`); decide whether to enable
 GitHub Pages for `docs/`. Change this repo only from verified logs.
-
-
-
 
