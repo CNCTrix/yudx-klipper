@@ -84,6 +84,23 @@ you want headroom and all eight heaters at 100 % at some point.
 
 Put every fuse on the **+24 V** side, near the busbar.
 
+Two layers, not one. A fuse protects the wire **after** it, so fuse where the
+wire gets thinner:
+
+- **Before the busbar:** one 25 A fuse or breaker between the PSU and the +24 V
+  busbar. It protects the 14–16 AWG feed and the busbar itself.
+- **After the busbar:** one fuse per branch, as close to the busbar as the holder
+  allows. It protects the 18 AWG branch wire and its board.
+
+Do not rely on the main fuse for a branch fault. A 25 A fuse will not open for a
+5 A branch short, and the 18 AWG melts long before it. If you can fit only one
+layer, keep the branch fuses: they are the thin wires. The exception is a supply
+with no protection of its own, where the main fuse also protects the supply.
+
+Use a DC-rated fuse and holder rated for at least 32 V. A glass fuse sold for AC
+only can arc and fail to clear at 24 V DC. Keep the unfused length short: fuse
+holder at the busbar, then the cable to the board.
+
 | Load | Cable | Fuse |
 |---|---|---|
 | Each Micro 4 pair board (2 heaters, 2 fans, logic, ≈4.3 A) | 18 AWG | 5 A |
