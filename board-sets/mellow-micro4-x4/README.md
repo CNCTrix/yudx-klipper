@@ -115,6 +115,14 @@ Tool-Lite.
       up ip link set $IFACE txqueuelen 128
   ```
 
+- **Bridge mode.** A Micro 4 on bridge firmware replaces the adapter. Klipper
+  gives it a UUID like any other board, so its `[mcu]` line keeps
+  `canbus_uuid:`, and the board no longer appears under `/dev/serial/by-id`. Pick
+  "USB to CAN bus bridge" in `make menuconfig`; a normal USB build does not
+  bridge. Klipper 0.12.0 or newer has this mode, and Mellow asks for Linux 6.6 or
+  newer. A bridge reset drops `can0` for a moment, which is why the file above
+  uses `allow-hotplug`. The bridge needs at least one other board on the bus,
+  and its own traffic is not seen by a second adapter.
 - A UUID that is already in `printer.cfg` does not appear in a search. Configure
   one board at a time, or comment its line out, restart Klipper, power-cycle and
   search again.

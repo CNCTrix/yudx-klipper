@@ -270,8 +270,10 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 ## 2026-12-13 every answer loads (R122-R127)
 
 - `prepare_layouts.py --scenarios` writes the 48 cases of `Virtual Testing/scenarios.py`: the
-  nine answers that change a copy, pairwise, each with its own machine shape. 48 of 48 load
-  in WSL2 `e6c3e65`, exit 0, no warnings; `--matrix` (60), baseline and 8 variants pass; 153 tests.
+  nine answers that change a copy, pairwise, each with its own machine shape. 48 of 48 load in WSL2
+  `e6c3e65`, exit 0, no warnings; `--matrix` (60), baseline and 8 variants pass; 153 tests.
+- The Micro 4 page now says how to use the first board as the CAN bridge: `canbus_uuid` like any
+  node, no `/dev/serial/by-id`, Klipper 0.12.0+, kernel 6.6+, and `allow-hotplug` for a reset.
 - Faults fixed: a USB carriage board on a CAN Hydra was written as `canbus_uuid: /dev/serial/...`;
   a mainboard table filled carriage pins (`PA8` on an RP2040); `[multi_pin]` came after `[fan]`;
   the Tool-Lite table used `io13`/`io14`/`io22`; the test mainboard shared PE2/PE3/PE5/PD4.
