@@ -112,9 +112,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   and nothing has run on hardware. `docs/files.md` does not list the new folder
   yet, by request (no other file changed).
 - Read back from Mellow's docs the same day: the CAN rate is 1 Mbps, not 500 k
-  (FlyOS default and Klipper's own `can0` example), the Micro 4 ships with
-  Katapult so Klipper is flashed over USB, and a UUID already in `printer.cfg`
-  does not appear in a search. The folder states all three.
+  (FlyOS default and Klipper's `can0` example), the Micro 4 ships with Katapult
+  so Klipper is flashed over USB, and a UUID already in `printer.cfg` does not
+  appear in a search.
 - Read back from Mellow's Tool-Lite CAN pages the same day: its CAN build is
   RX `1` / TX `0` at 16 KiB offset, so it cannot share the Micro 4 binary unless
   that board uses the same pair. That reading was later overruled: the Broad Pin
@@ -166,7 +166,6 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   `docs/start.md`, `docs/files.md`, `docs/interfaces.md`, `docs/verify.md`,
   `mcu/README.md` and `wiring/README.md` (new section and its anchor). A link
   and anchor check over those nine pages reports 0 problems.
-- `AGENTS.md`: the PROGRESS.md limit is now 300 lines, not 200 (user direction).
 - Fly Lite and Fly Tool-Lite CAN share the **whole** pin map, not only the seven
   changer pins: Mellow's Tool-Lite pin table gives io13/io14 fans, io22 probe,
   io19 24 V probe input, io7 servo, io16/17/20 endstops, LIS2DW 9/10/11/8, io6
@@ -266,11 +265,11 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 ## 2026-12-13 interop check with the generator (no file changed)
 
 - A `corexy-klipper-config-gen` bundle converts here: `inspect_config.py` reads its `printer.cfg`,
-  verdict ready, and finds corexy, AB, Z motors, travel and `z_tilt` to a dock style. Its manifest
-  also loads, with four gaps: `wiring_from_manifest` reads `electronics`, which the manifest no longer
+  verdict ready, and finds corexy, AB, Z motors, travel and `z_tilt` to a dock style. Its manifest also
+  loads, with four gaps: `wiring_from_manifest` reads `electronics`, which the manifest no longer
   carries (it is under `selection.wiring`), so a direct bundle silently becomes build B; `build_area_mm`
-  is not applied; `~!PB7` fails the marker rule; `schema_version` is unchecked. Open: two repos with a
-  changer profile here, or one. Nothing implemented.
+  is ignored; `~!PB7` fails the marker rule; `schema_version` is unchecked. Open: two repos with a
+  changer profile here, or one.
 
 ## Exact next step
 
@@ -281,11 +280,6 @@ third layout still has to be described on every page that lists the choices
 validation form (#7 no longer takes reports). No tester has reported yet. With a
 Linux/Docker host, also run Test 2 (`DOCKER_UI.md`); decide whether to enable
 GitHub Pages for `docs/`. Change this repo only from verified logs.
-
-## 2026-12-08 rule scope
-
-- `AGENTS.md` covers every CNCTrix repo, present and future; the canonical copy
-  is `AGENTS-TEMPLATE.md` in `CNCTrix/CNCTrix`. A repo adds rules, never weakens.
 
 ## 2026-12-08 checkout verified against GitHub
 
