@@ -61,9 +61,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   sections whose pins name it, and prints the whole report (R75).
 - `CHANGELOG.md` holds R23 onward (R1-R22 in `CHANGELOG-archive.md`, R29); old entries keep old names.
 
-- Both repos are PRIVATE again (user preference, 13 Dec). A private repo's Actions minutes are
-  billed on this plan and the account payment failed, so jobs do not start; Pages is public-only.
-  Checks run locally: 135 tests here, 473 in the generator, Playwright for the form.
+- Both repos are PRIVATE (user preference, 13 Dec). Private Actions minutes are billed on this
+  plan and the payment failed, so jobs do not start; Pages is public-only. Checks run locally:
+  135 tests here, 473 in the generator, Playwright for the form.
 
 ## v0.1.0-test freeze
 
