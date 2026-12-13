@@ -122,7 +122,12 @@ Hydra 4-pin CAN header ── 3-wire ──> UTOC-1
 ```
 
 **Why two supplies:** the Hydra heaters share a 5 A / ~120 W fuse and its
-board input can draw up to 20.5 A; the motion side is a separate load. Keeping
+board input can draw up to 20.5 A; the motion side is a separate load. Pulsar3D
+publishes 100 W per heater channel and 20.5 A total input in its
+[Hardware Reference](https://github.com/Pulsar3D-Official/Hydra/blob/main/Hardware%20Reference.md),
+and the four Micro 4 boards in
+[the board set](../board-sets/mellow-micro4-x4/README.md) put two hotends on each
+board when eight heater channels on one fuse is too little. Keeping
 them on separate supplies (or separate fused branches of one suitably large
 supply) prevents heater current surges from affecting motion. Never parallel
 the positive outputs of two separate supplies.

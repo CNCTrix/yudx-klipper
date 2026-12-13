@@ -85,11 +85,11 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Research 2026-12-07: Sovol's SV08 Max puts `[mcu]` and the stock toolhead on CAN, X/Y max 502/505, X
   endstop on the toolhead board so it must move (PD6 is the spare 3-pin header); Hydra rev 1.2's eight
   heaters share one 5 A fuse (~120 W), which idle staging exceeds.
-- Hydra rev 1.2 silkscreen (7 Dec) maps every channel used here (table in `docs/validation.md`) and
-  shows a shared HEATER ENABLE on PB12 that neither this package nor Pulsar3D's example drives: runbook
-  step 2.6 on issue #7, software-checked only (PB12 has no pad). Heat one tool, toggle a local
-  `[output_pin heater_enable]` on Hydra:PB12 both ways, record which level heats. If heaters need it
-  driven, every Hydra build is incomplete as shipped - a change for the next test tag.
+- Hydra rev 1.2 silkscreen (7 Dec) maps every channel used here (table in `docs/validation.md`).
+  Read back 13 Dec: the public Hardware Reference lists no heater-enable input and the vendor config
+  drives the eight heaters directly, so PB12 is a production point with no pad - nothing to wire, and
+  step 2.6 closes on a heat that rises. Upstream also ships `Gcode/Klipper` now (2 tools, work in
+  progress): open 5, close 6, push 1, which the shipped defaults already match.
 
 ## 2026-12-13 parts: one all-inclusive kit (R118)
 

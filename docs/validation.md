@@ -135,41 +135,16 @@ Expected: no `Heater extruder not heating at expected rate` warning.
 at 48 W means the gain constant is wrong for these cartridges - record the
 message and the temperature trace.
 
-**2.6 Hydra heater enable (`HEATER ENABLE: PB12`).** PB12 has no pad, header or
-test point on the board - the caption on the rear silkscreen is all there is - so
-this output can only be driven from firmware, and the shipped config names it
-nowhere. Heat one tool exactly as in 2.1 and record whether it heats.
+**2.6 Hydra heater enable (`HEATER ENABLE: PB12`).** Nothing to wire. Pulsar3D's
+Hardware Reference for revision 1.2 lists no heater-enable input, and the vendor
+example config drives the eight heater outputs directly, with no enable pin. The
+silkscreen caption names a production point that has no pad, header or test
+point.
 
-Then, in your own `printer.cfg` only - not in the package - add:
-
-```ini
-[output_pin heater_enable]
-pin: Hydra:PB12
-value: 0
-shutdown_value: 0
-```
-
-Restart, start the same heat, and while it is trying to reach temperature send:
-
-```
-SET_PIN PIN=heater_enable VALUE=1
-```
-
-If the tool still sits at ambient, send `SET_PIN PIN=heater_enable VALUE=0`
-instead: the enable may be active low. Record the settled `heater power`, the
-thermistor reading and which level, if either, made the heater rise.
-
-Expected on a board that gates its heater bank: one of the two levels makes the
-tool heat and the other stops it, and that makes this a real gap in the package,
-because the shipped configs never set PB12 and neither does the vendor example
-config. If neither level heats, PB12 is not the enable on your revision and the
-fault is in the channel instead - stop and send 2.1 to 2.5 as the evidence.
-
-Starting at `value: 0` with `shutdown_value: 0` is deliberate: a Klipper shutdown
-must never leave eight heater outputs enabled. Do not paste this section into a
-shared config, or report it as a fix - it is a local probe of one board until a
-report confirms it, and only then does it become a settings change in a new
-tagged build.
+So a heat from 2.1 that rises is the whole check. If your board prints the
+caption and a heater does not rise, ask Pulsar3D which revision ties the heater
+bank to PB12 before you add any pin, and send 2.1 to 2.5 as the evidence. Do not
+add an `[output_pin]` for it: that would switch an undocumented net.
 
 ### If the peak is above 5 A
 
@@ -185,11 +160,16 @@ scheduler budgets with.
 | 5-6 A | around 60-72 W each | `variable_heater_watts` set to the real rating, and `variable_max_ramping: 1` so one heats at a time; re-run 2.1 to confirm one alone stays under 5 A |
 | one heater alone over 5 A, or the fuse blows with one heating | the cartridge is beyond the 120 W this build's fuse assumes | stop, do not print, report the rating and the reading |
 
+The published limits are 100 W per heater channel, a 5 A shared heater fuse
+(~120 W at 24 V) and 20.5 A total board input, in the [Hardware
+Reference](https://github.com/Pulsar3D-Official/Hydra/blob/main/Hardware%20Reference.md).
 A larger fuse is not something this package can answer with: the fuse protects
 the shared heater feed and the settings are written for a 5 A one. If your machine
 needs more, that is your hardware decision and a settings change that has to come
 back into the repository as a new tagged build - say so in the report and keep the
-machine offline until it does.
+machine offline until it does. The four Mellow Fly Micro 4 boards in
+[the board set](../board-sets/mellow-micro4-x4/README.md) put two hotends on each
+board, which lifts the shared-heater limit.
 
 ## Stage 3 - Latch and docks, cold
 
@@ -322,18 +302,19 @@ supervised. Expected: no failures, no drift in dock position, no loosening.
 **6.2 Optional overnight run.** 200-500 changes. Upstream validated 2000 on the
 mechanism; anything you find here is more useful than a number.
 
-## Unload / latch threshold (still open)
+## Unload and latch, against the published values
 
-`UNLOAD_FILAMENT` defaults to a staged retract (2.5 mm steps with a 0.5 mm reset,
-40-59 mm total) because a single continuous pull past ~3 mm trips the one-way
-bearing and opens the gear clamp. Verify that on the machine: with a tool
-mounted, retract 5, 10, 20 and 40 mm in one move and record where the clamp
-releases.
+Upstream publishes the numbers in its Klipper example: `extruder_open_dist: 5`,
+`extruder_close_dist: 6` and `push_distance: 1`
+([toolhead.cfg](https://github.com/dumplinglab/YUDX-tool-changer/blob/main/Gcode/Klipper/toolhead.cfg)).
+The shipped defaults here are the same three values, so there is nothing to tune
+before the first change.
 
-Expected with the current design: it releases on the first 5 mm pull, which is
-already past the ~3 mm lock point; record the measured distance. A staged step
-plus its reset must stay below it, so the measurement sets the safe step size in
-`UNLOAD_FILAMENT`.
+`UNLOAD_FILAMENT` still uses a staged retract (2.5 mm steps with a 0.5 mm reset,
+40-59 mm total), because a single continuous pull past ~3 mm trips the one-way
+bearing and opens the gear clamp. Confirm the lock point on your unit: with a
+tool mounted, retract 5, 10, 20 and 40 mm in one move and record where the clamp
+releases. A staged step plus its reset must stay below that distance.
 
 ## What to post back
 
