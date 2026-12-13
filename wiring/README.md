@@ -57,7 +57,7 @@ other with no pin edit:
 | Carriage board | Firmware | What differs |
 |---|---|---|
 | **Mellow Fly Lite CAN** | RP2040, CAN, 16 KiB bootloader, RX 1 / TX 0, 1 Mbps | the board this package's pin table was written for |
-| **Mellow Fly Tool-Lite CAN** | RP2040, CAN, 16 KiB bootloader, RX 1 / TX 0, 1 Mbps | same seven pins; adds an onboard LIS2DW accelerometer, a BLTouch servo header on `io7`, a 24 V probe input on `io19`, and a motor socket per driver |
+| **Mellow Fly Tool-Lite CAN** | RP2040, CAN, 16 KiB bootloader, RX 1 / TX 0, 1 Mbps | the **whole** map is the same: fans `io13`/`io14`, probe on the BLTouch header `io22`, 24 V probe input `io19`, servo `io7`, endstops `io16`/`io17`/`io20`, LIS2DW on 9/10/11/8, heater `io6`, thermistor `io28`. The board differs, not the pins: XT30(2+2) feed rated 15 A, a 10 A heater port, PT1000 as well as NTC |
 | **Nothing - direct umbilical** | no toolhead firmware | the seven signals are printer mainboard pins |
 
 The seven pins on both boards: probe `gpio22`, part fan `gpio13`, hotend fan
