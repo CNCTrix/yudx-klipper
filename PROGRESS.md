@@ -260,6 +260,8 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   what it does. It is terminology only; deeper pages are linked.
 - Kept on purpose: the fixture folders in `Virtual Testing/examples/` with their
   `SOURCES.md` provenance, and the `docs/references.md` product link.
+- `CHANGELOG.md` R116 records the menu removal, what replaced it and the two
+  commands that change, so a user on an older command is not surprised.
 - 127 tests pass. Link and anchor check: 0 problems. A sample build
   (`--printer "my frame"`, Tool-Lite) wrote 17 files and put the name on the
   sheet.

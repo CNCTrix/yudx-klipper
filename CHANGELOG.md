@@ -134,6 +134,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R113 | 2026-12-07 | this entry | The wizard's prompts appear when they are printed instead of waiting for an answer, so a first-time run does not look like a blank terminal |
 | R114 | 2026-12-07 | this entry | The wizard asks which mainboard you have and fills the seven changer pins from `machines/boards.json`, so a prebuilt Voron with an Octopus finishes with no placeholders left to type |
 | R115 | 2026-12-07 | this entry | A USB board's ID blank is named for the bus it is on: build C asks for `__HYDRA_USB_ID__` and the `ls /dev/serial/by-id/` steps instead of a CAN UUID and `canbus_query.py can0` |
+| R116 | 2026-12-13 | `10414f2`, this entry | The `--printer` menu is removed: the machine shape comes from `--kinematics` and `--dock-style`, `--list-printers` stops working, and preset names are labels only |
 
 ---
 
@@ -2439,3 +2440,33 @@ have their own `ls /dev/serial/by-id/` help. The file `mcu/usb.cfg.example` and
 `docs/verify.md` already used those names, so the generator now matches them.
 `test_an_id_blank_names_the_bus_its_board_is_on` covers builds B, C and D. 126
 unit tests pass. Not verified: hardware.
+
+## R116 — The `--printer` menu is removed (`configure.py`, 2026-12-13)
+
+`machines/printers.json` held a menu of machine shapes, and `--printer 1` to `5`
+picked one. The repository now stores no machine at all. The shape of a machine
+comes from four flags, so any printer can be built without adding it here.
+
+| Old command | What to run now |
+|---|---|
+| `--printer 1` … `--printer 5` | `--kinematics corexy\|monolith --dock-style gantry\|fixed` |
+| `--printer voron-24`, or any preset name | `--kinematics corexy --dock-style gantry` |
+| `--printer 0` | the same four flags; this is the only way in now |
+| `--list-printers` | nothing: every flag is in `--help` |
+
+**These commands stop working:**
+
+- `--list-printers` exits with `error: unrecognized arguments: --list-printers`.
+- `--printer 1` to `5`, and preset names such as `voron-24` or `corexy-gantry`,
+  no longer choose the motion or the dock mount. They are accepted as a name on
+  `BUILD_SHEET.txt` and select nothing. The dock mount falls back to
+  `frame_front_top`, so an old command needs `--dock-style gantry` or
+  `--dock-mount flying_gantry` to get the result it used to have.
+
+`--printer NAME` stays for a label only: the name appears in the run summary and
+on `BUILD_SHEET.txt`. The new `docs/glossary.md` explains every board, section,
+file, command and setting in one place.
+
+`test_the_printer_flag_is_only_a_name` and `test_there_is_no_printer_menu` cover
+the new behaviour; the menu tests are gone. 127 unit tests pass. Not verified:
+hardware.
