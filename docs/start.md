@@ -7,25 +7,25 @@ python configure.py --list-printers
 ```
 
 ```text
-Prebuilt printers - motion, dock side and mount come with the name:
-  1  Voron 2.4 / Formbot 2.4 kit (CoreXY, docks on the gantry)
-  2  Voron Trident (CoreXY, fixed gantry, moving bed)
-  3  Sovol SV08 (CoreXY, docks on the gantry)
-  4  Monolith gantry on a V2.4 frame (flying gantry)
-  5  Monolith gantry on a Trident frame (fixed gantry, moving bed)
+Prebuilt printers - motion, dock side and mount come with the shape:
+  1  CoreXY, docks on the flying gantry
+  2  CoreXY, fixed gantry and a bed that moves in Z
+  3  Monolith gantry, docks on the flying gantry
+  4  Monolith gantry, fixed gantry and a bed that moves in Z
   0  New build - you provide the parts (type, size, wiring)
 ```
 
-The three named machines are shortcuts for owners of that printer. They are not
-required and they are not the supported list: no printer is preferred. `0` plus
-the four questions below fits any frame, and `--printer "Any name"` works too.
+No printer brand is named here, because the shape is what matters and the frames
+are many. Pick the row that matches your machine, whether you bought it or built
+it. `0` plus the four questions below fits any other frame, and
+`--printer "Any name"` works too.
 
 ## Prebuilt: one number
 
-**Prebuilt printer.** If the menu lists your machine, `--printer 1` (or its name,
-for example `--printer voron-24`) is the whole machine question. The name decides
-the motion, which side of the frame the docks hang on and the dock mount, so
-nothing else is asked about the frame. If your printer is not listed, use
+**Prebuilt printer.** If one row describes your machine, `--printer 1` (or its
+name, for example `--printer corexy-gantry`) is the whole machine question. The
+row decides the motion, which side of the frame the docks hang on and the dock
+mount, so nothing else is asked about the frame. If no row fits, use
 `--printer 0` below; that is the normal way in.
 
 ```bash
@@ -137,15 +137,14 @@ Then, in this order
 Converting an existing printer is the same command plus the conversion pass on its
 own config, which is the section after this one.
 
-### The menu is five names, not a list of supported printers
+### The menu asks for a shape, not a brand
 
 | # | Machine | Motion | Docks |
 |---|---|---|---|
-| 1 | Voron 2.4 / Formbot 2.4 kit | corexy | ride the flying gantry, no dock height |
-| 2 | Voron Trident | corexy | fixed gantry, bed moves in Z, dock height absolute |
-| 3 | Sovol SV08 | corexy | ride the flying gantry, no dock height |
-| 4 | Monolith gantry on a V2.4 frame | monolith | ride the flying gantry, no dock height |
-| 5 | Monolith gantry on a Trident frame | monolith | fixed gantry, bed moves in Z, dock height absolute |
+| 1 | CoreXY, docks on the flying gantry | corexy | ride the flying gantry, no dock height |
+| 2 | CoreXY, fixed gantry and a bed that moves in Z | corexy | fixed gantry, bed moves in Z, dock height absolute |
+| 3 | Monolith gantry, docks on the flying gantry | monolith | ride the flying gantry, no dock height |
+| 4 | Monolith gantry, fixed gantry and a bed that moves in Z | monolith | fixed gantry, bed moves in Z, dock height absolute |
 
 Everything else is `--printer 0` and the four flags above, which is the normal way
 in. The four combinations keep keys of their own (`corexy-gantry`, `corexy-fixed`,

@@ -41,13 +41,5 @@
     },
     "notes": "FAN2 and the 12/24 V RGB headers can serve as extra fans. The extruder and probe pins still have to be typed from the board: this repository has no verified pin names for them.",
     "role": "mainboard"
-  },
-  "sovol_sv08": {
-    "label": "Sovol SV08 mainboard (as shipped, before the changer)",
-    "fans": 2,
-    "source": "Virtual Testing/examples/sv08: the stock toolhead sits on extra_mcu, so the fans and extruder there are not mainboard pins; the mainboard fan header is what is left.",
-    "pins": {},
-    "notes": "Listed so --list-mainboards can say so: this machine's changer pins come from its own config once the extra_mcu board is removed, or from a carriage board. Nothing to fill from a table.",
-    "role": "mainboard"
   }
 }

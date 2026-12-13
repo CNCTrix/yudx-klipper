@@ -442,7 +442,7 @@ says what it changed. Four things belong to that vendor's fork, not Klipper:
 |---|---|
 | `[output_pin main_led]` `cycle_time: 5` | mainline caps `cycle_time` at 3.0 |
 | `max_accel_to_decel` in `[printer]` | removed from Klipper in 2022; use `minimum_cruise_ratio` |
-| `[z_offset_calibration]` | a Sovol plugin, not a Klipper section |
+| `[z_offset_calibration]` | a vendor plugin, not a Klipper section |
 | `[include get_ip.cfg]` | defines `[gcode_shell_command]`, a Moonraker plugin |
 
 The stock toolhead MCU `extra_mcu` and the sections that used it (`[adxl345]`,

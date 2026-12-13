@@ -39,7 +39,7 @@ EXTRA_TARGETS = {
 
 # The YUDX defines its own [extruder], so the donor's extruder driver block
 # goes with it. That block often sits on the mainboard, where no pin names the
-# removed board, so it used to survive: a Voron 2.4 conversion kept a
+# removed board, so it used to survive: an early conversion kept a
 # [tmc2209 extruder] whose run_current belonged to the old motor. The YUDX
 # block is in tool_0.cfg, commented until the builder sets a pin and current.
 STOCK_EXTRUDER_DRIVER = re.compile(r"^tmc\d{3,4}\s+extruder\d*$")
@@ -58,7 +58,7 @@ MOTION = re.compile(
     r"^(?:stepper[ _]|carriage[ _]|tmc2209\s+stepper[ _]|extruder_stepper)")
 
 # A motion section only loses an axis when the removed board carried one of
-# these. The Formbot kits put the X endstop on the EBB and the driver on the
+# these. Some kits put the X endstop on the EBB and the driver on the
 # mainboard, so deleting [stepper_x] there would drop an axis that still works.
 DRIVER_PINS = ("step_pin", "dir_pin", "enable_pin")
 

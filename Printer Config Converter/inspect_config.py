@@ -31,7 +31,7 @@ import convert_config as cc
 
 # Same rule as the converter, imported rather than copied: it decides both the
 # refusal and the inventory verdict, and the two drifting apart is how a real
-# Voron 2.4 lost its [stepper_x].
+# kit config lost its [stepper_x].
 MOTION = cc.MOTION
 GENERIC_XY = re.compile(r"^stepper\s+([ab])(\d+)$")
 INCLUDE = re.compile(r"^\s*\[include\s+([^\]]+)\]", re.IGNORECASE)
@@ -365,7 +365,7 @@ def analyse(source):
         # has to say so: a mainboard wired hotend is still replaced.
         reasons.setdefault(name, "the changer defines it")
     # A motion section is only at risk when the removed board carried its driver.
-    # The Formbot kits keep step/dir/enable on the mainboard and put only the X
+    # Some kits keep step/dir/enable on the mainboard and put only the X
     # endstop on the EBB, and deleting [stepper_x] there would drop a live axis.
     relocations = []
     for name in list(reasons):

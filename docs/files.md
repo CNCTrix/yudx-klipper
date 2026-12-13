@@ -8,7 +8,7 @@ yudx-klipper/
 ├── CHANGELOG.md              every revision, in order
 ├── CHANGELOG-archive.md      revisions R1-R22 in full
 ├── configure.py              writes a filled-in copy of toolchanger/ for one printer
-├── machines/printers.json    machine profiles: two motions x two dock styles, plus shortcuts
+├── machines/printers.json    machine shapes: two motions x two dock styles, plus a new build
 ├── printer_snippet.cfg       the lines to add to printer.cfg
 ├── toolchanger/              ← include with: [include toolchanger/*.cfg]
 │   ├── 00_config.cfg         MCUs, save_variables, shared config, dock row
@@ -102,9 +102,9 @@ you left. `--dock-mount` is `frame_front_top` (front of the frame, near the top)
 profile or flag sets it, or `fixed_gantry` or `flying_gantry`; `--dock-z` is used only by the
 two frame-mounted options. `--printer` takes a profile from `machines/printers.json` and defaults to
 `custom`: two motions (`corexy`, `monolith`) times two dock styles (`gantry`,
-docks ride the Z-moving gantry; `fixed`, fixed gantry with a moving Z bed), a
-few named shortcuts, and `custom` itself. The shortcuts are samples, not a
-list of supported printers. A profile only
+docks ride the Z-moving gantry; `fixed`, fixed gantry with a moving Z bed), and
+`custom` itself. No printer brand is named: a shape fits whatever frame has it.
+A profile only
 pre-fills the dock mount and style; an explicit `--dock-mount` wins, including
 `frame_front_top` for docks on the front extrusion. With `--printer custom`,
 any frame, kit modification or conversion describes itself without an entry:

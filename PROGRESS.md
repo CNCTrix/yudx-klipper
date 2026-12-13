@@ -241,6 +241,30 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - Link and anchor check: 0 problems. 132 unit tests pass. CI runs the renamed
   board-set script, so a wrong path fails the push.
 
+## 2026-12-13 no printer or mainboard is named as the assumed one
+
+- User direction: all pages and files must reflect the prebuilt-or-new-build
+  wording, not one machine. Done in the code as well as the pages.
+- `machines/printers.json`: the five named machines are gone. Four shapes remain
+  and carry `prebuilt: true` (CoreXY or Monolith x flying or fixed gantry), plus
+  `custom`. `--list-printers` prints 1-4 and 0, and `--printer 1` still answers
+  the whole machine question. `--printer voron-24` is no longer a key: it is
+  read as a typed name and becomes a new build, as any unknown name does.
+- `machines/boards.json`: the `sovol_sv08` entry is removed, because it was a
+  printer with no pins. The two mainboard tables stay: a user names the board
+  they own, and that is what fills the pins.
+- `--help`, the wizard text, the gap hints and the workflow messages no longer
+  cite a machine. `configure.py` examples use `corexy-gantry` and the Tool-Lite.
+- Page and comment changes: `docs/start.md` (menu, table 4 rows, sections),
+  `docs/files.md`, `board-sets/mellow-micro4-x4/README.md` ("vendor plugin"),
+  `toolchanger/08_compat.cfg` comment, `Virtual Testing/printer.cfg`,
+  `yudx.test`, both converter modules. Tests renamed to kit/prebuilt wording.
+- Kept on purpose: the fixture folders in `Virtual Testing/examples/` and their
+  `SOURCES.md` provenance, the `docs/references.md` product link, and the
+  `btt_octopus` / `spider_v2_2` pin tables.
+- 132 unit tests pass. Link and anchor check: 0 problems. CI runs the board-set
+  check and the pin-table check under the new names.
+
 ## Exact next step
 
 Virtual Test 1 and the SV08 Test 3 both pass for the Micro 4 board set. Open: the

@@ -69,11 +69,11 @@ jobs:
             exit 1
           fi
           grep -q "enable_pin: !PD4" /tmp/table/tool_0.cfg || {
-            echo "::error::the Octopus enable pin was not applied"
+            echo "::error::the board table's enable pin was not applied"
             exit 1
           }
           grep -q "^pin: \^PB7" /tmp/table/00_config.cfg || {
-            echo "::error::the Octopus probe pin was not applied"
+            echo "::error::the board table's probe pin was not applied"
             exit 1
           }
 

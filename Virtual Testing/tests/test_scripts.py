@@ -225,7 +225,7 @@ class ConfigureTests(unittest.TestCase):
             configure.main(["--out", str(out), "--printer", "1",
                             "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
-        self.assertIn("printer: Voron 2.4", sheet)
+        self.assertIn("printer: CoreXY, docks on the flying gantry", sheet)
         self.assertIn("dock mount: flying_gantry", sheet)
 
     def test_zero_is_a_new_build(self):
@@ -311,7 +311,7 @@ class ConfigureTests(unittest.TestCase):
 
     def test_out_is_required_unless_listing(self):
         with self.assertRaises(SystemExit) as caught:
-            configure.main(["--printer", "voron-24"])
+            configure.main(["--printer", "corexy-gantry"])
         self.assertNotEqual(caught.exception.code, 0)
 
     def test_catalogue_is_loaded_from_the_json_file(self):
@@ -325,7 +325,7 @@ class ConfigureTests(unittest.TestCase):
     def test_printer_preset_sets_the_dock_mount(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "trident"
-            configure.main(["--out", str(out), "--printer", "voron-trident",
+            configure.main(["--out", str(out), "--printer", "corexy-fixed",
                             "--interface", "direct", "--hydra", HYDRA_ID])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
         self.assertIn("variable_dock_mount:              'fixed_gantry'", config)
@@ -333,7 +333,7 @@ class ConfigureTests(unittest.TestCase):
     def test_explicit_mount_wins_over_the_preset(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "trident"
-            configure.main(["--out", str(out), "--printer", "voron-trident",
+            configure.main(["--out", str(out), "--printer", "corexy-fixed",
                             "--dock-mount", "frame_front_top",
                             "--interface", "direct", "--hydra", HYDRA_ID])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
@@ -465,7 +465,7 @@ class ConfigureTests(unittest.TestCase):
             self.assertIn(name, ours, name)
 
     def test_a_stock_extruder_driver_goes_with_the_extruder(self):
-        # Voron 2.4: [extruder] and [tmc2209 extruder] are both on the
+        # Kit config: [extruder] and [tmc2209 extruder] are both on the
         # mainboard, so no pin names the removed board and the driver block
         # used to survive with the old motor's current.
         text = ("[mcu]\nserial: /dev/serial/by-id/x\n\n[extruder]\n"
@@ -479,7 +479,7 @@ class ConfigureTests(unittest.TestCase):
         self.assertTrue(any("stock extruder" in line for line in report))
 
     def test_an_accelerometer_takes_its_resonance_tester_with_it(self):
-        # SV08: the ADXL is on the stock toolhead MCU and [resonance_tester]
+        # Prebuilt config: the ADXL is on the stock toolhead MCU and [resonance_tester]
         # has no pin of its own, so it used to be left pointing at nothing.
         text = ("[mcu]\nserial: /dev/serial/by-id/x\n\n[mcu extra_mcu]\n"
                 "canbus_uuid: abc\n\n[adxl345]\ncs_pin: extra_mcu:PB12\n\n"
@@ -505,7 +505,7 @@ class ConfigureTests(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertTrue(warnings)
 
-    def test_a_converted_voron_2_4_has_no_orphan_extruder_driver(self):
+    def test_a_converted_kit_config_has_no_orphan_extruder_driver(self):
         source = ROOT / "Virtual Testing" / "examples" / "voron2_octopus"
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "copy"
@@ -520,7 +520,7 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("[tmc2209 stepper_z]", live)
         self.assertIn("Removed", report)
 
-    def test_a_converted_sv08_loses_the_toolhead_accelerometer_chain(self):
+    def test_a_converted_prebuilt_config_loses_the_toolhead_accelerometer_chain(self):
         source = ROOT / "Virtual Testing" / "examples" / "sv08"
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "copy"
@@ -613,7 +613,7 @@ class ConfigureTests(unittest.TestCase):
             finally:
                 sys.stdin = real
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
-        self.assertIn("printer: Voron Trident", sheet)
+        self.assertIn("printer: CoreXY, fixed gantry", sheet)
         self.assertIn("dock mount: fixed_gantry", sheet)
         self.assertEqual(fake.lines, [])
 
@@ -659,12 +659,12 @@ class ConfigureTests(unittest.TestCase):
                     self.assertIn("the Hydra's USB device path", sheet, build)
 
     def test_the_wizard_fills_the_pins_from_your_mainboard(self):
-        """A Voron 2.4 and its Octopus: one question, then nothing to type."""
+        """A listed shape and a board with a table: two answers, nothing typed."""
         answers = ["1", "btt_octopus", "a", HYDRA_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         buffer = io.StringIO()
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "voron"
+            out = Path(tmp) / "shape"
             real = sys.stdin
             sys.stdin = fake
             try:
@@ -1104,7 +1104,7 @@ class ConverterGuardTests(unittest.TestCase):
     """The converter must never quietly delete a motor."""
 
     def test_an_endstop_on_the_toolhead_board_keeps_the_stepper(self):
-        # Formbot's Voron 2.4 and Trident: the X driver is on the mainboard and
+        # Kit configs: the X driver is on the mainboard and
         # only the endstop is on the EBB. Dropping [stepper_x] would lose a live
         # axis, so the section stays and the endstop asks for a new home.
         with tempfile.TemporaryDirectory() as tmp:
@@ -1297,7 +1297,7 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("Y: the row spans", sheet)
 
     def test_a_commented_position_max_can_be_supplied(self):
-        # Every stock Voron file lists 250/300/350 and comments all three out.
+        # The stock kit files list 250/300/350 and comment all three out.
         with tempfile.TemporaryDirectory() as tmp:
             bundle = Path(tmp) / "machine.json"
             bundle.write_text('{"kinematics": "corexy", "dock_style": "gantry", '

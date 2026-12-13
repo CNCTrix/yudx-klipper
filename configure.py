@@ -156,7 +156,7 @@ BOARDS = load_boards()
 def board_key(name):
     """The table key for a board the builder names, however they write it.
 
-    `--mainboard "BTT Octopus"`, `btt-octopus` and `BTT_OCTOPUS` are one board.
+    `--mainboard "Mellow TOOL-LITE"`, `tool-lite` and `TOOL_LITE` are one board.
     A name that is not in the table is not an error: it only means no pins come
     from a table, and the run says so.
     """
@@ -218,12 +218,12 @@ def print_machines():
     print("Machines in {}".format(MACHINES_PATH.relative_to(
         Path(__file__).resolve().parent)))
     print("")
-    print("Prebuilt printers - motion, dock side and mount come with the name:")
+    print("Prebuilt printers - motion, dock side and mount come with the shape:")
     print(build_menu())
     print("")
-    print("Answer with the number or the name:")
-    print("  --printer 1                 Voron 2.4, docks on the gantry")
-    print("  --printer voron-trident     the same machine by name")
+    print("Answer with the number or the shape's name:")
+    print("  --printer 1                 {}".format(PREBUILT[0][1]["label"]))
+    print("  --printer {:<17} a shape by name".format(PREBUILT[-1][0] + " "))
     print("  --printer 0                 new build, described by the flags below")
     print("")
     print("A new build states the parts you have: --xy-drive ab|awd,")
@@ -626,16 +626,16 @@ GAP_HELP = {
     "dock style": (
         "which part moves in Z decides where the docks live",
         "look at the printer: does the whole gantry climb on four Z motors "
-        "([quad_gantry_level], Voron 2.4 class) -> --dock-style gantry; does the "
-        "bed rise while the gantry stays put ([z_tilt], Trident class) -> "
+        "([quad_gantry_level], a flying-gantry kit) -> --dock-style gantry; does "
+        "the bed rise while the gantry stays put ([z_tilt], a fixed-gantry kit) -> "
         "--dock-style fixed. A config with neither section cannot say, so pass it "
         "yourself",
         "docs/interfaces.md, 'Docks'",
     ),
     "travel": (
         "the dock row has to fit inside the machine's X and Y travel",
-        "vendor configs comment out every position_max (a Voron ships 250, 300 "
-        "and 350 on one line), so read the size of your machine, or jog the "
+        "stock configs often comment out every position_max (one file ships "
+        "250, 300 and 350 on one line), so read the size of your machine, or jog the "
         "carriage to both ends and read the difference, then pass --travel-x and "
         "--travel-y in mm",
         "docs/bring-your-own-config.md, 'When the intake stops, and why'",
@@ -1287,7 +1287,8 @@ def run_wizard(args):
     args.board_unknown = bool(args.mainboard) and args.mainboard not in BOARDS
     # The board decides what the default answer to the wiring question is: the
     # changer's own pins sit on a mainboard (build A) or on the carriage board
-    # (build B), so Enter twice on a Voron and its Octopus is a finished copy.
+    # (build B), so Enter twice on a listed shape and a table board is a
+    # finished copy.
     default_build = args.build or (
         "a" if (BOARDS.get(args.mainboard) or {}).get("role") == "mainboard"
         else "b")
@@ -1365,8 +1366,8 @@ def main(argv=None):
                         help="Y of the T0 dock centre (default 0)")
     parser.add_argument("--printer", default="custom", metavar="NUMBER|NAME",
                         help="which machine you have: a number from the menu "
-                             "(--list-printers), a prebuilt name such as "
-                             "custom, or 0 for a new build. A name that is not "
+                             "(--list-printers), a shape name such as "
+                             "corexy-gantry, or 0 for a new build. A name that is not "
                              "in the menu is a new build too, described by "
                              "--xy-drive, --kinematics, --dock-style and --size")
     parser.add_argument("--list-printers", action="store_true",
@@ -1438,7 +1439,7 @@ def main(argv=None):
     parser.add_argument("--wizard", action="store_true",
                         help="ask the build questions on this terminal, then run")
     parser.add_argument("--travel-x", type=float, metavar="MM",
-                        help="X travel in mm. Stock Voron configs comment out every "
+                        help="X travel in mm. Stock configs often comment out every "
                              "position_max, so without this the dock-row fit is skipped")
     parser.add_argument("--travel-y", type=float, metavar="MM",
                         help="Y travel in mm, for the same reason as --travel-x")
@@ -1555,7 +1556,7 @@ def main(argv=None):
                     ", ".join(boards) if boards
                     else "pins name a board defined elsewhere"))
 
-    # Stock Voron files list 250/300/350 and comment all three out, so the fit
+    # Stock kit files list 250/300/350 and comment all three out, so the fit
     # check has nothing to read; the builder can state the size instead.
     for axis in ("x", "y"):
         given = getattr(args, "travel_" + axis, None)

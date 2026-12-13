@@ -4,7 +4,7 @@
 #   ~/klippy-env/bin/python scripts/test_klippy.py \
 #       -d <repo>/Virtual Testing/dict <repo>/Virtual Testing/yudx.test -v
 #
-# The first dictionary is the default [mcu] (SV08 mainboard, STM32F103).
+# The first dictionary is the default [mcu] (prebuilt mainboard, STM32F103).
 # The named dictionaries are [mcu Hydra] and [mcu toolhead].
 
 DICTIONARY stm32f103.dict Hydra=stm32f446.dict toolhead=rp2040.dict
