@@ -123,9 +123,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 - The Micro 4 wiring diagram (13 Dec) confirmed every other pin in the folder:
   heater 20/21, thermistor 28/29, fan 16/17, `FAN2` always on, RGB 11, laser 10,
   `120Ω` jumper by `BOOT`, CAN L/H on the edge, endstop ports on 12/13/14/15. It
-  also showed that Mellow's own two tables disagree on the probe pair (18 as
-  probe or 19 as probe), so the folder tells the tester to start at `gpio18`
-  and check with `QUERY_PROBE`.
+  also showed that Mellow's own two tables disagree on the probe pair. The
+  Tool-Lite Broad Pin diagram settled it the same day: `io22` is the BLTouch
+  probe signal, and `io19` sits on a separate 24 V `Probe` header.
 - Mellow's Micro 4 flash page (screenshots, 13 Dec) gives the CAN bridge build:
   RP2040, 16 KiB offset, interface "USB to CAN bus bridge", CAN RX `4`, CAN TX
   `5`, 1 Mbps, step-on-both-edges, GPIO startup `Not set`. The Tool-Lite is RX
@@ -136,6 +136,11 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   carries: Type-C data cable, double-click reset for Katapult mode (blinking
   LED), `sudo systemctl stop klipper` first, `make -j4` to `out/klipper.bin`, and
   the four failure messages worth knowing. None of it has been run here.
+- Tool-Lite Broad Pin and flash pages (13 Dec) also give: probe `io22` (3.3 V,
+  BLTouch header), servo `io7`, 24 V probe header `io19`, endstops io16/17/20,
+  fans io13/io14, LIS2DW 9/10/11/8; the `120Ω` cap sits by the CAN terminal;
+  Katapult and Klipper share one CAN ID, so a UUID is not re-scanned after
+  flashing. The folder now uses `io22` again, which matches `wiring/README.md`.
 
 ## Exact next step
 

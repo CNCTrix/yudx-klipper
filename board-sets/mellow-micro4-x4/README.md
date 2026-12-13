@@ -107,15 +107,24 @@ Tool-Lite.
 - A UUID that is already in `printer.cfg` does not appear in a search. Configure
   one board at a time, or comment its line out, restart Klipper, power-cycle and
   search again.
+- Katapult and Klipper on one board share the **same** CAN ID. A UUID you read
+  with the board still in Katapult mode stays valid after Klipper is on it, so
+  you do not scan twice.
+- The search reports the state: `Application: Klipper` means ready to use,
+  `Application: CanBoot` (or Katapult) means the board is waiting for firmware
+  and its LED is blinking, and `Total 0 uuids found` means no board answered —
+  check the rate, the wiring, and whether Klipper already holds the ID.
 - Power each board from the 24 V busbar before you search for it. A board on USB
   power alone may not answer.
+- Search and flash while the printer is **not** printing.
 - One line, not a star. Chain the four rear boards in order, then the umbilical
   to the Tool-Lite at the far end.
 - 120 Ω **on** at the two physical ends only: the source, and the Tool-Lite.
   On the Tool-Lite it is a 2-pin header with a **jumper cap**, not a DIP switch:
-  the cap connects the resistor, taking it off disconnects it. On the Micro 4 it
-  is the 2-pin header marked `120Ω`, next to the `BOOT` button. Power off before
-  you move either one. **Off** on all four Micro 4 boards.
+  the cap connects the resistor, taking it off disconnects it. It sits next to
+  the CAN terminal at the top-left of the board. On the Micro 4 it is the 2-pin
+  header marked `120Ω`, next to the `BOOT` button. Power off before you move
+  either one. **Off** on all four Micro 4 boards.
 - Power-off check across CAN H and CAN L with everything connected: about
   **60 Ω**. One 120 Ω reads 120 Ω; three or more read below 60 Ω.
 - Run power to each board from the busbar. Do not carry 24 V through the CAN
@@ -211,14 +220,17 @@ Four failures cover almost everything:
 | `Device is not Katapult, exiting` | the board left Katapult | double-click reset and retry |
 | Flash is fine but Klipper cannot connect | wrong firmware type, or the `[mcu]` line still holds the old UUID | check the type, then the UUID |
 
+The board's LED lights when the new firmware starts. That is the first sign the
+flash worked, before you touch `printer.cfg`.
+
 The last one matters with four boards on one bus: **only the board wired to the
 host takes the bridge file.** A bridge file on a board in the middle of the bus,
 or a plain file on the host board, gives exactly that error.
 
 ## Toolhead: Fly Tool-Lite CAN
 
-These are the vendor pins. They match what `wiring/README.md` already documents
-for the Fly Lite, except for the probe pin, which is called out below.
+These are the vendor pins, and they match what `wiring/README.md` already
+documents for the Fly Lite.
 
 | Function | Pin | Section |
 |---|---|---|
@@ -228,26 +240,31 @@ for the Fly Lite, except for the probe pin, which is called out below.
 | E-MOT `UART` | `gpio25` | `uart_pin` in `[tmc2209 extruder]` |
 | `FAN0`, part cooling | `gpio13` | `[fan]` |
 | `FAN1`, heat break | `gpio14` | `[fan_generic hotend_fan]` |
-| Probe input | `gpio18`, or `gpio19` | `[probe]`, NC switch, `^`, no `!`; both sit on the BLTouch header |
-| `HV-IN` input | `gpio22` | not for a bare switch; it is the high-voltage input |
+| Probe input, BLTouch header | `gpio22` | `[probe]`, NC switch, `^`, no `!` |
+| BLTouch servo | `gpio7` | not used here |
+| `Probe` header | `gpio19` | powered sensor input; that header also carries 24 V |
 
-This pair is the one place Mellow's pages disagree. The BL-Touch table names
-`gpio18` as the **probe signal** and `gpio19` as the **servo**; the summary table
-calls `gpio19` the probe input. The board's own wiring diagram shows one 5-pin
-BLTouch header holding both: `GPIO18`, `GND`, `GPIO19`, `5 V`, `GND`. So both
-work as a plain input; only one is the intended probe pin.
+The board has two probe headers, and which one you use matters:
 
-Do this at commissioning:
+- **`Probe/servo/BLTOUCH`** — `GND`, `5 V`, `io7` (servo), `GND`, `io22` (probe
+  signal). This is the ordinary 3.3 V input, the one a BLTouch uses.
+- **`Probe`** — `24 V`, `io19`, `GND`. This one carries 24 V, for a powered
+  sensor such as a PL08N.
 
-1. Set `[probe] pin: ^toolhead:gpio18` and run `QUERY_PROBE`.
-2. Press the switch by hand. The state must change.
-3. If it does not, move the wire to `gpio19` and repeat.
+So `io22` is the right pin, which is what the package's `wiring/README.md`
+already says. Wire the Omron D2F C + NC to `io22` and `GND`, and set:
 
-Do not use `gpio22`: Mellow calls it the high-voltage input, and it has a
-divider in front of it.
+```ini
+[probe]
+pin: ^toolhead:gpio22
+```
 
-Keep the NC contact: an open wire then reads as triggered, which stops the
-machine instead of driving the nozzle into the bed.
+Keep the NC contact. The pin is low at rest, so the probe reads triggered only
+when the nozzle touches the bed. An open wire reads triggered too, which stops
+the machine instead of driving the nozzle down.
+
+Press the switch by hand after the first start and confirm with `QUERY_PROBE`
+before the first `G28`.
 
 The Tool-Lite's own heater (`gpio6`) and thermistor (`gpio28`) stay unused,
 because every hotend is heated from its rear board. Do not configure them twice.
