@@ -1002,6 +1002,14 @@ step_pin: toolhead:gpio9
         self.assertEqual(data["dock_style"], "gantry")
         self.assertEqual(data["z_motors"], 1)
 
+    def test_a_missing_include_stops_the_report(self):
+        # An include can hold the macro, probe or driver section this run would
+        # otherwise report as absent, so "ready" would be a guess.
+        data = self.analyse(self.AB + "\n[include macros.cfg]\n")
+        self.assertEqual(data["missing_includes"], ["macros.cfg"])
+        self.assertTrue(data["verdict"].startswith("stop: an include"))
+        self.assertIn("macros.cfg", " ".join(data["next"]))
+
     def test_a_mainboard_hotend_is_still_listed_as_replaced(self):
         data = self.analyse(
             "[mcu]\nserial: /dev/serial/by-id/x\n\n[printer]\nkinematics: corexy\n\n"
@@ -1321,6 +1329,51 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("dock mount: flying_gantry", sheet)
         self.assertNotIn("toolhead:", texts)
 
+    def generator_manifest(self, tmp, schema_version=1, **selection):
+        """A manifest shaped like the sibling generator's, in a temp folder."""
+        fields = {"printer": "flying_gantry", "xy_drive": "ab",
+                  "build_area_mm": {"x": "350", "y": "350", "z": "310"},
+                  "wiring": "direct"}
+        fields.update(selection)
+        path = Path(tmp) / "manifest.json"
+        path.write_text(json.dumps({
+            "schema_version": schema_version,
+            "generator_version": "0.1.0",
+            "selection": fields}), encoding="utf-8")
+        return path
+
+    def test_a_generator_manifest_wiring_key_is_read(self):
+        # The generator writes the wiring under selection, not under electronics.
+        # A machine with no carriage board must not be given one.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "copy"
+            configure.main(["--out", str(out), "--from-config",
+                            str(self.generator_manifest(tmp))])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+            texts = "".join(path.read_text(encoding="utf-8")
+                             for path in out.glob("*.cfg"))
+        self.assertIn("build: A", sheet)
+        self.assertIn("interface: direct", sheet)
+        self.assertNotIn("toolhead:", texts)
+
+    def test_a_generator_manifest_build_area_reaches_the_sheet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "copy"
+            configure.main(["--out", str(out), "--from-config",
+                            str(self.generator_manifest(tmp))])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("build area: 350 x 350 mm", sheet)
+
+    def test_a_manifest_schema_that_moved_is_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "copy"
+            configure.main(["--out", str(out), "--from-config",
+                            str(self.generator_manifest(tmp,
+                                                        schema_version=2))])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("manifest schema 2", sheet)
+        self.assertIn("check the machine facts", sheet)
+
     def test_an_explicit_interface_wins_over_the_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "spider"
@@ -1351,13 +1404,22 @@ class FromConfigTests(unittest.TestCase):
         self.assertNotIn("^^", texts)
         self.assertNotIn("!!", texts)
 
-    def test_a_contradicting_marker_is_refused(self):
+    def test_a_contradicting_marker_leaves_the_pin_open(self):
+        # The file writes "!" for its own driver; a pin asking for "^" describes
+        # a different part, so write nothing and keep asking for the pin.
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(SystemExit) as caught:
-                configure.main(["--out", str(Path(tmp) / "x"), "--build", "a",
-                                "--hydra", HYDRA_ID,
-                                "--pin", "E_ENABLE_PIN=^PA8"])
-        self.assertIn("already writes '!'", str(caught.exception))
+            out = Path(tmp) / "x"
+            with contextlib.redirect_stdout(io.StringIO()) as printed:
+                code = configure.main(["--out", str(out), "--build", "a",
+                                       "--hydra", HYDRA_ID,
+                                       "--pin", "E_ENABLE_PIN=^PA8"])
+            texts = "".join(path.read_text(encoding="utf-8")
+                             for path in out.glob("*.cfg"))
+        self.assertEqual(code, 2)
+        self.assertIn("E_ENABLE_PIN=^PA8", printed.getvalue())
+        self.assertIn("left open", printed.getvalue())
+        self.assertIn("__E_ENABLE_PIN__", texts)
+        self.assertNotIn("^^", texts)
 
     def test_the_build_sheet_links_the_tester_page_it_names(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -411,6 +411,10 @@ def apply_config(text, args):
 
 PIN_MARKERS = "!^~"
 
+# The manifest schema this copy reads. The generator writes schema_version
+# beside generator_version; a different number means its fields may have moved.
+MANIFEST_SCHEMA = 1
+
 
 def marker_before(text, at):
     """The !, ^ or ~ already written in front of a placeholder, if any."""
@@ -418,30 +422,47 @@ def marker_before(text, at):
     return head[-1:] if head[-1:] in PIN_MARKERS else ""
 
 
-def fill_placeholders(text, pins):
+def pin_markers(value):
+    """The !, ^ or ~ a pin value asks for, split off from the pin itself."""
+    marks = ""
+    while value[:1] and value[0] in PIN_MARKERS:
+        marks, value = marks + value[0], value[1:]
+    return marks, value
+
+
+def fill_placeholders(text, pins, notes=None):
     """Substitute the pins, without ever writing two markers on one pin.
 
     The templates already carry the markers the wiring needs: the extruder
     direction and enable are inverted, the probe has a pull-up. A pin the
-    intake recovered from the donor config brings its own marker along, so
+    intake recovered from the donor config brings its own markers along, so
     "!PA8" would land after the file's "!" and Klipper would refuse "!!PA8".
-    The same marker twice means the same thing, so keep one; two different
-    markers are a real contradiction and are refused, not guessed at.
+
+    The same markers twice mean the same thing, so one set is kept. Different
+    markers mean the part itself changed: the donor's inductive probe with "~!"
+    is not this changer's switch with "^". That cannot be settled here, so the
+    placeholder is left open and a note names the pin that would work. The run
+    then ends with that pin still asked for, instead of a wrong pin written.
     """
     for name, value in pins.items():
         token = "__{}__".format(name)
+        marks, bare = pin_markers(value)
         at = text.find(token)
         while at >= 0:
             before = marker_before(text, at)
             keep = value
-            if before and value[:1] in PIN_MARKERS:
-                if before != value[:1]:
-                    raise SystemExit(
-                        "--pin {}={}: the file already writes '{}' in front of "
-                        "this pin, so '{}' would follow it. Give the pin with "
-                        "one marker or none.".format(
-                            name, value, before, value[:1]))
-                keep = value[1:]
+            if before and marks:
+                if before != marks:
+                    if notes is not None:
+                        notes.append(
+                            "{}={}: the file writes '{}' in front of this pin "
+                            "for the changer's own part, and this pin asks for "
+                            "'{}'. The pin is left open; pass it bare "
+                            "(--pin {}={}) if that part is the one fitted."
+                            .format(name, value, before, marks, name, bare))
+                    at = text.find(token, at + len(token))
+                    continue
+                keep = bare
             text = text[:at] + keep + text[at + len(token):]
             at = text.find(token, at + len(keep))
     return text
@@ -892,19 +913,26 @@ def load_detection(path):
 def wiring_from_manifest(data):
     """The carriage wiring the manifest records: (toolhead board, Hydra bus).
 
-    The generator records it as text ("traditional cable bundle", "CAN",
-    "USB"), so read the words it uses. Unrecognised text returns None and
-    the command-line flags stay in charge.
+    Two writers put this in two places. A hand-written donor description keeps
+    the words under ``electronics`` ("traditional cable bundle", "CAN"); the
+    sibling generator puts them under ``selection`` as ``wiring`` ("direct",
+    "can", "usb") and ``connection``. Read both, or a machine with no
+    carriage board would silently be built with one. Unrecognised text
+    returns None and the command-line flags stay in charge.
     """
+    selection = data.get("selection") or {}
     electronics = data.get("electronics") or {}
-    text = str(electronics.get("toolhead_wiring") or "").lower()
+    words = (electronics.get("toolhead_wiring"), electronics.get("connection"),
+             selection.get("connection"), selection.get("wiring"))
+    text = " ".join(str(word).lower() for word in words if word)
     if not text:
-        text = str(electronics.get("connection") or "").lower()
+        return None, None
     if "can" in text:
         return "flylite", "can"
     if "usb" in text:
         return "usb", "usb"
-    if any(word in text for word in ("cable", "traditional", "direct", "none")):
+    if any(word in text for word in ("cable", "traditional", "direct", "none",
+                                     "n/a")):
         return "none", "can"
     return None, None
 
@@ -941,6 +969,20 @@ def normalise_detection(data, path):
     drive = (selection.get("xy_drive") or "ab").lower()
     board, bus = wiring_from_manifest(data)
     style, mount = style_from_manifest(selection)
+    notes = []
+    if drive == "awd":
+        notes.append("AWD: the changer removes the toolhead board, so keep both "
+                     "extra X/Y motors on the mainboard")
+    if data.get("generator_version"):
+        schema = data.get("schema_version")
+        if schema is None:
+            notes.append("the manifest does not state schema_version, so its "
+                         "fields were read as they are today")
+        elif schema != MANIFEST_SCHEMA:
+            notes.append(
+                "manifest schema {} is not the one this copy reads ({}), so "
+                "check the machine facts on the sheet before you build".format(
+                    schema, MANIFEST_SCHEMA))
     return {
         "source": str(path),
         "files": [str(path)],
@@ -958,8 +1000,7 @@ def normalise_detection(data, path):
         "removed": [],
         "verdict": "ready",
         "out_of_scope": None,
-        "note": ("AWD: the changer removes the toolhead board, so keep both extra "
-                 "X/Y motors on the mainboard" if drive == "awd" else None),
+        "note": " ".join(notes) or None,
     }
 
 
@@ -1394,6 +1435,16 @@ def main(argv=None):
             args.dock_style = detection["dock_style"]
         if not args.dock_mount and detection.get("dock_mount") in DOCK_MOUNTS:
             args.dock_mount = detection["dock_mount"]
+        # The build area decides the dock-row fit, so take it from the config or
+        # the manifest too. A flag or --size given on this run still wins.
+        for axis in ("x", "y"):
+            value = detection.get("{}_travel".format(axis))
+            flag = "travel_{}".format(axis)
+            if not getattr(args, flag, None) and value:
+                try:
+                    setattr(args, flag, float(value))
+                except (TypeError, ValueError):
+                    pass
         # A manifest that states the wiring decides the build; a flag wins.
         if not (args.build or args.toolhead_board or args.hydra_bus
                 or args.interface):
@@ -1528,6 +1579,7 @@ def main(argv=None):
 
     remaining = []
     skipped = []
+    pin_notes = []
     for src in sorted(SOURCE.glob("*.cfg")):
         match = TOOL_FILE.match(src.name)
         if match and int(match.group(1)) >= args.tools:
@@ -1538,7 +1590,7 @@ def main(argv=None):
         text = src.read_text(encoding="utf-8")
         if src.name == "00_config.cfg":
             text = apply_config(text, args)
-        text = fill_placeholders(text, pins)
+        text = fill_placeholders(text, pins, pin_notes)
         text = apply_pin_scope(text, args.board)
         text = apply_carried(text, src.name, args.carried, args.kept, args.held)
         for line_no, line in enumerate(text.splitlines(), 1):
@@ -1546,6 +1598,8 @@ def main(argv=None):
                 remaining.append((src.name, line_no, match.group(0)))
         (out / src.name).write_text(text, encoding="utf-8")
 
+    for note in pin_notes:
+        print("warning: {}".format(note))
     print("Wrote {} files to {}".format(len(list(out.glob('*.cfg'))), out))
     if skipped:
         print("  not copied: {} (above --tools {})".format(

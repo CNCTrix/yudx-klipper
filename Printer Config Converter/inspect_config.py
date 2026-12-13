@@ -423,6 +423,11 @@ def analyse(source):
         verdict = "stop: motion sections would be disabled"
     elif changer:
         verdict = "stop: a changer include or its macros are already there"
+    elif data["missing_includes"]:
+        # Part of the config was never read, so anything below is a guess: an
+        # include can hold the very macro, probe or driver section this run
+        # says is absent. Reading it is the fix, not a note.
+        verdict = "stop: an include file is missing"
 
     return {
         "source": str(source),
@@ -483,6 +488,10 @@ def next_steps(data, style, verdict, out_dir=None, relocations=()):
                         "(see motion_risk)")
     if verdict.startswith("stop: a changer"):
         steps = ["this config already has a toolchanger: do not convert it again"]
+    if verdict.startswith("stop: an include"):
+        steps.insert(0, "copy {} beside this config, then run this again: the "
+                        "config includes them and they were not read".format(
+                            ", ".join(data["missing_includes"])))
     if style is None:
         steps.insert(0, "pass --dock-style gantry or fixed to configure.py: this "
                         "config has no gantry-leveling section to read it from")
