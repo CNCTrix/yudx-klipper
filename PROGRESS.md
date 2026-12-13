@@ -122,10 +122,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   so the folder uses `io22`, as `wiring/README.md` already did.
 - The Micro 4 wiring diagram (13 Dec) confirmed every other pin in the folder:
   heater 20/21, thermistor 28/29, fan 16/17, `FAN2` always on, RGB 11, laser 10,
-  `120Ω` jumper by `BOOT`, CAN L/H on the edge, endstop ports on 12/13/14/15. It
-  also showed that Mellow's own two tables disagree on the probe pair. The
-  Tool-Lite Broad Pin diagram settled it the same day: `io22` is the BLTouch
-  probe signal, and `io19` sits on a separate 24 V `Probe` header.
+  `120Ω` jumper by `BOOT`, CAN L/H on the edge, endstops on 12/13/14/15. It also
+  showed Mellow's two tables disagree on the probe pair; the Tool-Lite Broad Pin
+  diagram settled it: `io22` is the BLTouch signal, `io19` a 24 V `Probe` header.
 - Mellow's Micro 4 flash page (screenshots, 13 Dec) gives the CAN bridge build:
   RP2040, 16 KiB offset, interface "USB to CAN bus bridge", CAN RX `4`, CAN TX
   `5`, 1 Mbps, step-on-both-edges, GPIO startup `Not set`. The Tool-Lite is RX
@@ -146,10 +145,10 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   Micro 4 used as the bridge keeps its 120 ohm jumper ON as the first node, and
   the install list now builds before it flashes. No shipped file changed.
 - The board set was reachable from nowhere, so `README.md` now lists it under
-  reference guides and `docs/testers.md` has a short section on the three things
-  that differ (no `configure.py`, 24 V dock fans, probe on `toolhead:gpio22`).
-  Link check on 13 Dec: the 8 Mellow and Klipper URLs in the folder all answer
-  200, the folder has no relative links, and its 15 headings are distinct.
+  reference guides and `docs/testers.md` says the three things that differ (no
+  `configure.py`, 24 V dock fans, probe on `toolhead:gpio22`). Link check: the
+  8 Mellow and Klipper URLs in the folder answer 200, no relative links, 15
+  distinct headings.
 - The board set now loads in virtual Klipper (WSL2 Ubuntu, Klipper `e6c3e65`):
   `board-sets/mellow-micro4-x4/prepare_virtual.py` writes test copies plus
   `micro4.test`, and the run passes with six MCUs. Each rear board reports
@@ -268,14 +267,12 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
 
 ## 2026-12-13 interop check with the generator (no file changed)
 
-- A bundle from `corexy-klipper-config-gen` converts here: `inspect_config.py` reads its
-  `printer.cfg` + `essential_macros.cfg`, verdict ready, and finds corexy, AB, 3 Z motors, travel and
-  `z_tilt` to a dock style. `--from-config <bundle>/manifest.json` also loads, but with four gaps: its
-  `wiring_from_manifest` reads `electronics`, a key the manifest no longer carries (wiring is under
-  `selection.wiring`/`connection`), so a direct-wiring bundle silently becomes build B; the manifest's
-  `build_area_mm` is not applied to travel; the generated probe pin `~!PB7` fails the pin-marker rule;
-  and `schema_version` is not checked. Open with the user: two repos with a changer profile here, or
-  one. Nothing implemented.
+- A `corexy-klipper-config-gen` bundle converts here: `inspect_config.py` reads its `printer.cfg`,
+  verdict ready, and finds corexy, AB, Z motors, travel and `z_tilt` to a dock style. Its manifest
+  also loads, with four gaps: `wiring_from_manifest` reads `electronics`, which the manifest no longer
+  carries (it is under `selection.wiring`), so a direct bundle silently becomes build B;
+  `build_area_mm` is not applied; probe pin `~!PB7` fails the marker rule; `schema_version` is
+  unchecked. Open with the user: two repos with a changer profile here, or one. Nothing implemented.
 
 ## Exact next step
 
