@@ -294,7 +294,6 @@ GitHub Pages for `docs/`. Change this repo only from verified logs.
 - The checkout holds 274 untracked files that `.gitignore` excludes (converted/
   `my_printer/`, `inspection/`, generated `Virtual Testing/` output, `.cloud-attachments`).
   They are local-only by design, so GitHub does not back them up.
-
 - Workspace output was archived to
   `G:\Projects\_backups\yudx-klipper\workspace-output`; the tracked
   `my_printer/README.md` stays.
