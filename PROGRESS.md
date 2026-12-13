@@ -61,6 +61,10 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   sections whose pins name it, and prints the whole report (R75).
 - `CHANGELOG.md` holds R23 onward (R1-R22 in `CHANGELOG-archive.md`, R29); old entries keep old names.
 
+- Both CNCTrix repositories are PUBLIC since 2026-12-13, by user decision, so the free
+  GitHub Pages and Actions allowances apply: https://cnctrix.github.io/yudx-config-gen/ is
+  the generator site. Actions still refuses to start jobs (account payment failure).
+
 ## v0.1.0-test freeze
 
 - `v0.1.0-test` (R57, re-cut through R73) is frozen: one tag, one release, one zip, and it no longer
@@ -132,9 +136,9 @@ five CNCTrix repos carry the same `G:\Projects` + GitHub rule (`AGENTS.md`); age
   adapter and still heat its pair.
 - Mellow's flashing pages (13 Dec) are the source of the folder's flash steps and
   four failure messages. Not run here.
-- Tool-Lite Broad Pin and flash pages (13 Dec) also give: servo `io7`, 24 V probe
-  header `io19`, endstops io16/17/20, fans io13/io14, LIS2DW 9/10/11/8; Katapult and
-  Klipper share one CAN ID. The folder uses `io22`, which matches `wiring/README.md`.
+- Tool-Lite Broad Pin and flash pages (13 Dec) also give: servo `io7`, 24 V probe header,
+  endstops io16/17/20, fans io13/io14, LIS2DW 9/10/11/8; Katapult and Klipper share one
+  CAN ID. The folder uses `io22`.
 - Read back over the folder: CAN is a two-pin `L`/`H` terminal, not an XT30; a bridge
   board keeps its 120 ohm jumper ON.
 - The board set was reachable from nowhere, so `README.md` lists it under reference
