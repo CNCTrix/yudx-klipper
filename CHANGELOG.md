@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R151 | 2026-12-14 | this entry | The main `README.md` now opens with all three choices (heater board, carriage board, bus), lists the nine combinations, the bus table, what each choice changes and every installer flag |
 | R150 | 2026-12-14 | this entry | `docs/start.md` shows all nine heater-board × carriage-board combinations in one table, each row with its flags and a link to the page that covers it |
 | R149 | 2026-12-14 | this entry | Fifth test build `v0.1.4-test`: `v0.1.3-test` plus the four Micro 4 boards on USB (R146), the hub correction (R147, R148) and validation step 1.1b. Older tags and zips stay |
 | R148 | 2026-12-14 | this entry | The USB cable note on the Micro 4 page now says 1 m cables sit well inside the 5 m limit, because the real runs are short |
@@ -3317,3 +3318,31 @@ which is the normal end while pins or IDs are still blank.
 
 Not verified: no hardware. `--heater-board own` was run with
 `mcu/own-example.json`, not with a builder's own file.
+
+## R151 — The main page names every option (`README.md`, 2026-12-14)
+
+The first paragraph still described one Hydra and an optional toolhead board, as
+if the four Micro 4 boards and the USB paths did not exist. A reader had to open
+three pages to learn what the package can build.
+
+- **The opening** now states the three choices: what heats the hotends (your own
+  outputs, one Hydra, four Micro 4), what sits on the carriage (nothing, a CAN
+  board, a USB board), and how each board reaches the host (CAN or USB).
+- **"The nine combinations"** lists all nine with the flags to type.
+- **"How each board reaches the host"** covers the Hydra, the four Micro 4
+  boards, your own boards, the carriage board and the direct umbilical, and says
+  when an adapter is needed.
+- **"What changes with each choice"** puts fusing, dock fan, dock LEDs, firmware
+  builds and pin source side by side.
+- **"Components"** adds the heater board row and the adapter row.
+- **"Every choice on the command line"** lists all 34 installer flags with their
+  defaults, so the page no longer sends a reader to `--help` for the choice ones.
+- The component table, the install step 4 example (a Micro 4 run) and the power
+  budget line now match the four-board set. The old text said the set does not use
+  `configure.py`; that was true before R132 and is wrong now.
+
+Verified: every flag in the table is in `python configure.py --help`; the paths
+and anchors the page links were read from the tree; 176 unit tests pass.
+
+Not verified: I did not render the page on GitHub, so table layout is unseen. No
+hardware exists here.
