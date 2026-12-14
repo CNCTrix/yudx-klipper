@@ -84,5 +84,9 @@ terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Te
 No tester has reported.
 
 Open, not blocked on a user: a bracket for each board, and the LED `[neopixel]` block in
-`configure.py`. The harness case counts moved with the nine-board removal (50 scenario cases, 40
-matrix cases) and have not been re-run in WSL2 since; the last full run was 108 cases, 216 loads.
+`configure.py`.
+
+Harness case counts, re-run 2026-12-14 in WSL2 `e6c3e65` after the nine-board removal:
+`prepare_layouts.py --scenarios` writes 50 cases and `--matrix` 40. All 90 load, each with its
+`run.test` and its `heat.test`: 180 loads, 180 pass, 0 fail, exit 0. A load proves the config and
+macros parse and the scheduler runs; it does not prove a pin fits a board or that anything heats.
