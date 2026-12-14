@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R149 | 2026-12-14 | this entry | Fifth test build `v0.1.4-test`: `v0.1.3-test` plus the four Micro 4 boards on USB (R146), the hub correction (R147, R148) and validation step 1.1b. Older tags and zips stay |
 | R148 | 2026-12-14 | this entry | The USB cable note on the Micro 4 page now says 1 m cables sit well inside the 5 m limit, because the real runs are short |
 | R147 | 2026-12-14 | this entry | A USB hub for the four Micro 4 boards needs no supply of its own: the 24 V input makes the board's 5 V and 3.3 V, so R146's "powered hub" requirement was wrong and every page now says any USB 2.0 hub |
 | R146 | 2026-12-14 | this entry | Four Micro 4 boards can run on USB through one hub: `--heater-bus usb` writes four `serial:` blocks, `--pin` fills the rear IDs, and CI loads that build |
@@ -3260,3 +3261,33 @@ the host makes CAN the better choice.
 
 Documentation only: no code, no settings, no tag. `v0.1.3-test` and every older
 tag stay as they are.
+
+## R149 — A fifth test build, for the four Micro 4 boards on USB (`v0.1.4-test`, 2026-12-14)
+
+`v0.1.3-test` was tagged before R146, so its zip has no `--heater-bus` flag: a
+tester who wants the four rear boards on USB has to write the four `serial:`
+blocks by hand. The user asked for a build the group can test that choice on.
+That is a change to the settings, so it earns a new tag and a new file.
+
+- Tag `v0.1.4-test` on the R149 commit, after the pages named it. Against
+  `v0.1.3-test` the diff touches 19 files: `configure.py` (the new flag and the
+  ID checks), `layout_boards.py` (the USB blocks), the board set pages,
+  `docs/start.md`, `docs/parts.md`, `docs/validation.md`, the tests and CI.
+  `toolchanger/` is unchanged, so the eight tool files are the same in both
+  zips; the builder is what can write the USB form now.
+- The zip is `git archive` of the tag: folder `yudx-klipper-0.1.4-test`, one
+  pre-release asset, and the download answers 200 with the byte count that was
+  built.
+- The notes name the USB option and the hub correction in two bullets. They do
+  not repeat the whole guide: that is `docs/testers.md`, which travels with the
+  build.
+- `v0.1.3-test`, `v0.1.2-test`, `v0.1.1-test` and `v0.1.0-test` keep their
+  tags, releases and zips. Nothing under those tags was rebuilt or replaced.
+- `README.md`, `docs/testers.md`, `maintainers/invite.md`, `AGENTS.md` and the
+  hardware validation form now name `v0.1.4-test` as the build under test.
+
+Verified: the release shows one asset, the tag resolves to the commit that
+carries R149, and the zip's `docs/testers.md` names `v0.1.4-test`.
+
+Not verified: nobody has downloaded this build, and no hardware exists here.
+The USB option has never carried four boards through a hub.

@@ -81,8 +81,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   channel, the own-boards file and the new pages.
 - `v0.1.2-test` (R143) is frozen: it adds the install folder choice, the build's own snippet, and
   the two conversion fixes (R140, R141).
-- `v0.1.3-test` (R145) is the current test build: `v0.1.2-test` plus the own-boards LED hint (R144).
-  The install files are identical to `v0.1.2-test`; only the builder's note changed.
+- `v0.1.3-test` (R145) is frozen: `v0.1.2-test` plus the own-boards LED hint (R144). The install
+  files are identical to `v0.1.2-test`; only the builder's note changed.
+- `v0.1.4-test` (R149) is the current test build: `v0.1.3-test` plus `--heater-bus usb` (R146), the
+  hub correction (R147, R148) and step 1.1b in `docs/validation.md`. One tag, one release, one zip.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
@@ -104,8 +106,8 @@ removed. None of them is a package fault; the printer keeps its own fork and its
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
 `docs/testers.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
-No tester has reported. Testers download `v0.1.3-test` (R145), which carries the fixes, the folder
-choice and the LED hint; the three older tags stay for anyone already testing them.
+No tester has reported. Testers download `v0.1.4-test` (R149), which adds the four Micro 4 boards on
+USB; the four older tags stay for anyone already testing them.
 
 Open, not blocked on a user: a bracket for each board. The dock LEDs of an
 `--heater-board own` copy are the builder's own output, and the copy now names the shape to copy

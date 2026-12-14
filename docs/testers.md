@@ -3,11 +3,13 @@
 This is the instruction manual for installing the YUDX changer and checking it
 on your own printer. It is written to be followed in order, one step at a time.
 
-The build it installs is `v0.1.3-test`. That download is fixed for the test
+The build it installs is `v0.1.4-test`. That download is fixed for the test
 window, so the files stay the same; if these instructions gain a clarification,
-it appears on this page, not in the download. `v0.1.2-test`, `v0.1.1-test` and
-`v0.1.0-test` stay in place for anyone who already started on them; the four
-differ only in what changed since.
+it appears on this page, not in the download. This build adds the choice of
+running four Mellow Fly Micro 4 heater boards on USB instead of a CAN chain, and
+it corrects the hub note: any USB 2.0 hub will do. `v0.1.3-test`, `v0.1.2-test`,
+`v0.1.1-test` and `v0.1.0-test` stay in place for anyone who already started on
+them; they differ only in what changed since.
 
 If a name in a step is new to you, the [glossary](glossary.md) says what the real
 item is and what it does.
@@ -207,12 +209,12 @@ If a board stops answering later - in this step or a month from now -
 ### 4. Download the settings
 
 On a computer, not the phone app, get
-[the test zip](https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.3-test/yudx-klipper-0.1.3-test.zip).
+[the test zip](https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.4-test/yudx-klipper-0.1.4-test.zip).
 This is the file attached to the release, and it is frozen for the test window:
 the settings inside will not change while the group is testing, and any
 clarification of these instructions goes to this page, not to the download.
 Right-click and choose **Extract All** on Windows, or double-click it on a Mac.
-Open the folder `yudx-klipper-0.1.3-test`; inside it is `toolchanger`, and that
+Open the folder `yudx-klipper-0.1.4-test`; inside it is `toolchanger`, and that
 folder is the settings.
 
 ### 5. Put the folder on the printer
@@ -376,7 +378,7 @@ which steps you did, and what happened versus what the page said should happen.
 If something fails, copy the text out of the console box and paste it - a photo
 of a screen cannot be searched or compared.
 
-Everyone in the group is on the same build, `v0.1.3-test`, and it does not
+Everyone in the group is on the same build, `v0.1.4-test`, and it does not
 change while the group is testing, so your report and the next tester's describe
 the same files. If this page ever disagrees with the build you downloaded, say so
 in the report instead of downloading again.
