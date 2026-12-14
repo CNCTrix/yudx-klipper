@@ -31,7 +31,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   label on the build sheet only; `--kinematics`/`--dock-style`/`--xy-drive` cover custom builds;
   every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`.
 - Three answers heat the eight hotends: your own outputs, one Hydra, or four Micro 4. Every page
-  lists them; Hydra is the worked example, not a requirement. The four Micro 4 boards reach the host
+  lists them; Hydra is the worked example, not a requirement. `docs/start.md` now has one nine-row
+  table of heater x carriage combinations, each with its flags and page (R150). The four Micro 4 boards reach the host
   on one CAN chain (default) or, with `--heater-bus usb`, as four `serial:` paths through one
   hub (R146; R147 removed the powered-hub requirement, R148 says 1 m cables are well inside the 5 m
   USB limit); the four rear ID blanks fill with `--pin`.

@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R150 | 2026-12-14 | this entry | `docs/start.md` shows all nine heater-board × carriage-board combinations in one table, each row with its flags and a link to the page that covers it |
 | R149 | 2026-12-14 | this entry | Fifth test build `v0.1.4-test`: `v0.1.3-test` plus the four Micro 4 boards on USB (R146), the hub correction (R147, R148) and validation step 1.1b. Older tags and zips stay |
 | R148 | 2026-12-14 | this entry | The USB cable note on the Micro 4 page now says 1 m cables sit well inside the 5 m limit, because the real runs are short |
 | R147 | 2026-12-14 | this entry | A USB hub for the four Micro 4 boards needs no supply of its own: the 24 V input makes the board's 5 V and 3.3 V, so R146's "powered hub" requirement was wrong and every page now says any USB 2.0 hub |
@@ -3295,3 +3296,24 @@ their own single asset (229911, 418620, 432773 and 434784 bytes).
 
 Not verified: nobody has downloaded this build, and no hardware exists here.
 The USB option has never carried four boards through a hub.
+
+## R150 — All nine heater and carriage combinations in one table (`docs/start.md`, 2026-12-14)
+
+The start page named the three heater boards and the three carriage answers, but
+a builder had to join them in their head: which flags go with which pair, and
+which page covers that pair.
+
+- **A nine-row table**, after the four builds: heater board, carriage board,
+  the flags to type, and the page that covers it. Rows 1-3 use
+  `--heater-board own`, 4-6 the four build letters, 7-9 `--heater-board micro4`.
+- One line under it says the Micro 4 rows may also add `--heater-bus usb`, and
+  that this changes no row.
+- No new page and no new flag: the table only joins what the pages already say.
+
+Verified: all nine runs build a copy. The three `--toolhead-board usb` rows were
+run with a `/dev/serial/by-id/` path and each writes one `[mcu toolhead]`; the
+other six write none on direct wiring and one on a CAN board. Every row exits 2,
+which is the normal end while pins or IDs are still blank.
+
+Not verified: no hardware. `--heater-board own` was run with
+`mcu/own-example.json`, not with a builder's own file.

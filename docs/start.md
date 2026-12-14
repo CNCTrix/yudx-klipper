@@ -87,6 +87,27 @@ and C; the wiring page has the pinouts, the fusing and the termination rules.
 Which firmware each board needs is in
 [Interfaces](interfaces.md#firmware-reminder).
 
+### Every combination, one table
+
+Three ways to heat the hotends and three answers for the carriage make nine
+builds, and all nine are supported. Motion, size, docks and the ID form do not
+change with the row.
+
+| # | Heater board | Carriage board | What you type | Covered on |
+|---|---|---|---|---|
+| 1 | your own outputs | none, direct umbilical | `--heater-board own --own-boards FILE --toolhead-board none` | [Own boards](../mcu/README.md#your-own-heater-boards) |
+| 2 | your own outputs | a CAN board | the same, with `--toolhead-board can` | [Scheme B](../wiring/README.md#how-the-printer-can-be-wired) |
+| 3 | your own outputs | a USB board | the same, with `--toolhead-board usb` | [Scheme C](../wiring/README.md#how-the-printer-can-be-wired) |
+| 4 | one Hydra | none, direct umbilical | `--build a` | [Scheme A](../wiring/README.md#how-the-printer-can-be-wired) |
+| 5 | one Hydra | a CAN board | `--build b` (Hydra on CAN) or `--build c` (Hydra on USB) | [Schemes B and C](../wiring/README.md#how-the-printer-can-be-wired) |
+| 6 | one Hydra | a USB board | `--build d` | [Scheme C](../wiring/README.md#how-the-printer-can-be-wired) |
+| 7 | four Micro 4 | none, direct umbilical | `--heater-board micro4 --toolhead-board none` | [Board set](../board-sets/mellow-micro4-x4/README.md) |
+| 8 | four Micro 4 | a CAN board | `--heater-board micro4 --toolhead-board can` | [Board set](../board-sets/mellow-micro4-x4/README.md) |
+| 9 | four Micro 4 | a USB board | `--heater-board micro4 --toolhead-board usb` | [Board set](../board-sets/mellow-micro4-x4/README.md) |
+
+The four Micro 4 boards may also reach the host on USB instead of a CAN chain:
+add `--heater-bus usb`. That changes no row above, only the four `[mcu]` blocks.
+
 ### The dock mount, if yours is different
 
 `--dock-mount` wins over `--dock-style`, so a flying-gantry machine with the
