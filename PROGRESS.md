@@ -72,8 +72,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 ## Test builds
 
 - `v0.1.0-test` (R57, re-cut through R73) is frozen: one tag, one release, one zip.
-- `v0.1.1-test` (R133, commit `c58c048`) is the current test build: same rule, one tag, one zip. It
-  carries the four-board set, the white LED channel, the own-boards file and the new pages.
+- `v0.1.1-test` (R133, commit `c58c048`) is frozen: it carries the four-board set, the white LED
+  channel, the own-boards file and the new pages.
+- `v0.1.2-test` (R143) is the current test build: the same rule, one tag, one zip. It adds the
+  install folder choice, the build's own snippet, and the two conversion fixes (R140, R141).
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
