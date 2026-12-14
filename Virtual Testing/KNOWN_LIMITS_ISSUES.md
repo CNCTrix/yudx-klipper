@@ -6,7 +6,7 @@ covers and what a useful report contains.
 
 - [#7 Hardware validation: no live heat, motion, CAN or docking test yet](https://github.com/CNCTrix/yudx-klipper/issues/7)
 - [#6 KAMP adaptive mesh and inline filament sensors need hardware reports](https://github.com/CNCTrix/yudx-klipper/issues/6)
-- [#5 Converter cannot choose pins, offsets, interface or firmware](https://github.com/CNCTrix/yudx-klipper/issues/5)
+- [#5 Converter cannot choose pins, offsets, interface or firmware](https://github.com/CNCTrix/yudx-klipper/issues/5) — closed 2026-12-14 as documented scope
 - [#4 HelixScreen: per-tool filament mapping may not show for macro-based changers](https://github.com/CNCTrix/yudx-klipper/issues/4)
 
 ## 1 — Hardware validation not yet performed
@@ -61,19 +61,23 @@ through `SET_ACTIVE_SPOOL` and `SET_TOOL_SPOOL`.
 **What to report:** HelixScreen version, whether the panel appeared, and whether
 `SET_TOOL_SPOOL` changed the active spool.
 
-## 4 — Converter scope
+## 4 — Converter scope (closed 2026-12-14)
 
-**Issue:** [#5](https://github.com/CNCTrix/yudx-klipper/issues/5)
+**Issue:** [#5](https://github.com/CNCTrix/yudx-klipper/issues/5) — closed, not planned.
 
+**Decision:** the scope stays as written. The converter is a copy, not a chooser.
 `Printer Config Converter/` prepares a reversible copy of an existing config and
 comments out clashing sections. It deliberately does not choose pin names or MCU
 IDs, dock coordinates or offsets, the CAN/USB/direct interface, or which
 firmware to flash — still the most common source of confusion on a first
 conversion.
 
-**What to report:** which decision was unclear, the config you started from, and
-what you expected. Device IDs are fine; remove Wi-Fi credentials, passwords and
-API keys.
+**Reopen it if** a decision is still unclear after `Printer Config Converter/README.md`
+and [For testers](https://github.com/CNCTrix/yudx-klipper/blob/main/docs/testers.md),
+which gives the order that covers those choices. Then report which decision was
+unclear, the config you started from, and what you expected. That is a docs
+fault, not a new feature. Device IDs are fine; remove Wi-Fi credentials,
+passwords and API keys.
 
 ## 5 — Gaps in the procedure, walked 2026-12-13
 

@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R134 | 2026-12-14 | this entry | Issue #5 closes as documented scope: the converter stays a copy, not a chooser, and #4 stays open until a HelixScreen user reports |
 | R133 | 2026-12-14 | this entry | Second test build `v0.1.1-test`: one tag, one zip and short notes, carrying the four-board set, the white LED channel, the own-boards file and the new pages; `v0.1.0-test` stays frozen |
 | R132 | 2026-12-14 | this entry | `--heater-board own` writes a copy: `--own-boards FILE` names the builder's boards and each tool's heater, thermistor and dock fan pin, so the third answer no longer stops |
 | R131 | 2026-12-14 | this entry | The dock-sensor stub leaves the eight tool files: they named a pin no macro reads, so a builder had to decide whether it was a blank; the block and its pin stay in `optional/hall_sensors.cfg.example` |
@@ -2873,3 +2874,26 @@ remaining pages.
 
 Not verified: no hardware. The manifest path was checked by the existing
 `spider_ab_350` fixture, not by a fresh bundle from a live generator.
+
+## R134 — Issue #5 closes as documented scope (`Virtual Testing/KNOWN_LIMITS_ISSUES.md`, 2026-12-14)
+
+The converter was published as a limit because it is the most common source of
+confusion on a first conversion. It is now decided, not pending. A config holds
+pins, MCU IDs, offsets, interface and firmware that only the builder's own
+machine can settle, so the converter copies and comments out, and the tester
+page gives the order that covers the rest. A guess would be worse than none.
+
+- `Virtual Testing/KNOWN_LIMITS_ISSUES.md` section 4 records the decision, and
+  the list at the top marks the issue closed. The section stays as the record of
+  what the limit covers.
+- Issue #5 is closed, reason not planned. It reopens if a decision is still
+  unclear after `Printer Config Converter/README.md` and `docs/testers.md`; that
+  is a docs fault, not a feature request.
+- Issue #4 stays open. HelixScreen may not show its per-tool panel for a
+  macro-based changer, and no user has reported yet.
+
+Verified: `gh issue view 5` returns `CLOSED` / `NOT_PLANNED`, and #4 returns
+`OPEN`. No config file, macro, script or test changed.
+
+Not verified: nothing to check on hardware, and no HelixScreen user has
+reported.

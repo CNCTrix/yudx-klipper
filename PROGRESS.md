@@ -51,7 +51,9 @@ Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is
   here; no Docker, so Test 2 needs a host. Use `python` (`python3` is the Store stub). `gh` works.
 - No live printer validation: no real heat, motion, CAN, fuse, docking or timing tests, and HelixScreen
   may not show per-tool mapping for a macro-based changer; Spoolman tracking still works.
-- The converter comments out conflicts but cannot choose pins, docks, offsets, interface or firmware;
+- Issue #5 is closed as documented scope (2026-12-14): the converter cannot choose pins, docks,
+  offsets, interface or firmware, and that stays as written. #4 stays open until a HelixScreen user
+  reports. The converter comments out conflicts;
   disable third-party macro packs such as Demon, not merge them. It drops the stock extruder driver
   with its orphaned dependents, refuses one naming a removed board, removes every other MCU with the
   sections whose pins name it, and prints the whole report (R75).
@@ -288,3 +290,5 @@ Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is
 Every layout, answer and board-set page agree. The harness case counts moved with the nine-board removal (50 scenario cases, 40 matrix cases) and have not been re-run in WSL2 since; the last full run was 108 cases, 216 loads, before that removal. What no simulation covers, and what a tester must do: heat, motion, CAN and terminators,
 fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
 `--heater-board own` now writes a copy from `--own-boards FILE` (R132); without the file it still stops and points at `mcu/own-example.json`. No tester has reported. The order was walked on 13 Dec from unboxing to a first print for all four builds: eleven missing steps or pages, listed in `Virtual Testing/KNOWN_LIMITS_ISSUES.md` section 5; each is a step with no page, not a wrong instruction. Same day it was fixed: `docs/parts.md` (what arrives, what to inspect, the UUID table), `docs/host-setup.md` (Katapult, the `can0` file, the adapter, the node count), `docs/recovery.md` (a board that stops answering or is replaced), a two-tool first print in `docs/printing.md`, the per-board fuse in tester step 11, and mounting and labelling on the board page (the nine-board LED chain went with that option on 14 Dec). The walk wrongly said the Micro 4 page had no before-power list; it has one. Left open: a bracket for each board, and the LED `[neopixel]` block in `configure.py`.
+Issues: #5 is closed as documented scope (2026-12-14); #4 stays open until a HelixScreen user
+reports. Nothing else in the repo work list waits on a user.
