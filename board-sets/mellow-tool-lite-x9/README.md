@@ -43,6 +43,18 @@ nowhere to go on these boards. Two choices:
 - Keep the LEDs on a board that has an RGB output — your mainboard's `[neopixel]`
   pin, or one Micro 4 kept for lighting — and give the section that pin.
 
+For the second choice, wire the eight dock LEDs as **one chain** on that one
+data output: data out of the first LED into the next, in tool order, so T0 is
+LED 1. The chain then needs one `[neopixel]` section with `chain_count: 8`,
+and each LED draws about 60 mA at full white, so 5 V and GND come from the same
+board that gives the data pin.
+
+This package does not write that section for this way yet:
+`configure.py --heater-board tool-lite-x9` writes no `[neopixel]` block, and
+`SET_TOOL_LED` says the layout has no LED output. Add the section by hand from
+your mainboard's own LED config if you take this route, and set
+`_TOOLHEAD_CFG.led_layout` to `per_dock`.
+
 ## What your printer and host must give you
 
 This way needs nothing new from the changer, but it does need three things from
@@ -78,6 +90,28 @@ Mellow's expander has one input and four outputs, each output being an XH2.54
 connector for CAN and a `KF128-5.08-2P` block for power. It passes the input
 voltage straight through, so feed it 24 V and every drop gets 24 V. It contains
 no MCU and has no CAN ID, so the node count stays at ten.
+
+## Mounting and the harness
+
+This set fixes the electronics; two mechanical parts are yours.
+
+- **A bracket at each dock.** The Tool-Lite has to sit beside or under the dock
+  with the XT30 reachable, and the upstream YUDX STLs are drawn for the stock
+  electronics. Design or print one per dock, and keep it clear of the moving
+  gantry.
+- **The drops.** Each board needs four wires: a fused 24 V pair and a CAN pair.
+  The expander gives the connector (XH2.54 for CAN, `KF128-5.08-2P` for power),
+  this page gives the gauge and the fuse, and the drop length is yours to cut
+  (75–150 mm with service slack).
+
+Label every drop at both ends with its board name (`HOTEND_1` … `HOTEND_8`, or
+`toolhead`). Nine identical boards on one chain is the case where a wrong plug is
+easiest to make and hardest to see, and a swapped pair heats the wrong hotend.
+Write each UUID on its board as you read it —
+[What arrives](../../docs/parts.md#write-it-down-once) has the table.
+
+Meter before power: about 60 Ω across CAN H and CAN L with every node
+connected, and the right polarity at each expander's power input.
 
 ## How the trunk runs
 

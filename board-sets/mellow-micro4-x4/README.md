@@ -547,6 +547,28 @@ because the package replaces them. That is what a real conversion does to this
 printer: the machine keeps its motion, bed and leveling, and the package brings
 the toolhead, the heaters and the probe.
 
+## Mounting and the harness
+
+This package gives the electrical side of the four boards, not the mechanical
+one. Two things are yours, and neither is in the box or in the repository:
+
+- **The bracket.** The upstream YUDX STLs are drawn for the stock electronics,
+  so a plate that holds a Micro 4 and keeps its always-on fan clear of the
+  gantry is a part you design or print. Mount it so the two-pin CAN terminal and
+  the heater terminals stay reachable with the harness fitted.
+- **The harness.** Each board needs its own fused 24 V pair, a CAN pair to the
+  two-pin `L`/`H` terminal, and the heater, thermistor and dock fan leads to its
+  two hotends. Gauge, fuse and current per branch are in
+  [Fusing and cable](#fusing-and-cable) above.
+
+Four boards look the same in a dark frame, and a swapped pair heats the wrong
+hotend. So label both ends of every CAN and 24 V lead with the board name
+(`HOTEND_1_2` …) before you fit them, and write the UUID on the board when you
+read it — [What arrives](../../docs/parts.md#write-it-down-once) has the table.
+
+Meter before power: about 60 Ω across CAN H and CAN L with every node
+connected, and the right polarity at each board's 24 V terminal.
+
 ## Before you power it on
 
 1. Power off. Check the 120 Ω jumpers: on at the adapter and at the Tool-Lite,
