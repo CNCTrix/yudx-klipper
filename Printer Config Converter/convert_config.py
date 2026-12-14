@@ -76,7 +76,16 @@ def driver_lost(block, hit):
 # The include the finished install needs. The old value pointed at
 # Virtual Testing/generated/ (the simulated copy), which does not exist on
 # a real printer and made Klipper fail on the first start.
-INCLUDE_MARKER = "[include toolchanger/*.cfg]"
+#
+# `--folder NAME` names the folder the finished copy is installed in, so a
+# builder who keeps the package in a folder called `yudx` gets
+# `[include yudx/*.cfg]`. `toolchanger` stays the default: every page and test
+# names it.
+FOLDER = "toolchanger"
+
+
+def include_marker():
+    return "[include {}/*.cfg]".format(FOLDER)
 
 
 def our_section_names():
@@ -264,9 +273,10 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
     # that line in place instead of commenting it and adding nothing back.
     cleaned = []
     kept_include = False
+    names = "|".join(re.escape(name) for name in ("toolchanger", "generated", FOLDER))
     for line in here.splitlines(keepends=True):
-        if re.match(r"^\s*\[include\s+[^\]]*(toolchanger|generated)", line, re.IGNORECASE):
-            if line.strip().lower() == INCLUDE_MARKER.lower():
+        if re.match(r"^\s*\[include\s+[^\]]*(" + names + ")", line, re.IGNORECASE):
+            if line.strip().lower() == include_marker().lower():
                 kept_include = True
                 cleaned.append(line)
                 continue
@@ -278,12 +288,12 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
 
     if add_include and not kept_include:
         if not any(
-            line.strip().lower() == INCLUDE_MARKER.lower()
+            line.strip().lower() == include_marker().lower()
             for line in out
             if not line.lstrip().startswith("#")
         ):
-            out.append("\n" + INCLUDE_MARKER + "\n")
-            report.append("{}: added {}".format(shown(dest), INCLUDE_MARKER))
+            out.append("\n" + include_marker() + "\n")
+            report.append("{}: added {}".format(shown(dest), include_marker()))
 
     return "".join(out), disabled
 
@@ -382,18 +392,35 @@ def convert_file(src, dest, targets, stock, report, add_include=None, reasons=No
 
 
 USAGE = 'Usage: python "Printer Config Converter/convert_config.py" <config-directory-or-file> ' \
-        '[--out DIR] [--dry-run] [--allow-motion-removal]'
+        '[--out DIR] [--folder NAME] [--dry-run] [--allow-motion-removal]'
+
+
+def folder_name(name):
+    """One plain folder name, so the include line stays valid."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name or ""):
+        raise SystemExit(
+            "--folder {}: use one folder name with letters, digits, dot, dash or "
+            "underscore, for example yudx".format(name))
+    return name
 
 
 def parse_arguments(argv):
     source = None
     out = OUTPUT
+    folder = FOLDER
     dry = False
     allow_motion = False
     index = 0
     while index < len(argv):
         item = argv[index]
-        if item == "--out":
+        if item == "--folder":
+            index += 1
+            if index >= len(argv):
+                raise SystemExit("--folder needs a name, for example yudx")
+            folder = folder_name(argv[index])
+        elif item.startswith("--folder="):
+            folder = folder_name(item.split("=", 1)[1])
+        elif item == "--out":
             index += 1
             if index >= len(argv):
                 raise SystemExit("--out needs a directory")
@@ -416,11 +443,12 @@ def parse_arguments(argv):
         index += 1
     if source is None:
         raise SystemExit(USAGE)
-    return source, out, dry, allow_motion
+    return source, out, dry, allow_motion, folder
 
 
 def main(argv=None):
-    source, output, dry, allow_motion = parse_arguments(
+    global FOLDER
+    source, output, dry, allow_motion, FOLDER = parse_arguments(
         sys.argv[1:] if argv is None else argv)
     if not source.exists():
         raise SystemExit("Not found: {}".format(source))

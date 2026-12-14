@@ -38,7 +38,14 @@ INCLUDE = re.compile(r"^\s*\[include\s+([^\]]+)\]", re.IGNORECASE)
 PLACEHOLDER_WORDS = ("REPLACE", "YOUR_", "CHANGEME", "TODO", "__")
 
 OUT = HERE / "inspection"
-X_INCLUDES = "[include toolchanger/*.cfg]"
+# The folder the finished copy is installed in. `--folder NAME` names it, so a
+# builder who keeps the package in a folder called `yudx` sees
+# `[include yudx/*.cfg]`. `toolchanger` stays the default.
+FOLDER = "toolchanger"
+
+
+def include_marker():
+    return "[include {}/*.cfg]".format(FOLDER)
 
 
 def value(text, key):
@@ -427,8 +434,9 @@ def analyse(source):
     removed = sorted(reasons)
     motion_risk = sorted(name for name in removed if MOTION.match(name))
 
+    names = ("toolchanger", "yudx", FOLDER)
     changer = [line for line in data["includes"]
-               if "toolchanger" in line.lower() or "yudx" in line.lower()]
+               if any(name.lower() in line.lower() for name in names)]
     changer += [name for name, body in sections.items()
                 if "SET_DOCK_ROW" in body or "CHANGE_TOOL" in body][:1]
 
@@ -472,6 +480,8 @@ def analyse(source):
         "base": str(data["base"]),
         "bundle": bundle_facts(data["base"]),
         "files": [str(path) for path in data["files"]],
+        "folder": FOLDER,
+        "include": include_marker(),
         "kinematics": kinematics,
         "kinematics_klipper": klipper_name,
         "kinematics_set": value(printer, "kinematics"),
@@ -535,6 +545,15 @@ def next_steps(data, style, verdict, out_dir=None, relocations=()):
         steps.insert(0, "pass --dock-style gantry or fixed to configure.py: this "
                         "config has no gantry-leveling section to read it from")
     return steps
+
+
+def folder_name(text):
+    """One plain folder name, so the include line stays valid."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", text or ""):
+        raise argparse.ArgumentTypeError(
+            "use one folder name with letters, digits, dot, dash or underscore, "
+            "for example yudx")
+    return text
 
 
 def sheet_line(value_, ok, warn, bad):
@@ -636,6 +655,8 @@ def write_report(data):
     add("What it keeps")
     add("  every stepper, carriage, endstop and motor section")
     add("  dock row and offsets: yours to measure (SET_DOCK_ROW)")
+    add("  the one line printer.cfg gets: {}".format(
+        data.get("include") or include_marker()))
     if bundle:
         add("")
         add("Still to get for the changer")
@@ -728,6 +749,7 @@ def missing_hints(data):
 
 
 def main(argv=None):
+    global FOLDER
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("source", help="a printer.cfg, or the folder holding it")
@@ -735,7 +757,14 @@ def main(argv=None):
                         help="where to write the inventory (default: {})".format(OUT))
     parser.add_argument("--json", action="store_true",
                         help="print the machine description instead of the summary")
+    parser.add_argument("--folder", metavar="NAME", default=FOLDER,
+                        type=folder_name,
+                        help="the folder the finished copy goes in, named in the "
+                             "include line this inventory reports (default: "
+                             "toolchanger). Use the same NAME on configure.py "
+                             "and convert_config.py")
     args = parser.parse_args(argv)
+    FOLDER = args.folder
 
     source = Path(args.source).expanduser()
     if not source.exists():

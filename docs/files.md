@@ -83,7 +83,14 @@ Do not rename them to `.cfg` inside `toolchanger/` — that would create duplica
 `~/printer_data/config/toolchanger/`. Klipper resolves relative includes from
 the folder holding `printer.cfg`, so keep them together. The include line goes
 **inside `printer.cfg`**: `[include toolchanger/*.cfg]` — it is a single line,
-not a section and not a file of its own. Copying it into another file only works
+not a section and not a file of its own.
+
+The folder name is your choice. `configure.py --folder yudx` builds for
+`~/printer_data/config/yudx/` and the line becomes `[include yudx/*.cfg]`. Give
+the same NAME to `convert_config.py` and `inspect_config.py`, or the line the
+converter writes will not match the folder the copy sits in. Keep the folder
+**inside** `~/printer_data/config/`: a folder outside it still loads, but the
+Moonraker editor and the config backup do not see those files. Copying it into another file only works
 if that file is itself included from `printer.cfg`. [README.md](../README.md)
 has the full install order.
 

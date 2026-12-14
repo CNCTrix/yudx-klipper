@@ -47,7 +47,12 @@ def config_files(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config", type=Path, help="printer.cfg or config directory")
+    parser.add_argument("--folder", metavar="NAME", default="toolchanger",
+                        help="the folder the package is installed in, named in the "
+                             "include line it suggests (default: toolchanger). "
+                             "Use the same NAME as configure.py")
     args = parser.parse_args()
+    marker = "[include {}/*.cfg]".format(args.folder)
 
     if not args.config.exists():
         raise SystemExit("Not found: {}".format(args.config))
@@ -86,9 +91,9 @@ def main():
         print("  {}: [include {}]".format(filename, line))
         if "generated" in line:
             print("     -> this points at the VIRTUAL TEST copy; an install")
-            print("        uses [include toolchanger/*.cfg]")
-    if not any("toolchanger" in line for _, line in includes):
-        print("  -> add [include toolchanger/*.cfg] after removing clashes")
+            print("        uses {}".format(marker))
+    if not any(args.folder in line for _, line in includes):
+        print("  -> add {} after removing clashes".format(marker))
 
     print("\nThis is advisory only. Review each item before editing.")
 

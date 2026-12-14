@@ -164,6 +164,7 @@ All of them are in `python configure.py --help`. Nothing here needs a worksheet.
 | Flag | Default | What it does |
 |---|---|---|
 | `--out DIR` | required | where the finished copy is written |
+| `--folder NAME` | `toolchanger` | the folder the copy is installed in, and the name in the one include line: `--folder yudx` gives `[include yudx/*.cfg]`, so the package can live in `~/printer_data/config/yudx/`. Pass the same NAME to `convert_config.py` and `inspect_config.py` |
 | `--printer NAME` | `custom` | a label for your machine on the build sheet only; it selects nothing |
 | `--xy-drive ab\|awd` | `ab` | two or four XY motors: the copy is the same, and a new build records it on the sheet |
 | `--size XxY` | unset | build area in mm, e.g. `--size 350x350`; checks the dock row fits |

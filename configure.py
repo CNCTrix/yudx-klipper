@@ -947,6 +947,19 @@ def dock_z_label(args):
 
 
 SHEET_NAME = "BUILD_SHEET.txt"
+# The folder the finished copy is installed in, and named in the one include
+# line printer.cfg gets. `--folder NAME` changes it, so a builder can keep the
+# package in a folder called `yudx`. `toolchanger` stays the default.
+FOLDER_NAME = "toolchanger"
+
+
+def folder_name(text):
+    """One plain folder name, so the include line stays valid."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", text or ""):
+        raise argparse.ArgumentTypeError(
+            "use one folder name with letters, digits, dot, dash or underscore, "
+            "for example yudx")
+    return text
 
 
 def load_detection(path):
@@ -1230,10 +1243,11 @@ def write_build_sheet(out, args, style, remaining, argv):
             add("  {}: {}".format(label, entry[0]))
             add("    find:  {}".format(entry[1]))
             add("    read:  {}".format(entry[2]))
+    folder = getattr(args, "folder", None) or FOLDER_NAME
     add("")
     add("Then, in this order")
-    add("  1. Copy this folder to ~/printer_data/config/toolchanger/ on the host.")
-    add("  2. Add [include toolchanger/*.cfg] to printer.cfg.")
+    add("  1. Copy this folder to ~/printer_data/config/{}/ on the host.".format(folder))
+    add("  2. Add [include {}/*.cfg] to printer.cfg.".format(folder))
     add("  3. FIRMWARE_RESTART. Fix every 'Toolchanger: Error:' line before going on.")
     add("  4. Measure and save the row: SET_DOCK_ROW X=.. Y=.. Z=.. PITCH=..")
     add("     (step 8 of https://github.com/CNCTrix/yudx-klipper/blob/main/"
@@ -1359,6 +1373,13 @@ def main(argv=None):
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path,
                         help="directory to write the finished copy into")
+    parser.add_argument("--folder", metavar="NAME", default=FOLDER_NAME,
+                        type=folder_name,
+                        help="the folder the finished copy is installed in, and the "
+                             "name in the one include line printer.cfg gets "
+                             "(default: toolchanger). Use yudx to keep the package "
+                             "in ~/printer_data/config/yudx/; pass the same NAME to "
+                             "convert_config.py and inspect_config.py")
     parser.add_argument("--interface", default=None,
                         choices=("can", "usb", "mixed", "direct"),
                         help="CAN (default), USB, mixed, or direct wiring; "
@@ -1814,8 +1835,8 @@ def main(argv=None):
               "--toolhead <uuid>.")
         return 2
     print("\nNo placeholders left. Copy this folder to "
-          "~/printer_data/config/toolchanger/ and add "
-          "[include toolchanger/*.cfg] to printer.cfg.")
+          "~/printer_data/config/{0}/ and add "
+          "[include {0}/*.cfg] to printer.cfg.".format(args.folder))
     return 0
 
 

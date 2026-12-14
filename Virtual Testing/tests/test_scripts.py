@@ -115,10 +115,12 @@ class ConverterTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         self.original_root = convert.ROOT
+        self.original_folder = convert.FOLDER
         convert.ROOT = self.root
 
     def tearDown(self):
         convert.ROOT = self.original_root
+        convert.FOLDER = self.original_folder
         self.tmp.cleanup()
 
     def test_clashing_section_is_commented_and_others_kept(self):
@@ -192,6 +194,41 @@ step_pin: EBBCan:gpio9
         text = dest.read_text(encoding="utf-8")
         self.assertNotIn("\n[include ../generated/*.cfg]", text)
         self.assertIn("[include toolchanger/*.cfg]", text)
+
+    def test_the_folder_flag_names_the_include(self):
+        # The package can sit in a folder of the builder's choosing, so the line
+        # has to name that folder: [include yudx/*.cfg].
+        source = self.root / "printer.cfg"
+        source.write_text("[printer]\nkinematics: corexy\n", encoding="utf-8")
+        convert.FOLDER = "yudx"
+        dest = self.root / "out" / "printer.cfg"
+        report = []
+        convert.convert_file(source, dest, set(), set(), report)
+        text = dest.read_text(encoding="utf-8")
+        self.assertIn("[include yudx/*.cfg]", text)
+        self.assertNotIn("[include toolchanger/*.cfg]", text)
+        self.assertTrue(any("[include yudx/*.cfg]" in line for line in report))
+
+    def test_the_folder_flag_replaces_a_toolchanger_include(self):
+        source = self.root / "printer.cfg"
+        source.write_text(
+            "[printer]\nkinematics: corexy\n[include toolchanger/*.cfg]\n",
+            encoding="utf-8")
+        convert.FOLDER = "yudx"
+        dest = self.root / "out" / "printer.cfg"
+        convert.convert_file(source, dest, set(), set(), [])
+        text = dest.read_text(encoding="utf-8")
+        active = [line.strip() for line in text.splitlines()
+                  if line.strip().lower() == "[include toolchanger/*.cfg]"]
+        self.assertEqual(active, [])
+        self.assertIn("[include yudx/*.cfg]", text)
+
+    def test_a_folder_that_is_not_a_name_is_refused(self):
+        for bad in ("../yudx", "yudx/*", "", "a/b", ".hidden"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(SystemExit) as caught:
+                    convert.folder_name(bad)
+                self.assertIn("--folder", str(caught.exception))
 
 
 class BundleHandoffTests(unittest.TestCase):
@@ -335,6 +372,28 @@ class ConfigureTests(unittest.TestCase):
                                 "--pitch", "40", "--tools", "8", "--dock-x", "10",
                                 "--interface", "direct", "--hydra", HYDRA_ID])
         self.assertIn("do not fit", buffer.getvalue())
+
+    def test_the_folder_flag_names_the_install_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "build"
+            configure.main(["--out", str(out), "--folder", "yudx",
+                            "--interface", "direct", "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("config/yudx/", sheet)
+        self.assertIn("[include yudx/*.cfg]", sheet)
+        self.assertNotIn("[include toolchanger/*.cfg]", sheet)
+
+    def test_a_bad_folder_name_is_refused_by_the_builder(self):
+        # argparse writes its own message to stderr and exits 2, like --size.
+        buffer = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            with contextlib.redirect_stderr(buffer):
+                with self.assertRaises(SystemExit) as caught:
+                    configure.main(["--out", str(Path(tmp) / "b"),
+                                    "--folder", "../yudx",
+                                    "--interface", "direct", "--hydra", HYDRA_ID])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("--folder", buffer.getvalue())
 
     def test_a_malformed_size_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1073,6 +1132,19 @@ step_pin: toolhead:gpio9
     def test_an_existing_changer_is_not_reinstalled(self):
         data = self.analyse(self.AB + "\n[include toolchanger/*.cfg]\n")
         self.assertTrue(data["verdict"].startswith("stop: a changer"))
+
+    def test_the_folder_flag_names_the_include_it_reports(self):
+        original = inspect_config.FOLDER
+        try:
+            inspect_config.FOLDER = "yudx"
+            data = self.analyse(self.AB)
+            self.assertEqual(data["include"], "[include yudx/*.cfg]")
+            self.assertIn("[include yudx/*.cfg]",
+                          inspect_config.write_report(data))
+            data = self.analyse(self.AB + "\n[include yudx/*.cfg]\n")
+            self.assertTrue(data["verdict"].startswith("stop: a changer"))
+        finally:
+            inspect_config.FOLDER = original
 
     def test_identifiers_are_never_reported_by_value(self):
         data = self.analyse(self.AB)

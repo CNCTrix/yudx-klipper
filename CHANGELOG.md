@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R135 | 2026-12-14 | this entry | The install folder is a choice: `--folder NAME` (for example `yudx`) names the folder and the one include line in `configure.py`, `convert_config.py`, `inspect_config.py` and `check_conflicts.py`, so the package can sit in `~/printer_data/config/yudx/`; `toolchanger` stays the default |
 | R134 | 2026-12-14 | this entry | Issue #5 closes as documented scope: the converter stays a copy, not a chooser, and #4 stays open until a HelixScreen user reports |
 | R133 | 2026-12-14 | this entry | Second test build `v0.1.1-test`: one tag, one zip and short notes, carrying the four-board set, the white LED channel, the own-boards file and the new pages; `v0.1.0-test` stays frozen |
 | R132 | 2026-12-14 | this entry | `--heater-board own` writes a copy: `--own-boards FILE` names the builder's boards and each tool's heater, thermistor and dock fan pin, so the third answer no longer stops |
@@ -2897,3 +2898,36 @@ Verified: `gh issue view 5` returns `CLOSED` / `NOT_PLANNED`, and #4 returns
 
 Not verified: nothing to check on hardware, and no HelixScreen user has
 reported.
+
+## R135 — The install folder is a choice (`configure.py`, `Printer Config Converter/`, 2026-12-14)
+
+User direction: the package is a folder of its own, not files posted into
+`printer.cfg`, and only one line in `printer.cfg` refers to it. That line had the
+folder name `toolchanger` built in, so a copy installed as `yudx/` got a line
+that pointed nowhere.
+
+- `configure.py --folder NAME` writes the folder and the include line on
+  `BUILD_SHEET.txt` and in the closing message: `--folder yudx` says
+  `~/printer_data/config/yudx/` and `[include yudx/*.cfg]`.
+- `convert_config.py --folder NAME` writes that line into the converted copy,
+  and replaces a `toolchanger` line it finds there instead of keeping it.
+- `inspect_config.py --folder NAME` reports the same line under **What it
+  keeps**, carries it in `machine.json` as `include` and `folder`, and treats an
+  include of that folder as an installed changer.
+- `check_conflicts.py --folder NAME` prints the same line as its advice.
+- One plain name only: letters, digits, dot, dash and underscore, starting with
+  a letter or digit. A path, `..` or a glob is refused. The folder stays inside
+  `~/printer_data/config/`, or the Moonraker editor and the config backup do not
+  see the files.
+- `toolchanger` stays the default everywhere, so every page, test and CI step
+  that names it is unchanged.
+
+Verified: 162 unit tests pass (6 new, covering the converter, the builder and the
+intake). By hand on a sample config: `convert_config.py --folder yudx` wrote
+`[include yudx/*.cfg]`, the intake reported that line and called the copy an
+installed changer, and `--folder ../x` was refused with the reason.
+
+Not verified: no hardware, and nothing was loaded in virtual Klipper with the
+new folder name. Klipper resolves a relative include against the folder holding
+`printer.cfg` (`klippy/configfile.py`, `_resolve_include`), which is what the
+line relies on.

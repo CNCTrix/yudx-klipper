@@ -84,7 +84,8 @@ This writes `Printer Config Converter/converted/` and, for each file:
   file those sections are in; the mainboard's own `[mcu]` is left alone, and
   commented-out pins are ignored;
 - any `[include …toolchanger…]` or `[include …generated…]` line is commented
-  out, and `[include toolchanger/*.cfg]` is added to `printer.cfg`;
+  out, and `[include toolchanger/*.cfg]` is added to `printer.cfg`; `--folder
+  NAME` changes the folder in that line, for a copy installed as `yudx/`;
 - `CONVERSION_REPORT.txt` lists every change.
 
 What it cannot do: choose pins, MCU IDs, dock coordinates, nozzle offsets, wiper
