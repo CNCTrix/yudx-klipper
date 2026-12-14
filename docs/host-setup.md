@@ -113,7 +113,6 @@ lines against your build:
 |---|---|---|
 | One Hydra, Tool-Lite on the carriage | 2 — Hydra, Tool-Lite | the printer mainboard |
 | Four Micro 4, Tool-Lite on the carriage | 5 — four rear boards, Tool-Lite | the printer mainboard |
-| Nine Tool-Lite (one per dock, one on the carriage) | 9 | the printer mainboard |
 | Tool-Lite, Hydra on USB | 1 — Tool-Lite | Hydra and the mainboard |
 
 A line that is missing is one board not answering. Do not flash until the count

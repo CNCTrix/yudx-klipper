@@ -87,7 +87,6 @@ the macros look for `[extruderN]` and `[dock_fan_tN]`, not for a board.
 | **Your own heater control** | any board or boards that give eight heater outputs and eight thermistor inputs; you write the `[mcu]` blocks and the pins | [MCU options](../mcu/README.md) |
 | **One Pulsar3D Hydra** (the shipped example) | eight heaters, eight thermistors, eight dock fans and the controller fan on one board; 5 V dock fans; one LED per dock; one board to flash, on CAN or USB | [Wiring](../wiring/README.md), this page as written |
 | **Four Mellow Fly Micro 4 boards** | two hotends per board, 24 V dock fans, two LEDs chained per board, no controller fan; four boards to flash, one 5 A heater fuse each | [4 × Mellow Fly Micro 4](../board-sets/mellow-micro4-x4/README.md) |
-| **Nine Mellow Fly Tool-Lite CAN boards** | one board at each dock and one on the carriage, split by three FLY-CANBUS expanders; 24 V dock fans; no addressable LED output, so the dock LEDs move or stay dark; nine boards to flash, one CAN ID each | [9 × Tool-Lite CAN](../board-sets/mellow-tool-lite-x9/README.md) |
 
 **2. What sits on the carriage.**
 
@@ -99,11 +98,10 @@ the macros look for `[extruderN]` and `[dock_fan_tN]`, not for a board.
 Steps 4 to 12 and every macro are the same in every combination of heater
 boards and carriage wiring. Four things do differ, so check them on your build:
 
-- **Pass the layout to `configure.py`** for either board set:
-  `--heater-board micro4` or `--heater-board tool-lite-x9`. It writes that set's
-  `[mcu]` blocks, drops the Hydra board and its fan, and moves each tool's
-  heater, thermistor and dock fan to its own board. `own` writes nothing and
-  stops at `mcu/`.
+- **Pass the layout to `configure.py`** for the Micro 4 set:
+  `--heater-board micro4`. It writes that set's `[mcu]` blocks, drops the Hydra
+  board and its fan, and moves each tool's heater, thermistor and dock fan to
+  its own board. `own` writes nothing and stops at `mcu/`.
 - **Dock fans are 24 V fans** on the four-board set. The note in the shipped
   tool files about a 5 V fan and a fan-voltage selector does not apply there.
 - **The probe stays on `^toolhead:gpio22`**, and the switch is wired normally
@@ -357,9 +355,8 @@ them, and write down the highest number it shows. The settings assume it stays
 under about 5 amps. Your reading either backs that up or proves it wrong.
 
 That figure is the one-Hydra build, where eight heaters share one fuse. On the
-four-board or nine-board set the fuse is per board, and the copy states its own
-limit in `_TCH_POWER_STATUS`; [validation](validation.md) reads both the same
-way.
+four-board set the fuse is per board, and the copy states its own limit in
+`_TCH_POWER_STATUS`; [validation](validation.md) reads both the same way.
 
 ### 12. Report back
 

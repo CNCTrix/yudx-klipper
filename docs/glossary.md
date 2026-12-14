@@ -13,7 +13,6 @@ The tables below list the names in the order you meet them: parts, then buses, t
 | `Fly Tool-Lite KF CAN` | The same Tool-Lite board with screw terminals instead of the XT30 plug. | Same job and same pins. |
 | `Mellow Fly Micro 4` | An optional rear board, two hotends each. Four of them replace the one Hydra. | Heats two hotends and runs two dock fans and one RGB LED. It is an option, not the shipped build. |
 | `Mellow Fly Tool-Lite CAN` (at a dock) | The same small board, used at a dock with one hotend on it. | Heats one hotend and runs its dock fan. It has no addressable LED output. |
-| `FLY-CANBUS` expander | A Mellow board with one CAN and power input and four outputs. | Splits one CAN trunk into four short drops. It has no MCU and no CAN ID. |
 | `Mellow FLY-UTOC-1` | A box that turns USB from the host into CAN, and can pass 24 V to the toolhead board. | Gives the boards a CAN link. |
 | `BTT U2C` | A USB-to-CAN adapter from another maker. | Same job as the UTOC-1 for the toolhead board, without the 24 V feed. |
 | `Katapult` | A small bootloader that runs before Klipper on the boards. | Lets you flash Klipper over USB or CAN without a probe clip. |

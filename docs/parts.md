@@ -17,12 +17,12 @@ page, which has the pin map and the fusing.
 |---|---|---|---|
 | **One Hydra** | 1 Pulsar3D Hydra | CAN on XH2.54, or USB | one 5 A heater fuse, fitted on the board |
 | **Four Micro 4** | 4 Mellow Fly Micro 4 | CAN is a two-pin `L`/`H` screw terminal | one 5 A heater fuse per board |
-| **Nine Tool-Lite** | 9 Mellow Fly Tool-Lite CAN, 3 FLY-CANBUS expanders | XT30 for each board's power and CAN; the expander drops are XH2.54 (CAN) and KF128-5.08-2P (power) | one 5 A branch per hotend, fused outside the board |
 | **Carriage board** | 1 Mellow Fly Tool-Lite CAN (the KF version is the same board with screw terminals) | XT30, or the KF terminals | none |
 | **Adapter** | 1 Mellow FLY-UTOC-1 or 1 BTT U2C | UTOC-1: two XH2.54-4P sockets and two KF128 terminals; U2C: one screw terminal pair | 1 A on the adapter's 24 V lead |
 
-The nine-board way needs no adapter if your mainboard has a CAN port. Then the
-box holds nine boards and three expanders, and nothing else.
+Neither way needs an adapter if your mainboard already has a CAN port. The
+adapter in the table is the choice for a board that has none; [Host setup](host-setup.md#3-the-adapter-u2c-or-utoc-1)
+covers the two.
 
 ## Look at each board before you build
 
@@ -42,14 +42,15 @@ box holds nine boards and three expanders, and nothing else.
 
 These are yours to supply, and none of the pages can measure them for you:
 
-- **A bracket for the rear boards** (four Micro 4) **or for a board at each dock**
-  (nine Tool-Lite). The upstream STLs are drawn for the stock electronics, so
-  this is a part you design or print. It is not in this package.
+- **A bracket for the four Micro 4 boards.** The upstream STLs are drawn for the
+  stock electronics, so this is a part you design or print. It is not in this
+  package.
 - **Wire, crimps, ferrules, connectors, fuses and the 24 V supply.** The
   board pages give the gauge, the fuse rating and the current for each branch.
-- **CAN and power leads cut to your frame.** The nine-board page gives the drop
-  length (75–150 mm with service slack) and the trunk route. Measure your own
-  frame before you cut, and label both ends of every lead.
+- **CAN and power leads cut to your frame.**
+  [The board set](../board-sets/mellow-micro4-x4/README.md) gives the connector,
+  the gauge and the fuse for each branch. Measure your own frame before you cut,
+  and label both ends of every lead.
 - **A label for each board.** Write its name and its UUID on the board and on
   the paper table below, at the moment you read the UUID.
 
@@ -74,9 +75,9 @@ mainboard        frame                  ________________     00_config.cfg
 Hydra            frame (one-Hydra way)  ________________     00_config.cfg
 ```
 
-The board-set pages name the blocks differently — `HOTEND_1` … `HOTEND_8` for
-the nine-board way, where each block owns one hotend. Use the names in the copy
-you install, not the names here.
+The Micro 4 set names its blocks `HOTEND_1_2` … `HOTEND_7_8`, one board per pair
+of hotends, and those are the names in the table above. Use the names in the copy
+you install.
 
 When a board is replaced later, this table is also the record of what changed.
 See [Recovery](recovery.md).

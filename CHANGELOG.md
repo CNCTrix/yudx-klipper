@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against `CNCTrix/yudx-config-gen`: no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R128 | 2026-12-14 | this entry | The nine-board Tool-Lite option is removed: `--heater-board tool-lite-x9`, its board set, its tests and every page that offered it; the Tool-Lite CAN flash list moves to the Micro 4 page |
 | R127 | 2026-12-13 | this entry | Each dock keeps its own LED colour (`SET_TOOL_LED ... SAVE=1`, restored after a restart), and every virtual case now runs the heating scheduler beside the macros |
 | R126 | 2026-12-13 | this entry | A copy stops naming a board the builder does not have: the Micro 4 and Tool-Lite copies drop every Hydra sentence, `_TCH_POWER_STATUS` names their own heater budget, and `SET_TOOL_LED` follows `led_layout` |
 | R125 | 2026-12-13 | this entry | Every answer `configure.py` reads is loaded in virtual Klipper: nine axes as a 48-case covering array, five faults fixed on the way |
@@ -2767,3 +2768,31 @@ the eight variant shapes. 153 unit tests pass.
 Not verified: no heat, motion, CAN bus, fuses or docking; no hardware. A saved
 colour was proved to be written and read back by the simulator, not seen on a
 strip.
+
+## R128 — The nine-board option is removed (`board-sets/`, `configure.py`, `layout_boards.py`, `Virtual Testing/`, docs, 2026-12-14)
+
+One Tool-Lite at every dock cost more than the alternative for the same job:
+four Micro 4 boards heat the eight hotends, and one Tool-Lite on the carriage
+moves the extruder. The nine-board set also lost its dock LEDs, because that
+board has no addressable output.
+
+- `board-sets/mellow-tool-lite-x9/` is deleted.
+- `--heater-board` takes `hydra`, `micro4` or `own`. `tool-lite-x9` is refused by
+  the argument parser, and a new test says so.
+- `layout_boards.py` loses the `X9_PINS` table and its layout entry;
+  `Virtual Testing/prepare_layouts.py` loses its board dictionaries, so the
+  layout matrix is 2 layouts x 4 interfaces x 5 tool counts = 40 cases instead
+  of 60, and `Virtual Testing/scenarios.py` drops the value.
+- Every page that offered the set loses it: `README.md`, `docs/testers.md`,
+  `docs/start.md`, `docs/files.md`, `docs/glossary.md`, `docs/parts.md`,
+  `docs/host-setup.md`, `docs/recovery.md`, `mcu/README.md`,
+  `wiring/README.md` and the Micro 4 page. The choice tables say three ways.
+- The Tool-Lite CAN flash list lived only on the deleted page, so it moved to
+  the Micro 4 page as `### Flashing a Tool-Lite`. That board is still flashed
+  over the bus through the adapter.
+
+Verified: 153 unit tests pass. Link and anchor check: 0 problems over the
+remaining pages.
+
+Not verified: no hardware. The nine-board set was never loaded in Klipper and
+never flashed, so nothing physical is lost by removing it.

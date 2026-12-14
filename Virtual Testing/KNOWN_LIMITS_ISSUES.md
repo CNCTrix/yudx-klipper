@@ -91,18 +91,16 @@ builds. The steps with no page were fixed the same day:
   is where the offsets, the preheat lead and the end sequence show up.
 - **Step 11 of the tester page** — now says the 5 A figure is the one-Hydra
   build and that a board set states its own limit.
-- **Mounting and the harness** — stated as the builder's job on both board-set
-  pages, with the connector, the gauge, the fuse and the labelling rule.
-- **Dock LEDs on the nine-board set** — the one-chain route now has its wiring
-  (data chain of eight, 5 V, about 60 mA each).
+- **Mounting and the harness** — stated as the builder's job on the Micro 4
+  page, with the connector, the gauge, the fuse and the labelling rule.
 
 Still open after that pass:
 
-- **No bracket exists** for a Micro 4 in the frame or a Tool-Lite at a dock. The
-  pages say so; the part still has to be designed or printed.
-- **The nine-board LED section** is not written by `configure.py`: the route is
-  documented, and the `[neopixel]` block with `chain_count: 8` must be added by
-  hand until a revision ships it.
+- **No bracket exists** for a Micro 4 in the frame. The page says so; the part
+  still has to be designed or printed.
+- **The nine-board option is gone** (14 Dec): four Micro 4 boards plus one
+  Tool-Lite on the carriage do the same job cheaper, so that set, its layout and
+  its dock-LED question were removed with it.
 - **Correction to the walk itself:** it reported that the Micro 4 page had no
   before-power list. The page has one, `Before you power it on`; the miss was in
   the walk, not in the page.

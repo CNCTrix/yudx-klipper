@@ -1,9 +1,8 @@
 # 4 × Mellow Fly Micro 4 — alternative rear board set
 
-This folder is one of the **four ways** to heat the eight hotends. The others
-are your own heater outputs, one Pulsar3D Hydra (all eight heaters on one board,
-the easiest to flash), and nine Tool-Lite CAN boards, one at each dock, in
-[the other board set](../mellow-tool-lite-x9/README.md). This set replaces the
+This folder is one of the **three ways** to heat the eight hotends. The others
+are your own heater outputs, and one Pulsar3D Hydra (all eight heaters on one
+board, the easiest to flash). This set replaces the
 one Hydra with four Mellow Fly Micro 4 V1.0 boards at the rear of the frame, two
 hotends each.
 
@@ -388,9 +387,34 @@ Mellow's build settings, in `make menuconfig`:
 - GPIO-at-startup: leave unset on plain Klipper. Mellow shows `!gpio18` there,
   but that is a FlyOS extension.
 
-Flashing uses the Type-C list on the Tool-Lite page. On the chain, the board
-reaches the host through the U2C or UTOC-1. Until it has Klipper on it, it
-answers as `Application: CanBoot`.
+### Flashing a Tool-Lite
+
+One file serves the carriage board: `tool-lite-can.bin`, built as above. Mellow
+flashes this board over its XT30 **CAN** cable, with the board on the bus, so no
+USB cable is needed at the carriage.
+
+Do this with the board on the bus:
+
+1. Stop Klipper on the host: `sudo systemctl stop klipper`.
+2. Connect the board's XT30 cable to the adapter, and give the board its 24 V.
+3. Run `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0` and
+   write down the UUID. The line says `Application: CanBoot`.
+4. Flash the file:
+   `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -i can0 -u <the UUID from step 3> -f ~/tool-lite-can.bin`
+5. Scan again. The same UUID now says `Application: Klipper`, and the board LED
+   lights.
+
+The UUID does not change when Klipper replaces Katapult, so one scan is enough.
+Until the board has Klipper on it, it answers as `Application: CanBoot` and the
+host reaches it through the U2C or UTOC-1.
+
+Mellow's [TOOL-LITE-CAN pages](https://mellow.klipper.cn/en/docs/category/tool-lite-can)
+cover this board: pinout, CAN firmware, burning and bootloader recovery.
+
+If the board never answers on the bus, it has no working Katapult. Hold `BOOT`,
+plug in a Type-C data cable and copy a `uf2` build onto the `RPI-RP2` drive;
+Mellow's [bootloader recovery page](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/bl)
+has the files.
 
 ### Optional: input shaping
 

@@ -58,12 +58,10 @@ Two more choices sit beside the build letter, and neither changes it:
 - **The carriage board.** A **Mellow Fly Tool-Lite**, or none at all on the
   direct umbilical — both are described in
   [Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none).
-- **What heats the hotends.** Four ways, and the build letter stays the same:
+- **What heats the hotends.** Three ways, and the build letter stays the same:
   your own heater outputs, one Pulsar3D Hydra (one board to flash, CAN or USB),
-  four Mellow Fly Micro 4 boards in
-  [that board set](../board-sets/mellow-micro4-x4/README.md), or nine Tool-Lite
-  CAN boards, one at each dock, in
-  [the other one](../board-sets/mellow-tool-lite-x9/README.md).
+  or four Mellow Fly Micro 4 boards in
+  [that board set](../board-sets/mellow-micro4-x4/README.md).
   The Hydra is the worked example in the shipped files, not a requirement.
 
 | Build | Carriage board | Hydra | Adapter the buses need | Firmware builds |
@@ -179,7 +177,7 @@ All of them are in `python configure.py --help`. Nothing here needs a worksheet.
 | `--pitch MM` | 40 | dock spacing along X |
 | `--pitch-y MM` | 0 | dock spacing along Y |
 | `--interface` | `can` | `can`, `usb`, `mixed` or `direct`: which `[mcu]` blocks are written |
-| `--heater-board` | `hydra` | `hydra`, `micro4`, `tool-lite-x9` or `own`: what heats the eight hotends. `micro4` writes four `[mcu]` blocks and `tool-lite-x9` writes eight, then each tool's heater, thermistor and dock fan move to its own board; `own` stops and points at `mcu/` |
+| `--heater-board` | `hydra` | `hydra`, `micro4` or `own`: what heats the eight hotends. `micro4` writes four `[mcu]` blocks, then each tool's heater, thermistor and dock fan move to its own board; `own` stops and points at `mcu/` |
 | `--build LETTER` | unset | `a`, `b`, `c` or `d`: the wiring table above in one flag |
 | `--toolhead-board` | from `--build` or `--interface` | `none`, `can`, `tool-lite` or `usb`; wins over both. `tool-lite` is Mellow's Fly Tool-Lite; the older `flylite` spelling is still accepted |
 | `--hydra-bus` | from `--build` or `--interface` | `can` or `usb`; wins over both |

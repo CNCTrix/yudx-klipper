@@ -253,18 +253,9 @@ Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is
   for the custom route (467 tests, 43 form tests, CI green, no hardware). Its
   bundle loads beside this package in virtual Klipper (WSL2, three MCUs).
 
-## 2026-12-13 fourth way: a Tool-Lite at each dock (R121)
+## 2026-12-13 fourth way: a Tool-Lite at each dock (R121, removed 2026-12-14, R128)
 
-- User design: eight Tool-Lite CAN boards, one per hotend at the docks (heater `gpio6`,
-  thermistor `gpio28`, `FAN0` `gpio13` for a 24 V dock fan), a ninth on the carriage, three
-  FLY-CANBUS expanders splitting CAN and 24 V. New `board-sets/mellow-tool-lite-x9/`.
-- Checked at Mellow: one expander is 1 in / 4 out, XH2.54 for CAN, `KF128-5.08-2P` for
-  power, no MCU. The Tool-Lite has no addressable RGB output, so the eight dock LEDs move
-  to another board or go dark. Heater port 10 A rated, 5 A at 24 V.
-- Choice tables say four ways now, and one CAN daisy chain puts the 120 Ω at the source and the last board only.
-- `configure.py --heater-board hydra|micro4|tool-lite-x9` writes the chosen rear boards and
-  moves each tool's heater, thermistor and dock fan there; `own` stops at `mcu/`;
-  `layout_boards.py` holds the table.
+- User direction, 14 Dec: four Micro 4 boards and one Tool-Lite on the carriage do the same job cheaper, so the nine-board set is gone: the folder, `--heater-board tool-lite-x9`, its tests (matrix 60 to 40 cases) and every page that offered it. Choice tables say three ways. The Tool-Lite CAN flash list lived only on that page, so it moved to the Micro 4 page. 153 unit tests pass; no hardware existed for it, so nothing physical is lost.
 
 ## 2026-12-13 every answer loads (R122-R127)
 
@@ -295,4 +286,4 @@ Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is
 Every layout, answer and board-set page agree; all 108 cases load with the macros and the heat
 queue. What no simulation covers, and what a tester must do: heat, motion, CAN and terminators,
 fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
-`--heater-board own` writes nothing: it needs the builder's own board list. No tester has reported. The order was walked on 13 Dec from unboxing to a first print for all four builds: eleven missing steps or pages, listed in `Virtual Testing/KNOWN_LIMITS_ISSUES.md` section 5; each is a step with no page, not a wrong instruction. Same day it was fixed: `docs/parts.md` (what arrives, what to inspect, the UUID table), `docs/host-setup.md` (Katapult, the `can0` file, the adapter, the node count), `docs/recovery.md` (a board that stops answering or is replaced), a two-tool first print in `docs/printing.md`, the per-board fuse in tester step 11, mounting and labelling on both board pages, and the nine-board LED chain. The walk wrongly said the Micro 4 page had no before-power list; it has one. Left open: a bracket for each board, and the LED `[neopixel]` block in `configure.py`.
+`--heater-board own` writes nothing: it needs the builder's own board list. No tester has reported. The order was walked on 13 Dec from unboxing to a first print for all four builds: eleven missing steps or pages, listed in `Virtual Testing/KNOWN_LIMITS_ISSUES.md` section 5; each is a step with no page, not a wrong instruction. Same day it was fixed: `docs/parts.md` (what arrives, what to inspect, the UUID table), `docs/host-setup.md` (Katapult, the `can0` file, the adapter, the node count), `docs/recovery.md` (a board that stops answering or is replaced), a two-tool first print in `docs/printing.md`, the per-board fuse in tester step 11, and mounting and labelling on the board page (the nine-board LED chain went with that option on 14 Dec). The walk wrongly said the Micro 4 page had no before-power list; it has one. Left open: a bracket for each board, and the LED `[neopixel]` block in `configure.py`.

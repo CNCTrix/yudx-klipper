@@ -28,7 +28,8 @@ The scan shows the board with `Application: CanBoot`. Katapult is alive and
 Klipper is not, so flash Klipper with that board's list:
 
 - **Four Micro 4** — [Flashing a Micro 4](../board-sets/mellow-micro4-x4/README.md#flashing-a-micro-4).
-- **Nine Tool-Lite** — [Flashing a Tool-Lite](../board-sets/mellow-tool-lite-x9/README.md#flashing-a-tool-lite).
+- **The Tool-Lite on the carriage** —
+  [Flashing a Tool-Lite](../board-sets/mellow-micro4-x4/README.md#flashing-a-tool-lite).
 
 The UUID does not change, so the config needs no edit.
 
@@ -55,7 +56,7 @@ A new board arrives with Katapult and no Klipper. Four steps:
    `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.
 3. **Put the new UUID where the old one was.** In `toolchanger/00_config.cfg`
    replace the UUID inside that board's `[mcu ...]` block — `[mcu HOTEND_1_2]`
-   on the four-board way, `[mcu HOTEND_3]` on the nine-board way.
+   for T0 and T1, `[mcu HOTEND_7_8]` for T6 and T7.
 4. **Restart and check.** `FIRMWARE_RESTART`, then `TOOLCHANGER_STATUS`. The
    heaters, thermistors and fans of that board keep the same pins, so nothing
    else changes.
