@@ -84,7 +84,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - `v0.1.3-test` (R145) is frozen: `v0.1.2-test` plus the own-boards LED hint (R144). The install
   files are identical to `v0.1.2-test`; only the builder's note changed.
 - `v0.1.4-test` (R149) is the current test build: `v0.1.3-test` plus `--heater-bus usb` (R146), the
-  hub correction (R147, R148) and step 1.1b in `docs/validation.md`. One tag, one release, one zip.
+  hub correction (R147, R148) and step 1.1b in `docs/validation.md`. Tag on `ef3792d`, one zip of
+  442909 bytes; `toolchanger/` is identical to `v0.1.3-test`, so only the builder writes the USB form.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)

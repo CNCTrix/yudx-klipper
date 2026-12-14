@@ -3286,8 +3286,12 @@ That is a change to the settings, so it earns a new tag and a new file.
 - `README.md`, `docs/testers.md`, `maintainers/invite.md`, `AGENTS.md` and the
   hardware validation form now name `v0.1.4-test` as the build under test.
 
-Verified: the release shows one asset, the tag resolves to the commit that
-carries R149, and the zip's `docs/testers.md` names `v0.1.4-test`.
+Verified: tag `v0.1.4-test` is on `ef3792d`; the release is a pre-release with
+one asset of 442909 bytes; the download answers 200 with that byte count and
+holds `yudx-klipper-0.1.4-test/` with `toolchanger/`, `configure.py` and a
+`docs/testers.md` that names `v0.1.4-test`. The four older releases still show
+their own single asset (229911, 418620, 432773 and 434784 bytes).
+`toolchanger/` has no diff against `v0.1.3-test`.
 
 Not verified: nobody has downloaded this build, and no hardware exists here.
 The USB option has never carried four boards through a hub.
