@@ -163,6 +163,10 @@ def leds_note(layout):
         return [
             "# Dock LEDs: these are your own heater boards, so no addressable",
             "# output is set up. SET_TOOL_LED only says so until you add one.",
+            "# The shape is in board-sets/mellow-micro4-x4/00_leds.cfg.example:",
+            "# one [neopixel dock_led_tN] per dock, on a free output of your board",
+            "# (two LEDs in series if your strip has two). Then set",
+            "# variable_led_layout to 'per_dock' or 'two_in_series' in this file.",
         ]
     return [
         "# Dock LEDs: this wiring has no addressable LED output, so this",

@@ -100,8 +100,10 @@ terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Te
 No tester has reported. Testers download `v0.1.2-test` (R143), which carries the fixes and the folder
 choice; the two older tags stay for anyone already testing them.
 
-Open, not blocked on a user: a bracket for each board, and the LED `[neopixel]` block in
-`configure.py`.
+Open, not blocked on a user: a bracket for each board. The dock LEDs of an
+`--heater-board own` copy are the builder's own output, and the copy now names the shape to copy
+(`board-sets/mellow-micro4-x4/00_leds.cfg.example`) and the `variable_led_layout` value (R144); nothing
+is guessed for a board it cannot see.
 
 Harness case counts, re-run 2026-12-14 in WSL2 `e6c3e65` after the nine-board removal:
 `prepare_layouts.py --scenarios` writes 50 cases and `--matrix` 40. All 90 load, each with its

@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R144 | 2026-12-14 | this entry | An `--heater-board own` copy names the shape of the dock LED block it cannot fill in, and the `variable_led_layout` value to set, instead of only saying it has none |
 | R143 | 2026-12-14 | this entry | Third test build `v0.1.2-test` from `afd2fce`: it carries the folder choice, the build's own snippet and the two conversion fixes; the two older tags and their zips stay |
 | R142 | 2026-12-14 | this entry | The whole chain runs on every push: `Virtual Testing/prepare_chain_test.py` takes the SV08 snapshot through intake, conversion and build, installs it as `yudx/`, and CI loads both test files |
 | R141 | 2026-12-14 | this entry | A higher `min_temp` is not carried over the copy's cold floor: `min_extrude_temp: 0` stays, so Klipper no longer stops with "must have minimum of 5.0" |
@@ -3120,3 +3121,22 @@ exist with their own releases.
 
 Not verified: nobody has downloaded and installed this build, and no hardware
 exists here.
+
+## R144 — An own-boards copy says how to add its dock LEDs (`layout_boards.py`, 2026-12-14)
+
+A copy built with `--heater-board own` has `variable_led_layout: 'none'` and no
+`[neopixel]` section, because the builder cannot see the LEDs on a board it was
+not given. The note in the copy said only that there were none. A builder who
+has RGBW dock LEDs had no next step.
+
+- The note now names the shape to copy (`board-sets/mellow-micro4-x4/00_leds.cfg.example`,
+  one `[neopixel dock_led_tN]` per dock on a free output) and the
+  `variable_led_layout` value to set, `per_dock` or `two_in_series`.
+- Nothing is guessed for a board the builder names: no pin, no address, no
+  block is written for it.
+
+Verified: a run with `--interface direct --heater-board own --own-boards
+mcu/own-example.json` writes that note, `variable_led_layout: 'none'` and no
+`[neopixel]` section; 172 unit tests pass.
+
+Not verified: no hardware, and no own-board copy with LEDs was loaded.
