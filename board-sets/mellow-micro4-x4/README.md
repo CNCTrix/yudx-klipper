@@ -221,10 +221,11 @@ is the data link only, so no board draws power from the hub.
   the four blocks and names all four blanks.
 - **No terminator jumpers, no adapter, no bitrate** on this build. Keep the
   USB-to-CAN adapter only for a Tool-Lite on the carriage.
-- **Cable length:** one USB 2.0 cable is 5 m at most, hub and every cable
-  included. Put the hub on the frame and run one short cable to the host. When
-  the boards are far from the host, CAN is the better choice: one 4-wire line
-  and one adapter.
+- **Cable length: one metre is plenty.** USB 2.0 sets 5 m as the limit for one
+  cable. Four cables of about 1 m to the hub, plus one short cable to the host,
+  stay far inside it. Mount the hub near the boards and keep every run short.
+  Only a board several metres from the host makes CAN the better choice: one
+  4-wire line and one adapter.
 - **Do not put these boards on the bridge firmware** either. The same rule
   holds here: one adapter is the CAN source, and no board is one.
 - Klipper talks to all four at once. Each board carries two heaters, two

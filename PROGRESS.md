@@ -33,7 +33,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - Three answers heat the eight hotends: your own outputs, one Hydra, or four Micro 4. Every page
   lists them; Hydra is the worked example, not a requirement. The four Micro 4 boards reach the host
   on one CAN chain (default) or, with `--heater-bus usb`, as four `serial:` paths through one
-  hub (R146; R147 removed the powered-hub requirement); the four rear ID blanks fill with `--pin`.
+  hub (R146; R147 removed the powered-hub requirement, R148 says 1 m cables are well inside the 5 m
+  USB limit); the four rear ID blanks fill with `--pin`.
 - The install folder is a choice (R135, R136): `--folder NAME` on `configure.py`,
   `convert_config.py`, `inspect_config.py` and `check_conflicts.py`, default `toolchanger`. The
   builder takes the name the intake recorded in `machine.json` unless a flag states one, and writes

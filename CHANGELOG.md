@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R148 | 2026-12-14 | this entry | The USB cable note on the Micro 4 page now says 1 m cables sit well inside the 5 m limit, because the real runs are short |
 | R147 | 2026-12-14 | this entry | A USB hub for the four Micro 4 boards needs no supply of its own: the 24 V input makes the board's 5 V and 3.3 V, so R146's "powered hub" requirement was wrong and every page now says any USB 2.0 hub |
 | R146 | 2026-12-14 | this entry | Four Micro 4 boards can run on USB through one hub: `--heater-bus usb` writes four `serial:` blocks, `--pin` fills the rear IDs, and CI loads that build |
 | R145 | 2026-12-14 | this entry | Fourth test build `v0.1.3-test`: `v0.1.2-test` plus the own-boards LED hint (R144). The install files are identical and every older tag and zip stays in place |
@@ -3249,3 +3250,13 @@ for the four data cables, and the report form asks for the hub model.
 Verified: the unit suite passes. Nothing here proves a bus-powered hub carries
 four boards: no hardware exists in this workspace, and no board has talked
 through any hub. Step 1.1b is the test that settles it.
+
+## R148 — The USB cable note matches a 1 m run (2026-12-14)
+
+The board set page stated the 5 m limit as if the build were near it. The real
+run is about 1 m per board. The item now says four 1 m cables plus one short
+host cable stay far inside the limit, and that only a board several metres from
+the host makes CAN the better choice.
+
+Documentation only: no code, no settings, no tag. `v0.1.3-test` and every older
+tag stay as they are.
