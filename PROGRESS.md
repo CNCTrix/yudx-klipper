@@ -83,8 +83,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - 190 unit tests pass, fourteen of them in `Virtual Testing/tests/test_docs.py`, which fails if a page
   stops naming a heater or carriage choice, if a link breaks, or if the flag table and `--help`
   disagree (R154).
-- The push of `ccf4d3d` (R159) ran green on 2026-12-14 (run 49406867886): one job, `test-klippy`,
-  1m59s.
+- The push of `57ba3a0` (R162) ran green on 2026-12-14 (run 49418697022): one job, `test-klippy`.
+  The 190 tests also pass in this checkout before the push.
 
 ## Known limits / bugs
 
