@@ -250,7 +250,7 @@ Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is
   survives a manifest round trip (462 tests there; 135 here). On 13 Dec later it
   became the changer generator: no toolhead or probe question, "My own build" or
   a prebuilt record, a single-toolhead flag refused, and `docs/CUSTOM_BUILD.md`
-  for the custom route (467 tests, 43 form tests, CI green, no hardware). Deleted 14 Dec (R129): every page and comment stopped naming it. The repo itself needs a token with `delete_repo`, which the keyring token lacks, so the delete waits on one browser approval (`gh auth refresh -h github.com -s delete_repo`, then `gh repo delete CNCTrix/yudx-config-gen --yes`). Its
+  for the custom route (467 tests, 43 form tests, CI green, no hardware). Deleted 14 Dec (R129): every page and comment stopped naming it. The repo itself still exists: the keyring token has no `delete_repo` scope, and the CLI device approval could not be finished from a background shell, so the delete waits on the owner's GitHub page (Settings, then Delete this repository) or on `gh auth refresh -h github.com -s delete_repo` run in an interactive terminal. Its
   bundle loads beside this package in virtual Klipper (WSL2, three MCUs).
 
 ## 2026-12-13 fourth way: a Tool-Lite at each dock (R121, removed 2026-12-14, R128)
