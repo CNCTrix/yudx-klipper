@@ -322,7 +322,7 @@ def probe_name(sections):
 def bundle_facts(base):
     """What a sibling manifest.json says the machine generator chose.
 
-    yudx-config-gen writes manifest.json beside printer.cfg. Reading it turns the
+    A machine generator writes manifest.json beside printer.cfg. Reading it turns the
     intake into the hand-off the user asked for: what the bundle already covers,
     what this package adds, and what to remove or buy next.
     """

@@ -57,7 +57,7 @@ Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is
   sections whose pins name it, and prints the whole report (R75).
 - `CHANGELOG.md` holds R23 onward (R1-R22 in `CHANGELOG-archive.md`, R29); old entries keep old names.
 - All eight CNCTrix repos are PUBLIC until this work is done, then go back to private (user
-  decision). Pages and Actions work on public; the site is https://cnctrix.github.io/yudx-config-gen/.
+  decision). Pages and Actions work on public.
 
 ## v0.1.0-test freeze
 
@@ -233,9 +233,9 @@ Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is
   pin open with a warning instead of stopping the run, and a missing include is
   `stop: an include file is missing` instead of `ready`. Checked with real generated bundles (direct and
   EBB36 CAN) and 5 new tests; 131 pass. No hardware, no real Klipper run.
-- Built: `CNCTrix/yudx-config-gen`: the machine side and questionnaire stay, the
-  single-toolhead choices become the eight-tool changer, and it includes this
-  repo, which owns all changer hardware.
+- Built a separate machine generator on 13 Dec (deleted 14 Dec, R129): the
+  machine side and questionnaire stayed, the single-toolhead choices became the
+  eight-tool changer, and it included this repo, which owns all changer hardware.
 
 ## 2026-12-13 the generator hands off to the builder (R119, R120)
 
@@ -246,7 +246,7 @@ Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is
   **From the machine generator** (machine or custom build, shape, area, board,
   changer row), what the bundle covers, what the package adds, `remove: nothing`
   against the section list, the dock mounting, and **Still to get**.
-- `yudx-config-gen` records `selection.machine_id`, so the prebuilt record
+- That generator recorded `selection.machine_id`, so the prebuilt record
   survives a manifest round trip (462 tests there; 135 here). On 13 Dec later it
   became the changer generator: no toolhead or probe question, "My own build" or
   a prebuilt record, a single-toolhead flag refused, and `docs/CUSTOM_BUILD.md`

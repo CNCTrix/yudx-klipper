@@ -260,7 +260,7 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
     # Comment out any include of a toolchanger folder or of a Virtual Testing
     # "generated" copy: that path does not exist on a printer, and leaving it
     # in made Klipper fail on the first start. This package's own include is
-    # the exception: a bundle from yudx-config-gen already carries it, so keep
+    # the exception: a bundle from a machine generator already carries it, so keep
     # that line in place instead of commenting it and adding nothing back.
     cleaned = []
     kept_include = False

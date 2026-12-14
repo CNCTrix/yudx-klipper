@@ -259,57 +259,48 @@ python configure.py --from-config "Printer Config Converter/inspection/machine.j
 
 The first command writes `MACHINE_INVENTORY.txt`: kinematics, AB or four-motor
 XY, Z motors, dock style, exactly which sections the changer replaces, and
-anything that stops the job. If the folder also holds the `manifest.json` from
-the generator, the same report starts with **From the machine generator (bundle
-handoff)**: the machine it describes, what that bundle already covers, what this
-package adds, whether there is anything to remove, where the docks park, and
-what is still to get for the changer. The conversion is refused when it would remove a
+anything that stops the job. If the folder also holds a bundle's `manifest.json`,
+the same report starts with **From the machine generator (bundle handoff)**: the
+machine it describes, what that bundle already covers, what this package adds,
+whether there is anything to remove, where the docks park, and what is still to
+get for the changer. The conversion is refused when it would remove a
 stepper with the stock toolhead board. Full page:
 [Start from the config you already have](bring-your-own-config.md).
 
 ## If you have no printer.cfg yet
 
-Building a machine from scratch? Generate the printer side first, then add the
-changer on top. [`CNCTrix/yudx-config-gen`](https://github.com/CNCTrix/yudx-config-gen)
-is the matching generator, and it knows this package: it writes a complete
-printer.cfg for a CoreXY or Monolith frame - mainboard, drivers, motors,
-endstops, bed, wiring and a bill of materials - and, with its changer question
-answered, one `[include toolchanger/*.cfg]` line and nothing this package
-defines. That copy is already converted, so it needs no second pass.
+Building a machine from scratch? Write the machine side first - mainboard,
+drivers, motors, endstops, bed and leveling - in your own `printer.cfg`, and add
+the changer on top with one line:
 
-```bash
-# 1. generate the machine with the changer (its own repo, its own instructions)
-git clone https://github.com/CNCTrix/yudx-config-gen
-cd yudx-config-gen
-python generate.py --printer flying_gantry --bed 350 \
-    --board <your board> --changer yudx --out ~/yudx-machine
-
-# 2. put this package's toolchanger/ folder beside printer.cfg
-cp -r ../yudx-klipper/toolchanger ~/printer_data/config/
-
-# 3. fill the pins the copy still asks for, then install
+```ini
+[include toolchanger/*.cfg]
 ```
 
-The single-toolhead generator it came from,
-[`CNCTrix/corexy-klipper-config-gen`](https://github.com/CNCTrix/corexy-klipper-config-gen),
-still works as a donor for a config that keeps a stock toolhead: run
-`convert_config.py` on what it wrote before you add this package.
+Then run the same four steps above. The intake reads what you wrote, and
+`configure.py` fills the changer's pins and dock row. This package owns the
+changer only: it does not own the machine, and it is not a second Klipper.
 
-The converter is tested against that generator's
+A single-toolhead config from
+[`CNCTrix/corexy-klipper-config-gen`](https://github.com/CNCTrix/corexy-klipper-config-gen)
+still works as a donor: run `convert_config.py` on what it wrote before you add
+this package.
+
+The converter is tested against that donor's
 own golden configs: the converter disables the sections that belong to the stock
 toolhead (`[mcu toolhead]`, `[extruder]`, its `[tmc2209 extruder]`, `[probe]`,
 `[fan]`, `[heater_fan hotend_fan]`, `[adxl345]` when the accelerometer was on the
 toolhead) and adds the include. Re-running the conflict checker afterwards reports
-no shared sections and no shared macros, because the generator keeps its start and
+no shared sections and no shared macros, because that donor keeps its start and
 end macros in `essential_macros.cfg` and this package defines none of them.
 
-The slicer side needs no edit either: the generator and most stock configs call
+The slicer side needs no edit either: that donor and most stock configs call
 `PRINT_START` and `PRINT_END`, and this package ships those two as aliases that
 forward to `START_PRINT` and `END_PRINT`. Copy the **converted** `essential_macros.cfg`
 too - keeping the original next to the changer leaves two `PRINT_START` macros and
 Klipper refuses to load.
 
-That split is deliberate: the generator owns the machine, this package owns the
+That split is deliberate: the machine side stays yours, this package owns the
 changer. Neither one is a second Klipper.
 
 ## The rest is one page, not one setting

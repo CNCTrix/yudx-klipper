@@ -167,7 +167,7 @@ step_pin: EBBCan:gpio9
         self.assertTrue(any("[neopixel sb_leds]" in line for line in report))
 
     def test_a_generated_changer_include_is_kept_once(self):
-        # A bundle from yudx-config-gen already includes the package. Converting
+        # A bundle from a machine generator already includes the package. Converting
         # it must keep that line: commenting it out left the copy with a
         # probe:z_virtual_endstop and no file that defines [probe].
         source = self.root / "printer.cfg"

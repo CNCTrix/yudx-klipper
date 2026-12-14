@@ -137,7 +137,8 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R116 | 2026-12-13 | `10414f2`, this entry | The `--printer` menu is removed: the machine shape comes from `--kinematics` and `--dock-style`, `--list-printers` stops working, and preset names are labels only |
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
-| R119 | 2026-12-13 | this entry | Checked against `CNCTrix/yudx-config-gen`: no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R129 | 2026-12-14 | this entry | The machine generator repository is deleted, and this package no longer names it anywhere: the generator workflow leaves `docs/start.md`, the references entry goes, and the manifest handoff stays for any bundle |
 | R128 | 2026-12-14 | this entry | The nine-board Tool-Lite option is removed: `--heater-board tool-lite-x9`, its board set, its tests and every page that offered it; the Tool-Lite CAN flash list moves to the Micro 4 page |
 | R127 | 2026-12-13 | this entry | Each dock keeps its own LED colour (`SET_TOOL_LED ... SAVE=1`, restored after a restart), and every virtual case now runs the heating scheduler beside the macros |
 | R126 | 2026-12-13 | this entry | A copy stops naming a board the builder does not have: the Micro 4 and Tool-Lite copies drop every Hydra sentence, `_TCH_POWER_STATUS` names their own heater budget, and `SET_TOOL_LED` follows `led_layout` |
@@ -2533,7 +2534,7 @@ check it against the bill of materials.
 
 ## R119 — The generator join, and an include that was dropped (`convert_config.py`, `docs/`, 2026-12-13)
 
-Compared `CNCTrix/yudx-config-gen` with this package. Three changer bundles
+Compared the machine generator (deleted 14 Dec, R129) with this package. Three changer bundles
 (flying gantry AB, moving bed AB, flying gantry AWD) went through the generator
 and one single-toolhead bundle through the converter.
 
@@ -2550,16 +2551,16 @@ One fault found and fixed. Converting a bundle that already carried this
 package's include commented that line out ("replaced include") and added
 nothing back, so the copy kept `endstop_pin: probe:z_virtual_endstop` with no
 `[probe]` to supply it: Klipper would refuse that file. The include is now kept
-in place, once; a new test covers it. The docs also name
-`yudx-config-gen` as the matching generator, in `docs/start.md`,
-`docs/references.md` and `docs/bring-your-own-config.md`.
+in place, once; a new test covers it. The docs also named that generator as the
+matching one, in `docs/start.md`, `docs/references.md` and
+`docs/bring-your-own-config.md`; those links were removed on 14 Dec (R129).
 
 132 unit tests pass. Not verified: no Klipper load of a merged copy, no
 hardware.
 
 ## R120 — The generator hands off to the builder (`inspect_config.py`, `docs/`, 2026-12-13)
 
-Step 1 reads a `manifest.json` from `CNCTrix/yudx-config-gen` and prints one
+Step 1 reads a `manifest.json` from a machine generator and prints one
 intermingled report, so the machine generator and this builder join without the
 user matching two documents by hand.
 
@@ -2796,3 +2797,24 @@ remaining pages.
 
 Not verified: no hardware. The nine-board set was never loaded in Klipper and
 never flashed, so nothing physical is lost by removing it.
+
+## R129 — The machine generator is deleted (`docs/`, `Printer Config Converter/`, 2026-12-14)
+
+The generator repository is gone by user decision, so this package stops naming
+it and stops sending a reader to a repository that no longer exists.
+
+- `docs/start.md` no longer has the "If you have no printer.cfg yet" workflow
+  that cloned it. The section now says what a new build needs: the machine side
+  in your own `printer.cfg`, then `[include toolchanger/*.cfg]`.
+- `docs/references.md` loses its entry. The entries for Klipper, the vendor
+  boards, Moonraker, Spoolify-side tools and the single-toolhead generator stay.
+- `docs/bring-your-own-config.md` no longer links it. The manifest handoff is
+  kept and worded generically: any bundle's `manifest.json` still fills the
+  inventory and `--from-config`, because that code reads a file, not a service.
+- Two code comments and one test comment drop the name.
+
+Verified: 153 unit tests pass. Link and anchor check: 0 problems over the
+remaining pages.
+
+Not verified: no hardware. The manifest path was checked by the existing
+`spider_ab_350` fixture, not by a fresh bundle from a live generator.
