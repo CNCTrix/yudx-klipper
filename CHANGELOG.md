@@ -138,6 +138,9 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R139 | 2026-12-14 | this entry | `PROGRESS.md` holds the current state only; the finished and removed work moves to `PROGRESS-archive.md` |
+| R138 | 2026-12-14 | this entry | CI loads a copy installed as `yudx/`: `Virtual Testing/prepare_folder_test.py` writes it and both test files run against it, so the named include is checked on every push |
+| R137 | 2026-12-14 | this entry | The builder takes the install folder from `machine.json`: `configure.py --from-config` uses the folder `inspect_config.py` recorded, unless `--folder` states one |
 | R136 | 2026-12-14 | this entry | The build carries its own snippet: `configure.py` writes `printer_snippet.txt` with the include line for the folder it built, and the shipped `printer_snippet.cfg` says the name must match `--folder` |
 | R135 | 2026-12-14 | this entry | The install folder is a choice: `--folder NAME` (for example `yudx`) names the folder and the one include line in `configure.py`, `convert_config.py`, `inspect_config.py` and `check_conflicts.py`, so the package can sit in `~/printer_data/config/yudx/`; `toolchanger` stays the default |
 | R134 | 2026-12-14 | this entry | Issue #5 closes as documented scope: the converter stays a copy, not a chooser, and #4 stays open until a HelixScreen user reports |
@@ -2955,3 +2958,63 @@ Verified: 162 unit tests pass. In virtual Klipper (WSL2, `e6c3e65`) a copy at
 `heat.test`.
 
 Not verified: no hardware.
+
+## R137 — The builder takes the folder from the inventory (`configure.py`, 2026-12-14)
+
+R135 and R136 gave the folder name a flag on each script. A user who ran the
+intake with `--folder yudx` then had to remember the same flag on the builder,
+or the copy would land in `toolchanger/` with a line that named `yudx/`.
+
+- `inspect_config.py` already wrote `folder` and `include` into `machine.json`.
+  `configure.py --from-config` now reads `folder` from that file, so one run of
+  the intake carries the name through the whole chain.
+- A `--folder` given on the builder's own run still wins. A name in the file
+  that is not one plain folder name is ignored, and the default applies, so a
+  hand-edited or older `machine.json` cannot write a bad include line.
+- `--folder` now defaults to unset instead of `toolchanger`; the resolved value
+  is written back before anything reads it, so the sheet, the snippet and the
+  closing message still say `toolchanger` when nothing else names a folder.
+
+Verified: 168 unit tests pass (6 new). By hand: the intake with `--folder yudx`
+wrote `"folder": "yudx"`, and `configure.py --from-config` on that file put
+`[include yudx/*.cfg]` in `BUILD_SHEET.txt` and `printer_snippet.txt`.
+
+Not verified: no hardware.
+
+## R138 — CI loads a copy installed as `yudx/` (`Virtual Testing/`, `.github/workflows/`, 2026-12-14)
+
+The named folder was checked by hand once. CI only loaded the default
+`toolchanger/`, so a change that broke the named include would pass every push.
+
+- `Virtual Testing/prepare_folder_test.py` writes the test install under
+  `--folder NAME`: the generated copies in that folder, a `printer.cfg` whose
+  include names it, and the two test files beside it. It changes nothing in the
+  repository.
+- A new CI step runs it as `yudx` and loads `yudx.test` and `heat.test`, so the
+  line is proven against a folder that holds `printer.cfg` on every push.
+- Three unit tests cover the script: the layout, a refused name, and the
+  message when `prepare.py` has not run.
+
+Verified: the step's commands run here in WSL2 `e6c3e65`; both test files pass.
+The first CI run on this commit is in the workflow history.
+
+Not verified: no hardware.
+
+## R139 — `PROGRESS.md` keeps the current state only (`PROGRESS.md`, 2026-12-14)
+
+`PROGRESS.md` had reached 298 lines against a 300-line cap and carried the
+record of work that no longer applies: the deleted generator, the removed
+nine-board set, the `--printer` menu, the naming sweeps of 13 Dec.
+
+- The live file is now the state a session needs: stage, location, stack, what
+  works, CI, limits, test builds, exact next step.
+- The finished and removed work moved, in its own words, to
+  `PROGRESS-archive.md`. It is the record only; nothing in it is an instruction.
+- Every fact that still decides something stays in the live file: the three ways
+  to heat the eight hotends, the adapter-only rule, the frozen test tags, the
+  issue states and the open build items.
+
+Verified: the live file is 88 lines, down from 298. No code, config or test
+changed.
+
+Not verified: nothing to check on hardware.
