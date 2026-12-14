@@ -756,6 +756,11 @@ SETTING_OPTIONS = {option: (token, target)
 # the builder wrote.
 LIMIT_DIRECTION = {"max_temp": "lower", "min_temp": "higher"}
 EXTRUDER_FILE = "tool_0.cfg"
+# A value held back for a reason of its own, said in place of the limit sentence.
+HELD_REASON = {
+    "min_temp": "Klipper refuses a min_extrude_temp below min_temp, and this "
+                "copy keeps it at 0 so the latch E-moves work cold",
+}
 SHEET_POLICY = {
     "retune": "not carried - measure it on the new toolhead",
     "changer": "not carried - it belonged to the old hardware",
@@ -821,6 +826,13 @@ def carried_from(detection, overrides):
     return values
 
 
+def extrude_floor(text):
+    """The copy's own min_extrude_temp: Klipper keeps it at or above min_temp."""
+    match = re.search(r"^[ \t]*min_extrude_temp[ \t]*[:=][ \t]*([0-9.]+)", text,
+                      re.MULTILINE)
+    return klipper_number(match.group(1)) if match else None
+
+
 def apply_carried(text, name, values, kept, held):
     """Put the machine's own values back on the lines the copy shares with it."""
     if not values:
@@ -841,6 +853,14 @@ def apply_carried(text, name, values, kept, held):
                 continue
             new = values[option]
             current = klipper_number(match.group(2))
+            if option == "min_temp":
+                floor = extrude_floor(text)
+                if floor is not None and new > floor:
+                    # Klipper refuses a min_extrude_temp below min_temp, and this
+                    # copy keeps it at 0 so the latch E-moves work cold. Raising
+                    # both would change that decision without saying so.
+                    held[option] = (new, floor)
+                    continue
             direction = LIMIT_DIRECTION.get(option)
             if direction and current is not None and new != current:
                 tighter = new < current if direction == "lower" else new > current
@@ -1204,6 +1224,11 @@ def write_build_sheet(out, args, style, remaining, argv):
                     "{} {}".format(option, write_number(value))
                     for option, value in sorted(kept.items())))
             for option, (wanted, have) in sorted(held.items()):
+                if option in HELD_REASON:
+                    add("  {} {} stayed {} - {}".format(
+                        option, write_number(wanted), write_number(have),
+                        HELD_REASON[option]))
+                    continue
                 add("  {} {} stayed {} - a looser limit is not carried; use "
                     "--set {}={} if the toolhead is rated for it".format(
                         option, write_number(wanted), write_number(have),
@@ -1834,6 +1859,11 @@ def main(argv=None):
             ", ".join("{} {}".format(option, write_number(value))
                       for option, value in sorted(args.kept.items()))))
     for option, (wanted, have) in sorted(args.held.items()):
+        if option in HELD_REASON:
+            print("  not carried: {} {} stays {} - {}".format(
+                option, write_number(wanted), write_number(have),
+                HELD_REASON[option]))
+            continue
         print("  not carried: {} {} stays {} - a looser limit is not carried; "
               "--set {}={} if your toolhead is rated for it".format(
                   option, write_number(wanted), write_number(have),

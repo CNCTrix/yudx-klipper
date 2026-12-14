@@ -193,6 +193,20 @@ def pin_key(block, hit):
     return None
 
 
+def chip_ref(stock):
+    """A line that names a removed board instead of a pin on it.
+
+    `[temperature_sensor Toolhead_Temp]` carries `sensor_mcu: extra_mcu`. The
+    section belonged to the stock toolhead but names no pin, so the pin search
+    never saw it, it stayed live in the copy, and Klipper stopped at start with
+    'Unknown pin chip name'. It is the same removal, by its other key name.
+    """
+    names = "|".join(re.escape(name) for name in sorted(stock))
+    return re.compile(
+        r"^\s*(?:sensor_)?mcu\s*[:=]\s*({})(?![A-Za-z0-9_])".format(names),
+        re.MULTILINE | re.IGNORECASE)
+
+
 def convert_text(text, dest, targets, stock, report, add_include=False, reasons=None,
                  relocated=None):
     """The converted text and the section names it disabled.
@@ -209,6 +223,7 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
     pin_ref = None
     if stock:
         pin_ref = re.compile(r"\b(?:{}):".format("|".join(re.escape(n) for n in sorted(stock))))
+    chip = chip_ref(stock) if stock else None
 
     for name, block in blocks:
         # Only live lines count: a commented-out pin cannot break Klipper, and
@@ -219,8 +234,9 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
         parts = name.split()
         is_stock_mcu = len(parts) == 2 and parts[0].lower() == "mcu"
         hit = pin_ref.search(body) if pin_ref else None
+        chip_hit = chip.search(body) if chip else None
         is_extruder_driver = bool(STOCK_EXTRUDER_DRIVER.match(name))
-        disable = (name in targets or is_stock_mcu or bool(hit)
+        disable = (name in targets or is_stock_mcu or bool(hit) or bool(chip_hit)
                    or is_extruder_driver)
         if disable and hit and MOTION.match(name) and not driver_lost(block, hit):
             # Keep the section: its driver is on the mainboard and only another
@@ -255,6 +271,9 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
             elif hit:
                 reason.append("uses {} on the removed stock toolhead MCU {}".format(
                     key or "a pin", hit.group(0)[:-1]))
+            elif chip_hit:
+                reason.append("its {} line names the removed stock toolhead MCU "
+                              "{}".format(key or "sensor_mcu", chip_hit.group(1)))
             reasons[name] = "; ".join(reason)
             report.append("{}: [{}] disabled ({})".format(
                 shown(dest), name, ", ".join(reason)))
@@ -355,16 +374,20 @@ def verify_copy(plans, stock, targets):
     if stock:
         pin_ref = re.compile(r"\b(?:{}):".format(
             "|".join(re.escape(name) for name in sorted(stock))))
+    chip = chip_ref(stock) if stock else None
     for dest, text in plans:
         _, blocks = split_blocks(text.splitlines(keepends=True))
         for name, block in blocks:
             if name in targets:
                 problems.append("{}: [{}] is still live; the YUDX defines it"
                                 .format(shown(dest), name))
-            if not pin_ref:
+            if not pin_ref and not chip:
                 continue
             for line in block:
-                if line.lstrip().startswith("#") or not pin_ref.search(line):
+                if line.lstrip().startswith("#"):
+                    continue
+                if not ((pin_ref and pin_ref.search(line))
+                        or (chip and chip.search(line))):
                     continue
                 message = "{}: [{}] still names a removed board: {}".format(
                     shown(dest), name, line.strip())

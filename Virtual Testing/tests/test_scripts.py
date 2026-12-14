@@ -197,6 +197,26 @@ step_pin: EBBCan:gpio9
         self.assertNotIn("\n[include ../generated/*.cfg]", text)
         self.assertIn("[include toolchanger/*.cfg]", text)
 
+    def test_a_sensor_mcu_on_the_removed_board_goes_with_it(self):
+        # `sensor_mcu: extra_mcu` names the board, not a pin, so the pin search
+        # missed it: the section stayed live and Klipper stopped at start with
+        # 'Unknown pin chip name'.
+        source = self.root / "printer.cfg"
+        source.write_text(
+            "[mcu]\nserial: /dev/null\n\n[mcu extra_mcu]\ncanbus_uuid: 1234\n\n"
+            "[printer]\nkinematics: corexy\n\n"
+            "[temperature_sensor toolhead]\nsensor_type: temperature_mcu\n"
+            "sensor_mcu: extra_mcu\n",
+            encoding="utf-8")
+        dest = self.root / "out" / "printer.cfg"
+        report = []
+        convert.convert_file(source, dest, set(), {"extra_mcu"}, report)
+        text = dest.read_text(encoding="utf-8")
+        self.assertIn("# [temperature_sensor toolhead]", text)
+        self.assertIn("# sensor_mcu: extra_mcu", text)
+        self.assertTrue(any("temperature_sensor toolhead" in line
+                            and "sensor_mcu" in line for line in report))
+
     def test_the_folder_flag_names_the_include(self):
         # The package can sit in a folder of the builder's choosing, so the line
         # has to name that folder: [include yudx/*.cfg].
@@ -1435,6 +1455,24 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("variable_dock_mount:              'fixed_gantry'", config)
         self.assertIn("Detected from your config", sheet)
         self.assertIn("somewhere/printer.cfg", sheet)
+
+    def test_a_higher_min_temp_is_not_carried_over_the_cold_floor(self):
+        # The copy keeps min_extrude_temp: 0 so the latch E-moves work cold, and
+        # Klipper refuses a min_extrude_temp below min_temp. A donor's 5 made the
+        # converted install stop at start with a config error.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp, settings={
+                "min_temp": {"option": "min_temp", "value": 5, "policy": "carry",
+                             "section": "extruder", "text": "5"}})
+            out = Path(tmp) / "install"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--interface", "direct", "--hydra", HYDRA_ID])
+            config = (out / "tool_0.cfg").read_text(encoding="utf-8")
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertRegex(config, r"(?m)^min_temp: 0")
+        self.assertRegex(config, r"(?m)^min_extrude_temp: 0")
+        self.assertIn("min_temp 5 stayed 0", sheet)
+        self.assertIn("min_extrude_temp", sheet)
 
     def test_the_folder_comes_from_the_inventory(self):
         # inspect_config.py names the install folder, so a run that reads its

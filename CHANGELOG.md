@@ -138,6 +138,8 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R141 | 2026-12-14 | this entry | A higher `min_temp` is not carried over the copy's cold floor: `min_extrude_temp: 0` stays, so Klipper no longer stops with "must have minimum of 5.0" |
+| R140 | 2026-12-14 | this entry | A section that names a removed board in `sensor_mcu` goes with it: `[temperature_sensor Toolhead_Temp]` no longer stays live and stops Klipper with "Unknown pin chip name" |
 | R139 | 2026-12-14 | this entry | `PROGRESS.md` holds the current state only; the finished and removed work moves to `PROGRESS-archive.md` |
 | R138 | 2026-12-14 | this entry | CI loads a copy installed as `yudx/`: `Virtual Testing/prepare_folder_test.py` writes it and both test files run against it, so the named include is checked on every push |
 | R137 | 2026-12-14 | this entry | The builder takes the install folder from `machine.json`: `configure.py --from-config` uses the folder `inspect_config.py` recorded, unless `--folder` states one |
@@ -3018,3 +3020,45 @@ Verified: the live file is 88 lines, down from 298. No code, config or test
 changed.
 
 Not verified: nothing to check on hardware.
+
+## R140 — A section that names the removed board by `sensor_mcu` goes too (`Printer Config Converter/`, 2026-12-14)
+
+Found by the full chain on a real stock config: the converted copy would not
+start. `[temperature_sensor Toolhead_Temp]` carries `sensor_mcu: extra_mcu`, and
+`extra_mcu` is the stock toolhead board the conversion removes. The section
+names the board, not a pin on it, so the pin search never saw it, the section
+stayed live, and Klipper stopped with `Unknown pin chip name 'extra_mcu'`.
+
+- `convert_config.py` now reads `sensor_mcu:` (and `mcu:`) as another way to name
+a removed board. Such a section is disabled with the board, in its report line
+  and in the copy.
+- `verify_copy` checks the same key before anything is written, so a section that
+  would break the start is a named problem and not a silent leftover.
+- One test covers the section from the SV08 snapshot.
+
+Verified: on the SV08 snapshot, the section is now disabled and the conversion
+report names it. The install loads in virtual Klipper with this fix (see R141).
+
+Not verified: no hardware.
+
+## R141 — A higher `min_temp` is not carried over the copy's cold floor (`configure.py`, 2026-12-14)
+
+The same chain found the second fault. The SV08's extruder states `min_temp: 5`,
+and the intake offered it as a stricter guard. The builder carried it, and the
+copy then held `min_temp: 5` with `min_extrude_temp: 0`. Klipper keeps
+`min_extrude_temp` at or above `min_temp`, so the copy stopped at start with
+`Option 'min_extrude_temp' in section 'extruder' must have minimum of 5.0`.
+
+- `configure.py` reads the copy's own `min_extrude_temp` and does not carry a
+  `min_temp` above it. Raising both would silently change the cold latch
+  decision the package makes on purpose.
+- The build sheet and the console say why, in place of the looser-limit sentence:
+  `min_temp 5 stayed 0 - Klipper refuses a min_extrude_temp below min_temp, and
+  this copy keeps it at 0 so the latch E-moves work cold`.
+- One test covers a donor with `min_temp: 5`.
+
+Verified: 170 unit tests pass. The full chain on the SV08 snapshot loads: the
+converted `printer.cfg` with the package installed as `yudx/` passes the changer
+macro test and the heat-queue test in WSL2 `e6c3e65`.
+
+Not verified: no hardware.
