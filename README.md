@@ -95,6 +95,8 @@ out with what to type and what to expect.
 
 Before step 1, two things:
 
+- **Check the boxes.** [What arrives](docs/parts.md) lists what each way holds,
+  what to look at on every board, and what no box contains.
 - **Back up the host and your slicer settings.** [Back up first](#back-up-first)
   has the commands. This takes five minutes and it is the only way back.
 - **Fresh host only:** write the host image from [Host and
@@ -105,7 +107,7 @@ Before step 1, two things:
 |---|---|---|
 | 1 | Build and fit the changer: print it from the upstream files, or buy the all-inclusive kit | [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer), [kit](https://a.aliexpress.com/_mOCdVkR) |
 | 2 | Wire it with the power off: fuses, one ground, CAN check | [Wiring and power](wiring/README.md) |
-| 3 | Flash the boards and write down their IDs | [MCU options](mcu/README.md), [Firmware reminder](docs/interfaces.md#firmware-reminder) |
+| 3 | Flash the boards and write down their IDs | [Host setup](docs/host-setup.md), [MCU options](mcu/README.md), [Firmware reminder](docs/interfaces.md#firmware-reminder) |
 | 4 | Download the release zip | [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.0-test) |
 | 5 | Upload the `toolchanger` folder to the printer | [below](#install) |
 | 6 | Add the include line to your own `printer.cfg` | [below](#install) |
@@ -282,6 +284,9 @@ Files in `mcu/` and `optional/` are examples and are not installed as-is — see
 ## Reference guides
 
 - [Glossary of names](docs/glossary.md) — every board, section, file, command and setting this package names, what the real item is and what it does.
+- [What arrives](docs/parts.md) — the boards each way needs, what to inspect before you build, what no box contains, and the table to fill with UUIDs.
+- [Host setup](docs/host-setup.md) — install Katapult, bring `can0` up at 1 Mbit/s, set up the U2C or UTOC-1, and count the nodes before you flash.
+- [Recovery](docs/recovery.md) — a board that stops answering, a board with no Katapult, a replaced board, and a lost config.
 - [MCU interfaces and firmware](docs/interfaces.md) — CAN, USB, mixed and direct, firmware reminders, safety notes.
 - [Files and installation](docs/files.md) — file tree, where files go, disabling features.
 - [Start from your own config](docs/bring-your-own-config.md) — read any `printer.cfg` (prebuilt, kit or custom), see what the changer adds or replaces, and build from that.
