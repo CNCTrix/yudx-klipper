@@ -140,7 +140,8 @@ The tables below list the names in the order you meet them: parts, then buses, t
 | `variable_nozzle_offset_x/y/z` (per tool) | One nozzle's offset against T0. | Corrects the height and position of each tool. |
 | `variable_pa_tN` | One tool's pressure advance. | Applied after every pickup. |
 | `variable_standby_temp` (per tool) | One tool's waiting temperature. | `0` means use the shared idle temperature. |
-| `variable_led_r`, `_g`, `_b` (per tool) | One tool's dock LED colour. | Set with `SET_TOOL_LED TOOL=n R=.. G=.. B=.. SAVE=1`, kept in `variables.cfg`. |
+| `variable_led_r`, `_g`, `_b`, `_w` (per tool) | One tool's dock LED colour. | Set with `SET_TOOL_LED TOOL=n R=.. G=.. B=.. [W=..] SAVE=1`, kept in `variables.cfg`. `_w` is used only with an RGBW LED. |
+| `variable_led_white` | Whether the dock LEDs have a white chip. | `True` only in a copy whose LED sections use `color_order: GRBW` or `RGBW`; the Micro 4 board set sets it. |
 | `variable_wipe_x`, `variable_wipe_y`, `variable_wipe_dir`, `variable_wipe_set` | One tool's wiper point and direction. | The wipe is skipped until the point is saved. |
 | `variable_spool_id`, `variable_color` | One tool's spool and fallback colour. | Spoolman's colour wins when a spool is set. |
 | `variable_has_hall_sensor` | Whether a dock sensor exists for that tool. | The startup check then requires the matching section. |
@@ -161,7 +162,7 @@ The tables below list the names in the order you meet them: parts, then buses, t
 | `__E_STEP_PIN__`, `__E_DIR_PIN__`, `__E_ENABLE_PIN__` | The shared extruder stepper's pins. |
 | `__E_UART_PIN__` | The extruder driver's UART pin. |
 | `__DOCK_FAN_PIN_X__`, `__HEATER_PIN_X__`, `__SENSOR_PIN_X__` | Tool X's dock fan, heater and thermistor pins. |
-| `__DOCK_SENSOR_T0_PIN__` .. `__DOCK_SENSOR_T7_PIN__` | The optional dock sensor pins, one per dock. |
+| `__DOCK_SENSOR_T0_PIN__` .. `__DOCK_SENSOR_T7_PIN__` | The optional dock sensor pins, one per dock. | Named only in `optional/hall_sensors.cfg.example`, which no macro reads for tool detection. |
 | `__SPOOLMAN_IP__` | The Moonraker address for Spoolman. |
 | `__PLACEHOLDER__` | The general marker: nothing is left to guess. |
 

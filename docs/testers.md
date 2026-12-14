@@ -3,9 +3,10 @@
 This is the instruction manual for installing the YUDX changer and checking it
 on your own printer. It is written to be followed in order, one step at a time.
 
-The build it installs is `v0.1.0-test`. That download is fixed for the test
+The build it installs is `v0.1.1-test`. That download is fixed for the test
 window, so the files stay the same; if these instructions gain a clarification,
-it appears on this page, not in the download.
+it appears on this page, not in the download. `v0.1.0-test` stays in place for
+anyone who already started on it; the two differ only in what changed since.
 
 If a name in a step is new to you, the [glossary](glossary.md) says what the real
 item is and what it does.
@@ -205,12 +206,12 @@ If a board stops answering later - in this step or a month from now -
 ### 4. Download the settings
 
 On a computer, not the phone app, get
-[the test zip](https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.0-test/yudx-klipper-0.1.0-test.zip).
+[the test zip](https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.1-test/yudx-klipper-0.1.1-test.zip).
 This is the file attached to the release, and it is frozen for the test window:
 the settings inside will not change while the group is testing, and any
 clarification of these instructions goes to this page, not to the download.
 Right-click and choose **Extract All** on Windows, or double-click it on a Mac.
-Open the folder `yudx-klipper-0.1.0-test`; inside it is `toolchanger`, and that
+Open the folder `yudx-klipper-0.1.1-test`; inside it is `toolchanger`, and that
 folder is the settings.
 
 ### 5. Put the folder on the printer
@@ -247,13 +248,13 @@ has to be replaced with a real value. There are two kinds: board and pin names,
 which are documented in the [wiring guide](../wiring/README.md), and the board
 IDs you wrote down in step 3.
 
-Three things look like blanks and are not, so leave them alone:
+Two things look like blanks and are not, so leave them alone:
 
 - the `__PLACEHOLDER__` in the header comment at the top of
   `00_config.cfg` - it is the warning, not a blank;
-- the `__DOCK_SENSOR_T0_PIN__` … `__DOCK_SENSOR_T7_PIN__` lines inside the
-  commented-out optional dock-sensor blocks in `tool_0.cfg` … `tool_7.cfg` -
-  they are notes for a later feature, and a comment cannot stop Klipper;
+- the `__DOCK_SENSOR_T0_PIN__` … `__DOCK_SENSOR_T7_PIN__` lines in
+  `optional/hall_sensors.cfg.example` - that file is an example for a later
+  feature, and Klipper never reads it;
 - `T{ t }__SPOOL_ID` in `02_setup.cfg`, which is the name of a saved variable,
   not a blank.
 
@@ -369,7 +370,7 @@ which steps you did, and what happened versus what the page said should happen.
 If something fails, copy the text out of the console box and paste it - a photo
 of a screen cannot be searched or compared.
 
-Everyone in the group is on the same build, `v0.1.0-test`, and it does not
+Everyone in the group is on the same build, `v0.1.1-test`, and it does not
 change while the group is testing, so your report and the next tester's describe
 the same files. If this page ever disagrees with the build you downloaded, say so
 in the report instead of downloading again.

@@ -13,6 +13,7 @@ variable_standby_temp:        0.0                     # 0 = use _TOOLHEAD_CFG.id
 variable_led_r:               0.2                     # dock LED colour (SET_TOOL_LED;
 variable_led_g:               0.8                     #   SAVE=1 keeps it after a restart)
 variable_led_b:               0.2
+variable_led_w:               0.0                     #   white chip only (RGBW)
 variable_nozzle_offset_x:     0.0                     # relative to T0
 variable_nozzle_offset_y:     0.0
 variable_nozzle_offset_z:     0.0

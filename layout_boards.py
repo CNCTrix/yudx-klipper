@@ -182,6 +182,7 @@ def apply_leds(text, layout):
 
 
 LED_LAYOUT_LINE = re.compile(r"^variable_led_layout:.*$", re.MULTILINE)
+LED_WHITE_LINE = re.compile(r"^variable_led_white:.*$", re.MULTILINE)
 
 
 def relayout_heat(text, heater_board):
@@ -199,6 +200,11 @@ def relayout_heat(text, heater_board):
         text = LED_LAYOUT_LINE.sub(
             "variable_led_layout:              '{}'".format(
                 layout["led_layout"]), text, count=1)
+    if layout.get("leds") and layout["leds"] != "keep":
+        # The board set's LED file uses color_order GRBW, so this copy has a
+        # white channel to send and to save.
+        text = LED_WHITE_LINE.sub(
+            "variable_led_white:              True", text, count=1)
     return text
 
 

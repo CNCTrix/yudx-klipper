@@ -35,7 +35,7 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
 - Update `PROGRESS.md` in place with any new verified facts, decisions, bugs,
   or next steps. Keep it under 300 lines (user direction, 2026-12-13; it was
   200).
-- The current test tag (`v0.1.0-test`) is frozen while the pre-release test group
+- The current test tag (`v0.1.1-test`; `v0.1.0-test` before it) is frozen while the pre-release test group
   is testing: it stays on one commit, so every report compares against the same
   download. Do not move it for a docs fix. If a change truly cannot wait, cut the
   next tag (`v0.1.1-test`) with its own release notes, say which build testers

@@ -104,8 +104,14 @@ class HeaterBoardTests(unittest.TestCase):
                                  path.name))
         self.assertIn("variable_led_layout:              'two_in_series'",
                       self.read(out, "00_config.cfg"))
+        # The Micro 4 LED file is color_order GRBW, so this copy may send and
+        # save the white chip; the Hydra's LEDs are GRB.
+        self.assertIn("variable_led_white:              True",
+                      self.read(out, "00_config.cfg"))
         out, _, _, _ = self.run_layout()
         self.assertIn("variable_led_layout:              'per_dock'",
+                      self.read(out, "00_config.cfg"))
+        self.assertIn("variable_led_white:               False",
                       self.read(out, "00_config.cfg"))
 
     def test_each_rear_board_asks_for_its_own_can_id(self):
