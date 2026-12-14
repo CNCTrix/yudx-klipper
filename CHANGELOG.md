@@ -22,6 +22,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R159 | 2026-12-14 | this entry | The display is a choice (KlipperScreen, GuppyScreen, HelixScreen) with Spoolman as the one record, and HelixScreen does show the eight docks: its own source counts extruder heaters |
 | R1 | 2026-11-26 | `6026681` | Initial commit — complete 8-tool config package |
 | R2 | 2026-11-26 | `b928bcd` | Dedicated `mcu/` folder with CAN, USB and mixed options |
 | R3 | 2026-11-29 | `4a741ac` | Nozzle-offset calibration tool documentation, expanded credits |
@@ -730,3 +731,32 @@ read from upstream's files, not inferred.
 
 Not verified: no RRF build was run, and no hardware exists here. The RRF files are
 the T0 example only, so the per-tool numbers for T1-T7 were not compared.
+
+## R159 — The display is a choice, and HelixScreen shows the eight docks (`docs/printing.md`, 2026-12-14)
+
+Issue #4 said HelixScreen's per-dock filament panel might not appear on a
+macro-based changer. Its own source says it does: it counts the extruder heaters
+Klipper reports and names them `T0`, `T1`, ... This package reports eight
+(`[extruder]` and `[extruder1]` to `[extruder7]`, each with a heater and a
+thermistor), so the panel has eight docks to show. The old paragraph said the
+panel could not appear, so it was wrong, not just uncertain.
+
+- **`docs/printing.md`** gains `## The display: one of three screens`:
+KlipperScreen, GuppyScreen and HelixScreen side by side, what each does per dock
+  and which command sets the active spool. Spoolman is named as the one store all
+  three read, so colour, material and weight left per dock come from one place.
+- **`### HelixScreen`** states the count, the tool selector, the colour and
+material of each dock's spool, and automatic spool switching at a tool change.
+  It warns against installing `klipper-toolchanger`, which would take the `T<n>`
+  names away from the macros here, and says to pick one owner of the mapping:
+  HelixScreen, or `SET_TOOL_SPOOL`.
+- **Two tests** keep it true: `[extruder]` and `[extruder1]` to `[extruder7]`
+must each keep `heater_pin` and `sensor_pin` (the count the panel is built from),
+  and the page must name the three screens and the spool commands.
+
+Verified: 188 unit tests pass (186 before); every link and anchor resolves. The
+detection rule was read in HelixScreen's source (`printer_discovery_parse.cpp`,
+`klipper_extruder_naming.h`) and its filament pages, not guessed.
+
+Not verified: no HelixScreen build was run, and no screen exists here. That the
+panel draws and names the eight docks is what a tester must report on issue #4.

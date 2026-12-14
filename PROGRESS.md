@@ -66,7 +66,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   fails the suite if a remote `uses:` line names a tag - in any workflow or `action.yml` in the tree.
 - The gate builds Klipper at `e6c3e65` (2026-11-27), fetched by SHA. `klipper-drift.yml` runs the
   same gate against master every Monday and keeps one tracking issue open while it fails.
-- 185 unit tests pass, nine of them in `Virtual Testing/tests/test_docs.py`, which fails if a page
+- 188 unit tests pass, twelve of them in `Virtual Testing/tests/test_docs.py`, which fails if a page
   stops naming a heater or carriage choice, if a link breaks, or if the flag table and `--help`
   disagree (R154).
 
@@ -79,11 +79,12 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   here; no Docker, so Test 2 needs a host. Use `python` (`python3` is the Store stub). `gh` works.
 - No live printer validation: no real heat, motion, CAN, USB hub, fuse, docking or timing tests.
   The Micro 4 USB form loads in the harness; no board has talked through a hub. Step 1.1b of
-  `docs/validation.md` is the test for that build (added with R147). HelixScreen may not show
-  per-tool mapping for a macro-based changer; Spoolman tracking still works.
+  `docs/validation.md` is the test for that build (added with R147). HelixScreen should show its
+  per-dock panel here, because this package reports eight extruder heaters and that is what it
+  counts (R159); no screen has shown it yet.
 - Issues: #5 is closed as documented scope (2026-12-14) - the converter copies and comments out, it
-  does not choose pins, docks, offsets, interface or firmware; #4 stays open until a HelixScreen user
-  reports; #6 and #7 wait for hardware reports.
+  does not choose pins, docks, offsets, interface or firmware; #4 needs a screen report; #6 and #7
+  wait for hardware reports.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
   that would remove a motion section, and disables third-party macro packs such as Demon rather than
   merging them (R75).
@@ -135,7 +136,9 @@ The procedure is written for a build with parts on hand: assemble, wire, flash, 
 `docs/testers.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
 No tester has reported. Testers download `v0.1.5-test` (R156), which carries the repaired pages and
-the same settings as `v0.1.4-test`; the five older tags stay for anyone already testing them.
+the same settings as `v0.1.4-test`; the five older tags stay for anyone already testing them. The
+display is a choice - KlipperScreen, GuppyScreen or HelixScreen - and all three read Spoolman, so
+colour and material per dock come from one record (`docs/printing.md`, R159).
 
 Open, not blocked on a user: a bracket for each board. The dock LEDs of an
 `--heater-board own` copy are the builder's own output, and the copy now names the shape to copy

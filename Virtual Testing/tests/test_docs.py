@@ -155,5 +155,35 @@ class TheRecordIsWhole(unittest.TestCase):
         self.assertIn("R140 onward", read("CHANGELOG.md"))
 
 
+class TheScreenFindsTheTools(unittest.TestCase):
+    """HelixScreen counts extruder heaters and names them T0 to T7.
+
+    The per-dock filament panel depends on this shape, so a renamed section or a
+    dropped heater must fail here, not on a screen that then shows nothing.
+    """
+
+    def test_the_eight_extruders_each_carry_a_heater_and_a_thermistor(self):
+        names = ["extruder"] + ["extruder{}".format(n) for n in range(1, 8)]
+        for tool, name in enumerate(names):
+            text = read("toolchanger/tool_{}.cfg".format(tool)).replace("\r\n", "\n")
+            self.assertIn("\n[{}]\n".format(name), text,
+                          "tool_{}.cfg has no [{}] section".format(tool, name))
+            block = text.split("\n[{}]\n".format(name))[1].split("\n[")[0]
+            for key in ("heater_pin:", "sensor_pin:"):
+                self.assertIn(key, block, "{} has no {}".format(name, key))
+
+
+class TheScreenChoiceIsStated(unittest.TestCase):
+    def test_the_print_page_offers_three_screens_and_the_spool_commands(self):
+        page = read("docs/printing.md")
+        for name in ("KlipperScreen", "GuppyScreen", "HelixScreen"):
+            self.assertIn(name, page, "the print page does not name " + name)
+        for phrase in ("SET_TOOL_SPOOL", "SET_ACTIVE_SPOOL", "klipper-toolchanger",
+                       "variable_spool_id"):
+            self.assertIn(phrase, page, "the print page does not mention " + phrase)
+        self.assertNotIn("only appears for changers it recognises", page,
+                         "the print page still says the panel cannot appear")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -143,11 +143,51 @@ Commands: `SET_TOOL_SPOOL TOOL=n ID=<id>`, `CLEAR_TOOL_SPOOL TOOL=n`,
 `SET_ACTIVE_SPOOL ID=<id>`, `CLEAR_ACTIVE_SPOOL`. Without Spoolman, leave
 `spool_id` as `None` and set `variable_color` by hand.
 
-Mainsail or Fluidd in a browser already gives you the console and the spool
-picker, so a screen is a convenience. HelixScreen, GuppyScreen and KlipperScreen
-show Spoolman inventory but cannot assign a spool *per tool* for a macro-based
-changer (HelixScreen's panel only appears for changers it recognises), so use
-`SET_TOOL_SPOOL`. Moonraker and Spoolman keep the ledger either way.
+Mainsail or Fluidd in a browser already gives you the console and a spool
+picker, so a screen is a convenience. All three screens below read the same
+Spoolman data through Moonraker, so the record is the same whichever one you
+fit.
+
+## The display: one of three screens
+
+Fit KlipperScreen, GuppyScreen or HelixScreen. All three run on the same
+Raspberry Pi as Klipper and Moonraker, show temperatures and the console, and
+list the Spoolman spools. They differ in what they do for each dock.
+
+| | KlipperScreen | GuppyScreen | HelixScreen |
+|---|---|---|---|
+| Tool selector | one per extruder | one per extruder | one per dock, with the colour of its spool |
+| Spool for each dock | set by hand | set by hand | linked once, then shown |
+| Active spool on `Tn` | set by `SET_TOOL_SPOOL` | set by `SET_TOOL_SPOOL` | HelixScreen switches it |
+
+Spoolman stores the material, the colour and the weight left on each spool, so a
+colour chip on each tool shows what is in each dock and how much is left. To load
+by colour, open the spool list, pick the spool you loaded, and link it to that
+dock.
+
+KlipperScreen and GuppyScreen have no per-dock picker. Give the dock its spool
+from the console with `SET_TOOL_SPOOL TOOL=n ID=<id>`, and `Tn` then charges it.
+
+### HelixScreen
+
+HelixScreen lists one tool per dock on this machine with no extra setting. It
+counts the extruder heaters Klipper reports, and this package reports eight:
+`[extruder]` and `[extruder1]` to `[extruder7]`, each with a heater and a
+thermistor. Their names become `T0` to `T7`.
+
+You get a tool selector, the colour and material of the spool in each tool, and
+automatic spool switching: each change charges the spool linked to the tool that
+is printing. HelixScreen leaves that to the printer when the `Tn` macros set the
+spool, so pick one way:
+
+- Link the spools in HelixScreen and leave `variable_spool_id` at `None`.
+- Or set them with `SET_TOOL_SPOOL` and let `Tn` do it.
+
+Do not install `klipper-toolchanger` to make the panel appear. It registers its
+own `[tool]` objects and `SELECT_TOOL`, and takes the `T<n>` names away from the
+macros here. The panel appears without it.
+
+Spoolman is the store all three screens read; Moonraker has no second one.
 
 Links: [Spoolman](https://github.com/Donkie/Spoolman) ·
 [HelixScreen](https://helixscreen.org/guide/filament-tracking/) ·
