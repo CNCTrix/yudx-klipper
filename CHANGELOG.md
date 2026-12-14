@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R142 | 2026-12-14 | this entry | The whole chain runs on every push: `Virtual Testing/prepare_chain_test.py` takes the SV08 snapshot through intake, conversion and build, installs it as `yudx/`, and CI loads both test files |
 | R141 | 2026-12-14 | this entry | A higher `min_temp` is not carried over the copy's cold floor: `min_extrude_temp: 0` stays, so Klipper no longer stops with "must have minimum of 5.0" |
 | R140 | 2026-12-14 | this entry | A section that names a removed board in `sensor_mcu` goes with it: `[temperature_sensor Toolhead_Temp]` no longer stays live and stops Klipper with "Unknown pin chip name" |
 | R139 | 2026-12-14 | this entry | `PROGRESS.md` holds the current state only; the finished and removed work moves to `PROGRESS-archive.md` |
@@ -3060,5 +3061,32 @@ copy then held `min_temp: 5` with `min_extrude_temp: 0`. Klipper keeps
 Verified: 170 unit tests pass. The full chain on the SV08 snapshot loads: the
 converted `printer.cfg` with the package installed as `yudx/` passes the changer
 macro test and the heat-queue test in WSL2 `e6c3e65`.
+
+Not verified: no hardware.
+
+## R142 — The whole chain runs on every push (`Virtual Testing/`, `.github/workflows/`, 2026-12-14)
+
+R140 and R141 were found by a run done by hand. The generated copies in CI never
+see a converted file, so those two faults could come back and every push would
+stay green until a tester found them again.
+
+- `Virtual Testing/prepare_chain_test.py` runs the four steps a tester follows on
+  one real stock config: `inspect_config.py` with `--folder`, `convert_config.py`
+  with `--folder`, `configure.py --from-config` (which takes the folder from
+  `machine.json`), then the install as `NAME/` beside the converted
+  `printer.cfg`. It writes two test files and prints the command that loads them.
+- It strips what mainline Klipper cannot load from this vendor snapshot, and says
+  so: `[z_offset_calibration]`, `[probe_pressure]`, the `[gcode_shell_command]`
+  sections, the `get_ip.cfg` include, and the start-up `BED_MESH_PROFILE
+  LOAD=default` for a mesh the run does not have. A printer keeps its own fork and
+  its saved mesh, so none of this is a package fault.
+- A new CI step runs it and loads `chain.test` and `heat.test`, so a conversion
+  fault fails the push.
+- Two unit tests cover the script: the install layout and the faults above, and a
+  refused folder name. `docs/files.md` and `Printer Config Converter/README.md`
+  now say why a fork's plugin sections stay in your files and out of the test.
+
+Verified: 172 unit tests pass. The script's install loads both test files in WSL2
+`e6c3e65`, and the new CI step is green.
 
 Not verified: no hardware.

@@ -43,18 +43,18 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 
 - `.github/workflows/virtual-test.yml` runs Test 1 on Ubuntu for push, PR and manual dispatch: three
   MCU dictionaries built from direct `.config` files, `prepare.py`, the shape matrix, the yudx/
-  install, the Micro 4 board set, then `test_klippy.py`.
+  install, the whole chain on a stock config, the Micro 4 board set, then `test_klippy.py`.
 - Every action is pinned by SHA with a version comment, and `Virtual Testing/tests/test_workflows.py`
   fails the suite if a remote `uses:` line names a tag - in any workflow or `action.yml` in the tree.
 - The gate builds Klipper at `e6c3e65` (2026-11-27), fetched by SHA. `klipper-drift.yml` runs the
   same gate against master every Monday and keeps one tracking issue open while it fails.
-- 168 unit tests pass.
+- 172 unit tests pass.
 
 ## Known limits / bugs
 
 - CI covers the unit suite, both wiring extremes, dictionaries, `prepare.py`, the shape matrix, the
-  named-folder install, the Micro 4 set and the smoke test - nothing about heat, motion, CAN or
-  fuses. KAMP is opt-in and untested.
+  named-folder install, the chain on a stock config, the Micro 4 set and the smoke test - nothing
+  about heat, motion, CAN or fuses. KAMP is opt-in and untested.
 - This workspace has Python 3.15 and WSL2 Ubuntu 24.04 (`~/klipper`, `~/klippy-env`), so Test 1 runs
   here; no Docker, so Test 2 needs a host. Use `python` (`python3` is the Store stub). `gh` works.
 - No live printer validation: no real heat, motion, CAN, fuse, docking or timing tests. HelixScreen
@@ -78,12 +78,12 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 
 ## Chain check (2026-12-14)
 
-One real stock config through the whole chain in WSL2 `e6c3e65`:
-`Virtual Testing/examples/sv08` -> `inspect_config.py --folder yudx` (verdict `ready`) ->
-`convert_config.py --folder yudx` -> `configure.py --from-config` (folder read from
-`machine.json`) -> the build installed as `yudx/` beside the converted `printer.cfg`.
-Both test files pass: `chain.test` (tool change, LEDs, pause/resume, heat status) and `heat.test`
-(the scheduler). The chain found two real faults, both fixed (R140, R141).
+`Virtual Testing/prepare_chain_test.py` runs one real stock config (`examples/sv08`) through the
+whole chain: `inspect_config.py --folder yudx` (verdict `ready`) -> `convert_config.py --folder
+yudx` -> `configure.py --from-config` (folder read from `machine.json`) -> the build installed as
+`yudx/` beside the converted `printer.cfg`. Both test files pass: `chain.test` (tool change, LEDs,
+pause/resume, heat status) and `heat.test` (the scheduler). CI runs it on every push (R142). The
+chain found two real faults, both fixed (R140, R141).
 
 The run needed three things a real printer does not: the donor's Moonraker plugin sections dropped
 (`z_offset_calibration`, `probe_pressure`, two `gcode_shell_command`), its start-up
