@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R133 | 2026-12-14 | this entry | Second test build `v0.1.1-test`: one tag, one zip and short notes, carrying the four-board set, the white LED channel, the own-boards file and the new pages; `v0.1.0-test` stays frozen |
 | R132 | 2026-12-14 | this entry | `--heater-board own` writes a copy: `--own-boards FILE` names the builder's boards and each tool's heater, thermistor and dock fan pin, so the third answer no longer stops |
 | R131 | 2026-12-14 | this entry | The dock-sensor stub leaves the eight tool files: they named a pin no macro reads, so a builder had to decide whether it was a blank; the block and its pin stay in `optional/hall_sensors.cfg.example` |
 | R130 | 2026-12-14 | this entry | `SET_TOOL_LED` gets the white chip: `W=` and a per-tool `led_w` are saved and restored, and sent only when the copy's LEDs are RGBW (`led_white`, which the Micro 4 set turns on) |
@@ -2832,6 +2833,25 @@ cases and 40 matrix cases, 180 loads, exit 0, no failures.
 
 Not verified: no hardware, and no builder's own file has been tried on a real
 board. The example pins are examples.
+
+## R133 — A second test build (`v0.1.1-test`, 2026-12-14)
+
+The test group's download was cut before the four-board set, the white LED
+channel, the own-boards file and the new pages existed. It is now
+`v0.1.1-test`, built from commit `c58c048` with `git archive`, so the zip is the
+whole tree at that tag and the folder inside is `yudx-klipper-0.1.1-test`.
+
+`v0.1.0-test` keeps its tag, its release and its zip, so a tester who already
+started on it reports against a file that still exists. Every page that names
+the build now names the new one: `README.md`, `docs/testers.md`,
+`maintainers/invite.md`, the hardware validation form, `AGENTS.md`.
+
+Verified: CI run `49190696175` passed on the tagged commit; the uploaded asset
+is 418620 bytes and matches the zip built from the tag; the release is a
+pre-release, like the first one.
+
+Not verified: nobody has downloaded and installed this build. It holds no
+change that hardware proved.
 
 ## R129 — The machine generator is deleted (`docs/`, `Printer Config Converter/`, 2026-12-14)
 

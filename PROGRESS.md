@@ -59,10 +59,12 @@ Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is
 - All eight CNCTrix repos are PUBLIC until this work is done, then go back to private (user
   decision). Pages and Actions work on public.
 
-## v0.1.0-test freeze
+## Test builds
 
 - `v0.1.0-test` (R57, re-cut through R73) is frozen: one tag, one release, one zip, and it no longer
   follows `main`. Do not move the tag or rebuild the zip; documentation fixes go to `main`.
+- `v0.1.1-test` (R133, commit `c58c048`) is the current test build: same rule, one tag, one zip. It
+  carries the four-board set, the white LED channel, the own-boards file and the new pages.
 
 ## Revision history (detail in CHANGELOG)
 
