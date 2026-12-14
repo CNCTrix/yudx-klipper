@@ -49,6 +49,7 @@ yudx-klipper/
 │   ├── prepare.py            build the test copies in generated/
 │   ├── prepare_layouts.py    copy per --heater-board, for the layout check
 │   ├── prepare_folder_test.py  the test install under a named folder (yudx/)
+│   ├── prepare_chain_test.py   stock config through inspect, convert, build, load
 │   ├── scenarios.py          every answer configure.py reads (50 cases)
 │   ├── variants.py           eight machine shapes, from printer.cfg
 │   ├── tests/                unit tests for the Python tools (unittest)

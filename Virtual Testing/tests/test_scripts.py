@@ -40,6 +40,7 @@ configure = load("yudx_configure", "configure.py")
 inspect_config = load("inspect_config", "Printer Config Converter/inspect_config.py")
 prepare_folder = load("prepare_folder_test",
                       "Virtual Testing/prepare_folder_test.py")
+chain = load("prepare_chain_test", "Virtual Testing/prepare_chain_test.py")
 
 
 class OrcaToolOrderTests(unittest.TestCase):
@@ -1420,6 +1421,39 @@ class FolderInstallTests(unittest.TestCase):
             prepare_folder.main(["--folder", "yudx",
                                  "--out", str(self.root / "x")])
         self.assertIn("prepare.py", str(caught.exception))
+
+
+class ChainTests(unittest.TestCase):
+    """One real stock config through inspect, convert, build and install."""
+
+    def test_the_chain_installs_under_the_named_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "chain"
+            code = chain.main(["--out", str(out)])
+            install = out / "install"
+            printer = (install / "printer.cfg").read_text(encoding="utf-8")
+            config = (install / "yudx" / "tool_0.cfg").read_text(encoding="utf-8")
+            test = (install / "chain.test").read_text(encoding="utf-8")
+        self.assertEqual(code, 0)
+        # The machine side carries the line the builder wrote, for yudx/.
+        self.assertIn("[include yudx/*.cfg]", printer)
+        # The fault the chain found: a section naming the removed board.
+        self.assertNotIn("\nsensor_mcu: extra_mcu", printer)
+        self.assertIn("# [temperature_sensor Toolhead_Temp]", printer)
+        # The fault the chain found: a carried min_temp over the cold floor.
+        self.assertRegex(config, r"(?m)^min_temp: 0")
+        self.assertRegex(config, r"(?m)^min_extrude_temp: 0")
+        # The vendor's plugins are out of the copy this test loads.
+        self.assertNotIn("[probe_pressure]", printer)
+        self.assertNotIn("[z_offset_calibration]", printer)
+        self.assertNotIn("include get_ip.cfg", printer)
+        self.assertIn("CONFIG printer.cfg", test)
+
+    def test_a_bad_folder_name_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                chain.main(["--out", str(Path(tmp) / "x"), "--folder", "../y"])
+        self.assertIn("--folder", str(caught.exception))
 
 
 class FromConfigTests(unittest.TestCase):

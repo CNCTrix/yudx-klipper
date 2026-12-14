@@ -190,6 +190,32 @@ jobs:
             fi
           done
 
+      # The whole chain on a real stock config: intake, convert, build with the
+      # folder taken from machine.json, then load the install. The generated
+      # copies above never see a converted file, so this is the only step that
+      # loads what a tester actually installs after a conversion.
+      - name: Load the whole chain on a stock config
+        run: |
+          set -e
+          python3 "Virtual Testing/prepare_chain_test.py" --out /tmp/yudx-chain
+          cd "$HOME/klipper"
+          for test in chain heat; do
+            set +e
+            "$HOME/klippy-env/bin/python" scripts/test_klippy.py \
+              -d "$GITHUB_WORKSPACE/Virtual Testing/dict" \
+              "/tmp/yudx-chain/install/$test.test" -v > "/tmp/yudx-chain-$test.log" 2>&1
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ]; then
+              echo "PASS $test through the whole chain"
+            else
+              echo "::error::$test failed through the whole chain"
+              tail -n 10 "/tmp/yudx-chain-$test.log" | cut -c1-250 \
+                | while IFS= read -r line; do echo "::error::$line"; done
+              exit 1
+            fi
+          done
+
       # The alternative rear board set: four Micro 4 boards replace the one
       # Hydra. prepare_virtual.py writes its own copies under board-sets/, so it
       # does not touch the generated/ folder used above, and prebuilt_check.py loads

@@ -92,6 +92,12 @@ What it cannot do: choose pins, MCU IDs, dock coordinates, nozzle offsets, wiper
 points, park coordinates, the CAN/USB/direct interface, or the firmware. Those
 are the manual steps in [`../conversion/README.md`](../conversion/README.md).
 
+Your own fork's plugin sections stay as they are: `[gcode_shell_command]`,
+`[probe_pressure]`, `[z_offset_calibration]` and the like. They belong to your
+printer, and it keeps the firmware that runs them, so the conversion leaves them
+alone. A virtual test run has to drop them, because mainline Klipper has none of
+them; that is a limit of the test, not a change to your files.
+
 ## 4 — Read the report
 
 Open `converted/CONVERSION_REPORT.txt` and check every line. If a block was
