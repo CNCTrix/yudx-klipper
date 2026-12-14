@@ -78,40 +78,31 @@ API keys.
 ## 5 — Gaps in the procedure, walked 2026-12-13
 
 Walked the order from unboxing to a working eight-tool changer across all four
-builds. These steps have no page, or one that only fits the Hydra build. None of
-them is a wrong instruction; each is a step the reader has to invent.
+builds. The steps with no page were fixed the same day:
 
-1. **Incoming inspection.** No page says what each box holds and what to check on
-   arrival: the kit, four Micro 4 boards, nine Tool-Lite boards with three
-   expanders. `docs/testers.md` step 1 points at the upstream bill of materials,
-   which describes the changer, not the electronics.
-2. **Host preparation.** Katapult is never installed in the instructions: no page
-   says to clone `Arksine/katapult`, that `flashtool.py` lives there, or which
-   Python packages it needs. No page brings `can0` up at 1 Mbit/s
-   (`/etc/network/interfaces.d/can0`, `txqueuelen 128`) except the Micro 4 board
-   page, and `canbus_query.py` needs it first.
-3. **Adapter setup.** The U2C and the UTOC-1 are named everywhere and set up
-   nowhere: no steps for firmware, driver, which socket to use, or the
-   termination jumper. Only Mellow's wiring page is linked.
-4. **Mounting the boards.** No page and no bracket: where four Micro 4 boards or
-   nine Tool-Lite boards sit on the frame or on the docks. The upstream STLs are
-   made for the stock electronics.
-5. **Harness lengths.** The per-dock drops appear as a length only (75-150 mm);
-   no page says how to make one, which wire gauge, which connector, or how to
-   label it. A wrong label swaps two hotends.
-6. **Micro 4 before first power.** The nine-board set has a "Before you power it
-   on" list; the Micro 4 page has no matching list for the four-board chain.
-7. **The full node list.** No page shows what a correct bus looks like: the ten
-   UUIDs on `can0`, or the MCU list Mainsail should show. A reader cannot tell
-   "one board missing" from "all present".
-8. **Dock LEDs on the nine-board set.** Open design question: the Tool-Lite has no
-   RGB output, so the eight dock LEDs move to another board or stay dark. The page
-   gives both choices and no page says how to wire the moved ones.
-9. **Replacing a failed board.** No page. A new board means a new UUID, and
-   `00_config.cfg` or the board-set `[mcu]` block has to change with it.
-10. **First print with eight tools.** `docs/first-change.md` stops at cold motion
-    and `docs/printing.md` covers the slicer; no page walks a real first layer
-    through tool changes.
-11. **Small mismatch.** `docs/testers.md` step 11 says the budget is "under about
-    5 amps"; `docs/validation.md` stage 2 already says one fuse per board for the
-    board sets. Step 11 needs the same sentence.
+- **Incoming inspection** — `docs/parts.md`: what each way arrives as, what to
+  look at on a board before building, what no box holds, and the paper table for
+  the UUIDs.
+- **Host preparation and the adapter** — `docs/host-setup.md`: Katapult and
+  `flashtool.py`, the `can0` file at 1 Mbit/s with `allow-hotplug`, the U2C and
+  UTOC-1 settings, and the node count to expect on each build.
+- **A board that stops answering, or a replaced board** — `docs/recovery.md`.
+- **The first print** — `docs/printing.md` now has a two-tool first print, which
+  is where the offsets, the preheat lead and the end sequence show up.
+- **Step 11 of the tester page** — now says the 5 A figure is the one-Hydra
+  build and that a board set states its own limit.
+- **Mounting and the harness** — stated as the builder's job on both board-set
+  pages, with the connector, the gauge, the fuse and the labelling rule.
+- **Dock LEDs on the nine-board set** — the one-chain route now has its wiring
+  (data chain of eight, 5 V, about 60 mA each).
+
+Still open after that pass:
+
+- **No bracket exists** for a Micro 4 in the frame or a Tool-Lite at a dock. The
+  pages say so; the part still has to be designed or printed.
+- **The nine-board LED section** is not written by `configure.py`: the route is
+  documented, and the `[neopixel]` block with `chain_count: 8` must be added by
+  hand until a revision ships it.
+- **Correction to the walk itself:** it reported that the Micro 4 page had no
+  before-power list. The page has one, `Before you power it on`; the miss was in
+  the walk, not in the page.
