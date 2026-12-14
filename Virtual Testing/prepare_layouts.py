@@ -54,7 +54,7 @@ INTERFACES = ("can", "usb", "mixed", "direct")
 TOOL_COUNTS = (4, 5, 6, 7, 8)
 
 # The rear boards of each layout and the firmware dictionary that describes
-# them. Every rear board in the two multi-board sets is an RP2040.
+# them. Every rear board in the Micro 4 set is an RP2040.
 LAYOUT_DICTS = {
     "hydra": {"Hydra": "stm32f446.dict"},
     "micro4": {
@@ -62,9 +62,6 @@ LAYOUT_DICTS = {
         "HOTEND_3_4": "rp2040.dict",
         "HOTEND_5_6": "rp2040.dict",
         "HOTEND_7_8": "rp2040.dict",
-    },
-    "tool-lite-x9": {
-        "HOTEND_{}".format(n): "rp2040.dict" for n in range(1, 9)
     },
 }
 

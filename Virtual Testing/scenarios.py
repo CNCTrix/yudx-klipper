@@ -37,7 +37,7 @@ variants = _load("yudx_variants", HERE / "variants.py")
 
 # One entry per answer: the flag name, then every value it can take.
 AXES = (
-    ("heater", ("hydra", "micro4", "tool-lite-x9")),
+    ("heater", ("hydra", "micro4")),
     ("wiring", ("can", "usb", "mixed", "direct", "direct_usb", "usb_can")),
     ("tools", ("4", "5", "6", "7", "8")),
     ("fans", ("1", "2")),

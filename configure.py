@@ -11,8 +11,7 @@ directory that you copy into ~/printer_data/config/ (or point [include] at).
 
 What it fills in
     * the [mcu] blocks (CAN UUIDs, USB paths, mixed, or direct/no toolhead),
-      and the rear heater boards from --heater-board (hydra, micro4,
-      tool-lite-x9)
+      and the rear heater boards from --heater-board (hydra or micro4)
     * every __PLACEHOLDER__ pin it is given with --pin NAME=VALUE; any pin you
       leave out is reported so you can search for it and fill it by hand
     * variable_tool_count when --tools is not 8
@@ -1361,8 +1360,7 @@ def main(argv=None):
     parser.add_argument(
         "--heater-board", choices=layouts.HEATER_BOARDS, default="hydra",
         help="what heats the eight hotends: hydra (default, one board), "
-             "micro4 (four boards), tool-lite-x9 (nine boards), own "
-             "(your own outputs)")
+             "micro4 (four boards), own (your own outputs)")
     parser.add_argument("--hydra", default="__HYDRA_CAN_UUID__",
                         help="Hydra CAN UUID, or its USB path for --interface usb")
     parser.add_argument("--toolhead", default="__TOOLHEAD_CAN_UUID__",
@@ -1471,8 +1469,8 @@ def main(argv=None):
               "pins, because it does not know your boards. Copy the "
               "toolchanger/ folder, follow mcu/README.md for the [mcu] "
               "blocks, and set each extruder heater_pin, sensor_pin and dock "
-              "fan pin yourself. For one of the three documented layouts "
-              "pass hydra, micro4 or tool-lite-x9.", file=sys.stderr)
+              "fan pin yourself. For one of the two documented layouts "
+              "pass hydra or micro4.", file=sys.stderr)
         return 2
     args.toolhead_board = normalise_toolhead_board(args.toolhead_board)
     extra_args = list(sys.argv[1:] if argv is None else argv)

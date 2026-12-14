@@ -1,9 +1,9 @@
 """`--heater-board`: one table per way to heat the eight hotends.
 
 The shipped copy is written for one Pulsar3D Hydra. The other documented
-layouts put the heaters on four Micro 4 boards or on eight Tool-Lite CAN
-boards, so configure.py has to write those MCU blocks and move each tool's
-heater, thermistor and dock fan onto its own board.
+layout puts the heaters on four Micro 4 boards, so configure.py has to write
+those MCU blocks and move each tool's heater, thermistor and dock fan onto its
+own board.
 
 Run from the repository root:
 
@@ -88,46 +88,31 @@ class HeaterBoardTests(unittest.TestCase):
         self.assertIn("sensor_pin: HOTEND_7_8:gpio29", last)
         self.assertIn("four Mellow Fly Micro 4 boards", self.read(out, "BUILD_SHEET.txt"))
 
-    def test_tool_lite_x9_writes_eight_rear_boards_and_no_leds(self):
-        out, _, _, _ = self.run_layout("--heater-board", "tool-lite-x9")
-        config = self.read(out, "00_config.cfg")
-        # No Hydra board, fan or comment survives in this layout.
-        self.assertNotIn("Hydra", config)
-        self.assertNotIn("hydra_fan", config)
-        for n in range(1, 9):
-            self.assertIn("[mcu HOTEND_{}]".format(n), config)
-        # The Tool-Lite CAN has no addressable LED output.
-        self.assertNotIn("\n[neopixel", config)
-        first = self.read(out, "tool_0.cfg")
-        self.assertIn("heater_pin: HOTEND_1:gpio6", first)
-        self.assertIn("sensor_pin: HOTEND_1:gpio28", first)
-        self.assertIn("pin: HOTEND_1:gpio13", first)
-        self.assertNotIn("Hydra", first)
-        last = self.read(out, "tool_7.cfg")
-        self.assertIn("heater_pin: HOTEND_8:gpio6", last)
-        self.assertIn("sensor_pin: HOTEND_8:gpio28", last)
-        self.assertIn("nine Mellow Fly Tool-Lite CAN boards",
-                      self.read(out, "BUILD_SHEET.txt"))
+    def test_the_nine_board_layout_is_gone(self):
+        # One Tool-Lite per dock was removed on 2026-12-14: four Micro 4 boards
+        # and one Tool-Lite on the carriage do the same job for less.
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                self.run_layout("--heater-board", "tool-lite-x9")
+        self.assertNotIn("tool-lite-x9", configure.layouts.HEATER_BOARDS)
 
     def test_a_layout_copy_never_names_a_board_it_does_not_have(self):
-        for layout, led in (("micro4", "two_in_series"),
-                            ("tool-lite-x9", "none")):
-            out, _, _, _ = self.run_layout("--heater-board", layout)
-            for path in out.glob("*.cfg"):
-                self.assertNotIn("Hydra", path.read_text(encoding="utf-8"),
-                                 "{} still names the Hydra in {}".format(
-                                     layout, path.name))
-            self.assertIn("variable_led_layout:              '{}'".format(led),
-                          self.read(out, "00_config.cfg"))
+        out, _, _, _ = self.run_layout("--heater-board", "micro4")
+        for path in out.glob("*.cfg"):
+            self.assertNotIn("Hydra", path.read_text(encoding="utf-8"),
+                             "micro4 still names the Hydra in {}".format(
+                                 path.name))
+        self.assertIn("variable_led_layout:              'two_in_series'",
+                      self.read(out, "00_config.cfg"))
         out, _, _, _ = self.run_layout()
         self.assertIn("variable_led_layout:              'per_dock'",
                       self.read(out, "00_config.cfg"))
 
     def test_each_rear_board_asks_for_its_own_can_id(self):
-        out, _, _, _ = self.run_layout("--heater-board", "tool-lite-x9")
+        out, _, _, _ = self.run_layout("--heater-board", "micro4")
         sheet = self.read(out, "BUILD_SHEET.txt")
-        for n in range(1, 9):
-            self.assertIn("__HOTEND_{}_CAN_UUID__".format(n), sheet)
+        for name in ("HOTEND_1_2", "HOTEND_3_4", "HOTEND_5_6", "HOTEND_7_8"):
+            self.assertIn("__{}_CAN_UUID__".format(name), sheet)
 
     def test_a_fewer_tool_machine_lists_only_its_own_heaters(self):
         # Klipper refuses a controller fan that names a heater the copy lacks.
@@ -189,11 +174,11 @@ class LayoutHarnessTests(unittest.TestCase):
         self.assertEqual(prepare_layouts.INTERFACES,
                          ("can", "usb", "mixed", "direct"))
         self.assertEqual(prepare_layouts.TOOL_COUNTS, (4, 5, 6, 7, 8))
-        self.assertEqual(len(prepare_layouts.LAYOUT_DICTS), 3)
+        self.assertEqual(len(prepare_layouts.LAYOUT_DICTS), 2)
         self.assertEqual(
             len(prepare_layouts.LAYOUT_DICTS) *
             len(prepare_layouts.INTERFACES) *
-            len(prepare_layouts.TOOL_COUNTS), 60)
+            len(prepare_layouts.TOOL_COUNTS), 40)
 
 
 class ScenarioTests(unittest.TestCase):

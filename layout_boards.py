@@ -1,11 +1,11 @@
-"""The three documented ways to heat the eight hotends, as data.
+"""The documented ways to heat the eight hotends, as data.
 
 `hydra` is the shipped build: its pins are already written in toolchanger/,
-so there is nothing to change. The other two layouts name their rear boards
-and, for each tool, the heater, thermistor and dock fan pin. configure.py
-calls this module and never guesses a pin.
+so there is nothing to change. `micro4` names its four rear boards and, for
+each tool, the heater, thermistor and dock fan pin. configure.py calls this
+module and never guesses a pin.
 
-A fourth answer, `own`, cannot be written by an installer: it has no table.
+Another answer, `own`, cannot be written by an installer: it has no table.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-HEATER_BOARDS = ("hydra", "micro4", "tool-lite-x9", "own")
+HEATER_BOARDS = ("hydra", "micro4", "own")
 
 # One row per tool: board, heater pin, thermistor pin, dock fan pin. The
 # Micro 4 boards take two hotends each with the same two pins, on four
@@ -30,9 +30,6 @@ MICRO4_PINS = [
     ("HOTEND_7_8", "gpio20", "gpio28", "gpio16"),
     ("HOTEND_7_8", "gpio21", "gpio29", "gpio17"),
 ]
-
-# One Tool-Lite CAN per tool. No addressable LED output.
-X9_PINS = [("HOTEND_{}".format(n), "gpio6", "gpio28", "gpio13") for n in range(1, 9)]
 
 LAYOUTS = {
     "hydra": {
@@ -77,37 +74,6 @@ LAYOUTS = {
         ),
         "page": ("https://github.com/CNCTrix/yudx-klipper/blob/main/"
                  "board-sets/mellow-micro4-x4/README.md"),
-    },
-    "tool-lite-x9": {
-        "name": "nine Mellow Fly Tool-Lite CAN boards",
-        "boards": ["HOTEND_{}".format(n) for n in range(1, 9)],
-        "tools": X9_PINS,
-        "controller_fan": False,
-        "leds": None,
-        "led_layout": "none",
-        "heat": (
-            (r"inside the Hydra's 120 W\s+#\s+limit",
-             "inside the 120 W the Tool-Lite CAN has"),
-            (r"The Hydra's eight heater outputs share one 120 W \(5 A @ 24 V\)"
-             r"\s+#\s+aggregate limit\.",
-             "Each Tool-Lite CAN heater output has its own 120 W (5 A @ 24 V)\n"
-             "#  limit: one hotend each, so no heater waits for another."),
-            (r"W budget \(~120 W fuse limit\)",
-             "W budget (one 5 A fuse per board, ~120 W)"),
-            (r"120 W fuse limit", "120 W board limit"),
-            (r"headroom under the 120 W limit",
-             "headroom under the board's 120 W limit"),
-            (r"Hydra's 120 W heater budget", "rear boards' 120 W heater budget"),
-            (r"the Hydra's 120 W aggregate limit is respected",
-             "the 120 W limit each board has is respected"),
-            (r"the Hydra's 120 W\s+#\s+aggregate limit is respected",
-             "the 120 W limit each board has is respected"),
-            (r"Hydra dock LEDs \(8 Neopixel outputs\)\. Lights only the active dock\.",
-             "Dock LEDs: the Tool-Lite CAN has no addressable LED output, so\n"
-             "#  SET_TOOL_LED only reports that on this layout."),
-        ),
-        "page": ("https://github.com/CNCTrix/yudx-klipper/blob/main/"
-                 "board-sets/mellow-tool-lite-x9/README.md"),
     },
 }
 
