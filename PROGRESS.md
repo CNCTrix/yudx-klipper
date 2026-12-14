@@ -102,6 +102,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   files are identical to `v0.1.2-test`; only the builder's note changed.
 - `v0.1.4-test` (R149) is frozen: tag on `ef3792d`, one zip of 442909 bytes. Its zip carried pages
   from before the R152-R155 repairs, so a tester on it read a tester page with no four-board rows.
+- R158 stated the reason for the repository: upstream's G-code is for RepRapFirmware and this is the
+  Klipper version. `README.md` says it on line 3; `docs/upstream.md` maps `tfree0.g`/`tpost0.g`/
+  `offest.g` to `PARK_TOOL`/`CHANGE_TOOL`/`SAVE_TOOL_OFFSET` and lists the three differences (gear
+  travel 7-8 vs 5/6, offsets zeroed per change vs stored, 180-220 C inline vs standby + 170 fallback).
 - R157 added `docs/upstream.md`, which states the split: the machine is
   `dumplinglab/YUDX-tool-changer` (Voron 2.4 and Trident, CAD/STLs/BOM/PDF, RRF
   G-code), the settings are here, and upstream's Klipper example keeps the same

@@ -1,5 +1,9 @@
 # YUDX 8-tool changer — Klipper configuration
 
+The Klipper version of the YUDX tool changer. Upstream ships G-code for
+RepRapFirmware; this repository does the same job in Klipper, for the same eight
+tools, the same latch and the same docks ([how the two fit together](docs/upstream.md)).
+
 Configuration for an eight-hotend YUDX tool changer on Klipper. Three choices
 decide what you build, and the macros work with every combination:
 

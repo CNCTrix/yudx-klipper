@@ -143,6 +143,9 @@ class TheRecordIsWhole(unittest.TestCase):
         for variable in ("variable_dock_fixed_to_gantry", "variable_push_distance",
                          "variable_extruder_open_dist"):
             self.assertIn(variable, page, "the name map lost an upstream variable")
+        # The reason this repository exists: upstream's G-code is for another firmware.
+        for name in ("RepRapFirmware", "tfree0", "tpost0", "offest"):
+            self.assertIn(name, page, "the page does not say what upstream G-code targets")
         for entry in ("README.md", "docs/start.md", "docs/parts.md", "docs/testers.md"):
             self.assertIn("upstream.md", read(entry), "{} does not link the upstream page".format(entry))
 

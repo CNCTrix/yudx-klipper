@@ -12,6 +12,37 @@ The machine is one project, and the settings are another.
 
 You need both. Build (or buy) the machine first. Then come back here for Klipper.
 
+**Upstream's G-code is for RepRapFirmware.** Its `Gcode/RepRapFirmware/` folder
+holds the tool free and tool post macros for that firmware, and its Klipper folder
+is an early two-tool example. This package is the Klipper version of the same
+machine: the same latch, the same docks, eight tools, written as Klipper macros.
+You do not run RepRapFirmware to use it.
+
+## The RepRapFirmware G-code, and the Klipper version
+
+Upstream's RepRapFirmware files are per-tool macros: `tfree0.g` runs when a tool is
+parked, `tpost0.g` when it is picked up, and `offest.g` / `disoffest.g` zero the
+tool offsets.
+
+| Upstream (RepRapFirmware) | What it does | Klipper version here |
+|---|---|---|
+| `tfree0.g` | zero the offsets, approach the dock, retract to open the gears, back out, set a standby temperature | `CHANGE_TOOL TOOL=-1` or `PARK_TOOL` (`01_core.cfg`); standby from `SET_STANDBY_TEMP` |
+| `tpost0.g` | go to the dock, heat, extrude to close the gears, push into the latch, leave, reset the offsets | `CHANGE_TOOL TOOL=n` or `Tn` (`01_core.cfg`) |
+| `offest.g`, `disoffest.g` | zero the eight tool offsets with `G10 Pn X0 Y0 Z0` | not needed: offsets are saved once with `SAVE_TOOL_OFFSET` and kept in `save_variables` |
+| per-tool `M104`/`M109` lines | heat and standby temperatures written into each file | `variable_idle_temp`, `SET_STANDBY_TEMP`, and the heating scheduler |
+
+Three differences are worth knowing before you compare the two:
+
+- **Gear travel.** Upstream's files move the extruder 7 or 8 mm in two steps. This
+  package opens with `variable_extruder_open_dist` 5 and closes with
+  `variable_extruder_close_dist` 6. Use the upstream numbers only if your latch
+  needs them, and record why.
+- **Offsets.** RepRapFirmware zeroes all eight offsets after every change, so the
+  macros carry that step. Klipper keeps one offset per tool, saved on the machine;
+  no macro has to zero anything.
+- **Temperatures.** Upstream writes 180-220 °C into the change files. Here a parked
+  tool falls to its own standby temperature, and 170 °C is the fallback.
+
 ## Two ways to get the machine
 
 | Way | What you get | Where |
@@ -37,7 +68,8 @@ no servo, no air.
 | Gear moves happen past | about 3 mm of retract | the mechanism, not a setting |
 | Change time | about 4-6 s in this copy | `variable_docking_speed` 60, `variable_travel_speed` 120 |
 
-Upstream quotes about one second per change. That figure comes from its own
+Upstream quotes about one second per change for its RepRapFirmware build. That
+figure comes from its own
 speeds and a short travel, and it is reachable here: raise `variable_docking_speed`
 and `variable_travel_speed`, then measure again. Start at the shipped values while
 the machine is new, and record your own time in step 3.4 of the

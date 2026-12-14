@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R158 | 2026-12-14 | this entry | The reason for this repository is now on the front page: upstream's G-code is for RepRapFirmware, and this is the Klipper version. `docs/upstream.md` maps `tfree0.g`, `tpost0.g` and `offest.g` to the Klipper macros, and names the three differences (gear travel, per-tool offsets, standby temperatures) |
 | R157 | 2026-12-14 | this entry | `docs/upstream.md`: the machine is [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer), the settings are here; a table of what each side holds, the two ways to get the hardware, the five latch numbers, and the name map from upstream's Klipper example to these settings. README scope names Voron 2.4 and Trident |
 | R156 | 2026-12-14 | this entry | Sixth test build `v0.1.5-test`: the same settings as `v0.1.4-test`, with the repaired pages inside the zip (the nine combinations, the four boards on USB, the hub). The five older tags and zips stay |
 | R155 | 2026-12-14 | this entry | `docs/start.md` is rewritten in one order: heater board, carriage board, bus, the nine rows, the four letters, then the machine questions; two tests keep the nine rows and the twelve steps the same on both pages |
@@ -698,3 +699,34 @@ package's `toolchanger/00_config.cfg`.
 
 Not verified: upstream's kit contents and its 1 s figure were read, not measured.
 No hardware exists here.
+
+## R158 — Say what this repository is for: Klipper instead of RepRapFirmware (`v0.1.5-test` pages, 2026-12-14)
+
+Upstream writes its G-code for RepRapFirmware. This repository exists because a
+YUDX owner wants Klipper instead. The pages said "the Klipper side" but never
+said that, so the reason for the whole package was missing.
+
+Read upstream's RRF folder before writing: `tfree0.g`, `tpost0.g`, `offest.g`,
+`disoffest.g`.
+
+- **`README.md` line 3** now says it: the Klipper version of the YUDX changer, for
+the same eight tools, latch and docks, and upstream ships G-code for another
+firmware.
+- **`docs/upstream.md` gains a map** from the four RRF files to the Klipper
+macros: `tfree0.g` and `tpost0.g` become `PARK_TOOL` and `CHANGE_TOOL` in
+`01_core.cfg`; `offest.g` and `disoffest.g` have no Klipper equivalent because
+`SAVE_TOOL_OFFSET` stores one offset per tool in `save_variables`.
+- **Three differences stated**, so a reader does not copy the wrong number: gear
+  travel is 7-8 mm in the RRF files and 5/6 mm here (`variable_extruder_open_dist`,
+  `variable_extruder_close_dist`); the RRF files zero all eight offsets after each
+  change and Klipper does not; the RRF files write 180-220 °C into the change and
+  this package uses per-tool standby with a 170 °C fallback.
+- **The 1 s figure** is now attributed to upstream's RepRapFirmware build, where
+it came from.
+- **Test** extended: the page must name RepRapFirmware and the three RRF files.
+
+Verified: 186 unit tests pass; every link and anchor resolves. The mapping was
+read from upstream's files, not inferred.
+
+Not verified: no RRF build was run, and no hardware exists here. The RRF files are
+the T0 example only, so the per-tool numbers for T1-T7 were not compared.
