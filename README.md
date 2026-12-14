@@ -24,6 +24,19 @@ motion, dock placement, pins and IDs stay yours to set.
 > `v0.1.1-test` and `v0.1.0-test` stay where they are for anyone already testing
 > them.
 
+## Start here
+
+| If you are | Start at |
+|---|---|
+| new to Klipper, or have never used a terminal | [For testers](docs/testers.md) - the whole job in build order, click by click |
+| fitting this to a printer that already prints | [Start from your own config](docs/bring-your-own-config.md), then [Install](#install) |
+| building a new machine | [Pick your build](docs/start.md), then [Host and firmware](#host-and-firmware) |
+| here for the settings only | [Install](#install) |
+| a tester on the release zip | [For testers](docs/testers.md#step-by-step), then [the runbook](docs/validation.md) |
+
+The rest of this page is the same for everyone: what the package can build, what
+it owns, and the order to do the work in.
+
 ## The nine combinations
 
 Read the row that matches your hardware, then [Pick your build](docs/start.md)

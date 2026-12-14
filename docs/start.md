@@ -90,23 +90,11 @@ Which firmware each board needs is in
 ### Every combination, one table
 
 Three ways to heat the hotends and three answers for the carriage make nine
-builds, and all nine are supported. Motion, size, docks and the ID form do not
-change with the row.
-
-| # | Heater board | Carriage board | What you type | Covered on |
-|---|---|---|---|---|
-| 1 | your own outputs | none, direct umbilical | `--heater-board own --own-boards FILE --toolhead-board none` | [Own boards](../mcu/README.md#your-own-heater-boards) |
-| 2 | your own outputs | a CAN board | the same, with `--toolhead-board can` | [Scheme B](../wiring/README.md#how-the-printer-can-be-wired) |
-| 3 | your own outputs | a USB board | the same, with `--toolhead-board usb` | [Scheme C](../wiring/README.md#how-the-printer-can-be-wired) |
-| 4 | one Hydra | none, direct umbilical | `--build a` | [Scheme A](../wiring/README.md#how-the-printer-can-be-wired) |
-| 5 | one Hydra | a CAN board | `--build b` (Hydra on CAN) or `--build c` (Hydra on USB) | [Schemes B and C](../wiring/README.md#how-the-printer-can-be-wired) |
-| 6 | one Hydra | a USB board | `--build d` | [Scheme C](../wiring/README.md#how-the-printer-can-be-wired) |
-| 7 | four Micro 4 | none, direct umbilical | `--heater-board micro4 --toolhead-board none` | [Board set](../board-sets/mellow-micro4-x4/README.md) |
-| 8 | four Micro 4 | a CAN board | `--heater-board micro4 --toolhead-board can` | [Board set](../board-sets/mellow-micro4-x4/README.md) |
-| 9 | four Micro 4 | a USB board | `--heater-board micro4 --toolhead-board usb` | [Board set](../board-sets/mellow-micro4-x4/README.md) |
-
+builds, and all nine are supported. The table with every pair and its flags is
+on the front page: [the nine combinations](../README.md#the-nine-combinations).
 The four Micro 4 boards may also reach the host on USB instead of a CAN chain:
-add `--heater-bus usb`. That changes no row above, only the four `[mcu]` blocks.
+add `--heater-bus usb`. That changes no combination, only the four `[mcu]`
+blocks.
 
 ### The dock mount, if yours is different
 
@@ -187,35 +175,9 @@ answer leaves them to `--pin` as before.
 
 ## Every flag, once
 
-All of them are in `python configure.py --help`. Nothing here needs a worksheet.
-
-| Flag | Default | What it does |
-|---|---|---|
-| `--out DIR` | required | where the finished copy is written |
-| `--folder NAME` | `toolchanger` | the folder the copy is installed in, and the name in the one include line: `--folder yudx` gives `[include yudx/*.cfg]`, so the package can live in `~/printer_data/config/yudx/`. Pass the same NAME to `convert_config.py` and `inspect_config.py` |
-| `--printer NAME` | `custom` | a label for your machine on the build sheet only; it selects nothing |
-| `--xy-drive ab\|awd` | `ab` | two or four XY motors: the copy is the same, and a new build records it on the sheet |
-| `--size XxY` | unset | build area in mm, e.g. `--size 350x350`; checks the dock row fits |
-| `--kinematics` | `corexy` | `corexy` or `monolith`; named in the summary and on the build sheet |
-| `--dock-style` | unset | `gantry` = docks ride the Z-moving gantry; `fixed` = fixed gantry, bed moves in Z |
-| `--dock-mount MOUNT` | from `--dock-style`, else `frame_front_top` | `flying_gantry`, `fixed_gantry` or `frame_front_top`; wins over `--dock-style` |
-| `--tools N` | 8 | tools, 1 to the number of shipped tool files (8 today) |
-| `--dock-x MM` | 10 | X of the T0 dock centre |
-| `--dock-y MM` | 0 | Y of the T0 dock centre |
-| `--dock-z MM` | unset | dock height, one value for the row; ignored for `flying_gantry`, required for the two frame mounts |
-| `--pitch MM` | 40 | dock spacing along X |
-| `--pitch-y MM` | 0 | dock spacing along Y |
-| `--interface` | `can` | `can`, `usb`, `mixed` or `direct`: which `[mcu]` blocks are written |
-| `--heater-board` | `hydra` | `hydra`, `micro4` or `own`: what heats the eight hotends. `micro4` writes four `[mcu]` blocks, then each tool's heater, thermistor and dock fan move to its own board; `own` writes a copy from `--own-boards FILE` and stops only when that file is missing |
-| `--build LETTER` | unset | `a`, `b`, `c` or `d`: the wiring table above in one flag |
-| `--toolhead-board` | from `--build` or `--interface` | `none`, `can`, `tool-lite` or `usb`; wins over both. `tool-lite` is Mellow's Fly Tool-Lite; the older `flylite` spelling is still accepted |
-| `--hydra-bus` | from `--build` or `--interface` | `can` or `usb`; wins over both |
-| `--list-builds` | off | print the four builds and what they leave out, then exit |
-| `--wizard` | off | print the menu, then ask only what your answer left open (new build: motion, XY motors, size, docks; both: mainboard, wiring and IDs) |
-| `--hydra ID` | placeholder | Hydra CAN UUID, or its `/dev/serial/by-id/` path for USB |
-| `--toolhead ID` | placeholder | toolhead board CAN UUID or USB path; unused by `direct` |
-| `--pin NAME=VALUE` | none | fill one `__NAME__`; repeatable, and what you re-run with |
-| `--force` | off | replace `--out` if it already exists |
+The full list, with defaults, is on the front page: [every choice on the
+command line](../README.md#every-choice-on-the-command-line). The same list
+is in `python configure.py --help`.
 
 It exits 0 when the copy is complete and 2 while placeholders remain, so it can
 gate a script. Every run also writes `BUILD_SHEET.txt` next to the configs.

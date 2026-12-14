@@ -24,7 +24,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 ## What works now
 
 - `README.md` opens with the three choices (heater board, carriage board, bus), the nine
-  combinations, the bus table, what each choice changes and all 34 installer flags (R151).
+  combinations, the bus table, what each choice changes, all 34 installer flags and a "Start here"
+  table by experience level (R151, R152). The six largest user-facing pages were trimmed 18 percent
+  in R152; `CHANGELOG.md` keeps R140 onward, and `CHANGELOG-archive.md` holds R1-R139.
 - Layout: `Printer Config Converter/`, `Virtual Testing/`, `conversion/`, `integrations/`,
   `board-sets/`, `wiring/`, `mcu/`, `optional/`, `toolchanger/`; `README.md` has the order table.
 - Eight-tool configs, 170 C idle staging, JIT preheat, Orca `TOOLS_ORDER`, Spoolman macros, per-tool
