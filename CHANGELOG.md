@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R143 | 2026-12-14 | this entry | Third test build `v0.1.2-test` from `afd2fce`: it carries the folder choice, the build's own snippet and the two conversion fixes; the two older tags and their zips stay |
 | R142 | 2026-12-14 | this entry | The whole chain runs on every push: `Virtual Testing/prepare_chain_test.py` takes the SV08 snapshot through intake, conversion and build, installs it as `yudx/`, and CI loads both test files |
 | R141 | 2026-12-14 | this entry | A higher `min_temp` is not carried over the copy's cold floor: `min_extrude_temp: 0` stays, so Klipper no longer stops with "must have minimum of 5.0" |
 | R140 | 2026-12-14 | this entry | A section that names a removed board in `sensor_mcu` goes with it: `[temperature_sensor Toolhead_Temp]` no longer stays live and stops Klipper with "Unknown pin chip name" |
@@ -3090,3 +3091,32 @@ Verified: 172 unit tests pass. The script's install loads both test files in WSL
 `e6c3e65`, and the new CI step is green.
 
 Not verified: no hardware.
+
+## R143 — A third test build (`v0.1.2-test`, 2026-12-14)
+
+The testers' download was cut before the folder choice, the snippet and the two
+conversion fixes. A tester on it can convert a stock config and get a copy that
+stops at start (R140, R141), so the download had to move to a build that carries
+the fixes. The tag it names is frozen, as the rule says, and the two older tags
+keep their zips for anyone already testing them.
+
+- Tag `v0.1.2-test` on `afd2fce`, after the pages named it. Every page that a
+tester reads now says `v0.1.2-test`: `README.md`, `docs/testers.md` (the zip
+  link and the folder inside it), `maintainers/invite.md`, the hardware
+  validation form, and the tag rule in `AGENTS.md`.
+- The zip is `git archive` of the tag, so it is the whole tree at that commit:
+  127 entries, 18 of them in `toolchanger/`, folder `yudx-klipper-0.1.2-test`.
+  432773 bytes, attached to the release, and the download answers 200 with the
+  same size.
+- Release notes are short and say what changed since `v0.1.1-test`, what the
+  build is not, and which issues are open. #5 is named as closed, not open.
+- `docs/testers.md` now says the install folder may have another name, and that
+  one name used everywhere is the only rule.
+
+Verified: `gh release view` shows a pre-release with one asset of 432773 bytes;
+`git rev-parse v0.1.2-test` is `afd2fce`; the zip's `docs/testers.md` names
+`v0.1.2-test` and explains `--folder`. `v0.1.0-test` and `v0.1.1-test` still
+exist with their own releases.
+
+Not verified: nobody has downloaded and installed this build, and no hardware
+exists here.

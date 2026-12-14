@@ -97,7 +97,8 @@ removed. None of them is a package fault; the printer keeps its own fork and its
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
 `docs/testers.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
-No tester has reported.
+No tester has reported. Testers download `v0.1.2-test` (R143), which carries the fixes and the folder
+choice; the two older tags stay for anyone already testing them.
 
 Open, not blocked on a user: a bracket for each board, and the LED `[neopixel]` block in
 `configure.py`.
