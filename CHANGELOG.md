@@ -22,6 +22,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R160 | 2026-12-14 | this entry | Screen claims corrected from each screen's source: GuppyScreen has no tool selector (T0 only), KlipperScreen and GuppyScreen have no per-dock spool picker, and HelixScreen leaves the active spool to the macros because it sees SET_ACTIVE_SPOOL in every Tn template |
 | R159 | 2026-12-14 | this entry | The display is a choice (KlipperScreen, GuppyScreen, HelixScreen) with Spoolman as the one record, and HelixScreen does show the eight docks: its own source counts extruder heaters |
 | R1 | 2026-11-26 | `6026681` | Initial commit — complete 8-tool config package |
 | R2 | 2026-11-26 | `b928bcd` | Dedicated `mcu/` folder with CAN, USB and mixed options |
@@ -760,3 +761,39 @@ detection rule was read in HelixScreen's source (`printer_discovery_parse.cpp`,
 
 Not verified: no HelixScreen build was run, and no screen exists here. That the
 panel draws and names the eight docks is what a tester must report on issue #4.
+
+## R160 — Corrected what the three screens do (`docs/printing.md`, 2026-12-14)
+
+R159 described three screens from a mix of sources. Each claim was then checked
+against the screen's own source and docs: KlipperScreen v0.4.8, GuppyScreen
+0.0.26-beta, HelixScreen v1.1.3.
+
+- **GuppyScreen** has no tool selector, and its extruder panel is fixed to
+  `[extruder]` (T0); the table said "one per extruder". It also needs 64-bit
+  Raspberry Pi OS.
+- **KlipperScreen and GuppyScreen** have one spool for the whole printer, not a
+  spool per dock. The table said "set by hand" for each dock. It now says there
+  is no per-dock picker, the spool comes from `SET_TOOL_SPOOL`, and the panel of
+  either screen shows it as the active spool.
+- **HelixScreen** does not switch the active spool on this machine. Its source
+  scans each `Tn` template for the word `SET_ACTIVE_SPOOL` without running it,
+  so the `SET_ACTIVE_SPOOL` line inside this package's `Tn` macros makes the
+  macros the owner, even with `variable_spool_id` at `None`. The advice to leave
+  `variable_spool_id` at `None` and let HelixScreen switch the spool was wrong
+  and is gone: `SET_TOOL_SPOOL` sets the active spool for each `Tn`, and linking
+  the spools in HelixScreen shows their colour and material.
+- **KlipperScreen** keeps its tool selector for all eight extruders, and updates
+  its spool display from Moonraker when `Tn` sets the spool.
+- **`KNOWN_LIMITS_ISSUES.md`** issue 3 no longer says the panel appears only for
+  changers it recognises. It asks the tester for the panel, the colour per dock
+  and the active spool.
+
+Verified: unit tests pass; one new doc test fails if the page again promises
+that HelixScreen switches the spool, or that GuppyScreen has a tool selector.
+Sources: `panels/spoolman.py`, `panels/extrude.py` and `ks_includes/printer.py`
+in KlipperScreen; `src/extruder_panel.cpp` and `src/spoolman_panel.cpp` in
+GuppyScreen; `src/printer/macro_param_cache.cpp` and
+`src/printer/filament_accounting.cpp` in HelixScreen.
+
+Not verified: no screen was run. The source says what each one does; a tester
+must report from a real display on issue #4.

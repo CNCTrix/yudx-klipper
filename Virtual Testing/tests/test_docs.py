@@ -184,6 +184,15 @@ class TheScreenChoiceIsStated(unittest.TestCase):
         self.assertNotIn("only appears for changers it recognises", page,
                          "the print page still says the panel cannot appear")
 
+    def test_the_print_page_does_not_promise_spool_switching(self):
+        page = read("docs/printing.md")
+        self.assertNotIn("HelixScreen switches it", page,
+                         "the print page says HelixScreen switches the spool")
+        self.assertIn("does not switch the active spool", page,
+                      "the print page must say HelixScreen leaves the spool to the macros")
+        self.assertIn("controls `T0` only", page,
+                      "the print page must say GuppyScreen has no tool selector")
+
 
 if __name__ == "__main__":
     unittest.main()

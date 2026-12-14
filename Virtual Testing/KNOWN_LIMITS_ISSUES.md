@@ -49,17 +49,19 @@ neither can be called supported without a real report.
 **What to report:** how you enabled it, Klipper/Mainsail versions, the macro
 output, and whether it matched the guide.
 
-## 3 — HelixScreen per-tool mapping may not appear
+## 3 — HelixScreen per-dock panel and spool switching
 
 **Issue:** [#4](https://github.com/CNCTrix/yudx-klipper/issues/4)
 
-HelixScreen's per-tool filament panel appears only for changers it recognises
-(the viesturz `[toolchanger]` object or MedusaHC). This package uses plain
-`T0`–`T7` macros, so the panel may be absent. Spoolman tracking still works
-through `SET_ACTIVE_SPOOL` and `SET_TOOL_SPOOL`.
+HelixScreen's own source counts the extruder heaters Klipper reports, so with
+this package's eight `[extruder]` sections the per-dock panel should appear
+without `klipper-toolchanger`. No screen has shown it yet. HelixScreen also
+reads the `SET_ACTIVE_SPOOL` text in each `Tn` template and leaves the active
+spool to the macros, so `SET_TOOL_SPOOL` sets the spool for each tool.
 
-**What to report:** HelixScreen version, whether the panel appeared, and whether
-`SET_TOOL_SPOOL` changed the active spool.
+**What to report:** HelixScreen version, whether the panel appeared with eight
+docks, whether each dock showed its spool colour and material after linking it
+in HelixScreen, and whether `SET_TOOL_SPOOL` changed the active spool.
 
 ## 4 — Converter scope (closed 2026-12-14)
 
