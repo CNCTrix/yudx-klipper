@@ -90,7 +90,12 @@ The folder name is your choice. `configure.py --folder yudx` builds for
 the same NAME to `convert_config.py` and `inspect_config.py`, or the line the
 converter writes will not match the folder the copy sits in. Keep the folder
 **inside** `~/printer_data/config/`: a folder outside it still loads, but the
-Moonraker editor and the config backup do not see those files. Copying it into another file only works
+Moonraker editor and the config backup do not see those files.
+
+`configure.py` writes `printer_snippet.txt` into the build, with the exact line
+for the folder you chose. It is a `.txt` on purpose: a `.cfg` there would be
+matched by the wildcard in the line it holds, and Klipper would stop on a
+recursive include. Copying it into another file only works
 if that file is itself included from `printer.cfg`. [README.md](../README.md)
 has the full install order.
 

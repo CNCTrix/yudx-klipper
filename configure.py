@@ -947,6 +947,7 @@ def dock_z_label(args):
 
 
 SHEET_NAME = "BUILD_SHEET.txt"
+SNIPPET_NAME = "printer_snippet.txt"
 # The folder the finished copy is installed in, and named in the one include
 # line printer.cfg gets. `--folder NAME` changes it, so a builder can keep the
 # package in a folder called `yudx`. `toolchanger` stays the default.
@@ -1076,6 +1077,30 @@ def normalise_detection(data, path):
         "out_of_scope": None,
         "note": " ".join(notes) or None,
     }
+
+
+def write_snippet(out, folder):
+    """The one include line, named for this copy's folder.
+
+    A .txt on purpose: a .cfg here would be matched by the wildcard in the very
+    line it holds, and Klipper would stop on a recursive include.
+    """
+    text = (
+        "# Add this line to printer.cfg, or to a file printer.cfg includes.\n"
+        "# The [mcu] sections are already in {0}/00_config.cfg: do not add them again.\n"
+        "\n"
+        "[include {0}/*.cfg]\n"
+        "\n"
+        "# If printer.cfg already has [save_variables], delete the one in\n"
+        "# {0}/00_config.cfg instead of keeping two.\n"
+        "#\n"
+        "# Optional files live in optional/ and are not matched by the wildcard.\n"
+        "# Copy one into {0}/ with a .cfg extension to turn it on, for example\n"
+        "# 07_recovery.cfg. Enable only one of 07_recovery.cfg and pause_resume.cfg.\n"
+        "#\n"
+        "# For a Z probe on the bed: [stepper_z] endstop_pin: probe:z_virtual_endstop\n"
+    ).format(folder)
+    (out / SNIPPET_NAME).write_text(text, encoding="utf-8")
 
 
 def write_build_sheet(out, args, style, remaining, argv):
@@ -1750,6 +1775,9 @@ def main(argv=None):
             for match in PLACEHOLDER.finditer(line.split("#", 1)[0]):
                 remaining.append((src.name, line_no, match.group(0)))
         (out / src.name).write_text(text, encoding="utf-8")
+
+    # The line printer.cfg needs, named for the folder this copy becomes.
+    write_snippet(out, args.folder)
 
     for note in pin_notes:
         print("warning: {}".format(note))

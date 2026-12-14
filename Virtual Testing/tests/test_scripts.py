@@ -379,9 +379,15 @@ class ConfigureTests(unittest.TestCase):
             configure.main(["--out", str(out), "--folder", "yudx",
                             "--interface", "direct", "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+            snippet = (out / "printer_snippet.txt").read_text(encoding="utf-8")
+            no_cfg_snippet = not (out / "printer_snippet.cfg").exists()
         self.assertIn("config/yudx/", sheet)
         self.assertIn("[include yudx/*.cfg]", sheet)
         self.assertNotIn("[include toolchanger/*.cfg]", sheet)
+        # The snippet names the same folder, and is not a .cfg: the wildcard in
+        # its own line would match it and Klipper would refuse a recursive include.
+        self.assertIn("[include yudx/*.cfg]", snippet)
+        self.assertTrue(no_cfg_snippet)
 
     def test_a_bad_folder_name_is_refused_by_the_builder(self):
         # argparse writes its own message to stderr and exits 2, like --size.

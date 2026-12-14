@@ -53,7 +53,9 @@ Location since 2026-12-07: `G:\Projects\yudx-klipper` only; the OneDrive copy is
   may not show per-tool mapping for a macro-based changer; Spoolman tracking still works.
 - Issue #5 is closed as documented scope (2026-12-14): the converter cannot choose pins, docks,
   offsets, interface or firmware, and that stays as written. #4 stays open until a HelixScreen user
-  reports. The install folder is a choice since R135 (`--folder`, default `toolchanger`).
+  reports. The install folder is a choice since R135 (`--folder`, default `toolchanger`), and the
+  build writes `printer_snippet.txt` with its own line (R136). A copy at `yudx/` passes `yudx.test`
+  and `heat.test` in WSL2 `e6c3e65`, so the include resolves from `printer.cfg`'s folder.
   The converter comments out conflicts;
   disable third-party macro packs such as Demon, not merge them. It drops the stock extruder driver
   with its orphaned dependents, refuses one naming a removed board, removes every other MCU with the

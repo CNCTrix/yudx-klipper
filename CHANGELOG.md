@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R136 | 2026-12-14 | this entry | The build carries its own snippet: `configure.py` writes `printer_snippet.txt` with the include line for the folder it built, and the shipped `printer_snippet.cfg` says the name must match `--folder` |
 | R135 | 2026-12-14 | this entry | The install folder is a choice: `--folder NAME` (for example `yudx`) names the folder and the one include line in `configure.py`, `convert_config.py`, `inspect_config.py` and `check_conflicts.py`, so the package can sit in `~/printer_data/config/yudx/`; `toolchanger` stays the default |
 | R134 | 2026-12-14 | this entry | Issue #5 closes as documented scope: the converter stays a copy, not a chooser, and #4 stays open until a HelixScreen user reports |
 | R133 | 2026-12-14 | this entry | Second test build `v0.1.1-test`: one tag, one zip and short notes, carrying the four-board set, the white LED channel, the own-boards file and the new pages; `v0.1.0-test` stays frozen |
@@ -2927,7 +2928,30 @@ intake). By hand on a sample config: `convert_config.py --folder yudx` wrote
 `[include yudx/*.cfg]`, the intake reported that line and called the copy an
 installed changer, and `--folder ../x` was refused with the reason.
 
-Not verified: no hardware, and nothing was loaded in virtual Klipper with the
-new folder name. Klipper resolves a relative include against the folder holding
-`printer.cfg` (`klippy/configfile.py`, `_resolve_include`), which is what the
-line relies on.
+Verified later the same day (R136): a copy installed as `yudx/` loads in virtual
+Klipper. `Virtual Testing/yudx.test` and `heat.test` both pass with
+`[include yudx/*.cfg]` in the test `printer.cfg` (WSL2, Klipper `e6c3e65`), so
+the include resolves from the folder holding `printer.cfg`
+(`klippy/configfile.py`, `_resolve_include`), which is what the line relies on.
+
+Not verified: no hardware.
+
+## R136 — The build carries its own snippet (`configure.py`, `printer_snippet.cfg`, 2026-12-14)
+
+With the folder name a choice (R135), the shipped `printer_snippet.cfg` could
+name a folder the copy does not live in. A snippet that points at nothing fails
+on the first start and says why only to a reader who knows the flag exists.
+
+- `configure.py` writes `printer_snippet.txt` into the build: the include line
+  for the folder it built, plus the four notes the shipped snippet carries. It
+  is a `.txt` on purpose, because a `.cfg` in the build root would be matched by
+  the wildcard in its own line and Klipper would stop on a recursive include.
+- `printer_snippet.cfg` says the name below is the default, and that a copy
+  built with `--folder NAME` needs `[include NAME/*.cfg]`.
+- `docs/files.md` says both, and one test reads the snippet from a build.
+
+Verified: 162 unit tests pass. In virtual Klipper (WSL2, `e6c3e65`) a copy at
+`yudx/` with `[include yudx/*.cfg]` in `printer.cfg` passes `yudx.test` and
+`heat.test`.
+
+Not verified: no hardware.
