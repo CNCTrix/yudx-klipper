@@ -74,8 +74,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - `v0.1.0-test` (R57, re-cut through R73) is frozen: one tag, one release, one zip.
 - `v0.1.1-test` (R133, commit `c58c048`) is frozen: it carries the four-board set, the white LED
   channel, the own-boards file and the new pages.
-- `v0.1.2-test` (R143) is the current test build: the same rule, one tag, one zip. It adds the
-  install folder choice, the build's own snippet, and the two conversion fixes (R140, R141).
+- `v0.1.2-test` (R143) is frozen: it adds the install folder choice, the build's own snippet, and
+  the two conversion fixes (R140, R141).
+- `v0.1.3-test` (R145) is the current test build: `v0.1.2-test` plus the own-boards LED hint (R144).
+  The install files are identical to `v0.1.2-test`; only the builder's note changed.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
@@ -97,8 +99,8 @@ removed. None of them is a package fault; the printer keeps its own fork and its
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
 `docs/testers.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
-No tester has reported. Testers download `v0.1.2-test` (R143), which carries the fixes and the folder
-choice; the two older tags stay for anyone already testing them.
+No tester has reported. Testers download `v0.1.3-test` (R145), which carries the fixes, the folder
+choice and the LED hint; the three older tags stay for anyone already testing them.
 
 Open, not blocked on a user: a bracket for each board. The dock LEDs of an
 `--heater-board own` copy are the builder's own output, and the copy now names the shape to copy

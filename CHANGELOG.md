@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R145 | 2026-12-14 | this entry | Fourth test build `v0.1.3-test`: `v0.1.2-test` plus the own-boards LED hint (R144). The install files are identical and every older tag and zip stays in place |
 | R144 | 2026-12-14 | this entry | An `--heater-board own` copy names the shape of the dock LED block it cannot fill in, and the `variable_led_layout` value to set, instead of only saying it has none |
 | R143 | 2026-12-14 | this entry | Third test build `v0.1.2-test` from `afd2fce`: it carries the folder choice, the build's own snippet and the two conversion fixes; the two older tags and their zips stay |
 | R142 | 2026-12-14 | this entry | The whole chain runs on every push: `Virtual Testing/prepare_chain_test.py` takes the SV08 snapshot through intake, conversion and build, installs it as `yudx/`, and CI loads both test files |
@@ -3140,3 +3141,32 @@ mcu/own-example.json` writes that note, `variable_led_layout: 'none'` and no
 `[neopixel]` section; 172 unit tests pass.
 
 Not verified: no hardware, and no own-board copy with LEDs was loaded.
+
+## R145 — A fourth test build, because a zip is never replaced (`v0.1.3-test`, 2026-12-14)
+
+`v0.1.2-test` was tagged before R144, so its zip tells an own-boards builder
+only that there are no dock LEDs. The user asked to repair that zip. The zip
+cannot be rebuilt under its own tag: two different files behind one download
+link are two builds that no report can tell apart, and moving a tag would
+rewrite history the test group already has.
+
+- Tag `v0.1.3-test` on the R144 commit, after the pages named it. Nothing else
+  changed since `v0.1.2-test`; `git diff` names `CHANGELOG.md`, `PROGRESS.md` and
+  `layout_boards.py`, and `toolchanger/` is identical, so the install files in
+  the two zips are the same.
+- The zip is `git archive` of the tag: folder `yudx-klipper-0.1.3-test`, one
+  pre-release asset, and the download answers 200 with the same byte count that
+  was built.
+- `v0.1.2-test`, `v0.1.1-test` and `v0.1.0-test` keep their tags, releases and
+  zips for anyone already testing them, and every page now says which build the
+  group is on.
+- `mcu/README.md` gains the same hint as a page, so a builder already on
+  `v0.1.2-test` finds it without downloading again. That is a page fix, which the
+  rule sends to `main` rather than to a zip.
+- `AGENTS.md` now says plainly what this entry records: never replace the zip.
+  Two files behind one link are two builds nobody can tell apart.
+
+Verified: the release shows one asset, the tag resolves to the commit that
+carries R144, `toolchanger/` differs from no older zip, and 172 unit tests pass.
+
+Not verified: nobody has downloaded this build, and no hardware exists here.

@@ -73,6 +73,13 @@ python configure.py --out ~/yudx-install --heater-board own \
 The `[mcu]` blocks it writes still hold ID blanks, so fill in the real CAN
 UUIDs or USB paths before Klipper will start. The build sheet lists them.
 
+Dock LEDs are not written for these boards, because the builder cannot see
+them. The copy keeps `variable_led_layout: 'none'` and `SET_TOOL_LED` says so.
+To light them, add one `[neopixel dock_led_tN]` per dock on a free output of your
+board, as [00_leds.cfg.example](../board-sets/mellow-micro4-x4/00_leds.cfg.example)
+shows, then set `variable_led_layout` to `per_dock`, or to `two_in_series` when
+the strip has two LEDs on one output.
+
 ## Finding your values
 
 ### CAN
