@@ -1,14 +1,11 @@
 # =====================================================================
 #  Direct umbilical — no toolhead board MCU.
 #
-#  Instead of a CAN/USB toolhead board, the shared extruder stepper,
-#  the two toolhead fans and the Z probe/endstop are wired straight to
-#  the printer mainboard through a multi-conductor umbilical. The
-#  Hydra stays on CAN or USB as usual.
-#
-#  This option DELETES the [mcu toolhead] section instead of replacing
-#  it — the printer mainboard MCU (already defined in printer.cfg as
-#  [mcu]) owns those pins.
+#  The shared extruder stepper, both toolhead fans and the Z probe are wired
+#  straight to the printer mainboard through a multi-conductor umbilical. The
+#  rear board stays on CAN or USB as usual. This option DELETES the
+#  [mcu toolhead] section instead of replacing it: the mainboard MCU in
+#  printer.cfg owns those pins.
 #
 #  What changes in the active config:
 #    - DELETE the whole "[mcu toolhead]" block from
@@ -28,12 +25,8 @@
 #    - Optional toolhead LEDs / sensors: as needed
 #    - Shield drain wire, grounded at the mainboard end only
 #
-#  Trade-offs vs a toolhead board:
-#    + no extra board to buy, flash or mount
-#    + fewer MCU UUIDs / serial paths to manage
-#    - stiff multi-conductor cable in the drag chain (stepper EMI)
-#    - more conductors and crimps than a 4-wire CAN bus
-#
-#  There are no [mcu] blocks to copy for this option — just delete the
-#  [mcu toolhead] block and re-pin the toolhead references.
+#  Against a toolhead board: no board to buy, flash or mount, and fewer MCU
+#  UUIDs and serial paths to manage. In return the drag chain carries a stiff
+#  multi-conductor cable with stepper EMI, and more conductors and crimps than
+#  a 4-wire CAN bus.
 # =====================================================================

@@ -1,9 +1,7 @@
 # =====================================================================
 #  OPTION C — Mixed CAN + USB
-#  Copy ONE pair of blocks into toolchanger/00_config.cfg. Both boards can
-#  use different interfaces; only the [mcu] sections change.
-#
-#  With the Tool-Lite fitted, use Variant C1 only.
+#  Copy ONE pair of blocks into toolchanger/00_config.cfg; only the [mcu]
+#  sections change. With the Tool-Lite fitted, use Variant C1 only.
 # =====================================================================
 
 # --- Variant C1: Hydra on USB (frame-mounted), toolhead on CAN (moving) ---
@@ -20,5 +18,5 @@ canbus_uuid: __TOOLHEAD_CAN_UUID__
 # [mcu toolhead]
 # serial: /dev/serial/by-id/__TOOLHEAD_USB_ID__
 
-# Use exactly one variant. Comment out every line of the other, including
-# its section headers. Reload Klipper and check for Config Check [OK].
+# One variant only: comment out every line of the other, headers included.
+# Reload Klipper and check for Config Check [OK].

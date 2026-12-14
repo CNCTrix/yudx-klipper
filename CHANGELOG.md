@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R153 | 2026-12-14 | this entry | The rest of the pages are trimmed (351 lines), the config and example comments lose 220, `configure.py` loses one dead helper, and the fact check finds two stale statements, both fixed |
 | R152 | 2026-12-14 | this entry | The fat comes out: six user-facing pages are 18 percent shorter with no step or fact lost, the front page gains a "Start here" table by experience level, and the changelog keeps only R140 onward with the rest in the archive |
 | R151 | 2026-12-14 | this entry | The main `README.md` now opens with all three choices (heater board, carriage board, bus), lists the nine combinations, the bus table, what each choice changes and every installer flag |
 | R150 | 2026-12-14 | this entry | `docs/start.md` shows all nine heater-board × carriage-board combinations in one table, each row with its flags and a link to the page that covers it |
@@ -520,3 +521,41 @@ file (script, 0 problems); the unit suite passes, 176 tests. Tracked lines fell
 Not verified: no page was rendered on GitHub, so table layout is unseen. No
 hardware exists here. `docs/validation.md` was left alone on purpose: every line
 of it is a step or an expected reading.
+
+## R153 — The rest of the pages, the comment fat, and a fact check (2026-12-14)
+
+R152 took the six largest pages. This pass took the other seventeen, the comments
+in the shipped config and in the examples, and one dead helper.
+
+- **Seventeen pages, 2,479 to 2,128 lines (14 percent):** `docs/validation.md`
+  381 to 329, `docs/printing.md` 178 to 155, `conversion/README.md` 166 to 139,
+  `docs/files.md` 164 to 158, `docs/interfaces.md` 147 to 111, `docs/host-setup.md`
+  135 to 121, `mcu/README.md` 134 to 120, `docs/hardware.md` 128 to 124,
+  `docs/macros.md` 125 to 107, `docs/first-change.md` 121 to 115,
+  `docs/recovery.md` 120 to 74, `conversion/prebuilt-printer.md` 118 to 102,
+  `docs/verify.md` 110 to 102, `integrations/README.md` 93 to 67, `docs/parts.md`
+  89 to 76, `docs/references.md` 70 to 36, `docs/glossary.md` 200 to 192.
+- **Config comments, 1,913 to 1,718 lines** across `toolchanger/01`-`07` and 500
+  to 475 across the twelve `*.cfg.example` files. Comment text only: a script
+  compared every config against `HEAD` with comments stripped and found no live
+  line changed, apart from one reworded inline note in `optional/tool_X.cfg.example`
+  whose settings are identical.
+- **`configure.py` 2,013 to 2,006:** `row_extent()` was defined and never called
+  anywhere in the repository, tests included. Nothing else in the five Python
+  files was provably unused, so nothing else was touched.
+- **Two stale statements found by the check and fixed:** `docs/files.md` said
+  `CHANGELOG-archive.md` holds R1-R22 (it holds R1-R139 since R152) and its tree
+  left out 12 tracked entries, now named; `docs/glossary.md` had a placeholder
+  table row with three cells in a two-column table.
+
+Verified after the trims: 199 relative links and anchors resolve (0 broken); the
+34 flags on the front page are exactly the 34 `configure.py --help` prints; ten
+settings the pages quote match the shipped values (`heater_watts` 48,
+`max_ramping` 2, `max_watts` 100, `hard_watts` 115, idle 170, clearance 50, push
+1, open 5, close 6, pitch 40); 96 macros are defined and every package macro the
+pages name still exists; every file `docs/files.md` names exists; all nine
+heater and carriage combinations build; the unit suite passes, 176 tests.
+
+Not verified: no page was rendered on GitHub. No hardware exists here. The only
+name the check could not place is `_TCH_ENSURE_GEAR_TEMP`, and it appears only in
+an archived entry about the revision that added it.

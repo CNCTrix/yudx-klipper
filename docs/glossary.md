@@ -1,18 +1,15 @@
 # Glossary of names
 
-This package gives a fixed name to every board, wire, section, file, command and setting it uses. A message, a config file or a page can show a name you do not know. This page says what each name is in real life and what it does. The names are the same in every build. Only the pins and the IDs change.
-
-The tables below list the names in the order you meet them: parts, then buses, then sections, files, commands, settings, placeholders, wiring and dock words.
+Every board, section, file, command and setting in this package has a fixed name. This page says what each one is in real life. The names are the same in every build; only the pins and the IDs change. The tables follow the order you meet them.
 
 ## 1. Boards and parts
 
 | Name | What it is | What it does |
 |---|---|---|
 | `Pulsar3D Hydra` | The rear heater board with eight heater outputs. | Heats the eight hotends and reads their thermistors. One shared fuse covers all eight heaters. |
-| `Mellow Fly Tool-Lite CAN` | A small board that sits on the moving toolhead. | Carries the shared extruder stepper, the two fans and the Z probe, and talks to the host over CAN. |
-| `Fly Tool-Lite KF CAN` | The same Tool-Lite board with screw terminals instead of the XT30 plug. | Same job and same pins. |
+| `Mellow Fly Tool-Lite CAN` | A small board on the moving toolhead, or at a dock with one hotend on it (that one has no LED output). | Carries the shared extruder stepper, the two fans and the Z probe, and talks to the host over CAN. |
+| `Fly Tool-Lite KF CAN` | The same board with screw terminals instead of the XT30 plug. | Same job and same pins. |
 | `Mellow Fly Micro 4` | An optional rear board, two hotends each. Four of them replace the one Hydra. | Heats two hotends and runs two dock fans and one RGB LED. It is an option, not the shipped build. |
-| `Mellow Fly Tool-Lite CAN` (at a dock) | The same small board, used at a dock with one hotend on it. | Heats one hotend and runs its dock fan. It has no addressable LED output. |
 | `Mellow FLY-UTOC-1` | A box that turns USB from the host into CAN, and can pass 24 V to the toolhead board. | Gives the boards a CAN link. |
 | `BTT U2C` | A USB-to-CAN adapter from another maker. | Same job as the UTOC-1 for the toolhead board, without the 24 V feed. |
 | `Katapult` | A small bootloader that runs before Klipper on the boards. | Lets you flash Klipper over USB or CAN without a probe clip. |
@@ -21,7 +18,6 @@ The tables below list the names in the order you meet them: parts, then buses, t
 | `hotend fan` (`hotend_fan`) | One 24 V fan on the toolhead. | Cools the heatsink of the tool that is mounted now. |
 | `part fan` (`[fan]`) | The print-cooling blower or blowers. | Cools the plastic as it is laid down. Two blowers can share one output. |
 | `dock LED` (`dock_led_tN`) | One RGB LED at each dock. | Lights the dock of the active tool. |
-| wiper strip | A silicone strip at each dock. | The nozzle is wiped on it after every pickup. |
 
 ## 2. Buses and software names
 
@@ -30,8 +26,7 @@ The tables below list the names in the order you meet them: parts, then buses, t
 | `CAN` | The two-wire bus the boards talk over. | Carries commands and data between the host and the boards. |
 | `UUID` | The unique ID of one board on a CAN bus. | Tells Klipper which board is which. `configure.py` writes it into the `[mcu]` block. |
 | `can0` | The name Linux gives the CAN adapter. | The interface Klipper and `canbus_query.py` use. |
-| `Klipper` | The firmware that reads the config and moves the machine. | Hosts the macros in `toolchanger/`. |
-| `Klippy` | The Klipper host process. | Loads the config. The virtual tests ask "does Klippy load this?". |
+| `Klipper`, `Klippy` | The firmware that reads the config and moves the machine; Klippy is its host process. | Loads the `toolchanger/` macros. The virtual tests ask "does Klippy load this?". |
 | `Moonraker` | The service between Klipper and a browser UI. | Serves Mainsail and Fluidd and runs the optional Spoolman link. |
 | `Mainsail`, `Fluidd` | Two browser interfaces for Klipper. | Show status, and let you pick a spool for a tool. |
 | `OrcaSlicer` | A slicer. | Calls `START_PRINT` / `END_PRINT` and can pass `TOOLS_ORDER`. |
@@ -162,7 +157,7 @@ The tables below list the names in the order you meet them: parts, then buses, t
 | `__E_STEP_PIN__`, `__E_DIR_PIN__`, `__E_ENABLE_PIN__` | The shared extruder stepper's pins. |
 | `__E_UART_PIN__` | The extruder driver's UART pin. |
 | `__DOCK_FAN_PIN_X__`, `__HEATER_PIN_X__`, `__SENSOR_PIN_X__` | Tool X's dock fan, heater and thermistor pins. |
-| `__DOCK_SENSOR_T0_PIN__` .. `__DOCK_SENSOR_T7_PIN__` | The optional dock sensor pins, one per dock. | Named only in `optional/hall_sensors.cfg.example`, which no macro reads for tool detection. |
+| `__DOCK_SENSOR_T0_PIN__` .. `__DOCK_SENSOR_T7_PIN__` | The optional dock sensor pins, one per dock. They appear only in `optional/hall_sensors.cfg.example`, which no macro reads for tool detection. |
 | `__SPOOLMAN_IP__` | The Moonraker address for Spoolman. |
 | `__PLACEHOLDER__` | The general marker: nothing is left to guess. |
 
@@ -179,11 +174,8 @@ The tables below list the names in the order you meet them: parts, then buses, t
 | `none`, `can`, `tool-lite`, `usb` | The `--toolhead-board` values: what sits on the carriage. |
 | `toolhead:gpio22` | A pin on the Tool-Lite board. The part before `:` names the MCU. |
 | bare pin (`PA0`, `io13`) | A pin on the unnamed `[mcu]`. |
-| `^` | Klipper's pull-up mark before a probe pin. |
-| `!` | Klipper's invert mark before a pin. |
-| `~` | Klipper's pull-down mark before a pin. |
-| `ioNN`, `gpioNN` | RP2040 pin names, as Mellow and Klipper write them. Lower case, from `gpio0`. |
-| `PAn`, `PBn`, `PCn`, `PDn`, `PEn` | STM32 pin names, as the Hydra and the mainboards write them. |
+| `^`, `!`, `~` | Klipper's marks before a pin: pull-up, invert, pull-down. |
+| `ioNN`, `gpioNN`, `PAn` … `PEn` | Pin names: RP2040 as Mellow writes them (lower case from `gpio0`), STM32 as the Hydra writes them. |
 
 ## 9. Dock words
 
@@ -194,7 +186,7 @@ The tables below list the names in the order you meet them: parts, then buses, t
 | dock height | The Z where the dock sits. It is one value for the row. |
 | pitch, `PITCH`, `PITCH_Y` | The spacing between two docks along X, and along Y when the row is angled. |
 | `T0 dock centre` | The X/Y of the first dock, the point the whole row is built from. |
-| wiper | The silicone strip at a dock, and the move that cleans the nozzle on it. |
+| wiper, wiper strip | The silicone strip at a dock, and the move that cleans the nozzle on it. |
 | prime lines | The purge lines the package draws before a print. |
 
 For the physical build steps see [the tester guide](testers.md). For the dock choices see [hardware](hardware.md). For the files see [files](files.md).

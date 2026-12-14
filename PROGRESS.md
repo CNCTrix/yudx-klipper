@@ -27,6 +27,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   combinations, the bus table, what each choice changes, all 34 installer flags and a "Start here"
   table by experience level (R151, R152). The six largest user-facing pages were trimmed 18 percent
   in R152; `CHANGELOG.md` keeps R140 onward, and `CHANGELOG-archive.md` holds R1-R139.
+- R153 trimmed the other seventeen pages (2,479 to 2,128 lines), the config and example comments
+  (220 lines, no live line changed) and one dead helper in `configure.py`. Tracked lines: 17,446 at
+  the start of the trim, 16,495 now. A fact check after the trims checks links, flags, settings,
+  macros, the file tree and the nine combinations; its script is throwaway, not tracked.
 - Layout: `Printer Config Converter/`, `Virtual Testing/`, `conversion/`, `integrations/`,
   `board-sets/`, `wiring/`, `mcu/`, `optional/`, `toolchanger/`; `README.md` has the order table.
 - Eight-tool configs, 170 C idle staging, JIT preheat, Orca `TOOLS_ORDER`, Spoolman macros, per-tool

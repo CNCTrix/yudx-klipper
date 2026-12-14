@@ -41,26 +41,16 @@ persisted in `save_variables` and restored automatically on startup.
 | `END_PRINT [X=0] [Y=0] [Z=20]` | Park the still-hot tool, stop the heating queue, switch off bed and tool heaters and the part fan, then move to `X`/`Y` at height `Z`. |
 | `CLEAR_PAUSE` | Clear the host's pause state and the toolchanger crash flag; Klipper's own `CLEAR_PAUSE` still runs (this macro renames it to `BASE_CLEAR_PAUSE`). |
 
-`START_PRINT` reads the slicer values `BED_TEMP=60`, `EXTRUDER_TEMP=220`,
-`INITIAL_TOOL=0`, `TOOLS_ORDER=''`, `ADAPTIVE_MESH=0`, `PRIME=0`,
-`STANDBY_ALL=0` and `STANDBY_TEMP=180`, plus per-tool temperatures
-(`EXTRUDER_TEMP`, `EXTRUDER1_TEMP` … and `T0_TEMP`, `T1_TEMP` …). When no
-per-tool value is above 0, it falls back to `TOOLS=1`, then `FILAMENTS=` and
-`COLORS=`, and clamps the count to the number of tools. See
-[`printing.md`](printing.md) for what it does with each tool.
+`START_PRINT` reads `BED_TEMP=60`, `EXTRUDER_TEMP=220`, `INITIAL_TOOL=0`,
+`TOOLS_ORDER=''`, `ADAPTIVE_MESH=0`, `PRIME=0`, `STANDBY_ALL=0`,
+`STANDBY_TEMP=180` and the per-tool temperatures. When none of those is above 0
+it falls back to `TOOLS=1`, then `FILAMENTS=` and `COLORS=`, and clamps the count
+to the number of tools. [`printing.md`](printing.md) says what it does with each
+tool.
 
-Macros whose names start with `_` — `_TOOLHEAD_CFG`, `_VARS_T0` … `_VARS_T7`,
-`_CONFIG_CHECK_END`, `_PRINT_CONFIG_ERROR`, `_TOOLCHANGER_DOCK_LOAD_TOOL`,
-`_APPLY_TOOL_SETTINGS`, `_TCH_NOZZLE_CFG`, `_TCH_PRINT_STATE`,
-`_TCH_WIPE_AT_DOCK`, `_TCH_RESUME_PREP`, `_TCH_HEAT_STATE`,
-`_TCH_PREHEAT_NEXT`, `_TCH_POST_DOCK_COOL`, `_TCH_PA`, `_TCH_CRASH_STATE`,
-`_TCH_CRASH_PAUSE`, `_TCH_CRASH_RESUME`, `_TCH_CANCEL_CLEANUP`,
-`_TOOLCHANGER_CONFIG_CHECK`, `_TCH_RESTORE_STATE`, `_TCH_HEAT_TICK`,
-`_TCH_HOTEND_FAN_TICK`, `_TCH_TEST_ASSERT_TEMP` and `_TCH_TEST_ASSERT_QUEUE` —
-are internal: the
-macros above call them, and you should not run them by hand. `_TCH_HELP` and
-`_TCH_POWER_STATUS` are the two exceptions, listed above because they are
-meant to be typed.
+Every macro whose name starts with `_` is internal: the macros above call them,
+and you should not run them by hand. The two exceptions, meant to be typed, are
+listed above: `_TCH_HELP` and `_TCH_POWER_STATUS`.
 
 ## Additional macro suites
 
@@ -78,19 +68,14 @@ meant to be typed.
 | `PAUSE [X=0] [Y=0] [Z=20]` / `RESUME` | PAUSE lifts Z by `Z` (relative), moves to `X`/`Y`, then **docks the still-hot tool** (the dock's silicone leakage blocker catches ooze; the nozzle never hovers over the part). RESUME re-mounts it, wipes and purges at the dock wiper, restores heater targets through the scheduler and restarts the JIT preheat, then returns to the exact paused position. Defined in `07_recovery.cfg`. |
 | `CANCEL_PRINT` | Stop the heating queue, park the tool (the latch E-moves work on a cold tool, because `min_extrude_temp` is 0), cool every heater and reset the print/crash state. Defined in `07_recovery.cfg`. |
 
-Wiping is automatic: **every pickup is followed by a wipe at that dock's
-wiper strip**. Each tool stores its own wiper point and direction
-(`SET_WIPE_POS TOOL=n X=… Y=… DIR=Y-`); the wipe travels 18 mm in that
-direction, three passes at 250 mm/s, at the Z in `04_nozzle.cfg`. The wipe
-travel is shorter than the row spacing (the shipped example spaces docks
-40 mm apart - use your measured pitch), so a wipe never sweeps across the
-neighbouring dock, and a wipe is skipped with a console message until the
-tool's wiper has been saved. Disable wiping entirely with `variable_wipe_on_pickup: False`
-in `_TOOLHEAD_CFG` if the dock approach is not clear on a given machine.
-`PRIME_LINES` is opt-in from `START_PRINT` with `PRIME=1`, and primes at
-the shared prime tower — a start-of-print device at bed height.
-Mid-print purges (e.g. after RESUME) happen at the dock wiper instead,
-never over the part. All coordinates need printer-specific values.
+**Every pickup is followed by a wipe at that dock's wiper strip.** Each tool
+stores its wiper point and direction (`SET_WIPE_POS`); the wipe runs 18 mm that
+way, three passes at 250 mm/s, at the Z in `04_nozzle.cfg`. It is shorter than
+the row spacing, so it never sweeps the neighbouring dock, and it is skipped with
+a console message until a wiper is saved. `variable_wipe_on_pickup: False` in
+`_TOOLHEAD_CFG` turns it off. `PRIME_LINES` (`PRIME=1` on `START_PRINT`) primes
+at the prime tower instead; mid-print purges happen at the dock wiper, never
+over the part. All coordinates need printer-specific values.
 
 ### Tier 2 — after calibration
 
@@ -109,17 +94,14 @@ and restored on startup. **Note:** a single retract past ~3 mm starts opening
 the YUDX gears; the macros use `variable_extruder_open_dist` (5 mm) for the
 full open move — intentional when unloading.
 
-See [`integrations/README.md`](../integrations/README.md) for optional KAMP
-adaptive bed mesh (`ADAPTIVE_MESH=1` on `START_PRINT`), `[exclude_object]`,
-and per-tool inline filament motion sensors. Per-tool pressure advance above
-is already built in and needs no extra files.
+[`integrations/README.md`](../integrations/README.md) covers optional KAMP
+(`ADAPTIVE_MESH=1`), `[exclude_object]` and per-tool filament motion sensors.
+Per-tool pressure advance above is built in.
 
 ### Tier 3 — hardware-dependent (optional examples)
 
-`optional/calibration.cfg.example` provides guarded hooks for external
-tool-offset alignment systems. They report "not installed" unless the
-corresponding external macro exists.
+`optional/calibration.cfg.example` has guarded hooks for external tool-offset
+systems; they report "not installed" unless the matching macro exists.
 `optional/m104_m109_override.cfg.example` adds `M104/M109 T=<tool>` wrappers —
-enable only if the Klipper/slicer combination requires them. Rounded dock
-paths require `rounded_path.py` from the toolchanger projects and are not
-used here; the active macros use plain `G0`.
+only if your slicer needs them. Rounded dock paths (from the toolchanger
+projects) are not used here: the active macros send plain `G0`.

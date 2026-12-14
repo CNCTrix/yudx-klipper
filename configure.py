@@ -967,8 +967,7 @@ def available_placeholders(heater_board="hydra", heater_bus="can"):
     """Every __NAME__ this copy can fill: the shipped files, and rear board IDs.
 
     The rear blocks are written by the builder, not shipped, so their four ID
-    blanks were unknown to --pin and the sheet told the builder to run a
-    command that refused them (R146).
+    blanks come from the layout, not from the files.
     """
     names = set()
     for src in sorted(SOURCE.glob("*.cfg")):
@@ -978,12 +977,6 @@ def available_placeholders(heater_board="hydra", heater_bus="can"):
         names.update(layouts.rear_id_names(
             layouts.layout_for(heater_board), heater_bus))
     return names
-
-
-def row_extent(args):
-    """Where the dock row starts and ends along X, in machine coordinates."""
-    far = args.dock_x + args.pitch * (args.tools - 1)
-    return min(args.dock_x, far), max(args.dock_x, far)
 
 
 def axis_problem(args, axis, travel):

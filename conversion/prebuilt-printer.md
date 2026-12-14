@@ -1,8 +1,8 @@
 # Worked example: a prebuilt printer → YUDX
 
 Starting point: the bundled snapshot of a prebuilt printer in
-`Virtual Testing/examples/`. It is one real stock config, kept as a sample. Your
-own printer will differ. Work on a **copy**, never on your running printer.
+`Virtual Testing/examples/`. One real stock config, kept as a sample; yours will
+differ. Work on a **copy**, never on the running printer.
 
 This is the case where the factory toolhead has its own small MCU. A printer
 with one mainboard and no toolhead board is the
@@ -10,16 +10,13 @@ with one mainboard and no toolhead board is the
 
 ## 1. Remove the factory toolhead MCU
 
-A prebuilt printer with a toolhead board has two MCU blocks:
-
 ```ini
 [mcu]            # mainboard
 [mcu extra_mcu]  # factory toolhead
 ```
 
-The factory toolhead comes off in a YUDX conversion. Delete that `[mcu ...]`
-block, whatever your printer calls it, and every reference to it. In the
-bundled snapshot those references are:
+Delete the toolhead `[mcu ...]` block, whatever your printer calls it, and every
+reference to it. In the snapshot those references are:
 
 | Section | Line to remove / re-pin |
 |---|---|
@@ -31,88 +28,75 @@ bundled snapshot those references are:
 | `[multi_pin fan_pins]` | `pins: extra_mcu:PA7, extra_mcu:PB1` |
 | `[heater_fan hotend_fan]` | `pin`, `tachometer_pin` |
 
-Your list will differ. The rule is the same: no live pin may name a board you
-removed. The converter refuses to finish if one does.
+Your list will differ; the rule does not: no live pin may name a board you
+removed, and the converter refuses to finish if one does.
 
-If you want to keep the accelerometer, move `[adxl345]` to the Tool-Lite's
-onboard LIS2DW or to a mainboard pin instead. Otherwise remove `[adxl345]` and
-`[resonance_tester]`.
+To keep the accelerometer, move `[adxl345]` to the Tool-Lite's LIS2DW or to a
+mainboard pin. Otherwise remove `[adxl345]` and `[resonance_tester]`.
 
-## 2. Remove stock sections replaced by YUDX
+## 2. Remove stock sections the package replaces
 
-From the copied `printer.cfg`, delete:
+From the copied `printer.cfg`:
 
-- `[thermistor my_thermistor_e]` (only used by the removed extruder)
+- `[thermistor my_thermistor_e]` (only the removed extruder used it)
 - `[extruder]`, `[tmc2209 extruder]`, `[verify_heater extruder]`
 - `[probe]`, `[probe_pressure]`
 - `[multi_pin fan_pins]`, `[fan]`, `[heater_fan hotend_fan]`
-- `[save_variables]` — or keep the stock block and delete ours in
-  `00_config.cfg`; either way there must be only one
+- `[save_variables]`, or keep the stock block and delete ours: one only
 
-Keep the bed thermistor section and `[heater_bed]`, all steppers/TMCs,
+Keep the bed thermistor and `[heater_bed]`, all steppers and their TMCs,
 `[printer]`, `[quad_gantry_level]`, `[bed_mesh]`, `[homing_override]`,
 `[input_shaper]`, `[virtual_sdcard]`, `[pause_resume]`, `[exclude_object]`,
-display/LED sections and `[gcode_arcs]`.
+`[gcode_arcs]`, and display or LED sections.
 
-In the printer's own `[stepper_z]`, replace its stock endstop with:
+In the printer's own `[stepper_z]`, replace the stock endstop with:
 
 ```ini
 endstop_pin: probe:z_virtual_endstop
 ```
 
-YUDX's `[probe]` then supplies Z homing, QGL and bed mesh.
+The package's `[probe]` then supplies Z homing, QGL and bed mesh.
 
 ## 3. Remove stock macros that collide
 
-From the copied `Macro.cfg`, delete these — YUDX supplies replacements:
+From the copied `Macro.cfg`, delete `START_PRINT`, `END_PRINT`, `CANCEL_PRINT`,
+`PAUSE`, `RESUME`, `CLEAN_NOZZLE`, `LOAD_FILAMENT` and `UNLOAD_FILAMENT` — the
+package supplies each one.
 
-- `START_PRINT`, `END_PRINT`, `CANCEL_PRINT`
-- `PAUSE`, `RESUME`
-- `CLEAN_NOZZLE`
-- `LOAD_FILAMENT`, `UNLOAD_FILAMENT`
+Keep `QUAD_GANTRY_LEVEL`, `PROBE_CALIBRATE`, `BED_MESH_CALIBRATE`, `G34`, `BEEP`,
+the LED helpers, `_plr_temperature_wait` and the M109/M190 wrappers, unless you
+enable `optional/m104_m109_override.cfg.example` instead.
 
-Keep `QUAD_GANTRY_LEVEL`, `PROBE_CALIBRATE`, `BED_MESH_CALIBRATE`, `G34`,
-`BEEP`, LED helpers, `_plr_temperature_wait` and the M109/M190 wrappers unless
-you enable our `optional/m104_m109_override.cfg.example` instead.
-
-Run `python "Printer Config Converter/check_conflicts.py" <your-copy>` again — it should
-report no remaining clashes.
+Run `python "Printer Config Converter/check_conflicts.py" <your-copy>` again: it
+should report no clashes.
 
 ## 4. Add YUDX
 
 1. Copy `toolchanger/` next to `printer.cfg`.
 2. Add `[include toolchanger/*.cfg]`.
-3. In `toolchanger/00_config.cfg`, keep `[mcu Hydra]`; add `[mcu toolhead]`
-   only if you fitted the Tool-Lite. There is no `extra_mcu` in the result.
-4. Replace placeholders and set dock positions, offsets, wipers and park
-   coordinates.
+3. In `00_config.cfg` keep `[mcu Hydra]`; add `[mcu toolhead]` only if the
+   Tool-Lite is fitted. There is no `extra_mcu` in the result.
+4. Fill the placeholders, then set docks, offsets, wipers and park positions.
 
 ## 5. Final MCU map
 
-| Section | Board | Dictionary for virtual test |
+| Section | Board | Dictionary for the virtual test |
 |---|---|---|
-| `[mcu]` | your printer's mainboard (the snapshot is an STM32F103) | `stm32f103.dict` |
+| `[mcu]` | your mainboard (the snapshot is an STM32F103) | `stm32f103.dict` |
 | `[mcu Hydra]` | Hydra, STM32F446 | `stm32f446.dict` |
 | `[mcu toolhead]` | Tool-Lite, RP2040 — optional | `rp2040.dict` |
 
 The dictionary must match the chip on **your** board. Read it from the firmware
-you built, not from this table: an STM32F446 mainboard needs
-`stm32f446.dict`.
+you built: an STM32F446 mainboard needs `stm32f446.dict`.
 
-For direct wiring, the test dictionary line is:
-
-```
+```text
 DICTIONARY stm32f103.dict Hydra=stm32f446.dict
-```
-
-With the Tool-Lite:
-
-```
 DICTIONARY stm32f103.dict Hydra=stm32f446.dict toolhead=rp2040.dict
 ```
 
+The first line is direct wiring, the second one with the Tool-Lite.
+
 ## 6. Verify
 
-Use `Virtual Testing/REAL_PRINTER.md` with the converted copy to confirm Klippy
-loads it without errors, then follow the hardware commissioning steps in the
-main README.
+Load the converted copy with `Virtual Testing/REAL_PRINTER.md`, then run the
+commissioning steps in the main README.

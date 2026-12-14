@@ -1,15 +1,13 @@
 # Host setup: Katapult and the CAN bus
 
-Do this once, before step 3 of [For testers](testers.md). It takes about ten
-minutes, and every board page assumes it is done.
-
-Nothing here is needed on a build with no CAN bus. A USB-only build needs only
-part 1, and only if a board has Katapult.
+Do this once, before step 3 of [For testers](testers.md); every board page
+assumes it is done. A build with no CAN bus needs none of it, and a USB-only
+build needs only part 1, and only if a board has Katapult.
 
 ## 1. Katapult, the small program that takes a new firmware
 
-Katapult is the bootloader that receives a new `klipper.bin` over USB or CAN.
-`flashtool.py` is its upload tool, and it is not part of Klipper, so get it once:
+Katapult is the bootloader that takes a new `klipper.bin` over USB or CAN.
+`flashtool.py` uploads it and is not part of Klipper, so get it once:
 
 ```bash
 git clone https://github.com/Arksine/katapult ~/katapult
@@ -17,8 +15,7 @@ sudo apt update && sudo apt install python3-serial
 ~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -h
 ```
 
-The last line prints the usage list of the tool. If it stops with
-`No module named 'can'`, install that module and run it again:
+If it stops with `No module named 'can'`, install that module and run it again:
 
 ```bash
 ~/klippy-env/bin/pip install python-can
@@ -39,7 +36,7 @@ Klipper reaches the bus through a network interface called `can0`. Make it once:
 sudo nano /etc/network/interfaces.d/can0
 ```
 
-Put these three lines in it. They are Klipper's own settings.
+Put Klipper's own three settings in it:
 
 ```text
 allow-hotplug can0
@@ -48,27 +45,19 @@ iface can0 can static
     up ip link set $IFACE txqueuelen 128
 ```
 
-Save the file, then reboot: `sudo reboot`.
-
-Check it came up:
-
-```bash
-ip -details link show can0
-```
-
-Expect `state UP` and `bitrate 1000000`. If it says `state DOWN`, run
-`sudo ifup can0` and look at the error.
+Save, `sudo reboot`, then check with `ip -details link show can0`: expect
+`state UP` and `bitrate 1000000`. If it says `state DOWN`, run `sudo ifup can0`
+and read the error.
 
 Three things to know:
 
 - **`allow-hotplug` is the line that matters.** A board reset can drop the
-  interface. With this line it comes back by itself, so `FIRMWARE_RESTART` and a
-  board reboot do not need a manual `ifup`.
-- **Klipper ignores the Linux bitrate.** The board firmware sets the bus speed.
-  Keep both at 1 000 000, so `canbus_query.py` and `flashtool.py` agree with the
-  boards.
-- **Two adapters get two names.** The first is `can0`, the second `can1`. The
-  board pages write `can0`; if yours is `can1`, use that name in every command.
+  interface; with this line it returns by itself, so `FIRMWARE_RESTART` needs no
+  manual `ifup`.
+- **Klipper ignores the Linux bitrate.** The board firmware sets the bus speed;
+  keep both at 1 000 000 so the scripts and the boards agree.
+- **Two adapters get two names.** The first is `can0`, the second `can1`; if
+  yours is `can1`, use that name in every command.
 
 ## 3. The adapter: U2C or UTOC-1
 
@@ -85,21 +74,21 @@ MCU: it has no UUID, no `[mcu]` block and no firmware from Klipper.
 - **Never run a board in bridge mode.** In this package the adapter is always
   separate, so no board does the adapter's job.
 
-Check the bus is live. With the adapter plugged in and the interface up:
+With the adapter plugged in and the interface up, check the bus is live:
 
 ```bash
 sudo apt install can-utils
 candump can0
 ```
 
-Frames mean noise means somebody is talking. Silence with boards powered is
-normal until a board is asked something — then it is a fault: check 24 V at the
-board, the CAN plug, and the 60 Ω reading.
+Frames mean a board is talking. Silence with boards powered is normal until one
+is asked something; then it is a fault: check 24 V at the board, the CAN plug and
+the 60 Ω reading.
 
 ## 4. Count the nodes before you flash anything
 
-A missing board is much easier to find now than after a flash. With Klipper
-stopped, scan:
+A missing board is easier to find now than after a flash. With Klipper stopped,
+scan:
 
 ```bash
 sudo systemctl stop klipper
@@ -121,14 +110,11 @@ fail later in a way that looks like a config fault.
 
 Two rules from the tools themselves:
 
-- **Klipper's `canbus_query.py` lists only boards it has not configured.** Once
-  Klipper is running with the UUIDs in `printer.cfg`, those boards drop off the
-  list. That is correct, not a fault. To see the running set, use Mainsail's
-  **Machine** panel, which lists every `[mcu]` it reaches.
-- **Katapult's `flashtool.py -q` must see one node only.** Its own
-  documentation warns that a query with many nodes on the bus can push one into
-  `bus off`, and the board then needs a reset. Use `canbus_query.py` to find a
-  board; use `flashtool.py -q` only with one board connected.
+- **`canbus_query.py` lists only boards Klipper has not configured.** Boards
+  with a UUID in `printer.cfg` drop off the list; Mainsail's **Machine** panel
+  shows the running set.
+- **`flashtool.py -q` must see one node only.** With many nodes it can push one
+  into `bus off`, which then needs a reset: use it with one board connected.
 
 The UUID of a board never changes when Klipper replaces Katapult: it comes from
 the chip. A **new** board has a new UUID, which is why every UUID goes on the

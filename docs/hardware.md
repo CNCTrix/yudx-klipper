@@ -11,32 +11,30 @@ whether the docks move with the gantry in Z. `variable_dock_mount` in
 `_TOOLHEAD_CFG` (`00_config.cfg`) selects the one your machine has.
 
 1. **On the flying gantry** (`variable_dock_mount: 'flying_gantry'`). The docks
-   are bolted to the moving gantry, so they rise and fall with it. The head and
-   the dock are always at the same height, no Z move is made before docking,
-   and the row needs only X, Y and the pitch - the saved dock height is
-   ignored.
+   ride the moving gantry, so the head and the dock are always level: no Z move
+   before docking, and the row needs only X, Y and the pitch. A saved dock
+   height is ignored.
 2. **On the frame of a fixed-gantry printer**
-   (`variable_dock_mount: 'fixed_gantry'`). The X/Y gantry does not move and the
-   bed moves in Z, so the docks are bolted to the frame at whatever height the
-   row sits. The dock height is absolute
-   and required: `SET_DOCK_ROW X=… Y=… Z=… [PITCH=…]`.
+   (`variable_dock_mount: 'fixed_gantry'`). The gantry does not move and the bed
+   moves in Z, so the docks bolt to the frame at the row's height, which is
+   absolute and required: `SET_DOCK_ROW X=… Y=… Z=… [PITCH=…]`.
 3. **On the front of the frame, near the top** (`variable_dock_mount:
    'frame_front_top'`, the shipped default). StealthChanger-style: the docks
    hang on the front extrusion of a flying-gantry printer, clear of the gantry's
    travel. The docks are fixed to the frame, so the height is absolute and
    required, exactly as in option 2.
 
-Options 2 and 3 run the same motion - only the physical place differs, and the
-numbers you jog to. On the command line, `--dock-style gantry` is option 1 and
-`--dock-style fixed` is option 2; option 3 is `--dock-mount frame_front_top`, which
-wins over the style. `--dock-z` sets the height for options 2 and 3 and is ignored
-for option 1, where the docks move with the gantry; without it the copy loads but
-tool changes are refused until `SET_DOCK_ROW Z=...` runs. In all three, dock 1's X/Y and the pitch are measured on the
-machine the same way ([For testers](testers.md), step 8).
+Options 2 and 3 run the same motion; only the place differs. On the command
+line, `--dock-style gantry` is option 1, `--dock-style fixed` is option 2, and
+option 3 is `--dock-mount frame_front_top`, which wins over the style.
+`--dock-z` sets the height for options 2 and 3 and is ignored for option 1;
+without it the copy loads, but tool changes are refused until
+`SET_DOCK_ROW Z=...` runs. Dock 1's X/Y and the pitch are measured the same way
+in all three ([For testers](testers.md), step 8).
 
-Whichever you pick, the docks must stay clear of the gantry, the toolhead and
-the umbilical through the machine's full travel, and a docked tool must clear
-the bed and the part at dock height.
+Whatever you pick, the docks must clear the gantry, the toolhead and the
+umbilical through full travel, and a docked tool must clear the bed and the part
+at dock height.
 
 ## Fans
 
@@ -46,9 +44,9 @@ the bed and the part at dock height.
 | `hotend_fan` (toolhead) | the **mounted** tool's heater > 50 °C | Driven by `_TCH_HOTEND_FAN_TICK` (45 °C hysteresis, 2 s poll). Parked hotends use their own dock fan. 24 V. |
 | `hydra_fan` (Hydra) | any heater active | Provisional — confirm with Pulsar3D whether the board needs forced cooling; the tach lines are commented out. |
 
-The Hydra's 5 V rail is rated 5 A. Eight dock fans (~1 A total) plus the single
-lit dock LED (~60 mA) leave several amps spare, but check the real currents,
-mind startup inrush, and never backfeed the 5 V rail from another supply.
+The Hydra's 5 V rail is rated 5 A. Eight dock fans (~1 A) plus one lit LED
+(~60 mA) leave several amps spare; check the real currents, mind startup inrush,
+and never backfeed that rail from another supply.
 
 ## Z zero, leveling and bed mesh
 
@@ -57,30 +55,28 @@ by nozzle contact. It provides Z homing, QGL / `Z_TILT_ADJUST` and
 `BED_MESH_CALIBRATE`; no inductive, BLTouch-style or eddy probe is fitted.
 
 `[probe]` in `00_config.cfg` defines it (`^toolhead:__PROBE_PIN__`, normally
-closed with a pull-up — no inversion). The printer's own `[stepper_z]` needs
+closed with a pull-up, no inversion). The printer's own `[stepper_z]` needs
 `endstop_pin: probe:z_virtual_endstop`; `printer_snippet.cfg` has the lines.
-Calibrate the trigger height with `PROBE_CALIBRATE`. One switch serves all eight
-nozzles because each `Tn` applies its own offsets. The `#226` hall sensor, if
-fitted, detects a failed tool change — it is not a bed probe.
+Calibrate with `PROBE_CALIBRATE`. One switch serves all eight nozzles because
+`Tn` applies its own offsets. The `#226` hall sensor detects a failed tool
+change; it is not a bed probe.
 
 ## How the latch works, and why `min_extrude_temp` is 0
 
-The YUDX has no second motor to release a head. The same stepper drives the
-filament and the tool change, through a **one-way bearing in the drive gear**:
-about the first 3 mm of retraction behaves like a normal extruder, and past that
-the bearing locks and the pinion drives a rack that swings the extruder open.
-Extruding again clamps it shut. That is why `variable_extruder_open_dist` (5 mm)
-and `variable_extruder_close_dist` (6 mm) are what they are, and why a deep
-retract —
-`UNLOAD_FILAMENT`, `FILAMENT_REMOVE` — can release the tool: it is the same
-mechanism.
+No second motor releases a head. The same stepper drives filament and tool
+change through a **one-way bearing in the drive gear**: the first ~3 mm of
+retraction is normal, then the bearing locks and the pinion drives a rack that
+swings the extruder open. Extruding clamps it shut. That is why
+`variable_extruder_open_dist` is 5 mm and `variable_extruder_close_dist` 6 mm,
+and why a deep retract (`UNLOAD_FILAMENT`, `FILAMENT_REMOVE`) can release the
+tool.
 
-All of that is mechanical, so it works on a cold machine. Klipper's
-`min_extrude_temp` guards *extrusion*, not the latch, so the extruders ship with
-`min_extrude_temp: 0`; otherwise every cold change had to heat a hotend to
-170 °C first. The cost is real: Klipper will no longer stop a manual `G1 E…` at
-room temperature. The macros heat first (`LOAD_FILAMENT`, `UNLOAD_FILAMENT`,
-`FILAMENT_REMOVE`, `PRIME_LINES`), so this only affects commands typed by hand.
+All of that is mechanical, so it works cold. `min_extrude_temp` guards
+*extrusion*, not the latch, so the extruders ship with it at 0; otherwise every
+cold change had to heat a hotend to 170 °C first. The cost: Klipper no longer
+stops a manual `G1 E…` at room temperature. The macros heat first
+(`LOAD_FILAMENT`, `UNLOAD_FILAMENT`, `FILAMENT_REMOVE`, `PRIME_LINES`), so only
+typed commands are affected.
 
 ## Nozzle offsets
 

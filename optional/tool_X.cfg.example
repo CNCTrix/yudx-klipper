@@ -30,12 +30,11 @@ sensor_pin: Hydra:__SENSOR_PIN_X__
 sensor_type: Generic 3950
 min_temp: 0.0
 max_temp: 270
-max_power: 1.0                 # 48 W heater at full PWM. Hydra aggregate limit is 120 W (5 A):
-                               # the heating scheduler (_TCH_HEAT_TICK) allows at most TWO
-                               # heaters ramping at once (2 x 48 W = 96 W). Three ramping
-                               # heaters would draw 144 W and exceed the limit.
-min_extrude_temp: 0                # 0 on purpose: the latch E-moves must work cold;
-                                   # the scheduler heats a tool before a change during a print
+max_power: 1.0                 # 48 W heater at full PWM; the scheduler (_TCH_HEAT_TICK)
+                               # ramps at most TWO at once (96 W of the 120 W, 5 A
+                               # limit; three would be 144 W)
+min_extrude_temp: 0                # 0 on purpose: the latch moves cold, and the
+                                   # scheduler heats a tool before a change
 control: pid
 pid_kp: 25.0
 pid_ki: 7.0

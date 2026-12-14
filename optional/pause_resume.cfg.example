@@ -1,10 +1,10 @@
 # Optional basic print-pause integration. Rename to .cfg and add an explicit
-# [include optional/pause_resume.cfg] in printer.cfg to enable.
-# EDIT the park coordinates to a safe spot for your machine.
+# [include optional/pause_resume.cfg] in printer.cfg. EDIT the park coordinates
+# to a safe spot for your machine.
 #
-# NOTE: toolchanger/07_recovery.cfg already provides PAUSE / RESUME /
-# CLEAR_PAUSE with tool-temperature capture. Enable ONLY ONE of the two —
-# defining both will cause a duplicate gcode_macro error.
+# 07_recovery.cfg already provides PAUSE / RESUME / CLEAR_PAUSE with
+# tool-temperature capture. Enable ONLY ONE of the two: defining both gives a
+# duplicate gcode_macro error.
 
 [gcode_macro PAUSE]
 rename_existing: BASE_PAUSE

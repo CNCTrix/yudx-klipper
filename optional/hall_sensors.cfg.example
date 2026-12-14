@@ -1,9 +1,9 @@
 # Optional hall-effect / microswitch dock sensors.
 #
-# IMPORTANT: the current YUDX macros do NOT use these for tool detection.
-# The config check only verifies the sections exist when the matching
-# variable_has_hall_sensor is True. Wiring them up here gives you a
-# queryable sensor; you still need custom gcode to act on it.
+# The current YUDX macros do NOT use these for tool detection: the config
+# check only verifies the sections exist when the matching
+# variable_has_hall_sensor is True. Wiring them gives you a queryable sensor;
+# acting on it needs custom gcode.
 #
 # To enable one dock sensor:
 #   1. Rename this file to .cfg and add an explicit [include ...]

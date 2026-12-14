@@ -1,16 +1,12 @@
-# Optional: one filament motion / runout sensor per tool.
+# Optional: one filament motion / runout sensor per tool. Enable it only if
+# every tool has its OWN sensor, placed inline upstream of the shared extruder:
+# one sensor at the extruder cannot tell which tool ran out. Rename to .cfg and
+# add an explicit [include ...] to printer.cfg.
 #
-# Only enable this if every tool has its OWN sensor placed INLINE in the
-# filament path - upstream of the shared extruder, not right at the hotend.
-# A single sensor at the extruder cannot tell which tool ran out.
-#
-# Rename to .cfg and add an explicit [include ...] to printer.cfg.
-# Replace Hydra:SW1..SW8 with the GPIO actually wired to each sensor.
-# If you also use dock hall sensors, choose different pins.
-#
-# The active tool's sensor is enabled after every tool change by the guarded
-# call in 06_maintenance.cfg. All others stay disabled so a parked spool
-# cannot pause the print.
+# Replace Hydra:SW1..SW8 with the GPIO wired to each sensor, and pick other
+# pins if you also use dock hall sensors. After every tool change,
+# 06_maintenance.cfg enables the mounted tool's sensor and disables the rest,
+# so a parked spool cannot pause the print.
 
 [filament_motion_sensor filament_t0]
 switch_pin: Hydra:SW1

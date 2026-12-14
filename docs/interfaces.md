@@ -2,36 +2,28 @@
 
 ## CAN, USB, mixed, or direct — choose one
 
-Klipper's MCU firmware decides the interface at build time; changing only the
-config is not enough. Pick one option and copy its `[mcu]` blocks into
-`toolchanger/00_config.cfg`, replacing the CAN blocks that ship there
-(for the direct umbilical, delete the `[mcu toolhead]` block instead):
+The firmware decides the interface at build time, so the config alone is not
+enough. Pick one option and copy its `[mcu]` blocks into
+`toolchanger/00_config.cfg`, replacing the CAN blocks there (for the direct
+umbilical, delete `[mcu toolhead]` instead):
 
 - **[CAN only](../mcu/canbus.cfg.example)** — both boards on `can0` via BTT U2C or Mellow FLY-UTOC-1; thin moving harness.
 - **[USB only](../mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring. The toolhead board has to be one whose vendor ships USB firmware. The Tool-Lite is not: it has CAN firmware only.
 - **[Mixed CAN + USB](../mcu/mixed.cfg.example)** — one board on each bus. The arrangement for the Tool-Lite is the frame-mounted Hydra on USB and the moving toolhead board on CAN, which is build C on [Pick your build](start.md#the-four-builds).
 - **[Direct umbilical](../mcu/direct.cfg.example)** — no toolhead board: the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard through the umbilical.
 
-See [mcu/README.md](../mcu/README.md) for UUID/device-path lookup, firmware notes,
-and exactly which blocks to copy. For how power, USB and CAN are routed between
-the supplies, mainboard, Hydra, UTOC-1/U2C and optional toolhead board, and for the
-three schemes that combine them, see [wiring/README.md](../wiring/README.md).
+[mcu/README.md](../mcu/README.md) has the UUID lookup and the exact blocks.
+[wiring/README.md](../wiring/README.md) has the power, USB and CAN routing.
 
-| | CAN | USB |
-|---|---|---|
-| Host hardware | BTT U2C or Mellow FLY-UTOC-1, `can0`, 120 Ω termination at bus ends | Plain USB cable, no bus or termination |
-| Board firmware | CAN at 1 Mbps, UUID lookup | USB firmware, `/dev/serial/by-id/` path |
-| `[mcu ...]` setting | `canbus_uuid: __..._CAN_UUID__` | `serial: /dev/serial/by-id/__..._USB_ID__` |
-| Moving harness | Thin — preferred for a moving toolhead board | Adds a USB cable to the drag chain |
+CAN keeps the moving harness thin and needs 120 Ω at its two ends. USB needs one
+cable per board and no termination, so the `[mcu]` line reads
+`serial: /dev/serial/by-id/...` instead of `canbus_uuid:`.
 
-`configure.py --interface can|usb|mixed|direct` writes the blocks for the option you pick; the same four blocks are in `mcu/` if you would rather paste them. `00_config.cfg` ships with the CAN blocks active. If USB or mixed is chosen,
-replace the `[mcu]` blocks for the boards in USB mode. Do not leave a CAN and
-a USB block for the same board active at once. All other files are
+`configure.py --interface can|usb|mixed|direct` writes the blocks for the option
+you pick; the same four blocks are in `mcu/` if you would rather paste them.
+`00_config.cfg` ships with the CAN blocks active. Do not leave a CAN and a USB
+block for the same board active at once. All other files are
 communication-agnostic.
-
-Mixed setups are fully supported: only the `[mcu]` block for the board being
-moved changes. Everything else — pin names, heaters, fans, macros — stays
-the same.
 
 ### Pins when the wiring changes
 
@@ -51,31 +43,22 @@ heaters), so nothing about the heater board changes with this choice.
 
 ## Two part-cooling blowers, one speed
 
-The YUDX head takes two part-cooling blowers. Wire them whichever way the board
-allows; they must run at the same speed so neither side blows harder.
+The YUDX head takes two part-cooling blowers, and they must run at the same
+speed. A pair of 5015s draws about 0.4 A at 24 V; toolhead fan outputs are
+usually rated 1 A.
 
-- **One output (default, `--part-fans 1`)** — both blowers in parallel on
-  `PART_FAN_PIN`. `[fan]` drives them as one fan, so identical speed is
-  guaranteed by the wiring. Check the output and its MOSFET can carry both
-  fans: a pair of 5015s is around 0.4 A at 24 V, and toolhead fan outputs are
-  usually rated 1 A.
-- **Two outputs (`--part-fans 2`)** — each blower on its own socket, with a
-  second `--pin PART_FAN2_PIN=...`. Klipper's `[multi_pin]` is inserted and
-  `[fan]` points at it, so one `M106` updates both pins: one speed, one control,
-  no extra macro. The pins must be on the same board, or their PWM edges are
-  queued separately and the two fans can drift a fraction of a cycle apart —
-  audible on a quiet machine, harmless for cooling.
+- **One output (`--part-fans 1`, default)** — both blowers in parallel on
+  `PART_FAN_PIN`; `[fan]` drives them as one, so the wiring sets equal speed.
+- **Two outputs (`--part-fans 2`)** — each on its own socket, plus
+  `--pin PART_FAN2_PIN=...`. A `[multi_pin]` makes one `M106` move both. Both
+  pins must be on the same board, or their PWM edges are queued apart and the
+  fans drift a fraction of a cycle — audible, harmless.
 
-Either way the slicer keeps sending ordinary `M106`/`M107`; nothing about print
-files or macros changes.
-
-Socket count is the limit, and it is the one place a small toolhead board runs
-out. The **Mellow Fly Tool-Lite has two controllable fan outputs**, and the hotend
-heatsink fan already takes one, so a Tool-Lite can carry the heatsink fan plus
-**one** part-cooling output: wire the blowers in parallel there, or move the
-second one to the mainboard. With `--part-fans 2` on a Tool-Lite build the build
-sheet says so. Direct wiring has no such problem — a mainboard with three spare
-fan outputs (one PWM-capable) covers both part fans and the heatsink fan.
+Either way the slicer keeps sending `M106`/`M107`. Socket count is the limit: a
+**Tool-Lite has two controllable fan outputs** and the heatsink fan takes one,
+so it carries one part-cooling output — parallel there, or the second on the
+mainboard (`--part-fans 2` says so on the sheet). Direct wiring with three spare
+fan outputs (one PWM) has no such limit.
 
 > The YUDX itself has no firmware — the tool heads are passive. The only
 > "conversion" from RepRapFirmware is replacing the RRF `tfree/tpost` files
@@ -84,64 +67,45 @@ fan outputs (one PWM-capable) covers both part fans and the heatsink fan.
 ## ⚠️ Read before starting Klipper
 
 1. **Replace every `__PLACEHOLDER__` token** with a real pin, UUID or USB ID.
-   The placeholders are intentionally invalid so Klipper refuses to boot
-   until they have all been edited — that is a safety feature.
-2. `Hydra:...` pins are filled in from Pulsar3D's `Hydra_example.cfg` and are
-   a known-good starting point. Verify against the actual board revision and
-   wiring before energising anything.
+   They are invalid on purpose, so Klipper refuses to boot until all are real —
+   that is a safety feature. `Hydra:...` pins come from Pulsar3D's
+   `Hydra_example.cfg`: a known-good start, still check it against your board
+   revision and wiring before power.
 3. **All hotends on the Hydra share one 5 A heater fuse (~120 W aggregate).**
-   Pulsar3D's hardware reference notes that the board survived roughly
-   **700 W (29.2 A at 24 V)** during development, but explicitly states that
-   this was a test of the PCB's power-handling capability, **not a published
-   continuous operating rating**. The 5 A fuse remains the governing
-   protection: it is a time-delay overcurrent device, so brief overloads may
-   pass before it opens, and sustained overload will still blow it. The
-   700 W test also exceeds the board's published 20.5 A aggregate input limit.
+   Pulsar3D records a **700 W (29.2 A at 24 V)** development test of the PCB,
+   which is **not a continuous rating** and exceeds the board's 20.5 A input
+   limit. The 5 A time-delay fuse governs: brief overloads may pass, a
+   sustained one opens it.
 
-   With the example's 48 W heaters this limit is a hard constraint: two
-   heaters at full PWM draw 96 W (4 A) — inside the limit — while three
-   would draw 144 W (6 A) and eventually blow the fuse. Klipper's
-   `max_power` is a static per-heater PWM cap and cannot enforce a shared
-   budget, so the package ships `max_power: 1.0` per heater (a 48 W heater
-   needs full power to reach printing temperature) plus a **power-aware
-   heating scheduler** (`_TCH_HEAT_TICK` in `02_setup.cfg`). It estimates
-   the live draw from each heater's PWM and only starts a queued heater
-   while the total stays under `variable_max_watts` (100 W by default),
-   with a hard cap of two simultaneous ramps. Tools used by a print are
-   held at their per-tool standby temperature (170 °C by default) between
-   passes; only the mounted tool and the next tool in `TOOLS_ORDER` run at
-   slicer temperature. Do not raise
-   `variable_max_watts` or heat tools outside the scheduler without
-   confirming the 120 W aggregate interpretation with Pulsar3D. Never
-   bypass or replace the factory fuse.
-4. The YUDX gear open/close is done by **E-moves** on the shared stepper.
-   Those moves are mechanical, so every extruder ships with
-   `min_extrude_temp: 0`: the latch works on a cold machine, and the JIT
-   preheater (not a temperature gate) keeps the incoming tool hot before a
-   swap during a print.
-5. Hall sensors / dock switches are **not implemented** by the YUDX macros.
-   The placeholders are commented out in the per-tool `tool_N.cfg` files and
-   `optional/`, and the design prefers Omron D2F-01 switches over hall sensors for
-   any future tool-presence detection.
+   Two 48 W heaters at full PWM draw 96 W (4 A), inside the limit; three would
+   draw 144 W (6 A) and eventually blow the fuse. `max_power` is a per-heater
+   PWM cap and cannot enforce a shared budget, so the package ships
+   `max_power: 1.0` plus a **power-aware scheduler** (`_TCH_HEAT_TICK` in
+   `02_setup.cfg`): it starts a queued heater only while the estimate stays
+   under `variable_max_watts` (100 W), at most two ramps, and holds used tools
+   at standby (170 °C) between passes. Do not raise `variable_max_watts` or heat
+   outside the scheduler without confirming the 120 W figure with Pulsar3D.
+   Never bypass or replace the factory fuse.
+4. The gear open/close is **E-moves** on the shared stepper, and those are
+   mechanical, so every extruder ships with `min_extrude_temp: 0`: the latch
+   works cold, and the JIT preheater keeps the incoming tool hot.
+5. Hall sensors / dock switches are **not implemented**. The placeholders are
+   commented out in `tool_N.cfg` and `optional/`, and the design prefers Omron
+   D2F-01 switches for any future tool-presence detection.
 
 ## Firmware reminder
 
-See [mcu/README.md](../mcu/README.md) for the interface decision guide and which
-MCU blocks to copy into `00_config.cfg`.
+The blocks themselves are in [mcu/README.md](../mcu/README.md).
 
 ### CAN firmware
-- **Hydra:** STM32F446, 32 KiB bootloader offset, 8 MHz crystal,
-  CAN bus (PB8/PB9), 1,000,000 baud. Flash Katapult first, then Klipper with
-  `flashtool.py`.
-- **Toolhead board:** use the board vendor's recommended Klipper settings,
-  with CAN at the same 1,000,000 baud (for the Mellow Fly Tool-Lite, Mellow's
-  documented CAN firmware and settings).
-- Terminate the CAN bus with 120 Ω at the two **physical ends** only.
-- Get UUIDs with `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.
+- **Hydra:** STM32F446, 32 KiB offset, 8 MHz crystal, CAN on PB8/PB9 at
+  1,000,000 baud. Katapult first, then Klipper with `flashtool.py`.
+- **Toolhead board:** the vendor's CAN settings, at the same 1,000,000 baud.
+- Terminate with 120 Ω at the two **physical ends** only.
+- UUIDs come from `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.
 
 ### USB firmware
-- **Hydra:** STM32F446, **no bootloader**, 8 MHz crystal,
-  **Communication interface: USB (on PA11/PA12)**. Flash with
-  `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB).
-- **Toolhead board:** use the board vendor's USB firmware variant.
-- Find the stable device names with `ls /dev/serial/by-id/` after plugging in.
+- **Hydra:** STM32F446, **no bootloader**, 8 MHz crystal, **USB on PA11/PA12**;
+  flash with `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB).
+- **Toolhead board:** the vendor's USB firmware.
+- Names come from `ls /dev/serial/by-id/` after plugging in.

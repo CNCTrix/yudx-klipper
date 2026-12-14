@@ -5,14 +5,13 @@
 `START_PRINT` works out which tools the print uses:
 
 1. Per-tool slicer temperatures — `EXTRUDER_TEMP`, `EXTRUDER1_TEMP` … and
-   `T0_TEMP`, `T1_TEMP` … A tool counts as used when its value is > 0. These are
-   reused for priming and preheat, so every tool heats to *its own* slicer
-   temperature.
-2. If none are supplied, `TOOLS=`, `FILAMENTS=` or `COLORS=` is used instead
-   (those tools then wait at `variable_idle_temp`; the `STANDBY_TEMP` argument
-   is used only with `STANDBY_ALL=1`).
-3. `TOOLS_ORDER=0,2,1,…` gives the real sequence, so the next tool can be
-   preheated before its `T` command arrives.
+   `T0_TEMP`, `T1_TEMP` … A tool counts as used when its value is > 0, and every
+   used tool heats to *its own* temperature.
+2. If none are supplied, `TOOLS=`, `FILAMENTS=` or `COLORS=` is used instead,
+   and those tools wait at `variable_idle_temp` (`STANDBY_TEMP` applies only with
+   `STANDBY_ALL=1`).
+3. `TOOLS_ORDER=0,2,1,…` gives the real sequence, so the next tool is preheated
+   before its `T` command arrives.
 
 | Hotend state | Target |
 |---|---|
@@ -39,20 +38,17 @@ that is above 0, otherwise `variable_idle_temp` - and leaves it at the print
 temperature when `TOOLS_ORDER` shows it is next. Nothing is switched fully off
 mid-print.
 
-The scheduler (`_TCH_HEAT_TICK`) estimates live draw from each heater's PWM and
-caps it at `variable_max_watts` (100 W), with `variable_max_ramping` (two) as a
-hard count limit. A ramp is charged only for the extra it adds over holding, and if
-holding alone leaves no room, one ramp may still start under
-`variable_hard_watts` (115 W, below the fuse limit) so a many-tool print never
-stalls its preheat queue. The initial
-tool is heated through the same scheduler (`SCHEDULE_HEAT … PRIORITY=1`), so a
-cold start cannot switch on three heaters at full power at once. Confirm the
-real figures with `_TCH_POWER_STATUS`.
+The scheduler (`_TCH_HEAT_TICK`) caps live draw at `variable_max_watts` (100 W)
+and at `variable_max_ramping` (two) ramps. A ramp is charged only for the extra
+over holding; when holding leaves no room, one ramp may still start under
+`variable_hard_watts` (115 W, below the fuse limit). The initial tool is heated
+through the same scheduler (`SCHEDULE_HEAT … PRIORITY=1`), so a cold start
+cannot switch on three heaters at once. Check the real figures with
+`_TCH_POWER_STATUS`.
 
-`STANDBY_ALL=1` is an opt-in override that holds every used tool at its
-slicer temperature from the start (or at `STANDBY_TEMP` default 180, when
-the print supplies no per-tool temperature). That can exceed the heater budget
-(the Hydra's 120 W, or the limit your board set states) — check
+`STANDBY_ALL=1` holds every used tool at its slicer temperature from the start
+(or at `STANDBY_TEMP`, default 180, when no per-tool value is given). That can
+exceed the heater budget (the Hydra's 120 W, or your board set's limit): check
 `_TCH_POWER_STATUS` before using it.
 
 Machine start G-code (the post-processor appends `TOOLS_ORDER` and the per-tool
@@ -98,13 +94,12 @@ can preheat the wrong tool on prints with more than two.
 
 ### Preheat lead time
 
-`TOOLS_ORDER` alone starts the next tool heating at the *previous* change, which
-gives it only one pass to climb — 30–55 s from 170 °C to 250 °C at 48 W, more
-than a short pass. The script therefore also inserts
-`PREHEAT_TOOL TOOL=n TEMP=…` ahead of each change, placed by estimated print
-seconds: each `G0`/`G1` is timed from its length and feedrate, dwells are added,
-and motion time is multiplied by `--time-scale` (default 1.6) to allow for
-acceleration. Nothing is inserted before `START_PRINT`.
+`TOOLS_ORDER` alone starts the next tool heating at the *previous* change, one
+pass before it is needed — 30–55 s from 170 °C to 250 °C at 48 W, more than a
+short pass. So the script also inserts `PREHEAT_TOOL TOOL=n TEMP=…` ahead of
+each change, placed by estimated print seconds: `G0`/`G1` are timed from length
+and feedrate, dwells added, and motion time multiplied by `--time-scale`
+(default 1.6) for acceleration. Nothing is inserted before `START_PRINT`.
 
 ```text
 "…\python.exe" "…\orca_tools_order.py" --lead 60
@@ -115,62 +110,44 @@ larger lead preheats earlier but keeps the tool hot on its dock for longer.
 
 ## The first print with eight tools
 
-A cold tool change tests the mechanism. A print tests the whole chain: the
-scheduler, the preheat lead, the offsets and the dock after the last layer.
+A cold change tests the mechanism; a print tests the scheduler, the preheat
+lead, the offsets and the dock after the last layer. Start with **two tools**,
+not eight: slice a model about 20 mm across and 3 mm tall, and paint one band to
+T1. Two tools show the swap without hiding which one failed.
 
-Start with **two tools**, not eight. Slice a small model, about 20 mm across and
-3 mm tall, and give one band of it to T1 with your slicer's tool painting. Two
-tools prove the swap without hiding which tool caused a fault.
+1. **Check the exported line.** `START_PRINT` near the top of the `.gcode` ends
+   with `TOOLS_ORDER=0,1` and both temperatures; if not, the post-processor did
+   not run. **Watch the first layer:** a step or a scrape when T1 takes over is a
+   nozzle-offset fault, so re-measure with `SAVE_TOOL_OFFSET`.
+2. **Watch the swap.** The tool docks, the next arrives hot, the head returns. A
+   cold arrival means the preheat did not fire: check the `PREHEAT_TOOL` lines in
+   the export, and raise `--lead` if the pass is short.
+3. **Watch the purge and the end.** Each tool primes on its `SET_WIPE_POS` strip
+   (a tool with no wiper skips the pickup wipe with a console line), and
+   `END_PRINT` docks the tool before it turns the heaters off. A tool left on
+   the carriage means the end sequence did not finish.
 
-1. **Check the exported line.** The `START_PRINT` line near the top of the
-   `.gcode` ends with `TOOLS_ORDER=0,1` and both temperatures. If it does not,
-   the post-processor did not run — see the setup above.
-2. **Watch the first layer.** T0 prints it. A visible step or a scrape when T1
-   takes over is a **nozzle offset** fault: re-measure with
-   `SAVE_TOOL_OFFSET` before you print again.
-3. **Watch the swap itself.** At the change, the tool docks, the next one is
-   already at its slicer temperature, and the head returns to the print. A tool
-   that arrives cold means the preheat did not fire: check that the exported
-   line also carries the `PREHEAT_TOOL` lines, and raise `--lead` if the pass is
-   short.
-4. **Watch the purge and prime.** Each tool primes on the strip set by
-   `SET_WIPE_POS`; a tool with no saved wiper skips its pickup wipe with a
-   console line, by design.
-5. **Watch the end.** `END_PRINT` docks the mounted tool first, then turns the
-   heaters off. A tool left on the carriage means the end sequence did not
-   finish.
-
-If a change fails mid-print, do not fight it with the console: `PAUSE`, then
-`CLEAR_PAUSE` after you have put the tool back by hand.
+A failed change mid-print: `PAUSE`, put the tool back by hand, `CLEAR_PAUSE`.
 [Recovery](recovery.md) covers a board that dropped off the bus, which looks the
-same as a failed macro until you read the log.
-
-Only after two tools print cleanly: paint more of the model, up to all eight, and
-run `TOOLCHANGE_DEMO SAMPLES=20` again before the long print you care about.
+same until you read the log. Then paint more of the model, up to all eight, and
+run `TOOLCHANGE_DEMO SAMPLES=20` again before the long print.
 
 ## Spoolman: material and colour per hotend
 
-Every `Tn` macro has `variable_spool_id` and `variable_color`. With Spoolman
-enabled in `moonraker.conf` (see `optional/spoolman_moonraker.conf.example`),
-Mainsail and Fluidd detect those variables and offer a spool picker **per
-hotend**, showing that spool's material and colour on the tool's button.
+Every `Tn` macro has `variable_spool_id` and `variable_color`. With Spoolman in
+`moonraker.conf` (see `optional/spoolman_moonraker.conf.example`), Mainsail and
+Fluidd offer a spool picker **per hotend** with that spool's material and colour.
+Selecting `Tn` calls `SET_ACTIVE_SPOOL ID=<spool_id>`, so usage is charged to the
+right spool, and the choice is saved as `Tn__SPOOL_ID` and restored on startup.
+Commands: `SET_TOOL_SPOOL TOOL=n ID=<id>`, `CLEAR_TOOL_SPOOL TOOL=n`,
+`SET_ACTIVE_SPOOL ID=<id>`, `CLEAR_ACTIVE_SPOOL`. Without Spoolman, leave
+`spool_id` as `None` and set `variable_color` by hand.
 
-- Selecting `Tn` calls `SET_ACTIVE_SPOOL ID=<spool_id>`, so usage is charged to
-  the right spool.
-- Assignments are saved as `Tn__SPOOL_ID` and restored on startup.
-- From gcode, the console or a screen: `SET_TOOL_SPOOL TOOL=n ID=<id>`,
-  `CLEAR_TOOL_SPOOL TOOL=n`, `SET_ACTIVE_SPOOL ID=<id>`, `CLEAR_ACTIVE_SPOOL`.
-
-Without Spoolman, leave `spool_id` as `None` — the macros skip the call — and
-set `variable_color` by hand if you want coloured tool buttons.
-
-A browser-based Mainsail or Fluidd already gives you the console and the spool
-picker, so a touch screen is a convenience, not a requirement. HelixScreen,
-GuppyScreen and KlipperScreen all show Spoolman inventory; none of them can
-assign a spool *per tool* for a macro-based changer, so use `SET_TOOL_SPOOL`
-(HelixScreen's per-tool panel only appears for changers it recognises). Tracking
-itself is unaffected: Moonraker and Spoolman keep the ledger, the screen is only
-a window onto it.
+Mainsail or Fluidd in a browser already gives you the console and the spool
+picker, so a screen is a convenience. HelixScreen, GuppyScreen and KlipperScreen
+show Spoolman inventory but cannot assign a spool *per tool* for a macro-based
+changer (HelixScreen's panel only appears for changers it recognises), so use
+`SET_TOOL_SPOOL`. Moonraker and Spoolman keep the ledger either way.
 
 Links: [Spoolman](https://github.com/Donkie/Spoolman) ·
 [HelixScreen](https://helixscreen.org/guide/filament-tracking/) ·

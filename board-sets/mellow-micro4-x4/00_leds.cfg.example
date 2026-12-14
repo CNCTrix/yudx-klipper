@@ -2,26 +2,21 @@
 #  Alternative rear board set: dock LEDs on 4 x Mellow Fly Micro 4
 #
 #  These four blocks REPLACE the eight [neopixel dock_led_t0] ...
-#  [dock_led_t7] blocks in toolchanger/00_config.cfg.
+#  [dock_led_t7] blocks in toolchanger/00_config.cfg. Each board has one RGB
+#  output (GPIO11), so its two dock LEDs sit in series: LED 1 DOUT to LED 2
+#  DIN. One section covers the two docks the board heats, so it is named for
+#  those hotends, not for one tool.
 #
-#  Each Micro 4 has one RGB output (GPIO11), so two LEDs sit in series on it:
-#  LED 1 DOUT to LED 2 DIN. One section covers both docks the board heats,
-#  which is why it is named for those hotends and not for one tool.
+#  configure.py --heater-board micro4 also sets _TOOLHEAD_CFG.led_layout to
+#  'two_in_series'; SET_TOOL_LED then picks the position from the tool number.
+#  One LED per dock keeps one [neopixel dock_led_tN] per dock and 'per_dock'.
+#  To light one by hand, run SET_LED LED=dock_led_1_2 INDEX=1 (or 2) RED=0.2
+#  GREEN=0.8 BLUE=0.2 WHITE=0.0. INDEX is 1-based, first pixel of the chain
+#  first.
 #
-#  configure.py --heater-board micro4 also sets
-#  _TOOLHEAD_CFG.led_layout to 'two_in_series', and SET_TOOL_LED then finds
-#  these sections and picks the position from the tool number. A build with
-#  one LED on each dock keeps one [neopixel dock_led_tN] per dock and sets
-#  `led_layout` to 'per_dock'. To light one by hand:
-#     SET_LED LED=dock_led_1_2 INDEX=1 RED=0.2 GREEN=0.8 BLUE=0.2 WHITE=0.0
-#     SET_LED LED=dock_led_1_2 INDEX=2 RED=0.2 GREEN=0.8 BLUE=0.2 WHITE=0.0
-#  INDEX is 1-based, first pixel of the chain first.
-#
-#  color_order is GRBW because the LED is SK6812 RGBW. An RGB LED in a GRBW
-#  section looks pale and its white channel does nothing.
-#
-#  Pin names are lower case on this chip: gpio11, not GPIO11. Mellow prints
-#  GPIO11 on the board, and Klipper rejects the upper-case form.
+#  color_order is GRBW for the SK6812 RGBW; an RGB LED in a GRBW section looks
+#  pale. Pin names are lower case on this chip: gpio11, not GPIO11, which
+#  Mellow prints on the board.
 # =====================================================================
 
 [neopixel dock_led_1_2]

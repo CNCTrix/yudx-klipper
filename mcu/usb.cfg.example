@@ -2,8 +2,7 @@
 #  OPTION B — USB only
 #  Copy these [mcu] blocks into toolchanger/00_config.cfg, replacing the
 #  default CAN blocks there. Do not leave duplicate [mcu] sections.
-#
-#  Not for the Tool-Lite — use canbus.cfg.example for it.
+#  Not for the Tool-Lite, which has CAN firmware only: use canbus.cfg.example.
 # =====================================================================
 
 [mcu Hydra]
