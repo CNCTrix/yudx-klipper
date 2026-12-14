@@ -64,10 +64,11 @@ Three more choices sit beside the build letter, and none changes it:
   [that board set](../board-sets/mellow-micro4-x4/README.md).
   The Hydra is the worked example in the shipped files, not a requirement.
 - **How those four Micro 4 boards reach the host.** One CAN daisy chain and one
-  adapter, which is the default, or four USB paths through one powered hub with
-  Mellow's USB firmware on each board: `--heater-bus usb`. The choice changes no
-  pin, no heater and no tool; it changes the four `[mcu]` blocks and the hub on
-  the frame (see [USB instead of CAN: one
+  adapter, which is the default, or four USB paths through one USB hub with
+  Mellow's USB firmware on each board: `--heater-bus usb`. The hub needs no
+  5 V supply of its own, because each board runs from its 24 V input. The
+  choice changes no pin, no heater and no tool; it changes the four `[mcu]`
+  blocks and the hub on the frame (see [USB instead of CAN: one
   hub](../board-sets/mellow-micro4-x4/README.md#usb-instead-of-can-one-hub)).
 
 | Build | Carriage board | Hydra | Adapter the buses need | Firmware builds |

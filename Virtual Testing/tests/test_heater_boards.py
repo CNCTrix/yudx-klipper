@@ -111,7 +111,7 @@ class HeaterBoardTests(unittest.TestCase):
         self.assertNotIn("the [mcu] blocks below are CAN", config)
         sheet = self.read(out, "BUILD_SHEET.txt")
         self.assertIn("rear board bus: USB", sheet)
-        self.assertIn("through one powered hub", sheet)
+        self.assertIn("through one hub", sheet)
         self.assertEqual(code, 2)
 
     def test_a_rear_id_is_checked_against_the_bus_it_is_on(self):

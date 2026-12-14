@@ -167,7 +167,8 @@ def rewrite_rear_boards(text, interface, toolhead, heater_board, heater_bus="can
             "#    ../mcu/usb.cfg.example      USB only\n"
             "#    ../mcu/mixed.cfg.example    one board on each interface\n",
             "#  MCU interface: the four rear boards are on USB, one path each,\n"
-            "#  through one powered hub. The carriage board keeps its own cable\n"
+            "#  through one hub (data only: each board runs from its 24 V input).\n"
+            "#  The carriage board keeps its own cable\n"
             "#  (CAN in this copy); for a USB carriage board, copy\n"
             "#  ../mcu/usb.cfg.example over its block.\n")
     text = apply_leds(text, layout)

@@ -191,21 +191,20 @@ Tool-Lite CAN terminal labels: `OUT/H` = CAN H, `IN/L` = CAN L, `VIN-` = GND,
 Each Micro 4 is also a plain USB board. Mellow's flashing page offers this as
 the normal choice when no CAN board hangs off the heaters: "USB firmware",
 "stable communication, simple configuration". You still need 12-24 V on every
-board: that input runs the board and its heaters, which is what Mellow
-documents ("12-24 V DC power supply ... eliminating the need for a step-down
-module"). The USB-C port is the data link. Mellow does not state that the
-board's own 5 V rail comes out on that port, so treat the hub's 5 V as the
-link's supply and never plan to run a board from USB alone.
+board: that input runs the board, its four drivers and its heaters, which is
+what Mellow documents ("12-24 V DC power supply ... eliminating the need for a
+step-down module"). Onboard 5 V and 3.3 V step-down regulators make the supply
+for the MCU and its USB transceiver from that same 24 V input. The USB-C port
+is the data link only, so no board draws power from the hub.
 
-- **A powered hub, not a bus-powered one.** A 4-port USB 2.0 hub with its own
-  5 V supply, mounted near the four boards. A bus-powered hub shares a Pi's
-  single port budget between four boards, and it drops out when one board
-  reboots. Use a hub with a real supply, 5 V / 2 A or more, and keep its supply
-  on the same 24 V branch as the boards so one switch stops everything.
+- **Any USB 2.0 hub will do.** Four ports is enough, and the hub does not need
+  its own 5 V supply. A bus-powered hub carries almost no load here: each board
+  runs from its 24 V input. A powered hub such as the BTT K-Hub V1.0 works the
+  same way and adds headroom for a fifth device. Mount the hub near the four
+  boards; when it has its own supply, keep that supply on the same 24 V branch
+  as the boards so one switch stops everything.
 - **A normal USB data cable, not a charge-only one.** USB-A to USB-C, 0.5-1.5 m.
-  A charge-only cable has no data pairs and the board never appears. A
-  "data-only" cable with 5 V removed is not needed: the board runs from 24 V,
-  but a port without 5 V may not present the device to the host at all.
+  A charge-only cable has no data pairs and the board never appears.
 - **Power off before you plug a board in.** Mellow's own hardware rules ask for
   it, and a board that is mid-flash is the one time a hot plug can cost the
   firmware.

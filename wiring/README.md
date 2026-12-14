@@ -32,7 +32,7 @@ Three choices decide the layout, and they are independent of each other:
 - **How the Hydra reaches the host.** Either USB, like any other serial board,
   or CAN through a BTT U2C or a Mellow FLY-UTOC-1.
 - **How four Micro 4 boards reach the host.** One CAN daisy chain and one
-  adapter, which is the default, or four USB cables into one powered hub with
+  adapter, which is the default, or four USB cables into one USB hub with
   Mellow's USB firmware on each board. The two are the same power wiring; only
   the data link changes. The hub, the paths and the cable lengths are in
   [USB instead of CAN: one

@@ -32,8 +32,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`.
 - Three answers heat the eight hotends: your own outputs, one Hydra, or four Micro 4. Every page
   lists them; Hydra is the worked example, not a requirement. The four Micro 4 boards reach the host
-  on one CAN chain (default) or, with `--heater-bus usb`, as four `serial:` paths through one powered
-  hub (R146); the four rear ID blanks fill with `--pin`.
+  on one CAN chain (default) or, with `--heater-bus usb`, as four `serial:` paths through one
+  hub (R146; R147 removed the powered-hub requirement); the four rear ID blanks fill with `--pin`.
 - The install folder is a choice (R135, R136): `--folder NAME` on `configure.py`,
   `convert_config.py`, `inspect_config.py` and `check_conflicts.py`, default `toolchanger`. The
   builder takes the name the intake recorded in `machine.json` unless a flag states one, and writes
@@ -50,7 +50,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   fails the suite if a remote `uses:` line names a tag - in any workflow or `action.yml` in the tree.
 - The gate builds Klipper at `e6c3e65` (2026-11-27), fetched by SHA. `klipper-drift.yml` runs the
   same gate against master every Monday and keeps one tracking issue open while it fails.
-- 172 unit tests pass.
+- 176 unit tests pass.
 
 ## Known limits / bugs
 
@@ -60,7 +60,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - This workspace has Python 3.15 and WSL2 Ubuntu 24.04 (`~/klipper`, `~/klippy-env`), so Test 1 runs
   here; no Docker, so Test 2 needs a host. Use `python` (`python3` is the Store stub). `gh` works.
 - No live printer validation: no real heat, motion, CAN, USB hub, fuse, docking or timing tests.
-  The Micro 4 USB form loads in the harness; no hub has powered a board. HelixScreen
+  The Micro 4 USB form loads in the harness; no board has talked through a hub. HelixScreen
   may not show per-tool mapping for a macro-based changer; Spoolman tracking still works.
 - Issues: #5 is closed as documented scope (2026-12-14) - the converter copies and comments out, it
   does not choose pins, docks, offsets, interface or firmware; #4 stays open until a HelixScreen user

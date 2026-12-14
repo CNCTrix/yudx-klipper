@@ -47,11 +47,12 @@ These are yours to supply, and none of the pages can measure them for you:
   package.
 - **Wire, crimps, ferrules, connectors, fuses and the 24 V supply.** The
   board pages give the gauge, the fuse rating and the current for each branch.
-- **A powered USB hub, only for four Micro 4 boards on USB instead of CAN.**
-  One 4-port USB 2.0 hub with its own 5 V supply (5 V / 2 A or more), not a
-  bus-powered one: four boards share the host's single port budget, and a hub
-  that drops out takes all four hotends down. Plus one normal USB-A to USB-C
-  data cable per board. A CAN build needs no hub and no cables.
+- **A USB hub, only for four Micro 4 boards on USB instead of CAN.** One
+  4-port USB 2.0 hub, with or without its own 5 V supply. Each board runs from
+  its 24 V input, and its onboard regulators make the 5 V and 3.3 V for the MCU,
+  so the USB port carries data only and the hub has almost no load. Plus one
+  normal USB-A to USB-C data cable per board. A CAN build needs no hub and no
+  cables.
 - **CAN and power leads cut to your frame.**
   [The board set](../board-sets/mellow-micro4-x4/README.md) gives the connector,
   the gauge and the fuse for each branch. Measure your own frame before you cut,

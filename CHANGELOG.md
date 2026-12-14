@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R147 | 2026-12-14 | this entry | A USB hub for the four Micro 4 boards needs no supply of its own: the 24 V input makes the board's 5 V and 3.3 V, so R146's "powered hub" requirement was wrong and every page now says any USB 2.0 hub |
 | R146 | 2026-12-14 | this entry | Four Micro 4 boards can run on USB through one hub: `--heater-bus usb` writes four `serial:` blocks, `--pin` fills the rear IDs, and CI loads that build |
 | R145 | 2026-12-14 | this entry | Fourth test build `v0.1.3-test`: `v0.1.2-test` plus the own-boards LED hint (R144). The install files are identical and every older tag and zip stays in place |
 | R144 | 2026-12-14 | this entry | An `--heater-board own` copy names the shape of the dock LED block it cannot fill in, and the `variable_led_layout` value to set, instead of only saying it has none |
@@ -3217,3 +3218,29 @@ Not verified: no hardware. Nobody has plugged four boards into a hub, and
 nothing here proves a hub powers them, that the paths stay put after a reflash,
 or that USB timing holds at print speed. `test_klippy.py` exits 0 on an internal
 error, so the new CI step checks the log line as well as the exit code.
+
+## R147 — A USB hub for the four Micro 4 boards needs no supply of its own (2026-12-14)
+
+R146 made a powered hub a requirement, and said a bus-powered hub shares the
+host's port budget and drops out. Both sentences were wrong for this board. On
+a Micro 4 the 12-24 V input feeds onboard 5 V and 3.3 V step-down regulators,
+and those make the supply for the RP2040 and for its USB transceiver. Mellow
+documents the 12-24 V input as the board's power and offers the USB firmware
+for a board with no CAN toolhead. So the USB-C port carries data only, the hub
+has almost no load, and a plain bus-powered hub is enough. A powered hub such
+as the BTT K-Hub V1.0 works the same way and only adds headroom.
+
+- **`board-sets/mellow-micro4-x4/README.md`:** the "USB instead of CAN" section
+  now says the onboard regulators serve the MCU and the USB transceiver, and
+  the hub item reads "Any USB 2.0 hub will do". The cable item keeps the rule
+  that a charge-only cable has no data pairs.
+- **`docs/parts.md`, `docs/start.md`, `wiring/README.md`:** the hub is a part you
+  supply, not a powered part. No page asks for a 5 V supply on it any more.
+- **The build sheet** and the `--heater-bus` help text say "one hub", and the
+  copy's header comment adds that the link is data only because each board runs
+  from its 24 V input.
+- **The unit test** that reads the sheet follows the new wording.
+
+Verified: the unit suite passes. Nothing here proves a bus-powered hub carries
+four boards: no hardware exists in this workspace, and no board has talked
+through any hub. That stays on the hardware list in `docs/validation.md`.

@@ -1223,7 +1223,7 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("  rear heater boards: {} - {}".format(layout["name"], layout["page"]))
     if not hydra:
         if rear_bus == "usb":
-            add("    on USB through one powered hub: one cable per board to the "
+            add("    on USB through one hub: one cable per board to the "
                 "hub, one short cable to the host")
             add("    each path from 'ls /dev/serial/by-id/' "
                 "(usb-Klipper_rp2040_...-if00); never /dev/ttyACM0, whose "
@@ -1522,8 +1522,9 @@ def main(argv=None):
     parser.add_argument("--heater-bus", choices=("can", "usb"), default=None,
                         help="how the rear heater boards reach the host: can "
                              "(default: one daisy chain and one adapter) or usb "
-                             "(four /dev/serial/by-id/ paths through one powered "
-                             "hub, with Mellow's USB firmware on each Micro 4). "
+                             "(four /dev/serial/by-id/ paths through one USB hub, "
+                             "which needs no supply of its own, with Mellow's USB "
+                             "firmware on each Micro 4). "
                              "A Hydra or your own boards state their bus "
                              "another way: --hydra-bus, or the serial: lines "
                              "in the copy")
