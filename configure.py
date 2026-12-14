@@ -11,7 +11,8 @@ directory that you copy into ~/printer_data/config/ (or point [include] at).
 
 What it fills in
     * the [mcu] blocks (CAN UUIDs, USB paths, mixed, or direct/no toolhead),
-      and the rear heater boards from --heater-board (hydra or micro4)
+      and the rear heater boards from --heater-board (hydra or micro4), on one
+      CAN chain or, with --heater-bus usb, four paths through one USB hub
     * every __PLACEHOLDER__ pin it is given with --pin NAME=VALUE; any pin you
       leave out is reported so you can search for it and fill it by hand
     * variable_tool_count when --tools is not 8
@@ -311,12 +312,13 @@ def align_id_placeholders(args, board, bus):
             setattr(args, name, ID_PLACEHOLDERS[(name, kind)])
 
 
-def build_label(board, bus, heater_board="hydra"):
-    # The rear heater boards of the Micro 4 and Tool-Lite layouts are always
-    # CAN, and there is no Hydra, so the bus in a build letter does not apply.
+def build_label(board, bus, heater_board="hydra", heater_bus="can"):
+    # There is no Hydra in the Micro 4 and own layouts, so the bus in a build
+    # letter does not apply; the rear boards carry their own bus instead.
     if heater_board != "hydra":
-        return ("custom wiring - {} with the rear heater boards on CAN"
-                .format(board))
+        return ("custom wiring - {} with the rear heater boards on {}"
+                .format(board, "USB through one hub" if heater_bus == "usb"
+                        else "CAN"))
     for letter, (known_board, known_bus, label) in BUILDS.items():
         if (known_board, known_bus) == (board, bus):
             return label
@@ -327,7 +329,12 @@ def toolhead_description(board):
     return TOOLHEAD_BOARDS[board]
 
 
-def adapter_note(board, bus):
+def adapter_note(board, bus, heater_bus="can"):
+    if heater_bus == "usb":
+        # The rear boards do not use the adapter when they are on USB; it is
+        # there for a CAN carriage board and nothing else.
+        return ("one CAN adapter for the carriage board only (a U2C does)"
+                if board in ("tool-lite", "can") else "none")
     if bus == "can":
         if board == "tool-lite":
             return ("a CAN adapter that can also power the carriage board "
@@ -340,6 +347,29 @@ def adapter_note(board, bus):
 
 def firmware_count(board):
     return 2 if board == "none" else 3
+
+
+def check_rear_ids(args, pins):
+    """Refuse a UUID where a USB path belongs, and the other way round."""
+    if getattr(args, "heater_board", "hydra") == "hydra":
+        return
+    layout = layouts.layout_for(args.heater_board)
+    bus = getattr(args, "heater_bus", "can")
+    for name in layouts.rear_id_names(layout, bus):
+        value = pins.get(name)
+        if not value:
+            continue
+        if bus == "can" and not re.fullmatch(r"[0-9a-fA-F]{12}", value):
+            raise SystemExit(
+                "--pin {} expects a 12-character CAN UUID, got {!r}. What "
+                "canbus_query.py can0 prints, for example 1a2b3c4d5e6f. For "
+                "USB paths pass --heater-bus usb.".format(name, value))
+        if bus == "usb" and "/" not in value:
+            raise SystemExit(
+                "--pin {} expects the USB path of one board, got {!r}. What ls "
+                "/dev/serial/by-id/ prints, for example "
+                "/dev/serial/by-id/usb-Klipper_rp2040_1A2B-if00.".format(
+                    name, value))
 
 
 def check_ids(args, board, bus):
@@ -413,7 +443,8 @@ def apply_config(text, args):
             text, count=1)
     else:
         text = layouts.rewrite_rear_boards(
-            text, args.interface, args.toolhead, heater_board)
+            text, args.interface, args.toolhead, heater_board,
+            getattr(args, "heater_bus", "can"))
     text = re.sub(
         r"^variable_tool_count:\s*\d+",
         "variable_tool_count:              {}".format(args.tools),
@@ -684,7 +715,22 @@ def board_gap(args):
 def guide_for(token):
     """(what, why, how, read more) for one placeholder, or None."""
     name = token.strip("_")
-    return PIN_HELP.get(name) or ID_HELP.get(name)
+    entry = PIN_HELP.get(name) or ID_HELP.get(name)
+    if entry or not name.startswith("HOTEND_"):
+        return entry
+    # One rear heater board of the Micro 4 set: the blank is per board, so the
+    # help is written once instead of four times.
+    return (
+        "the ID of one rear heater board",
+        "the heater, thermistor and dock fan of its two hotends live on it, so "
+        "those two tools do not work without it",
+        "on CAN, the 12-character UUID from 'python ~/klipper/scripts/"
+        "canbus_query.py can0'. On USB, the path from 'ls /dev/serial/by-id/' "
+        "(usb-Klipper_rp2040_...-if00), never /dev/ttyACM0. One board at a "
+        "time, so two boards cannot be swapped",
+        "board-sets/mellow-micro4-x4/README.md ('CAN bus', or 'USB instead of "
+        "CAN: one hub')",
+    )
 
 
 def print_guide(tokens, prefix="  "):
@@ -917,12 +963,20 @@ def parse_pins(values):
     return pins
 
 
-def available_placeholders():
-    """Every __NAME__ the shipped toolchanger/ files contain."""
+def available_placeholders(heater_board="hydra", heater_bus="can"):
+    """Every __NAME__ this copy can fill: the shipped files, and rear board IDs.
+
+    The rear blocks are written by the builder, not shipped, so their four ID
+    blanks were unknown to --pin and the sheet told the builder to run a
+    command that refused them (R146).
+    """
     names = set()
     for src in sorted(SOURCE.glob("*.cfg")):
         for match in PLACEHOLDER.finditer(src.read_text(encoding="utf-8")):
             names.add(match.group(0).strip("_"))
+    if heater_board != "hydra":
+        names.update(layouts.rear_id_names(
+            layouts.layout_for(heater_board), heater_bus))
     return names
 
 
@@ -1158,22 +1212,31 @@ def write_build_sheet(out, args, style, remaining, argv):
         args.xy_drive.upper(), 4 if args.xy_drive == "awd" else 2,
         size_label(args) or "not given"))
     hydra = getattr(args, "heater_board", "hydra") == "hydra"
+    rear_bus = getattr(args, "heater_bus", "can")
     add("  build: {}".format(build_label(board, bus, getattr(
-        args, "heater_board", "hydra"))))
+        args, "heater_board", "hydra"), rear_bus)))
     add("  toolhead board: {}   {}: {}".format(
         toolhead_description(board),
         "Hydra bus" if hydra else "rear board bus",
-        bus.upper() if hydra else "CAN"))
+        bus.upper() if hydra else rear_bus.upper()))
     layout = layouts.layout_for(getattr(args, "heater_board", "hydra"))
     add("  rear heater boards: {} - {}".format(layout["name"], layout["page"]))
-    if layout.get("own"):
-        keys = layout.get("id_keys") or {}
+    if not hydra:
+        if rear_bus == "usb":
+            add("    on USB through one powered hub: one cable per board to the "
+                "hub, one short cable to the host")
+            add("    each path from 'ls /dev/serial/by-id/' "
+                "(usb-Klipper_rp2040_...-if00); never /dev/ttyACM0, whose "
+                "number changes when a board is plugged in")
+        else:
+            add("    on one CAN daisy chain: one adapter serves all four")
         add("    one [mcu] block per board, each with its own ID blank:")
-        for name in layout["boards"]:
-            add("      {}: __{}__".format(
-                name, keys.get(name) or "{}_CAN_UUID".format(name)))
+        for name, blank in zip(layout["boards"],
+                               layouts.rear_id_names(layout, rear_bus)):
+            add("      {}: __{}__".format(name, blank))
     add("  tools: {}   interface: {}   firmware builds: {}   CAN adapter: {}".format(
-        args.tools, args.interface, firmware_count(board), adapter_note(board, bus)))
+        args.tools, args.interface, firmware_count(board),
+        adapter_note(board, bus, rear_bus)))
     add("  XY layout: AB and AWD take the same copy; nothing here changes the "
         "X/Y motors, drivers, carriages or endstops")
     if getattr(args, "wiring_note", None):
@@ -1456,6 +1519,14 @@ def main(argv=None):
         help="what heats the eight hotends: hydra (default, one board), "
              "micro4 (four boards), own (your own boards, named in "
              "--own-boards)")
+    parser.add_argument("--heater-bus", choices=("can", "usb"), default=None,
+                        help="how the rear heater boards reach the host: can "
+                             "(default: one daisy chain and one adapter) or usb "
+                             "(four /dev/serial/by-id/ paths through one powered "
+                             "hub, with Mellow's USB firmware on each Micro 4). "
+                             "A Hydra or your own boards state their bus "
+                             "another way: --hydra-bus, or the serial: lines "
+                             "in the copy")
     parser.add_argument("--own-boards", metavar="PATH", default=None,
                         help="with --heater-board own: a JSON file naming your "
                              "heater boards and the heater, thermistor and dock "
@@ -1585,6 +1656,14 @@ def main(argv=None):
             print("--own-boards {}: {}".format(args.own_boards, exc),
                   file=sys.stderr)
             return 2
+    args.heater_bus = args.heater_bus or "can"
+    if args.heater_bus == "usb" and args.heater_board != "micro4":
+        raise SystemExit(
+            "--heater-bus usb is wired for the four Micro 4 boards: Mellow "
+            "documents the USB firmware for them, and configure.py writes the "
+            "four serial: blocks. For {}, write the serial: lines into the "
+            "copy yourself, as mcu/README.md shows.".format(
+                {"hydra": "one Hydra", "own": "your own boards"}[args.heater_board]))
     args.toolhead_board = normalise_toolhead_board(args.toolhead_board)
     extra_args = list(sys.argv[1:] if argv is None else argv)
 
@@ -1717,10 +1796,12 @@ def main(argv=None):
         print("note: --dock-mount {} overrides --dock-style {}".format(
             args.dock_mount, args.dock_style), file=sys.stderr)
     if getattr(args, "heater_board", "hydra") != "hydra" and bus != "can":
-        print("note: the {} layout reaches its rear heater boards over one CAN "
-              "daisy chain, so the Hydra bus choice ({}) does not apply to "
-              "them; the carriage board still follows the interface."
-              .format(args.heater_board, bus.upper()), file=sys.stderr)
+        print("note: the {} layout has no Hydra, so the Hydra bus choice ({}) "
+              "does not apply; the rear boards are on {} and the carriage "
+              "board still follows the interface."
+              .format(args.heater_board, bus.upper(),
+                      "USB" if args.heater_bus == "usb" else "CAN"),
+              file=sys.stderr)
     if args.dock_mount is None:
         args.dock_mount = (DOCK_STYLES.get(args.dock_style)
                            or "frame_front_top")
@@ -1745,7 +1826,8 @@ def main(argv=None):
     # Everything is checked before --force replaces an existing copy, so a typo
     # cannot cost the builder the copy they already filled in.
     pins = {name: clean_pin(value) for name, value in parse_pins(args.pin).items()}
-    known = available_placeholders()
+    known = available_placeholders(getattr(args, "heater_board", "hydra"),
+                                   args.heater_bus)
     unknown = sorted(set(pins) - known)
     if unknown:
         raise SystemExit("Unknown --pin name(s): {}. Known names: {}".format(
@@ -1776,6 +1858,7 @@ def main(argv=None):
     args.carried = carried_from(args.detected, parse_settings(args.set))
     args.kept, args.held = {}, {}
     check_ids(args, board, bus)
+    check_rear_ids(args, pins)
 
     # A layout with rear heater boards has no Hydra, so its ID blank is not
     # part of the copy and must not be reported as missing from it.
@@ -1841,11 +1924,14 @@ def main(argv=None):
               args.dock_x, args.dock_y, dock_z_label(args),
               args.pitch, args.pitch_y))
     layout = layouts.layout_for(args.heater_board)
-    print("  rear heater boards: {} - {}".format(layout["name"], layout["page"]))
+    print("  rear heater boards: {} on {} - {}".format(
+        layout["name"], args.heater_bus.upper(), layout["page"]))
     print("  build: {}; toolhead board: {}; firmware builds: {}; CAN adapter: {}"
-          .format(build_label(board, bus, getattr(args, "heater_board", "hydra")),
+          .format(build_label(board, bus, getattr(args, "heater_board", "hydra"),
+                              args.heater_bus),
                   toolhead_description(board),
-                  firmware_count(board), adapter_note(board, bus)))
+                  firmware_count(board),
+                  adapter_note(board, bus, args.heater_bus)))
     if getattr(args, "wiring_note", None):
         print("  wiring: {}".format(args.wiring_note))
     args.fit = travel_problem(args)

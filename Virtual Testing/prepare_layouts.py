@@ -187,6 +187,11 @@ def main():
     parser.add_argument("--interface", default=None,
                         choices=INTERFACES,
                         help="carriage wiring to generate (default: CAN)")
+    parser.add_argument("--heater-bus", choices=("can", "usb"), default=None,
+                        help="how the rear heater boards reach the host: can "
+                             "(default) or usb, which writes the four Micro 4 "
+                             "boards as USB devices. Only the single-layout run "
+                             "uses it; --matrix and --scenarios stay on can")
     parser.add_argument("--matrix", action="store_true",
                         help="one copy per layout, interface and tool count "
                              "({} x {} x {} = {} cases)".format(
@@ -203,6 +208,8 @@ def main():
         extra += ["--tools", args.tools]
     if args.interface:
         extra += ["--interface", args.interface]
+    if args.heater_bus:
+        extra += ["--heater-bus", args.heater_bus]
     dest = args.out or Path(tempfile.mkdtemp(prefix="yudx-layouts-"))
     dest.mkdir(parents=True, exist_ok=True)
     if args.scenarios:
@@ -221,8 +228,14 @@ def main():
                     print("{}: {}".format(
                         label, write_layout(layout, dest, case, label)))
         return
+    suffix = "-usb" if args.heater_bus == "usb" else ""
     for layout, _ in LAYOUT_DICTS.items():
-        print("{}: {}".format(layout, write_layout(layout, dest, extra)))
+        if args.heater_bus == "usb" and layout != "micro4":
+            # --heater-bus usb is written for the four Micro 4 boards only.
+            continue
+        print("{}: {}".format(layout + suffix,
+                              write_layout(layout, dest, extra,
+                                           layout + suffix)))
 
 
 if __name__ == "__main__":

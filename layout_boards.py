@@ -118,30 +118,58 @@ def toolhead_block(interface, toolhead):
     return ""
 
 
-def rear_blocks(layout):
-    """One [mcu] block per rear board, with a placeholder for its CAN ID.
+USB_NOTE = (
+    "# Rear boards on USB: each block names a path from ls /dev/serial/by-id/\n"
+    "# (usb-Klipper_rp2040_...-if00), one per board. The same firmware file runs\n"
+    "# on all four; only the path differs. Never write /dev/ttyACM0 here.\n"
+)
+
+
+def rear_id_names(layout, bus="can"):
+    """The ID blank of each rear board, in board order."""
+    keys = layout.get("id_keys") or {}
+    suffix = "CAN_UUID" if bus == "can" else "USB_ID"
+    return [keys.get(name) or "{}_{}".format(name, suffix)
+            for name in layout["boards"]]
+
+
+def rear_blocks(layout, bus="can"):
+    """One [mcu] block per rear board, with a placeholder for its own ID.
 
     A builder's own file may name that blank anything, so id_keys wins when it
-    is present. The documented sets keep the <BOARD>_CAN_UUID shape.
+    is present. The documented sets keep the <BOARD>_CAN_UUID shape, or
+    <BOARD>_USB_ID for the boards Mellow's USB firmware reports a path for.
     """
-    keys = layout.get("id_keys") or {}
-    return "\n".join(
-        "[mcu {}]\ncanbus_uuid: __{}__\n".format(
-            name, keys.get(name) or "{}_CAN_UUID".format(name))
-        for name in layout["boards"]
+    field = "canbus_uuid" if bus == "can" else "serial"
+    blocks = "\n".join(
+        "[mcu {}]\n{}: __{}__\n".format(name, field, blank)
+        for name, blank in zip(layout["boards"], rear_id_names(layout, bus))
     )
+    return USB_NOTE + "\n" + blocks if bus == "usb" else blocks
 
 
-def rewrite_rear_boards(text, interface, toolhead, heater_board):
+def rewrite_rear_boards(text, interface, toolhead, heater_board, heater_bus="can"):
     """Replace the single Hydra with the rear boards this layout needs."""
     layout = layout_for(heater_board)
-    blocks = rear_blocks(layout)
+    blocks = rear_blocks(layout, heater_bus)
     tool = toolhead_block(interface, toolhead)
     text = HYDRA_BLOCK.sub("{}\n{}".format(blocks, tool) if tool else blocks,
                            text, count=1)
     if not layout["controller_fan"]:
         text = CONTROLLER_FAN_BLOCK.sub("", text)
     text = relayout_comments(text, layout)
+    if heater_bus == "usb":
+        # The shared header describes a CAN copy; this one is not one.
+        text = text.replace(
+            "#  MCU interface: the [mcu] blocks below are CAN (the default). For USB or a\n"
+            "#  mixed setup, copy the blocks from ../mcu/ over these ones:\n"
+            "#    ../mcu/canbus.cfg.example   CAN only\n"
+            "#    ../mcu/usb.cfg.example      USB only\n"
+            "#    ../mcu/mixed.cfg.example    one board on each interface\n",
+            "#  MCU interface: the four rear boards are on USB, one path each,\n"
+            "#  through one powered hub. The carriage board keeps its own cable\n"
+            "#  (CAN in this copy); for a USB carriage board, copy\n"
+            "#  ../mcu/usb.cfg.example over its block.\n")
     text = apply_leds(text, layout)
     return re.sub(r"\n{3,}", "\n\n", text)
 

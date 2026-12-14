@@ -53,7 +53,7 @@ the job of B or C and any USB board the job of D; the adapter column is
 whatever your host and boards need. The Mellow Fly Tool-Lite and the UTOC-1/U2C are
 the parts this repository is built around, not requirements.
 
-Two more choices sit beside the build letter, and neither changes it:
+Three more choices sit beside the build letter, and none changes it:
 
 - **The carriage board.** A **Mellow Fly Tool-Lite**, or none at all on the
   direct umbilical — both are described in
@@ -63,6 +63,12 @@ Two more choices sit beside the build letter, and neither changes it:
   or four Mellow Fly Micro 4 boards in
   [that board set](../board-sets/mellow-micro4-x4/README.md).
   The Hydra is the worked example in the shipped files, not a requirement.
+- **How those four Micro 4 boards reach the host.** One CAN daisy chain and one
+  adapter, which is the default, or four USB paths through one powered hub with
+  Mellow's USB firmware on each board: `--heater-bus usb`. The choice changes no
+  pin, no heater and no tool; it changes the four `[mcu]` blocks and the hub on
+  the frame (see [USB instead of CAN: one
+  hub](../board-sets/mellow-micro4-x4/README.md#usb-instead-of-can-one-hub)).
 
 | Build | Carriage board | Hydra | Adapter the buses need | Firmware builds |
 |---|---|---|---|---|

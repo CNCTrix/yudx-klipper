@@ -74,6 +74,10 @@ def test_copy(text, name, config_replacements=None, tool_replacements=None):
     # gives every MCU a data dictionary, so each one opens /dev/null.
     text = re.sub(r"^canbus_uuid: .*$", "serial: /dev/null", text,
                   flags=re.MULTILINE)
+    # A Micro 4 on USB names its path instead. The harness has no board, so the
+    # placeholder becomes /dev/null, the same as the CAN UUIDs above.
+    text = re.sub(r"^serial: __[A-Z0-9_]+__$", "serial: /dev/null", text,
+                  flags=re.MULTILINE)
     # Delayed gcode never fires in the batch harness: expose those bodies
     # as ordinary macros so the tests can invoke them, and drop the
     # scheduling that would otherwise be dead code.

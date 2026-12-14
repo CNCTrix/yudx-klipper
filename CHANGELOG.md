@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R146 | 2026-12-14 | this entry | Four Micro 4 boards can run on USB through one hub: `--heater-bus usb` writes four `serial:` blocks, `--pin` fills the rear IDs, and CI loads that build |
 | R145 | 2026-12-14 | this entry | Fourth test build `v0.1.3-test`: `v0.1.2-test` plus the own-boards LED hint (R144). The install files are identical and every older tag and zip stays in place |
 | R144 | 2026-12-14 | this entry | An `--heater-board own` copy names the shape of the dock LED block it cannot fill in, and the `variable_led_layout` value to set, instead of only saying it has none |
 | R143 | 2026-12-14 | this entry | Third test build `v0.1.2-test` from `afd2fce`: it carries the folder choice, the build's own snippet and the two conversion fixes; the two older tags and their zips stay |
@@ -3170,3 +3171,49 @@ Verified: the release shows one asset, the tag resolves to the commit that
 carries R144, `toolchanger/` differs from no older zip, and 172 unit tests pass.
 
 Not verified: nobody has downloaded this build, and no hardware exists here.
+
+## R146 — The four Micro 4 boards can run on USB (`--heater-bus`, 2026-12-14)
+
+Mellow's own flashing page makes the USB firmware the normal choice for a
+Micro 4 with no CAN board hanging off it: "stable communication, simple
+configuration". This package only offered the CAN daisy chain, so a builder who
+wanted four USB paths through one hub had to write the four `[mcu]` blocks by
+hand and hope the form was right.
+
+- **`--heater-bus can|usb`** on `configure.py`. `can` is the default and writes
+  `canbus_uuid: __HOTEND_x_y_CAN_UUID__` as before. `usb` writes
+  `serial: __HOTEND_x_y_USB_ID__` for each of the four boards, a comment in the
+  copy that names `/dev/serial/by-id/` and warns off `/dev/ttyACM0`, and the
+  same for the copy's header, which used to say the blocks are CAN.
+- **It is refused where it means nothing:** with `--heater-board hydra` or
+  `own` the flag stops the run with what to do instead. The carriage board keeps
+  its own choice; `--heater-bus usb` with a Tool-Lite still needs the adapter.
+- **The rear IDs are now fillable with `--pin`.** This was a real fault, for
+  the CAN form too: the four blocks are written by the builder rather than
+  shipped, so `available_placeholders()` did not know the four names, and the
+  build sheet told the builder to run `--pin HOTEND_1_2_CAN_UUID=...`, which the
+  tool then refused as unknown.
+- **A value is checked against its bus:** a 12-character UUID in a USB slot and
+  a path in a CAN slot are both refused with the example the builder needs.
+- **The build sheet** gains the bus, the hub line and the four ID blanks; the
+  CAN adapter line now reads "none" for a USB rear build with no carriage
+  board, because the rear boards no longer use it.
+- **Pages:** the board set has a section "USB instead of CAN: one hub" (powered
+  hub, one path per board, one firmware file for all four, cable length, no
+  terminators, no bridge firmware); `docs/start.md` and `wiring/README.md` name
+  the third choice beside the build letter; `docs/parts.md` adds the hub to what
+  no box holds; `00_boards.cfg.example` shows the USB form.
+- **CI:** a new step builds the Micro 4 set with `--heater-bus usb` and loads it.
+  `Virtual Testing/prepare.py` now also turns a placeholder `serial:` line into
+  `/dev/null`, or the harness would keep the blank.
+
+Verified: 176 unit tests pass (four new). Locally in WSL2 `e6c3e65` the
+`micro4-usb` copy loads: `run.test` and `heat.test` each report "All 1 test cases
+passed", and its `00_config.cfg` holds four `[mcu HOTEND_x_y]` blocks with
+`serial:` and one `[mcu toolhead]`. A quick run refused a UUID in a USB slot and
+accepted one by `--pin`.
+
+Not verified: no hardware. Nobody has plugged four boards into a hub, and
+nothing here proves a hub powers them, that the paths stay put after a reflash,
+or that USB timing holds at print speed. `test_klippy.py` exits 0 on an internal
+error, so the new CI step checks the log line as well as the exit code.

@@ -216,6 +216,36 @@ jobs:
             fi
           done
 
+      # The same four boards on USB instead of CAN: Mellow's USB firmware names a
+      # path, not a UUID, so the four [mcu] blocks differ from the CAN copy. A
+      # wrong serial: form or a leftover placeholder fails here first.
+      - name: Load the Micro 4 build on USB
+        run: |
+          set -e
+          python3 "Virtual Testing/prepare_layouts.py" --out /tmp/yudx-usb \
+            --heater-bus usb
+          cd "$HOME/klipper"
+          for test in /tmp/yudx-usb/micro4-usb/run.test /tmp/yudx-usb/micro4-usb/heat.test
+          do
+            name=$(basename "$(dirname "$test")")-$(basename "$test" .test)
+            set +e
+            "$HOME/klippy-env/bin/python" scripts/test_klippy.py \
+              -d "$GITHUB_WORKSPACE/Virtual Testing/dict" "$test" -v \
+              > "/tmp/$name.log" 2>&1
+            rc=$?
+            set -e
+            # test_klippy.py exits 0 even on an internal error, so the log line
+            # is the check: "All N test cases passed".
+            if [ "$rc" -eq 0 ] && grep -q "test cases passed" "/tmp/$name.log"; then
+              echo "PASS $name"
+            else
+              echo "::error::$name failed on the USB rear-board build"
+              tail -n 10 "/tmp/$name.log" | cut -c1-250 \
+                | while IFS= read -r line; do echo "::error::$line"; done
+              exit 1
+            fi
+          done
+
       # The alternative rear board set: four Micro 4 boards replace the one
       # Hydra. prepare_virtual.py writes its own copies under board-sets/, so it
       # does not touch the generated/ folder used above, and prebuilt_check.py loads

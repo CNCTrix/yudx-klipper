@@ -47,6 +47,10 @@ These are yours to supply, and none of the pages can measure them for you:
   package.
 - **Wire, crimps, ferrules, connectors, fuses and the 24 V supply.** The
   board pages give the gauge, the fuse rating and the current for each branch.
+- **A powered USB hub, only for four Micro 4 boards on USB instead of CAN.**
+  One 4-port USB 2.0 hub with its own 5 V supply. Four RP2040 boards on the
+  host's own ports sit close to its current budget, and a hub that drops out
+  takes all four hotends down. A CAN build needs no hub.
 - **CAN and power leads cut to your frame.**
   [The board set](../board-sets/mellow-micro4-x4/README.md) gives the connector,
   the gauge and the fuse for each branch. Measure your own frame before you cut,

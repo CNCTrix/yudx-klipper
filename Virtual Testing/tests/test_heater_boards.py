@@ -89,6 +89,57 @@ class HeaterBoardTests(unittest.TestCase):
         self.assertIn("sensor_pin: HOTEND_7_8:gpio29", last)
         self.assertIn("four Mellow Fly Micro 4 boards", self.read(out, "BUILD_SHEET.txt"))
 
+    def test_micro4_boards_can_run_on_usb_through_one_hub(self):
+        # Mellow documents the USB firmware for a Micro 4 that has no CAN tool
+        # board on it, so the four rear boards may name a USB path instead of
+        # a CAN UUID. The pins do not change.
+        out, _, _, code = self.run_layout(
+            "--heater-board", "micro4", "--heater-bus", "usb")
+        config = self.read(out, "00_config.cfg")
+        for name in ("HOTEND_1_2", "HOTEND_3_4", "HOTEND_5_6", "HOTEND_7_8"):
+            self.assertIn("[mcu {}]\nserial: __{}_USB_ID__".format(name, name),
+                          config)
+        # The carriage board keeps the CAN adapter in this run; only the four
+        # rear boards move to USB.
+        rear = re.findall(r"^\[mcu HOTEND_\d_\d\][\s\S]*?(?=^\[|\Z)",
+                          config, re.M)
+        self.assertEqual(len(rear), 4)
+        for block in rear:
+            self.assertIn("serial:", block)
+            self.assertNotIn("canbus_uuid", block)
+        self.assertIn("ls /dev/serial/by-id/", config)
+        self.assertNotIn("the [mcu] blocks below are CAN", config)
+        sheet = self.read(out, "BUILD_SHEET.txt")
+        self.assertIn("rear board bus: USB", sheet)
+        self.assertIn("through one powered hub", sheet)
+        self.assertEqual(code, 2)
+
+    def test_a_rear_id_is_checked_against_the_bus_it_is_on(self):
+        with self.assertRaises(SystemExit) as caught:
+            self.run_layout("--heater-board", "micro4", "--heater-bus", "usb",
+                            "--pin", "HOTEND_1_2_USB_ID=" + HYDRA_ID)
+        self.assertIn("USB path", str(caught.exception))
+        with self.assertRaises(SystemExit) as caught:
+            self.run_layout("--heater-board", "micro4",
+                            "--pin", "HOTEND_1_2_CAN_UUID="
+                                     "/dev/serial/by-id/usb-Klipper_rp2040_x-if00")
+        self.assertIn("CAN UUID", str(caught.exception))
+
+    def test_a_rear_board_id_can_be_filled_with_pin(self):
+        # The four rear blocks are written by the builder, not shipped, so their
+        # ID blanks were unknown to --pin and the sheet named a command that
+        # refused them (R146).
+        out, _, _, _ = self.run_layout(
+            "--heater-board", "micro4",
+            "--pin", "HOTEND_1_2_CAN_UUID=1a2b3c4d5e6f")
+        self.assertIn("canbus_uuid: 1a2b3c4d5e6f",
+                      self.read(out, "00_config.cfg"))
+
+    def test_heater_bus_usb_is_only_for_the_micro4_set(self):
+        with self.assertRaises(SystemExit) as caught:
+            self.run_layout("--heater-bus", "usb")
+        self.assertIn("Micro 4", str(caught.exception))
+
     def test_the_nine_board_layout_is_gone(self):
         # One Tool-Lite per dock was removed on 2026-12-14: four Micro 4 boards
         # and one Tool-Lite on the carriage do the same job for less.

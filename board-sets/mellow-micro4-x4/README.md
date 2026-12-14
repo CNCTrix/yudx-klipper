@@ -186,6 +186,38 @@ and the Tool-Lite.
 Tool-Lite CAN terminal labels: `OUT/H` = CAN H, `IN/L` = CAN L, `VIN-` = GND,
 `VIN+` = +24 V.
 
+## USB instead of CAN: one hub
+
+Each Micro 4 is also a plain USB board. Mellow's flashing page offers this as
+the normal choice when no CAN board hangs off the heaters: "USB firmware",
+"stable communication, simple configuration". You still need 12-24 V on every
+board for its heaters and fans. USB carries data, and 5 V for the RP2040 only.
+
+- **One powered hub.** A 4-port USB 2.0 hub with its own 5 V supply, mounted
+  near the four boards. Four RP2040 boards on a Pi's ports sit close to its USB
+  current budget, and a hub that loses power takes all four hotends down.
+- **One path per board**, from `ls /dev/serial/by-id/`:
+  `/dev/serial/by-id/usb-Klipper_rp2040_<serial>-if00`. Write the whole path.
+  Never `/dev/ttyACM0`: that number changes when a board is plugged in, removed
+  or reflashed, and Klipper then talks to the wrong board.
+- **One firmware file for all four:** build it with the USB communication
+  interface (`micro4-usb.bin`), and flash each board over USB as
+  [Flashing a Micro 4](#flashing-a-micro-4) says. The file is the same; only
+  the path in the copy differs.
+- **The copy:** `[mcu HOTEND_1_2]` with `serial: <path>` instead of
+  `canbus_uuid:`. `configure.py --heater-board micro4 --heater-bus usb` writes
+  the four blocks and names all four blanks.
+- **No terminator jumpers, no adapter, no bitrate** on this build. Keep the
+  USB-to-CAN adapter only for a Tool-Lite on the carriage.
+- **Cable length:** one USB 2.0 cable is 5 m at most, hub and every cable
+  included. Put the hub on the frame and run one short cable to the host. When
+  the boards are far from the host, CAN is the better choice: one 4-wire line
+  and one adapter.
+- **Do not put these boards on the bridge firmware** either. The same rule
+  holds here: one adapter is the CAN source, and no board is one.
+- Klipper talks to all four at once. Each board carries two heaters, two
+  thermistors, one fan and one dock LED, so the traffic is small.
+
 ## Pin map, per Micro 4 board
 
 Each board runs two hotend positions: position 1 is the lower hotend number,

@@ -18,6 +18,12 @@
 #
 #  configure.py --heater-board micro4 writes these blocks for you. This file
 #  is the hand-edit copy of them, and the reason for each line.
+#
+#  The same four blocks with Mellow's USB firmware name a path instead:
+#      [mcu HOTEND_1_2]
+#      serial: /dev/serial/by-id/usb-Klipper_rp2040_...-if00
+#  configure.py --heater-board micro4 --heater-bus usb writes that form, one
+#  path per board. See README.md, 'USB instead of CAN: one hub'.
 # =====================================================================
 
 [mcu HOTEND_1_2]
