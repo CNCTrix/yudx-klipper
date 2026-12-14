@@ -48,6 +48,12 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
 - The invite is one message, not three: keep `maintainers/invite.md` current,
   and the copy sent from this chat in step with it. Testers never need that
   folder - it is not part of the package.
+- Do not ask the user for permission for work the user already asked for. Pick
+  the option that fits this repository, say which one you picked in the final
+  message, and continue in the same turn. Ask only when a step cannot be undone,
+  needs a secret, would move or replace a frozen tag or zip, or when two choices
+  change the machine the user will build. Do not list options when the answer is
+  clear.
 - Stage all changed tracked files, commit with a clear descriptive message,
   and push to `origin` on the current branch.
 - If nothing changed, verify the tree is clean and do not create an empty
