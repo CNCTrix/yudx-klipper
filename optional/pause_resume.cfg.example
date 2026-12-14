@@ -1,6 +1,7 @@
-# Optional basic print-pause integration. Rename to .cfg and add an explicit
-# [include optional/pause_resume.cfg] in printer.cfg. EDIT the park coordinates
-# to a safe spot for your machine.
+# Optional basic print-pause integration. Copy it into your install folder
+# (`toolchanger/` by default) as a .cfg file so the wildcard includes it, or add
+# one explicit [include ...] line - not both. EDIT the park coordinates to a
+# safe spot for your machine.
 #
 # 07_recovery.cfg already provides PAUSE / RESUME / CLEAR_PAUSE with
 # tool-temperature capture. Enable ONLY ONE of the two: defining both gives a

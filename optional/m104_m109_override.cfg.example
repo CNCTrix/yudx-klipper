@@ -1,7 +1,9 @@
 # Optional M104 / M109 overrides with the T=<tool> parameter. Modern Klipper
 # already handles M104/M109 T=<index>: enable this only if your slicer's T-based
-# temperature commands are not what you want. Rename to .cfg and add an explicit
-# [include ...] to printer.cfg. Do not enable both overrides together.
+# temperature commands are not what you want. Copy it into your install folder
+# (`toolchanger/` by default) as a .cfg file so the wildcard includes it, or add
+# one explicit [include ...] line - not both. Do not enable both overrides
+# together.
 
 [gcode_macro M104]
 rename_existing: M104.9999

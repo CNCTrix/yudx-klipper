@@ -1,7 +1,8 @@
 # Optional: one filament motion / runout sensor per tool. Enable it only if
 # every tool has its OWN sensor, placed inline upstream of the shared extruder:
-# one sensor at the extruder cannot tell which tool ran out. Rename to .cfg and
-# add an explicit [include ...] to printer.cfg.
+# one sensor at the extruder cannot tell which tool ran out. Copy it into your
+# install folder (`toolchanger/` by default) as a .cfg file so the wildcard
+# includes it, or add one explicit [include ...] line - not both.
 #
 # Replace Hydra:SW1..SW8 with the GPIO wired to each sensor, and pick other
 # pins if you also use dock hall sensors. After every tool change,

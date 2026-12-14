@@ -27,6 +27,22 @@ blanks, set the docks, check the values, first tool change, measure, report. Eac
 step below says what to do and what you should see. If one does not match, stop
 there and report it: a report that ends at step 6 is useful.
 
+The report form asks for a **milestone** rather than a step, because two
+milestones cover several steps. This is the mapping; the steps below are the
+detail inside each one.
+
+| Milestone | What it means | Steps |
+|---|---|---|
+| 0 | still building or wiring the machine | 1-2 |
+| 1 | machine built and assembled | 1 |
+| 2 | wired, fused and grounded | 2 |
+| 3 | boards flashed, IDs written down | 3 |
+| 4 | settings installed, no blanks left | 4-7 |
+| 5 | dock row saved from measurements | 8 |
+| 6 | per-printer values checked | 9 |
+| 7 | first cold tool change passed | 10 |
+| 8 | all eight heaters run and measured | 11 |
+
 ## What a conversion does to the printer
 
 The YUDX changer replaces the stock toolhead: its extruder, hotend and probe, and
@@ -137,8 +153,9 @@ and USB and power with no CAN. Before any power goes on:
 
 ### 3. Flash the boards, then write down their IDs
 
-Set the host up first: [Host setup](host-setup.md) installs Katapult and brings
-`can0` up at 1 000 000 bit/s. Every scan and flash command needs it.
+Set the host up first: [Host setup](host-setup.md) fetches `flashtool.py` and
+brings `can0` up at 1 000 000 bit/s. Every scan and flash command needs it. Your
+boards arrive with Katapult already on them, so nothing on that page builds it.
 
 This is the long terminal step. Choose the connection — CAN, USB, mixed or direct
 — in [MCU options](../mcu/README.md), because the firmware build fixes it, not
@@ -315,8 +332,8 @@ settings assume it stays under about 5 amps; your reading backs that up or prove
 it wrong.
 
 That is the one-Hydra build, where eight heaters share one fuse. On the four-board
-set the fuse is per board, and the copy states its own limit in
-`_TCH_POWER_STATUS`.
+set each board has its own 5 A fuse for two heaters, so no fuse sees more than
+about 96 W.
 
 ### 12. Report back
 

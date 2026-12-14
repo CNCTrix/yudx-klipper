@@ -247,10 +247,12 @@ is fitted. Full detail in
 
 Steps 4 to 8 of the twelve, with the exact clicks, files and commands.
 
-1. **Get the files.** Download the ZIP from
+1. **Get the files.** Download `yudx-klipper-0.1.5-test.zip` from the
+   [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.5-test),
+   the build under test. To follow the settings ahead of it, use
    `https://github.com/CNCTrix/yudx-klipper` (**Code → Download ZIP**; the
-   GitHub app does not show that button). The folder you need is
-   **`toolchanger/`** — that folder *is* the package.
+   GitHub app does not show that button) and read the banner at the top. The
+   folder you need is **`toolchanger/`** — that folder *is* the package.
 
 2. **Choose the MCU interface** with [mcu/README.md](mcu/README.md). Copy the
    matching `[mcu]` blocks into `00_config.cfg` (they replace the CAN blocks

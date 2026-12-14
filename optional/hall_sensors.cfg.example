@@ -6,7 +6,9 @@
 # acting on it needs custom gcode.
 #
 # To enable one dock sensor:
-#   1. Rename this file to .cfg and add an explicit [include ...]
+#   1. Copy it into your install folder (`toolchanger/` by default) as a .cfg
+#      file so the wildcard includes it, or add one explicit [include ...] line
+#      - not both
 #   2. Set variable_has_hall_sensor: True in that tool's _VARS_Tn
 #   3. Set the real pin below
 

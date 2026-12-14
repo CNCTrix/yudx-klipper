@@ -64,6 +64,9 @@ Macros defined by both:
 
 Include lines found in your config:
   none
+  -> add [include toolchanger/*.cfg] after removing clashes
+
+This is advisory only. Review each item before editing.
 ```
 
 Nothing is changed. Every item listed has to be resolved before the package is
@@ -84,8 +87,9 @@ This writes `Printer Config Converter/converted/` and, for each file:
   file those sections are in; the mainboard's own `[mcu]` is left alone, and
   commented-out pins are ignored;
 - any `[include …toolchanger…]` or `[include …generated…]` line is commented
-  out, and `[include toolchanger/*.cfg]` is added to `printer.cfg`; `--folder
-  NAME` changes the folder in that line, for a copy installed as `yudx/`;
+  out, and `[include toolchanger/*.cfg]` is added to `printer.cfg` unless that
+  exact line is already there and live; `--folder NAME` changes the name in that
+  line and in that check, for a copy installed as `yudx/`;
 - `CONVERSION_REPORT.txt` lists every change.
 
 What it cannot do: choose pins, MCU IDs, dock coordinates, nozzle offsets, wiper

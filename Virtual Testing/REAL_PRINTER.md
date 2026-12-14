@@ -103,7 +103,7 @@ height is not set", and that is the safety catch working.
 ## 6 — Run it
 
 ```bash
-~/klippy-env/bin/python scripts/test_klippy.py -d "$HOME/yudx-klipper/Virtual Testing/dict" "$HOME/yudx-klipper/Virtual Testing/real_host/yudx.test" -v
+~/klippy-env/bin/python ~/klipper/scripts/test_klippy.py -d "$HOME/yudx-klipper/Virtual Testing/dict" "$HOME/yudx-klipper/Virtual Testing/real_host/yudx.test" -v
 ```
 
 Success is `All 1 test cases passed`. On failure, copy the full output and

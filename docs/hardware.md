@@ -62,8 +62,9 @@ by nozzle contact. It provides Z homing, QGL / `Z_TILT_ADJUST` and
 closed with a pull-up, no inversion). The printer's own `[stepper_z]` needs
 `endstop_pin: probe:z_virtual_endstop`; `printer_snippet.cfg` has the lines.
 Calibrate with `PROBE_CALIBRATE`. One switch serves all eight nozzles because
-`Tn` applies its own offsets. The `#226` hall sensor detects a failed tool
-change; it is not a bed probe.
+`Tn` applies its own offsets. A `#226` hall sensor is optional and these macros
+do not act on it ([Interfaces](interfaces.md) lists what is implemented and what
+is not); it is not a bed probe.
 
 ## How the latch works, and why `min_extrude_temp` is 0
 
@@ -95,7 +96,7 @@ of which is wired into the active config:
 
 | Tool | Measures | Notes |
 |---|---|---|
-| [Axiscope](https://github.com/nic335/Axiscope) | XY (and Z with a switch) | Camera under the nozzle with a crosshair; captures T0, then computes each tool's offset. Needs Klipper Tool Changer, Moonraker, a camera. Conflicts with `probe_multi_axis` in `calibrate_offsets.cfg` — enable one. |
+| [Axiscope](https://github.com/nic335/Axiscope) | XY (and Z with a switch) | Camera under the nozzle with a crosshair; captures T0, then computes each tool's offset. Needs Klipper Tool Changer, Moonraker, a camera. Conflicts with `probe_multi_axis`, so enable one of the two hooks in `optional/calibration.cfg.example`. |
 | [Nudge](https://github.com/zruncho3d/nudge) | XY and Z | Low-cost printable contact probe; single-microstep XY, less precise in Z, so keep the Omron for Z. No electronics near the bed. |
 | [Sexball](https://stealthchanger.com/hardware/calibration_tools) | XYZ | Sexbolt derivative with an M5 ball; normally-open wiring, so the pin needs `!`. Use a bushing-style Z endstop. |
 

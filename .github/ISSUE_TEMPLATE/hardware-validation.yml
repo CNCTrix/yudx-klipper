@@ -38,14 +38,27 @@ body:
     validations:
       required: true
 
+  - type: dropdown
+    id: heater_board
+    attributes:
+      label: Heater board
+      description: What drives the eight hotends. It decides which fuse limit applies to you.
+      options:
+        - One Pulsar3D Hydra
+        - Four Mellow Fly Micro 4 boards
+        - My own board outputs
+        - Not sure
+    validations:
+      required: true
+
   - type: input
     id: hydra
     attributes:
       label: Hydra board revision
-      description: Printed on the board. "unknown" is a valid answer.
+      description: Printed on the board. "unknown" is a valid answer. Leave it empty if you use four Micro 4 boards or your own outputs.
       placeholder: Hydra rev 1.2
     validations:
-      required: true
+      required: false
 
   - type: dropdown
     id: toolhead

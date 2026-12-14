@@ -54,8 +54,10 @@ hotend cannot tell which tool ran out.
 
 The example defines eight `[filament_motion_sensor]` sections, enables only the
 mounted tool's after a change, disables the other seven so a parked spool cannot
-pause a print, and gives `_TCH_FILAMENT_RUNOUT` as a hook to override. Rename it
-to `.cfg`, add an explicit `[include ...]` to `printer.cfg`, and replace
+pause a print, and gives `_TCH_FILAMENT_RUNOUT` as a hook to override. Copy it
+into your install folder (`toolchanger/` by default) as a `.cfg` file so the
+wildcard includes it - one `[include ...]` line instead also works, not both -
+and replace
 `Hydra:SW1` … `Hydra:SW8` with real pins; with dock hall sensors, pick different
 ones. It starts with `pause_on_runout: False` so you can test the wiring; switch
 to `True` once the sensor triggers correctly.

@@ -1,6 +1,7 @@
 # Tier 3 — advanced calibration hooks. These need extra hardware or a custom
 # Klipper Python module; enable one only after that project is installed.
-# Rename to .cfg and add an explicit [include ...] to printer.cfg.
+# Copy it into your install folder (`toolchanger/` by default) as a .cfg file so
+# the wildcard includes it, or add one explicit [include ...] line - not both.
 #
 #   XY offset calibration : Nudge or Sexball contact probe, or Axiscope camera
 #   Z zero / bed mesh      : Omron D2F-01 nozzle-contact bed switch (see README)

@@ -43,6 +43,14 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - R161 dropped the third screen option: its panel is fixed to the first extruder, so it cannot
   select or heat T1 to T7. The display choice is KlipperScreen or HelixScreen, and a test fails if
   any page under `docs/` or `README.md` names that screen.
+- R162 fixed the documentation after a whole-package gap review: `docs/testers.md` now defines the
+  eight milestones the report form asks for (with the step mapping), the report form asks which
+  heater board and makes the Hydra revision optional, `README.md` Install points at the release zip
+  instead of `main`, the hall sensor is described once (not implemented) in `docs/hardware.md`, the
+  optional files give one enable instruction, the `TEST_DOCK` refusals are listed in the order the
+  code gives them, `Virtual Testing/README.md` and `REAL_PRINTER.md` cd to `~/klipper` before
+  `scripts/test_klippy.py`, `scenarios.py` states 46,080, and the standby-temperature and
+  `_TCH_POWER_STATUS` wordings match `02_setup.cfg`. Docs only; no settings and no tag moved.
 - Layout: `Printer Config Converter/`, `Virtual Testing/`, `conversion/`, `integrations/`,
   `board-sets/`, `wiring/`, `mcu/`, `optional/`, `toolchanger/`; `README.md` has the order table.
 - Eight-tool configs, 170 C idle staging, JIT preheat, Orca `TOOLS_ORDER`, Spoolman macros, per-tool
@@ -93,6 +101,16 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - Issues: #5 is closed as documented scope (2026-12-14) - the converter copies and comments out, it
   does not choose pins, docks, offsets, interface or firmware; #4 needs a screen report; #6 and #7
   wait for hardware reports.
+- R162 found four settings-level faults that a docs fix cannot close, so they wait for
+  `v0.1.6-test`: (a) the latch E-moves in `_TOOLCHANGER_DOCK_LOAD_TOOL` run after `G90`, and Klipper
+  starts with absolute E and `G90` does not change it, so on a slicer that sends `M82` a mid-print
+  change moves by the whole E value (fix: `G91` around each E move); (b) `_TCH_POST_DOCK_COOL` takes
+  the first `TOOLS_ORDER` entry for the mounted tool, so on a repeat visit it keeps the wrong docked
+  tool hot (fix: use `order_pos`); (c) `optional/tool_X.cfg.example` adds no `pa_t<n>`, so `SET_TOOL_PA`
+  on tool 8 fails on an unknown variable and its pressure advance is never applied; (d)
+  `optional/hall_sensors.cfg.example` defines no `[gcode_button toolhead_hall_sensor]`, which the
+  config check demands once `has_hall_sensor` is True. All four are source-level findings: none has
+  run on Klipper or a printer.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
   that would remove a motion section, and disables third-party macro packs such as Demon rather than
   merging them (R75).
@@ -139,6 +157,13 @@ The run needed three things a real printer does not: the donor's Moonraker plugi
 removed. None of them is a package fault; the printer keeps its own fork and its saved mesh.
 
 ## Exact next step
+
+The next action is a decision, not a page: the four settings faults above (a-d) belong in
+`v0.1.6-test`, cut from `main` with short notes and a new zip; no existing tag or zip moves. They
+stay out of `main` until that build is approved, because a settings change on `main` alone leaves
+the frozen zip behind a page that no longer describes it. (a) is the one that matters most: it
+would only show on a real print with an `M82` slicer, and OrcaSlicer sends `M83`, which is why the
+harness never saw it.
 
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
 `docs/testers.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and

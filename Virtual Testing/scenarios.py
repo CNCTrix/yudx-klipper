@@ -4,7 +4,7 @@
 `configure.py` reads nine answers that each change the finished copy: the
 heater layout, the carriage wiring, the tool count, the part-fan count, the
 mainboard table, the dock mounting, the build area, the motion, and the shape
-of the machine. A full cross product is 57,600 copies. That is more than
+of the machine. A full cross product is 46,080 copies. That is more than
 anyone can load, and most of the pairs cannot affect each other.
 
 So this module keeps every PAIR of answers instead: each value meets every

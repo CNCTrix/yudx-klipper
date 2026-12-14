@@ -97,6 +97,7 @@ for the other two. `make` prints a lot of text for about a minute.
 ```bash
 cd ~/yudx-klipper
 python "Virtual Testing/prepare.py"
+cd ~/klipper
 ~/klippy-env/bin/python scripts/test_klippy.py -d "$HOME/yudx-klipper/Virtual Testing/dict" "$HOME/yudx-klipper/Virtual Testing/yudx.test" -v
 ```
 

@@ -94,8 +94,8 @@ before heating anything.
 
 This stage decides whether the 5 A / ~120 W fuse claim is true on your machine.
 That figure is the shipped Hydra build: eight heater outputs on one fuse. A Micro
-4 build has one 5 A fuse per board, a Tool-Lite build one per board too, and each
-copy states its own limit in `_TCH_POWER_STATUS`. Do this stage before any motion.
+4 build has one 5 A fuse per board, so no fuse there carries more than two
+heaters, about 96 W. Do this stage before any motion.
 
 **2.1 One heater, timed.**
 
@@ -197,11 +197,12 @@ TEST_DOCK TOOL=0 DRY=1
 Expected: `TEST_DOCK T0 start=(…) push=(…) dry=1` then `done`, with the standoff
 `variable_dock_clearance` (50 mm) from the dock centre on the
 `variable_dock_direction` side; for the shipped row and `Y+`, start Y −50 and push
-Y +1. On a frame-mounted row the head goes to the saved dock height first, so a
-`dock height is not set` refusal is correct until `SET_DOCK_ROW Z=…` has run
-(`flying_gantry` has no Z move and no refusal). With the placeholder row
-(`variable_dock_origin` Y = 0) the standoff is off the bed, so `Move out of range`
-is correct until the real row is saved. Record both points and the Z used.
+Y +1. The refusals come in this order and none of them is a fault: until
+`SET_DOCK_ROW` has run at all, `TEST_DOCK: T0 dock is not calibrated`; with a row
+saved but no height, `T0 dock height is not set`; with the placeholder row
+(`variable_dock_origin` Y = 0) the standoff is off the bed, so the bounds check
+refuses with a message naming X, Y and the axis limits. `flying_gantry` gives
+neither Z refusal. Record both points and the Z used.
 
 **3.2 Real dock cycle, cold.**
 
@@ -280,7 +281,8 @@ arrival on a short pass is why the preheat lead time exists - increase `--lead`.
 **5.2 Pause and resume.** `PAUSE` mid-print, wait a minute, `RESUME`.
 
 Expected: `PAUSE` docks the mounted tool (ooze lands on its blocker) and drops the
-other used tools to `variable_idle_temp` (170 °C); `RESUME` picks the tool up,
+other used tools to their standby temperature - their own `standby_temp` when that
+is above 0, otherwise `variable_idle_temp` (170 °C); `RESUME` picks the tool up,
 purges 10 mm at its wiper, and returns to the paused position. Record the position
 error after resume (measure a mark on the print) and whether the purge happened.
 
@@ -318,7 +320,9 @@ reset must stay below that distance.
 
 Use the [hardware validation
 form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml)
-and give the step number of every result. It asks for the machine, the boards and
+and give the step number of every result, plus the milestone you reached (the
+mapping is on [For testers](testers.md#the-twelve-steps)). It asks for the
+machine, the boards and
 their bus, the host and Klipper version, the cartridge ratings, the build and the
 values you changed.
 

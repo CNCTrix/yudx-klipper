@@ -71,7 +71,7 @@ fan outputs (one PWM) has no such limit.
    that is a safety feature. `Hydra:...` pins come from Pulsar3D's
    `Hydra_example.cfg`: a known-good start, still check it against your board
    revision and wiring before power.
-3. **All hotends on the Hydra share one 5 A heater fuse (~120 W aggregate).**
+2. **All hotends on the Hydra share one 5 A heater fuse (~120 W aggregate).**
    Pulsar3D records a **700 W (29.2 A at 24 V)** development test of the PCB,
    which is **not a continuous rating** and exceeds the board's 20.5 A input
    limit. The 5 A time-delay fuse governs: brief overloads may pass, a
@@ -86,10 +86,10 @@ fan outputs (one PWM) has no such limit.
    at standby (170 °C) between passes. Do not raise `variable_max_watts` or heat
    outside the scheduler without confirming the 120 W figure with Pulsar3D.
    Never bypass or replace the factory fuse.
-4. The gear open/close is **E-moves** on the shared stepper, and those are
+3. The gear open/close is **E-moves** on the shared stepper, and those are
    mechanical, so every extruder ships with `min_extrude_temp: 0`: the latch
    works cold, and the JIT preheater keeps the incoming tool hot.
-5. Hall sensors / dock switches are **not implemented**. The placeholders are
+4. Hall sensors / dock switches are **not implemented**. The placeholders are
    commented out in `tool_N.cfg` and `optional/`, and the design prefers Omron
    D2F-01 switches for any future tool-presence detection.
 

@@ -47,7 +47,7 @@ Sources: Mellow's [FLY-Micro4 docs](https://mellow.klipper.cn/en/docs/category/f
 | Tool-Lite CAN, 19.2–36 W | 19.2–36.0 W | 0.80–1.50 A |
 | **Peak, all eight heaters at once** | **427.8–444.6 W** | **17.8–18.5 A** |
 
-`_TCH_POWER_STATUS` words the budget per board: one 5 A fuse holds two hotends.
+One 5 A fuse holds two hotends, so no fuse sees more than about 96 W.
 `_TCH_HEAT_TICK` ramps at most two heaters at once (about 96 W), so the peak never
 happens in normal use. All eight at once would be 16 A: a settings change in
 `_TCH_HEAT_STATE` (`max_watts`, `hard_watts`, `max_ramping`) for its own revision.
