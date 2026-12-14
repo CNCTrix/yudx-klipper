@@ -5,84 +5,29 @@ The machine itself comes from
 its CAD, STLs, bill of materials and assembly PDF. This page chooses only the
 Klipper side. [Where this package fits](upstream.md) shows how the two meet.
 
-Three choices decide the build. Answer them in this order, then the machine
-questions at the end. Nothing here chooses a brand: every board you already own
-fits, and the pins and IDs come from your own board.
-
-1. **What heats the eight hotends.**
-2. **What sits on the carriage.**
-3. **How each of those boards reaches the host: CAN or USB.**
-
-At the end you have one row of the nine, and one command.
-
-## 1. What heats the eight hotends
-
-| Way | Boards to flash | What you get | Read |
-|---|---|---|---|
-| **Your own outputs** | yours | your pins, filled from your own file | [MCU options](../mcu/README.md#your-own-heater-boards) |
-| **One Pulsar3D Hydra** (shipped and worked example) | one | eight heaters, thermistors, dock fans and LEDs on one board; one 5 A fuse for all eight (~120 W), so heat-ups stagger | [Wiring](../wiring/README.md) |
-| **Four Mellow Fly Micro 4 boards** | four | two hotends per board; one 5 A fuse per board (~100 W per pair), so each pair can heat together; 24 V dock fans | [Board set](../board-sets/mellow-micro4-x4/README.md) |
-
-The macros ask for `[extruderN]` and `[dock_fan_tN]`, never for a board, so
-nothing else in the package depends on this choice. On the command line it is
-`--heater-board hydra` (the default), `micro4`, or `own` with
-`--own-boards FILE`.
-
-## 2. What sits on the carriage
-
-Follow the YUDX extruder's stepper wires.
-
-| Answer | How to tell | Flag |
-|---|---|---|
-| **Nothing** | the wires run to the printer mainboard through the umbilical | `--toolhead-board none` |
-| **A CAN board** | they end at a small board wired CAN, such as the Mellow Fly Tool-Lite | `--toolhead-board can`, or `tool-lite` for Mellow's board |
-| **A USB board** | they end at a small board wired USB | `--toolhead-board usb` |
-
-The carriage board owns the shared extruder stepper, the two toolhead fans and
-the Z probe. With no board, those sit on the printer mainboard. Details:
-[the toolhead board](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none).
-
-## 3. How each board reaches the host
-
-The two boards choose their bus separately. An adapter is needed only where
-something uses CAN; one adapter serves the whole chain.
-
-| Board | CAN | USB |
-|---|---|---|
-| **One Hydra** | default; `can0` through a U2C or UTOC-1 | `--hydra-bus usb` |
-| **Four Micro 4** | default; one chain, one adapter | `--heater-bus usb`: four `/dev/serial/by-id/` paths through one USB hub |
-| **Your own heater boards** | `canbus_uuid:` in each block | `serial:` in each block |
-| **Carriage board** | `--toolhead-board can` or `tool-lite` | `--toolhead-board usb` |
-
-The hub for the four boards needs no supply of its own: each board runs from its
-24 V input and its own regulators, so the port carries data only. Any USB 2.0
-hub will do, and cables of about 1 m are far inside the 5 m limit.
+The three hardware choices are explained on the front page: [what heats the
+eight hotends](../README.md#1-what-heats-the-eight-hotends), [what sits on the
+carriage](../README.md#2-what-sits-on-the-carriage) and [how each board reaches
+the host](../README.md#3-how-each-board-reaches-the-host). This page covers what
+is left: the machine itself, the four build letters, and the command.
 
 ## The nine combinations
 
-Find your pair. The `--build` letters cover the Hydra rows only; the four-board
-and own rows are flags.
+Find your heater board and carriage answer in [the nine
+combinations](../README.md#the-nine-combinations). Each row gives the flags you
+type. Nothing else changes between the rows.
 
-| # | Heater board | Carriage board | What you type |
-|---|---|---|---|
-| 1 | your own outputs | nothing, direct umbilical | `--heater-board own --own-boards FILE --toolhead-board none` |
-| 2 | your own outputs | a CAN board | the same, with `--toolhead-board can` |
-| 3 | your own outputs | a USB board | the same, with `--toolhead-board usb` |
-| 4 | one Hydra | nothing, direct umbilical | `--build a` |
-| 5 | one Hydra | a CAN board | `--build b` (Hydra on CAN) or `--build c` (Hydra on USB) |
-| 6 | one Hydra | a USB board | `--build d` |
-| 7 | four Micro 4 | nothing, direct umbilical | `--heater-board micro4 --toolhead-board none` |
-| 8 | four Micro 4 | a CAN board | `--heater-board micro4 --toolhead-board can` |
-| 9 | four Micro 4 | a USB board | `--heater-board micro4 --toolhead-board usb` |
-
-Add `--heater-bus usb` to rows 7-9 to reach the host by USB instead of a CAN
-chain. It changes no other flag.
+Where each way is written down: your own boards in
+[MCU options](../mcu/README.md), the Hydra in [its board
+page](../board-sets/pulsar3d-hydra/README.md), the four Micro 4 boards in [their
+board set](../board-sets/mellow-micro4-x4/README.md), and the carriage in
+[Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none).
 
 ## The four builds
 
-The letters are the four common wiring combinations, as a shortcut. Any CAN
-board on the carriage does the job of B or C, and any USB board the job of D.
-`--list-builds` prints them.
+The four `--build` letters are shortcuts for the four common wiring combinations
+with a Hydra. Any CAN board on the carriage does the job of B or C, and any USB
+board the job of D. `--list-builds` prints them.
 
 | Build | Carriage board | Hydra | Adapter the buses need | Firmware builds |
 |---|---|---|---|---|
@@ -92,8 +37,7 @@ board on the carriage does the job of B or C, and any USB board the job of D.
 | **D. All USB** | a USB board | USB | none | mainboard, Hydra, that board |
 
 The wiring for each is in [Wiring and power](../wiring/README.md) as schemes A, B
-and C, with the pinouts, the fusing and the termination rules. Which firmware
-each board needs is in [Interfaces](interfaces.md#firmware-reminder).
+and C, with the pinouts, the fusing and the termination rules.
 
 ## The machine itself
 
@@ -241,13 +185,9 @@ python configure.py --from-config "Printer Config Converter/inspection/machine.j
 
 The first command writes `MACHINE_INVENTORY.txt`: kinematics, AB or four-motor
 XY, Z motors, dock style, exactly which sections the changer replaces, and
-anything that stops the job. If the folder also holds a bundle's `manifest.json`,
-the report starts with **From the machine generator (bundle handoff)**: the
-machine it describes, what the bundle covers, what this package adds, whether
-there is anything to remove, where the docks park, and what is still needed. The
-conversion is refused when it would remove a stepper with the stock toolhead
-board. Full page: [Start from the config you already
-have](bring-your-own-config.md).
+anything that stops the job. The conversion is refused when it would remove a
+stepper with the stock toolhead board. Full page: [Start from the config you
+already have](bring-your-own-config.md).
 
 ## If you have no printer.cfg yet
 

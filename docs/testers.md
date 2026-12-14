@@ -68,34 +68,33 @@ and what sits on the carriage. Find your row, then do the steps in order.
 | **one Pulsar3D Hydra** (shipped) | `--build a` | `--build b`, or `--build c` with the Hydra on USB | `--build d` |
 | **four Micro 4 boards** | `--heater-board micro4 --toolhead-board none` | `--heater-board micro4 --toolhead-board can` | `--heater-board micro4 --toolhead-board usb` |
 
-Where each one is written down: your own boards in
-[MCU options](../mcu/README.md), the Hydra in [Wiring](../wiring/README.md), the
-four Micro 4 boards in the [board set](../board-sets/mellow-micro4-x4/README.md),
-the carriage in
-[Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none). The
-machine questions — motion, size, docks — are in [Pick your build](start.md).
+Where each one is written down: [the Hydra](../board-sets/pulsar3d-hydra/README.md),
+[the four Micro 4 boards](../board-sets/mellow-micro4-x4/README.md), [your own
+boards](../mcu/README.md), and [the carriage
+board](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none). The machine
+questions — motion, size, docks — are in [Pick your build](start.md).
 
 The macros look for `[extruderN]` and `[dock_fan_tN]`, not for a board, so the
-steps do not change. Five things do:
+steps do not change. Pass your layout to `configure.py`, so it writes the right
+`[mcu]` blocks: `--heater-board micro4` writes the four rear boards and moves
+each tool's heater, thermistor and dock fan; `--heater-board own` writes nothing
+and stops at `mcu/`.
 
-- **Pass your layout to `configure.py`**, so it writes the right `[mcu]` blocks:
-  `--heater-board micro4` writes the four rear boards, drops the Hydra board and
-  its fan, and moves each tool's heater, thermistor and dock fan to its own
-  board. `--heater-board own` writes nothing and stops at `mcu/`.
-- **The four Micro 4 boards reach the host on CAN or USB.** CAN is one chain and
-  one adapter, the default. `--heater-bus usb` gives four
-  `/dev/serial/by-id/` paths through one USB hub. Any USB 2.0 hub will do: each
-  board runs from its 24 V input, so the port carries data only, and cables of
-  about 1 m are far inside the 5 m limit.
-- **Dock fans are 24 V fans** on the four-board set; the note about a 5 V fan and
-  a fan-voltage selector does not apply there.
+On the four-board set:
+
+- **CAN or USB.** CAN is one chain and one adapter, the default. Add
+  `--heater-bus usb` for four `/dev/serial/by-id/` paths, named `HOTEND_1_2` to
+  `HOTEND_7_8`, through one USB 2.0 hub. Each board runs from its 24 V input, so
+  the port carries data only, and cables of about 1 m are far inside the 5 m
+  limit.
+- **Dock fans are 24 V fans**, so the 5 V fan note does not apply.
 - **The probe stays on `^toolhead:gpio22`**, wired normally closed.
 - **One `[save_variables]`, one `[probe]`, one `[fan]`** — the package's, not the
-  old ones. The four-board set also replaces `[mcu Hydra]` and the dock LED
-  blocks.
+  old ones.
 
 Neither the four-board set nor the Tool-Lite has been loaded on hardware or
-flashed. Both load in virtual Klipper; the board set page has the commands.
+flashed. Both load in virtual Klipper; [the board
+set](../board-sets/mellow-micro4-x4/README.md) has the commands.
 
 ## What this package does not cover
 

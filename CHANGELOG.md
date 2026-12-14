@@ -22,6 +22,8 @@ actually downloads. Since R52 the tag is frozen for the test window.
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R163 | 2026-12-14 | this entry | Front page rebuilt around the two board choices: why the Hydra, four Micro 4 boards or your own heater outputs, and why direct wiring, a Fly Tool-Lite CAN board or a USB carriage board. Each heater way has one page under `board-sets/`, wiring is heater-independent, and the nine-combination table has one copy |
+| R162 | 2026-12-14 | `57ba3a0` | Documentation gaps from a whole-package review: the eight milestones, the report form's heater-board question, the release zip in the install steps, one hall-sensor statement and one enable instruction for the optional files |
 | R161 | 2026-12-14 | this entry | GuppyScreen is no longer offered: the display choice is KlipperScreen or HelixScreen, and no current page, test or link names GuppyScreen |
 | R160 | 2026-12-14 | this entry | Screen claims corrected from each screen's source: GuppyScreen has no tool selector (T0 only), KlipperScreen and GuppyScreen have no per-dock spool picker, and HelixScreen leaves the active spool to the macros because it sees SET_ACTIVE_SPOOL in every Tn template |
 | R159 | 2026-12-14 | this entry | The display is a choice (KlipperScreen, GuppyScreen, HelixScreen) with Spoolman as the one record, and HelixScreen does show the eight docks: its own source counts extruder heaters |
@@ -818,3 +820,54 @@ Verified: 190 unit tests pass (189 before). `CHANGELOG.md` and
 records what was true at the time.
 
 Not verified: no screen was run. What each screen shows is read from its source.
+
+## R162 — Documentation gaps from a whole-package review (`docs/`, `README.md`, the issue form, 2026-12-14)
+
+A read of every page against every other page and against the code found places
+where a tester could be sent the wrong way.
+
+- **`docs/testers.md`** defines the eight milestones that the report form asks
+  for, with the step mapping; step 3 no longer says the host setup installs
+  Katapult, and step 11 gives the per-board fuse figure.
+- **The report form** asks which heater board was used, and makes the Hydra
+  revision optional.
+- **`README.md`** Install points at the release zip, with the `main` ZIP as the
+  second route.
+- **`docs/hardware.md`** says once that the hall sensor is not implemented, in
+  the same words as the other pages, and names
+  `optional/calibration.cfg.example`.
+- **The optional files** give one enable instruction: copy into the install
+  folder, or one `[include]` line, not both.
+- **`scenarios.py`** states 46,080 cross-product cases, and the `TEST_DOCK`
+  refusals are listed in the order the code gives them.
+
+Verified: 190 unit tests passed, every link and anchor resolved, and CI ran green
+on the push. Docs only: no setting changed and no tag moved.
+
+## R163 — The front page chooses a board, and each heater way has one home (`README.md`, `docs/start.md`, `docs/testers.md`, `wiring/`, `board-sets/`, 2026-12-14)
+
+The repository had grown to the point where the same choice was explained on
+four pages, and a reader could not tell which page owned it.
+
+- **`README.md`** is rebuilt in the order a builder decides: what heats the
+  hotends, what sits on the carriage, how each board reaches the host. Each board
+  choice now has a "Choose it if" row with what it costs, so the Hydra, the four
+  Micro 4 boards, your own outputs, direct wiring, the Fly Tool-Lite and USB are
+  explained rather than listed.
+- **Each heater way has one page.** `board-sets/pulsar3d-hydra/README.md` is new:
+  pins, CAN header, 5 A heater fuse, USB and firmware. The Micro 4 page keeps its
+  own detail. `wiring/README.md` is now heater-independent: the three schemes,
+  the carriage board, the adapters, fusing, grounding and termination.
+- **One nine-combination table.** It lives on the front page; `docs/start.md`
+  links to it and keeps only the machine questions, the four build letters and
+  the command. `docs/testers.md` keeps its layout table and links to both board
+  pages instead of repeating their wiring.
+- **The reference list** is grouped by task: start, boards and wiring, install
+  and convert, test and calibrate.
+- **Tests:** the front page must still list nine rows, the pick page must point
+  at that table and not copy it, both heater pages must be linked, and the front
+  page must say why to choose each board.
+
+Verified: 193 unit tests pass (190 before), every link and anchor resolves.
+
+Not verified: no page was read in a browser, and nothing here ran on a printer.

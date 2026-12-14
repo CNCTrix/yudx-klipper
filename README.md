@@ -2,50 +2,93 @@
 
 The Klipper version of the YUDX tool changer. Upstream ships G-code for
 RepRapFirmware; this repository does the same job in Klipper, for the same eight
-tools, the same latch and the same docks ([how the two fit together](docs/upstream.md)).
+tools, the same latch and the same docks ([how the two fit
+together](docs/upstream.md)).
 
-Configuration for an eight-hotend YUDX tool changer on Klipper. Three choices
-decide what you build, and the macros work with every combination:
-
-1. **What heats the hotends.** Your own heater outputs, one Pulsar3D Hydra
-   (eight heaters, eight thermistors, eight dock fans and eight LEDs on one
-   board), or four Mellow Fly Micro 4 boards (two hotends each).
-2. **What sits on the carriage.** Nothing, so the YUDX extruder wires straight
-   to the printer mainboard; a CAN board such as the Mellow Fly Tool-Lite, which
-   fits the rear cavity; or a USB board.
-3. **How each board reaches the host.** CAN, through one USB-to-CAN adapter, or
-   USB. The heater board and the carriage board pick this separately.
-
-The nine heater-and-carriage combinations all build, and they keep the same
-macros, the same dock row and the same steps. The shipped files use a Hydra and a
-Fly Tool-Lite as the worked example; nothing asks for either one. Tool count,
-motion, dock placement, pins and IDs stay yours to set.
+Three choices decide what you build, and the macros work with every combination:
+what heats the eight hotends, what sits on the carriage, and how each board
+reaches the host. This page explains each choice, then gives the install order.
 
 > **Testers: the build under test is `v0.1.5-test`, not this `main` branch.**
 > Start at [For testers](docs/testers.md); the download is attached to the
 > [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.5-test),
-> and nothing in it has run on a printer yet. `v0.1.4-test`, `v0.1.3-test`,
-> `v0.1.2-test`, `v0.1.1-test` and `v0.1.0-test` stay where they are for anyone
-> already testing them.
+> and nothing in it has run on a printer yet. `v0.1.4-test` back to
+> `v0.1.0-test` stay where they are for anyone already testing them.
 
-## Start here
+## The three choices
 
-| If you are | Start at |
-|---|---|
-| new to Klipper, or have never used a terminal | [For testers](docs/testers.md) - the whole job in build order, click by click |
-| fitting this to a printer that already prints | [Start from your own config](docs/bring-your-own-config.md), then [Install](#install) |
-| building a new machine | [Pick your build](docs/start.md), then [Host and firmware](#host-and-firmware) |
-| building the changer itself, from a kit or from the open parts | [Where this package fits](docs/upstream.md), then [For testers](docs/testers.md) |
-| here for the settings only | [Install](#install) |
-| a tester on the release zip | [For testers](docs/testers.md#step-by-step), then [the runbook](docs/validation.md) |
+| Choice | Options | Detail |
+|---|---|---|
+| **What heats the eight hotends** | your own outputs, one Pulsar3D Hydra, four Mellow Fly Micro 4 boards | [below](#1-what-heats-the-eight-hotends) |
+| **What sits on the carriage** | nothing (direct wiring), a Fly Tool-Lite CAN board, a USB board | [below](#2-what-sits-on-the-carriage) |
+| **How each board reaches the host** | CAN, USB, or one of each | [below](#3-how-each-board-reaches-the-host) |
 
-The rest of this page is the same for everyone: what the package can build, what
-it owns, and the order to do the work in.
+Your mainboard, adapter and host are never picked from a list. Whatever you own
+is described by those three answers, and a `--printer` name is only a label on
+the build sheet.
+
+## 1. What heats the eight hotends
+
+You need eight heater outputs, eight thermistors and eight dock fans. There are
+three ways to get them.
+
+| Way | Choose it if | What it costs |
+|---|---|---|
+| **One Pulsar3D Hydra** (shipped example) | you want the fewest boards: one firmware build, one ID, eight dock LEDs, one bracket | one 5 A fuse feeds all eight heaters (about 120 W), so at most two heat at a time; one board failure stops all eight |
+| **Four Mellow Fly Micro 4 boards** | you want a 5 A fuse per pair of heaters (about 96 W per pair), a failed board to cost one pair, or four small boards fit your frame better | four boards to build, flash and record an ID for; 24 V dock fans; two dock LEDs chained on each board; four brackets |
+| **Your own outputs** | your printer already has the heater, thermistor and fan outputs to spare | no dock LEDs unless you add them; you write the pins |
+
+The macros ask for `[extruderN]` and `[dock_fan_tN]`, never for a board, so
+nothing else depends on this choice. On the command line it is
+`--heater-board hydra` (the default), `micro4`, or `own` with
+`--own-boards FILE`.
+
+Each way has its own page for pins, fuses and firmware:
+
+- [Pulsar3D Hydra](board-sets/pulsar3d-hydra/README.md) — one board, CAN header,
+  5 A heater fuse, dock LEDs.
+- [Four Mellow Fly Micro 4 boards](board-sets/mellow-micro4-x4/README.md) — two
+  hotends per board, pin map, power budget, CAN chain or USB hub, firmware.
+- [Your own heater boards](mcu/README.md#your-own-heater-boards) — the small JSON
+  file that names your boards and their pins.
+
+## 2. What sits on the carriage
+
+Follow the YUDX extruder's stepper wires. They either run down the umbilical to
+the printer mainboard, or end at a small board on the carriage.
+
+| Way | Choose it if | What it costs |
+|---|---|---|
+| **Direct wiring — nothing on the carriage** | you want the stock YUDX wiring, the fewest parts, and spare fan outputs on your mainboard | seven signals run down the umbilical and take seven mainboard pins; more wires in the drag chain |
+| **Mellow Fly Tool-Lite CAN** | you want one four-wire harness instead of seven wires, the probe and fans on the carriage, and mainboard pins left free | one more board to buy and flash, and a CAN adapter for the host |
+| **A USB board** | you want a carriage board without CAN, and the board's vendor ships USB firmware | one more board and one more USB cable in the drag chain; the Tool-Lite is not one of these, because it has CAN firmware only |
+
+The carriage board owns the shared extruder stepper, the two toolhead fans and
+the Z probe. With no board, those sit on the printer mainboard. The package calls
+a carriage board `[mcu toolhead]` and writes its pins with a `toolhead:` prefix.
+Details: [the toolhead board](wiring/README.md#the-toolhead-board-fly-tool-lite-or-none).
+
+## 3. How each board reaches the host
+
+The two boards choose their bus separately. An adapter is needed only where
+something uses CAN, and one adapter serves the whole chain.
+
+| Board | CAN | USB |
+|---|---|---|
+| **One Hydra** | one daisy chain and one adapter, default | `--hydra-bus usb`; the Hydra plugs into the host like any serial board |
+| **Four Micro 4** | one daisy chain and one adapter, default | `--heater-bus usb`: four `/dev/serial/by-id/` paths through one USB hub |
+| **Your own heater boards** | `canbus_uuid:` in each `[mcu]` block | `serial:` in each `[mcu]` block |
+| **Carriage board** | `--toolhead-board can` or `tool-lite` | `--toolhead-board usb` |
+| **Nothing on the carriage** | `--toolhead-board none` | the same |
+
+A USB-to-CAN adapter (BTT U2C or Mellow FLY-UTOC-1) is needed only when
+something on the bus uses CAN. On the four-board USB build, any USB 2.0 hub will
+do: each board runs from its 24 V input, so the port carries data only.
 
 ## The nine combinations
 
-Read the row that matches your hardware, then [Pick your build](docs/start.md)
-for the machine questions: motion, XY motors, build area and dock placement.
+Find your pair, then read [Pick your build](docs/start.md) for the machine
+questions: motion, XY motors, build area and dock placement.
 
 | # | Heater board | Carriage board | What you type |
 |---|---|---|---|
@@ -62,31 +105,20 @@ for the machine questions: motion, XY motors, build area and dock placement.
 The four Micro 4 boards may also reach the host on USB instead of a CAN chain:
 add `--heater-bus usb`. That changes no row above, only the four `[mcu]` blocks.
 
-## How each board reaches the host
-
-| Board | CAN | USB |
-|---|---|---|
-| **One Hydra** | one daisy chain and one adapter, default | `--hydra-bus usb`; the Hydra plugs into the host like any serial board |
-| **Four Micro 4** | one daisy chain and one adapter, default; no board runs bridge firmware | `--heater-bus usb`: four `/dev/serial/by-id/` paths through one USB hub, with Mellow's USB firmware on each board |
-| **Your own heater boards** | `canbus_uuid:` in each `[mcu]` block | `serial:` in each `[mcu]` block |
-| **Carriage board** | `--toolhead-board can` or `tool-lite` | `--toolhead-board usb` |
-| **Nothing on the carriage** | `--toolhead-board none`; mainboard pins for the shared extruder, probe and fans | the same |
-
-A USB-to-CAN adapter (BTT U2C or Mellow FLY-UTOC-1) is needed only when
-something on the bus uses CAN. One adapter serves the whole chain.
-
 ## What changes with each choice
 
-The macros ask for `[extruderN]` and `[dock_fan_tN]`, never for a board. These
-are the parts the choice moves:
+These are the parts the three answers move:
 
 | | One Hydra | Four Micro 4 | Your own outputs |
 |---|---|---|---|
 | Heater, thermistor, dock fan | all on the Hydra | two tools on each board | on your boards |
-| Heater fuse | one 5 A fuse for all eight, about 120 W, so heat-ups stagger | one 5 A fuse per board, about 100 W per pair | yours |
+| Heater fuse | one 5 A fuse for all eight, about 120 W, so heat-ups stagger | one 5 A fuse per board, about 96 W per pair | yours |
 | Dock LEDs | eight outputs on the Hydra | chained pixels, two per board | none until you add them |
 | Firmware builds | one | four | yours |
 | Shipped pins | written for the Hydra | written by `configure.py` | from your JSON file |
+
+Nothing else changes: the same `toolchanger/` files, macros, dock row and offsets
+apply to all nine combinations.
 
 ## Components
 
@@ -99,56 +131,41 @@ are the parts the choice moves:
 | **USB-to-CAN adapter — only if you use CAN** (BTT U2C or Mellow FLY-UTOC-1) | USB to the host, CAN to the boards | the bus itself |
 
 The **host** is the computer running Klipper, not a printer mainboard and not an
-MCU. The **carriage board is optional**: the stock YUDX wires the toolhead
-straight to the mainboard, and a board replaces those wires with one bus
-connection. The package calls it `[mcu toolhead]` and writes its pins with a
-`toolhead:` prefix. See [mcu/](mcu/README.md) for the direct-umbilical option.
-Every revision is recorded in [CHANGELOG.md](CHANGELOG.md).
+MCU. Every revision is recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## Status
 
 **This package has not been run on a physical printer yet.** It is published for
 testing, and real machine results are what it needs most.
 
-What is verified today: the config loads and every macro body compiles in a
-virtual Klipper harness ([Virtual Testing/](Virtual%20Testing/README.md)) on
-eight machine shapes — AB or AWD XY, gantry or fixed, each leveling section
-Klipper offers — all nine heater-and-carriage combinations build, the setup and
-post-processing scripts have unit tests, and CI runs the harness on every push.
-What is **not** verified: heating and PID, the heater budget (5 A / ~120 W on the
-shipped Hydra, one fuse per board on the four-board set), CAN discovery and
-wiring, a USB hub carrying four boards, dock alignment, the latch, nozzle
-offsets, tool-change timing and the print flow. Those are tracked in
+Verified today: the config loads and every macro body compiles in a virtual
+Klipper harness ([Virtual Testing/](Virtual%20Testing/README.md)) on eight machine
+shapes — AB or AWD XY, gantry or fixed, each leveling section Klipper offers. All
+nine heater-and-carriage combinations build, the setup and post-processing
+scripts have unit tests, and CI runs the harness on every push.
+
+Not verified: heating and PID, the heater budget, CAN discovery and wiring, a USB
+hub carrying four boards, dock alignment, the latch, nozzle offsets, tool-change
+timing and the print flow. Those are tracked in
 [issues #4-#7](https://github.com/CNCTrix/yudx-klipper/issues).
 
-**Scope:** the changer is designed as a conversion for a **Voron 2.4** and a
-**Voron Trident** (see [where this package fits](docs/upstream.md)). The Klipper
-side here also runs a CoreXY with two XY motors (AB) or four (AWD), and Monolith is
-the CoreXY variant of the same job. Cartesian, CoreXZ and delta machines are not
-adapted — the intake refuses one and says why.
+**Scope:** the changer is a conversion for a **Voron 2.4** and a **Voron
+Trident** (see [where this package fits](docs/upstream.md)). The Klipper side also
+runs a CoreXY with two XY motors (AB) or four (AWD), and Monolith is the CoreXY
+variant of the same job. Cartesian, CoreXZ and delta machines are not adapted —
+the intake refuses one and says why.
 
-Klipper version: developed against Klipper master. The harness here used commit
-`e6c3e65` (2026-11-27); CI pins that same commit, so a Klipper master push
-cannot change what the gate tests, and a weekly job runs the gate against master
-to catch upstream breakage; it opens an issue when a run fails and closes it when
-a green run follows. No minimum version has been established, so if a macro fails
-in a way this package does not explain, include the output of
-`cd ~/klipper && git describe --tags --always` in the report.
-
-Testing on a machine? Work through [docs/first-change.md](docs/first-change.md)
-and then [docs/validation.md](docs/validation.md) in order, and report what
-happened with the [hardware validation
-form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml).
-On the four-board set on USB? Step 1.1b of the runbook is yours. Never used a
-terminal? [For testers](docs/testers.md) walks the whole job in the order you do
-it — assemble, wire, flash, install, set the docks, check the values that vary,
-first tool change, measure — click by click.
+Klipper version: developed against Klipper master. The harness used commit
+`e6c3e65` (2026-11-27); CI pins that commit, and a weekly job runs the gate
+against master to catch upstream breakage. No minimum version has been
+established, so if a macro fails in a way this package does not explain, include
+the output of `cd ~/klipper && git describe --tags --always` in the report.
 
 ## Order of operations
 
 Do these in order. Each step links to the page that explains it, and these are
-the same twelve steps as [For testers](docs/testers.md), which writes each one
-out with what to type and what to expect.
+the same twelve steps as [For testers](docs/testers.md), which writes each one out
+with what to type and what to expect.
 
 Before step 1, three things:
 
@@ -183,8 +200,6 @@ The two preparation folders are separate on purpose: **Printer Config
 Converter** drafts a config from a printer that already works, and **Virtual
 Testing** proves the draft loads before you touch hardware.
 
-## Before you start
-
 ### Back up first
 
 Do this while the printer is idle, before editing anything:
@@ -199,31 +214,17 @@ scp <user>@<host>:~/yudx-backup/printer-backup-*.tar.gz .
 `~/printer_data` holds `printer.cfg`, `moonraker.conf`, `variables.cfg` (dock
 positions, offsets, Z trims, pressure advance, current tool) and the Moonraker
 databases; leave out `printer_data/gcodes` if it is large. For an SD-card or eMMC
-host, also make a full image copy — it is the only way back from a corrupted
-filesystem or a bad flash. Back up the OrcaSlicer profiles too, since the
+host, also make a full image copy. Back up the OrcaSlicer profiles too, since the
 `START_PRINT` line and post-processor change them.
 
-### Which starting point you are in
+### New build, or a printer you already have
 
-[Pick your build](docs/start.md) starts from your machine, not from a list of
-products. The answers come off the hardware in front of you: what heats the
-hotends, what sits on the carriage, how each board reaches the host, what motion
-the gantry uses, where the docks park. Your mainboard, adapter and host are never
-picked from a list — whatever you own is described by those answers, and a
-`--printer` name is only a label on the sheet. It ends in one command, and that
-command writes a `BUILD_SHEET.txt` beside the configs with the machine it settled
-on, the placeholders still open and the order to install them.
-
-The two installation paths are:
-
-- **Fresh hardware** → write the host image (below), then do steps 9-12.
-- **Existing working printer** → skip the host image and step 5 unless you are
-  changing the CAN/USB interface. Do **not** reflash MCUs that already match.
-
-When installing over a working printer, merge rather than replace: add the
-include line, delete the conflicting sections (`check_conflicts.py` lists them),
-and keep your motion, bed, endstop and probe settings. **Preserve
-`variables.cfg`** — it holds every saved position.
+- **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then do steps 9-12.
+- **Existing working printer** → merge rather than replace: add the include line,
+  delete the conflicting sections (`check_conflicts.py` lists them), and keep your
+  motion, bed, endstop and probe settings. **Preserve `variables.cfg`** — it holds
+  every saved position. [Converting an existing
+  printer](conversion/README.md) has the procedure.
 
 ## Host and firmware
 
@@ -235,29 +236,28 @@ and keep your motion, bed, endstop and probe settings. **Preserve
 | Linux PC | Ubuntu/Debian, then [KIAUH](https://github.com/th33xitus/kiauh) |
 
 Each MCU is built on the host with `make menuconfig && make` for one interface
-only — changing CAN/USB later means reflashing. USB/DFU boards use
+only — changing CAN to USB later means reflashing. USB/DFU boards use
 `make flash FLASH_DEVICE=/dev/serial/by-id/...`; SD-card boards take
 `out/klipper.bin` as `firmware.bin`; CAN boards get
 [Katapult](https://github.com/Arksine/katapult) first. Count the boards you will
 flash: one mainboard, one or four heater boards, and a carriage board only if one
-is fitted. Full detail in
-[docs/interfaces.md](docs/interfaces.md#firmware-reminder).
+is fitted. [MCU interfaces](docs/interfaces.md#firmware-reminder) has the
+per-board settings.
 
 ## Install
 
-Steps 4 to 8 of the twelve, with the exact clicks, files and commands.
+Steps 4 to 8 of the twelve, with the exact files and commands.
 
 1. **Get the files.** Download `yudx-klipper-0.1.5-test.zip` from the
    [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.5-test),
    the build under test. To follow the settings ahead of it, use
-   `https://github.com/CNCTrix/yudx-klipper` (**Code → Download ZIP**; the
-   GitHub app does not show that button) and read the banner at the top. The
-   folder you need is **`toolchanger/`** — that folder *is* the package.
+   `https://github.com/CNCTrix/yudx-klipper` (**Code → Download ZIP**; the GitHub
+   app does not show that button) and read the banner at the top. The folder you
+   need is **`toolchanger/`** — that folder *is* the package.
 
 2. **Choose the MCU interface** with [mcu/README.md](mcu/README.md). Copy the
-   matching `[mcu]` blocks into `00_config.cfg` (they replace the CAN blocks
-   shipped there), or delete `[mcu toolhead]` for a direct umbilical. Wiring:
-   [wiring/README.md](wiring/README.md).
+   matching `[mcu]` blocks into `00_config.cfg`, or delete `[mcu toolhead]` for a
+   direct umbilical. Wiring: [wiring/README.md](wiring/README.md).
 
 3. **Record the MCU IDs** before editing any config:
 
@@ -266,15 +266,9 @@ Steps 4 to 8 of the twelve, with the exact clicks, files and commands.
    ls /dev/serial/by-id/                                            # USB
    ```
 
-   Run each command with one board plugged in, then again with the other, so you
+   Run each command with one board plugged in, then again with the next, so you
    know which ID belongs to which board. Copy the **full** USB path — never
    `/dev/ttyUSB0`, which moves between reboots.
-
-   ```text
-   Heater board(s)  CAN UUID: ____________________   USB path: ____________________
-   Toolhead         CAN UUID: ____________________   USB path: ____________________
-   Mainboard        USB path: ____________________
-   ```
 
 4. **Build the folder.** Either copy `toolchanger/` into
    `~/printer_data/config/`, next to `printer.cfg`, or let the installer write a
@@ -297,9 +291,9 @@ Steps 4 to 8 of the twelve, with the exact clicks, files and commands.
 
    The shape comes from `--kinematics`, `--xy-drive`, `--size` and
    `--dock-style`; `--printer "Name"` only labels the sheet. It lists any
-   placeholder you have not supplied and exits non-zero while one remains, so it
-   can run in a script, and it writes `BUILD_SHEET.txt` next to the configs —
-   machine, open placeholders, install order — for the steps below.
+   placeholder you have not supplied and exits non-zero while one remains. It
+   writes `BUILD_SHEET.txt` next to the configs: machine, open placeholders and
+   install order.
 
 5. **Add the include** from `printer_snippet.cfg` to `printer.cfg`. The only
    active line is:
@@ -309,21 +303,19 @@ Steps 4 to 8 of the twelve, with the exact clicks, files and commands.
    ```
 
    Keep exactly one `[save_variables]`: yours (delete the block in
-   `00_config.cfg`) or ours (delete yours). Converting an existing printer?
-   Follow [`conversion/`](conversion/README.md).
+   `00_config.cfg`) or ours (delete yours).
 
 6. **Replace every placeholder.** Search `toolchanger/` for `__` and fill each
    `__...__` token from step 3 (skip this if `configure.py` reported none left).
    They are invalid on purpose, so Klipper will not boot until they are all real.
 
 7. **Set the machine-specific numbers.** Jog the carriage into dock 1 by hand,
-   then save the dock row once with `SET_DOCK_ROW X=… Y=… [Z=…] [PITCH=…]` (T0's
-   dock centre, the dock height, and the measured spacing). Docks on the flying
-   gantry need no Z (`variable_dock_mount: 'flying_gantry'`); frame-mounted
-   docks do — see
-   [where the docks can go](docs/hardware.md#where-the-docks-can-go). Then set
-   nozzle offsets per tool with `SAVE_TOOL_OFFSET`, tune PID, calibrate the
-   shared extruder's `rotation_distance`
+   then save the dock row once with `SET_DOCK_ROW X=… Y=… [Z=…] [PITCH=…]`.
+   Docks on the flying gantry need no Z (`variable_dock_mount: 'flying_gantry'`);
+   frame-mounted docks do — see [where the docks can
+   go](docs/hardware.md#where-the-docks-can-go). Then set nozzle offsets per tool
+   with `SAVE_TOOL_OFFSET`, tune PID, calibrate the shared extruder's
+   `rotation_distance`
    ([procedure](docs/hardware.md#extruder-calibration--rotation_distance)), and
    set wipers with `SET_WIPE_POS TOOL=n X=… Y=…`. In the printer's own
    `[stepper_z]`, set `endstop_pin: probe:z_virtual_endstop` (see
@@ -337,11 +329,11 @@ Steps 4 to 8 of the twelve, with the exact clicks, files and commands.
    every `Toolchanger: Error:` line before moving anything.
 
 10. **Commission at low speed.** Dock alignment, `TEST_DOCK`, `TOOL_ALIGN_*`,
-    nozzle offsets and Z trims all work with a cold hotend — the latch E-moves
-    are mechanical. Run `TEST_DOCK TOOL=0 DRY=1`, then `CHANGE_TOOL TOOL=1` while
-    supervising, then a short print. Run `_TCH_POWER_STATUS` with the used tools
-    at target and check the total against the budget: 120 W on the shipped Hydra,
-    one fuse per board on the four-board set.
+    nozzle offsets and Z trims work with a cold hotend. Run
+    `TEST_DOCK TOOL=0 DRY=1`, then `CHANGE_TOOL TOOL=1` while supervising, then a
+    short print. Run `_TCH_POWER_STATUS` with the used tools at target and check
+    the total against the budget: 120 W on the shipped Hydra, one fuse per pair on
+    the four-board set.
 
 Files in `mcu/` and `optional/` are examples and are not installed as-is — see
 [docs/files.md](docs/files.md) for what each one is.
@@ -389,22 +381,39 @@ installer is optional: the package also works by hand.
 
 ## Reference guides
 
+**Start**
+
+- [Pick your build](docs/start.md) — the machine questions, the four build letters and every flag.
 - [Where this package fits](docs/upstream.md) — the machine upstream and the Klipper side here, the two ways to get the hardware, the mechanism in five numbers, and the map from upstream's example names to these settings.
-- [Glossary of names](docs/glossary.md) — every board, section, file, command and setting this package names, what the real item is and what it does.
-- [Pick your build](docs/start.md) — the machine questions, the four build letters, the nine combinations and every flag.
-- [What arrives](docs/parts.md) — the boards each way needs, what to inspect before you build, what no box contains, and the table to fill with UUIDs.
-- [Wiring and power](wiring/README.md) — the three schemes, pinouts, fusing, grounding and termination.
+- [Glossary of names](docs/glossary.md) — every board, section, file, command and setting this package names.
+
+**Boards, wiring and firmware**
+
+- [Pulsar3D Hydra](board-sets/pulsar3d-hydra/README.md) — one board for eight hotends: pins, CAN header, 5 A fuse, firmware.
+- [Four Mellow Fly Micro 4 boards](board-sets/mellow-micro4-x4/README.md) — four boards, two hotends each: pin map, power budget, USB option, firmware.
 - [MCU interfaces and firmware](docs/interfaces.md) — CAN, USB, mixed and direct, firmware reminders, safety notes.
-- [Host setup](docs/host-setup.md) — install Katapult, bring `can0` up at 1 Mbit/s, set up the U2C or UTOC-1, and count the nodes before you flash.
-- [Alternative rear board set: 4 × Mellow Fly Micro 4](board-sets/mellow-micro4-x4/README.md) — four boards, two hotends each, with its own pin map, power budget, USB option and firmware build.
-- [Recovery](docs/recovery.md) — a board that stops answering, a board with no Katapult, a replaced board, and a lost config.
+- [MCU options](mcu/README.md) — the `[mcu]` blocks, your own heater boards, how to find IDs.
+- [Wiring and power](wiring/README.md) — the three schemes, the toolhead board, adapters, fusing, grounding and termination.
+- [Host setup](docs/host-setup.md) — install Katapult, bring `can0` up at 1 Mbit/s, set up the adapter.
+- [What arrives](docs/parts.md) — the boards each way needs, what to inspect, and the table to fill with IDs.
+- [Recovery](docs/recovery.md) — a board that stops answering, a board with no Katapult, a replaced board, a lost config.
+
+**Install and convert**
+
 - [Files and installation](docs/files.md) — file tree, where files go, disabling features.
-- [Start from your own config](docs/bring-your-own-config.md) — read any `printer.cfg` (prebuilt, kit or custom), see what the changer adds or replaces, and build from that.
+- [Start from your own config](docs/bring-your-own-config.md) — read any `printer.cfg`, see what the changer adds or replaces, and build from that.
+- [Converting an existing printer](conversion/README.md) — the generic procedure and two worked examples.
+- [The converter](Printer%20Config%20Converter/README.md) — prepare a converted copy of an existing config.
+
+**Test, calibrate and print**
+
+- [For testers](docs/testers.md) — wiring, firmware, install and first test in build order, click by click.
+- [Per-printer verification](docs/verify.md) — values to check before first power-on.
+- [First tool change](docs/first-change.md) — the cold, one-dock-at-a-time checklist.
+- [Hardware validation runbook](docs/validation.md) — the power-on-to-endurance sequence for issue #7.
+- [Hardware, wiring and calibration](docs/hardware.md) — fans, power distribution, Z probe, nozzle offsets, extruder calibration.
 - [Macro reference](docs/macros.md) — setup, commissioning and daily-use macros.
 - [Print flow, slicer and Spoolman](docs/printing.md) — `START_PRINT`, OrcaSlicer `TOOLS_ORDER`, Spoolman.
-- [Hardware, wiring and calibration](docs/hardware.md) — fans, power distribution, Z probe, nozzle offsets, extruder calibration.
-- [Per-printer verification](docs/verify.md) — values to check before first power-on.
-- [First tool change](docs/first-change.md) — the cold, one-dock-at-a-time checklist for a new machine.
-- [For testers](docs/testers.md) — wiring, firmware, install and first test in build order, click by click, for someone who has never used a terminal.
-- [Hardware validation runbook](docs/validation.md) — the power-on-to-endurance sequence for issue #7, with the expected reading at every step.
+- [Virtual Testing](Virtual%20Testing/README.md) — prove the config loads without hardware.
+- [Integrations](integrations/README.md) — optional KAMP, mesh and filament sensors.
 - [References and acknowledgements](docs/references.md) — upstream projects and licences.

@@ -43,6 +43,15 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - R161 dropped the third screen option: its panel is fixed to the first extruder, so it cannot
   select or heat T1 to T7. The display choice is KlipperScreen or HelixScreen, and a test fails if
   any page under `docs/` or `README.md` names that screen.
+- R163 rebuilt the front page around the two board choices: `README.md` now says
+  why to pick the Hydra, four Micro 4 boards or your own outputs, and why to pick
+direct wiring, a Fly Tool-Lite CAN board or a USB carriage board. Each heater way
+  has one home under `board-sets/`: the new `pulsar3d-hydra/README.md` and the
+  existing `mellow-micro4-x4/README.md`, and `wiring/README.md` is now
+  heater-independent. The nine-combination table has one copy (the front page),
+  and `docs/start.md` links to it; `docs/testers.md` keeps its layout table and
+  links to the two board pages. Docs and tests only; no setting changed and no tag
+  moved.
 - R162 fixed the documentation after a whole-package gap review: `docs/testers.md` now defines the
   eight milestones the report form asks for (with the step mapping), the report form asks which
   heater board and makes the Hydra revision optional, `README.md` Install points at the release zip
@@ -52,7 +61,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `scripts/test_klippy.py`, `scenarios.py` states 46,080, and the standby-temperature and
   `_TCH_POWER_STATUS` wordings match `02_setup.cfg`. Docs only; no settings and no tag moved.
 - Layout: `Printer Config Converter/`, `Virtual Testing/`, `conversion/`, `integrations/`,
-  `board-sets/`, `wiring/`, `mcu/`, `optional/`, `toolchanger/`; `README.md` has the order table.
+  `board-sets/` (one folder per heater way: `pulsar3d-hydra/`, `mellow-micro4-x4/`),
+  `wiring/`, `mcu/`, `optional/`, `toolchanger/`; `README.md` has the order table.
 - Eight-tool configs, 170 C idle staging, JIT preheat, Orca `TOOLS_ORDER`, Spoolman macros, per-tool
   pressure advance, per-tool dock LED colour (`SET_TOOL_LED ... SAVE=1`, `W=` where the copy is RGBW).
 - `configure.py` writes one `[mcu]` per board and reaches "No placeholders left"; `--printer` is a
@@ -80,9 +90,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   fails the suite if a remote `uses:` line names a tag - in any workflow or `action.yml` in the tree.
 - The gate builds Klipper at `e6c3e65` (2026-11-27), fetched by SHA. `klipper-drift.yml` runs the
   same gate against master every Monday and keeps one tracking issue open while it fails.
-- 190 unit tests pass, fourteen of them in `Virtual Testing/tests/test_docs.py`, which fails if a page
-  stops naming a heater or carriage choice, if a link breaks, or if the flag table and `--help`
-  disagree (R154).
+- 193 unit tests pass, seventeen of them in `Virtual Testing/tests/test_docs.py`, which fails if a page
+  stops naming a heater or carriage choice, if a link breaks, if the front page stops saying why to
+  pick each board, or if the flag table and `--help` disagree (R154, R163).
 - The push of `57ba3a0` (R162) ran green on 2026-12-14 (run 49418697022): one job, `test-klippy`.
   The 190 tests also pass in this checkout before the push.
 

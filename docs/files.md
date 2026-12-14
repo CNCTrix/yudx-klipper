@@ -29,7 +29,9 @@ yudx-klipper/
 │   ├── own-example.json      your own heater boards, for --heater-board own
 │   └── canbus / usb / mixed / direct .cfg.example
 ├── machines/boards.json      mainboard pin tables, for --mainboard
-├── board-sets/               ← alternative rear board layouts, one folder each
+├── board-sets/               ← one folder per heater way
+│   ├── pulsar3d-hydra/       the shipped example: one board for eight hotends
+│   │   └── README.md         pins, CAN header, 5 A fuse, USB, firmware, checks
 │   └── mellow-micro4-x4/     four Micro 4 boards in place of the one Hydra
 │       ├── README.md         pin map, power budget, CAN/USB chain, firmware, checks
 │       ├── 00_boards.cfg.example  the four [mcu] blocks

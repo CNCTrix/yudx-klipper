@@ -29,7 +29,7 @@ works on any of them.
 
 | Choice | Options | Written down in |
 |---|---|---|
-| **What heats the hotends** | your own outputs, one Pulsar3D Hydra (the shipped example), or four Mellow Fly Micro 4 boards | [board-sets/](../board-sets/mellow-micro4-x4/README.md) |
+| **What heats the hotends** | your own outputs, one Pulsar3D Hydra (the shipped example), or four Mellow Fly Micro 4 boards | [the Hydra](../board-sets/pulsar3d-hydra/README.md) or [four Micro 4](../board-sets/mellow-micro4-x4/README.md) |
 | **What sits on the carriage** | a Mellow Fly Tool-Lite CAN (the KF version is the same board with screw terminals), or nothing | [wiring/README.md](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none) |
 
 The seven changer pins on that board are `gpio22` (probe), `gpio13` (part fan),

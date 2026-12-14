@@ -82,14 +82,33 @@ def combination_rows(page, heading):
 
 
 class TheTablesAgree(unittest.TestCase):
-    def test_both_pages_list_the_same_nine_combinations(self):
+    def test_the_front_page_lists_nine_combinations(self):
         front = combination_rows("README.md", "## The nine combinations")
-        pick = combination_rows("docs/start.md", "## The nine combinations")
         self.assertEqual(len(front), 9, "the front page does not have nine rows")
-        self.assertEqual(len(pick), 9, "the pick-your-build page does not have nine rows")
-        for number in sorted(front):
-            self.assertEqual(front[number].replace("`", ""), pick.get(number, "").replace("`", ""),
-                             "row {} differs between the pages".format(number))
+
+    def test_the_pick_page_points_at_the_one_table(self):
+        """One table, one home. A second copy is what drifted before."""
+        text = read("docs/start.md")
+        self.assertIn("README.md#the-nine-combinations", text,
+                      "docs/start.md does not point at the front-page table")
+        self.assertNotIn("| # | Heater board |", text,
+                         "docs/start.md keeps a second copy of the nine rows")
+
+    def test_both_heater_pages_are_linked_from_the_choice_pages(self):
+        for page in ("README.md", "docs/start.md"):
+            text = read(page)
+            for name in ("board-sets/pulsar3d-hydra/README.md",
+                         "board-sets/mellow-micro4-x4/README.md"):
+                self.assertIn(name, text, "{} does not link {}".format(page, name))
+
+    def test_the_front_page_says_why_for_the_two_board_choices(self):
+        """A reader must be able to choose a board, not just see a list."""
+        page = read("README.md")
+        for heading in ("## 1. What heats the eight hotends",
+                        "## 2. What sits on the carriage"):
+            section = page.split(heading)[1].split("\n## ")[0]
+            self.assertIn("Choose it if", section,
+                          "{} has no reason to choose each option".format(heading))
 
     def test_the_two_pages_number_their_steps_the_same(self):
         front = re.findall(r"^\| (\d+) \| ", read("README.md").split("## Order of operations")[1], re.M)

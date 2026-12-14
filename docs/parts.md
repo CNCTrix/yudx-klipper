@@ -41,8 +41,10 @@ Yours to supply; no page can measure them for you:
 
 - **A bracket for the four Micro 4 boards.** The upstream STLs are drawn for the
   stock electronics, so this is a part you design or print.
-- **Wire, crimps, ferrules, connectors, fuses and the 24 V supply.** The board
-  pages give the gauge, the fuse rating and the current for each branch.
+- **Wire, crimps, ferrules, connectors, fuses and the 24 V supply.** [The Hydra
+  page](../board-sets/pulsar3d-hydra/README.md) and [the Micro 4
+  page](../board-sets/mellow-micro4-x4/README.md) give the gauge, the fuse rating
+  and the current for each branch.
 - **A USB hub, only for four Micro 4 boards on USB.** Any 4-port USB 2.0 hub
   works, with or without its own 5 V supply: each board runs from its 24 V input
   and makes its own 5 V, so the port carries data only. Plus one USB-A to USB-C
