@@ -74,6 +74,30 @@ class EveryChoiceIsNamed(unittest.TestCase):
         self.assertEqual(sorted(listed - real), [], "README.md names a flag that does not exist")
 
 
+def combination_rows(page, heading):
+    """The nine flag strings in a page's combination table."""
+    section = read(page).split(heading)[1].split("\n## ")[0]
+    rows = re.findall(r"^\| (\d) \| [^|]+ \| [^|]+ \| ([^|]+) \|$", section, re.M)
+    return {number: flags.strip() for number, flags in rows}
+
+
+class TheTablesAgree(unittest.TestCase):
+    def test_both_pages_list_the_same_nine_combinations(self):
+        front = combination_rows("README.md", "## The nine combinations")
+        pick = combination_rows("docs/start.md", "## The nine combinations")
+        self.assertEqual(len(front), 9, "the front page does not have nine rows")
+        self.assertEqual(len(pick), 9, "the pick-your-build page does not have nine rows")
+        for number in sorted(front):
+            self.assertEqual(front[number].replace("`", ""), pick.get(number, "").replace("`", ""),
+                             "row {} differs between the pages".format(number))
+
+    def test_the_two_pages_number_their_steps_the_same(self):
+        front = re.findall(r"^\| (\d+) \| ", read("README.md").split("## Order of operations")[1], re.M)
+        tester = re.findall(r"^### (\d+)\. ", read("docs/testers.md"), re.M)
+        self.assertEqual(front, [str(n) for n in range(1, 13)], "the order table is not steps 1-12")
+        self.assertEqual(tester, [str(n) for n in range(1, 13)], "the tester page is not steps 1-12")
+
+
 class LinksResolve(unittest.TestCase):
     def test_every_relative_link_and_anchor_resolves(self):
         pages = [p for p in ROOT.rglob("*.md") if ".git" not in p.parts]

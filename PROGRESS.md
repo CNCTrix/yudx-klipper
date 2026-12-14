@@ -34,6 +34,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - R152 dropped the layout tables from `docs/testers.md` and R154 put them back: the page now has the
   nine combinations, the four boards' wiring, the USB hub and the rear ID flags. Do not trim that
   page below the choices again; `test_docs.py` fails if it happens.
+- R155 rewrote `docs/start.md` in the order of the decisions (heater board, carriage, bus, the nine
+  rows, the four letters, the machine questions). Two tests keep the nine rows and the twelve steps
+  identical on both pages, so a trim cannot silently drop a row from one of them.
 - Layout: `Printer Config Converter/`, `Virtual Testing/`, `conversion/`, `integrations/`,
   `board-sets/`, `wiring/`, `mcu/`, `optional/`, `toolchanger/`; `README.md` has the order table.
 - Eight-tool configs, 170 C idle staging, JIT preheat, Orca `TOOLS_ORDER`, Spoolman macros, per-tool
@@ -63,7 +66,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   fails the suite if a remote `uses:` line names a tag - in any workflow or `action.yml` in the tree.
 - The gate builds Klipper at `e6c3e65` (2026-11-27), fetched by SHA. `klipper-drift.yml` runs the
   same gate against master every Monday and keeps one tracking issue open while it fails.
-- 183 unit tests pass, seven of them in `Virtual Testing/tests/test_docs.py`, which fails if a page
+- 185 unit tests pass, nine of them in `Virtual Testing/tests/test_docs.py`, which fails if a page
   stops naming a heater or carriage choice, if a link breaks, or if the flag table and `--help`
   disagree (R154).
 

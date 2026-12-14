@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R155 | 2026-12-14 | this entry | `docs/start.md` is rewritten in one order: heater board, carriage board, bus, the nine rows, the four letters, then the machine questions; two tests keep the nine rows and the twelve steps the same on both pages |
 | R154 | 2026-12-14 | this entry | The tester page gets all nine heater and carriage combinations back, with the four boards' wiring, the USB hub step and the rear ID flags; a new doc test fails the suite if a page stops naming a choice |
 | R153 | 2026-12-14 | this entry | The rest of the pages are trimmed (351 lines), the config and example comments lose 220, `configure.py` loses one dead helper, and the fact check finds two stale statements, both fixed |
 | R152 | 2026-12-14 | this entry | The fat comes out: six user-facing pages are 18 percent shorter with no step or fact lost, the front page gains a "Start here" table by experience level, and the changelog keeps only R140 onward with the rest in the archive |
@@ -599,3 +600,32 @@ the flag table matches `--help`; all nine combinations build.
 
 Not verified: no page was rendered on GitHub, and no hardware exists here. The
 four-board USB path has still never carried a board.
+
+## R155 — Pick your build runs in one order (`docs/start.md`, 2026-12-14)
+
+The page had grown in layers. It opened with the machine questions, then asked for
+the wiring, and only then named the three ways to heat the hotends — the largest
+choice came third. Two headings promised tables that R152 had moved to the front
+page, and three sentences contradicted each other.
+
+- **The order is now the order of the decisions:** (1) what heats the hotends,
+  (2) what sits on the carriage, (3) how each board reaches the host. Each has a
+  short table with the flags and the page that owns it.
+- **Then the nine rows**, all nine with their flags, then the four build letters
+  as the shortcut they are, then the machine questions, one command per row, the
+  seven pins, and the two ways in.
+- **Three statements that did not make sense are gone:** "three more choices sit
+  beside the build letter" listed the carriage, which the letter already
+  decides; "the answers are also four letters" mixed the machine answers with
+  the `--build` letters; and the build table's `Hydra` column read as a fixed
+  part of every build.
+- **The two headings that promised a moved table** are now "The nine
+  combinations" and "Every flag", and each says where the table is.
+- **Two new tests** in `Virtual Testing/tests/test_docs.py`: the nine rows are
+  identical on `README.md` and `docs/start.md`, and the order table and the
+  tester page are both numbered 1 to 12.
+
+Verified: 185 unit tests pass (183 before, 2 new); every link and anchor
+resolves; the nine combinations build.
+
+Not verified: no page was rendered on GitHub. No hardware exists here.
