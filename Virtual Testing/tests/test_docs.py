@@ -130,6 +130,22 @@ class TheRecordIsWhole(unittest.TestCase):
         self.assertEqual(sorted(set(numbers) - entries), [],
                          "a revision is in the table but has no entry")
 
+    def test_the_upstream_side_is_stated_and_linked(self):
+        """The machine comes from another repository; a reader must be able to find it.
+
+        Without this page a builder cannot tell which files are the hardware and
+        which are the settings, and the two pages that start a build never say.
+        """
+        page = read("docs/upstream.md")
+        self.assertIn("dumplinglab/YUDX-tool-changer", page)
+        for machine in ("Voron 2.4", "Voron Trident"):
+            self.assertIn(machine, page, "the source printers are not named")
+        for variable in ("variable_dock_fixed_to_gantry", "variable_push_distance",
+                         "variable_extruder_open_dist"):
+            self.assertIn(variable, page, "the name map lost an upstream variable")
+        for entry in ("README.md", "docs/start.md", "docs/parts.md", "docs/testers.md"):
+            self.assertIn("upstream.md", read(entry), "{} does not link the upstream page".format(entry))
+
     def test_the_archive_says_what_it_holds(self):
         archive = read("CHANGELOG-archive.md")
         self.assertIn("R1-R139", archive.splitlines()[0])

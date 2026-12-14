@@ -223,7 +223,9 @@ tool that failed and what it did instead (stalled, missed the latch, dragged).
 
 Expected: about 4-6 s with these speeds (60 mm/s docking, 120 mm/s travel), longer
 with a wiper saved (18 mm, 3 passes at 250 mm/s). This is the number the preheat
-lead time is tuned against.
+lead time is tuned against. Upstream quotes about 1 s for the same mechanism at its
+own speeds; if you raise `variable_docking_speed` and `variable_travel_speed`,
+record the new time here.
 
 **3.5 Wiper.** `SET_WIPE_POS TOOL=0 X=… Y=… [DIR=Y-]`, then a change to T0.
 

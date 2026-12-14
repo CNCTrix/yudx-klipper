@@ -1,0 +1,90 @@
+# Where this package fits: the YUDX machine, and the Klipper side
+
+The machine is one project, and the settings are another.
+
+- **The machine:** [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer)
+  has the CAD, the STLs, the CNC parts, the bill of materials and the assembly
+  PDF. It also has the G-code for RepRapFirmware, and an early Klipper example.
+  It is designed as a conversion for a **Voron 2.4** or a **Voron Trident**.
+- **The settings:** this package is the Klipper side for the same machine. It
+  ships eight tools, the macros, the docks, the safety checks and the wiring
+  pages. It does not own the hardware, and it does not repeat the build steps.
+
+You need both. Build (or buy) the machine first. Then come back here for Klipper.
+
+## Two ways to get the machine
+
+| Way | What you get | Where |
+|---|---|---|
+| **A kit** | the changer ready to assemble, all hardware in the box | the seller's listing, linked in [For testers](testers.md#1-start-from-an-assembled-machine) |
+| **Build it** | print the FDM parts, make the CNC and SLS parts, buy the screws, bearings and magnets from the bill of materials | [the repository](https://github.com/dumplinglab/YUDX-tool-changer): `STLs/`, `CNC Parts/`, `CAD/`, [`BOM.xlsx`](https://github.com/dumplinglab/YUDX-tool-changer/blob/main/BOM.xlsx), [assembly PDF](https://github.com/dumplinglab/YUDX-tool-changer/blob/main/YUDX%20Assembly%20Instruction.pdf) |
+
+Whichever way, stop when the changer moves freely by hand and the printer prints
+with its own settings. Step 1 of [For testers](testers.md#step-by-step) says what
+that means.
+
+## The mechanism, in five numbers
+
+The latch is a one-way bearing and a rack. A retract opens the gears, and
+extruding closes them, so the tool is held by the extruder itself — no solenoid,
+no servo, no air.
+
+| Number | Value | Where it lives |
+|---|---|---|
+| Push into the dock | 1 mm past the approach point | `variable_push_distance` |
+| Open the gears | 5 mm of retract | `variable_extruder_open_dist` |
+| Close the gears | 6 mm of extrude | `variable_extruder_close_dist` |
+| Gear moves happen past | about 3 mm of retract | the mechanism, not a setting |
+| Change time | about 4-6 s in this copy | `variable_docking_speed` 60, `variable_travel_speed` 120 |
+
+Upstream quotes about one second per change. That figure comes from its own
+speeds and a short travel, and it is reachable here: raise `variable_docking_speed`
+and `variable_travel_speed`, then measure again. Start at the shipped values while
+the machine is new, and record your own time in step 3.4 of the
+[validation runbook](validation.md).
+
+## Upstream's Klipper example, and this package
+
+Upstream ships a two-tool Klipper example in `Gcode/Klipper/`. This package grew
+out of it and keeps the same variable names, so a config written for one can be
+read against the other.
+
+| Upstream file | This package |
+|---|---|
+| `macros.cfg` (config check, tool change) | `00_config.cfg`, `01_core.cfg`, the check in `02_setup.cfg` |
+| `toolhead.cfg` (`[gcode_macro _TOOLHEAD_CFG]`) | `00_config.cfg`, same macro name and most variable names |
+| `tool_0.cfg`, `tool_1.cfg` | `tool_0.cfg` … `tool_7.cfg` |
+| `tool_X.cfg` template | `optional/tool_X.cfg.example` |
+
+The dock geometry is the one place the names differ. Upstream names each dock's
+position in its tool file. This package keeps one row — a start point and a pitch
+— and saves it on the machine with `SET_DOCK_ROW`.
+
+| Upstream | This package |
+|---|---|
+| `variable_dock_fixed_to_gantry` (True/False) | `variable_dock_mount`: `'flying_gantry'`, `'fixed_gantry'` or `'frame_front_top'` |
+| position per dock in `tool_N.cfg` | `variable_dock_origin` (T0) and `variable_dock_pitch`, saved by `SET_DOCK_ROW` |
+| `variable_use_dummy_extruder` | not used: the package keeps one `[extruder]` per tool |
+| `min_extrude_temp: 170` | `0` on purpose: the latch moves cold, so a cold machine can still dock |
+
+New in this package, and not upstream: the heating scheduler, `PAUSE`/`RESUME`
+with state capture, per-tool pressure advance and dock LED colour, the shared
+`[save_variables]` block, the converter for an existing `printer.cfg`, and the
+tester pages.
+
+## The hall sensor
+
+Upstream's first version used a hall sensor to confirm a tool change. The current
+revision dropped it, and upstream plans to bring it back on a branch. This package
+ships `variable_has_hall_sensor: False` and an optional file for the sensor
+(`optional/hall_sensors.cfg.example`); the macros do not use it. Do not plan a
+build around it until upstream says it is back.
+
+## What this package will not do for you
+
+- It will not build, machine, print or wire the machine.
+- It will not choose your mainboard, drivers or endstops: those stay in your own
+  `printer.cfg`.
+- It will not prove a physical result. Nothing here has run on a printer yet;
+  [For testers](testers.md) and the [validation runbook](validation.md) are how
+  that changes.

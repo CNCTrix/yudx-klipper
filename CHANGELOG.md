@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R157 | 2026-12-14 | this entry | `docs/upstream.md`: the machine is [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer), the settings are here; a table of what each side holds, the two ways to get the hardware, the five latch numbers, and the name map from upstream's Klipper example to these settings. README scope names Voron 2.4 and Trident |
 | R156 | 2026-12-14 | this entry | Sixth test build `v0.1.5-test`: the same settings as `v0.1.4-test`, with the repaired pages inside the zip (the nine combinations, the four boards on USB, the hub). The five older tags and zips stay |
 | R155 | 2026-12-14 | this entry | `docs/start.md` is rewritten in one order: heater board, carriage board, bus, the nine rows, the four letters, then the machine questions; two tests keep the nine rows and the twelve steps the same on both pages |
 | R154 | 2026-12-14 | this entry | The tester page gets all nine heater and carriage combinations back, with the four boards' wiring, the USB hub step and the rear ID flags; a new doc test fails the suite if a page stops naming a choice |
@@ -658,3 +659,42 @@ five older releases still show their own single asset (229911, 418620, 432773,
 434784 and 442909 bytes).
 
 Not verified: nobody has downloaded this build, and no hardware exists here.
+
+## R157 — Say which repository holds the machine (`docs/upstream.md`, 2026-12-14)
+
+The pages described the settings and assumed the reader already knew where the
+machine came from. A builder could not tell whether this repository ships STLs,
+what the AliExpress kit contains, or why upstream's Klipper example has other
+variable names. That is what made the guides read as if the work had no starting
+point.
+
+Read upstream before writing: `README.md`, `Gcode/Klipper/Readme.md`,
+`macros.cfg`, `toolhead.cfg`, `tool_0.cfg`, `UPDATE.md` and the tree.
+
+- **New page `docs/upstream.md`:** the machine
+  ([dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer))
+  against the settings (here); a table of the two ways to get the hardware — a kit,
+  or print/CNC/SLS from upstream's files — and where each lives; the mechanism in
+  five numbers; the name map (`_TOOLHEAD_CFG` is the same macro and most variable
+  names are the same; `dock_fixed_to_gantry` becomes `dock_mount`; a dock row
+  becomes `dock_origin` + `dock_pitch`); what is new here; the hall sensor status;
+  and what this package will not do.
+- **Two facts the pages had wrong or missing.** Upstream names **Voron 2.4** and
+  **Voron Trident** as the machines it converts; `README.md` scope now says so.
+  Upstream quotes **about 1 s** per change, while `docs/validation.md` 3.4 expects
+  4-6 s at the shipped 60/120 mm/s — both are now on the same page, with the
+  speeds that explain the difference.
+- **`docs/start.md`, `docs/parts.md`, `docs/testers.md` (step 1) and `README.md`**
+  (Start here, Scope, Reference guides) point at the new page, so the first
+  question a builder asks — what do I build, and what do I download — has an
+  answer before step 1.
+- **New test** (`test_docs.py`): the page must name the repository, both source
+  printers and three upstream variable names, and all four entry pages must link
+  it.
+
+Verified: 186 unit tests pass (185 before); every link and anchor resolves. The
+name map was checked against upstream `Gcode/Klipper/toolhead.cfg` and this
+package's `toolchanger/00_config.cfg`.
+
+Not verified: upstream's kit contents and its 1 s figure were read, not measured.
+No hardware exists here.

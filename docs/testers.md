@@ -104,7 +104,8 @@ of materials, CAD and assembly PDF. The same changer sells ready to assemble as
 one all-inclusive kit ([AliExpress](https://a.aliexpress.com/_mOCdVkR)): the
 listing opens on **Basic kit**, so pick **All-inclusive kit** in its Color list,
 then check the box against the published bill of materials, because contents
-change between sellers and revisions.
+change between sellers and revisions. [Where this package fits](upstream.md) shows
+which files come from the repository and which come from this one.
 
 Come back when the changer moves freely by hand, all eight docks are fitted where
 the assembly guide puts them (one of the three mountings in

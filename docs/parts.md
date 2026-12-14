@@ -3,7 +3,9 @@
 This page covers the boxes of electronics. The changer itself — printed parts,
 CAD, bill of materials, assembly guide — is upstream in
 [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer).
-Check the electronics before you build, while the seller still owns the problem.
+[Where this package fits](upstream.md) lists what comes from there and what comes
+from here. Check the electronics before you build, while the seller still owns the
+problem.
 
 ## What each way arrives as
 

@@ -31,6 +31,7 @@ motion, dock placement, pins and IDs stay yours to set.
 | new to Klipper, or have never used a terminal | [For testers](docs/testers.md) - the whole job in build order, click by click |
 | fitting this to a printer that already prints | [Start from your own config](docs/bring-your-own-config.md), then [Install](#install) |
 | building a new machine | [Pick your build](docs/start.md), then [Host and firmware](#host-and-firmware) |
+| building the changer itself, from a kit or from the open parts | [Where this package fits](docs/upstream.md), then [For testers](docs/testers.md) |
 | here for the settings only | [Install](#install) |
 | a tester on the release zip | [For testers](docs/testers.md#step-by-step), then [the runbook](docs/validation.md) |
 
@@ -116,8 +117,10 @@ wiring, a USB hub carrying four boards, dock alignment, the latch, nozzle
 offsets, tool-change timing and the print flow. Those are tracked in
 [issues #4-#7](https://github.com/CNCTrix/yudx-klipper/issues).
 
-**Scope:** CoreXY only, with two XY motors (AB) or four (AWD); Monolith is the
-CoreXY variant of the same job. Cartesian, CoreXZ and delta machines are not
+**Scope:** the changer is designed as a conversion for a **Voron 2.4** and a
+**Voron Trident** (see [where this package fits](docs/upstream.md)). The Klipper
+side here also runs a CoreXY with two XY motors (AB) or four (AWD), and Monolith is
+the CoreXY variant of the same job. Cartesian, CoreXZ and delta machines are not
 adapted — the intake refuses one and says why.
 
 Klipper version: developed against Klipper master. The harness here used commit
@@ -380,6 +383,7 @@ installer is optional: the package also works by hand.
 
 ## Reference guides
 
+- [Where this package fits](docs/upstream.md) — the machine upstream and the Klipper side here, the two ways to get the hardware, the mechanism in five numbers, and the map from upstream's example names to these settings.
 - [Glossary of names](docs/glossary.md) — every board, section, file, command and setting this package names, what the real item is and what it does.
 - [Pick your build](docs/start.md) — the machine questions, the four build letters, the nine combinations and every flag.
 - [What arrives](docs/parts.md) — the boards each way needs, what to inspect before you build, what no box contains, and the table to fill with UUIDs.

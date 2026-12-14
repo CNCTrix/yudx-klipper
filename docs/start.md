@@ -1,5 +1,10 @@
 # Pick your build
 
+The machine itself comes from
+[dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer):
+its CAD, STLs, bill of materials and assembly PDF. This page chooses only the
+Klipper side. [Where this package fits](upstream.md) shows how the two meet.
+
 Three choices decide the build. Answer them in this order, then the machine
 questions at the end. Nothing here chooses a brand: every board you already own
 fits, and the pins and IDs come from your own board.

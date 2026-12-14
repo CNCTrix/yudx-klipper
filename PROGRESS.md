@@ -102,6 +102,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   files are identical to `v0.1.2-test`; only the builder's note changed.
 - `v0.1.4-test` (R149) is frozen: tag on `ef3792d`, one zip of 442909 bytes. Its zip carried pages
   from before the R152-R155 repairs, so a tester on it read a tester page with no four-board rows.
+- R157 added `docs/upstream.md`, which states the split: the machine is
+  `dumplinglab/YUDX-tool-changer` (Voron 2.4 and Trident, CAD/STLs/BOM/PDF, RRF
+  G-code), the settings are here, and upstream's Klipper example keeps the same
+  `_TOOLHEAD_CFG` names. README scope now names the two source printers.
 - `v0.1.5-test` (R156) is the current test build: the same settings as `v0.1.4-test`, with the
   repaired pages inside the zip. Tag on `6555eff`, one zip of 436459 bytes; the five older tags
   stay.
