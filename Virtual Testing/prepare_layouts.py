@@ -189,7 +189,11 @@ def main():
                         help="carriage wiring to generate (default: CAN)")
     parser.add_argument("--matrix", action="store_true",
                         help="one copy per layout, interface and tool count "
-                             "(3 x 4 x 5 = 60 cases)")
+                             "({} x {} x {} = {} cases)".format(
+                                 len(LAYOUT_DICTS), len(INTERFACES),
+                                 len(TOOL_COUNTS),
+                                 len(LAYOUT_DICTS) * len(INTERFACES) *
+                                 len(TOOL_COUNTS)))
     parser.add_argument("--scenarios", action="store_true",
                         help="one copy per case of scenarios.py: every answer "
                              "configure.py reads, as a covering array")

@@ -123,17 +123,17 @@ pause and resume, the LED call and the power report. `heat.test` runs the
 heating scheduler: its queue, the two-ramp cap and the release of a waiting
 tool. A case only passes when both load and run.
 
-`--scenarios` (48 cases) covers the nine answers `configure.py` asks for: the
+`--scenarios` (50 cases) covers the nine answers `configure.py` asks for: the
 heater layout, the carriage wiring, the tool count, the part-fan count, the
 mainboard table, the dock mounting, the build area, the motion, and the
-machine shape (`variants.py`). A full cross product is 57,600 copies, more
+machine shape (`variants.py`). A full cross product is 46,080 copies, more
 than anyone can load, so the list keeps every PAIR of answers instead: each
 answer meets every other answer in at least one case. A fault that needs two
 answers at once is still found. Every case loads the machine shape it names,
 so AB and AWD and all four leveling sections are in the run.
 
-`--tools N` and `--interface MODE` write one case. `--matrix` writes the 60
-heater-layout cases: three layouts, four wiring modes and five tool counts.
+`--tools N` and `--interface MODE` write one case. `--matrix` writes the
+layout cases: two layouts, four wiring modes and five tool counts, 40 today.
 On direct wiring the carriage has no board, so the copy puts its pins on the
 test mainboard. `own` has no copy: `configure.py` stops and points at `mcu/`.
 The copies go to a folder you name, so the repository stays clean.

@@ -47,7 +47,7 @@ yudx-klipper/
 │   ├── heat.test             the heating scheduler and its power cap
 │   ├── prepare.py            build the test copies in generated/
 │   ├── prepare_layouts.py    copy per --heater-board, for the layout check
-│   ├── scenarios.py          every answer configure.py reads (48 cases)
+│   ├── scenarios.py          every answer configure.py reads (50 cases)
 │   ├── variants.py           eight machine shapes, from printer.cfg
 │   ├── tests/                unit tests for the Python tools (unittest)
 │   ├── GETTING_HELP.md       how to report a failed test
