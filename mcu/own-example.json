@@ -1,0 +1,24 @@
+{
+  "boards": [
+    {
+      "name": "REAR_A",
+      "id_key": "REAR_A_CAN_UUID",
+      "tools": [
+        {"tool": 0, "heater": "gpio20", "sensor": "gpio28", "fan": "gpio16"},
+        {"tool": 1, "heater": "gpio21", "sensor": "gpio29", "fan": "gpio17"},
+        {"tool": 2, "heater": "gpio22", "sensor": "gpio26", "fan": "gpio18"},
+        {"tool": 3, "heater": "gpio23", "sensor": "gpio27", "fan": "gpio19"}
+      ]
+    },
+    {
+      "name": "REAR_B",
+      "id_key": "REAR_B_CAN_UUID",
+      "tools": [
+        {"tool": 4, "heater": "gpio20", "sensor": "gpio28", "fan": "gpio16"},
+        {"tool": 5, "heater": "gpio21", "sensor": "gpio29", "fan": "gpio17"},
+        {"tool": 6, "heater": "gpio22", "sensor": "gpio26", "fan": "gpio18"},
+        {"tool": 7, "heater": "gpio23", "sensor": "gpio27", "fan": "gpio19"}
+      ]
+    }
+  ]
+}

@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R132 | 2026-12-14 | this entry | `--heater-board own` writes a copy: `--own-boards FILE` names the builder's boards and each tool's heater, thermistor and dock fan pin, so the third answer no longer stops |
 | R131 | 2026-12-14 | this entry | The dock-sensor stub leaves the eight tool files: they named a pin no macro reads, so a builder had to decide whether it was a blank; the block and its pin stay in `optional/hall_sensors.cfg.example` |
 | R130 | 2026-12-14 | this entry | `SET_TOOL_LED` gets the white chip: `W=` and a per-tool `led_w` are saved and restored, and sent only when the copy's LEDs are RGBW (`led_white`, which the Micro 4 set turns on) |
 | R129 | 2026-12-14 | this entry | The machine generator repository is deleted, and this package no longer names it anywhere: the generator workflow leaves `docs/start.md`, the references entry goes, and the manifest handoff stays for any bundle |
@@ -2799,6 +2800,38 @@ remaining pages.
 
 Not verified: no hardware. The nine-board set was never loaded in Klipper and
 never flashed, so nothing physical is lost by removing it.
+
+## R132 — Your own heater boards write a copy (`configure.py`, `layout_boards.py`, `mcu/`, `docs/`, `Virtual Testing/`, 2026-12-14)
+
+The third answer to "what heats the eight hotends" wrote nothing: `own` stopped
+and told the builder to edit pins by hand. It now writes the same copy the other
+two answers write, from a small file the builder makes.
+
+- `--own-boards PATH` is a JSON file: each board has a `name`, an optional
+  `id_key` for its ID blank (default `<NAME>_CAN_UUID`), and the `tools` it
+  heats, with `heater`, `sensor` and `fan` pins. Every tool from 0 up must
+  appear exactly once.
+- `layout_boards.load_own_layout()` checks the file before anything is written:
+  a legal MCU name, a pin on every tool without a space in it, no tool twice,
+  no tool outside the range, and a named error for the first tool that is
+  missing. The run builds the same layout dictionary the other answers use, so
+  the rear `[mcu]` blocks, `apply_tool_pins` and `relayout_heat` all apply.
+- A file with no `"leds": "hydra"` writes no `[neopixel]` section, because the
+  shipped ones name Hydra pins that the copy does not define. `SET_TOOL_LED`
+  then reports that the wiring has no addressable output.
+- No file still stops the run with exit 2, with one added sentence naming
+  `--own-boards FILE` and `mcu/own-example.json`.
+- `mcu/own-example.json` (two boards, four tools each) and a section in
+  `mcu/README.md` show the shape and the command. The build sheet lists each
+  board with its ID blank.
+
+Verified: 156 unit tests pass. A copy built from `mcu/own-example.json` loads in
+WSL2 Klipper `e6c3e65` and runs its smoke macros (`All 1 test cases passed`).
+The whole harness also runs clean after the LED change (R130): 50 scenario
+cases and 40 matrix cases, 180 loads, exit 0, no failures.
+
+Not verified: no hardware, and no builder's own file has been tried on a real
+board. The example pins are examples.
 
 ## R129 — The machine generator is deleted (`docs/`, `Printer Config Converter/`, 2026-12-14)
 

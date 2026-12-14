@@ -1093,6 +1093,12 @@ def write_build_sheet(out, args, style, remaining, argv):
         bus.upper() if hydra else "CAN"))
     layout = layouts.layout_for(getattr(args, "heater_board", "hydra"))
     add("  rear heater boards: {} - {}".format(layout["name"], layout["page"]))
+    if layout.get("own"):
+        keys = layout.get("id_keys") or {}
+        add("    one [mcu] block per board, each with its own ID blank:")
+        for name in layout["boards"]:
+            add("      {}: __{}__".format(
+                name, keys.get(name) or "{}_CAN_UUID".format(name)))
     add("  tools: {}   interface: {}   firmware builds: {}   CAN adapter: {}".format(
         args.tools, args.interface, firmware_count(board), adapter_note(board, bus)))
     add("  XY layout: AB and AWD take the same copy; nothing here changes the "
@@ -1360,7 +1366,13 @@ def main(argv=None):
     parser.add_argument(
         "--heater-board", choices=layouts.HEATER_BOARDS, default="hydra",
         help="what heats the eight hotends: hydra (default, one board), "
-             "micro4 (four boards), own (your own outputs)")
+             "micro4 (four boards), own (your own boards, named in "
+             "--own-boards)")
+    parser.add_argument("--own-boards", metavar="PATH", default=None,
+                        help="with --heater-board own: a JSON file naming your "
+                             "heater boards and the heater, thermistor and dock "
+                             "fan pin of each tool on them. "
+                             "mcu/own-example.json is a working example")
     parser.add_argument("--hydra", default="__HYDRA_CAN_UUID__",
                         help="Hydra CAN UUID, or its USB path for --interface usb")
     parser.add_argument("--toolhead", default="__TOOLHEAD_CAN_UUID__",
@@ -1464,14 +1476,27 @@ def main(argv=None):
                              "config. A bundle manifest.json also fills the "
                              "carriage wiring and the bus. Explicit flags win")
     args = parser.parse_args(argv)
+    if args.heater_board != "own":
+        # One run must not reuse the board list of the run before it.
+        layouts.reset_own_layout()
     if args.heater_board == "own":
-        print("--heater-board own: this installer cannot write your heater "
-              "pins, because it does not know your boards. Copy the "
-              "toolchanger/ folder, follow mcu/README.md for the [mcu] "
-              "blocks, and set each extruder heater_pin, sensor_pin and dock "
-              "fan pin yourself. For one of the two documented layouts "
-              "pass hydra or micro4.", file=sys.stderr)
-        return 2
+        if not args.own_boards:
+            print("--heater-board own: this installer cannot write your heater "
+                  "pins, because it does not know your boards. Copy the "
+                  "toolchanger/ folder, follow mcu/README.md for the [mcu] "
+                  "blocks, and set each extruder heater_pin, sensor_pin and dock "
+                  "fan pin yourself. For one of the two documented layouts "
+                  "pass hydra or micro4. Name your boards and pins in a file "
+                  "and pass --own-boards FILE; mcu/own-example.json is one.",
+                  file=sys.stderr)
+            return 2
+        try:
+            layouts.use_own_layout(
+                layouts.load_own_layout(args.own_boards, args.tools))
+        except ValueError as exc:
+            print("--own-boards {}: {}".format(args.own_boards, exc),
+                  file=sys.stderr)
+            return 2
     args.toolhead_board = normalise_toolhead_board(args.toolhead_board)
     extra_args = list(sys.argv[1:] if argv is None else argv)
 

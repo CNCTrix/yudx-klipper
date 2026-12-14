@@ -15,6 +15,7 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import json
 import re
 import tempfile
 import unittest
@@ -132,6 +133,77 @@ class HeaterBoardTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("mcu/README.md", stderr)
         self.assertFalse(out.exists(), "nothing may be written for 'own'")
+
+    def write_own(self, data):
+        """A temporary --own-boards file, for the own-layout tests."""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "own.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return path
+
+    @staticmethod
+    def own_tools(board, indices):
+        return [{"tool": index, "heater": "gpio{}".format(20 + index),
+                 "sensor": "gpio{}".format(26 + index),
+                 "fan": "gpio{}".format(10 + index)}
+                for index in indices]
+
+    def own_two_boards(self):
+        return {"boards": [
+            {"name": "REAR_A", "id_key": "REAR_A_CAN_UUID",
+             "tools": self.own_tools("REAR_A", range(0, 4))},
+            {"name": "REAR_B",
+             "tools": self.own_tools("REAR_B", range(4, 8))},
+        ]}
+
+    def test_own_writes_the_builder_boards_and_moves_every_pin(self):
+        path = self.write_own(self.own_two_boards())
+        out, stdout, stderr, code = self.run_layout(
+            "--heater-board", "own", "--own-boards", str(path))
+        # Exit 2 is the normal end of a run that still has ID blanks; the two
+        # rear boards' UUIDs are blank on purpose.
+        self.assertIn(code, (0, 2), stderr)
+        self.assertFalse(stderr, "a good file must not warn")
+        self.assertIn("__REAR_A_CAN_UUID__", stdout)
+        config = self.read(out, "00_config.cfg")
+        self.assertIn("[mcu REAR_A]", config)
+        self.assertIn("[mcu REAR_B]", config)
+        self.assertNotIn("[mcu Hydra]", config)
+        self.assertNotIn("hydra_fan", config)
+        # The own set has no addressable LED output, so no Hydra LED section
+        # may survive and SET_TOOL_LED must know it has none.
+        self.assertNotIn("[neopixel dock_led_t0]", config)
+        self.assertIn("variable_led_layout:              'none'", config)
+        tool5 = self.read(out, "tool_5.cfg")
+        self.assertIn("heater_pin: REAR_B:gpio25", tool5)
+        self.assertIn("sensor_pin: REAR_B:gpio31", tool5)
+        self.assertIn("pin: REAR_B:gpio15", tool5)
+        sheet = self.read(out, "BUILD_SHEET.txt")
+        self.assertIn("your own heater boards", sheet)
+        self.assertIn("REAR_A: __REAR_A_CAN_UUID__", sheet)
+        self.assertIn("REAR_B: __REAR_B_CAN_UUID__", sheet)
+
+    def test_own_names_the_tool_the_file_does_not_list(self):
+        data = self.own_two_boards()
+        data["boards"][1]["tools"] = [
+            row for row in data["boards"][1]["tools"] if row["tool"] != 5]
+        path = self.write_own(data)
+        out, _, stderr, code = self.run_layout(
+            "--heater-board", "own", "--own-boards", str(path))
+        self.assertEqual(code, 2)
+        self.assertIn("tool 5", stderr)
+        self.assertFalse(out.exists(), "nothing may be written for a bad file")
+
+    def test_own_refuses_a_tool_listed_twice(self):
+        data = self.own_two_boards()
+        data["boards"][1]["tools"][0]["tool"] = 0
+        path = self.write_own(data)
+        out, _, stderr, code = self.run_layout(
+            "--heater-board", "own", "--own-boards", str(path))
+        self.assertEqual(code, 2)
+        self.assertIn("listed twice", stderr)
+        self.assertFalse(out.exists(), "nothing may be written for a bad file")
 
     def test_a_fewer_tool_machine_keeps_its_boards(self):
         out, _, _, _ = self.run_layout("--heater-board", "micro4", "--tools", "4")

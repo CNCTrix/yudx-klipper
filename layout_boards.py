@@ -5,11 +5,13 @@ so there is nothing to change. `micro4` names its four rear boards and, for
 each tool, the heater, thermistor and dock fan pin. configure.py calls this
 module and never guesses a pin.
 
-Another answer, `own`, cannot be written by an installer: it has no table.
+The third answer, `own`, has no table in this file: the builder names the
+boards and pins in a JSON file, and `load_own_layout` reads it.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -84,8 +86,26 @@ CONTROLLER_FAN_BLOCK = re.compile(
 NEOPIXEL_BLOCK = re.compile(r"^\[neopixel [^\]]+\][\s\S]*?(?=^\[|\Z)", re.MULTILINE)
 
 
+# The builder's own boards, once load_own_layout has read them.
+OWN = None
+
+
+def use_own_layout(layout):
+    """Remember the layout read from --own-boards for this run."""
+    global OWN
+    OWN = layout
+
+
+def reset_own_layout():
+    """Forget an earlier --own-boards, so one run cannot reuse another."""
+    global OWN
+    OWN = None
+
+
 def layout_for(name):
     """The layout for this answer, or the shipped one when it is unknown."""
+    if name == "own" and OWN is not None:
+        return OWN
     return LAYOUTS.get(name, LAYOUTS["hydra"])
 
 
@@ -99,9 +119,15 @@ def toolhead_block(interface, toolhead):
 
 
 def rear_blocks(layout):
-    """One [mcu] block per rear board, with a placeholder for its CAN ID."""
+    """One [mcu] block per rear board, with a placeholder for its CAN ID.
+
+    A builder's own file may name that blank anything, so id_keys wins when it
+    is present. The documented sets keep the <BOARD>_CAN_UUID shape.
+    """
+    keys = layout.get("id_keys") or {}
     return "\n".join(
-        "[mcu {}]\ncanbus_uuid: __{}_CAN_UUID__\n".format(name, name)
+        "[mcu {}]\ncanbus_uuid: __{}__\n".format(
+            name, keys.get(name) or "{}_CAN_UUID".format(name))
         for name in layout["boards"]
     )
 
@@ -133,8 +159,13 @@ def leds_note(layout):
             "#  SET_TOOL_LED lights only the active dock.",
             "# ---------------------------------------------------------------------",
         ]
+    if layout.get("own"):
+        return [
+            "# Dock LEDs: these are your own heater boards, so no addressable",
+            "# output is set up. SET_TOOL_LED only says so until you add one.",
+        ]
     return [
-        "# Dock LEDs: the Tool-Lite CAN has no addressable LED output, so this",
+        "# Dock LEDs: this wiring has no addressable LED output, so this",
         "# copy keeps no [neopixel] section and SET_TOOL_LED only says so.",
     ]
 
@@ -234,3 +265,135 @@ def apply_tool_pins(text, heater_board, tool_index):
     text = text.replace("Set the Hydra fan-output voltage selector to 5 V.",
                         "Set the board's fan-output voltage selector to 5 V.")
     return text.replace("# pin: Hydra:", "# pin: {}:".format(board))
+
+
+# Wording for the builder's own boards: the copy must not quote a Hydra limit
+# the builder does not have.
+OWN_HEAT = (
+    (r"Hydra aggregate limit is 120 W \(5 A\)", "check the board's own limit:"),
+    (r"The Hydra's eight heater outputs share one 120 W \(5 A @ 24 V\)"
+     r"\s+#\s+aggregate limit\.",
+     "Each heater board has its own heater limit. Check the rating of the\n"
+     "#  board you named before you raise max_power."),
+    (r"inside the Hydra's 120 W\s+#\s+limit",
+     "inside the limit your board states"),
+    (r"headroom under the 120 W limit",
+     "headroom under the board's own limit"),
+    (r"Hydra's 120 W heater budget", "rear boards' heater budget"),
+    (r"the Hydra's 120 W aggregate limit is respected",
+     "each board's own limit is respected"),
+    (r"~120 W fuse limit", "the board's own limit"),
+    (r"Hydra dock LEDs \(8 Neopixel outputs\)\. Lights only the active dock\.",
+     "Dock LEDs: no addressable output is set up on your boards."),
+)
+
+MCU_NAME = re.compile(r"^[A-Za-z0-9_]+$")
+RESERVED_NAMES = {"hydra", "toolhead", "none"}
+
+
+def _own_pin(value, label, board):
+    """One pin from the builder's file, checked before it reaches a copy."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("board {} needs a {} pin for every tool".format(
+            board, label))
+    pin = value.strip()
+    if any(char.isspace() for char in pin):
+        raise ValueError("board {} has a {} pin with a space in it: {}".format(
+            board, label, pin))
+    return pin
+
+
+def load_own_layout(path, tool_count=8):
+    """Read and check the builder's own board list, or say what is wrong.
+
+    The file is JSON: one entry per heater board, and inside it the heater,
+    thermistor and dock fan pin of each tool that board drives::
+
+        {"boards": [{"name": "REAR_A", "id_key": "REAR_A_CAN_UUID",
+                      "tools": [{"tool": 0, "heater": "gpio4",
+                                 "sensor": "gpio29", "fan": "gpio10"}]}]}
+
+    The result has the same shape as one LAYOUTS entry, so every other step
+    (rear blocks, tool pins, wording) treats it like the two documented sets.
+    """
+    file = Path(path).expanduser()
+    if not file.is_file():
+        raise ValueError("no such file")
+    try:
+        data = json.loads(file.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError("not valid JSON (line {})".format(exc.lineno))
+    except OSError as exc:
+        raise ValueError("cannot be read ({})".format(exc.strerror))
+    if not isinstance(data, dict) or not isinstance(data.get("boards"), list):
+        raise ValueError('expected an object with a "boards" list')
+    if not data["boards"]:
+        raise ValueError('the "boards" list is empty')
+
+    boards = []
+    id_keys = {}
+    rows = {}
+    for number, entry in enumerate(data["boards"], 1):
+        if not isinstance(entry, dict):
+            raise ValueError("board {} is not an object".format(number))
+        name = entry.get("name")
+        if not isinstance(name, str) or not MCU_NAME.match(name):
+            raise ValueError(
+                "board {} needs a name of letters, digits and underscores"
+                .format(number))
+        if name.lower() in RESERVED_NAMES:
+            raise ValueError(
+                "board {} is called {}, a name this package already uses"
+                .format(name, name))
+        if name in id_keys:
+            raise ValueError("board {} is listed twice".format(name))
+        key = entry.get("id_key") or "{}_CAN_UUID".format(name)
+        if not isinstance(key, str) or not MCU_NAME.match(key):
+            raise ValueError(
+                "board {} needs an id_key of letters, digits and underscores"
+                .format(name))
+        tools = entry.get("tools")
+        if not isinstance(tools, list) or not tools:
+            raise ValueError("board {} lists no tools".format(name))
+        for row in tools:
+            if not isinstance(row, dict):
+                raise ValueError("board {} has a tool that is not an object"
+                                 .format(name))
+            index = row.get("tool")
+            if isinstance(index, bool) or not isinstance(index, int):
+                raise ValueError("board {} has a tool without a number"
+                                 .format(name))
+            if index < 0 or index >= tool_count:
+                raise ValueError(
+                    "tool {} is outside 0..{} on board {}".format(
+                        index, tool_count - 1, name))
+            if index in rows:
+                raise ValueError("tool {} is listed twice".format(index))
+            rows[index] = (
+                name,
+                _own_pin(row.get("heater"), "heater", name),
+                _own_pin(row.get("sensor"), "thermistor", name),
+                _own_pin(row.get("fan"), "dock fan", name),
+            )
+        boards.append(name)
+        id_keys[name] = key
+
+    missing = [index for index in range(tool_count) if index not in rows]
+    if missing:
+        raise ValueError("tool {} has no heater pins in this file".format(
+            missing[0]))
+
+    keep_leds = data.get("leds") == "hydra"
+    return {
+        "name": "your own heater boards",
+        "page": ("https://github.com/CNCTrix/yudx-klipper/blob/main/"
+                 "mcu/README.md#your-own-heater-boards"),
+        "boards": boards,
+        "tools": [rows[index] for index in range(tool_count)],
+        "controller_fan": False,
+        "leds": "keep" if keep_leds else "",
+        "led_layout": "per_dock" if keep_leds else "none",
+        "heat": OWN_HEAT,
+        "id_keys": id_keys,
+        "own": True,
+    }

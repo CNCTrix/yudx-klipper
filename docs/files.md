@@ -22,6 +22,7 @@ yudx-klipper/
 │   └── tool_1.cfg … tool_7.cfg   (only up to --tools n are copied)
 ├── mcu/                      ← pick CAN, USB, mixed, or direct here
 │   ├── README.md             decision guide, firmware notes, how to find IDs
+│   ├── own-example.json      your own heater boards, for --heater-board own
 │   └── canbus / usb / mixed / direct .cfg.example
 ├── board-sets/               ← alternative rear board layouts, one folder each
 │   └── mellow-micro4-x4/     four Micro 4 boards in place of the one Hydra

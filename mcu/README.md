@@ -42,6 +42,37 @@ board. On the direct umbilical they are mainboard pins of your own board. On the
 `--toolhead-board tool-lite`, and `--mainboard tool-lite` reads its pin table.
 The older spelling `flylite` is still accepted.
 
+## Your own heater boards
+
+If your hotends are heated by boards this package does not know, write them
+in a small JSON file and let `configure.py` write the copy from it.
+[own-example.json](own-example.json) is a working example: two boards, four
+tools on each.
+
+```json
+{"boards": [{"name": "REAR_A", "id_key": "REAR_A_CAN_UUID",
+              "tools": [{"tool": 0, "heater": "gpio20",
+                         "sensor": "gpio28", "fan": "gpio16"}]}]}
+```
+
+- `name` is the MCU name. Use letters, digits and underscores.
+- `id_key` is the name of that board's ID blank. Leave it out and it is
+  `<name>_CAN_UUID`.
+- `tools` lists the tools that board heats, with their heater, thermistor and
+dock fan pin. Every tool from 0 up must appear once.
+- `"leds": "hydra"` keeps the shipped dock LED sections, for boards that have
+the same LED outputs. Leave it out and the copy sets up no LED output.
+
+Then run:
+
+```bash
+python configure.py --out ~/yudx-install --heater-board own \
+  --own-boards mcu/own-example.json --hydra 0123456789ab
+```
+
+The `[mcu]` blocks it writes still hold ID blanks, so fill in the real CAN
+UUIDs or USB paths before Klipper will start. The build sheet lists them.
+
 ## Finding your values
 
 ### CAN

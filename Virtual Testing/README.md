@@ -135,8 +135,10 @@ so AB and AWD and all four leveling sections are in the run.
 `--tools N` and `--interface MODE` write one case. `--matrix` writes the
 layout cases: two layouts, four wiring modes and five tool counts, 40 today.
 On direct wiring the carriage has no board, so the copy puts its pins on the
-test mainboard. `own` has no copy: `configure.py` stops and points at `mcu/`.
-The copies go to a folder you name, so the repository stays clean.
+test mainboard. `own` needs a file that names your boards and pins, like
+`mcu/own-example.json`, passed as `--own-boards`; without it `configure.py`
+stops and points at `mcu/`. The copies go to a folder you name, so the
+repository stays clean.
 
 Success is the last line reading:
 
