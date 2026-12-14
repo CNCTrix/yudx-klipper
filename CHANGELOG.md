@@ -651,9 +651,10 @@ was not.
   replaced under any of them. The notes on `v0.1.4-test` gained one line saying
   its pages are older than `main` and where to read instead.
 
-Verified: the tag resolves to the R156 commit; the release is a pre-release with
-one asset; the download matches its size; the zip's `docs/testers.md` names
-`v0.1.5-test` and holds the nine-row table; `toolchanger/` has no diff against
-`v0.1.4-test`.
+Verified: tag `v0.1.5-test` is on `6555eff`; the release is a pre-release with one
+asset of 436459 bytes; the download answers 200 with that byte count; the zip's
+`docs/testers.md` names `v0.1.5-test` and holds rows 7-9 for the four boards; the
+five older releases still show their own single asset (229911, 418620, 432773,
+434784 and 442909 bytes).
 
 Not verified: nobody has downloaded this build, and no hardware exists here.

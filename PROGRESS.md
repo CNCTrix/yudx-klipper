@@ -103,7 +103,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - `v0.1.4-test` (R149) is frozen: tag on `ef3792d`, one zip of 442909 bytes. Its zip carried pages
   from before the R152-R155 repairs, so a tester on it read a tester page with no four-board rows.
 - `v0.1.5-test` (R156) is the current test build: the same settings as `v0.1.4-test`, with the
-  repaired pages inside the zip. One tag, one release, one zip; the five older tags stay.
+  repaired pages inside the zip. Tag on `6555eff`, one zip of 436459 bytes; the five older tags
+  stay.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
