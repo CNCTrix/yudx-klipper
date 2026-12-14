@@ -145,10 +145,11 @@ and USB and power with no CAN. Before any power goes on:
 - with CAN, the meter reads about 60 Ω across CAN_H and CAN_L with everything
   off: two 120 Ω terminators. ~120 Ω means one is missing, ~40 Ω means a third.
   Thirty seconds, and it rules out the most common connection problem.
-- **four Micro 4 boards:** four 24 V branches from the busbar, one 5 A fuse per
-  board, 24 V dock fans, and the CAN pair landed on each board's two-pin `L`/`H`
-  terminal. On USB, the hub sits near the boards with one data cable per board and
-  one short cable to the host.
+- **four Micro 4 boards:** one 24 V branch and one 5 A fuse per board, 24 V dock
+  fans, and the CAN pair on each board's two-pin `L`/`H` terminal. On USB, the hub
+  sits near the boards with one data cable per board. [The board
+  set](../board-sets/mellow-micro4-x4/README.md#before-you-power-it-on) has the
+  order and the jumper rule.
 
 ### 3. Flash the boards, then write down their IDs
 

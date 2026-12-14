@@ -867,6 +867,8 @@ four pages, and a reader could not tell which page owned it.
 - **Tests:** the front page must still list nine rows, the pick page must point
   at that table and not copy it, both heater pages must be linked, and the front
   page must say why to choose each board.
+- **`docs/interfaces.md` and `docs/testers.md`** point at the two board pages for
+  the fuse, firmware and wiring detail instead of repeating it.
 
 Verified: 193 unit tests pass (190 before), every link and anchor resolves.
 

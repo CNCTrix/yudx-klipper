@@ -71,21 +71,11 @@ fan outputs (one PWM) has no such limit.
    that is a safety feature. `Hydra:...` pins come from Pulsar3D's
    `Hydra_example.cfg`: a known-good start, still check it against your board
    revision and wiring before power.
-2. **All hotends on the Hydra share one 5 A heater fuse (~120 W aggregate).**
-   Pulsar3D records a **700 W (29.2 A at 24 V)** development test of the PCB,
-   which is **not a continuous rating** and exceeds the board's 20.5 A input
-   limit. The 5 A time-delay fuse governs: brief overloads may pass, a
-   sustained one opens it.
-
-   Two 48 W heaters at full PWM draw 96 W (4 A), inside the limit; three would
-   draw 144 W (6 A) and eventually blow the fuse. `max_power` is a per-heater
-   PWM cap and cannot enforce a shared budget, so the package ships
-   `max_power: 1.0` plus a **power-aware scheduler** (`_TCH_HEAT_TICK` in
-   `02_setup.cfg`): it starts a queued heater only while the estimate stays
-   under `variable_max_watts` (100 W), at most two ramps, and holds used tools
-   at standby (170 °C) between passes. Do not raise `variable_max_watts` or heat
-   outside the scheduler without confirming the 120 W figure with Pulsar3D.
-   Never bypass or replace the factory fuse.
+2. **All hotends on one Hydra share one 5 A heater fuse** (about 120 W), so two
+   heat at a time and the scheduler staggers the rest. The [Hydra
+   page](../board-sets/pulsar3d-hydra/README.md#power-and-the-heater-fuse) has
+   the scheduler and the Pulsar3D limits. The four Micro 4 boards have one fuse
+   per pair of hotends instead. Never bypass or replace a factory fuse.
 3. The gear open/close is **E-moves** on the shared stepper, and those are
    mechanical, so every extruder ships with `min_extrude_temp: 0`: the latch
    works cold, and the JIT preheater keeps the incoming tool hot.
@@ -111,10 +101,9 @@ The blocks themselves are in [mcu/README.md](../mcu/README.md).
 - Names come from `ls /dev/serial/by-id/` after plugging in.
 
 ### Heater boards
-- **Four Mellow Fly Micro 4 boards:** four builds, not one. The CAN form uses RX
-  `gpio4` and TX `gpio5` at 16 KiB offset (`micro4-can.bin`); the USB form is
-  `micro4-usb.bin`. Both are the same file on every board. The
-  [board set](../board-sets/mellow-micro4-x4/README.md) has the flashing steps
-  and the chain order.
+- **Four Mellow Fly Micro 4 boards:** the CAN form uses RX `gpio4` and TX
+  `gpio5` at 16 KiB offset; the USB form is a second file. [The board
+  set](../board-sets/mellow-micro4-x4/README.md#firmware-build-for-the-micro-4)
+  has both builds, the flashing steps and the chain order.
 - **Your own heater boards:** the vendor's firmware, and their pins go in the
   `--own-boards` file.
