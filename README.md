@@ -17,12 +17,12 @@ macros, the same dock row and the same steps. The shipped files use a Hydra and 
 Fly Tool-Lite as the worked example; nothing asks for either one. Tool count,
 motion, dock placement, pins and IDs stay yours to set.
 
-> **Testers: the build under test is `v0.1.4-test`, not this `main` branch.**
+> **Testers: the build under test is `v0.1.5-test`, not this `main` branch.**
 > Start at [For testers](docs/testers.md); the download is attached to the
-> [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.4-test),
-> and nothing in it has run on a printer yet. `v0.1.3-test`, `v0.1.2-test`,
-> `v0.1.1-test` and `v0.1.0-test` stay where they are for anyone already testing
-> them.
+> [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.5-test),
+> and nothing in it has run on a printer yet. `v0.1.4-test`, `v0.1.3-test`,
+> `v0.1.2-test`, `v0.1.1-test` and `v0.1.0-test` stay where they are for anyone
+> already testing them.
 
 ## Start here
 
@@ -158,7 +158,7 @@ Before step 1, three things:
 | 1 | Build and fit the changer: print it from the upstream files, or buy the all-inclusive kit | [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer), [kit](https://a.aliexpress.com/_mOCdVkR) |
 | 2 | Wire it with the power off: fuses, one ground, CAN check | [Wiring and power](wiring/README.md) |
 | 3 | Flash the boards and write down their IDs | [Host setup](docs/host-setup.md), [MCU options](mcu/README.md), [Firmware reminder](docs/interfaces.md#firmware-reminder) |
-| 4 | Download the release zip | [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.4-test) |
+| 4 | Download the release zip | [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.5-test) |
 | 5 | Upload the `toolchanger` folder to the printer | [below](#install) |
 | 6 | Add the include line to your own `printer.cfg` | [below](#install) |
 | 7 | Fill the blanks, or let `configure.py` fill them | [Pick your build](docs/start.md), [your own config](docs/bring-your-own-config.md) |

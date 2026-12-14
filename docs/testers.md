@@ -4,10 +4,11 @@ This is the manual for installing the YUDX changer on your own printer and
 checking it. Follow it in order. If a name is new to you, the
 [glossary](glossary.md) says what the real item is.
 
-The build it installs is `v0.1.4-test`. That zip is fixed for the test window, so
-clarifications appear on this page, not in the download. It adds the four Micro 4
-boards on USB, and any USB 2.0 hub will now do. `v0.1.3-test` back to
-`v0.1.0-test` stay where they are.
+The build it installs is `v0.1.5-test`. That zip is fixed for the test window, so
+clarifications appear on this page, not in the download. It carries the repaired
+pages: every heater and carriage combination, the four Micro 4 boards on USB, and
+any USB 2.0 hub. The settings are the same as in `v0.1.4-test`. `v0.1.4-test`
+back to `v0.1.0-test` stay where they are.
 
 ## What you need
 
@@ -174,10 +175,10 @@ A board that stops answering later is covered by [Recovery](recovery.md).
 ### 4. Download the settings
 
 On a computer, not the phone app, get
-[the test zip](https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.4-test/yudx-klipper-0.1.4-test.zip).
+[the test zip](https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.5-test/yudx-klipper-0.1.5-test.zip).
 It is the file attached to the release and frozen for the test window.
 Right-click and choose **Extract All** on Windows, or double-click it on a Mac.
-Open the folder `yudx-klipper-0.1.4-test`; inside it is `toolchanger`, and that
+Open the folder `yudx-klipper-0.1.5-test`; inside it is `toolchanger`, and that
 folder is the settings.
 
 ### 5. Put the folder on the printer
@@ -325,7 +326,7 @@ it asks for your printer and boards, heater ratings, Klipper version (`cd
 and what happened against what the page said. On a failure, copy the console text
 and paste it — a photo cannot be searched or compared.
 
-Everyone is on `v0.1.4-test`, which does not change while the group tests, so your
+Everyone is on `v0.1.5-test`, which does not change while the group tests, so your
 report and the next tester's describe the same files. If this page disagrees with
 your download, say so in the report instead of downloading again. Stopping
 halfway is fine: "it got to the fourth tool and then did this" is a good report.

@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R156 | 2026-12-14 | this entry | Sixth test build `v0.1.5-test`: the same settings as `v0.1.4-test`, with the repaired pages inside the zip (the nine combinations, the four boards on USB, the hub). The five older tags and zips stay |
 | R155 | 2026-12-14 | this entry | `docs/start.md` is rewritten in one order: heater board, carriage board, bus, the nine rows, the four letters, then the machine questions; two tests keep the nine rows and the twelve steps the same on both pages |
 | R154 | 2026-12-14 | this entry | The tester page gets all nine heater and carriage combinations back, with the four boards' wiring, the USB hub step and the rear ID flags; a new doc test fails the suite if a page stops naming a choice |
 | R153 | 2026-12-14 | this entry | The rest of the pages are trimmed (351 lines), the config and example comments lose 220, `configure.py` loses one dead helper, and the fact check finds two stale statements, both fixed |
@@ -629,3 +630,30 @@ Verified: 185 unit tests pass (183 before, 2 new); every link and anchor
 resolves; the nine combinations build.
 
 Not verified: no page was rendered on GitHub. No hardware exists here.
+
+## R156 — A sixth test build, so the zip carries the repaired pages (`v0.1.5-test`, 2026-12-14)
+
+`v0.1.4-test` was tagged before R152-R155. Its `docs/testers.md` still tells a
+tester to look for rows that had been removed from the page, so a tester who
+unzipped it had no four-board steps. The pages on `main` were repaired; the zip
+was not.
+
+- **Tag `v0.1.5-test` on the R156 commit**, after the pages named it.
+- **The settings are unchanged.** Against `v0.1.4-test` the diff touches pages,
+  `CHANGELOG.md`, `PROGRESS.md`, `AGENTS.md` and the issue form only;
+  `toolchanger/`, `mcu/`, `optional/`, `board-sets/`, `configure.py` and
+  `layout_boards.py` are identical, so a tester on either zip runs the same
+  config.
+- **The zip is `git archive` of the tag:** folder `yudx-klipper-0.1.5-test`, one
+  pre-release asset, and the download answers 200 with the byte count that was
+  built.
+- **The five older tags keep their releases and zips.** Nothing was rebuilt or
+  replaced under any of them. The notes on `v0.1.4-test` gained one line saying
+  its pages are older than `main` and where to read instead.
+
+Verified: the tag resolves to the R156 commit; the release is a pre-release with
+one asset; the download matches its size; the zip's `docs/testers.md` names
+`v0.1.5-test` and holds the nine-row table; `toolchanger/` has no diff against
+`v0.1.4-test`.
+
+Not verified: nobody has downloaded this build, and no hardware exists here.

@@ -100,9 +100,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   the two conversion fixes (R140, R141).
 - `v0.1.3-test` (R145) is frozen: `v0.1.2-test` plus the own-boards LED hint (R144). The install
   files are identical to `v0.1.2-test`; only the builder's note changed.
-- `v0.1.4-test` (R149) is the current test build: `v0.1.3-test` plus `--heater-bus usb` (R146), the
-  hub correction (R147, R148) and step 1.1b in `docs/validation.md`. Tag on `ef3792d`, one zip of
-  442909 bytes; `toolchanger/` is identical to `v0.1.3-test`, so only the builder writes the USB form.
+- `v0.1.4-test` (R149) is frozen: tag on `ef3792d`, one zip of 442909 bytes. Its zip carried pages
+  from before the R152-R155 repairs, so a tester on it read a tester page with no four-board rows.
+- `v0.1.5-test` (R156) is the current test build: the same settings as `v0.1.4-test`, with the
+  repaired pages inside the zip. One tag, one release, one zip; the five older tags stay.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
@@ -124,8 +125,8 @@ removed. None of them is a package fault; the printer keeps its own fork and its
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
 `docs/testers.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
-No tester has reported. Testers download `v0.1.4-test` (R149), which adds the four Micro 4 boards on
-USB; the four older tags stay for anyone already testing them.
+No tester has reported. Testers download `v0.1.5-test` (R156), which carries the repaired pages and
+the same settings as `v0.1.4-test`; the five older tags stay for anyone already testing them.
 
 Open, not blocked on a user: a bracket for each board. The dock LEDs of an
 `--heater-board own` copy are the builder's own output, and the copy now names the shape to copy
