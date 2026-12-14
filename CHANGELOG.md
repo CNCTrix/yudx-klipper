@@ -3241,6 +3241,11 @@ as the BTT K-Hub V1.0 works the same way and only adds headroom.
   from its 24 V input.
 - **The unit test** that reads the sheet follows the new wording.
 
+`docs/validation.md` had no test for this build, so it gains step **1.1b**: four
+`/dev/serial/by-id/` entries that match the copy, one that disappears and comes
+back on the same path, and 2.1/2.2 run on one tool from each board. Stage 0 asks
+for the four data cables, and the report form asks for the hub model.
+
 Verified: the unit suite passes. Nothing here proves a bus-powered hub carries
 four boards: no hardware exists in this workspace, and no board has talked
-through any hub. That stays on the hardware list in `docs/validation.md`.
+through any hub. Step 1.1b is the test that settles it.

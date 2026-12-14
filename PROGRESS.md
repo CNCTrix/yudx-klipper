@@ -60,8 +60,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - This workspace has Python 3.15 and WSL2 Ubuntu 24.04 (`~/klipper`, `~/klippy-env`), so Test 1 runs
   here; no Docker, so Test 2 needs a host. Use `python` (`python3` is the Store stub). `gh` works.
 - No live printer validation: no real heat, motion, CAN, USB hub, fuse, docking or timing tests.
-  The Micro 4 USB form loads in the harness; no board has talked through a hub. HelixScreen
-  may not show per-tool mapping for a macro-based changer; Spoolman tracking still works.
+  The Micro 4 USB form loads in the harness; no board has talked through a hub. Step 1.1b of
+  `docs/validation.md` is the test for that build (added with R147). HelixScreen may not show
+  per-tool mapping for a macro-based changer; Spoolman tracking still works.
 - Issues: #5 is closed as documented scope (2026-12-14) - the converter copies and comments out, it
   does not choose pins, docks, offsets, interface or firmware; #4 stays open until a HelixScreen user
   reports; #6 and #7 wait for hardware reports.

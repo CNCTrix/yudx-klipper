@@ -21,6 +21,9 @@ actually used, because that is what makes the report diagnostic.
 - A thin piece of paper for the nozzle-Z check, and a marker for the offset
   check.
 - About two hours for stages 1-5, plus an optional endurance run.
+- Only for four Micro 4 boards on USB instead of CAN: a 4-port USB 2.0 hub and
+  one USB-A to USB-C data cable per board. The hub needs no 5 V supply of its
+  own; step 1.1b says why.
 
 ## Stage 0 - Before power
 
@@ -34,6 +37,7 @@ No commands, meter and eyes only.
 | Thermistor plugs | seated on all eight, no pinched wires at the docks |
 | Dock leakage blockers | fitted, not fouling the nozzle path |
 | Heater fuses | 5 A time-delay on the heater circuit, not bypassed |
+| USB rear build, power off | four data cables seated in the hub and in the host, each board also on its own 24 V branch, no board run from a USB port |
 
 ## Stage 1 - Identity and cold readings
 
@@ -46,6 +50,28 @@ No commands, meter and eyes only.
 Expected: one UUID per board, and the UUIDs in `00_config.cfg` match. Record
 both. A board that answers with a different UUID than the config is the most
 common cause of "Unable to connect".
+
+**1.1b Four Micro 4 boards on USB instead of CAN.** Skip 1.1; this step replaces
+it. The four rear boards then carry `serial:` paths, not UUIDs.
+
+```bash
+ls -l /dev/serial/by-id/
+```
+
+Expected: four entries like `usb-Klipper_rp2040_<serial>-if00`, one per board,
+and the four `serial:` lines in `00_config.cfg` match them. With one board
+disconnected (power off first, as Mellow asks) exactly that entry goes away, and
+it returns with the same path when the board comes back. Record the four paths,
+the hub model, and whether the hub has a supply of its own.
+
+The hub does not need one. Each board runs from its 24 V input, and the board's
+own 5 V and 3.3 V regulators run the RP2040 and its USB transceiver, so the port
+carries data only. A bus-powered hub is enough; a powered one such as the BTT
+K-Hub V1.0 also works. Record which one you used.
+
+Never write `/dev/ttyACM0`: that number changes when a board is plugged in,
+removed or reflashed. Then do 1.2 and 1.3 as written, and run 2.1 and 2.2 on one
+tool from each board, so every board's heater output is proved.
 
 **1.2 Boot.** Restart Klipper.
 
@@ -330,6 +356,7 @@ with the step numbers from this page.
 ```
 Machine / printer model:
 Hydra revision and firmware config (CAN / USB):
+Rear heater boards and their bus (four Micro 4 on CAN, or on USB through <hub model>):
 Toolhead board (none / Mellow Fly Tool-Lite / other):
 Host and Klipper version (git describe):
 Heater cartridges (W each, if known):
