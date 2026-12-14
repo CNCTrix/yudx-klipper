@@ -48,6 +48,10 @@ The Hydra's 5 V rail is rated 5 A. Eight dock fans (~1 A) plus one lit LED
 (~60 mA) leave several amps spare; check the real currents, mind startup inrush,
 and never backfeed that rail from another supply.
 
+On the four Micro 4 boards the dock fans are **24 V** fans on that board's
+`FAN0`/`FAN1`, so the 5 V rail and its voltage selector apply to the Hydra only.
+Each board's own 5 V rail feeds its two chained dock LEDs.
+
 ## Z zero, leveling and bed mesh
 
 The **Omron D2F-01 microswitch** under the fan shroud is the Z probe, triggered

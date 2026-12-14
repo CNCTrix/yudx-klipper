@@ -1,0 +1,116 @@
+"""Guard the pages that must name every choice.
+
+A trim once removed the Micro 4 rows from the tester page while every page still
+linked to it, and a reader on that build had no steps to follow. These tests fail
+when a page that picks a build stops naming one of the choices, when a link stops
+resolving, or when the front page and the installer disagree about a flag.
+"""
+
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parents[2]
+
+PAGES_THAT_PICK_A_BUILD = [
+    "README.md",
+    "docs/start.md",
+    "docs/testers.md",
+    "docs/parts.md",
+    "wiring/README.md",
+    "mcu/README.md",
+    "conversion/README.md",
+    "docs/interfaces.md",
+]
+
+HEATER_BOARDS = ["Hydra", "Micro 4", "own"]
+
+CARRIAGE_ANSWERS = ["--toolhead-board none", "--toolhead-board can", "--toolhead-board usb"]
+
+
+def read(rel):
+    return (ROOT / rel).read_text(encoding="utf-8")
+
+
+def slug(heading):
+    heading = heading.lower().strip()
+    heading = re.sub(r"[^\w\s-]", "", heading)
+    return re.sub(r"\s", "-", heading)
+
+
+class EveryChoiceIsNamed(unittest.TestCase):
+    def test_each_page_that_picks_a_build_names_the_three_heater_boards(self):
+        for page in PAGES_THAT_PICK_A_BUILD:
+            text = read(page)
+            for name in HEATER_BOARDS:
+                self.assertIn(name, text, "{} does not name the {} heater board".format(page, name))
+
+    def test_the_tester_page_lists_all_nine_combinations(self):
+        text = read("docs/testers.md")
+        for flags in ("--build a", "--build b", "--build c", "--build d"):
+            self.assertIn(flags, text, "the tester page does not list " + flags)
+        for heater in ("own", "micro4"):
+            for answer in CARRIAGE_ANSWERS:
+                line = "--heater-board {} {}".format(heater, answer)
+                self.assertIn(line, text, "the tester page does not list " + line)
+
+    def test_the_tester_page_carries_the_four_boards_on_usb(self):
+        text = read("docs/testers.md")
+        for phrase in ("heater-bus usb", "hub", "serial/by-id", "HOTEND_1_2",
+                       "HOTEND_7_8", "USB 2.0"):
+            self.assertIn(phrase, text, "the tester page does not mention " + phrase)
+
+    def test_the_front_page_lists_every_installer_flag(self):
+        text = read("README.md")
+        section = text.split("## Every choice on the command line")[1].split("## Reference guides")[0]
+        listed = set(re.findall(r"`(--[a-z-]+)", section))
+        help_text = subprocess.run([sys.executable, str(ROOT / "configure.py"), "--help"],
+                                   capture_output=True, text=True).stdout
+        real = set(re.findall(r"^\s+(--[a-z-]+)", help_text, re.M))
+        self.assertEqual(sorted(real - listed), [], "flags missing from README.md")
+        self.assertEqual(sorted(listed - real), [], "README.md names a flag that does not exist")
+
+
+class LinksResolve(unittest.TestCase):
+    def test_every_relative_link_and_anchor_resolves(self):
+        pages = [p for p in ROOT.rglob("*.md") if ".git" not in p.parts]
+        anchors = {}
+        for page in pages:
+            anchors[page.resolve()] = {
+                slug(h) for h in re.findall(r"^#{1,4} (.+)$", page.read_text(encoding="utf-8"), re.M)
+            }
+        bad = []
+        for page in pages:
+            for target in re.findall(r"\]\(([^)\s]+)\)", page.read_text(encoding="utf-8")):
+                if target.startswith(("http://", "https://", "mailto:")):
+                    continue
+                path, _, anchor = target.partition("#")
+                dest = (page.parent / unquote(path)).resolve() if path else page.resolve()
+                if not dest.exists():
+                    bad.append("{} -> {}".format(page.relative_to(ROOT), target))
+                elif anchor and dest.suffix == ".md" and anchors.get(dest) and anchor not in anchors[dest]:
+                    bad.append("{} -> {}".format(page.relative_to(ROOT), target))
+        self.assertEqual(bad, [], "links or anchors that do not resolve")
+
+
+class TheRecordIsWhole(unittest.TestCase):
+    def test_every_revision_in_the_table_has_its_entry(self):
+        table = read("CHANGELOG.md")
+        numbers = re.findall(r"^\| R(\d+) \|", table, re.M)
+        self.assertGreater(len(numbers), 140, "the revision table looks short")
+        entries = set(re.findall(r"^## R(\d+) ", table, re.M))
+        entries |= set(re.findall(r"^## R(\d+) ", read("CHANGELOG-archive.md"), re.M))
+        self.assertEqual(sorted(set(numbers) - entries), [],
+                         "a revision is in the table but has no entry")
+
+    def test_the_archive_says_what_it_holds(self):
+        archive = read("CHANGELOG-archive.md")
+        self.assertIn("R1-R139", archive.splitlines()[0])
+        self.assertIn("R140 onward", read("CHANGELOG.md"))
+
+
+if __name__ == "__main__":
+    unittest.main()

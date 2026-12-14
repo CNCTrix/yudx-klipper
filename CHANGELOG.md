@@ -138,6 +138,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 | R117 | 2026-12-13 | this entry | A generated machine feeds `--from-config` cleanly: the manifest's `selection.wiring` and build area are read, an unknown `schema_version` is named, a contradicted pin marker leaves the pin open instead of stopping the run, and a missing include is a stop rather than `ready` |
 | R118 | 2026-12-13 | this entry | One all-inclusive kit: `docs/testers.md` and `README.md` link the single ready-to-assemble kit instead of three versions, and the self-build stays on the upstream bill of materials |
 | R119 | 2026-12-13 | this entry | Checked against the machine generator (deleted 14 Dec, R129): no shared section or macro, one include line, the manifest is read, and a converter fault that dropped that include is fixed |
+| R154 | 2026-12-14 | this entry | The tester page gets all nine heater and carriage combinations back, with the four boards' wiring, the USB hub step and the rear ID flags; a new doc test fails the suite if a page stops naming a choice |
 | R153 | 2026-12-14 | this entry | The rest of the pages are trimmed (351 lines), the config and example comments lose 220, `configure.py` loses one dead helper, and the fact check finds two stale statements, both fixed |
 | R152 | 2026-12-14 | this entry | The fat comes out: six user-facing pages are 18 percent shorter with no step or fact lost, the front page gains a "Start here" table by experience level, and the changelog keeps only R140 onward with the rest in the archive |
 | R151 | 2026-12-14 | this entry | The main `README.md` now opens with all three choices (heater board, carriage board, bus), lists the nine combinations, the bus table, what each choice changes and every installer flag |
@@ -559,3 +560,42 @@ heater and carriage combinations build; the unit suite passes, 176 tests.
 Not verified: no page was rendered on GitHub. No hardware exists here. The only
 name the check could not place is `_TCH_ENSURE_GEAR_TEMP`, and it appears only in
 an archived entry about the revision that added it.
+
+## R154 — Every choice back on the tester page, and a test that keeps it there (2026-12-14)
+
+R152 replaced the two layout tables on `docs/testers.md` with one pointer, to save
+lines. That was a bad trade: a tester with the four Micro 4 boards opened the page
+they were told to start from and found no row for their build, no step for the USB
+hub, and no mention of the rear ID flags. The page is repaired, and the suite now
+fails if it happens again.
+
+- **`docs/testers.md`:** a 3 × 3 grid — three heater boards across three carriage
+  answers — with the flags to type and the page for each. Step 2 gains the four
+  boards' four 24 V branches, one 5 A fuse per board, 24 V dock fans and the hub.
+  Step 3 splits the ID reading: one board at a time on CAN, in chain order, or all
+  four on the hub on USB, with four `usb-Klipper_rp2040_...-if00` paths and the
+  `HOTEND_1_2` … `HOTEND_7_8` names. Step 7 names `--heater-board micro4` and the
+  `--pin HOTEND_1_2_CAN_UUID=` / `--pin HOTEND_1_2_USB_ID=` forms.
+- **`docs/interfaces.md`:** a "Heater boards" part under the firmware reminder:
+  four Micro 4 boards are four builds (`micro4-can.bin`, RX `gpio4`/TX `gpio5`;
+  `micro4-usb.bin`), one file per board.
+- **`conversion/README.md`:** one line that the heater board is still the
+  builder's choice after a conversion, with a link to the nine combinations.
+- **`docs/hardware.md`:** the dock-fan table now says the 24 V fans on the
+  four-board set do not use the Hydra's 5 V rail or its voltage selector.
+- **New `Virtual Testing/tests/test_docs.py`, seven tests:** every page that picks
+  a build names the three heater boards; the tester page lists all nine
+  combinations and the hub phrases; the front page lists exactly the flags
+  `--help` prints; every relative link and anchor in the tree resolves; every
+  revision in the table has an entry; the archive header matches.
+
+That last test found a real gap: R130 and R131 sat in the revision table with no
+entry anywhere. Both are now in `CHANGELOG-archive.md`, written from the code they
+describe — the white channel on `SET_TOOL_LED` (`W=`, `led_w`, `led_white`) and the
+removal of the unused `dock_sensor` stub from the eight tool files.
+
+Verified: 183 unit tests pass (176 before, 7 new); every link and anchor resolves;
+the flag table matches `--help`; all nine combinations build.
+
+Not verified: no page was rendered on GitHub, and no hardware exists here. The
+four-board USB path has still never carried a board.

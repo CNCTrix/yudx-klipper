@@ -3186,6 +3186,30 @@ remaining pages.
 Not verified: no hardware. The nine-board set was never loaded in Klipper and
 never flashed, so nothing physical is lost by removing it.
 
+## R130 — `SET_TOOL_LED` gets the white chip (`toolchanger/06_maintenance.cfg`, 2026-12-14)
+
+The dock LEDs in the four-board set are RGBW, and the macro had no white channel,
+so a white or warm colour could only be mixed from red, green and blue.
+
+- `SET_TOOL_LED ... W=<0..1>` sets the white chip, and the value is saved per tool
+  as `led_w` beside the red, green and blue ones.
+- It is sent only when the copy's LEDs have a white chip: `led_white` is on, which
+  `configure.py --heater-board micro4` sets. An RGB copy ignores `W=` rather than
+  writing a channel that does not exist.
+- The colour is restored on the next pick of that tool, with the rest of the
+  saved values.
+
+## R131 — The dock-sensor stub leaves the eight tool files (`toolchanger/tool_*.cfg`, 2026-12-14)
+
+Every tool file carried a commented `dock_sensor` block naming
+`__DOCK_SENSOR_Tn_PIN__`. No macro reads it, so it looked like a blank a builder
+had to fill in.
+
+- The block is gone from `tool_0.cfg` … `tool_7.cfg`; nothing else in those files
+  changed.
+- The block and its pin stay in `optional/hall_sensors.cfg.example`, beside
+  `QUERY_DOCK_SENSORS`, the macro that does read them.
+
 ## R132 — Your own heater boards write a copy (`configure.py`, `layout_boards.py`, `mcu/`, `docs/`, `Virtual Testing/`, 2026-12-14)
 
 The third answer to "what heats the eight hotends" wrote nothing: `own` stopped

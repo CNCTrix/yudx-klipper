@@ -109,3 +109,12 @@ The blocks themselves are in [mcu/README.md](../mcu/README.md).
   flash with `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB).
 - **Toolhead board:** the vendor's USB firmware.
 - Names come from `ls /dev/serial/by-id/` after plugging in.
+
+### Heater boards
+- **Four Mellow Fly Micro 4 boards:** four builds, not one. The CAN form uses RX
+  `gpio4` and TX `gpio5` at 16 KiB offset (`micro4-can.bin`); the USB form is
+  `micro4-usb.bin`. Both are the same file on every board. The
+  [board set](../board-sets/mellow-micro4-x4/README.md) has the flashing steps
+  and the chain order.
+- **Your own heater boards:** the vendor's firmware, and their pins go in the
+  `--own-boards` file.

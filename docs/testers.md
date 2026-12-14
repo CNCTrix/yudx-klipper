@@ -42,24 +42,34 @@ hand; [the converter](../Printer%20Config%20Converter/README.md) does it for you
 
 ## The layouts you can build
 
-Both choices change which wiring page you follow. The nine combinations and their
-flags are on [Pick your build](start.md); every step below works for all of them.
+Two choices decide which page steps 2, 3 and 7 follow: what heats the hotends,
+and what sits on the carriage. Find your row, then do the steps in order.
 
-- **What heats the hotends:** your own heater control
-  ([MCU options](../mcu/README.md)), one Pulsar3D Hydra — the shipped example
-  ([Wiring](../wiring/README.md)) — or four Micro 4 boards
-  ([board set](../board-sets/mellow-micro4-x4/README.md)).
-- **What sits on the carriage:** a Fly Tool-Lite CAN or its KF version, any other
-  CAN or USB board, or nothing
-  ([Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none)).
+| Heater board | Nothing on the carriage | A CAN board | A USB board |
+|---|---|---|---|
+| **your own outputs** | `--heater-board own --toolhead-board none` | `--heater-board own --toolhead-board can` | `--heater-board own --toolhead-board usb` |
+| **one Pulsar3D Hydra** (shipped) | `--build a` | `--build b`, or `--build c` with the Hydra on USB | `--build d` |
+| **four Micro 4 boards** | `--heater-board micro4 --toolhead-board none` | `--heater-board micro4 --toolhead-board can` | `--heater-board micro4 --toolhead-board usb` |
 
-The macros look for `[extruderN]` and `[dock_fan_tN]`, not for a board, so steps
-4 to 12 do not change. Four things do differ, so check them on your build:
+Where each one is written down: your own boards in
+[MCU options](../mcu/README.md), the Hydra in [Wiring](../wiring/README.md), the
+four Micro 4 boards in the [board set](../board-sets/mellow-micro4-x4/README.md),
+the carriage in
+[Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none). The
+machine questions — motion, size, docks — are in [Pick your build](start.md).
 
-- **Pass the layout to `configure.py`** for the four-board set:
-  `--heater-board micro4` writes that set's `[mcu]` blocks, drops the Hydra board
-  and its fan, and moves each tool's heater, thermistor and dock fan to its own
-  board. `own` writes nothing and stops at `mcu/`.
+The macros look for `[extruderN]` and `[dock_fan_tN]`, not for a board, so the
+steps do not change. Five things do:
+
+- **Pass your layout to `configure.py`**, so it writes the right `[mcu]` blocks:
+  `--heater-board micro4` writes the four rear boards, drops the Hydra board and
+  its fan, and moves each tool's heater, thermistor and dock fan to its own
+  board. `--heater-board own` writes nothing and stops at `mcu/`.
+- **The four Micro 4 boards reach the host on CAN or USB.** CAN is one chain and
+  one adapter, the default. `--heater-bus usb` gives four
+  `/dev/serial/by-id/` paths through one USB hub. Any USB 2.0 hub will do: each
+  board runs from its 24 V input, so the port carries data only, and cables of
+  about 1 m are far inside the 5 m limit.
 - **Dock fans are 24 V fans** on the four-board set; the note about a 5 V fan and
   a fan-voltage selector does not apply there.
 - **The probe stays on `^toolhead:gpio22`**, wired normally closed.
@@ -118,6 +128,10 @@ and USB and power with no CAN. Before any power goes on:
 - with CAN, the meter reads about 60 Ω across CAN_H and CAN_L with everything
   off: two 120 Ω terminators. ~120 Ω means one is missing, ~40 Ω means a third.
   Thirty seconds, and it rules out the most common connection problem.
+- **four Micro 4 boards:** four 24 V branches from the busbar, one 5 A fuse per
+  board, 24 V dock fans, and the CAN pair landed on each board's two-pin `L`/`H`
+  terminal. On USB, the hub sits near the boards with one data cable per board and
+  one short cable to the host.
 
 ### 3. Flash the boards, then write down their IDs
 
@@ -144,6 +158,16 @@ ls /dev/serial/by-id/
 Write down which ID belongs to which board — the two are otherwise
 indistinguishable. Copy the full USB path rather than `/dev/ttyUSB0`, which
 changes between reboots.
+
+- **One Hydra, or one carriage board:** plug in one board, scan, write the ID
+  down, then do the next one.
+- **Four Micro 4 boards on CAN:** build the chain one board at a time and scan
+  after each, so the new UUID is the board you just added. The board set page has
+  the order and the 120 Ω jumper rule for it.
+- **Four Micro 4 boards on USB:** leave all four on the hub and run
+  `ls /dev/serial/by-id/`. You get four `usb-Klipper_rp2040_...-if00` paths;
+  unplug one board and check that exactly one line goes away. Write each path
+  next to its board: `HOTEND_1_2`, `HOTEND_3_4`, `HOTEND_5_6`, `HOTEND_7_8`.
 
 A board that stops answering later is covered by [Recovery](recovery.md).
 
@@ -200,9 +224,12 @@ Three things look like blanks and are not:
   Klipper never reads;
 - `T{ t }__SPOOL_ID` in `02_setup.cfg`, the name of a saved variable.
 
-`configure.py --pin` fills them for you and tells you when none are left. When
-every real blank is filled, click **Restart Klipper** (circular arrow, top right)
-and it should come up ready.
+`configure.py --pin` fills them for you and tells you when none are left. For the
+four-board set, `--heater-board micro4` writes the four `[mcu]` blocks and names
+their blanks: `--pin HOTEND_1_2_CAN_UUID=<uuid>` on CAN, or
+`--pin HOTEND_1_2_USB_ID=/dev/serial/by-id/...` on USB, and the same for the other
+three boards. When every real blank is filled, click **Restart Klipper** (circular
+arrow, top right) and it should come up ready.
 
 ### 8. Find where the docks are
 

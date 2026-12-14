@@ -137,3 +137,7 @@ Two cases cover most machines, whatever the brand:
 
 The snapshots in `Virtual Testing/examples/` are samples only: work from a copy
 of your own config.
+
+Either way, what heats the hotends is your choice after the conversion: the
+Hydra, four Micro 4 boards, or your own outputs. [Pick your build](../docs/start.md)
+lists all nine heater and carriage combinations with their flags.
