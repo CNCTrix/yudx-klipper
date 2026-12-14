@@ -37,10 +37,12 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - R155 rewrote `docs/start.md` in the order of the decisions (heater board, carriage, bus, the nine
   rows, the four letters, the machine questions). Two tests keep the nine rows and the twelve steps
   identical on both pages, so a trim cannot silently drop a row from one of them.
-- R160 checked the screen claims against each screen's source. GuppyScreen has no tool selector
-  and controls T0 only. KlipperScreen and GuppyScreen have one active spool for the whole printer,
-  so use `SET_TOOL_SPOOL`. HelixScreen leaves the active spool to the macros because it sees
-  `SET_ACTIVE_SPOOL` in every `Tn` template.
+- R160 checked the screen claims against each screen's source. KlipperScreen and HelixScreen
+  have one active spool for the whole printer, so use `SET_TOOL_SPOOL`. HelixScreen leaves the
+  active spool to the macros because it sees `SET_ACTIVE_SPOOL` in every `Tn` template.
+- R161 dropped the third screen option: its panel is fixed to the first extruder, so it cannot
+  select or heat T1 to T7. The display choice is KlipperScreen or HelixScreen, and a test fails if
+  any page under `docs/` or `README.md` names that screen.
 - Layout: `Printer Config Converter/`, `Virtual Testing/`, `conversion/`, `integrations/`,
   `board-sets/`, `wiring/`, `mcu/`, `optional/`, `toolchanger/`; `README.md` has the order table.
 - Eight-tool configs, 170 C idle staging, JIT preheat, Orca `TOOLS_ORDER`, Spoolman macros, per-tool
@@ -70,7 +72,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   fails the suite if a remote `uses:` line names a tag - in any workflow or `action.yml` in the tree.
 - The gate builds Klipper at `e6c3e65` (2026-11-27), fetched by SHA. `klipper-drift.yml` runs the
   same gate against master every Monday and keeps one tracking issue open while it fails.
-- 189 unit tests pass, thirteen of them in `Virtual Testing/tests/test_docs.py`, which fails if a page
+- 190 unit tests pass, fourteen of them in `Virtual Testing/tests/test_docs.py`, which fails if a page
   stops naming a heater or carriage choice, if a link breaks, or if the flag table and `--help`
   disagree (R154).
 - The push of `ccf4d3d` (R159) ran green on 2026-12-14 (run 49406867886): one job, `test-klippy`,
@@ -143,11 +145,10 @@ The procedure is written for a build with parts on hand: assemble, wire, flash, 
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
 No tester has reported. Testers download `v0.1.5-test` (R156), which carries the repaired pages and
 the same settings as `v0.1.4-test`; the five older tags stay for anyone already testing them. The
-display is a choice - KlipperScreen, GuppyScreen or HelixScreen - and all three read Spoolman, so
-colour and material per dock come from one record (`docs/printing.md`, R159). On HelixScreen,
-`SET_TOOL_SPOOL` sets the active spool, because HelixScreen sees `SET_ACTIVE_SPOOL` in each `Tn`
-template and leaves the spool to the macros (R160). GuppyScreen controls T0 only; KlipperScreen
-selects all eight.
+display is a choice - KlipperScreen or HelixScreen (R161) - and both read Spoolman, so colour
+and material per dock come from one record (`docs/printing.md`). Both select all eight tools.
+On HelixScreen, `SET_TOOL_SPOOL` sets the active spool, because HelixScreen sees
+`SET_ACTIVE_SPOOL` in each `Tn` template and leaves the spool to the macros (R160).
 
 Open, not blocked on a user: a bracket for each board. The dock LEDs of an
 `--heater-board own` copy are the builder's own output, and the copy now names the shape to copy

@@ -144,37 +144,29 @@ Commands: `SET_TOOL_SPOOL TOOL=n ID=<id>`, `CLEAR_TOOL_SPOOL TOOL=n`,
 `spool_id` as `None` and set `variable_color` by hand.
 
 Mainsail or Fluidd in a browser already gives you the console and a spool
-picker, so a screen is a convenience. All three screens below read the same
-Spoolman data through Moonraker, so the record is the same whichever one you
-fit.
+picker, so a screen is a convenience. Both screens below read the same Spoolman
+data through Moonraker, so the record is the same whichever one you fit.
 
-## The display: one of three screens
+## The display: one of two screens
 
-Fit KlipperScreen, GuppyScreen or HelixScreen on the Raspberry Pi that runs
-Klipper and Moonraker. All three show temperatures and the console, and list the
-Spoolman spools through Moonraker. GuppyScreen needs 64-bit Raspberry Pi OS.
-They differ in what they do for each dock.
+Fit KlipperScreen or HelixScreen on the Raspberry Pi that runs Klipper and
+Moonraker. Both show temperatures and the console, and list the Spoolman spools
+through Moonraker. They differ in what they do for each dock.
 
-| | KlipperScreen | GuppyScreen | HelixScreen |
-|---|---|---|---|
-| Tool selector | one per extruder (`T0` to `T7`) | none: controls `T0` only | one per dock, with the colour of its spool |
-| Spool for each dock | no per-dock picker | no per-dock picker | link a spool to each dock, then it is shown |
-| Active spool on `Tn` | set by `SET_TOOL_SPOOL` | set by `SET_TOOL_SPOOL` | set by `SET_TOOL_SPOOL` |
+| | KlipperScreen | HelixScreen |
+|---|---|---|
+| Tool selector | one per extruder (`T0` to `T7`) | one per dock, with the colour of its spool |
+| Spool for each dock | one spool for the printer | link a spool to each dock, then it is shown |
+| Active spool on `Tn` | set by `SET_TOOL_SPOOL` | set by `SET_TOOL_SPOOL` |
 
 Spoolman stores the material, the colour and the weight left on each spool, so a
 colour chip on each tool shows what is in each dock and how much is left. To load
 by colour, open the spool list, pick the spool you loaded, and link it to that
 dock.
 
-KlipperScreen and GuppyScreen have no per-dock picker, and their Spoolman panel
-sets one spool for the whole printer. Give each dock its spool from the console
-with `SET_TOOL_SPOOL TOOL=n ID=<id>`. The next `Tn` then charges that spool, and
-the screen shows it as the active one.
-
-GuppyScreen's extruder panel is fixed to `[extruder]` (T0), so it cannot select
-or heat the other seven tools. The other heaters show only if you list them
-under `monitored_sensors`. KlipperScreen lists all eight extruders, with a
-`T0` to `T7` button in the Extrude panel.
+KlipperScreen's Spoolman panel sets one spool for the whole printer. Give each
+dock its spool from the console with `SET_TOOL_SPOOL TOOL=n ID=<id>`. The next
+`Tn` then charges that spool, and the screen shows it as the active one.
 
 ### HelixScreen
 
@@ -198,9 +190,8 @@ Do not install `klipper-toolchanger` to make the panel appear. It registers its
 own `[tool]` objects and `SELECT_TOOL`, and takes the `T<n>` names away from the
 macros here. The panel appears without it.
 
-Spoolman is the one store all three screens read; Moonraker has no second one.
+Spoolman is the one store both screens read; Moonraker has no second one.
 
 Links: [Spoolman](https://github.com/Donkie/Spoolman) ·
 [HelixScreen](https://helixscreen.org/guide/filament-tracking/) ·
-[GuppyScreen](https://github.com/ballaswag/guppyscreen) ·
 [KlipperScreen](https://klipperscreen.readthedocs.io/)

@@ -22,6 +22,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R161 | 2026-12-14 | this entry | GuppyScreen is no longer offered: the display choice is KlipperScreen or HelixScreen, and no current page, test or link names GuppyScreen |
 | R160 | 2026-12-14 | this entry | Screen claims corrected from each screen's source: GuppyScreen has no tool selector (T0 only), KlipperScreen and GuppyScreen have no per-dock spool picker, and HelixScreen leaves the active spool to the macros because it sees SET_ACTIVE_SPOOL in every Tn template |
 | R159 | 2026-12-14 | this entry | The display is a choice (KlipperScreen, GuppyScreen, HelixScreen) with Spoolman as the one record, and HelixScreen does show the eight docks: its own source counts extruder heaters |
 | R1 | 2026-11-26 | `6026681` | Initial commit — complete 8-tool config package |
@@ -797,3 +798,23 @@ GuppyScreen; `src/printer/macro_param_cache.cpp` and
 
 Not verified: no screen was run. The source says what each one does; a tester
 must report from a real display on issue #4.
+
+## R161 — The display choice is KlipperScreen or HelixScreen (`docs/printing.md`, 2026-12-14)
+
+GuppyScreen's extruder panel is fixed to the first extruder, so on this
+eight-tool changer it can neither select nor heat T1 to T7. R160 corrected the
+claim; this revision removes the option.
+
+- **`docs/printing.md`** is `## The display: one of two screens`: a two-column
+  table, no GuppyScreen paragraph, no GuppyScreen link. KlipperScreen keeps the
+  eight-tool selector and HelixScreen keeps the per-dock colour view.
+  `SET_TOOL_SPOOL` sets the active spool for both.
+- **Two doc tests** hold it: the page must name KlipperScreen and HelixScreen,
+  and no page under `docs/` or `README.md` may name GuppyScreen.
+- **`PROGRESS.md`** records the two-screen choice and the test count.
+
+Verified: 190 unit tests pass (189 before). `CHANGELOG.md` and
+`CHANGELOG-archive.md` keep GuppyScreen in the older entries, because this file
+records what was true at the time.
+
+Not verified: no screen was run. What each screen shows is read from its source.

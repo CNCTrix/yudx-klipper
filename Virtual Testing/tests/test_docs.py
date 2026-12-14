@@ -174,9 +174,9 @@ class TheScreenFindsTheTools(unittest.TestCase):
 
 
 class TheScreenChoiceIsStated(unittest.TestCase):
-    def test_the_print_page_offers_three_screens_and_the_spool_commands(self):
+    def test_the_print_page_offers_two_screens_and_the_spool_commands(self):
         page = read("docs/printing.md")
-        for name in ("KlipperScreen", "GuppyScreen", "HelixScreen"):
+        for name in ("KlipperScreen", "HelixScreen"):
             self.assertIn(name, page, "the print page does not name " + name)
         for phrase in ("SET_TOOL_SPOOL", "SET_ACTIVE_SPOOL", "klipper-toolchanger",
                        "variable_spool_id"):
@@ -190,8 +190,16 @@ class TheScreenChoiceIsStated(unittest.TestCase):
                          "the print page says HelixScreen switches the spool")
         self.assertIn("does not switch the active spool", page,
                       "the print page must say HelixScreen leaves the spool to the macros")
-        self.assertIn("controls `T0` only", page,
-                      "the print page must say GuppyScreen has no tool selector")
+        self.assertNotIn("GuppyScreen", page,
+                         "the print page still offers GuppyScreen")
+
+    def test_no_page_offers_guppyscreen(self):
+        pages = ["README.md"]
+        pages += sorted(p.name for p in (ROOT / "docs").glob("*.md"))
+        for page in pages:
+            path = page if page == "README.md" else "docs/" + page
+            self.assertNotIn("GuppyScreen", read(path),
+                             path + " still names GuppyScreen")
 
 
 if __name__ == "__main__":
