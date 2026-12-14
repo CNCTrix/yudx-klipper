@@ -48,6 +48,7 @@ yudx-klipper/
 │   ├── heat.test             the heating scheduler and its power cap
 │   ├── prepare.py            build the test copies in generated/
 │   ├── prepare_layouts.py    copy per --heater-board, for the layout check
+│   ├── prepare_folder_test.py  the test install under a named folder (yudx/)
 │   ├── scenarios.py          every answer configure.py reads (50 cases)
 │   ├── variants.py           eight machine shapes, from printer.cfg
 │   ├── tests/                unit tests for the Python tools (unittest)

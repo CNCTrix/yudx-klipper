@@ -38,6 +38,8 @@ convert = load("convert_config", "Printer Config Converter/convert_config.py")
 conflicts = load("check_conflicts", "Printer Config Converter/check_conflicts.py")
 configure = load("yudx_configure", "configure.py")
 inspect_config = load("inspect_config", "Printer Config Converter/inspect_config.py")
+prepare_folder = load("prepare_folder_test",
+                      "Virtual Testing/prepare_folder_test.py")
 
 
 class OrcaToolOrderTests(unittest.TestCase):
@@ -1349,6 +1351,57 @@ class ConverterGuardTests(unittest.TestCase):
             self.assertTrue((out / "printer.cfg").exists())
 
 
+class FolderInstallTests(unittest.TestCase):
+    """The virtual install under a named folder: the include names that folder."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.original = (prepare_folder.GENERATED, prepare_folder.PRINTER,
+                         prepare_folder.HERE)
+        src = self.root / "src"
+        generated = src / "generated"
+        generated.mkdir(parents=True)
+        (generated / "00_config.cfg").write_text(
+            "[mcu]\nserial: /dev/null\n", encoding="utf-8")
+        printer = src / "printer.cfg"
+        printer.write_text(
+            "[printer]\nkinematics: corexy\n[include generated/*.cfg]\n",
+            encoding="utf-8")
+        for name in prepare_folder.TESTS:
+            (src / name).write_text("CONFIG printer.cfg\n", encoding="utf-8")
+        prepare_folder.GENERATED = generated
+        prepare_folder.PRINTER = printer
+        prepare_folder.HERE = src
+
+    def tearDown(self):
+        (prepare_folder.GENERATED, prepare_folder.PRINTER,
+         prepare_folder.HERE) = self.original
+        self.tmp.cleanup()
+
+    def test_the_install_lands_in_the_named_folder(self):
+        out = self.root / "install"
+        prepare_folder.main(["--folder", "yudx", "--out", str(out)])
+        text = (out / "printer.cfg").read_text(encoding="utf-8")
+        self.assertIn("[include yudx/*.cfg]", text)
+        self.assertNotIn("generated/*.cfg", text)
+        self.assertTrue((out / "yudx" / "00_config.cfg").exists())
+        self.assertTrue((out / "yudx.test").exists())
+
+    def test_a_bad_folder_name_is_refused(self):
+        with self.assertRaises(SystemExit) as caught:
+            prepare_folder.main(["--folder", "../x",
+                                 "--out", str(self.root / "x")])
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_a_missing_generated_copy_names_the_script_to_run(self):
+        prepare_folder.GENERATED = self.root / "nothing"
+        with self.assertRaises(SystemExit) as caught:
+            prepare_folder.main(["--folder", "yudx",
+                                 "--out", str(self.root / "x")])
+        self.assertIn("prepare.py", str(caught.exception))
+
+
 class FromConfigTests(unittest.TestCase):
     """configure.py reads what inspect_config.py found."""
 
@@ -1382,6 +1435,39 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("variable_dock_mount:              'fixed_gantry'", config)
         self.assertIn("Detected from your config", sheet)
         self.assertIn("somewhere/printer.cfg", sheet)
+
+    def test_the_folder_comes_from_the_inventory(self):
+        # inspect_config.py names the install folder, so a run that reads its
+        # machine.json builds under the same name without a second flag.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp, folder="yudx")
+            out = Path(tmp) / "install"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--interface", "direct", "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+            snippet = (out / "printer_snippet.txt").read_text(encoding="utf-8")
+        self.assertIn("[include yudx/*.cfg]", sheet)
+        self.assertIn("[include yudx/*.cfg]", snippet)
+
+    def test_a_folder_flag_wins_over_the_inventory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp, folder="yudx")
+            out = Path(tmp) / "install"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--folder", "mine",
+                            "--interface", "direct", "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("[include mine/*.cfg]", sheet)
+        self.assertNotIn("[include yudx/*.cfg]", sheet)
+
+    def test_a_bad_folder_in_the_inventory_is_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp, folder="../escape")
+            out = Path(tmp) / "install"
+            configure.main(["--out", str(out), "--from-config", str(path),
+                            "--interface", "direct", "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("[include toolchanger/*.cfg]", sheet)
 
     def test_an_explicit_flag_still_wins(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -164,6 +164,32 @@ jobs:
           done
           exit $status
 
+      # The package can live in a folder of the builder's choosing (--folder).
+      # This writes the test install as yudx/ and loads it, so the one include
+      # line is checked against the folder that holds printer.cfg, and not only
+      # against the default name used above.
+      - name: Load a copy installed as yudx/
+        run: |
+          set -e
+          python3 "Virtual Testing/prepare_folder_test.py" --folder yudx --out /tmp/yudx-folder
+          cd "$HOME/klipper"
+          for test in yudx heat; do
+            set +e
+            "$HOME/klippy-env/bin/python" scripts/test_klippy.py \
+              -d "$GITHUB_WORKSPACE/Virtual Testing/dict" \
+              "/tmp/yudx-folder/$test.test" -v > "/tmp/yudx-folder-$test.log" 2>&1
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ]; then
+              echo "PASS $test with the copy installed as yudx/"
+            else
+              echo "::error::$test failed with the copy installed as yudx/"
+              tail -n 10 "/tmp/yudx-folder-$test.log" | cut -c1-250 \
+                | while IFS= read -r line; do echo "::error::$line"; done
+              exit 1
+            fi
+          done
+
       # The alternative rear board set: four Micro 4 boards replace the one
       # Hydra. prepare_virtual.py writes its own copies under board-sets/, so it
       # does not touch the generated/ folder used above, and prebuilt_check.py loads

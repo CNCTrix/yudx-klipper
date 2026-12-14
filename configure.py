@@ -1024,6 +1024,21 @@ def style_from_manifest(selection):
     return None, None
 
 
+def detected_folder(data):
+    """The install folder the intake recorded, or None if it is missing.
+
+    inspect_config.py writes `folder` and the include line into machine.json, so
+    a run that reads that file builds into the same folder the intake named.
+    """
+    name = data.get("folder") if isinstance(data, dict) else None
+    if not isinstance(name, str) or not name:
+        return None
+    try:
+        return folder_name(name)
+    except argparse.ArgumentTypeError:
+        return None
+
+
 def normalise_detection(data, path):
     """Our machine.json, or a bundle manifest.json from the sibling generator.
 
@@ -1398,13 +1413,15 @@ def main(argv=None):
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path,
                         help="directory to write the finished copy into")
-    parser.add_argument("--folder", metavar="NAME", default=FOLDER_NAME,
+    parser.add_argument("--folder", metavar="NAME", default=None,
                         type=folder_name,
                         help="the folder the finished copy is installed in, and the "
-                             "name in the one include line printer.cfg gets "
-                             "(default: toolchanger). Use yudx to keep the package "
-                             "in ~/printer_data/config/yudx/; pass the same NAME to "
-                             "convert_config.py and inspect_config.py")
+                             "name in the one include line printer.cfg gets. "
+                             "Default: toolchanger, or the folder the intake "
+                             "recorded in machine.json for --from-config. Use yudx "
+                             "to keep the package in ~/printer_data/config/yudx/; "
+                             "pass the same NAME to convert_config.py and "
+                             "inspect_config.py")
     parser.add_argument("--interface", default=None,
                         choices=("can", "usb", "mixed", "direct"),
                         help="CAN (default), USB, mixed, or direct wiring; "
@@ -1579,6 +1596,11 @@ def main(argv=None):
             raise SystemExit("--from-config: {} ({}).".format(
                 detection["out_of_scope"], detection_path))
         args.detected = detection
+        # The intake names the folder the copy will be installed in (R135), so a
+        # run that reads its machine.json builds under the same name. A --folder
+        # given on this run wins.
+        if not args.folder:
+            args.folder = detected_folder(detection)
         if not args.kinematics and detection.get("kinematics") in KINEMATICS:
             args.kinematics = detection["kinematics"]
         if not args.dock_style and detection.get("dock_style") in DOCK_STYLES:
@@ -1603,6 +1625,8 @@ def main(argv=None):
                     detection["toolhead_board"])
                 if detection.get("hydra_bus") in HYDRA_BUSES:
                     args.hydra_bus = detection["hydra_bus"]
+
+    args.folder = args.folder or FOLDER_NAME
 
     # What sat on the carriage decides the build. A donor whose extruder, fans
     # and probe were wired straight to the mainboard is a direct-wiring machine:
