@@ -113,6 +113,41 @@ acceleration. Nothing is inserted before `START_PRINT`.
 `--lead 0` disables the inserted lines. 45–60 s covers 170 → 250 °C at 48 W; a
 larger lead preheats earlier but keeps the tool hot on its dock for longer.
 
+## The first print with eight tools
+
+A cold tool change tests the mechanism. A print tests the whole chain: the
+scheduler, the preheat lead, the offsets and the dock after the last layer.
+
+Start with **two tools**, not eight. Slice a small model, about 20 mm across and
+3 mm tall, and give one band of it to T1 with your slicer's tool painting. Two
+tools prove the swap without hiding which tool caused a fault.
+
+1. **Check the exported line.** The `START_PRINT` line near the top of the
+   `.gcode` ends with `TOOLS_ORDER=0,1` and both temperatures. If it does not,
+   the post-processor did not run — see the setup above.
+2. **Watch the first layer.** T0 prints it. A visible step or a scrape when T1
+   takes over is a **nozzle offset** fault: re-measure with
+   `SAVE_TOOL_OFFSET` before you print again.
+3. **Watch the swap itself.** At the change, the tool docks, the next one is
+   already at its slicer temperature, and the head returns to the print. A tool
+   that arrives cold means the preheat did not fire: check that the exported
+   line also carries the `PREHEAT_TOOL` lines, and raise `--lead` if the pass is
+   short.
+4. **Watch the purge and prime.** Each tool primes on the strip set by
+   `SET_WIPE_POS`; a tool with no saved wiper skips its pickup wipe with a
+   console line, by design.
+5. **Watch the end.** `END_PRINT` docks the mounted tool first, then turns the
+   heaters off. A tool left on the carriage means the end sequence did not
+   finish.
+
+If a change fails mid-print, do not fight it with the console: `PAUSE`, then
+`CLEAR_PAUSE` after you have put the tool back by hand.
+[Recovery](recovery.md) covers a board that dropped off the bus, which looks the
+same as a failed macro until you read the log.
+
+Only after two tools print cleanly: paint more of the model, up to all eight, and
+run `TOOLCHANGE_DEMO SAMPLES=20` again before the long print you care about.
+
 ## Spoolman: material and colour per hotend
 
 Every `Tn` macro has `variable_spool_id` and `variable_color`. With Spoolman

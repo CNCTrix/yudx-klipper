@@ -151,6 +151,11 @@ mountings in [Hardware](hardware.md#where-the-docks-can-go) - the
 and moves under its existing configuration. A Klipper conversion cannot fix a
 mechanical problem, and it will hide one.
 
+Check the electronics while they are still in their boxes: [What arrives](parts.md)
+says what each way holds, what to look at on each board, and what no box
+contains. A fault found now belongs to the seller; the same fault after a flash
+is yours.
+
 ### 2. Wire it, with the power off
 
 [Wiring and power](../wiring/README.md) has
@@ -172,6 +177,10 @@ problem, so it is worth doing every time.
 
 ### 3. Flash the boards, then write down their IDs
 
+Set the host up once before this step: [Host setup](host-setup.md) installs
+Katapult and brings `can0` up at 1 000 000 bit/s. Every scan command below needs
+it, and so does every flash command on the board pages.
+
 This is the long terminal
 step. Choose the connection first - CAN, USB, mixed, or the stock direct wiring
 - in [MCU options](../mcu/README.md), because it is fixed when the firmware is
@@ -191,6 +200,9 @@ ls /dev/serial/by-id/
 Write down which ID belongs to which board - the two are otherwise
 indistinguishable. Copy the full USB path rather than `/dev/ttyUSB0`, which changes between
 reboots.
+
+If a board stops answering later - in this step or a month from now -
+[Recovery](recovery.md) gives the check order and the replacement steps.
 
 ### 4. Download the settings
 
@@ -343,6 +355,11 @@ is the full sequence; if you only do one thing from it, do the heating part:
 start all eight hotends and hold the clamp meter around the wire that feeds
 them, and write down the highest number it shows. The settings assume it stays
 under about 5 amps. Your reading either backs that up or proves it wrong.
+
+That figure is the one-Hydra build, where eight heaters share one fuse. On the
+four-board or nine-board set the fuse is per board, and the copy states its own
+limit in `_TCH_POWER_STATUS`; [validation](validation.md) reads both the same
+way.
 
 ### 12. Report back
 
