@@ -2800,8 +2800,8 @@ never flashed, so nothing physical is lost by removing it.
 
 ## R129 — The machine generator is deleted (`docs/`, `Printer Config Converter/`, 2026-12-14)
 
-The generator repository is gone by user decision, so this package stops naming
-it and stops sending a reader to a repository that no longer exists.
+The generator repository is deleted by user decision, so this package stops
+naming it and stops sending a reader to a repository that no longer exists.
 
 - `docs/start.md` no longer has the "If you have no printer.cfg yet" workflow
   that cloned it. The section now says what a new build needs: the machine side
