@@ -93,8 +93,11 @@ direct wiring, a Fly Tool-Lite CAN board or a USB carriage board. Each heater wa
 - 193 unit tests pass, seventeen of them in `Virtual Testing/tests/test_docs.py`, which fails if a page
   stops naming a heater or carriage choice, if a link breaks, if the front page stops saying why to
   pick each board, or if the flag table and `--help` disagree (R154, R163).
-- The push of `57ba3a0` (R162) ran green on 2026-12-14 (run 49418697022): one job, `test-klippy`.
-  The 190 tests also pass in this checkout before the push.
+- The push of `3d66489` (R163) ran green on 2026-12-14 (run 49423795574): one job,
+  `test-klippy`, including the Micro 4 USB build and its virtual check. The 193 tests
+  also pass in this checkout.
+- The push of `57ba3a0` (R162) ran green on 2026-12-14 (run 49418697022), with 190
+  tests at the time.
 
 ## Known limits / bugs
 
