@@ -76,6 +76,20 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   carries the four-board set, the white LED channel, the own-boards file and the new pages.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
+## Chain check (2026-12-14)
+
+One real stock config through the whole chain in WSL2 `e6c3e65`:
+`Virtual Testing/examples/sv08` -> `inspect_config.py --folder yudx` (verdict `ready`) ->
+`convert_config.py --folder yudx` -> `configure.py --from-config` (folder read from
+`machine.json`) -> the build installed as `yudx/` beside the converted `printer.cfg`.
+Both test files pass: `chain.test` (tool change, LEDs, pause/resume, heat status) and `heat.test`
+(the scheduler). The chain found two real faults, both fixed (R140, R141).
+
+The run needed three things a real printer does not: the donor's Moonraker plugin sections dropped
+(`z_offset_calibration`, `probe_pressure`, two `gcode_shell_command`), its start-up
+`BED_MESH_PROFILE LOAD=default` commented out (no saved mesh here), and the `get_ip.cfg` include
+removed. None of them is a package fault; the printer keeps its own fork and its saved mesh.
+
 ## Exact next step
 
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
