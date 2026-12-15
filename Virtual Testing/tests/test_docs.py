@@ -175,6 +175,16 @@ class TheRecordIsWhole(unittest.TestCase):
         self.assertIn("R1-R139", archive.splitlines()[0])
         self.assertIn("R140 onward", read("CHANGELOG.md"))
 
+    def test_open_issue_links_name_the_three_open_issues(self):
+        page = read("README.md")
+        self.assertNotIn("#4-#7", page)
+        for number in (4, 6, 7):
+            self.assertIn("issues/{}".format(number), page)
+        self.assertIn("issues/5", page)
+        notes = read("Virtual Testing/KNOWN_LIMITS_ISSUES.md")
+        self.assertIn("Three are\nopen (#4, #6 and #7)", notes)
+        self.assertIn("closed as documented scope", notes)
+
 
 class TheScreenFindsTheTools(unittest.TestCase):
     """HelixScreen counts extruder heaters and names them T0 to T7.

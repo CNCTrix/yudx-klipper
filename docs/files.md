@@ -56,7 +56,7 @@ yudx-klipper/
 │   ├── DOCKER_UI.md          Test 2 — Moonraker and Mainsail
 │   ├── REAL_PRINTER.md       Test 3 — integration with a real config
 │   ├── GETTING_HELP.md       how to report a failed test
-│   ├── KNOWN_LIMITS_ISSUES.md  the draft issues behind #4-#7
+│   ├── KNOWN_LIMITS_ISSUES.md  the records behind issues #4, #5, #6 and #7 (three open, #5 closed)
 │   ├── prepare.py            build the test copies in generated/
 │   ├── prepare_layouts.py    one copy per --heater-board, for the layout check
 │   ├── prepare_folder_test.py  the test install under a named folder (yudx/)

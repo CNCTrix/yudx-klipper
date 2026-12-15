@@ -137,8 +137,12 @@ scripts have unit tests, and CI runs the harness on every push.
 
 Not verified: heating and PID, the heater budget, the USB hub carrying four
 boards, the Tool-Lite's CAN link, dock alignment, the latch, nozzle offsets,
-tool-change timing and the print flow. Those are tracked in
-[issues #4-#7](https://github.com/CNCTrix/yudx-klipper/issues).
+tool-change timing and the print flow. Those are tracked in open issues
+[#4](https://github.com/CNCTrix/yudx-klipper/issues/4),
+[#6](https://github.com/CNCTrix/yudx-klipper/issues/6) and
+[#7](https://github.com/CNCTrix/yudx-klipper/issues/7). Issue
+[#5](https://github.com/CNCTrix/yudx-klipper/issues/5) is closed as documented
+scope.
 
 **Scope:** the changer fits any CoreXY or Monolith gantry when the carriage
 and dock row fit, open-source or closed-source. The [printer

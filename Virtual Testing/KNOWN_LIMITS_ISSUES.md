@@ -1,8 +1,8 @@
 # Known limits and open issues
 
-These four limits are now published on the repository issue tracker, so anyone
-can report against them. The text below is kept as the record of what each one
-covers and what a useful report contains.
+These four limits have issue records on the repository issue tracker. Three are
+open (#4, #6 and #7) and #5 is closed as documented scope. The text below is
+the record of what each one covers and what a useful report contains.
 
 - [#7 Hardware validation: no live heat, motion, CAN or docking test yet](https://github.com/CNCTrix/yudx-klipper/issues/7)
 - [#6 KAMP adaptive mesh and inline filament sensors need hardware reports](https://github.com/CNCTrix/yudx-klipper/issues/6)

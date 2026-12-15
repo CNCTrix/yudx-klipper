@@ -116,7 +116,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `check_conflicts.py` (R135, R136). `--from-config` reads `machine.json`, fills donor pins and the
   values the config already set, and refuses out-of-scope machines (R140-R142).
 - Macros use Klipper's `{ ... }` delimiters. `Virtual Testing/KNOWN_LIMITS_ISSUES.md` is the source
-  for issues #4-#7.
+  for issues #4, #5, #6 and #7 (three open, #5 closed).
+- R202 names the open issues directly (#4, #6 and #7; #5 closed) in README and docs instead of
+  "issues #4-#7", with a docs guard. 253 tests pass. No settings, config, tag or zip changed.
 
 ## CI
 
@@ -133,7 +135,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `9ebeded` (R194), `49514677861` on `e3611fd` (R193), `49512955648` on `26c3a35` (R192) and
   `49508016047` on `5d7e48d` (R191).
 - Local results (command: `python -m unittest discover -s "Virtual Testing/tests" -t
-  "Virtual Testing/tests"`): R201 252 pass; R200 246 pass; R199 240 pass; R198 238 pass; R197 233 pass (audit guards); R196 223 pass; R195
+  "Virtual Testing/tests"`): R202 253 pass; R201 252 pass; R200 246 pass; R199 240 pass; R198 238 pass; R197 233 pass (audit guards); R196 223 pass; R195
   223 pass; R194 221 pass; R193 220 pass; R192 219 pass; R191 216 pass; R190 207 pass. Earlier
   local results are in the revision entries. REA setup updated `%USERPROFILE%\.agents\mcp.json`;
   the Freebuff session still listed only `context7`.
