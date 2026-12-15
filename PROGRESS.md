@@ -122,6 +122,8 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   build, the board-set check and the documents gate.
 - The R165 push `81fcc38` ran green on 2026-12-15 (run 49436439195), one job
   `test-klippy`.
+- The R166 push `c4ddd0d` ran green on 2026-12-15 (run 49438335038), one job
+  `test-klippy`; `v0.1.6-test` is tagged on that commit.
 - The push of `57ba3a0` (R162) ran green on 2026-12-14 (run 49418697022), with 190
   tests at the time.
 
@@ -178,8 +180,10 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   `_TOOLHEAD_CFG` names. README scope now names the two source printers.
 - `v0.1.5-test` (R156) is frozen: the same settings as `v0.1.4-test`, with the repaired pages
   inside the zip. Tag on `6555eff`, one zip of 436459 bytes.
-- `v0.1.6-test` (R166) is the newest build and the first with the USB-only heater wiring; its zip
-  carries the "Start here" page.
+- `v0.1.6-test` (R166) is the newest build and the first with the USB-only heater wiring. Tag on
+  `c4ddd0d`, one zip of 450552 bytes; its Hydra block is `serial: __HYDRA_USB_ID__`, it carries
+  `docs/getting-started.md` and no `docs/testers.md`, and the download answers 200 with that byte
+  count. The six older tags keep their releases and zips.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)

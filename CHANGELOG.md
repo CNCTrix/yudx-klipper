@@ -22,7 +22,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R166 | 2026-12-15 | this entry | The entry page is everyone's "Start here", not a tester page: `docs/testers.md` becomes `docs/getting-started.md`, the front page links it as Start here, the tester wording leaves the page and every link to it, and the same commit is tagged `v0.1.6-test` so the download is the USB-only build |
+| R166 | 2026-12-15 | `c4ddd0d` | The entry page is everyone's "Start here", not a tester page: `docs/testers.md` becomes `docs/getting-started.md`, the front page links it as Start here, the tester wording leaves the page and every link to it, and the same commit is tagged `v0.1.6-test` so the download is the USB-only build |
 | R165 | 2026-12-15 | `81fcc38` | The tester page said the `v0.1.5-test` download had every heater board on USB. It does not: that zip ships `[mcu Hydra]` with `canbus_uuid:`, one CAN chain for the four Micro 4 boards and the old interface flags. The page now lists what the zip contains, says the USB-only layout is on `main` and in the next test build, and marks the step-3 firmware difference |
 | R164 | 2026-12-15 | `8a3c9ab` | Heater boards are USB only: the Hydra and the four Micro 4 boards lose every CAN form, and the Fly Tool-Lite CAN is the only CAN device left, reached through a U2C or UTOC-1 adapter or the mainboard's CAN port. `--interface`, `--heater-bus` and `--hydra-bus` go, the builds are A (direct) and B (Tool-Lite), and the six combinations replace the nine |
 | R163 | 2026-12-14 | this entry | Front page rebuilt around the two board choices: why the Hydra, four Micro 4 boards or your own heater outputs, and why direct wiring, a Fly Tool-Lite CAN board or a USB carriage board. Each heater way has one page under `board-sets/`, wiring is heater-independent, and the nine-combination table has one copy |
@@ -990,8 +990,15 @@ which page and which zip they were holding.
 - **The build is `v0.1.6-test`, tagged on this commit.** R164 made every heater
   board a USB device, but no release carried it, so the newest download still
   shipped a CAN Hydra. This build is the first whose zip matches the pages.
+- **The zip is `git archive` of the tag:** folder `yudx-klipper-0.1.6-test`, one
+  pre-release asset of 450552 bytes, and the download answers 200 with that byte
+  count. Inside the zip the Hydra block is `serial: __HYDRA_USB_ID__`,
+  `docs/getting-started.md` is present and `docs/testers.md` is gone.
+- **The six older tags keep their releases and zips.** Nothing was rebuilt or
+  replaced under any of them.
 
 Verified: 192 unit tests pass in this checkout, including the link and anchor check
-on every page and the phrases the entry page must keep.
+on every page and the phrases the entry page must keep. CI ran green on `c4ddd0d`
+(run 49438335038), one job `test-klippy`.
 
 Not verified: no page was read in a browser, and nothing here ran on a printer.
