@@ -151,21 +151,11 @@ tool-change timing and the print flow. Those are tracked in open issues
 scope.
 
 **Scope:** the changer fits any CoreXY or Monolith gantry when the carriage
-and dock row fit, open-source or closed-source. The [printer
-catalogue](docs/printers.md) covers 40 open-source and adapted families with 73
-shape presets. It includes open designs (Annex Denali, BLV MGN Cube, CR-10 NG,
-HevORT, Monolith Gantry, MY-CoreXY, Rat Rig V-Core, SnakeOil XY, SolidCore
-CoreXY, Sovol SV08/SV08 Max, VzBot, Voron and others) and closed-source
-printers with a Klipper path (Creality K1/K2, Qidi, FlashForge, Elegoo,
-Prusa CORE One/XL, Snapmaker U1 and others). The page also lists conversion
-bases such as Ender 3 NG and the Ender 5 CoreXY conversions. Voron is one
-family in the catalogue, not the default. The catalogue is examples, not an
-allow-list: it is not a list of printers that work. Any other CoreXY/Monolith
-printer config loads with `--from-config` or the generic flags, with no profile
-needed. For a custom CoreXY build, a `corexy-klipper-config-gen` bundle feeds
-`--from-config` through its `manifest.json`. The Klipper side runs a CoreXY
-with two XY motors (AB) or four (AWD); `--kinematics monolith` labels the
-Monolith Gantry family. Closed-source profiles apply only after standard
+and dock row fit, open-source or closed-source. Set shape with `--kinematics`,
+`--xy-drive`, `--size`, `--dock-style` and `--dock-mount`, or use
+`--from-config` with your own converted printer config. The Klipper side runs
+a CoreXY with two XY motors (AB) or four (AWD); `--kinematics monolith` labels
+the Monolith Gantry family. Closed-source printers apply only after standard
 Klipper is reached. Cartesian, CoreXZ, delta, cross-gantry, hybrid and IDEX
 configs are not adapted — the intake refuses one and says why; some Hybrid/IDEX
 kit frames fit the changer mechanically but need a single-carriage CoreXY config
@@ -426,7 +416,6 @@ installer is optional: the package also works by hand.
 **Start**
 
 - [Pick your build](docs/start.md) — the machine questions, the two build letters and every flag.
-- [Printers that fit YUDX](docs/printers.md) — the printer catalogue: fit rules, verified shape presets, upstream configs and licences, and how to add your own family.
 - [Where this package fits](docs/upstream.md) — the machine upstream and the Klipper side here, the two ways to get the hardware, the mechanism in five numbers, and the map from upstream's example names to these settings.
 - [Glossary of names](docs/glossary.md) — every board, section, file, command and setting this package names.
 

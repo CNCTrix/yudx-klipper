@@ -14,7 +14,7 @@ The Klipper commit the gate builds is guarded the same way, and the weekly
 drift watch has to keep existing: a gate that quietly goes back to cloning
 master is the drift these tests exist to stop.
 
-Ported from the sibling ``corexy-klipper-config-gen`` repository, whose suite
+Ported from the sibling repository, whose suite
 enforces the same rule across its workflows and composite actions.
 
 Run from the repository root:

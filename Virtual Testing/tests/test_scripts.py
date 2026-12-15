@@ -933,60 +933,6 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("No placeholders left", printed)
         self.assertEqual(fake.lines, [])
 
-    def test_list_profiles_prints_open_printer_families_and_sources(self):
-        buffer = io.StringIO()
-        with contextlib.redirect_stdout(buffer):
-            self.assertEqual(configure.main(["--list-profiles"]), 0)
-        printed = buffer.getvalue()
-        self.assertNotIn("voron", configure.PRINTER_FAMILIES[0]["id"].lower(),
-                         "Voron still leads the family list")
-        self.assertLess(printed.index("HevORT"), printed.index("Voron 2.4"),
-                        "the family list should not lead with Voron")
-        for profile in ("voron24-250", "voron24-300", "voron24-350",
-                        "trident-250", "trident-300", "trident-350",
-                        "sv08-350", "snakeoil-250", "hevort-280",
-                        "micron-180", "saladfork-160", "ratrig-vcore3-400",
-                        "ratrig-vcore4-500", "vz330", "vz235",
-                        "railcore2-300", "monolith-v2-350",
-                        "monolith-vt-300", "denali-250", "denali-350",
-                        "blv-mgn-300", "blv-mgn-350", "chaoscompiler-310",
-                        "cr10ng-305", "dynasty-300", "maybecube-mc400",
-                        "maybecube-mc450", "mycorexy-250", "mycorexy-300",
-                        "mycorexy-400", "solidcore-350", "solidcore-400",
-                        "sv08-max-500", "vn-corexy-300", "hevort-315",
-                        "hevort-415", "hevort-515", "mercuryone-235",
-                        "mercuryone-370", "k1-220", "k1c-220",
-                        "k1-max-300", "k2-260", "k2-pro-300",
-                        "k2-plus-350", "qidi-q1-pro-245",
-                        "qidi-x-plus-3-280", "qidi-x-max-3-325",
-                        "qidi-plus-4-305", "ad5m-220",
-                        "centauri-carbon-256", "core-one-250",
-                        "prusa-xl-360", "snapmaker-u1-270",
-                        "x5sa-330", "sapphire-pro-235", "ender3-ng-235",
-                        "bambu-x1-p1-256", "kobra-s1-250"):
-            self.assertIn(profile, printed)
-        for phrase in ("VoronDesign", "Sovol3d/SV08",
-                       "SnakeOilXY/SnakeOil-XY", "MirageC79/HevORT",
-                       "PrintersForAnts/Micron", "Rat-Rig/V-core-3",
-                       "VzBoT3D/VzBoT-Vz330", "railcore/configs",
-                       "Monolith3D/Monolith_Gantry", "Mercury One.1",
-                       "Annex Engineering EULA", "User-reported",
-                       "CR-10 NG", "no shape preset", "GPL-3.0",
-                       "CC-BY-NC-SA", "docs/printers.md",
-                       "source type:", "Klipper:", "Closed-source",
-                       "Not ready", "vendor Klipper (root/SSH)",
-                       "Creality K1 Series", "Qidi Tech Klipper Series",
-                       "RH3D/E3NG"):
-            self.assertIn(phrase, printed)
-
-    def test_list_profiles_says_the_catalogue_is_examples_not_a_limit(self):
-        buffer = io.StringIO()
-        with contextlib.redirect_stdout(buffer):
-            self.assertEqual(configure.main(["--list-profiles"]), 0)
-        printed = buffer.getvalue()
-        self.assertIn("examples, not an allow-list", printed)
-        self.assertIn("corexy-klipper-config-gen", printed)
-        self.assertIn("--from-config", printed)
         help_buffer = io.StringIO()
         with contextlib.redirect_stdout(help_buffer):
             with self.assertRaises(SystemExit):
@@ -994,80 +940,6 @@ class ConfigureTests(unittest.TestCase):
         help_text = " ".join(help_buffer.getvalue().split())
         self.assertIn("examples, not an allow-list",
                       help_text.replace("allow- list", "allow-list"))
-
-    def test_open_printer_catalogue_is_data_driven_and_complete(self):
-        data = json.loads(
-            (Path(configure.__file__).resolve().parent / "machines"
-             / "printers.json").read_text(encoding="utf-8"))
-        families = data["families"]
-        ids = [family["id"] for family in families]
-        self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(families), 40)
-        keys = []
-        for family in families:
-            for field in ("name", "repo", "license", "kinematics",
-                          "xy_drive", "dock_style", "source", "provenance"):
-                self.assertTrue(family.get(field),
-                                "{} has no {}".format(family.get("id"), field))
-            if "fit_status" in family:
-                self.assertTrue(family["fit_status"],
-                                "{} has an empty fit_status".format(family["id"]))
-            if "openness" in family:
-                self.assertTrue(family.get("klipper_route"),
-                                "{} has openness but no klipper_route".format(
-                                    family["id"]))
-            if "klipper_route" in family:
-                self.assertTrue(family.get("openness"),
-                                "{} has klipper_route but no openness".format(
-                                    family["id"]))
-            for entry in family["profiles"]:
-                keys.append(entry["key"])
-                profile = configure.PROFILES[entry["key"]]
-                self.assertEqual(profile["family"], family["id"])
-                self.assertEqual(profile["kinematics"], family["kinematics"])
-                self.assertGreater(profile["travel_x"], 0)
-                self.assertGreater(profile["travel_y"], 0)
-        self.assertEqual(len(keys), len(set(keys)))
-        self.assertEqual(len(keys), 73)
-        self.assertEqual(set(keys), set(configure.PROFILES))
-        fitted = {family["id"]: family for family in families}
-        self.assertEqual(fitted["annex-denali"]["fit_status"],
-                         "User-reported proven")
-        self.assertIn("User-reported unproven",
-                      fitted["snakeoil-lfr"]["fit_status"])
-        self.assertEqual(fitted["cr10-corexy"]["profiles"], [])
-        self.assertIn("vendor Klipper (root/SSH)",
-                      fitted["creality-k1"]["openness"])
-        self.assertIn("BLKC",
-                      fitted["bambu-lab-x1-p1"]["klipper_route"])
-        self.assertIn("GoKlipper",
-                      fitted["anycubic-kobra-s1"]["openness"])
-        self.assertIn("mainline Klipper reflash",
-                      fitted["tronxy-x5sa"]["openness"])
-        self.assertEqual(fitted["ender3-ng"]["profiles"][0]["key"],
-                         "ender3-ng-235")
-        self.assertEqual(configure.PROFILES["k1-220"]["travel_x"], 229.0)
-        self.assertEqual(configure.PROFILES["k1-max-300"]["travel_x"], 306.5)
-        self.assertEqual(configure.PROFILES["qidi-q1-pro-245"]["travel_x"], 245.0)
-        self.assertEqual(configure.PROFILES["sapphire-pro-235"]["travel_x"], 230.0)
-        self.assertIn("vendor Klipper",
-                      configure.PROFILES["qidi-plus-4-305"]["openness"])
-        self.assertIn("Root access",
-                      configure.PROFILES["snapmaker-u1-270"]["klipper_route"])
-        self.assertEqual(configure.PROFILES["dynasty-300"]["travel_y"], 324.5)
-        self.assertEqual(configure.PROFILES["hevort-315"]["travel_x"], 315.0)
-        self.assertEqual(configure.PROFILES["mercuryone-370"]["travel_x"], 370.0)
-        self.assertEqual(configure.PROFILES["mycorexy-400"]["dock_style"], "gantry")
-        self.assertEqual(configure.PROFILES["cr10ng-305"]["travel_y"], 310.0)
-        self.assertEqual(configure.PROFILES["maybecube-mc400"]["travel_x"], 276.0)
-        self.assertIn("sv08-350", configure.PROFILES)
-        self.assertEqual(configure.PROFILES["sv08-350"]["license"], "GPL-3.0")
-        self.assertEqual(configure.PROFILES["monolith-v2-350"]["kinematics"],
-                         "monolith")
-        self.assertEqual(configure.PROFILES["vz330"]["xy_drive"], "awd")
-        self.assertEqual(configure.PROFILES["micron-120"]["travel_x"], 113.0)
-        self.assertEqual(configure.PROFILES["railcore2-300"]["travel_x"], 290.0)
-        self.assertEqual(configure.PROFILES["hevort-280"]["license"], "GPL-3.0")
 
     def test_one_mcu_block_per_board(self):
         base = """[mcu Hydra]
@@ -2513,66 +2385,7 @@ class ToolchangerSettingsTests(unittest.TestCase):
         self.assertIn("variable_hotend_fan_on_temp:      62", config)
         self.assertIn("variable_ramp_band: 7", setup)
 
-    def test_profile_toolchanger_presets_are_written_and_flags_win(self):
-        profile = {
-            "label": "Preset Frame", "kinematics": "corexy",
-            "xy_drive": "ab", "dock_style": "gantry",
-            "travel_x": 300.0, "travel_y": 300.0,
-            "source": "test fixture", "family": "test-fixture",
-            "family_name": "Test Fixture", "repo": "https://example.invalid",
-            "license": "GPL-3.0", "openness": "", "klipper_route": "",
-            "toolchanger": {
-                "hotend_fan_on_temp": 64.0, "hotend_fan_off_temp": 55.0,
-                "hotend_fan_poll": 3.0, "park_x": 12.0,
-                "park_y": 180.0, "park_z": 30.0, "ramp_band": 6.0,
-            },
-        }
-        saved = dict(configure.PROFILES)
-        configure.PROFILES["test-preset"] = profile
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                out = self.build(tmp, (
-                    "--profile", "test-preset", "--park-x", "99",
-                    "--set", "hotend_fan_poll=4"))
-                config = (out / "00_config.cfg").read_text(encoding="utf-8")
-                setup = (out / "02_setup.cfg").read_text(encoding="utf-8")
-        finally:
-            configure.PROFILES.clear()
-            configure.PROFILES.update(saved)
-        self.assertIn("variable_hotend_fan_on_temp:      64", config)
-        self.assertIn("variable_hotend_fan_off_temp:     55", config)
-        self.assertIn("variable_hotend_fan_poll:         4", config)
-        self.assertIn("variable_park_x:                  99", config)
-        self.assertIn("variable_park_y:                  180", config)
-        self.assertIn("variable_park_z:                  30", config)
-        self.assertIn("variable_ramp_band: 6", setup)
 
-    def test_loader_reads_optional_toolchanger_presets(self):
-        data = {"families": [{
-            "id": "demo", "name": "Demo", "repo": "https://example.invalid",
-            "license": "GPL-3.0", "kinematics": "corexy",
-            "xy_drive": "ab", "dock_style": "gantry", "source": "test",
-            "toolchanger": {"hotend_fan_on_temp": 58.0},
-            "profiles": [{
-                "key": "demo-300", "label": "Demo 300",
-                "travel_x": 300, "travel_y": 300,
-                "toolchanger": {"park_z": 25.0},
-            }],
-        }]}
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "printers.json"
-            path.write_text(json.dumps(data), encoding="utf-8")
-            saved = configure.PRINTERS_PATH
-            configure.PRINTERS_PATH = path
-            try:
-                families, profiles = configure.load_printers()
-            finally:
-                configure.PRINTERS_PATH = saved
-        self.assertEqual(profiles["demo-300"]["toolchanger"],
-                         {"hotend_fan_on_temp": 58.0, "park_z": 25.0})
-        self.assertEqual(
-            families[0]["profiles"][0]["toolchanger"],
-            {"hotend_fan_on_temp": 58.0, "park_z": 25.0})
 
     def test_invalid_toolchanger_values_are_refused(self):
         cases = (

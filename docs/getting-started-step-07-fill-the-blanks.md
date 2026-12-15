@@ -13,17 +13,16 @@ The zebra crossing is `python configure.py`. It writes a filled-in copy of
 | Four Micro 4 boards | Fly Tool-Lite CAN | `--heater-board micro4 --toolhead-board tool-lite` |
 
 Set the shape with the generic flags (`--kinematics`, `--xy-drive`, `--size`,
-`--dock-style`, `--dock-mount`) or use `--from-config`.
-[Open printers that fit YUDX](printers.md) explains which family fits your
-gantry. For any other CoreXY or Monolith printer use `--from-config` or the
-generic shape flags. On direct wiring, add
+`--dock-style`, `--dock-mount`) or use `--from-config`. For any other CoreXY or
+Monolith printer use `--from-config` or the generic shape flags. On direct
+wiring, add wiring, add
 `--mainboard` to fill the seven pins: `btt_octopus`, `btt_manta_m8p_v1_1`,
 `btt_manta_m8p_v2_0` or `spider_v2_2`. Build B fills the Fly Tool-Lite pins
 automatically. For `--heater-board own`, also pass `--own-boards FILE` naming your
 boards and pins (see [MCU options](../mcu/README.md#your-own-heater-boards)). Examples:
 
 ```bash
-# Hydra, direct wiring: SnakeOil XY 250 is one example from the catalogue
+# Hydra, direct wiring: one example build
 python configure.py --out ~/yudx-install --build a \
     --kinematics corexy --xy-drive ab --size 250x250 --dock-style gantry \
     --dock-mount frame_front_top --mainboard btt_octopus \

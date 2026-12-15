@@ -75,10 +75,9 @@ sources were inspected with the intake; later public configs were read only for
 shape facts, and non-commercial or unlicensed sources are linked only. No printer
 config files from any source are copied into this repository. Shape facts
 (motion, drive, dock style, travel) are recorded, never a complete printer
-configuration. The mechanical-fit reports from the user (2026-12-15) are
-recorded in [Printers that fit YUDX](printers.md); they are not validation by
-this repository. Closed-source and adapted projects are credited in the next
-section.
+configuration. The user's mechanical-fit reports from 2026-12-15 are not
+validation by this repository. Closed-source and adapted projects are credited in
+the next section.
 
 - **Annex Engineering** — Denali, a moving-bed CoreXY platform. The Annex
   Engineering License Agreement is non-commercial; link only, no files copied.
@@ -269,7 +268,6 @@ before flashing. None of these machines has a YUDX build report.
 - **Arksine** — Katapult bootloader for CAN and USB flashing. GPL-3.0. https://github.com/Arksine/katapult
 - **Pulsar3D** — Hydra multi-hotend controller and its example config. https://github.com/Pulsar3D-Official/Hydra
 - **Moonraker** — host API and Spoolman bridge. https://moonraker.readthedocs.io/
-- **corexy-klipper-config-gen** — a single-toolhead CoreXY config generator, usable as a donor through the converter and its bundle manifest. Setup form: https://cnctrix.github.io/corexy-klipper-config-gen/ . GPL-3.0, same author. https://github.com/CNCTrix/corexy-klipper-config-gen
 
 **License:** `01_core.cfg` derives from dumplinglab's GPL-3.0 YUDX macros, so this package is **GPL-3.0** — see `LICENSE`. The macro adaptations credited above stay GPL-3.0.
 

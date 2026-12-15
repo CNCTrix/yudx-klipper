@@ -7,11 +7,9 @@ The machine is one project, and the settings are another.
   PDF.   It also has the G-code for RepRapFirmware, and an early Klipper example.
   Upstream has published mounts for frames such as the **Voron 2.4** and
   **Voron Trident**; the mechanism is not limited to those frames.
-  [Printers that fit YUDX](printers.md) covers 40 open-source and adapted CoreXY
   and Monolith families, including closed-source printers with a Klipper
-  conversion path, and this package's Klipper side is printer-agnostic. The list
-  is examples, not an allow-list: any other CoreXY or Monolith config works with
-  `--from-config`.
+  conversion path, and this package's Klipper side is printer-agnostic. Any
+  other CoreXY or Monolith config works with `--from-config`.
 - **The settings:** this package is the Klipper side for the same machine. It
   ships eight tools, the macros, the docks, the safety checks and the wiring
   pages. It does not own the hardware, and it does not repeat the build steps.

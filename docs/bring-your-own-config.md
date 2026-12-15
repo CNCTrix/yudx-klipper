@@ -5,11 +5,8 @@ printer configurations of its own. You must add your own printer's
 configuration so the converter knows what hardware you have and what to replace.
 
 For a new build, a Klipper config for your CoreXY or Monolith printer,
-mainboard and size can be that donor. [Printers that fit YUDX](printers.md)
-lists open-source families and closed-source printers with a Klipper conversion
-path, their config links and licences; no single brand is the default. The
-catalogue is examples, not an allow-list: any other CoreXY or Monolith config is
-read the same way, and no profile is needed.
+mainboard and size can be that donor. No single brand is the default; any other
+CoreXY/Monolith config can be the donor too, with no catalogue needed.
 Closed-source printers must first reach standard Klipper (vendor root or SSH,
 mainline reflash, community firmware or a new controller). Do not copy vendor
 configs into this repository; keep them in the backup folder. Download a donor
@@ -355,8 +352,7 @@ Monolith with a fixed or flying gantry; board, drivers and motors stay.
 **A new custom build.** Write a working `printer.cfg` first — mechanics from
 [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer),
 the machine side (board, drivers, AB or AWD, endstops, probe, bed) from your own
-config or [corexy-klipper-config-gen](https://github.com/CNCTrix/corexy-klipper-config-gen)
-— then run steps 1-5. A generator bundle carries `manifest.json`, which
+config — then run steps 1-5. A generator bundle carries `manifest.json`, which
 `configure.py --from-config` reads directly.
 
 **A kit config you do not want to edit.** Load it unchanged where Klipper sees
