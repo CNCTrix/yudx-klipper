@@ -28,6 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R196 | 2026-12-15 | `this entry` | Review sibling repositories: corexy-klipper-config-gen is already a working donor generator; klipper-machine-catalog is GPL-3.0 but unverified and early; no data copied |
 | R195 | 2026-12-15 | `b9764cc` | Cover closed-source and adapted CoreXY printers plus conversion bases: 40 families and 73 presets, optional `openness`/`klipper_route`, Ender 3 NG, adaptation paths, credits and guards; 223 tests |
 | R194 | 2026-12-15 | `9ebeded` | Add the user's 24-row open-printer list: 27 families and 53 presets, new families plus HevORT/Mercury profiles, user-reported `fit_status`, fit report table and Hybrid/IDEX caveat; 221 tests |
 | R193 | 2026-12-15 | `e3611fd` | Remove Voron-first framing: alphabetical open-printer catalogue (HevORT first), non-Voron primary examples and scope wording, reordered references; 220 tests |
@@ -1507,3 +1508,40 @@ schema, profile fills, list/build-sheet route output, adaptation table and
 credit guards). No toolchanger macro, hardware setting, frozen tag or zip
 changed. CI run `49521800821` is green on `b9764cc`; frozen tags and zips are
 untouched. No physical validation.
+
+## R196 — Review sibling repositories (`PROGRESS.md`, `CHANGELOG.md`, `this entry`, 2026-12-15)
+
+Reviews `CNCTrix/corexy-klipper-config-gen` and
+`CNCTrix/klipper-machine-catalog` at user request. Both are public, GPL-3.0
+CNCTrix repositories, so both are licence-compatible with this GPL-3.0 package.
+No code, profile data or other docs changed; no records were copied.
+
+`corexy-klipper-config-gen` is already incorporated as a single-toolhead donor
+generator: `docs/references.md` credits it, `inspect_config.py` reads its
+bundle `manifest.json`, and `configure.py --from-config` accepts that manifest.
+A fresh flying-gantry 300 mm bundle (generator at `8699f0f`; remote `8dcfaca`
+differs only in `docs/HARDWARE.md` and `tools/source_status.json`) passed YUDX
+inspect with `Verdict: ready` and convert exited 0, disabling the six clashing
+sections and adding the toolchanger include. `configure.py --from-config`
+wrote 17 files and exited 2 with the seven expected YUDX hardware placeholders
+(E stepper pins, probe, part fan, hotend fan and Hydra ID) still open. Its
+generator covers two generic single-toolhead CoreXY layouts (flying gantry and
+moving bed, 250/300/350 or custom), 18 boards, 24 toolhead boards, 46 toolhead
+designs and probes; it does not generate printer families or a toolchanger,
+and its `data/machines.json` imports the 101-record catalog as reference only.
+At `8699f0f` the Python matrix legs passed, one macOS leg was cancelled and
+the `playwright` job failed at `npm run test:browser`; `8dcfaca` is a
+docs/status-only commit whose Klipper drift, build and live-smoke checks pass.
+
+`klipper-machine-catalog` is compatible in licence and intent but not ready to
+consume: 101 records (90 cartesian, 11 corexy), all with
+`provenance.verified_by: null`, so its own spec forbids generating configs
+from them. Statuses are 3 `open` and 98 `stock-board-capable`, with no
+`needs-board-swap` or `locked` example, so it adds no closed-source evidence.
+Six CoreXY records match five YUDX families (Voron 2.4 350, Voron Trident 350,
+Sovol SV08, Tronxy X5SA V6/Pro and Two Trees Sapphire Pro SP-3); five other
+CoreXY records are not in YUDX (Sapphire Plus SP-5 x2, Ender 6, CR30 whose
+`position_max` Z is 20,000,000, and Tronxy X5S). Its own next step is to pin a
+snapshot into `yudx-klipper` with CI validation. No records copied; no profiles
+added. CI pending; the record commit adds the run and hash. No physical
+validation.

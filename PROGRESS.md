@@ -122,6 +122,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `openness`/`klipper_route` schema guards, closed-source profile fills, list-profiles route
   output, adaptation/not-direct-fit docs and credit guards. CI run `49521800821` is green on
   `b9764cc`; frozen tags and zips are untouched.
+- Local result on R196: review only; no code, profile or other doc changed. A fresh
+  corexy-klipper-config-gen bundle (flying gantry, 300 mm) passed YUDX inspect (`ready`) and
+  convert (exit 0); configure --from-config wrote 17 files with 7 expected YUDX hardware
+  placeholders (exit 2). 223 tests pass. CI pending; record commit adds the run and hash.
 - Local result on R192: 219 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the open-printer catalogue schema, non-Voron shape
   presets, `--list-profiles`, wizard list and docs/link guards. `configure.py --list-profiles`
@@ -254,15 +258,41 @@ start-page pastes, the removed wiring detail and headings, the duplicate convert
 example filenames/commands, and the build-sheet variant text. Verified with the unit suite (198
 pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebuilt.
 
+## Sibling repository review — 2026-12-15
+
+- **corexy-klipper-config-gen** (public, GPL-3.0): already incorporated as a
+  single-toolhead donor generator. `docs/references.md` lists it; `inspect_config.py` reads
+  its bundle `manifest.json`; `configure.py --from-config` accepts it. A fresh flying-gantry
+  300 mm bundle (local code at `8699f0f`; remote `8dcfaca` differs only in `docs/HARDWARE.md`
+  and `tools/source_status.json`) reports `Verdict: ready`; convert exits 0 and disables 6
+  clashing sections; configure writes 17 files and exits 2 with 7 expected YUDX hardware
+  placeholders. It generates generic single-toolhead CoreXY base configs only (2 layouts,
+  250/300/350 or custom; 18 boards, 24 toolhead boards, 46 designs), not printer families or
+  a toolchanger. At `8699f0f` Python matrix legs pass, one macOS leg was cancelled, and the
+  `playwright` job fails at `npm run test:browser`; `8dcfaca` (docs/status only) has green
+  drift/build/live-smoke checks.
+- **klipper-machine-catalog** (public, GPL-3.0): compatible in licence and intent but not
+  ready to consume. 101 records (90 cartesian, 11 corexy), all
+  `provenance.verified_by: null`; its spec forbids generating configs from unverified
+  records. 3 `open`, 98 `stock-board-capable`, no `needs-board-swap`/`locked`. Six CoreXY
+  records match five YUDX families (Voron 2.4 350, Voron Trident 350, Sovol SV08, Tronxy
+  X5SA V6/Pro, Two Trees Sapphire Pro SP-3); five other CoreXY records are not in YUDX
+  (Sapphire Plus SP-5 x2, Ender 6, CR30 with `position_max` Z 20,000,000, Tronxy X5S). Its
+  PROGRESS next step is to pin a snapshot into `yudx-klipper` with CI validation. No records
+  copied; no profiles added.
+
 ## Exact next step
 
-CI is green on `main` (`49521800821` on `b9764cc`; R195 adds closed-source/adapted printers,
-40 families/73 presets and 223 tests).
-`CHANGELOG.md` now records R169-R195. No settings fault is open and no tag moved.
-R190-R195 changes are on `main` only and not in the frozen `v0.1.8-test` zip. The
-record commit adds the R195 CI run and hash; it changes only `PROGRESS.md` and `CHANGELOG.md`.
+CI pending for R196 on `this entry`; the record commit adds the run and hash. R195 is green
+(`49521800821` on `b9764cc`). `CHANGELOG.md` now records R169-R196. No settings fault is
+open and no tag moved. R190-R196 changes are on `main` only and not in the frozen
+`v0.1.8-test` zip. The record commit adds the R196 CI run and hash; it changes only
+`PROGRESS.md` and `CHANGELOG.md`.
 1. The live-printer work still needs the machine: do the conversion branch (or fresh install),
    assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer
    validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through
    v0.1.8-test frozen.
 2. Reconnect Freebuff to load the registered REA MCP server.
+3. Sibling repos: keep corexy-klipper-config-gen as the single-toolhead donor generator; do
+   not use klipper-machine-catalog for generation until it has verified records. If wanted,
+   pin a read-only snapshot for a CI cross-check.
