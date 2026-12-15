@@ -31,7 +31,7 @@ scp -r <user>@<printer-host>:~/printer_data/config/* "Printer Config Converter/m
 
 ## Two Ways to Configure
 
-### Option A: Prebuilt Printer (SV08, Voron, Ender, etc.)
+### Option A: Prebuilt CoreXY Printer (SV08, Voron, etc.)
 If you bought a prebuilt printer:
 - Copy your existing `printer.cfg` here from your current printer
 - The converter will identify what needs to change
@@ -50,7 +50,7 @@ From the repo root:
 
 ```bash
 # Step 1: Inspect your config (read-only, changes nothing)
-python "Printer Config Converter/inspect_config.py" my_printer
+python "Printer Config Converter/inspect_config.py" "Printer Config Converter/my_printer"
 
 # Step 2: See what conflicts exist
 python "Printer Config Converter/check_conflicts.py" "Printer Config Converter/my_printer"
@@ -99,9 +99,11 @@ Do **NOT** copy these into `my_printer/`:
 
 `my_printer/` and `converted/` are Git-ignored. Your device IDs, UUIDs, and Wi-Fi names will NOT be committed to GitHub.
 
-## Example Files in This Folder
+## Example Files
 
-- `example_printer.cfg` — Example prebuilt printer (SV08-style)
-- `example_new_build.cfg` — Example new build (custom CoreXY)
+Two starting examples are in `../examples/` (not in this folder):
+
+- [example_prebuilt_printer.cfg](../examples/example_prebuilt_printer.cfg) — Example prebuilt printer (SV08-style)
+- [example_new_build.cfg](../examples/example_new_build.cfg) — Example new build (custom CoreXY)
 
 These are examples only. Replace them with your actual printer config before running the converter.

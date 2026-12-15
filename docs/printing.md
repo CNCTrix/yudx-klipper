@@ -10,7 +10,7 @@ When you run `T1` (or any tool change):
 
 Klipper never heats more than two heaters at once (`variable_max_ramping: 2`). If a third tool needs heat, it waits until an earlier one reaches temperature.
 
-## Slicer setup (OrcaSlicer)
+## OrcaSlicer automatic TOOLS_ORDER
 
 Your slicer must send per-tool temperatures and a tool order. In OrcaSlicer:
 
@@ -46,9 +46,9 @@ SET_TOOL_SPOOL TOOL=0 ID=12
 SET_ACTIVE_SPOOL ID=12
 ```
 
-Mainsail/Fluidd show a spool picker per tool. The UUID is saved as `T0__SPOOL_ID` and restored on restart. Without Spoolman, leave `spool_id` as `None` and set `variable_color` by hand.
+Mainsail/Fluidd read `variable_spool_id` on each `Tn` macro. The ID is saved as `T0__SPOOL_ID` and restored on restart. Without Spoolman, leave `spool_id` as `None` and set `variable_color` by hand.
 
-KlipperScreen sets one spool for the whole printer; HelixScreen shows one spool per dock. Set each dock's spool from the console:
+KlipperScreen and HelixScreen each have one active spool for the whole printer, so use `SET_TOOL_SPOOL` to set the spool per tool. HelixScreen leaves the active spool to the macros because it sees `SET_ACTIVE_SPOOL` in every `Tn` template; it does not switch the active spool by itself. Set each dock's spool from the console:
 ```
 SET_TOOL_SPOOL TOOL=0 ID=<spool_id>
 ```

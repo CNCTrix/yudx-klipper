@@ -5,8 +5,6 @@ are your own heater outputs and one Pulsar3D Hydra. This set replaces the Hydra
 with four Mellow Fly Micro 4 V1.0 boards at the rear of the frame, two hotends
 each.
 
-![Fly Micro-4 board](examples/fly-micro4.jpg)
-
 Why choose it: one 7.5 A or 10 A heater fuse per board, about 96 W per pair, so a pair can
 heat together. Why not: four boards to build, flash and record a USB path for, 24 V
 dock fans, and four small brackets.
@@ -533,7 +531,8 @@ Two mechanical things are yours, and neither is in the box:
   yours to design or print, with the USB socket and heater terminals reachable.
 - **The harness.** Each board needs a fused 24 V pair, a USB data cable to the
   hub, and the heater, thermistor and dock fan leads for its hotends. Gauge, fuse
-  and current are in [Fusing and cable](#fusing-and-cable).
+  and current are in
+[Fusing and wiring](../../wiring/README.md#power-distribution-bus-bars-fusing-and-wiring-sizing).
 
 Four boards look the same in a dark frame, and a swapped pair heats the wrong
 hotend. Label both ends of every lead with the board name (`HOTEND_1_2` …), write

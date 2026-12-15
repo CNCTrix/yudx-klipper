@@ -2,7 +2,7 @@
 
 ## Two communication setups
 
-**USB on every heater board.** Every heater board (Hydra, Micro-4 ×4, or your own) talks to the host over USB. The Fly Tool-Lite CAN is the **only** CAN device — nothing else uses CAN.
+**USB on every heater board.** Every heater board (Hydra, four Micro 4 boards, or your own) talks to the host over USB. The Fly Tool-Lite CAN is the **only** CAN device — nothing else uses CAN.
 
 | Setup | What it means |
 |-------|---------------|
@@ -27,11 +27,11 @@ These seven signals are the same in both setups; only which board they live on c
 | `HOTEND_FAN_PIN` | Hotend/heatbreak fan | Tool-Lite `gpio14` or mainboard pin |
 | `PROBE_PIN` | Z probe (Omron D2F-01) | Tool-Lite `gpio22` or mainboard pin |
 
-Give `--pin` the **bare pin name** (no `toolhead:` prefix). The wiring decides where it goes:
+Give `--pin` the **bare pin name** (no `toolhead:` prefix). The wiring decides where it goes and removes any prefix you pass:
 
 ```bash
-# Tool-Lite CAN board:
---pin PROBE_PIN=toolhead:gpio22 --pin PART_FAN_PIN=toolhead:gpio13 ...
+# Tool-Lite CAN board (configure.py adds the toolhead: prefix):
+--pin PROBE_PIN=gpio22 --pin PART_FAN_PIN=gpio13 ...
 
 # Direct wiring to mainboard:
 --pin PROBE_PIN=PA3 --pin PART_FAN_PIN=PA4 ...
@@ -41,11 +41,11 @@ Hydra keeps its own pins (`Hydra:PE9` for heaters) — nothing changes there.
 
 ---
 
-## Firmware per board
+## Firmware reminder
 
 | Board | Firmware | Flash command |
 |-------|----------|---------------|
-| Hydra | USB only | `make flash FLASH_DEVICE=/dev/serial/by-id/usb-katapult_stm32f446xx_...` |
+| Hydra | USB only (STM32F446, no bootloader, 8 MHz crystal, USB PA11/PA12) | `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB) |
 | Fly Micro-4 ×4 | USB only | `make flash FLASH_DEVICE=/dev/serial/by-id/usb-Klipper_rp2040_...-if00` (one per board) |
 | Fly Tool-Lite CAN | CAN only | `make flash FLASH_DEVICE=can0` |
 

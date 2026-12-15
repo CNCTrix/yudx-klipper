@@ -47,11 +47,11 @@ Three differences are worth knowing before you compare the two:
 
 | Way | What you get | Where |
 |---|---|---|
-| **A kit** | the changer ready to assemble, all hardware in the box | the seller's listing, linked in [Start here](getting-started.md#1-start-from-an-assembled-machine) |
+| **A kit** | the changer ready to assemble, all hardware in the box | the seller's listing, linked in [Start here](getting-started.md#1-build-and-fit-the-changer) |
 | **Build it** | print the FDM parts, make the CNC and SLS parts, buy the screws, bearings and magnets from the bill of materials | [the repository](https://github.com/dumplinglab/YUDX-tool-changer): `STLs/`, `CNC Parts/`, `CAD/`, [`BOM.xlsx`](https://github.com/dumplinglab/YUDX-tool-changer/blob/main/BOM.xlsx), [assembly PDF](https://github.com/dumplinglab/YUDX-tool-changer/blob/main/YUDX%20Assembly%20Instruction.pdf) |
 
 Whichever way, stop when the changer moves freely by hand and the printer prints
-with its own settings. Step 1 of [Start here](getting-started.md#step-by-step) says what
+with its own settings. Step 1 of [Start here](getting-started.md#1-build-and-fit-the-changer) says what
 that means.
 
 ## The mechanism, in five numbers

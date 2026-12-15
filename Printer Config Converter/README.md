@@ -19,7 +19,10 @@ original configuration again. See **[Adding Your Printer Config — Start Here](
 
 The practice configs live in
 [`../Virtual Testing/examples/`](../Virtual%20Testing/examples/SOURCES.md) —
-they are test fixtures, not your files.
+they are test fixtures, not your files. Two starting examples are in
+[`examples/`](examples/): `example_prebuilt_printer.cfg` (SV08-style prebuilt with
+a stock toolhead) and `example_new_build.cfg` (custom CoreXY with mainboard pins).
+Copy one into `my_printer/` as `printer.cfg` to try the commands first.
 
 ## 0 — Read the config first
 

@@ -1,8 +1,8 @@
 # Per-printer verification
 
-The YUDX toolchanger provides `[mcu]`, `[extruderN]`, `[fan]`, `[heater_fan]`,
-`[probe]` etc. Everything else — motors, endstops, bed heater, leveling — stays
-in your own `printer.cfg`.
+The YUDX toolchanger provides `[extruderN]`, `[fan]`, `[heater_fan]`, `[probe]`
+and the heater-board and carriage-board `[mcu]` blocks. Your own `printer.cfg`
+keeps the mainboard `[mcu]`, motors, endstops, bed heater and leveling.
 
 Before the first tool change, verify these on your machine:
 
@@ -44,8 +44,9 @@ Each Micro-4 board runs two 48W heaters (96W total per board). Each board has it
 own 7.5A or 10A fuse — do not exceed it. The scheduler runs at most two heaters
 at once (`variable_max_ramping: 2`).
 
-Run `_TCH_POWER_STATUS` with all heaters on target and check measured draw stays
-under your board fuse rating.
+Run `_TCH_POWER_STATUS` with all heaters on target and check the estimate against
+the budget; measure the real draw with a clamp meter as in [validation.md](validation.md)
+and keep it under your board fuse rating.
 
 ---
 

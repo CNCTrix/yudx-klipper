@@ -11,11 +11,11 @@ assume earlier ones work.
 |-------|----------|
 | Every heater board | One USB cable to host/hub, its own fused 24 V branch |
 | Fly Tool-Lite CAN | ~60 Ω across CAN_H/CAN_L (two 120 Ω terminators) |
-| 24 V at Hydra input | 24 V ± 5 %, no sag when bed heats |
-| 5 V rail | Under 5 A total (8 dock fans + 1 LED ≈ 1.5 A) |
+| 24 V at Hydra input (Hydra build) | 24 V ± 5 %, no sag when bed heats |
+| 5 V rail (Hydra only) | Under 5 A total (8 dock fans + 1 LED ≈ 1.5 A); Micro 4 dock fans are 24 V |
 | Thermistor plugs | Seated on all eight, no pinched wires |
 | Dock leakage blockers | Fitted, not fouling nozzle path |
-| Heater fuses | 5 A time-delay, not bypassed |
+| Heater fuses | Hydra: 5 A time-delay, not bypassed. Four Micro 4 boards: 7.5 A or 10 A per board branch |
 | Four Micro-4 boards | Four USB cables in hub, each board on its own 24 V branch |
 
 ---
@@ -40,7 +40,7 @@ Expected: one UUID, matching `__TOOLHEAD_CAN_UUID__`. Skip if the board is wired
 
 **1.2 Restart Klipper.** Expected: `Config Check [OK]`, then `Klipper state: Ready`.
 
-**1.3 State:** `TOOLCHANGER_STATUS`. Expected: `canbus_uuid=` lines and `Application: Klipper` for each board.
+**1.3 Tool state:** `TOOLCHANGER_STATUS`. Expected: tool count, current tool, and dock/offset lines for T0-T7. Board identity was checked in 1.1; with a Tool-Lite, `canbus_query.py can0` shows `Application: Klipper` after flashing.
 
 **1.4 Thermistors at rest.** All eight within a couple of degrees of ambient. `0 °C`, negative, or `ADC out of range` is a wiring fault — fix before heating anything.
 
@@ -65,18 +65,18 @@ Expected: completes without `Temperature is not sane`. Prints `pid_Kp`, `pid_Ki`
 ```bash
 _TCH_POWER_STATUS
 ```
-Expected: `WUDX heater estimate: … W of 100 W budget (~120 W fuse limit)`. The estimate is PWM × 48 W per heater. Two heaters at steady state read well under 100 W.
+Expected: `YUDX heater estimate: … W of 100 W budget (~120 W fuse limit)` on the Hydra; Micro 4 copies show the board's own limit in that line. The estimate is PWM × 48 W per heater. Two heaters at steady state read well under 100 W.
 
 **2.4 Fuse measurement.** With all eight heaters at target:
 ```bash
 SCHEDULE_HEAT TOOLS="0,1,2,3,4,5,6,7" TARGETS="220,220,220,220,220,220,220,220"
 ```
-Expected: never more than two ramping at once; draw stays under 5 A (two 48 W heaters ≈ 4 A at 24 V). Record peak amps. Then:
+Expected: never more than two ramping at once. Two 48 W heaters draw about 4 A at 24 V total. Record peak amps. Then:
 ```bash
 STOP_STANDBY
 ```
 
-If peak exceeds 5 A: check `variable_max_ramping` (must be 2) and `variable_heater_watts` (48). If one heater alone draws over 5 A, stop — the cartridge is beyond what this build assumes.
+Hydra: the branch stays under 5 A. Four Micro 4 boards: measure each board's branch and stay under its 7.5 A or 10 A fuse (two heaters on one board are about 4 A at 24 V). If a branch exceeds its fuse rating, check `variable_max_ramping` (must be 2) and `variable_heater_watts` (48), then stop and find the fault. If one heater alone draws over the board or cartridge rating, stop.
 
 ---
 

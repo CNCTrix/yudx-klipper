@@ -10,8 +10,6 @@ The Hydra is a **USB board**. It plugs into the host like any serial board and i
 never a CAN node in this package: the only CAN device here is the Mellow Fly
 Tool-Lite on the carriage, and only when one is fitted.
 
-![Pulsar3D Hydra board](examples/hydra.jpg)
-
 [Wiring and power](../../wiring/README.md) covers the cables that are the same
 for every heater board. This page covers the Hydra itself.
 
@@ -21,7 +19,7 @@ for every heater board. This page covers the Hydra itself.
 |---|---|---|
 | Boards to buy, build and flash | one | four |
 | IDs to record | one USB path | four USB paths |
-| Heater fuse | one 5 A fuse for all eight, about 120 W | one 5 A fuse per pair, about 96 W per pair |
+| Heater fuse | one 5 A fuse for all eight, about 120 W | one 7.5 A or 10 A fuse per board, about 96 W per pair |
 | Dock fans | 5 V or 24 V, one selector per fan | 24 V only |
 | Dock LEDs | one output per dock, eight outputs | two pixels chained on each of four outputs |
 | If one board fails | all eight hotends stop | one pair stops |
@@ -72,7 +70,7 @@ replace the factory fuse.
 
 Pulsar3D publishes 100 W per channel and a 20.5 A board input limit. Feed the
 board from its own fused 24 V branch, not from the branch that feeds the motion
-side. [Wiring and power](../../wiring/README.md#power-and-fusing) gives the
+side. [Wiring and power](../../wiring/README.md#power-distribution-bus-bars-fusing-and-wiring-sizing) gives the
 branch, the ground rule and the two-supply case; [PSU
 sizing](../../wiring/README.md#psu-sizing-retrofit-vs-new-build) compares the
 Hydra's shared 5 A fuse topology against the Micro 4's per-board fuses and gives

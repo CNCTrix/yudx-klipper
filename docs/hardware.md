@@ -5,7 +5,7 @@ termination are in [wiring/README.md](../wiring/README.md). This page covers
 dock mounting, fans, the Z probe, nozzle offsets, stepper calibration —
 everything you set on the physical machine.
 
-## Where the docks go
+## Where the docks can go
 
 Three mounting options. `variable_dock_mount` in `00_config.cfg` tells Klipper
 which one:
@@ -52,8 +52,8 @@ pin (direct wiring). The printer's `[stepper_z]` needs:
 endstop_pin: probe:z_virtual_endstop
 ```
 
-Calibrate with `PROBE_CALIBRATE`. One switch serves all eight nozzles because
-each `[mcu TOOL-LITE]` section adds its own offset.
+Calibrate with `PROBE_CALIBRATE`. One switch serves all eight nozzles; each
+tool's offset is saved with `SAVE_TOOL_OFFSET`.
 
 ---
 
@@ -77,20 +77,19 @@ so typed commands are warm, but the latch itself works at room temperature.
 ## Nozzle offsets
 
 Docking is self-aligning, so nozzle offsets are small but never zero. T0 is the
-reference (offsets normally stay 0); each tool has its own
-`nozzle_offset_x/y/z` in `[mcu TOOL-LITE]`, applied by `SET_GCODE_OFFSET` on every
-tool change.
+reference (offsets normally stay 0); each tool keeps its own
+`variable_nozzle_offset_x/y/z` in its `tool_N.cfg` and `_VARS_Tn` macro, applied by
+`SET_GCODE_OFFSET` on every tool change.
 
-Calibrate by hand:
+Calibrate and save with:
 
 ```bash
 SAVE_TOOL_OFFSET TOOL=n X=.. Y=.. Z=..
 ```
 
-Or use a probe alternative (`canbus_query.py` style scripts) — see
-[hardware calibration](hardware.md). Offset systems other than the built-in
-`SAVE_TOOL_OFFSET` are optional alternatives only; only one may be active at a
-time.
+See [offset calibration](offset-calibration.md) for the full procedure. Only one
+offset system may be active at a time; keep the built-in `SAVE_TOOL_OFFSET` unless
+you deliberately replace it.
 
 ---
 
