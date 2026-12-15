@@ -549,6 +549,39 @@ Most powered USB hubs have a DC barrel jack (typically 5V or 12V input). If you'
 
 **Key takeaway:** A single 15A AC circuit is sufficient for either Micro 4 or Hydra builds, with either AC or DC bed heater, as long as you size the 24V PSU correctly and don't run all 8 heaters simultaneously without the scheduler. The wall circuit is rarely the bottleneck — the branch fuses and PSU capacity are.
 
+---
+
+### Universal AC Power Requirements — Worldwide
+
+This section covers AC wall-outlet draw for every country's mains voltage. All figures assume **85% PSU efficiency** (conservative) — AC draw = DC draw ÷ 0.85, then AC current = AC watts ÷ AC voltage.
+
+| Scenario | DC Draw | AC Draw @ 85% eff. | **120V / 60Hz** (Americas, Japan) | **230V / 50Hz** (EU, UK, AU, most of world) | **240V / 50Hz** (UK, AU, NZ, some EU) |
+|----------|---------|-------------------|-----------------------------------|---------------------------------------------|-----------------------------------------|
+| Retrofit: Micro-4 add-on only (existing PSU stays) | ~445W | ~524W | **4.4A** | **2.3A** | **2.2A** |
+| New build: Micro-4 + DC bed heater (200–300W) | ~826W | ~972W | **8.1A** | **4.2A** | **4.1A** |
+| New build: Micro-4 + AC bed heater (mains) | ~526W | ~619W | **5.2A** | **2.7A** | **2.6A** |
+| New build: Hydra + DC bed heater (200–300W) | ~818W | ~962W | **8.0A** | **4.2A** | **4.0A** |
+| New build: Hydra + AC bed heater (mains) | ~518W | ~609W | **5.1A** | **2.7A** | **2.5A** |
+| Absolute worst case: everything maxed, all 8 heaters + DC 400W bed | ~920W | ~1082W | **9.0A** | **4.7A** | **4.5A** |
+
+#### Circuit breaker headroom
+
+| Circuit Rating | 120V AC Max | 230V AC Max | Worst-case build at 120V | Worst-case build at 230V | Safe? |
+|----------------|-------------|-------------|--------------------------|--------------------------|-------|
+| 10A | 1200W | 2300W | 9.0A (75% of breaker) | 4.7A (47% of breaker) | ✅ Yes |
+| **15A** | **1800W** | **3450W** | **9.0A (60% of breaker)** | **4.7A (47% of breaker)** | ✅ **Yes** |
+| 16A | 1920W | 3680W | 9.0A (56% of breaker) | 4.7A (29% of breaker) | ✅ Yes |
+| 20A | 2400W | 4600W | 9.0A (45% of breaker) | 4.7A (24% of breaker) | ✅ Yes |
+
+#### Key takeaways for worldwide builds
+
+- **15A AC (120V) is sufficient for every configuration** — worst case draws ~9A, leaving ~6A headroom for the host PC, room lights, or other shop tools on the same circuit.
+- **230V/240V 50Hz is even easier** — worst case draws ~4.7A, well under standard 10A or 16A European/Australian circuits.
+- **AC bed heater removes ~8–12.5A from the 24V PSU** — it runs on mains directly via relay/SSR, so the 24V PSU and AC circuit both see less load.
+- **DC bed heater adds ~8.3–12.5A to the 24V PSU** — this is the largest single load after the hotends, but even at 400W the total AC draw stays under 9A at 120V.
+- **Scheduler limits concurrent heater ramps to 2 at once** — actual printing draw is usually ~96–120W DC (~113–141W AC), not the nameplate ~445W DC.
+- **Always measure before you trust** — run `_TCH_POWER_STATUS` with all heaters at target and verify with a clamp meter on the AC input line.
+
 ## Grounding and termination
 
 ### Grounding — pick one reference

@@ -299,3 +299,12 @@ Harness case counts: all 90 layout scenarios load and pass (180 tests, 0 fail).
   - U2C = pass-through only; UTOC-1 = pass-through + power distribution via KF128
   - Single 15A AC circuit = 1800W max input; all builds well under this limit
   - 15A AC circuit is rarely the bottleneck — branch fuses and PSU capacity are
+
+## R175 — Universal AC power requirements — worldwide (this session)
+
+- `wiring/README.md`: added **Universal AC Power Requirements — Worldwide** section with:
+  - Per-scenario AC current draw table for 120V/60Hz (Americas, Japan) and 230V/240V/50Hz (rest of world)
+  - Circuit breaker headroom table (10A, 15A, 16A, 20A) for both voltage regions
+  - Worst-case scenario: ~9.0A at 120V, ~4.7A at 230V — both well under 15A/10A breakers
+  - Confirmation: 15A AC circuit is sufficient for all builds worldwide, with AC or DC bed heater, Micro 4 or Hydra
+  - Per-component AC draw breakdown included
