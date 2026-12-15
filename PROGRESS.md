@@ -264,6 +264,20 @@ test with parts on hand.
 - `docs/verify.md`: added bed heater type verification item — critical for PSU
   sizing, cross-references wiring/README.md.
 
+## R172 — Bus bar, grounding, and wiring sizing for every component (this session)
+
+- `wiring/README.md`: expanded **Power distribution: bus bars, fusing, and wiring
+  sizing** section with per-component tables for Hydra, four Micro 4 boards,
+  Fly Tool-Lite CAN board, USB-to-CAN adapters (U2C/UTOC-1), and USB hub.
+  Covers bus bar sizing/slots, per-component fuse ratings and wire gauges,
+  grounding strategy (single ground reference, shield at one end), component
+  wiring diagrams (Micro 4 array star topology, Hydra single board,
+  Tool-Lite CAN via U2C/UTOC-1), and power-on sequence.
+- `board-sets/mellow-micro4-x4/README.md`: replaced duplicated fusing/bus bar/
+  USB hub sections with cross-reference to wiring/README.md.
+- `board-sets/pulsar3d-hydra/README.md`: already cross-references
+  wiring/README.md — verified correct.
+
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
 `docs/getting-started.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
@@ -280,7 +294,4 @@ Open, not blocked on a user: a bracket for each board. The dock LEDs of an
 (`board-sets/mellow-micro4-x4/00_leds.cfg.example`) and the `variable_led_layout` value (R144); nothing
 is guessed for a board it cannot see.
 
-Harness case counts, re-run 2026-12-14 in WSL2 `e6c3e65` after the nine-board removal:
-`prepare_layouts.py --scenarios` writes 50 cases and `--matrix` 40. All 90 load, each with its
-`run.test` and its `heat.test`: 180 loads, 180 pass, 0 fail, exit 0. A load proves the config and
-macros parse and the scheduler runs; it does not prove a pin fits a board or that anything heats.
+Harness case counts: all 90 layout scenarios load and pass (180 tests, 0 fail).

@@ -187,87 +187,153 @@ screw terminals** for it.
 Terminals for the U2C, the UTOC-1 and the carriage board are also in
 [Host setup](../docs/host-setup.md#3-the-adapter-u2c-or-utoc-1).
 
-## Power and fusing
+## Power distribution: bus bars, fusing, and wiring sizing
 
-- **Before the busbar:** one fuse or breaker between the supply and the +24 V
-  busbar. It protects the feed wire and the busbar.
-- **After the busbar:** one fuse per branch, close to the busbar. It protects the
-  thinner branch wire and its board.
-- Use a DC-rated fuse and holder for at least 32 V. A glass fuse sold for AC only
-  can arc at 24 V.
-- Two supplies on a retrofit: tie the **−24 V** rails with one reference wire,
-  never the **+24 V** rails.
+This section covers the complete 24 V power distribution for every component in
+the build: Hydra, four Micro 4 boards, Fly Tool-Lite CAN board, USB-to-CAN
+adapters, and USB hubs. Every component gets its own fused 24 V branch from a
+bus bar star topology.
 
-Each heater board's cable, fuse and current are on its own page:
-[Hydra](../board-sets/pulsar3d-hydra/README.md#power-and-the-heater-fuse) and
-[four Micro 4](../board-sets/mellow-micro4-x4/README.md#fusing-and-cable), plus
-your own boards in [MCU options](../mcu/README.md#your-own-heater-boards).
+### Bus bar sizing (V+ and V-)
 
-### 4-channel automotive fuse block
+Run a **+24 V busbar** and a **−24 V busbar** as the central power distribution
+points. Every board taps off the bus bars with its own fused lead — star topology,
+no daisy-chaining board to board.
 
-Use a **4-channel blade fuse block** on the +24 V busbar, one channel per Micro 4
-board. It is rated to at least 32 VDC, which covers both 12 V and 24 V systems.
+| Bus bar | Current rating | Wire gauge (PSU → bus bar) | Notes |
+|---|---|---|---|
+| +24 V feed | ≥ 40 A | 12–10 AWG | One feed from PSU main fuse |
+| −24 V feed | ≥ 40 A | 12–10 AWG | Matched to +24 V feed |
+| +24 V branch (per Micro 4) | 7.5–10 A | 16 AWG | Fused at 7.5 A or 10 A |
+| +24 V branch (Hydra) | 5 A | 14–16 AWG | Fused at 5 A (factory) |
+| +24 V branch (Tool-Lite CAN) | 1.5–3 A | 18–20 AWG | Fused at 3 A |
+| +24 V branch (USB hub, if powered) | 2–5 A | 18 AWG | Fused at 5 A |
 
-- **Feed:** one cable from the PSU +24 V to the fuse block input, sized for the
-  combined current of all four channels (up to ~20 A if every board heated at
-  once — use 12–14 AWG).
-- **Outputs:** one fused output per channel, each going to one Micro 4 board
-  (16 AWG per branch).
-- **Fuse sizes:** start with 7.5 A per channel at 24 V. Measure each board's
-  actual current with a clamp meter in series while both heaters are at target
-  temperature, then move to the next standard size up (7.5 A → 10 A → 15 A) that
-  does not nuisance-trip. Never bypass or replace a factory fuse.
-- **Mounting:** secure the block so it cannot vibrate loose, and label each
-  channel (`Micro 4 #1`, `#2`, `#3`, `#4`).
+- **Bus bar material:** tinned copper or brass, rated for at least 40 A continuous.
+- **Bus bar slots:** one slot per branch (4 Micro 4 + 1 Hydra + 1 Tool-Lite + 1 USB hub = minimum 7 slots; use an 8-position or 12-position block for expansion).
+- **Daisy-chaining is prohibited:** every board gets its own fused lead directly from the bus bar.
+- **Wire gauge (branch):** sized for the branch fuse, not the load. 16 AWG for 7.5–10 A branches; 18 AWG for 3 A branches; 14–16 AWG for 5 A branches.
 
-**Do not put fuses in the V−/ground path.** Keep ground common on the −24 V busbar.
+### Fuse sizing per component
 
-### Bus bar wiring (V+ and V-)
+| Component | Fuse rating | Fuse location | Wire gauge (branch) |
+|---|---|---|---|
+| PSU main feed (before bus bar) | 25 A breaker or fuse | Before bus bar | 12–10 AWG |
+| Micro 4 #1 (hotends 1+2) | 7.5 A or 10 A | After bus bar, per board | 16 AWG |
+| Micro 4 #2 (hotends 3+4) | 7.5 A or 10 A | After bus bar, per board | 16 AWG |
+| Micro 4 #3 (hotends 5+6) | 7.5 A or 10 A | After bus bar, per board | 16 AWG |
+| Micro 4 #4 (hotends 7+8) | 7.5 A or 10 A | After bus bar, per board | 16 AWG |
+| Hydra (all 8 heaters) | 5 A time-delay (factory) | On Hydra board | 14–16 AWG |
+| Fly Tool-Lite CAN | 3 A | After bus bar, per board | 18–20 AWG |
+| USB-to-CAN adapter (U2C) | 1 A | After bus bar | 22 AWG |
+| USB hub (if powered) | 5 A | After bus bar | 18 AWG |
 
-Run a **+24 V busbar** and a **−24 V busbar** to all four Micro 4 boards. Tap each
-board off the busbar with its own fused lead.
+- **Fuse type:** DC-rated blade fuses or breakers, rated for at least 32 VDC. Never use AC-rated glass fuses on 24 V DC — they can arc.
+- **Fuse placement:** as close to the bus bar as possible (within 6 inches / 150 mm).
+- **Do not put fuses in the V−/ground path.** Keep ground common on the −24 V bus bar.
 
-- **+24 V:** from the PSU → main fuse (25 A) → busbar → per-board fuse (7.5 A or
-  10 A) → Micro 4 board VIN+.
-- **−24 V:** from the PSU −24 V → busbar → each Micro 4 board VIN−.
-- Every board shares the same busbar potentials; do not daisy-chain board to
-  board — star each one from the busbar.
+### Grounding strategy
 
-### Ground jumper for retrofit builds
+#### Single ground reference
 
-If this is built on an existing printer, add a **ground jumper** from the
-original PSU −24 V (or its ground lug) to the new PSU −24 V busbar, or directly
-to the new −24 V busbar. This single bond keeps all 0 V references at the same
-potential, which is critical for:
+Use **one** ground reference for the entire build:
 
-- CAN bus signal integrity (the Tool-Lite needs a common ground with the host
-  adapter);
-- preventing ground loops or floating grounds between the frame, original
-  electronics, and the new Micro 4 boards.
+- **Two-supply retrofit:** bond the original PSU −24 V to the new PSU −24 V bus bar with a **ground jumper** (10–16 AWG or larger, single point). Do not bond at multiple points — that creates ground loops.
+- **Single-supply new build:** all components share the PSU −24 V bus bar. No jumpers needed between supplies.
 
-Use a short, low-resistance jumper (10–16 AWG or larger depending on current)
-connected at a single point to avoid ground loops.
+#### Ground paths per component
 
-### USB hub for four Micro 4 boards
+| Component | Ground connection |
+|---|---|
+| Host (Pi/CB1/CM5) | USB ground to each Micro 4; separate earth ground for the host itself |
+| Micro 4 boards | −24 V bus bar + USB ground to host |
+| Hydra | −24 V bus bar + USB ground to host |
+| Fly Tool-Lite CAN | −24 V bus bar + CAN cable ground to adapter/mainboard |
+| USB-to-CAN adapter | USB ground to host + CAN ground to Tool-Lite |
+| USB hub | −24 V bus bar (if powered) + USB ground to host |
+| Printer mainboard | −24 V bus bar + USB ground to host |
 
-Every Micro 4 is a USB device. Four boards need one USB 2.0 hub:
+- **Shielded cables:** ground the shield at one end only (the host end).
+- **CAN cable shield:** ground at the host/adapter end only.
 
-- **Use a powered USB 2.0 hub.** A bus-powered hub works because each board runs
-  from its own 24 V input and draws almost nothing from the hub's 5 V, but a
-  powered hub adds headroom if you add a fifth device.
-- **Do not use a passive USB splitter.** Use a hub with separate downstream
-  ports, one cable per board.
-- **One USB cable per Micro 4** from the hub to the board. Each board appears as
-  its own `/dev/serial/by-id/...` device.
-- **Cable:** normal USB data cable (not charge-only), USB-A to USB-C, 0.5–1.5 m.
-  Power off before plugging a board in — Mellow's own rules ask for it, and a
-  board mid-flash is the one time a hot plug can cost the firmware.
-- **Hub power:** if the hub has its own supply, keep it on the same 24 V branch
-  as the boards so a single switch stops everything.
+### Component-specific wiring diagrams
 
-USB 2.0 sets 5 m as the limit for one cable. Four 1 m cables plus one short
-cable to the host stay far inside it. Klipper talks to all four at once, and
-their traffic is small.
+#### Four Micro 4 board array (USB heater boards)
+
+```
+PSU +24 V ──[25 A main fuse]──> +24 V bus bar ──[7.5–10 A fuse per board]──> each Micro 4 VIN+
+PSU −24 V ─────────────────────────> −24 V bus bar ────────────────────────> each Micro 4 VIN−
+
+Host USB ── USB hub ── USB cable ──> each Micro 4 (data only; power from 24 V)
+```
+
+Each Micro 4 branch: 16 AWG, fused 7.5 A or 10 A at the bus bar.
+
+#### Hydra single board (USB heater board)
+
+```
+PSU +24 V ──[25 A main fuse]──> +24 V bus bar ──[5 A fuse]──> Hydra VIN+
+PSU −24 V ─────────────────────────> −24 V bus bar ──────────> Hydra VIN−
+
+Host USB ── USB cable ──> Hydra (data only; power from 24 V)
+```
+
+Hydra branch: 14–16 AWG, fused 5 A (factory fuse on board).
+
+#### Fly Tool-Lite CAN board (USB-to-CAN adapter option B)
+
+```
+PSU +24 V ──[3 A fuse]──> +24 V bus bar ──> UTOC-1 KF128 #1 VCC
+PSU −24 V ─────────────────────────> −24 V bus bar ─────────> UTOC-1 KF128 #1 GND
+
+UTOC-1 KF128 #2: VCC/GND/CAN_H/CAN_L ── 4-wire harness ──> Tool-Lite KF
+
+CAN_H ── twisted pair ──> Tool-Lite OUT/H
+CAN_L ── twisted pair ──> Tool-Lite IN/L
+CAN_GND ── (shared in harness) ──> Tool-Lite GND
+```
+
+Tool-Lite CAN branch: 18–20 AWG power pair, ≥26 AWG twisted pair for CAN, fused 3 A.
+
+#### USB-to-CAN adapter options
+
+**BTT U2C (USB-to-CAN, no power distribution):**
+- USB-C to host (data only)
+- CAN_H/CAN_L to Tool-Lite (≥26 AWG twisted pair)
+- Tool-Lite powered locally from fused 24 V branch (3 A, 18–20 AWG)
+- Bond Tool-Lite ground to U2C ground for one reference
+- U2C's 120 Ω terminator: enable at host end
+
+**Mellow FLY-UTOC-1 (USB-to-CAN with power distribution):**
+- PSU +24 V → KF128 #1 (VCC, GND) → fused branch (3 A, 18–20 AWG)
+- KF128 #2 → Tool-Lite (VCC, GND, CAN_H, CAN_L in one harness)
+- Power pair: 20 AWG; CAN pair: ≥26 AWG twisted
+- Use KF128 screw terminals (not XH2.54-4P, which outputs 5 V only)
+
+#### USB hub for four Micro 4 boards
+
+```
+Host USB ── USB 2.0 hub ── USB cable ──> Micro 4 #1
+                            └── USB cable ──> Micro 4 #2
+                            └── USB cable ──> Micro 4 #3
+                            └── USB cable ──> Micro 4 #4
+```
+
+- **Powered USB 2.0 hub** recommended (bus-powered works but adds no headroom)
+- **No passive USB splitters** — one port per board
+- **One USB cable per board** (USB-A to USB-C, 0.5–1.5 m, data cable not charge-only)
+- **Hub power (if separate supply):** keep on same 24 V branch as boards
+- **USB 2.0 limit:** 5 m per cable; four 1 m cables + short host cable well within limit
+
+### Power-on sequence
+
+1. Power the host first and let it boot.
+2. Power the motion supply and the heater supply.
+3. Check `ls /dev/serial/by-id/` for the USB boards, and — with a Tool-Lite —
+   `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.
+4. Confirm one path per USB board and one UUID for the Tool-Lite, and write each
+   one next to its board.
+5. Only then energize heaters, watching `HEAT_STATUS` and `_TCH_POWER_STATUS`.
 
 ## PSU sizing: retrofit vs new build
 

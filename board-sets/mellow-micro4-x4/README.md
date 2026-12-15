@@ -70,96 +70,25 @@ checks, and recommended PSU wattage for new builds.
 A 500 W PSU is comfortable for YUDX alone, but 445 W is 89 % of it: for a new
 build with bed heater, motors and electronics, use **800 W–1000 W (25 A)**.
 
-## Fusing and cable
+## Fusing and wiring — see wiring/README.md
 
-Put every fuse on the **+24 V** side, near the busbar, and fuse where the wire
-gets thinner:
+All fuse, bus bar, wire gauge, grounding, and USB hub details for the four
+Micro 4 boards live in
+[wiring/README.md](../../wiring/README.md#power-distribution-bus-bars-fusing-and-wiring-sizing).
+That page covers:
 
-- **Before the busbar:** one 25 A fuse or breaker between the PSU and the +24 V
-  busbar; it protects the 14–16 AWG feed and the busbar.
-- **After the busbar:** one fuse per branch, close to the busbar; it protects the
-  18 AWG branch and its board.
+- **+24 V / −24 V bus bars:** sizing, slots, feed wire gauge (12–10 AWG)
+- **Per-board fuses:** 7.5 A or 10 A per Micro 4 branch (16 AWG)
+- **Main PSU fuse:** 25 A before the bus bar (12–10 AWG)
+- **Fly Tool-Lite CAN branch:** 3 A fuse (18–20 AWG)
+- **USB-to-CAN adapter branch:** 1 A fuse (22 AWG)
+- **USB hub branch:** 5 A fuse (18 AWG)
+- **Ground jumper for retrofits:** original PSU −24 V to new PSU −24 V bus bar
+- **USB hub for four boards:** powered hub, one port per board, no splitters
 
-Do not rely on the main fuse for a branch fault: 25 A will not open for a 5 A
-branch short, and 18 AWG melts first. With room for one layer, keep the branch
-fuses; the exception is a supply with no protection of its own. Use a DC-rated
-fuse and holder for at least 32 V: a glass fuse sold for AC only can arc at 24 V.
-
-| Load | Cable | Fuse |
-|---|---|---|
-| Each Micro 4 pair board (2 heaters, 2 fans, logic, ≈4.6–5.0 A) | 16 AWG | 7.5 A or 10 A |
-| Tool-Lite CAN (≈1.5 A) | 18–20 AWG high-flex | 3 A |
-| UTOC-1 or U2C adapter, if used (< 0.2 A) | 22 AWG | 1 A |
-| PSU to the +24 V / −24 V busbars (18.5 A worst case) | 12–14 AWG | one 25 A breaker or fuse |
-
-Two supplies on a retrofit: tie the **−24 V** rails with one reference wire so
-every board shares a ground, and never tie the **+24 V** rails.
-
-## 4-channel automotive fuse block
-
-Use a **4-channel blade fuse block** on the +24 V busbar, one channel per Micro 4
-board. It is rated to at least 32 VDC, which covers both 12 V and 24 V systems.
-
-- **Feed:** one cable from the PSU +24 V to the fuse block input, sized for the
-  combined current of all four channels (up to ~20 A if every board heated at
-  once — use 12–14 AWG).
-- **Outputs:** one fused output per channel, each going to one Micro 4 board
-  (16 AWG per branch).
-- **Fuse sizes:** start with 7.5 A per channel at 24 V. Measure each board's
-  actual current with a clamp meter in series while both heaters are at target
-  temperature, then move to the next standard size up (7.5 A → 10 A → 15 A) that
-  does not nuisance-trip. Never bypass or replace a factory fuse.
-- **Mounting:** secure the block so it cannot vibrate loose, and label each
-  channel (`Micro 4 #1`, `#2`, `#3`, `#4`).
-
-**Do not put fuses in the V−/ground path.** Keep ground common on the −24 V busbar.
-
-## Bus bar wiring (V+ and V-)
-
-Run a **+24 V busbar** and a **−24 V busbar** to all four Micro 4 boards. Tap each
-board off the busbar with its own fused lead.
-
-- **+24 V:** from the PSU → main fuse (25 A) → busbar → per-board fuse (7.5 A or
-  10 A) → Micro 4 board VIN+.
-- **−24 V:** from the PSU −24 V → busbar → each Micro 4 board VIN−.
-- Every board shares the same busbar potentials; do not daisy-chain board to
-  board — star each one from the busbar.
-
-## Ground jumper for retrofit builds
-
-If this is built on an existing printer, add a **ground jumper** from the
-original PSU −24 V (or its ground lug) to the new PSU −24 V busbar, or directly
-to the new −24 V busbar. This single bond keeps all 0 V references at the same
-potential, which is critical for:
-
-- CAN bus signal integrity (the Tool-Lite needs a common ground with the host
-  adapter);
-- preventing ground loops or floating grounds between the frame, original
-  electronics, and the new Micro 4 boards.
-
-Use a short, low-resistance jumper (10–16 AWG or larger depending on current)
-connected at a single point to avoid ground loops.
-
-## USB hub for four Micro 4 boards
-
-Every Micro 4 is a USB device. Four boards need one USB 2.0 hub:
-
-- **Use a powered USB 2.0 hub.** A bus-powered hub works because each board runs
-  from its own 24 V input and draws almost nothing from the hub's 5 V, but a
-  powered hub adds headroom if you add a fifth device.
-- **Do not use a passive USB splitter.** Use a hub with separate downstream
-  ports, one cable per board.
-- **One USB cable per Micro 4** from the hub to the board. Each board appears as
-  its own `/dev/serial/by-id/...` device.
-- **Cable:** normal USB data cable (not charge-only), USB-A to USB-C, 0.5–1.5 m.
-  Power off before plugging a board in — Mellow's own rules ask for it, and a
-  board mid-flash is the one time a hot plug can cost the firmware.
-- **Hub power:** if the hub has its own supply, keep it on the same 24 V branch
-  as the boards so a single switch stops everything.
-
-USB 2.0 sets 5 m as the limit for one cable. Four 1 m cables plus one short
-cable to the host stay far inside it. Klipper talks to all four at once, and
-their traffic is small.
+Per-board fuse draw: each Micro 4 with both heaters on draws ~4.0–4.2 A at the
+heater level; with fans and LEDs ~4.6–5.0 A. Size each board's branch fuse at
+**7.5 A or 10 A**.
 
 ## USB-only flashing guide for the Micro 4 boards
 
