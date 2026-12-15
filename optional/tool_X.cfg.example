@@ -2,6 +2,14 @@
 # with the new tool ID, put it in toolchanger/ and update variable_tool_count
 # in 00_config.cfg. The tool's dock fan triggers on its own heater — nothing
 # else needs updating for the fans.
+#
+# Pressure advance: SET_TOOL_PA saves one variable per tool as variable_pa_tX in
+# [gcode_macro _TCH_PA] (toolchanger/06_maintenance.cfg), which lists pa_t0 to
+# pa_t7. Add the new tool's line there before the first SET_TOOL_PA, or the
+# command stops on an unknown variable and the tool keeps no pressure advance:
+#
+#   [gcode_macro _TCH_PA]
+#   variable_pa_t8: 0.0                 # <== replace 8 with the new tool ID
 
 [gcode_macro _VARS_TX]                                # <== replace X with tool ID
 variable_dock_position:       None                    # None = dock_origin + dock_pitch * tool

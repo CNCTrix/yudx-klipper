@@ -72,6 +72,12 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   build-sheet text, `maintainers/invite.md` and two test names follow it, and the
   two R165 blocks about `v0.1.5-test` against `main` are gone because the release
   now matches the pages. Tagged `v0.1.6-test`.
+- R167 fixed the four settings faults that waited since R162: the latch E moves run in
+  relative E and restore the slicer's mode, `_TCH_POST_DOCK_COOL` follows `order_pos`,
+  `optional/tool_X.cfg.example` gives the line to add to `[gcode_macro _TCH_PA]` for a new
+  tool, and `optional/hall_sensors.cfg.example` shows `[gcode_button toolhead_hall_sensor]`.
+  Five tests in `Virtual Testing/tests/test_config.py` guard them; `yudx.test` now changes a
+  tool under `M82`. Tagged `v0.1.7-test`.
 - R162 fixed the documentation after a whole-package gap review: `docs/getting-started.md` now defines the
   eight milestones the report form asks for (with the step mapping), the report form asks which
   heater board and makes the Hydra revision optional, `README.md` Install points at the release zip
@@ -109,7 +115,7 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   fails the suite if a remote `uses:` line names a tag - in any workflow or `action.yml` in the tree.
 - The gate builds Klipper at `e6c3e65` (2026-11-27), fetched by SHA. `klipper-drift.yml` runs the
   same gate against master every Monday and keeps one tracking issue open while it fails.
-- 192 unit tests pass, seventeen of them in `Virtual Testing/tests/test_docs.py`, which fails if a
+- 197 unit tests pass, seventeen of them in `Virtual Testing/tests/test_docs.py`, which fails if a
   page stops naming a heater or carriage choice, if a link breaks, if the front page stops saying why
   to pick each board, or if the flag table and `--help` disagree (R154, R163, R164).
 - The R163 pushes ran green on 2026-12-14, one job `test-klippy` each: `3d66489`
@@ -143,16 +149,9 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
 - Issues: #5 is closed as documented scope (2026-12-14) - the converter copies and comments out, it
   does not choose pins, docks, offsets, interface or firmware; #4 needs a screen report; #6 and #7
   wait for hardware reports.
-- R162 found four settings-level faults that a docs fix cannot close, so they wait for
-  `v0.1.6-test`: (a) the latch E-moves in `_TOOLCHANGER_DOCK_LOAD_TOOL` run after `G90`, and Klipper
-  starts with absolute E and `G90` does not change it, so on a slicer that sends `M82` a mid-print
-  change moves by the whole E value (fix: `G91` around each E move); (b) `_TCH_POST_DOCK_COOL` takes
-  the first `TOOLS_ORDER` entry for the mounted tool, so on a repeat visit it keeps the wrong docked
-  tool hot (fix: use `order_pos`); (c) `optional/tool_X.cfg.example` adds no `pa_t<n>`, so `SET_TOOL_PA`
-  on tool 8 fails on an unknown variable and its pressure advance is never applied; (d)
-  `optional/hall_sensors.cfg.example` defines no `[gcode_button toolhead_hall_sensor]`, which the
-  config check demands once `has_hall_sensor` is True. All four are source-level findings: none has
-  run on Klipper or a printer.
+- No settings fault is open. The four R162 found (latch E moves, post-dock cool index, ninth-tool
+  PA, toolhead hall button) shipped fixed in `v0.1.7-test` (R167); the harness reproduced the latch
+  one before the fix ("Extrude only move too long (-505.000mm vs 101.000mm)") and passed after it.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
   that would remove a motion section, and disables third-party macro packs such as Demon rather than
   merging them (R75).
@@ -181,10 +180,11 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   `_TOOLHEAD_CFG` names. README scope now names the two source printers.
 - `v0.1.5-test` (R156) is frozen: the same settings as `v0.1.4-test`, with the repaired pages
   inside the zip. Tag on `6555eff`, one zip of 436459 bytes.
-- `v0.1.6-test` (R166) is the newest build and the first with the USB-only heater wiring. Tag on
+- `v0.1.6-test` (R166) is frozen: the first build with the USB-only heater wiring. Tag on
   `c4ddd0d`, one zip of 450552 bytes; its Hydra block is `serial: __HYDRA_USB_ID__`, it carries
-  `docs/getting-started.md` and no `docs/testers.md`, and the download answers 200 with that byte
-  count. The six older tags keep their releases and zips.
+  `docs/getting-started.md` and no `docs/testers.md`.
+- `v0.1.7-test` (R167) is the newest build: `v0.1.6-test` with the four settings faults fixed and
+  the harness check for the latch E move. The seven older tags keep their releases and zips.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
@@ -203,20 +203,16 @@ removed. None of them is a package fault; the printer keeps its own fork and its
 
 ## Exact next step
 
-The four settings faults above (a-d) are the next build's work. They were due in
-`v0.1.6-test`, which now ships the USB-only wiring without them: they are older than this
-wiring and sit in every earlier build too, so nothing regresses, but they must not wait
-again. They need `v0.1.7-test`, cut from `main` with short notes and a new zip; no existing
-tag or zip moves. They stay out of `main` until that build is approved, because a settings
-change on `main` alone leaves the released zip behind a page that no longer describes it. (a) is the one that matters most: it
-would only show on a real print with an `M82` slicer, and OrcaSlicer sends `M83`, which is why the
-harness never saw it.
+Nothing is open at source level: the four settings faults shipped fixed in `v0.1.7-test`
+(R167), and `yudx.test` now changes a tool under `M82`, so CI fails if the latch E move goes
+back to absolute E. The next action needs the machine: assemble, wire, flash, install and
+test with parts on hand.
 
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
 `docs/getting-started.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
-Nobody has reported a run yet. The newest build is `v0.1.6-test` (R166), the first with the
-USB-only heater wiring; the older tags stay for anyone already building from them. The
+Nobody has reported a run yet. The newest build is `v0.1.7-test` (R167), `v0.1.6-test` plus
+the four fixed settings faults; the older tags stay for anyone already building from them. The
 display is a choice - KlipperScreen or HelixScreen (R161) - and both read Spoolman, so colour
 and material per dock come from one record (`docs/printing.md`). Both select all eight tools.
 On HelixScreen, `SET_TOOL_SPOOL` sets the active spool, because HelixScreen sees

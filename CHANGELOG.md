@@ -22,6 +22,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R167 | 2026-12-15 | this entry | The four settings faults fixed: the latch moves in relative E and restores the slicer's mode, `_TCH_POST_DOCK_COOL` follows the order cursor, the ninth-tool template adds its pressure-advance variable, the hall-sensor example shows the toolhead button; five tests guard them; tagged `v0.1.7-test` |
 | R166 | 2026-12-15 | `c4ddd0d` | The entry page is everyone's "Start here", not a tester page: `docs/testers.md` becomes `docs/getting-started.md`, the front page links it as Start here, the tester wording leaves the page and every link to it, and the same commit is tagged `v0.1.6-test` so the download is the USB-only build |
 | R165 | 2026-12-15 | `81fcc38` | The tester page said the `v0.1.5-test` download had every heater board on USB. It does not: that zip ships `[mcu Hydra]` with `canbus_uuid:`, one CAN chain for the four Micro 4 boards and the old interface flags. The page now lists what the zip contains, says the USB-only layout is on `main` and in the next test build, and marks the step-3 firmware difference |
 | R164 | 2026-12-15 | `8a3c9ab` | Heater boards are USB only: the Hydra and the four Micro 4 boards lose every CAN form, and the Fly Tool-Lite CAN is the only CAN device left, reached through a U2C or UTOC-1 adapter or the mainboard's CAN port. `--interface`, `--heater-bus` and `--hydra-bus` go, the builds are A (direct) and B (Tool-Lite), and the six combinations replace the nine |
@@ -1002,3 +1003,42 @@ on every page and the phrases the entry page must keep. CI ran green on `c4ddd0d
 (run 49438335038), one job `test-klippy`.
 
 Not verified: no page was read in a browser, and nothing here ran on a printer.
+
+## R167 — The four settings faults fixed, and the `v0.1.7-test` build (`toolchanger/`, `optional/`, `Virtual Testing/`, 2026-12-15)
+
+R162 found four faults in the settings and could not close them with a docs fix.
+R166 shipped the USB-only wiring without them. They are fixed now, and this
+commit is tagged `v0.1.7-test`.
+
+- **(a) The latch moves in relative E.** `_TOOLCHANGER_DOCK_LOAD_TOOL` now sends
+  `M83` before its E moves and puts back the slicer's mode: `M82` only when
+  `printer.gcode_move.absolute_extrude` was set. Klipper starts with absolute E
+  and `G90` does not change it, so on an `M82` slicer the old `G0 E-1.5` went to
+  E = -1.5, a jump by the whole E position. The harness reproduces it: `G92 E500`,
+  `M82`, `CHANGE_TOOL TOOL=1` failed with "Extrude only move too long (-505.000mm
+  vs 101.000mm)" before the fix and passes after. `Virtual Testing/yudx.test` now
+  carries those three lines.
+- **(b) The docked tool cools unless it is next.** `_TCH_POST_DOCK_COOL` read
+  `order.index(current)`, which returns the first visit of a repeated tool, so a
+  revisit kept the wrong docked tool hot. It now reads the `order_pos` cursor that
+  `_TCH_PREHEAT_NEXT` advances, and the comment on `variable_order_pos` says what
+  the cursor is. Rendered for the revisit order 0,1,2,1 with T2 docked: the old
+  template answered "kept at print temp", the new one "idle at 170.0C".
+- **(c) A ninth tool gets its pressure-advance slot.** `SET_TOOL_PA` saves
+  `variable_pa_t<n>` in `[gcode_macro _TCH_PA]`, which lists `pa_t0` to `pa_t7`,
+  so tool 8 failed on an unknown variable. `optional/tool_X.cfg.example` now says
+  to add `variable_pa_t8: 0.0` there before the first `SET_TOOL_PA`.
+- **(d) The toolhead hall sensor is shown.** `optional/hall_sensors.cfg.example`
+  gains a commented `[gcode_button toolhead_hall_sensor]` section and the note
+  that `_TOOLHEAD_CFG.has_hall_sensor: True` demands it.
+- **Five tests** in the new `Virtual Testing/tests/test_config.py` guard the four
+  fixes. The entry page's list of example blanks names the new
+  `__TOOLHEAD_SENSOR_PIN__`.
+
+Verified: 197 unit tests pass (192 before). In the virtual harness with the
+fixes, `yudx.test` and `heat.test` pass, and the fault (a) scenario failed before
+the fix and passed after; fault (b) was checked by rendering the macro template
+in both versions.
+
+Not verified: no printer and no hardware. A green harness still cannot show a
+heater heating or a dock latching.

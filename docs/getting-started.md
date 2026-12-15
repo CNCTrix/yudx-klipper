@@ -251,8 +251,8 @@ Three things look like blanks and are not:
 
 - the `__PLACEHOLDER__` in the header comment of `00_config.cfg` — the warning,
   not a blank;
-- the `__DOCK_SENSOR_*` lines in `optional/hall_sensors.cfg.example`, an example
-  Klipper never reads;
+- the `__DOCK_SENSOR_*` and `__TOOLHEAD_SENSOR_PIN__` lines in
+  `optional/hall_sensors.cfg.example`, an example Klipper never reads;
 - `T{ t }__SPOOL_ID` in `02_setup.cfg`, the name of a saved variable.
 
 `configure.py --pin` fills them for you and tells you when none are left. For the
