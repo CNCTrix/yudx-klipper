@@ -10,6 +10,8 @@ The Hydra is a **USB board**. It plugs into the host like any serial board and i
 never a CAN node in this package: the only CAN device here is the Mellow Fly
 Tool-Lite on the carriage, and only when one is fitted.
 
+![Pulsar3D Hydra board](examples/hydra.jpg)
+
 [Wiring and power](../../wiring/README.md) covers the cables that are the same
 for every heater board. This page covers the Hydra itself.
 

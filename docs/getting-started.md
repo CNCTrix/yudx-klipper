@@ -160,6 +160,8 @@ Replace the numbers with your measured values. `X` and `Y` are the middle of doc
 
 You'll get eight lines back, one per tool. Repeat `SET_DOCK TOOL=n X=.. Y=..` for any dock that's slightly off.
 
+Once docks are set, calibrate each nozzle's offset relative to tool 0. See [offset calibration](offset-calibration.md) for the full procedure using the Omron probe, bed touch, Axiscope camera, or YUDX sexball.
+
 ---
 
 ## Step 6 — Check per-printer values
