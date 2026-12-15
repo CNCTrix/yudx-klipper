@@ -103,6 +103,10 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   (run 49423795574), `d045bac` (49424136732) and `eeb7a45` (49424631428), the last
   including the Micro 4 USB build and its virtual check. The 192 tests also pass in
   this checkout.
+- The R164 push `8a3c9ab` failed one step, `Check both wiring extremes`, because it
+  still gave `--hydra` a CAN UUID. `1fdd24a` fixed that and ran green on
+  2026-12-15 (run 49434056493), one job `test-klippy`, including the Micro 4 USB
+  build, the board-set check and the documents gate.
 - The push of `57ba3a0` (R162) ran green on 2026-12-14 (run 49418697022), with 190
   tests at the time.
 
