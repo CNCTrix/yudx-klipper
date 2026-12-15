@@ -526,7 +526,9 @@ def next_steps(data, style, verdict, out_dir=None, relocations=()):
                .format(data["base"]))
     configure = "python configure.py --from-config \"{}\" --out <folder>".format(
         inventory)
-    steps = [convert, configure, "follow the copy's BUILD_SHEET.txt"]
+    steps = [convert, configure,
+             "review the copy's CONVERSION_REPORT.txt and BUILD_SHEET.txt, then "
+             "follow docs/bring-your-own-config.md"]
     if relocations:
         steps.insert(0, "move {} off the stock toolhead board before converting: "
                         "the section is kept, the pin is not".format(

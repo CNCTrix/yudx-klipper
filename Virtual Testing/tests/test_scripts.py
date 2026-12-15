@@ -1298,6 +1298,28 @@ class ConverterGuardTests(unittest.TestCase):
             self.assertIn("Motion sections disabled on request",
                           (out / "CONVERSION_REPORT.txt").read_text(encoding="utf-8"))
 
+    def test_report_points_to_the_shared_conversion_flow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in"
+            src.mkdir()
+            (src / "printer.cfg").write_text(
+                "[printer]\nkinematics: corexy\n\n[extruder]\nstep_pin: PA0\n\n"
+                "[gcode_macro START_PRINT]\ngcode:\n  G28\n",
+                encoding="utf-8")
+            out = Path(tmp) / "copy"
+            code = convert.main([str(src), "--out", str(out)])
+            report = (out / "CONVERSION_REPORT.txt").read_text(encoding="utf-8")
+        self.assertEqual(code, 0)
+        self.assertIn("Original files were not modified. This is only a converted copy.",
+                      report)
+        self.assertIn("remove '# ' from every line", report)
+        self.assertIn("Do not restore the stock toolhead MCU", report)
+        self.assertIn("Plugin sections", report)
+        self.assertIn("tool_0.cfg through tool_7.cfg", report)
+        self.assertIn("check_conflicts.py", report)
+        self.assertIn("configure.py --from-config", report)
+        self.assertIn("docs/bring-your-own-config.md", report)
+
     def test_dry_run_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "in"

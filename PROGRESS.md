@@ -57,9 +57,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `test_workflows.py` fails if a remote `uses:` names a tag.
 - **CI is green again.** Run `49490161727` on `51539ff` (2026-12-15) passed every step: unit
   tests, both wiring extremes, board table, three dictionaries, shape matrix, yudx/ install, chain
-  test, Micro 4 build and board set, and the Klippy smoke test. Run `49490565724` on `f129129` is
-  also green. The previous green before the repair was `49449040488` (R169); R170-R183 had failed
-  20 pushes at the Unit tests step.
+  test, Micro 4 build and board set, and the Klippy smoke test. Run `49490565724` on `f129129`
+  and run `49492012295` on `601c9c6` are also green. The previous green before the repair was
+  `49449040488` (R169); R170-R183 had failed 20 pushes at the Unit tests step.
 - Local result on `51539ff`: 198 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the new build-sheet layout guard. All Markdown relative
   links and anchors resolve; no file under `docs/`, `wiring/`, `board-sets/` or `README.md` names
@@ -73,10 +73,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   timing tests. CI covers the unit suite, both wiring extremes, dictionaries, `prepare.py`, the
   shape matrix, the named-folder install, the chain on a stock config, the Micro 4 set and the
   smoke test - nothing about heat, motion, CAN or fuses. KAMP is opt-in and untested.
-- No settings file changed between `v0.1.8-test` and `main`. The only Python change since that tag
-  is the build-sheet power block in `configure.py`; it now prints the Hydra, four Micro 4 and own
-  variants correctly (own: own board count and "size each board's 24V branch fuse"; Micro 4:
-  7.5 A/10 A per board; direct build omits the Tool-Lite block), with worldwide mains guidance.
+- No settings file changed between `v0.1.8-test` and `main`. Python changes since that tag are
+  the build-sheet power block in `configure.py` (own, Micro 4 and Hydra variants plus worldwide
+  mains guidance) and message-only changes in `convert_config.py`, `check_conflicts.py` and
+  `inspect_config.py` for the R188 conversion flow.
 - Docs repair (2026-12-15, commits `e1bee48` and `51539ff`) fixed the 9 `test_docs.py` failures and
   20 broken links/anchors: `docs/getting-started.md` is the 12-step flow README lists, with Hydra
   and Micro 4 flashing and the Tool-Lite CAN build settings; `docs/start.md` points at the
@@ -87,11 +87,21 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   missing board images are removed; the duplicate `docs/adding-your-printer-config.md` is deleted
   and the README points at `docs/bring-your-own-config.md`; converter docs and example headers use
   the real example filename and path.
-- Revision record is current: `CHANGELOG.md` records R169-R187 in git order, including the grouped
+- Conversion branch (R188): `docs/getting-started.md` has `Choose your path` with an
+  existing-printer conversion before steps 5-6. Start here, `docs/bring-your-own-config.md`,
+  README, `conversion/README.md`, `docs/verify.md`, both converter READMEs and example headers
+  share one flow: back up originals to a folder outside the repo (for example
+  `~/Desktop/yudx-printer-backup` or any chosen folder), copy all included `.cfg` files to
+  `my_printer/`, inspect, convert a separate copy, run `configure.py --from-config`, then install.
+  The report says the original is untouched, how to uncomment a needed block (remove `# ` from
+  every line), not to restore the stock toolhead MCU/extruder/probe/fans, that plugins stay, and
+  that configure writes all eight hotend files `tool_0.cfg`-`tool_7.cfg` with their macro
+  variables. `docs/upstream.md` maps every compatible upstream variable. Tests: 201 pass.
+- Revision record is current: `CHANGELOG.md` records R169-R188 in git order, including the grouped
   duplicate labels (R170, R177, R179, R180), the mislabelled R178 simplification commits as R181,
   the unlabelled guide commit as R182, the review as R183, the docs repair as R184, the build-sheet
-  fix as R185, the green-run record as R186, and this changelog update as R187. Do not move any
-  frozen tag or rebuild any zip.
+  fix as R185, the green-run record as R186, the post-R168 record as R187, and the conversion
+  branch as R188. Do not move any frozen tag or rebuild any zip.
 - Issues: #5 closed as documented scope (2026-12-14); #4 needs a screen report; #6 and #7 wait for
   hardware reports. The four R162 settings faults shipped fixed in `v0.1.7-test`.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
@@ -138,8 +148,10 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main` (latest verified run `49490565724` on `f129129`; 198 unit tests pass).
-`CHANGELOG.md` now records R169-R187. No settings fault is open and no tag moved.
-1. The next action needs the machine: assemble, wire, flash, install and test as written in
-   `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker
-   host. Keep all tags v0.1.0-test through v0.1.8-test frozen.
+CI is green on `main` (latest verified run `49492012295` on `601c9c6`; the R188 local unit suite
+passes 201 tests). `CHANGELOG.md` now records R169-R188. No settings fault is open and no tag
+moved.
+1. The next action needs the machine: do the conversion branch (or fresh install), assemble,
+   wire, flash, install and test as written in `docs/getting-started.md`. No live printer
+   validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through
+   v0.1.8-test frozen.

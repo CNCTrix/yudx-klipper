@@ -564,19 +564,26 @@ def main(argv=None):
         dest.write_text(text, encoding="utf-8")
 
     report_path = output / "CONVERSION_REPORT.txt"
-    report.insert(0, "YUDX automatic conversion report")
-    report.insert(1, "================================")
-    report.insert(2, "Original files were not modified. Review every change below.")
-    report.insert(3, "The converted copy is NOT finished: set pins, dock positions,")
-    report.insert(4, "offsets, wipers and park coordinates before testing.")
-    report.insert(5, "")
     removed_names = sorted(set(disabled))
-    report.insert(6, "Removed {} section(s): {}".format(
-        len(removed_names),
-        ", ".join("[{}]".format(name) for name in removed_names) or "none"))
-    report.insert(7, "Everything else - motion, endstops, bed, leveling - "
-                    "is copied unchanged.")
-    report.append("")
+    header = [
+        "YUDX automatic conversion report",
+        "================================",
+        "Original files were not modified. This is only a converted copy.",
+        "To use a disabled block again, remove '# ' from every line of that block.",
+        "Do not restore the stock toolhead MCU, extruder, probe or fans: YUDX",
+        "supplies the new toolhead design and its own sections.",
+        "Plugin sections and non-clashing macros are copied unchanged.",
+        "Removed {} section(s): {}".format(
+            len(removed_names),
+            ", ".join("[{}]".format(name) for name in removed_names) or "none"),
+        "Everything else - motion, endstops, bed, leveling and plugins - is copied unchanged.",
+        "",
+        "The converted copy is NOT finished: set pins, dock positions, offsets,",
+        "wipers and park coordinates before testing. The package supplies all eight",
+        "hotend files (tool_0.cfg through tool_7.cfg) by default.",
+        "",
+    ]
+    report = header + report + [""]
     if relocated:
         report.append("Sections kept, with one pin to move off the stock toolhead board:")
         for name, key, mcu in relocated:
@@ -593,16 +600,17 @@ def main(argv=None):
         for name in motion:
             report.append("  [{}] - {}".format(name, reasons.get(name, "motion section")))
         report.append("")
-    report.append('Next: python "Printer Config Converter/inspect_config.py" "{}"'.format(
-        output))
-    report.append('Then: python "Printer Config Converter/check_conflicts.py" "{}"'.format(
-        output))
-    report.append("Then: follow Virtual Testing/REAL_PRINTER.md")
+    report.extend([
+        'Next: python "Printer Config Converter/check_conflicts.py" "{}"'.format(output),
+        'Then: python configure.py --from-config "Printer Config Converter/inspection/machine.json" --out <folder>',
+        "Then: review the build's BUILD_SHEET.txt and follow docs/bring-your-own-config.md",
+        "Then: follow docs/getting-started.md for install and first test",
+    ])
     report_path.write_text("\n".join(report) + "\n", encoding="utf-8")
 
     print("Converted {} file(s) into {}".format(len(files), output))
     print("Report: {}".format(report_path))
-    for line in report[5:]:
+    for line in report:
         print("  " + line)
     return 0
 

@@ -22,12 +22,13 @@ Post-R168 revisions follow the commit order on `main`. Where two or more commits
 carry the same provisional number they are grouped under that revision, and the
 commits labelled R178 that landed after R180 are recorded as R181 by git order
 (the entry names their commit hashes). The unlabelled commits after them are
-R182-R187; every entry names its commit(s).
+R182 onward; every entry names its commit(s).
 
 ## Every revision
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R188 | 2026-12-15 | `this entry` | Add the existing-printer conversion branch to Start here; align backup folder, copy-only conversion, uncomment rules, eight-hotend defaults, macro variables and plugin handling across converter guides and tools |
 | R187 | 2026-12-15 | `this entry` | Record the post-R168 revisions in git order: R169-R187 rows and entries, grouped duplicate labels and the mislabelled R178 simplification as R181; close the PROGRESS revision note |
 | R186 | 2026-12-15 | `f129129` | Record the docs repair, build-sheet fix and green CI run in `PROGRESS.md` (143 lines) |
 | R185 | 2026-12-15 | `51539ff` | Fix the build-sheet power block for Hydra, four Micro 4, own boards and the optional Tool-Lite; add a layout guard test; 198 tests pass |
@@ -1253,3 +1254,28 @@ shared a provisional label, records the R178-labelled simplification commits as
 R181, and closes the revision-record item in `PROGRESS.md`. Frozen tags and zips
 are untouched. Verified: 198 unit tests pass locally; CI follows this docs-only
 push.
+
+## R188 — Conversion branch, backup folder and converter guidance (`docs/getting-started.md`, `docs/bring-your-own-config.md`, `README.md`, `docs/upstream.md`, `docs/verify.md`, `conversion/README.md`, `Printer Config Converter/README.md`, `Printer Config Converter/my_printer/README.md`, `Printer Config Converter/convert_config.py`, `Printer Config Converter/check_conflicts.py`, `Printer Config Converter/inspect_config.py`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+Adds `Choose your path` to Start here, with an existing-printer conversion branch
+before steps 5-6. The branch, the converter guide, the front page, the
+verification page and the converter README now share one flow: back up the
+original configs to a chosen folder outside the repository (for example
+`~/Desktop/yudx-printer-backup`), copy the config and every included `.cfg`
+file into `my_printer/`, inspect, convert a separate copy, run `configure.py
+--from-config`, then install the converted copy. The converter report now says
+the original is untouched, shows how to uncomment a needed block by removing
+`# ` from every line, says not to restore the stock toolhead MCU, extruder,
+probe or fans because YUDX supplies the new toolhead design, and points to
+`check_conflicts.py`, `configure.py --from-config` and the shared guide.
+
+Researched upstream `dumplinglab/YUDX-tool-changer`: its Klipper example ships
+`tool_0.cfg`, `tool_1.cfg` and a template, while this package ships all eight
+hotend files `tool_0.cfg` through `tool_7.cfg` and their macro variables
+(`_VARS_Tn` and `Tn`). The upstream comparison page now maps every compatible
+upstream macro variable and notes the new variables. Plugin sections such as
+`gcode_shell_command`, `probe_pressure` and `z_offset_calibration` stay in the
+converted copy when they do not use a removed board. No frozen tag or zip moved.
+
+Verified: 201 unit tests pass locally, including new guards for the conversion
+branch and report text; CI follows this push.

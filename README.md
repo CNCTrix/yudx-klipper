@@ -18,10 +18,11 @@ package, so CAN appears once: on the moving carriage.
 > them.
 >
 > **Have a printer already? [Add Your Printer Config](docs/bring-your-own-config.md)** —
-> step-by-step guide to adding your existing printer config to this repo, what
-> files to copy, what gets changed automatically, and what you need to fill in
-> yourself. Includes backup instructions, USB serial IDs, CAN UUIDs and pin
-> assignments.
+> step-by-step guide to converting a copy of your existing printer config,
+> what files to copy, what the converter comments out, and what you need to fill
+> in yourself. Start with the [conversion branch](docs/getting-started.md#choose-your-path),
+> back up the originals to a folder outside the repo, keep your plugins, and let
+> `configure.py` build all eight hotend files.
 >
 > Two example configs live in `Printer Config Converter/examples/`.
 
@@ -157,6 +158,14 @@ Do these in order. Each step links to the page that explains it, and these are
 the same twelve steps as [Start here](docs/getting-started.md), which writes each one out
 with what to type and what to expect.
 
+If you already have a working Klipper printer, do the
+[conversion branch](docs/getting-started.md#choose-your-path) before step 5.
+The converter writes a separate converted copy; it never rewrites the running
+config. It comments out the stock toolhead, extruder, probe, fans and clashing
+macros in the copy, keeps plugin sections, and points to the new YUDX toolhead
+design. `configure.py --from-config` then writes all eight hotend files
+(`tool_0.cfg` through `tool_7.cfg`) and their macro variables by default.
+
 Before step 1, three things:
 
 - **Check the boxes.** [What arrives](docs/parts.md) lists what each way holds,
@@ -194,11 +203,17 @@ Testing** proves the draft loads before you touch hardware.
 
 Do this while the printer is idle, before editing anything:
 
+Choose a backup folder **outside this repository**. Use any folder you choose;
+for example `~/Desktop/yudx-printer-backup` on the printer host (on Windows,
+`%USERPROFILE%\Desktop\yudx-printer-backup`). Do not save the backup in
+`Printer Config Converter/my_printer/` or in the repo. Keep it until your first
+successful print.
+
 ```bash
-mkdir -p ~/yudx-backup
-tar -czf ~/yudx-backup/printer-backup-$(date +%Y%m%d-%H%M).tar.gz \
+mkdir -p ~/Desktop/yudx-printer-backup
+tar -czf ~/Desktop/yudx-printer-backup/printer-backup-$(date +%Y%m%d-%H%M).tar.gz \
     ~/printer_data ~/klipper/.config ~/klipper/out
-scp <user>@<host>:~/yudx-backup/printer-backup-*.tar.gz .
+scp <user>@<host>:~/Desktop/yudx-printer-backup/printer-backup-*.tar.gz .
 ```
 
 `~/printer_data` holds `printer.cfg`, `moonraker.conf`, `variables.cfg` (dock
@@ -210,11 +225,17 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
 ### New build, or a printer you already have
 
 - **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then do steps 9-12.
-- **Existing working printer** → merge rather than replace: add the include line,
-  delete the conflicting sections (`check_conflicts.py` lists them), and keep your
-  motion, bed, endstop and probe settings. **Preserve `variables.cfg`** — it holds
-  every saved position. [Converting an existing
-  printer](conversion/README.md) has the procedure.
+- **Existing working printer** → back up the originals to a folder you choose
+  outside the repo, then run the
+  [conversion branch](docs/getting-started.md#choose-your-path): copy the config
+  and every included `.cfg` file to `Printer Config Converter/my_printer/`, run
+  `inspect_config.py`, `convert_config.py --out ~/yudx-converted`, and
+  `configure.py --from-config`. Review `CONVERSION_REPORT.txt`; remove `# ` from
+  every line only for a needed block, and do not restore stock toolhead sections.
+  Plugin sections stay unchanged. Install the converted copy and keep your
+  motion, bed, endstop and probe settings. **Preserve `variables.cfg`** — it
+  holds every saved position. [Add Your Printer Config](docs/bring-your-own-config.md)
+  has the full procedure.
 
 ## Host and firmware
 

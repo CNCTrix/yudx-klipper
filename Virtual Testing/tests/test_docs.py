@@ -222,5 +222,35 @@ class TheScreenChoiceIsStated(unittest.TestCase):
                              path + " still names GuppyScreen")
 
 
+class TheConversionBranchIsClear(unittest.TestCase):
+    def test_the_start_page_has_the_existing_printer_branch_before_the_steps(self):
+        text = read("docs/getting-started.md")
+        self.assertIn("## Choose your path", text)
+        branch = text.split("## Choose your path", 1)[1].split("## The twelve steps", 1)[0]
+        for phrase in ("Existing Klipper printer", "~/Desktop/yudx-printer-backup",
+                       "bring-your-own-config.md", "convert_config.py",
+                       "configure.py --from-config", "tool_0.cfg", "tool_7.cfg",
+                       "separate copy", "Plugin sections"):
+            self.assertIn(phrase, branch, "the conversion branch lost " + phrase)
+
+    def test_conversion_pages_share_backup_and_flow(self):
+        pages = ("docs/getting-started.md", "docs/bring-your-own-config.md",
+                 "Printer Config Converter/README.md",
+                 "Printer Config Converter/my_printer/README.md")
+        for page in pages:
+            text = read(page)
+            self.assertIn("Desktop/yudx-printer-backup", text,
+                          page + " does not name the backup folder example")
+            self.assertIn("outside", text.lower(),
+                          page + " does not say the backup is outside the repo")
+            self.assertIn("convert_config.py", text)
+            self.assertIn("configure.py --from-config", text)
+        for page in pages[1:]:
+            text = read(page)
+            self.assertIn("separate", text.lower(), page + " does not say copy only")
+            self.assertIn("plugin", text.lower(), page + " does not mention plugins")
+            self.assertIn("all eight", text.lower(), page + " does not name all eight hotends")
+
+
 if __name__ == "__main__":
     unittest.main()

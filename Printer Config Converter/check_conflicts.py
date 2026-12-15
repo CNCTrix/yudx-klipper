@@ -8,8 +8,8 @@ existing printer.cfg, or at a directory containing your config files:
     python "Printer Config Converter/check_conflicts.py" /path/to/config/
 
 It lists section names and Tn/gcode macro names that both your config and the
-toolchanger/ files define. Those are the things to remove or merge before
-[include toolchanger/*.cfg] is added.
+toolchanger/ files define. Those are the blocks convert_config.py comments in a
+separate converted copy before it adds [include toolchanger/*.cfg].
 """
 
 import argparse
@@ -93,9 +93,11 @@ def main():
             print("     -> this points at the VIRTUAL TEST copy; an install")
             print("        uses {}".format(marker))
     if not any(args.folder in line for _, line in includes):
-        print("  -> add {} after removing clashes".format(marker))
+        print("  -> convert_config.py comments the clashes in a copy and adds {}"
+              .format(marker))
 
-    print("\nThis is advisory only. Review each item before editing.")
+    print("\nThis is advisory only. convert_config.py writes the converted copy "
+          "and CONVERSION_REPORT.txt.")
 
 
 if __name__ == "__main__":

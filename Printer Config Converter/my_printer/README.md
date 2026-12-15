@@ -1,109 +1,146 @@
 # Printer Config Converter — Your Config Folder
 
 This folder is where you put YOUR printer's configuration files so the converter
-can analyze them and produce a YUDX-ready configuration.
+can analyze them and produce a YUDX-ready converted copy.
 
-## What to Put Here
+## Back up first
+
+Before you copy anything, save the original printer configs to a folder
+**outside this repository**. Choose any folder you like; for example
+`~/Desktop/yudx-printer-backup` (on Windows,
+`%USERPROFILE%\Desktop\yudx-printer-backup`). Include `printer.cfg`, every
+included `.cfg` file and `variables.cfg`. Keep the backup until the first
+successful print. Do not store the backup in this folder.
+
+## What to put here
 
 Copy ALL of the following from your printer's Klipper configuration:
 
-| File/Folder | Where to Find It | Required? |
+| File/Folder | Where to find it | Required? |
 |-------------|-----------------|-----------|
 | `printer.cfg` | Mainsail/Fluidd → Machine → Configuration files | **Required** |
 | Any `.cfg` files included by `printer.cfg` | Same page, look for `[include ...]` lines | **Required** |
 | Any subfolders referenced by includes | Same page | If present |
 
-**Do NOT include:** G-code files, slicer profiles, webcam settings, timelapse settings.
+Do **NOT** include G-code files, slicer profiles, webcam settings or timelapse
+settings. Moonraker configs are not part of the Klipper config conversion.
 
-## How to Get Your Config
+## How to get your config
 
-### From Mainsail/Fluidd (Web Interface)
-1. Open your printer's web interface
-2. Navigate to Machine → Configuration files (Mainsail) or Configuration icon (Fluidd)
-3. Click `printer.cfg`, then download it
-4. Save it here as `printer.cfg`
-5. Download each included `.cfg` file and place it here too
+### From Mainsail/Fluidd (web interface)
 
-### From SSH (Terminal)
+1. Open your printer's web interface.
+2. Go to Machine → Configuration files (Mainsail) or the configuration icon
+   (Fluidd).
+3. Click `printer.cfg` and download it. Save it as `printer.cfg` in this folder.
+4. Download each included `.cfg` file and subfolder, and place them here with the
+   same relative paths.
+
+### From SSH (terminal)
+
 ```bash
-scp -r <user>@<printer-host>:~/printer_data/config/* "Printer Config Converter/my_printer/"
+scp -r <user>@<printer-host>:~/printer_data/config/* \
+    "Printer Config Converter/my_printer/"
 ```
 
-## Two Ways to Configure
+A missing included file stops the analysis. Copy `mainsail.cfg` and every macro
+file that `printer.cfg` includes.
 
-### Option A: Prebuilt CoreXY Printer (SV08, Voron, etc.)
-If you bought a prebuilt printer:
-- Copy your existing `printer.cfg` here from your current printer
-- The converter will identify what needs to change
-- Stock toolhead MCU is removed and replaced by the YUDX heater boards
-- Stock extruder is replaced by the YUDX shared extruder on the toolhead
+## Two starts, one conversion
 
-### Option B: New Build (Custom CoreXY/Monolith)
-If you built your own printer:
-- Write your own `printer.cfg` with mainboard, steppers, endstops, bed, leveling
-- Add the changer on top with `[include toolchanger/*.cfg]`
-- The converter reads what you wrote and builds the changer on top
+### Option A: prebuilt CoreXY printer
 
-## Running the Conversion
+Copy the existing `printer.cfg` and included files here. The converter finds the
+stock toolhead MCU, stock extruder, probe, fans and clashing macros, and comments
+them out in the converted copy. The YUDX toolhead replaces the stock toolhead
+with its own sections in `toolchanger/`.
+
+### Option B: new build (custom CoreXY/Monolith)
+
+Write your own `printer.cfg` with mainboard, steppers, endstops, bed and leveling
+first. Then run the same conversion on a copy. Do not add
+`[include toolchanger/*.cfg]` by hand before converting; `convert_config.py` adds
+the include line to the converted copy.
+
+## Running the conversion
 
 From the repo root:
 
 ```bash
-# Step 1: Inspect your config (read-only, changes nothing)
+# 1. Read the config (changes nothing)
 python "Printer Config Converter/inspect_config.py" "Printer Config Converter/my_printer"
 
-# Step 2: See what conflicts exist
+# 2. Report clashes (advisory, changes nothing)
 python "Printer Config Converter/check_conflicts.py" "Printer Config Converter/my_printer"
 
-# Step 3: Convert (writes converted copy)
-python "Printer Config Converter/convert_config.py" "Printer Config Converter/my_printer"
+# 3. Convert a separate copy
+python "Printer Config Converter/convert_config.py" "Printer Config Converter/my_printer" \
+    --out ~/yudx-converted
 
-# Step 4: Review the converted output
-ls "Printer Config Converter/converted/"
-cat "Printer Config Converter/converted/CONVERSION_REPORT.txt"
+# 4. Read the report and the list of disabled blocks
+cat ~/yudx-converted/CONVERSION_REPORT.txt
+
+# 5. Build all eight hotend files for this machine
+python configure.py --from-config "Printer Config Converter/inspection/machine.json" \
+    --out ~/yudx-build --build b \
+    --hydra /dev/serial/by-id/<hydra> --toolhead <tool-lite-uuid>
 ```
 
-## What the Converter Does
+## What the converter does
 
-**Automatically removes (comments out):**
-- Your old `[extruder]` section and its TMC section
-- `[fan]` and `[fan_generic hotend_fan]` (replaced by toolhead configs)
-- `[save_variables]` (keep only one copy — delete ours or keep yours)
-- Existing `START_PRINT`, `END_PRINT`, `T0`-`T7` macros
-- `PAUSE`, `RESUME`, `CANCEL_PRINT` (if optional file enabled)
-- The stock toolhead MCU board and everything that depended on it
+**It writes a converted copy. Original files are not modified.**
 
-**Never touches:**
-- `[printer]`, `[stepper_x/y/z]`, endstops, bed heater, leveling
-- Your motion configuration
-- Your macros (unless they conflict with toolchanger macros)
+**Automatically comments out in the copy:**
+
+- your old `[extruder]` section and its TMC block
+- `[fan]`, `[fan_generic hotend_fan]` / `[heater_fan hotend_fan]` and `[probe]`
+- existing `START_PRINT`, `END_PRINT`, `T0`-`T7` and other clashing macros
+- `PAUSE`, `RESUME`, `CANCEL_PRINT` if they clash with the package
+- the stock toolhead MCU board and every section whose pins used it
+- `[save_variables]` — the package supplies one with
+  `filename: ~/printer_data/config/variables.cfg`; keep only one live block and
+  check the path if your printer used a custom one
+
+**Keeps:**
+
+- `[printer]`, `[stepper_x/y/z]`, endstops, bed heater and leveling
+- your motion configuration
+- your macros that do not clash with the package
+- plugin sections such as `[gcode_shell_command]`, `[probe_pressure]` and
+  `[z_offset_calibration]`
+
+**Tells you what to do in `CONVERSION_REPORT.txt`:**
+
+- remove `# ` from every line of a disabled block only if you need that block
+- do **not** restore the stock toolhead MCU, extruder, probe or fan blocks;
+  YUDX supplies the new toolhead design
+- fix or remove any macro that still names a removed board
 
 **You must manually fill in:**
-- `[mcu]` serial IDs for your heater boards (`ls /dev/serial/by-id/`)
-- CAN UUID for Fly Tool-Lite CAN board (`canbus_query.py can0`)
-- Dock positions (`SET_DOCK_ROW X=.. Y=.. Z=.. [PITCH=..]`)
-- Nozzle offsets for each tool
-- Pin assignments for stepper, fans, probe
 
-## Files NOT to Include
+- MCU serial IDs and the Tool-Lite CAN UUID
+- dock positions and height
+- nozzle offsets for each tool
+- wiper points and park coordinates
+- any pin the build sheet still lists as open
 
-Do **NOT** copy these into `my_printer/`:
-- G-code files (`.gcode`)
-- Slicer profiles
-- Webcam settings
-- Timelapse settings
-- Moonraker configs (`moonraker.conf`)
-- Klipper service files
+`configure.py` writes all eight hotend files `tool_0.cfg` through `tool_7.cfg` by
+default, with their `_VARS_Tn` and `Tn` macro variables. Use `--tools N` if you
+install fewer tools. Compatible values from your config are carried; old
+extruder values and old disabled-macro variables are not. The full rules are in
+[Add Your Printer Config](../../docs/bring-your-own-config.md).
 
 ## Privacy
 
-`my_printer/` and `converted/` are Git-ignored. Your device IDs, UUIDs, and Wi-Fi names will NOT be committed to GitHub.
+`my_printer/` and `converted/` are Git-ignored. Your device IDs, UUIDs and
+Wi-Fi names will not be committed to GitHub.
 
-## Example Files
+## Example files
 
 Two starting examples are in `../examples/` (not in this folder):
 
-- [example_prebuilt_printer.cfg](../examples/example_prebuilt_printer.cfg) — Example prebuilt printer (SV08-style)
-- [example_new_build.cfg](../examples/example_new_build.cfg) — Example new build (custom CoreXY)
+- [example_prebuilt_printer.cfg](../examples/example_prebuilt_printer.cfg) — example prebuilt printer (SV08-style)
+- [example_new_build.cfg](../examples/example_new_build.cfg) — example new build (custom CoreXY)
 
-These are examples only. Replace them with your actual printer config before running the converter.
+These are examples only. Replace them with your actual printer config before
+running the converter.

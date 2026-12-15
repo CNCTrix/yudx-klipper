@@ -4,49 +4,82 @@ The YUDX tool-changer config is **printer-agnostic** — it does not come with a
 prebuilt printer configurations. You must add your own printer's configuration
 so the converter knows what hardware you have and what to replace.
 
+The converter writes a **converted copy**. It never rewrites the running
+printer's files. Your original files stay unchanged.
+
 ## ⚠️ BACK UP BEFORE YOU START
 
-**Before you copy anything, back up your existing printer configuration.** The
-converter modifies your `printer.cfg` by commenting out sections that conflict
-with the YUDX toolchanger (your old `[extruder]`, `[fan]`, `[probe]`, your
-stock toolhead MCU, etc.). If something goes wrong, you need your original
-files to get your printer printing again.
+Choose one folder on your computer, **outside this repository**, for the
+original configurations. You can use any folder you choose. For example:
+`~/Desktop/yudx-printer-backup` (on Windows,
+`%USERPROFILE%\Desktop\yudx-printer-backup`). Do not save the backup in
+`Printer Config Converter/my_printer/` or anywhere inside the repository.
 
-### How to back up
+Save the complete `~/printer_data/config/` folder, including every included
+`.cfg` file and `variables.cfg`. If something goes wrong, you need the original
+files to print with the original configuration again. Keep the backup until you
+have printed successfully with the YUDX toolchanger.
 
-**From Mainsail/Fluidd (web interface):**
-- Open your printer's web interface → Machine → Configuration files
-- Select all files in `~/printer_data/config/`
-- Click **Download** to save them to your computer
-
-**From SSH:**
 ```bash
-cd ~
-tar -czf printer-backup-$(date +%Y%m%d-%H%M).tar.gz printer_data/config/
-scp printer-backup-*.tar.gz <your-computer>:~/
+mkdir -p ~/Desktop/yudx-printer-backup
+tar -czf ~/Desktop/yudx-printer-backup/printer-backup-$(date +%Y%m%d-%H%M).tar.gz \
+    ~/printer_data/config/
 ```
 
-**Keep this backup until you've successfully printed with the YUDX toolchanger.**
+From Mainsail/Fluidd, you can also open **Machine → Configuration files**,
+select all files in `~/printer_data/config/`, and click **Download**. Save them
+to the backup folder you chose.
 
-## Start from the config you already have
+The detailed backup commands are in
+[Back up first](../README.md#back-up-first).
 
-The changer is not tied to a printer, a board or a kit. It needs the dock row
-and the way the gantry moves; motors, drivers, endstops, probe and bed it reads
-out of *your* `printer.cfg` and leaves alone. This page is that intake step.
+## How the conversion works
 
-Four steps: inspect, convert, configure, copy. Each heading below is one of
-them; the copy step is [files.md](files.md).
+Six stages, in order:
 
-## Step 1 — read the config
+1. Back up the original configurations.
+2. Copy your config and all included files into
+   `Printer Config Converter/my_printer/`.
+3. Read the config with `inspect_config.py`.
+4. Convert a **separate copy** with `convert_config.py`.
+5. Build the YUDX configuration for that machine with `configure.py --from-config`.
+6. Install the converted copy and keep the backup.
+
+The stock toolhead is different from the YUDX toolhead. The converter comments
+out the stock toolhead board, stock extruder, probe, fans and clashing macros in
+the copy. The YUDX toolhead and its eight hotend files come from `toolchanger/`.
+The converter does not merge the old toolhead into the new design.
+
+## Step 1 — copy your config into `my_printer/`
+
+Download `printer.cfg` (Mainsail: **Machine → Configuration files**; Fluidd:
+the configuration icon) plus every file it includes. Macro packs are included
+from `printer.cfg`, and the analysis needs them to name the clashes. Keep
+subfolders. Copy them into `Printer Config Converter/my_printer/`, or use the
+terminal on the printer host:
 
 ```bash
-python "Printer Config Converter/inspect_config.py" ~/printer_data/config
+scp -r <user>@<printer-host>:~/printer_data/config/* \
+    "Printer Config Converter/my_printer/"
+```
+
+Also copy `variables.cfg` if your printer uses a custom saved-variables path.
+G-code files, slicer profiles and webcam settings are not needed.
+
+A missing included file stops the intake. For example, `mainsail.cfg` or a
+macro folder that is not beside the config cannot be read. Copy every included
+`.cfg` file into the same folder before you run the next command.
+
+## Step 2 — read the config
+
+```bash
+python "Printer Config Converter/inspect_config.py" "Printer Config Converter/my_printer"
 ```
 
 It writes `Printer Config Converter/inspection/MACHINE_INVENTORY.txt` and
-`machine.json`, and changes nothing. It follows `[include]` lines inside the same
-_config folder_, so a split config is read whole, and its "replaces" list is the
-one the converter acts on — including a hotend wired to the mainboard. It
+`machine.json`, and changes nothing. It follows `[include]` lines inside the
+same config folder, so a split config is read whole, and its "replaces" list is
+the one the converter acts on — including a hotend wired to the mainboard. It
 reports:
 
 | It reports | Read from |
@@ -64,17 +97,17 @@ inventory reads the carriages rather than the label and reports `corexy`. MCU
 identifiers are reported as **set** or **placeholder**, never by value, so an
 inventory can be pasted into an issue.
 
-Under **What this config does not say, and how to supply it**, the inventory also
-lists every fact it could not read — the dock style when there is no
+Under **What this config does not say, and how to supply it**, the inventory
+also lists every fact it could not read — the dock style when there is no
 `[quad_gantry_level]` or `[z_tilt]`, a missing `position_max`, an absent probe, a
 board ID that is not set, pins that name a board defined in another file — and
 what to do about each one.
 
 ## If the folder carries a bundle `manifest.json`
 
-When a bundle's `manifest.json` sits beside the config, step 1 adds one block to
-the inventory, so a generated machine leads straight into this builder instead of
-needing a second document:
+When a bundle's `manifest.json` sits beside the config, step 2 adds one block
+to the inventory, so a generated machine leads straight into this builder
+instead of needing a second document:
 
 | Line it prints | What it tells you |
 |---|---|
@@ -82,37 +115,95 @@ needing a second document:
 | `shape:`, `build area:`, `mainboard:` | what the bundle already designed |
 | `changer:` | the eight-hotend row, or that the bundle is single-toolhead |
 | `bundle covers:` / `package adds:` | the split: the generator never writes an extruder, probe, dock or tool macro |
-| `remove:` | `nothing` when the include is already there, else the section list step 2 acts on |
+| `remove:` | `nothing` when the include is already there, else the section list step 3 acts on |
 | `dock mounting:` | where the docks go, read from the frame shape |
 | **Still to get for the changer** | the rear heater board, the carriage board, the hotends with their fans and probe, the eight docks, the wiring |
 
-The block is also in `machine.json` under `bundle`, so a later step reads the same
-facts. A bundle that already has the include needs no step 2.
+The block is also in `machine.json` under `bundle`, so a later step reads the
+same facts. A bundle that already has the include needs no step 3.
 
-## Step 2 — convert, with a guard
+## Step 3 — convert a separate copy, with a guard
 
 ```bash
-python "Printer Config Converter/convert_config.py" ~/printer_data/config --out ~/yudx-copy
+python "Printer Config Converter/convert_config.py" "Printer Config Converter/my_printer" \
+    --out ~/yudx-converted
 ```
 
 Add `--dry-run` to see every change without writing. The include goes into
 whichever file holds `[printer]`, not one assumed to be `printer.cfg`; `--out`
-refuses to sit inside the source folder, so a re-run cannot convert its own output.
+refuses to sit inside the source folder, so a re-run cannot convert its own
+output. Keep `--out` outside the source folder.
 
-It removes the stock toolhead and everything that only existed for it — a
-`[tmc... extruder]` block on the mainboard, and a `[resonance_tester]` whose
-accelerometer went with the toolhead — then re-reads its output before writing: a
-live section the changer also defines, or a live pin on a removed board, stops the
-run with the file and section named. Your motion, bed and leveling copy unchanged.
+The converter does not modify the files in `my_printer/` or the files on the
+printer. It writes the converted folder (`~/yudx-converted` above, or
+`Printer Config Converter/converted/` by default) and `CONVERSION_REPORT.txt`.
+
+In the converted copy it:
+
+- comments out sections and macros the package also defines: `[extruder]`,
+  its TMC block, `[fan]`, `[heater_fan hotend_fan]`, `[probe]`, `[save_variables]`,
+  `T0`-`T7`, `PRINT_START`/`PRINT_END` and the other clashing macro names;
+- comments out the stock toolhead MCU — whatever it is called, `extra_mcu`,
+  `EBBCan`, `SB2209` — and every section whose live pins name it, so the stock
+  toolhead and everything it carried come out of the copy;
+- comments out what only existed for those sections: a `[resonance_tester]`
+  whose accelerometer went with the toolhead, and a TMC block whose stepper is
+  gone;
+- replaces any old `[include …toolchanger…]` or `[include …generated…]` line,
+  and adds `[include toolchanger/*.cfg]` to the file that holds `[printer]`
+  unless that exact line is already live. `--folder NAME` changes the folder
+  name in that line;
+- writes every change to `CONVERSION_REPORT.txt`.
+
+It re-reads its output before writing: a live section the changer also defines,
+or a live pin on a removed board, stops the run with the file and section
+named. Your motion, bed and leveling copy unchanged.
 
 The conversion is **refused** when removing the stock toolhead board would also
 remove a stepper, a carriage or its TMC block. On an AWD machine whose second X
-and Y motors sat on the toolhead board, commenting those sections out would leave
-a printer that drives half its axes. Move those motors to the mainboard and run
-it again, or pass `--allow-motion-removal` once you have checked the copy
-yourself.
+and Y motors sat on the toolhead board, commenting those sections out would
+leave a printer that drives half its axes. Move those motors to the mainboard
+and run it again, or pass `--allow-motion-removal` once you have checked the
+copy yourself.
 
-## Step 3 — build the changer for that machine
+### Read the report and decide what to uncomment
+
+Open `CONVERSION_REPORT.txt` and check every line. Disabled blocks are marked
+with `# YUDX converter: disabled [...]` and have `# ` at the start of every
+line. They are not deleted.
+
+- **Restore a block that is not part of the stock toolhead** (for example a
+  printer-specific heater or a helper section you still need) only after you
+  check it does not clash with YUDX. Remove `# ` from every line of that block:
+  the header, its options, and every line of a macro body.
+- **Do not restore the stock toolhead MCU, stock `[extruder]`, stock probe,
+  stock fans or stock print macros.** The YUDX design uses its own toolhead
+  sections and provides its own extruder, probe, fans and print macros. Restoring
+  the old toolhead creates two designs in one config.
+- **Plugin sections stay as they are.** Sections such as `[gcode_shell_command]`,
+  `[probe_pressure]`, `[z_offset_calibration]` and other printer-fork plugins
+  are copied unchanged when they do not use a removed board. Keep the firmware
+  that runs them.
+- **Macros still naming a removed board are listed as warnings.** They stay in
+  the copy, but they fail when they run. Move their pin to the mainboard or the
+  Tool-Lite, or remove the macro.
+- **Keep exactly one `[save_variables]`.** The package supplies one in
+  `toolchanger/00_config.cfg` with
+  `filename: ~/printer_data/config/variables.cfg`. The converter comments your
+  old `[save_variables]` block in the copy. If your config used a different
+  path, copy that file or change the package block to match it before you
+  install.
+
+Then confirm the converted copy has no clashes:
+
+```bash
+python "Printer Config Converter/check_conflicts.py" "~/yudx-converted"
+```
+
+The sections and macros headings should read "none". The include line
+`[include toolchanger/*.cfg]` is expected there.
+
+## Step 4 — build the YUDX config for that machine
 
 ```bash
 python configure.py --from-config "Printer Config Converter/inspection/machine.json" \
@@ -125,6 +216,50 @@ and writes a **Detected from your config** block into `BUILD_SHEET.txt`, so the
 sheet says where the machine description came from. An inventory that stopped
 (motion risk, a changer already installed, an include file missing) or an
 out-of-scope machine (Cartesian, CoreXZ, delta) is refused here too.
+
+### All eight hotends and their files
+
+The package supplies **all eight YUDX hotend files**, `tool_0.cfg` through
+`tool_7.cfg`. Upstream's Klipper example starts with `tool_0.cfg`, `tool_1.cfg`
+and a `tool_X.cfg` template; `configure.py` copies the complete eight-tool set
+by default. Use `--tools 1..8` only if you install fewer hotends.
+
+Each `tool_N.cfg` carries the matching `[extruder]` / `[extruderN]` block
+(heater pin, thermistor pin, thermistor type, PID, temperature limits), its
+`[heater_fan dock_fan_tN]`, its `_VARS_Tn` macro (dock, offsets, wipe, standby,
+hall and LED variables) and its `Tn` macro (spool and colour variables). All
+macro variables that work with this design are in `toolchanger/`; edit them
+there, not in an old stock macro.
+
+`--from-config` carries the values your config already set when they are
+compatible:
+
+| Value | What happens |
+|---|---|
+| `nozzle_diameter`, `filament_diameter` | carried, in every tool file |
+| `microsteps` | carried, on the one shared extruder |
+| `min_temp` | carried when it is higher than the copy's (a stricter guard) |
+| `max_temp` | carried when it is lower than the copy's 270 °C, never higher |
+| `max_extrude_cross_section`, `max_extrude_only_distance` | carried when your config states them |
+
+A machine whose config allowed 305 °C keeps the copy's 270 and the output says
+so; `--set max_temp=305` raises it when the toolhead is rated for it. `--set`
+takes any of the names above.
+
+What described the extruder being removed is deliberately left out: the old
+`rotation_distance`, `gear_ratio`, PID numbers, `pressure_advance`, thermistor
+type and driver `run_current` belong to hardware that comes off, and copying them
+onto the YUDX toolhead would be a wrong number that looks right. The sheet lists
+each one with why it was dropped, so nothing is lost silently.
+
+Variables from old stock macros that the converter disabled do not carry
+either. They belong to the blocked old toolhead and print flow. A custom macro
+that does not clash stays in your converted copy with its own variables intact.
+The YUDX global variables are in `_TOOLHEAD_CFG` in `toolchanger/00_config.cfg`;
+the per-tool variables are in `_VARS_Tn` and `Tn` in `tool_0.cfg` through
+`tool_7.cfg`. The editable variables are listed in
+[the glossary](glossary.md#6-settings-you-can-edit), and the upstream name map
+is in [Where this package fits](upstream.md#upstreams-klipper-example-and-this-package).
 
 The build follows the donor. A config that wired the extruder, fans and probe to
 the **mainboard** is build A, and the sheet lists the pins those sections used as
@@ -156,34 +291,11 @@ toolhead used come from the sections the changer replaces, and the sheet lists
 them under **Filled for you**. `--mainboard <your board>` fills the rest from
 `machines/boards.json`; `--list-mainboards` prints every key, the pins it fills
 and the file they came from, and a board with no verified pins fills nothing and
-says so. An explicit `--pin` beats both, and with a board table and a converted config the two reach
-*No placeholders left* with nothing typed but the two board IDs. Every open
-placeholder prints what it is, why the copy cannot start, how to find it and
-where to read next; the sheet repeats that under **What each blank is, and how to
-find it**, and guessed facts under **Facts this run had to guess**.
-
-### The values you already set are kept
-
-`--from-config` also carries the values the copy shares with your config, so a
-machine set up for 0.6 nozzles and 16 microsteps comes out saying 0.6 and 16:
-
-| Value | What happens |
-|---|---|
-| `nozzle_diameter`, `filament_diameter` | carried, in every tool file |
-| `microsteps` | carried, on the one shared extruder |
-| `min_temp` | carried when it is higher than the copy's (a stricter guard) |
-| `max_temp` | carried when it is lower than the copy's 270 °C, never higher |
-| `max_extrude_cross_section`, `max_extrude_only_distance` | carried when your config states them |
-
-A machine whose config allowed 305 °C keeps the copy's 270 and the output says
-so; `--set max_temp=305` raises it when the toolhead is rated for it. `--set`
-takes any of the names above.
-
-What described the extruder being removed is deliberately left out: the old
-`rotation_distance`, `gear_ratio`, PID numbers, `pressure_advance`, thermistor
-type and driver `run_current` belong to hardware that comes off, and copying them
-onto the YUDX toolhead would be a wrong number that looks right. The sheet lists
-each one with why it was dropped, so nothing is lost silently.
+says so. An explicit `--pin` beats both, and with a board table and a converted
+config the two reach *No placeholders left* with nothing typed but the two board
+IDs. Every open placeholder prints what it is, why the copy cannot start, how to
+find it and where to read next; the sheet repeats that under **What each blank
+is, and how to find it**, and guessed facts under **Facts this run had to guess**.
 
 ### Any mainboard, AB or AWD
 
@@ -199,20 +311,36 @@ Neither decides whether a machine can take the changer.
 - **AB or AWD.** The package never defines `[stepper_x]`, `[stepper_y]`, the
   second pair, `[carriage]`, `[printer] kinematics` or the endstops — those stay
   in your config, so two XY motors and four are the same job. The one AWD rule is
-  the step 2 guard above.
+  the step 3 guard above.
+
+## Step 5 — install the converted copy and keep the backup
+
+1. Keep the original backup folder you chose in the backup step. Do not delete
+   it until the first successful print with the YUDX toolchanger.
+2. Put the converted config files and the built `toolchanger/` folder in
+   `~/printer_data/config/`, next to `printer.cfg` (or replace the old config
+   files with the converted copy after checking the backup opens). Keep the
+   folder named `toolchanger` unless you built with `--folder NAME`, and make the
+   include line match it.
+3. Check that only one `[save_variables]` is live and that its `filename` points
+   to your printer's `variables.cfg`, or to the path your config uses.
+4. Restart Klipper and confirm `Config Check [OK]`. Then continue with
+   [Start here](getting-started.md) steps 8-12.
+
+[Files and installation](files.md) lists every file and where it goes.
 
 ## The three ways in
 
-**A working prebuilt printer.** Steps 1-4. Nothing is assumed except CoreXY or
+**A working prebuilt printer.** Steps 1-5. Nothing is assumed except CoreXY or
 Monolith with a fixed or flying gantry; board, drivers and motors stay.
 
 **A new custom build.** Write a working `printer.cfg` first — mechanics from
 [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer),
 the machine side (board, drivers, AB or AWD, endstops, probe, bed) from your own
-config or generator — then run steps 1-4.
+config or generator — then run steps 1-5.
 
 **A kit config you do not want to edit.** Load it unchanged where Klipper sees
-it, run step 1, then steps 2-3. The original is never touched; every change is
+it, run step 2, then steps 3-5. The original is never touched; every change is
 listed in `CONVERSION_REPORT.txt`.
 
 ## When the intake stops, and why
@@ -223,7 +351,7 @@ is right there at the end of the gantry. The changer replaces that board, so the
 conversion removes the endstop with it — and that config is refused rather than
 produced:
 
-```
+```text
 Refusing: this conversion would disable sections the machine needs to move:
   [stepper_x] - uses endstop_pin on the removed stock toolhead MCU EBB
 ```
@@ -277,4 +405,4 @@ tools or a shorter pitch is the fix.
   each USB path and `canbus_query.py can0` prints the Tool-Lite's CAN UUID, one
   board at a time: a machine with several boards powered at once can swap two IDs
   silently.
-- **A machine that already has a toolchanger** stops at step 1; never convert twice.
+- **A machine that already has a toolchanger** stops at step 2; never convert twice.

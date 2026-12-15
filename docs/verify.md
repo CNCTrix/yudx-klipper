@@ -52,14 +52,22 @@ and keep it under your board fuse rating.
 
 ## Printer.cfg items that YUDX replaces
 
-These sections in your current `printer.cfg` will be **commented out** by the
-converter:
+Back up the original files to a folder outside the repository before you run the
+converter. The converter writes a **separate converted copy**; it does not
+rewrite your running `printer.cfg`. In the copy it **comments out** these
+sections:
 
-- `[extruder]` — replaced by YUDX shared extruder
-- `[tmc2209 extruder]` — same
-- `[fan]` — the toolchanger provides its own
-- `[heater_fan hotend_fan]` — provided by `00_config.cfg`
-- `[save_variables]` — keep only one copy (yours or ours)
+- `[extruder]` and its TMC block — replaced by the YUDX shared extruder
+- `[fan]`, `[heater_fan hotend_fan]` and `[probe]` — replaced by the YUDX toolhead sections
+- `T0`-`T7` and clashing print macros — replaced by the YUDX macros
+- the stock toolhead MCU and every section whose live pins name it
+- `[save_variables]` — keep only one copy; the package block uses `~/printer_data/config/variables.cfg`
+
+Disabled blocks keep `# ` at the start of every line. Remove `# ` from every
+line only for a block you need. Do **not** restore the stock toolhead MCU,
+extruder, probe or fans: YUDX supplies the new toolhead design. Plugin sections
+such as `[probe_pressure]` and `[gcode_shell_command]` are copied unchanged when
+they do not use a removed board.
 
 **Do not touch:** `[stepper_x/y/z]`, endstops, bed heater, bed mesh, `[printer]`
 — those stay exactly as they are.

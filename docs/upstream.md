@@ -77,9 +77,12 @@ the machine is new, and record your own time in step 3.4 of the
 
 ## Upstream's Klipper example, and this package
 
-Upstream ships a two-tool Klipper example in `Gcode/Klipper/`. This package grew
-out of it and keeps the same variable names, so a config written for one can be
-read against the other.
+Upstream ships a two-tool Klipper example in `Gcode/Klipper/` (`tool_0.cfg`,
+`tool_1.cfg` and a `tool_X.cfg` template). This package grew out of it, keeps
+the compatible variable names, and ships **all eight YUDX hotend files**,
+`tool_0.cfg` through `tool_7.cfg`. Each tool file carries its `[extruderN]`,
+heater and thermistor pins, dock fan, `_VARS_Tn` and `Tn` macro variables.
+`configure.py` copies all eight by default; use `--tools 1..8` for fewer.
 
 | Upstream file | This package |
 |---|---|
@@ -88,16 +91,41 @@ read against the other.
 | `tool_0.cfg`, `tool_1.cfg` | `tool_0.cfg` … `tool_7.cfg` |
 | `tool_X.cfg` template | `optional/tool_X.cfg.example` |
 
-The dock geometry is the one place the names differ. Upstream names each dock's
-position in its tool file. This package keeps one row — a start point and a pitch
-— and saves it on the machine with `SET_DOCK_ROW`.
+### Macro variables that carry into this design
 
-| Upstream | This package |
-|---|---|
-| `variable_dock_fixed_to_gantry` (True/False) | `variable_dock_mount`: `'flying_gantry'`, `'fixed_gantry'` or `'frame_front_top'` |
-| position per dock in `tool_N.cfg` | `variable_dock_origin` (T0) and `variable_dock_pitch`, saved by `SET_DOCK_ROW` |
-| `variable_use_dummy_extruder` | not used: the package keeps one `[extruder]` per tool |
-| `min_extrude_temp: 170` | `0` on purpose: the latch moves cold, so a cold machine can still dock |
+Every upstream variable that works with this design is present here under the
+same name, except the dock mount and the unused dummy-extruder option. The
+extra YUDX variables (wipers, LEDs, per-tool standby, spool, prime, heating
+scheduler and power limits) are in `toolchanger/`; their editable list is in
+[the glossary](glossary.md#6-settings-you-can-edit). When you convert an
+existing printer, old variables inside a macro that the converter disables do
+not carry over; custom macros that do not clash keep their own variables.
+
+| Upstream variable | This package | Note |
+|---|---|---|
+| `variable_tool_count` | same | number of tools, 8 here |
+| `variable_cmd_before_docking` | same | empty by default |
+| `variable_cmd_after_docking` | same | default `_APPLY_TOOL_SETTINGS` |
+| `variable_dock_fixed_to_gantry` (True/False) | `variable_dock_mount` | `'flying_gantry'`, `'fixed_gantry'` or `'frame_front_top'` |
+| `variable_dock_direction` | same | `Y+`, `Y-`, `X+` or `X-` |
+| `variable_dock_position_z` | same | dock height; ignored for `flying_gantry` |
+| `variable_dock_clearance` | same | travel clearance from the dock |
+| `variable_push_distance` | same | 1 mm default |
+| `variable_extruder_open_dist` | same | 5 mm default |
+| `variable_extruder_close_dist` | same | 6 mm default |
+| `variable_extruder_speed` | same | gear open/close speed |
+| `variable_docking_speed` | same | speed while engaging the dock |
+| `variable_travel_speed` | same | travel speed |
+| `variable_z_hop_before_travel` | same | `True` default |
+| `variable_z_hop_dist` | same | 5 mm default |
+| `variable_retract_before_travel` | same | `True` default |
+| `variable_retract_dist` | same | 1 mm default; too much opens the gears |
+| `variable_has_hall_sensor` | same | optional; the macros do not use it yet |
+| `variable_error_detected` | same | startup config-check state |
+| `variable_dock_position` (per tool) | same in `_VARS_Tn`, or `variable_dock_origin` / `variable_dock_pitch` / `variable_dock_set` | one dock row plus per-tool override |
+| `variable_nozzle_offset_x/y/z` (per tool) | same | T0 is the 0 reference |
+| `variable_use_dummy_extruder` | not used | each tool has its own `[extruderN]`; one shared stepper |
+| `min_extrude_temp: 170` | `0` | on purpose: the latch moves cold, so a cold machine can still dock |
 
 New in this package, and not upstream: the heating scheduler, `PAUSE`/`RESUME`
 with state capture, per-tool pressure advance and dock LED colour, the shared

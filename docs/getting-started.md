@@ -15,6 +15,25 @@ Nothing in this package has run on a physical printer yet. Your build is the fir
 - A clamp meter rated for at least 10 A (step 11)
 - Your printer already working under Klipper
 
+## Choose your path
+
+- **New build or kit:** follow the twelve steps below.
+- **Existing Klipper printer:** do the conversion branch before step 5 and
+  before you add the include line in step 6. Back up the original configs to a
+  folder outside the repository, for example `~/Desktop/yudx-printer-backup` or
+  any folder you choose. Copy `printer.cfg` and every included `.cfg` file into
+  `Printer Config Converter/my_printer/`. Run `inspect_config.py`, then
+  `convert_config.py ... --out ~/yudx-converted`. The converter comments out the
+  stock toolhead MCU, stock extruder, probe, fans and clashing macros in a
+  **separate copy**; it does not rewrite the running config. Review
+  `CONVERSION_REPORT.txt`: remove `# ` from every line only for a needed block,
+  and do not restore the stock toolhead sections. Plugin sections stay
+  unchanged. Then run `configure.py --from-config ... --out ~/yudx-build ...`.
+  It writes all eight hotend files `tool_0.cfg` through `tool_7.cfg` by default,
+  with their `_VARS_Tn` and `Tn` macro variables. Install the converted copy and
+  keep the backup. Full commands and the eight-hotend rules are in
+  [Add Your Printer Config](bring-your-own-config.md).
+
 ## The twelve steps
 
 | Step | What you do | Time |
@@ -129,19 +148,23 @@ Unzip the download. Inside it, `toolchanger/` is the package.
 In Mainsail/Fluidd go to **Machine → Configuration**, create a folder named
 `toolchanger`, and upload every file from the zip's `toolchanger/` folder. Keep the name
 `toolchanger`; `[include toolchanger/*.cfg]` below expects it. To install under another
-name, use `configure.py --folder NAME` in step 7.
+name, use `configure.py --folder NAME` in step 7. For an existing printer, do the
+[conversion branch](bring-your-own-config.md) first and upload the converted
+copy with the built `toolchanger/` folder.
 
 ### 6. Add the include line to `printer.cfg`
 
-Edit your own `printer.cfg` and add this line at the bottom:
+For a new build, edit your own `printer.cfg` and add this line at the bottom:
 
 ```ini
 [include toolchanger/*.cfg]
 ```
 
-Keep exactly one `[save_variables]`: yours, or delete yours to use the package's block
-in `00_config.cfg`. `printer_snippet.cfg` in the zip shows the include and the
-`[stepper_z]` probe line.
+For an existing printer, the converter already added this line to the converted
+copy's file that holds `[printer]`; do not add it to the original running file.
+Keep exactly one `[save_variables]`: for a converted copy, check that the
+package block points at your `variables.cfg`. `printer_snippet.cfg` in the zip
+shows the include and the `[stepper_z]` probe line.
 
 ### 7. Fill the blanks, or let `configure.py` fill them
 
@@ -191,10 +214,13 @@ You can also fill the placeholders by hand. Search every file in `toolchanger/` 
 | `__E_UART_PIN__` | Extruder stepper UART pin |
 
 Use `--from-config` if you already converted your printer with the converter:
-[bring-your-own-config.md](bring-your-own-config.md). `configure.py` lists any
-placeholder it could not fill and writes `BUILD_SHEET.txt` with the machine, the
-remaining blanks and the power/fusing notes for your board choice. Placeholders are
-invalid on purpose: Klipper will not start until every one is real.
+[bring-your-own-config.md](bring-your-own-config.md). It writes all eight
+hotend files `tool_0.cfg` through `tool_7.cfg` by default and carries compatible
+values from your config into them; all YUDX macro variables are in the built
+`toolchanger/` folder. `configure.py` lists any placeholder it could not fill
+and writes `BUILD_SHEET.txt` with the machine, the remaining blanks and the
+power/fusing notes for your board choice. Placeholders are invalid on purpose:
+Klipper will not start until every one is real.
 
 Restart Klipper. It should say `Config Check [OK]`.
 

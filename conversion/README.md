@@ -4,6 +4,11 @@ For a printer that **already prints**. The machine's motion, bed, endstops and
 leveling stay; the single stock extruder and toolhead come off and the YUDX
 8-tool changer goes on.
 
+[The Printer Config Converter](../Printer%20Config%20Converter/README.md) does
+most of the copy work automatically and never modifies the original files. Use
+[Add Your Printer Config](../docs/bring-your-own-config.md) for the normal flow.
+This page lists the same work by hand and the two worked examples.
+
 `Virtual Testing/examples/` holds unmodified stock snapshots — the "before"
 pictures. This folder describes the "after", on your own config.
 
@@ -42,9 +47,12 @@ That is the machine, and the changer does not design it.
 
 ## Step 0 — Back up
 
-Archive `printer_data/config/` and `klipper/.config`, copy it to your PC, and
-check it opens: [Back up first](../README.md#back-up-first). Do not edit until
-the copy is verified.
+Archive `printer_data/config/` and `klipper/.config` to a folder **outside the
+repository**, chosen by you; for example `~/Desktop/yudx-printer-backup` or any
+folder you like. Copy it to your PC and check it opens:
+[Back up first](../README.md#back-up-first). Do not edit until the copy is
+verified. The converter writes a separate converted copy; the original backup
+stays untouched.
 
 ## Step 1 — Inventory what must change
 
@@ -53,11 +61,14 @@ python "Printer Config Converter/check_conflicts.py" /path/to/your/printer_data/
 ```
 
 It lists every section and macro name that both your config and `toolchanger/`
-define. Each one shown must be removed or merged. The converter does most of
-this itself, so the work is the exceptions: keep **exactly one**
-`[save_variables]` (yours, and delete ours in `00_config.cfg`, or the other way
-round), and re-pin or remove anything of yours that used the removed board — an
-`[adxl345]` with `cs_pin:` on the toolhead, for example.
+define. `convert_config.py` comments the clashing blocks in a separate copy, so
+the manual work is the exceptions: keep **exactly one** `[save_variables]` (the
+package block uses `~/printer_data/config/variables.cfg`; check the path if
+yours differed), and re-pin or remove anything of yours that used the removed
+board — an `[adxl345]` with `cs_pin:` on the toolhead, for example. Plugin
+sections such as `[gcode_shell_command]`, `[probe_pressure]` and
+`[z_offset_calibration]` stay with your printer when they do not use a removed
+board.
 
 The colliding macros are `START_PRINT`, `END_PRINT`, `T0`–`T7`, `CLEAN_NOZZLE`,
 `LOAD_FILAMENT`, `UNLOAD_FILAMENT`, and the `PAUSE` / `RESUME` / `CANCEL_PRINT` /
@@ -72,13 +83,23 @@ every display or LED section that does not belong to the removed toolhead.
 
 ## Step 2 — Install the package
 
-1. Copy `toolchanger/` next to `printer.cfg`.
-2. Add `[include toolchanger/*.cfg]` to `printer.cfg`.
+The converter adds the include to the converted copy and builds the YUDX side
+from `machine.json`. For a manual install:
+
+1. Copy `toolchanger/` next to `printer.cfg` in the converted copy.
+2. Add `[include toolchanger/*.cfg]` to the file that holds `[printer]` in the
+   converted copy. Do not add it to the original running config.
 3. Copy the `[mcu]` blocks from the chosen example in `mcu/` into
    `toolchanger/00_config.cfg`. One `[mcu Hydra]`, and one `[mcu toolhead]` only
    for the Tool-Lite.
 4. Replace every `__PLACEHOLDER__` with a real pin, UUID or USB path, and write
-   the values down.
+   the values down. All eight hotend files (`tool_0.cfg` through `tool_7.cfg`),
+   their `_VARS_Tn` / `Tn` variables and any non-clashing plugin sections stay
+   part of the design.
+
+If you use `convert_config.py`, review `CONVERSION_REPORT.txt` first. Remove
+`# ` from every line only for a needed block. Do not restore the stock toolhead
+MCU, extruder, probe or fan blocks: YUDX supplies the new toolhead design.
 
 ## Step 3 — Machine-specific values
 
