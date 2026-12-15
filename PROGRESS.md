@@ -78,6 +78,9 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   tool, and `optional/hall_sensors.cfg.example` shows `[gcode_button toolhead_hall_sensor]`.
   Five tests in `Virtual Testing/tests/test_config.py` guard them; `yudx.test` now changes a
   tool under `M82`. Tagged `v0.1.7-test`.
+- R168 cut `v0.1.8-test` after the pages named it: `v0.1.7-test` had been tagged before
+  the bump, so its zip's pages still said `v0.1.6-test`. The user chose the new build over
+  moving a tag. No tag moved and no zip was rebuilt.
 - R162 fixed the documentation after a whole-package gap review: `docs/getting-started.md` now defines the
   eight milestones the report form asks for (with the step mapping), the report form asks which
   heater board and makes the Hydra revision optional, `README.md` Install points at the release zip
@@ -185,10 +188,12 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
 - `v0.1.6-test` (R166) is frozen: the first build with the USB-only heater wiring. Tag on
   `c4ddd0d`, one zip of 450552 bytes; its Hydra block is `serial: __HYDRA_USB_ID__`, it carries
   `docs/getting-started.md` and no `docs/testers.md`.
-- `v0.1.7-test` (R167) is the newest build: `v0.1.6-test` with the four settings faults fixed and
-  the harness check for the latch E move. Tag on `63bc138`, one zip of 453993 bytes, download 200
-  with that count. It was tagged before the pages named it, so its zip's pages still say
-  `v0.1.6-test`; `main` names `v0.1.7-test` now. The seven older tags keep their releases and zips.
+- `v0.1.7-test` (R167) is frozen: `v0.1.6-test` with the four settings faults fixed and the
+  harness check for the latch E move. Tag on `63bc138`, one zip of 453993 bytes. It was tagged
+  before the pages named it, so its pages still say `v0.1.6-test`; the user chose to leave it
+  as published and cut `v0.1.8-test` rather than move a tag.
+- `v0.1.8-test` (R168) is the newest build: the same settings as `v0.1.7-test`, with pages that
+  name `v0.1.8-test`. The eight older tags keep their releases and zips.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
@@ -215,8 +220,9 @@ test with parts on hand.
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
 `docs/getting-started.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
-Nobody has reported a run yet. The newest build is `v0.1.7-test` (R167), `v0.1.6-test` plus
-the four fixed settings faults; the older tags stay for anyone already building from them. The
+Nobody has reported a run yet. The newest build is `v0.1.8-test` (R168): `v0.1.6-test` plus
+the four fixed settings faults, with pages that name it. The older tags stay for anyone already
+building from them. The
 display is a choice - KlipperScreen or HelixScreen (R161) - and both read Spoolman, so colour
 and material per dock come from one record (`docs/printing.md`). Both select all eight tools.
 On HelixScreen, `SET_TOOL_SPOOL` sets the active spool, because HelixScreen sees
