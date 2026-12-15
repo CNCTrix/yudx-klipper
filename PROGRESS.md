@@ -366,6 +366,20 @@ now records R169-R203. No settings fault is open and no tag moved. R190-R203 cha
   `--list-profiles` flag references and `machines/printers.json` citations.
 - No settings changed, no tag moved, no zip rebuilt.
 
+## R210 — Issue explanations and KAMP/HelixScreen docs (this session)
+
+- `integrations/README.md`: KAMP section now explains why the Omron D2F-01 works
+  as the probe (touches bed directly at fixed height regardless of nozzle) and
+  how KAMP gets a consistent bed reference.
+- `docs/printing.md`: HelixScreen per-tool filament section expanded with exact
+  SET_TOOL_SPOOL/SET_ACTIVE_SPOOL workflow, Moonraker [spoolman] config
+  example, and why klipper-toolchanger must NOT be installed.
+- `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: issues #4 (HelixScreen), #6 (KAMP +
+  filament sensors), #7 (hardware validation) rewritten with "why it's an
+  issue", "the solution", and specific "what to report" sections; Omron probe
+  homing constraint (no hotend loaded) added to issue #7.
+- No settings changed, no tag moved, no zip rebuilt.
+
 ## Exact next step
 
 CI is green on `main`: run `49636442317` on `ac9d46e` (R203, includes R202). `CHANGELOG.md`
