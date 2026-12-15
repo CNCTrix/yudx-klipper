@@ -4,14 +4,17 @@ Turns a copy of an existing Klipper configuration into a **YUDX-ready draft**.
 It never touches the real printer and never deletes anything from your files,
 so every change can be undone by removing a `# `.
 
-This is a preparation tool, not a test: run it before the virtual tests.
+**Before you start:** Back up your printer's configuration. The converter
+modifies your config by commenting out sections that conflict with YUDX. If
+something goes wrong, you will need your original files to print with your
+original configuration again. See **[Adding Your Printer Config — Start Here](../docs/adding-your-printer-config.md)** for complete backup and conversion instructions.
 
 | File | Purpose |
-|---|---|
+|------|---------|
 | `inspect_config.py` | reads any printer.cfg and reports the machine, what the changer replaces, and what stops it; changes nothing |
 | `check_conflicts.py` | reports sections and macros that clash with YUDX; changes nothing |
 | `convert_config.py` | writes a converted copy: comments the clashing blocks, adds the include, writes a report |
-| `my_printer/` | your private workspace (Git-ignored) |
+| `my_printer/` | your private workspace (Git-ignored) — **put your printer.cfg and included files here** |
 | `converted/` | generated output (Git-ignored) |
 
 The practice configs live in
@@ -65,12 +68,9 @@ Macros defined by both:
 Include lines found in your config:
   none
   -> add [include toolchanger/*.cfg] after removing clashes
-
-This is advisory only. Review each item before editing.
 ```
 
-Nothing is changed. Every item listed has to be resolved before the package is
-added.
+This is advisory only. Review each item before editing.
 
 ## 3 — Make the converted copy
 
@@ -94,8 +94,7 @@ This writes `Printer Config Converter/converted/` and, for each file:
 
 What it cannot do: choose pins, MCU IDs, dock coordinates, nozzle offsets, wiper
 points, park coordinates, the carriage wiring (direct, or the Fly Tool-Lite),
-or the firmware. Those
-are the manual steps in [`../conversion/README.md`](../conversion/README.md).
+or the firmware. Those are the manual steps in [`../conversion/README.md`](../conversion/README.md).
 
 Your own fork's plugin sections stay as they are: `[gcode_shell_command]`,
 `[probe_pressure]`, `[z_offset_calibration]` and the like. They belong to your
@@ -132,3 +131,18 @@ The two builds, and the one command each, are on
 `my_printer/` and `converted/` are Git-ignored, so device IDs, UUIDs and Wi-Fi
 names are never committed. If a command fails, see
 [Getting help](../Virtual%20Testing/GETTING_HELP.md).
+
+## ⚠️ Important: Back Up Before You Start
+
+Before you copy any configuration from your printer into `my_printer/`, make a
+complete backup of your current `printer_data/config/` folder. The converter
+modifies your config by commenting out sections that conflict with YUDX. If
+something goes wrong, you will need your original files to print with your
+original configuration again.
+
+See **[docs/adding-your-printer-config.md](../docs/adding-your-printer-config.md)** for complete instructions on:
+
+- Backing up your existing printer configuration before any changes
+- What files to copy into `my_printer/` and what to leave out
+- What the converter will change in your config
+- How to recover if something goes wrong
