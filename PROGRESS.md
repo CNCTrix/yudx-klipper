@@ -286,3 +286,16 @@ Harness case counts: all 90 layout scenarios load and pass (180 tests, 0 fail).
   (was 14-16), Tool-Lite 18 AWG (was 18-20), U2C 22 AWG (unchanged), USB hub 18 AWG
   (unchanged). Added note: voltage drop (not ampacity) is the real constraint at 24V DC
   for runs over ~2 meters; upsize one gauge for long runs.
+
+## R174 — Single 15A AC circuit and per-component variables (this session)
+
+- `wiring/README.md`: added **Single 15A AC circuit** section covering:
+  - Per-component power draw table (Micro 4 ×4 boards at 2 hotends+2 fans+2-4 LEDs each,
+    Hydra at 8 hotends+fans+LEDs, Fly Tool-Lite at extruder+2 fans+Omron switch,
+    USB-to-CAN adapters U2C/UTOC-1, USB hub, motors, bed heater AC vs DC)
+  - Retrofit (additional PSU) vs new build (single PSU) scenarios
+  - Powered USB hub jack wiring warning (do not wire 24V directly into 5V/12V hub jack;
+    use buck converter or bus-powered hub)
+  - U2C = pass-through only; UTOC-1 = pass-through + power distribution via KF128
+  - Single 15A AC circuit = 1800W max input; all builds well under this limit
+  - 15A AC circuit is rarely the bottleneck — branch fuses and PSU capacity are

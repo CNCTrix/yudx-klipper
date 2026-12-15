@@ -480,6 +480,75 @@ instead of four.
   under `variable_max_watts` (default 100 W), but it does not replace physical
   fusing. Size fuses and PSU for the nameplate, not the scheduler.
 
+---
+
+### Single 15A AC circuit — wall outlet limit
+
+A standard 15A AC wall circuit = **1800W max input** at 120V. With PSU
+efficiency (~85–90%), you get roughly **1530–1620W DC output** usable. Every
+component in the YUDX build draws from this single circuit. This is usually
+plenty — the constraint is rarely the wall circuit, it's the 24V PSU and branch
+fuses.
+
+#### Per-component power draw (24V DC side)
+
+| Component | What it runs | Power | Current at 24V | Fuse |
+|---|---|---|---|---|
+| **Micro 4 board #1** (2 hotends) | 2 × 48W heaters + 2 fans + 2–4 LEDs | ~96W heaters + ~15W fans + ~1–3W LEDs = **~112–114W** | **~4.7–4.8A** | 7.5A or 10A |
+| **Micro 4 board #2** (2 hotends) | same as #1 | **~112–114W** | **~4.7–4.8A** | 7.5A or 10A |
+| **Micro 4 board #3** (2 hotends) | same as #1 | **~112–114W** | **~4.7–4.8A** | 7.5A or 10A |
+| **Micro 4 board #4** (2 hotends) | same as #1 | **~112–114W** | **~4.7–4.8A** | 7.5A or 10A |
+| **Hydra** (all 8 hotends) | 8 × 48W heaters + dock fans + dock LEDs | **~384–400W** | **~16.0–16.7A** | 5A factory (shared) |
+| **Fly Tool-Lite CAN** | extruder motor + parts fan + hotend fan + Omron switch | **~19–36W** | **~0.8–1.5A** | 3A |
+| **USB-to-CAN adapter (U2C)** | pass-through, no power distribution | **~2–5W** | **~0.1–0.2A** | 1A |
+| **USB-to-CAN adapter (UTOC-1)** | pass-through + power distribution | **~2–5W + Tool-Lite power** | **~0.1–0.2A** | 1A (adapter only) |
+| **Powered USB hub** (if separate supply) | hub electronics only | **~5–10W** | **~0.2–0.4A** | 5A |
+| **Motors, frame fans, electronics** | printer mainboard XY/Z/bed fans | **~50–100W** | **~2–4A** | mainboard fuse |
+| **Bed heater (DC 24V)** | mains or 24V | **200–300W** | **8.3–12.5A** | bed PSU fuse |
+| **Bed heater (AC mains)** | relay/SSR on mains | **0W from 24V** | **0A** | mains circuit |
+
+#### Component wiring details
+
+**Fly Tool-Lite CAN — what it actually powers:**
+- Extruder stepper motor (TMC2209, gpio24/23/29/25)
+- Parts cooling fan 5020 (gpio13, 24V)
+- Hotend/heatbreak fan 2510 (gpio14, 24V)
+- Omron D2F-01 microswitch (gpio22, probe input, normally closed)
+- Heater (gpio6) and thermistor (gpio28) stay **unused** — heaters are on the rear board
+
+**USB-to-CAN adapter — U2C vs UTOC-1:**
+
+| Adapter | Power distribution? | Tool-Lite power source |
+|---|---|---|
+| **BTT U2C** | Pass-through only. USB-C to host, CAN_H/CAN_L to Tool-Lite. | Tool-Lite powered locally from fused 24V branch (3A, 18–20AWG) |
+| **Mellow FLY-UTOC-1** | Pass-through + power distribution. KF128 screw terminals feed Tool-Lite over the 4-wire harness. | Tool-Lite powered via UTOC-1 KF128 #1 (VCC/GND from fused 24V branch) |
+
+The UTOC-1's XH2.54-4P sockets output 5V only — **cannot** power the Tool-Lite (needs 12–24V). Use the KF128 screw terminals for Tool-Lite power.
+
+**Powered USB hub — jack wiring:**
+Most powered USB hubs have a DC barrel jack (typically 5V or 12V input). If you're wiring the hub into your 24V PSU:
+- **Do not wire 24V directly into a 5V or 12V hub jack.** You'll destroy the hub.
+- Use a **24V-to-hub-voltage buck converter** (e.g., 24V→5V or 24V→12V) rated for at least 5A, OR
+- Use a bus-powered hub (no separate jack needed) — each Micro 4 draws almost nothing from USB 5V since each board runs from its own 24V input.
+- If the hub has a 12V jack, use a 24V→12V buck converter. If 5V, use 24V→5V.
+- Bond the buck converter ground to the −24V bus bar star point.
+
+#### Retrofit vs new build — single 15A AC circuit
+
+**Retrofit (existing printer + YUDX):**
+- Your existing PSU already powers bed, motors, frame fans. Measure its spare 24V capacity.
+- If spare capacity ≥ ~20A: feed YUDX heater boards from existing PSU on their own fused branches. Bond negatives at one star point.
+- If spare capacity < ~20A: add a dedicated 24V PSU for YUDX heater boards only. Bond negatives at one star point. **Never parallel +24V outputs.**
+- The 15A AC circuit feeds both PSUs. Total AC draw = existing PSU draw + YUDX PSU draw. With AC bed heater, YUDX adds ~400W DC (~440W AC). With DC bed, YUDX adds ~800W DC (~890W AC). Either way, well under 15A (1800W).
+
+**New build (single PSU for everything):**
+- One 24V PSU powers everything: YUDX heaters + bed (if DC) + motors + fans + electronics + Tool-Lite.
+- **With AC bed heater:** 500W–600W 24V PSU is enough (bed on mains). Total AC draw ~600–700W. Well under 15A.
+- **With DC bed heater (200–300W):** 800W–1000W 24V PSU. Total AC draw ~900–1100W. Still under 15A (1800W).
+- **With DC bed heater (400W+):** 1000W–1200W 24V PSU. Total AC draw ~1100–1300W. Still under 15A but getting close — monitor.
+
+**Key takeaway:** A single 15A AC circuit is sufficient for either Micro 4 or Hydra builds, with either AC or DC bed heater, as long as you size the 24V PSU correctly and don't run all 8 heaters simultaneously without the scheduler. The wall circuit is rarely the bottleneck — the branch fuses and PSU capacity are.
+
 ## Grounding and termination
 
 ### Grounding — pick one reference
