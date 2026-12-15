@@ -110,8 +110,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   motion, board, pin, heater, tag or zip changed.
 - R201 makes configure.py write the R200 toolchanger variables (hotend fan thresholds and poll,
   park position, ramp band) when flags, --set or a profile's optional toolchanger preset supply
-  them; unset values keep the shipped defaults. 252 tests pass. No toolchanger .cfg, board, pin,
-  heater, tag or zip changed.
+  them; unset values keep the shipped defaults. 252 tests pass; CI run `49632272501` is green on
+  `a856bb7`. No toolchanger .cfg, board, pin, heater, tag or zip changed.
 - `--folder NAME` works across `configure.py`, `convert_config.py`, `inspect_config.py` and
   `check_conflicts.py` (R135, R136). `--from-config` reads `machine.json`, fills donor pins and the
   values the config already set, and refuses out-of-scope machines (R140-R142).
@@ -124,9 +124,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   three MCU dictionaries, `prepare.py`, the shape matrix, the yudx/ install, the whole chain on a
   stock config, the Micro 4 board set, then `test_klippy.py`. Every action is pinned by SHA, and
   `test_workflows.py` fails if a remote `uses:` names a tag.
-- **CI is green.** Run `49537445369` on `fa7cc01` (R200) passed every step:
+- **CI is green.** Run `49632272501` on `a856bb7` (R201) passed every step:
   unit tests, wiring extremes, board table, three dictionaries, shape matrix, yudx/ install,
   chain test, Micro 4 build and board set, and Klippy smoke test. Earlier green runs:
+  `49537875904` on `480a9d3` (R200 record), `49537445369` on `fa7cc01` (R200),
   `49534842730` on `d51d15f` (R199 record), `49534441418` on `02fd939` (R199),
   `49529694020` on `de17051` (R198, includes R197), `49523665199` on `5027bc3` (R196), `49521800821` on `b9764cc` (R195), `49517543592` on
   `9ebeded` (R194), `49514677861` on `e3611fd` (R193), `49512955648` on `26c3a35` (R192) and
@@ -269,8 +270,8 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main`: run `49537445369` on `fa7cc01` (R200). `CHANGELOG.md` now records
-R169-R200. No settings fault is open and no tag moved. R190-R199 changes are on `main` only and
+CI is green on `main`: run `49632272501` on `a856bb7` (R201). `CHANGELOG.md` now records
+R169-R201. No settings fault is open and no tag moved. R190-R201 changes are on `main` only and
 not in the frozen `v0.1.8-test` zip. This record commit changes only `PROGRESS.md` and
 `CHANGELOG.md`.
 1. The live-printer work still needs the machine: do the conversion branch (or fresh install),

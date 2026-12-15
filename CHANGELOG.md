@@ -28,7 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R201 | 2026-12-15 | `this entry` | Write toolchanger variables (fan thresholds/poll, park X/Y/Z, ramp band) from configure.py flags, --set or optional profile presets; unset values keep shipped defaults; 252 tests |
+| R201 | 2026-12-15 | `a856bb7`, this entry | Write toolchanger variables (fan thresholds/poll, park X/Y/Z, ramp band) from configure.py flags, --set or optional profile presets; unset values keep shipped defaults; 252 tests |
 | R200 | 2026-12-15 | `fa7cc01`, this entry | Name the hard-coded hotend-fan thresholds/poll, park position and heat ramp band as toolchanger variables; validate CLEAR_TOOL_SPOOL and SET_TOOL_LED tool numbers; document every toolchanger setting in the glossary; 246 tests |
 | R199 | 2026-12-15 | `02fd939` | Clarify that the printer catalogue is examples, not an allow-list, in docs and tool output; point custom builds to corexy-klipper-config-gen through its bundle manifest; 240 tests |
 | R198 | 2026-12-15 | `de17051` | Pin read-only klipper-machine-catalog snapshot: 11 unverified CoreXY records, schema, licence and SHA-256 hashes in `machines/catalog-snapshot/`, CI test and credits; 238 tests |
@@ -1660,4 +1660,4 @@ of a macro body.
 - `--set` accepts the same seven names (with or without the `variable_` prefix). A profile or family in `machines/printers.json` may carry an optional numeric `"toolchanger"` object with presets. Precedence is explicit flag, then `--set`, then profile preset, then the shipped default.
 - `configure.py` checks numeric values: fan off temperature must be 0 or higher, fan on temperature must be higher than fan off, and fan poll and ramp band must be greater than 0. `BUILD_SHEET.txt` lists the toolchanger values written. `--list-profiles` shows any preset.
 - Docs: README flag table and `--set` / `--profile` descriptions, `docs/printers.md`, `docs/files.md` and the `machines/printers.json` note. All 41 flags match `--help`.
-- Tests: 6 new guards (252 total at this commit): defaults stay, flags write values and comments, `--set` names, profile preset and precedence, profile loader reading and merging family/profile presets, and invalid value refusal. No toolchanger `.cfg`, board, pin, heater, motion, frozen tag or zip changed. No physical validation.
+- Tests: 6 new guards (252 total at this commit): defaults stay, flags write values and comments, `--set` names, profile preset and precedence, profile loader reading and merging family/profile presets, and invalid value refusal.   CI run `49632272501` is green on `a856bb7`; frozen tags and zips are untouched. No toolchanger `.cfg`, board, pin, heater, motion, frozen tag or zip changed. No physical validation.
