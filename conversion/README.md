@@ -13,8 +13,8 @@ pictures. This folder describes the "after", on your own config.
 |---|---|---|
 | Toolhead MCU | None | `[mcu toolhead]` (RP2040) |
 | Extruder stepper, fans, Z probe | Wired to printer mainboard | Wired to Tool-Lite |
-| Hotend heaters / thermistors | Hydra docks | Hydra docks |
-| Final MCU count | Mainboard + Hydra | Mainboard + Hydra + Tool-Lite |
+| Heater board (USB) | One Hydra, four Micro 4, or your own | The same |
+| Final MCU count | Mainboard + heater board | Mainboard + heater board + Tool-Lite |
 
 The donor's factory toolhead board is **removed** either way. No `[mcu ...]`
 section and no pin reference to it may stay in the final config.
@@ -105,12 +105,12 @@ Set, then check on the machine:
 
 ## Step 4 — Power, wiring, flashing
 
-[Wiring and power](../wiring/README.md) has the three schemes, the 24 V
-distribution and its fusing, the one-ground-reference rule, the 60 Ω check, the
-Hydra CAN header, the Tool-Lite pin map (its `+24V` CAN pin order differs from
-the UTOC-1's) and the U2C/UTOC-1 terminals.
+[Wiring and power](../wiring/README.md) has the two schemes, the 24 V
+distribution and its fusing, the one-ground-reference rule, the Tool-Lite pin map
+(its `+24V` CAN pin order differs from the UTOC-1's), the 60 Ω check for that one
+CAN link, and the U2C/UTOC-1 terminals.
 
-Flash the mainboard and the Hydra for the interface you chose, and the Tool-Lite
+Flash the mainboard and every heater board for USB, and the Fly Tool-Lite for CAN
 only if it is fitted. Do not reflash a board whose firmware already matches.
 
 ## Step 5 — First power-on
@@ -139,5 +139,6 @@ The snapshots in `Virtual Testing/examples/` are samples only: work from a copy
 of your own config.
 
 Either way, what heats the hotends is your choice after the conversion: the
-Hydra, four Micro 4 boards, or your own outputs. [Pick your build](../docs/start.md)
-lists all nine heater and carriage combinations with their flags.
+Hydra, four Micro 4 boards, or your own outputs, each on USB. [Pick your
+build](../docs/start.md) lists all six heater and carriage combinations with
+their flags.

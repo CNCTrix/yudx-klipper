@@ -122,13 +122,16 @@ jobs:
             CONFIG_STM32_FLASH_START_0000=y \
             CONFIG_STM32_CLOCK_REF_8M=y \
             CONFIG_STM32_USB_PA11_PA12=y
+          # The Hydra is a USB board: no bootloader, 8 MHz crystal, USB on
+          # PA11/PA12. The package has no CAN form of it.
           build_dict stm32f446 \
             CONFIG_LOW_LEVEL_OPTIONS=y \
             CONFIG_MACH_STM32=y \
             CONFIG_MACH_STM32F446=y \
             CONFIG_STM32_FLASH_START_0000=y \
             CONFIG_STM32_CLOCK_REF_8M=y \
-            CONFIG_STM32_MMENU_CANBUS_PB8_PB9=y
+            CONFIG_STM32_USB_PA11_PA12=y
+          # RP2040 covers the Tool-Lite, which is the one CAN board left.
           build_dict rp2040 \
             CONFIG_MACH_RPXXXX=y \
             CONFIG_MACH_RP2040=y \
@@ -216,16 +219,15 @@ jobs:
             fi
           done
 
-      # The same four boards on USB instead of CAN: Mellow's USB firmware names a
-      # path, not a UUID, so the four [mcu] blocks differ from the CAN copy. A
-      # wrong serial: form or a leftover placeholder fails here first.
-      - name: Load the Micro 4 build on USB
+      # The four Micro 4 boards are USB devices, so their four [mcu] blocks name
+      # a path each instead of a UUID. A wrong serial: form or a leftover
+      # placeholder fails here first.
+      - name: Load the Micro 4 build
         run: |
           set -e
-          python3 "Virtual Testing/prepare_layouts.py" --out /tmp/yudx-usb \
-            --heater-bus usb
+          python3 "Virtual Testing/prepare_layouts.py" --out /tmp/yudx-micro4
           cd "$HOME/klipper"
-          for test in /tmp/yudx-usb/micro4-usb/run.test /tmp/yudx-usb/micro4-usb/heat.test
+          for test in /tmp/yudx-micro4/micro4/run.test /tmp/yudx-micro4/micro4/heat.test
           do
             name=$(basename "$(dirname "$test")")-$(basename "$test" .test)
             set +e
@@ -239,7 +241,7 @@ jobs:
             if [ "$rc" -eq 0 ] && grep -q "test cases passed" "/tmp/$name.log"; then
               echo "PASS $name"
             else
-              echo "::error::$name failed on the USB rear-board build"
+              echo "::error::$name failed on the Micro 4 build"
               tail -n 10 "/tmp/$name.log" | cut -c1-250 \
                 | while IFS= read -r line; do echo "::error::$line"; done
               exit 1

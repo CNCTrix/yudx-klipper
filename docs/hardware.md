@@ -1,8 +1,10 @@
 # Hardware and calibration
 
-Power distribution, USB and CAN routing, grounding and termination are in
-[wiring/README.md](../wiring/README.md). This page covers fans, the Z probe and
-the two calibrations you run on the machine.
+Power distribution, USB routing, the Tool-Lite's one CAN link, grounding and
+termination are in [wiring/README.md](../wiring/README.md). This page covers fans,
+the Z probe and the two calibrations you run on the machine. Every heater board
+is on USB; CAN appears only on the carriage, and only when a Fly Tool-Lite is
+fitted.
 
 ## Where the docks can go
 
@@ -58,8 +60,9 @@ The **Omron D2F-01 microswitch** under the fan shroud is the Z probe, triggered
 by nozzle contact. It provides Z homing, QGL / `Z_TILT_ADJUST` and
 `BED_MESH_CALIBRATE`; no inductive, BLTouch-style or eddy probe is fitted.
 
-`[probe]` in `00_config.cfg` defines it (`^toolhead:__PROBE_PIN__`, normally
-closed with a pull-up, no inversion). The printer's own `[stepper_z]` needs
+`[probe]` in `00_config.cfg` defines it (`^toolhead:__PROBE_PIN__` with a
+Tool-Lite, a bare mainboard pin with none; normally closed with a pull-up, no
+inversion). The printer's own `[stepper_z]` needs
 `endstop_pin: probe:z_virtual_endstop`; `printer_snippet.cfg` has the lines.
 Calibrate with `PROBE_CALIBRATE`. One switch serves all eight nozzles because
 `Tn` applies its own offsets. A `#226` hall sensor is optional and these macros

@@ -86,7 +86,8 @@ yourself.
 
 ```bash
 python configure.py --from-config "Printer Config Converter/inspection/machine.json" \
-    --out ~/yudx-build --build b --hydra <hydra-uuid> --toolhead <carriage-board-uuid>
+    --out ~/yudx-build --build b \
+    --hydra /dev/serial/by-id/<hydra> --toolhead <tool-lite-uuid>
 ```
 
 `--from-config` fills the kinematics, dock style and travel from the inventory
@@ -100,7 +101,9 @@ the **mainboard** is build A, and the sheet lists the pins those sections used a
 ready `--pin NAME=value` lines — free once the stock toolhead goes. They are
 offered, not applied: check that nothing else uses them first. A config with
 sections on a carriage board stays build B, and the sheet names that board and
-the `--build a` to pass if it is coming off.
+the `--build a` to pass if it is coming off. Build B means you fit the Fly
+Tool-Lite, because that is the only carriage board this package supports; a
+donor whose board comes off and is not replaced is build A.
 
 `--from-config` also takes a bundle `manifest.json`, so a generated machine feeds
 the same intake without writing `printer.cfg` first: `selection.wiring` decides
@@ -124,7 +127,7 @@ them under **Filled for you**. `--mainboard <your board>` fills the rest from
 `machines/boards.json`; `--list-mainboards` prints every key, the pins it fills
 and the file they came from, and a board with no verified pins fills nothing and
 says so. An explicit `--pin` beats both, and with a board table and a converted config the two reach
-*No placeholders left* with nothing typed but the two CAN UUIDs. Every open
+*No placeholders left* with nothing typed but the two board IDs. Every open
 placeholder prints what it is, why the copy cannot start, how to find it and
 where to read next; the sheet repeats that under **What each blank is, and how to
 find it**, and guessed facts under **Facts this run had to guess**.
@@ -219,7 +222,8 @@ disable.
 
 ```bash
 python configure.py --from-config "Printer Config Converter/inspection/machine.json" \
-    --out ~/yudx-build --tools 3 --build b --hydra <hydra-uuid> --toolhead <carriage-board-uuid>
+    --out ~/yudx-build --tools 3 --build b \
+    --hydra /dev/serial/by-id/<hydra> --toolhead <tool-lite-uuid>
 ```
 
 Only `tool_0..tool_2.cfg` are copied. The machine gets no `[extruder3..7]`, no
@@ -239,7 +243,8 @@ tools or a shorter pitch is the fix.
   pin by pin.
 - **Nothing is measured for you.** Dock positions, dock height and nozzle offsets
   come off the machine with `SET_DOCK_ROW` and the calibration macros.
-- **CAN IDs are not discovered by the config.** `canbus_query.py` prints them,
-  one board at a time: a machine with several boards powered at once can swap two
-  UUIDs silently.
+- **Board IDs are not discovered by the config.** `ls /dev/serial/by-id/` prints
+  each USB path and `canbus_query.py can0` prints the Tool-Lite's CAN UUID, one
+  board at a time: a machine with several boards powered at once can swap two IDs
+  silently.
 - **A machine that already has a toolchanger** stops at step 1; never convert twice.

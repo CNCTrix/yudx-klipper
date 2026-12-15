@@ -1,8 +1,8 @@
 # Test 1 — the virtual Klipper check
 
 Builds three pretend board descriptions and runs the toolchanger macros against
-them. No heat, no motors, no wiring, no CAN bus and no fuse limits are tested —
-it proves the config loads and the macros run.
+them. No heat, no motors, no wiring, no USB path, no CAN link and no fuse limits
+are tested — it proves the config loads and the macros run.
 
 It loads eight machine shapes, not one: AB (two XY motors) and AWD (four), on a
 flying gantry (`[quad_gantry_level]`) or a fixed gantry leveling by `[z_tilt]`,
@@ -32,7 +32,8 @@ A green run proves that every section, pin name, macro and Jinja expression
 loads and that the macro commands run in the simulator. It does **not** prove:
 
 - that a heater heats, a thermistor reads, a motor moves or a dock latches;
-- that a CAN ID, a 120 ohm terminator or a wire is right on your machine;
+- that a USB path, the Fly Tool-Lite's CAN ID, a 120 ohm terminator or a wire
+  is right on your machine;
 - that an LED lights, or that its colour is the one you see;
 - that a power budget is safe, because the simulator draws no current.
 
@@ -74,8 +75,8 @@ configuration options**, then the three settings on that row.
 | File | Architecture | Processor | Bootloader | Clock | Interface |
 |---|---|---|---|---|---|
 | `stm32f103.dict` | STM32 | STM32F103 | No bootloader | 8 MHz crystal | USB (PA11/PA12) |
-| `stm32f446.dict` | STM32 | STM32F446 | No bootloader | 8 MHz crystal | CAN bus |
-| `rp2040.dict` | Raspberry Pi RP2040/RP235x | rp2040 | 16KiB bootloader | — | CAN bus |
+| `stm32f446.dict` | STM32 | STM32F446 | No bootloader | 8 MHz crystal | USB (PA11/PA12) |
+| `rp2040.dict` | Raspberry Pi RP2040/RP235x | rp2040 | 16KiB bootloader | — | USB (CAN on the Tool-Lite) |
 
 In the menu: arrows move, **Enter** opens a list, **Space** ticks a box, **Q**
 then **Y** saves and quits.
@@ -124,17 +125,19 @@ pause and resume, the LED call and the power report. `heat.test` runs the
 heating scheduler: its queue, the two-ramp cap and the release of a waiting
 tool. A case only passes when both load and run.
 
-`--scenarios` (50 cases) covers the nine answers `configure.py` asks for: the
-heater layout, the carriage wiring, the tool count, the part-fan count, the
+`--scenarios` (40 cases) covers the nine answers `configure.py` asks for: the
+heater layout, the carriage answer, the tool count, the part-fan count, the
 mainboard table, the dock mounting, the build area, the motion, and the
-machine shape (`variants.py`). A full cross product is 46,080 copies, more
+machine shape (`variants.py`). A full cross product is 15,360 copies, more
 than anyone can load, so the list keeps every PAIR of answers instead: each
 answer meets every other answer in at least one case. A fault that needs two
 answers at once is still found. Every case loads the machine shape it names,
 so AB and AWD and all four leveling sections are in the run.
 
-`--tools N` and `--interface MODE` write one case. `--matrix` writes the
-layout cases: two layouts, four wiring modes and five tool counts, 40 today.
+`--tools N` and `--toolhead-board tool-lite|none` write one case. `--matrix`
+writes the layout cases: two layouts, two carriage answers and five tool counts,
+20 today. Every heater board is on USB; the carriage answer adds the Fly
+Tool-Lite's CAN block or drops the carriage MCU entirely.
 On direct wiring the carriage has no board, so the copy puts its pins on the
 test mainboard. `own` needs a file that names your boards and pins, like
 `mcu/own-example.json`, passed as `--own-boards`; without it `configure.py`

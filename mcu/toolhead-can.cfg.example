@@ -1,0 +1,25 @@
+# =====================================================================
+#  OPTION A — the Hydra on USB, and the Fly Tool-Lite CAN on the carriage
+#  This is the shipped arrangement. Copy these [mcu] blocks into
+#  toolchanger/00_config.cfg, replacing the blocks there, and do not leave
+#  duplicate [mcu] sections.
+#
+#  The Hydra is a USB board: its path is printed by ls /dev/serial/by-id/.
+#  The Tool-Lite is a CAN board and the only CAN device in this package:
+#  it reaches the host through a USB-to-CAN adapter (BTT U2C or Mellow
+#  FLY-UTOC-1) or the mainboard's own CAN port. 1,000,000 baud, 120 Ω at
+#  each physical end of that one link.
+# =====================================================================
+
+[mcu Hydra]
+serial: /dev/serial/by-id/__HYDRA_USB_ID__
+
+[mcu toolhead]
+canbus_uuid: __TOOLHEAD_CAN_UUID__
+
+# Hydra firmware: STM32F446, no bootloader, 8 MHz crystal, communication
+# interface USB (PA11/PA12); flash with make flash FLASH_DEVICE=0483:df11.
+# Tool-Lite firmware: Mellow's CAN build, RX gpio1 / TX gpio0, 16 KiB
+# bootloader offset, 1,000,000 baud.
+# The Hydra's path comes from ls /dev/serial/by-id/; the Tool-Lite's UUID
+# from ~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0.

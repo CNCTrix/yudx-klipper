@@ -4,7 +4,7 @@
 `configure.py` reads nine answers that each change the finished copy: the
 heater layout, the carriage wiring, the tool count, the part-fan count, the
 mainboard table, the dock mounting, the build area, the motion, and the shape
-of the machine. A full cross product is 46,080 copies. That is more than
+of the machine. A full cross product is 15,360 copies. That is more than
 anyone can load, and most of the pairs cannot affect each other.
 
 So this module keeps every PAIR of answers instead: each value meets every
@@ -38,7 +38,7 @@ variants = _load("yudx_variants", HERE / "variants.py")
 # One entry per answer: the flag name, then every value it can take.
 AXES = (
     ("heater", ("hydra", "micro4")),
-    ("wiring", ("can", "usb", "mixed", "direct", "direct_usb", "usb_can")),
+    ("wiring", ("tool_lite", "none")),
     ("tools", ("4", "5", "6", "7", "8")),
     ("fans", ("1", "2")),
     ("board", ("btt_octopus", "spider_v2_2", "tool_lite", "none")),
@@ -50,15 +50,11 @@ AXES = (
 NAMES = tuple(name for name, _ in AXES)
 VALUES = dict(AXES)
 
-# The wiring answers as configure.py flags. The four builds leave two
-# combinations out; both are supported, so both are here.
+# The carriage answers as configure.py flags: the Fly Tool-Lite CAN, or
+# nothing at all. Every heater board is on USB either way.
 WIRING = {
-    "can": ("--interface", "can"),
-    "usb": ("--interface", "usb"),
-    "mixed": ("--interface", "mixed"),
-    "direct": ("--interface", "direct"),
-    "direct_usb": ("--toolhead-board", "none", "--hydra-bus", "usb"),
-    "usb_can": ("--toolhead-board", "usb", "--hydra-bus", "can"),
+    "tool_lite": ("--toolhead-board", "tool-lite"),
+    "none": ("--toolhead-board", "none"),
 }
 
 DOCK_MOUNTS = {

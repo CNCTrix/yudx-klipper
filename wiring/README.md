@@ -1,8 +1,18 @@
 # Wiring and power
 
-The electrical side: how 24 V reaches each board, which links run on CAN and
-which on USB, and how the moving toolhead is wired. It applies to every heater
-way. Your heater board's own page has its pins and its fuse:
+The electrical side: how 24 V reaches each board, which cables run to the host,
+and how the moving toolhead is wired. It applies to every heater way.
+
+Two facts cover the whole page:
+
+- **Every heater board is a USB device.** One Hydra, four Micro 4 boards, or your
+  own output boards: each one gets its own fused 24 V branch and its own USB
+  cable to the host (or to a USB 2.0 hub).
+- **CAN appears in one place only: the Mellow Fly Tool-Lite on the carriage.**
+  Nothing else in this package uses CAN, so there is no CAN chain, no bitrate to
+  set and no terminator to count unless you fit that board.
+
+Your heater board's own page has its pins and its fuse:
 
 - [one Pulsar3D Hydra](../board-sets/pulsar3d-hydra/README.md)
 - [four Mellow Fly Micro 4 boards](../board-sets/mellow-micro4-x4/README.md)
@@ -17,13 +27,13 @@ The `[mcu]` blocks themselves are in [MCU options](../mcu/README.md).
 
 1. **Fuse every 24 V branch**, close to the busbar. A 25 A main fuse will not
    open for a 5 A branch fault.
-2. **Use one ground reference.** Either the CAN cable carries the ground between
-   the supplies, or the two negatives are bonded at one star point — never both.
-   Ground a cable shield at one end only.
-3. **With CAN, measure about 60 Ω** across CAN_H and CAN_L with the power off.
-   That is exactly two terminators.
-4. **Run power as a star and CAN as one chain.** Each board gets its own fused
-   24 V pair from the busbar. Only the CAN pair goes board to board.
+2. **Use one ground reference.** With a Tool-Lite, either the CAN cable carries
+   the ground between the two supplies, or the two negatives are bonded at one
+   star point — never both. Ground a cable shield at one end only.
+3. **With a Tool-Lite, measure about 60 Ω** across CAN_H and CAN_L with the power
+   off. That is exactly two terminators on that one link.
+4. **Run power as a star.** Each board gets its own fused 24 V pair from the
+   busbar. Only the Tool-Lite's CAN pair goes board to board.
 5. **Label both ends of every lead** with the board name, and write each ID on
    the board as you read it.
 
@@ -31,84 +41,65 @@ The `[mcu]` blocks themselves are in [MCU options](../mcu/README.md).
 
 | Part | Connection | What it owns |
 |---|---|---|
-| Host (Pi, CB1/CB2, CM4/CM5, Linux PC) | USB or CAN | Klipper and Moonraker |
+| Host (Pi, CB1/CB2, CM4/CM5, Linux PC) | USB, plus one CAN link if a Tool-Lite is fitted | Klipper and Moonraker |
 | Printer mainboard | USB to the host, own 24 V branch | X/Y/Z, endstops, bed, frame fans |
-| Heater board (Hydra, four Micro 4, or your own) | CAN or USB to the host | eight hotend heaters, thermistors, dock fans |
-| Carriage board — optional | CAN through an adapter, or USB; 24 V from the printer supply | shared extruder stepper, two toolhead fans, Z probe |
-| USB-to-CAN adapter — only for CAN | USB to the host, CAN to the boards | the bus |
+| Heater board (Hydra, four Micro 4, or your own) | USB to the host | eight hotend heaters, thermistors, dock fans |
+| Carriage board — optional Fly Tool-Lite CAN | CAN, through an adapter or the mainboard's CAN port; 24 V from the printer supply | shared extruder stepper, two toolhead fans, Z probe |
+| USB-to-CAN adapter — only with a Tool-Lite | USB to the host, CAN to that board | the one CAN link |
 
-## The three schemes
+## The two schemes
 
-The schemes differ in what sits on the carriage and which bus each board uses.
-The heater board is the same in all three.
+The schemes differ in what sits on the carriage. The heater board is the same in
+both: one USB cable, one fused 24 V branch.
 
-### Scheme A — stock direct wiring, no carriage board
+### Scheme A — direct wiring, nothing on the carriage
 
 ```
 host ──USB──> printer mainboard     (X/Y/Z, bed, endstops)
-host ──USB──> heater board                         (USB option)
-                  or
-host ──USB──> U2C / UTOC-1 ──CAN──> heater board   (CAN option)
+host ──USB──> heater board          (one path per board)
 
-toolhead wires ──> printer mainboard pins          (direct umbilical)
+toolhead wires ──> printer mainboard pins   (direct umbilical)
 ```
 
 Two MCU firmware builds: the mainboard and the heater board. There is no
-`[mcu toolhead]`, and the seven toolhead signals are mainboard pins. An adapter
-is needed only when the heater board uses CAN. `configure.py --interface direct`
-writes this scheme with the heater board on CAN.
+`[mcu toolhead]`, no CAN device and no adapter. The seven toolhead signals are
+mainboard pins.
+`configure.py --build a` writes this scheme, or `--toolhead-board none`.
 
-### Scheme B — Fly Tool-Lite with the FLY-UTOC-1
+### Scheme B — Fly Tool-Lite CAN on the carriage
 
 ```
-PSU1 (24 V)
- ├── fused branch ──> printer mainboard
- └── fused branch ──> UTOC-1 KF128 #1:  VCC (+24 V), GND
-
-UTOC-1 KF128 #2:  VCC, GND, CAN_H, CAN_L
-          └── 4-wire harness ──> Tool-Lite KF  (match by label, not position!)
-                  VCC   ──> VCC / VIN+     (20 AWG typical)
-                  GND   ──> GND / VIN-
-                  CAN_H ──> OUT/H          (twisted pair)
-                  CAN_L ──> IN/L           (twisted pair)
-
-PSU2 (24 V)
- └── fused branch ──> heater board 24 V input
-
-heater board CAN header ── CH, CL, GND ──> UTOC-1
+host ──USB──> printer mainboard
+host ──USB──> heater board          (one path per board)
+host ──USB──> U2C or UTOC-1 ──CAN──> Tool-Lite
 ```
 
-The UTOC-1 both carries the bus and powers the carriage board, so the Tool-Lite
-needs no supply of its own. Everything is on one CAN chain.
+The adapter exists for the Tool-Lite and nothing else. If your mainboard has its
+own CAN port, that port takes the adapter's place: one CAN link from the
+mainboard to the Tool-Lite, and no adapter at all.
+
+24 V reaches the Tool-Lite in one of two ways: from the UTOC-1's KF128 power
+terminal over the same four-wire harness, or from its own fused branch when a
+U2C carries the bus.
+
+```
+UTOC-1 KF128 #1:  VCC (+24 V), GND          <- fused branch from the PSU
+UTOC-1 KF128 #2:  VCC, GND, CAN_H, CAN_L    -> 4-wire harness -> Tool-Lite KF
+                  VCC   -> VCC / VIN+     (20 AWG typical)
+                  GND   -> GND / VIN-
+                  CAN_H -> OUT/H          (twisted pair)
+                  CAN_L -> IN/L           (twisted pair)
+
+heater board 24 V input     <- its own fused branch
+```
 
 Why two supplies: the heaters are a large, switched load and the motion side is
 not. Separate supplies, or separate fused branches of one large supply, stop a
 heater surge from disturbing motion. **Never parallel the positive outputs of two
 supplies.** Bond the negatives at one point only.
 
-### Scheme C — USB and power
-
-Every board is a USB serial device on the host. CAN, if used at all, goes only
-from a U2C to a carriage board.
-
-```
-host ──USB──> printer mainboard
-host ──USB──> heater board
-host ──USB──> U2C ──CAN──> Tool-Lite     (only with a carriage board)
-
-PSU1 (24 V) ── fused branch ──> printer mainboard
-PSU2 (24 V) ── fused branch ──> heater board
-                                Tool-Lite gets 24 V from a fused PSU1 branch
-```
-
-- The heater board is not a CAN node here, so it needs no terminator. Its USB
-  cable is its ground reference to the host, and nothing else should bond the two
-  supplies together.
-- A Tool-Lite still needs CAN, so a U2C sits between the host and that board.
-  The U2C's terminator is the host end and the Tool-Lite's is the far end.
-
-The four builds on [Pick your build](../docs/start.md#the-four-builds) map onto
-these schemes: build A is Scheme A, B is Scheme B, and C and D are Scheme C.
+The two builds on [Pick your build](../docs/start.md#the-two-builds) map onto
+these schemes: build A is Scheme A, build B is Scheme B.
 
 ## The toolhead board: Fly Tool-Lite, or none
 
@@ -132,10 +123,10 @@ separate `Probe` header carries 24 V and `io19` for a powered sensor. `io6` and
 
 | Connector / pin | Meaning | Use in this package |
 |---|---|---|
-| KF `OUT/H` | CAN_H | from the adapter's `CAN_H` |
-| KF `IN/L` | CAN_L | from the adapter's `CAN_L` |
-| KF `GND` / `VIN-` | Ground | from the adapter's `GND` |
-| KF `VCC` / `VIN+` | 12–24 V input | from the adapter's `VCC`, or a fused 24 V branch on Scheme C |
+| KF `OUT/H` | CAN_H | from the adapter's or mainboard's `CAN_H` |
+| KF `IN/L` | CAN_L | from the adapter's or mainboard's `CAN_L` |
+| KF `GND` / `VIN-` | Ground | from the adapter's `GND`, or the same star point |
+| KF `VCC` / `VIN+` | 12–24 V input | from a UTOC-1's power terminal, or a fused 24 V branch |
 | E-MOT `STEP` | gpio24 | `toolhead:__E_STEP_PIN__` |
 | E-MOT `DIR` | gpio23 | `toolhead:__E_DIR_PIN__` (add `!` if reversed) |
 | E-MOT `EN` | gpio29 | `toolhead:__E_ENABLE_PIN__` (add `!` if needed) |
@@ -149,8 +140,8 @@ separate `Probe` header carries 24 V and `io19` for a powered sensor. `io6` and
 | ENDSTOP | io16, io17, io20 | available for future use |
 | LIS2DW | CS gpio9, SCLK gpio10, MOSI gpio11, MISO gpio8 | onboard accelerometer, no wiring |
 
-The board has an **onboard 120 Ω** terminator. Together with the adapter's it
-gives exactly two — do not add a third.
+The board has an **onboard 120 Ω** terminator. Together with the adapter's, or
+with the mainboard's, it gives exactly two — do not add a third.
 
 ### One board, three names
 
@@ -158,7 +149,7 @@ Mellow writes it as **Fly Tool-Lite CAN**, **Fly Lite**, and **Fly Tool-Lite KF
 CAN** for the terminal version. It is one board: same pins, same 1 Mbps, same
 120 Ω cap, same 12–24 V feed. The command line calls it **`tool-lite`**
 (`--toolhead-board tool-lite`; `--mainboard tool-lite` reads its pin table).
-The older spelling `flylite` still works.
+The older spellings `can`, `flylite` and `fly-lite` still work.
 
 When the toolhead wires go to the mainboard instead, give `--pin` the bare pin
 name (`PROBE_PIN=PA3`) and the copy writes it without an MCU prefix. Do not keep
@@ -166,16 +157,17 @@ name (`PROBE_PIN=PA3`) and the copy writes it without an MCU prefix. Do not keep
 
 ## Adapters
 
-An adapter is needed only where something uses CAN, and one adapter serves the
-whole chain. [Host setup](../docs/host-setup.md) installs and configures either.
+An adapter is needed only when a Tool-Lite is fitted, and one adapter serves that
+one board. [Host setup](../docs/host-setup.md) installs and configures either.
+A mainboard with its own CAN port needs no adapter at all.
 
 ### BTT U2C — USB-to-CAN, no power distribution
 
-- USB-C to the host, CAN_H / CAN_L to every board.
-- Power each CAN device **locally** from a fused 24 V branch, and bond its ground
+- USB-C to the host, CAN_H / CAN_L to the Tool-Lite.
+- Power the Tool-Lite **locally** from a fused 24 V branch, and bond its ground
   to the U2C's for one reference.
-- Its 120 Ω terminator is selectable: enable it at the host end and put the second
-  at the far end.
+- Its 120 Ω terminator is selectable: enable it at the host end and keep the
+  Tool-Lite's on at the far end.
 
 ### Mellow FLY-UTOC-1
 
@@ -186,14 +178,11 @@ over the harness as well as carrying the bus.
 |---|---|---|
 | PSU1 → KF128 #1 | +24 V, GND | fuse this branch; pin order `VCC, GND, CAN_H, CAN_L` |
 | KF128 #2 → Tool-Lite | +24 V, GND, CAN_H, CAN_L | match by label: the Tool-Lite order is `OUT/H, IN/L, GND, VCC/VIN+`. 20 AWG suits the power pair, ≥26 AWG twisted pair the CAN pair |
-| PSU2 → heater board | +24 V, GND | fuse sized to the cable; the Hydra has its own 5 A heater fuse |
-| heater board CAN header → UTOC-1 | CH, CL, GND | three wires only; leave the header's `+24V` and the UTOC-1's +5 V pin empty |
 
 The Tool-Lite's 10 A heater output stays unused, so Mellow's 18 AWG harness
 recommendation does not apply. The UTOC-1's **XH2.54-4P** sockets output 5 V on
 one pin and cannot power the Tool-Lite, which needs 12–24 V: use the **KF128
-screw terminals** for it. The XH socket is fine for the heater board's CAN link
-as long as you use only CAN_H, CAN_L and GND.
+screw terminals** for it.
 
 Terminals for the U2C, the UTOC-1 and the carriage board are also in
 [Host setup](../docs/host-setup.md#3-the-adapter-u2c-or-utoc-1).
@@ -211,7 +200,8 @@ Terminals for the U2C, the UTOC-1 and the carriage board are also in
 
 Each heater board's cable, fuse and current are on its own page:
 [Hydra](../board-sets/pulsar3d-hydra/README.md#power-and-the-heater-fuse) and
-[four Micro 4](../board-sets/mellow-micro4-x4/README.md#fusing-and-cable).
+[four Micro 4](../board-sets/mellow-micro4-x4/README.md#fusing-and-cable), plus
+your own boards in [MCU options](../mcu/README.md#your-own-heater-boards).
 
 ## Grounding and termination
 
@@ -221,12 +211,14 @@ Each heater board's cable, fuse and current are on its own page:
   **or** the two negatives are bonded at a single star point (frame or supply
   ground lug) — **not both**, or you create a ground loop.
 - Ground cable shields at one end only.
+- Every USB heater board already has one reference to the host through its USB
+  cable, so do not bond its 24 V negative anywhere else.
 
-### CAN termination
+### CAN termination — one link only
 
-Exactly two 120 Ω resistors: the **source** end and the **last board** of the
-chain. Every board between them has its terminator off. All nodes run at
-1,000,000 baud.
+Exactly two 120 Ω resistors on the Tool-Lite's link: the **source** end (the
+adapter, or the mainboard's CAN port) and the Tool-Lite at the far end. All nodes
+run at 1,000,000 baud.
 
 | Reading across CAN_H and CAN_L, power off | Meaning |
 |---|---|
@@ -234,18 +226,17 @@ chain. Every board between them has its terminator off. All nodes run at
 | ~120 Ω | one terminator |
 | ~40 Ω | three or more — remove one |
 
-**Use one daisy chain.** Run one pair from the source through every board in
-turn. A break at any board, or a pulled connector, stops every board behind it,
-so service the chain with the power off. Do not run a star of separate branches
-back to the source.
+There is one pair from the source to the Tool-Lite, and no other CAN node to add
+to it.
 
 ## Power-on sequence
 
 1. Power the host first and let it boot.
 2. Power the motion supply and the heater supply.
-3. Check `ls /dev/serial/by-id/` and
+3. Check `ls /dev/serial/by-id/` for the USB boards, and — with a Tool-Lite —
    `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.
-4. Confirm one ID per CAN node, and write each one next to its board.
+4. Confirm one path per USB board and one UUID for the Tool-Lite, and write each
+   one next to its board.
 5. Only then energize heaters, watching `HEAT_STATUS` and `_TCH_POWER_STATUS`.
 
 ## References

@@ -42,7 +42,7 @@ body:
     id: heater_board
     attributes:
       label: Heater board
-      description: What drives the eight hotends. It decides which fuse limit applies to you.
+      description: What drives the eight hotends. It decides which fuse limit applies to you. Every heater board is a USB device; the connection question is further down.
       options:
         - One Pulsar3D Hydra
         - Four Mellow Fly Micro 4 boards
@@ -64,11 +64,10 @@ body:
     id: toolhead
     attributes:
       label: Toolhead board
-      description: What is fitted on the carriage. This is a different question from the connection below.
+      description: What is fitted on the carriage. This is a different question from the heater boards above.
       options:
         - None - carriage wired to the mainboard
-        - Mellow Fly Tool-Lite with a FLY-UTOC-1
-        - Other toolhead board (say which under "Anything else")
+        - Mellow Fly Tool-Lite CAN
         - Not sure
     validations:
       required: true
@@ -76,12 +75,13 @@ body:
   - type: dropdown
     id: connection
     attributes:
-      label: Connection
-      description: The bus the Hydra and the mainboard use to reach the host, and the one the boards were flashed for. A machine with no toolhead board can still run the Hydra on CAN.
+      label: How the Tool-Lite reaches the host
+      description: The Fly Tool-Lite is the only CAN device in this package. Say what carries that one link. Choose "No Tool-Lite" when the carriage is wired to the mainboard.
       options:
-        - CAN
-        - USB
-        - Mixed - CAN and USB
+        - No Tool-Lite - nothing uses CAN
+        - Mellow FLY-UTOC-1 adapter
+        - BTT U2C adapter
+        - CAN port on the mainboard
         - Not sure
     validations:
       required: true

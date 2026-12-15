@@ -6,6 +6,10 @@ is the shipped example, not a requirement. The other two ways to heat the hotend
 are [four Mellow Fly Micro 4 boards](../mellow-micro4-x4/README.md) and
 [your own outputs](../../mcu/README.md#your-own-heater-boards).
 
+The Hydra is a **USB board**. It plugs into the host like any serial board and is
+never a CAN node in this package: the only CAN device here is the Mellow Fly
+Tool-Lite on the carriage, and only when one is fitted.
+
 [Wiring and power](../../wiring/README.md) covers the cables that are the same
 for every heater board. This page covers the Hydra itself.
 
@@ -14,7 +18,7 @@ for every heater board. This page covers the Hydra itself.
 | | One Hydra | Four Micro 4 |
 |---|---|---|
 | Boards to buy, build and flash | one | four |
-| IDs to record | one | four |
+| IDs to record | one USB path | four USB paths |
 | Heater fuse | one 5 A fuse for all eight, about 120 W | one 5 A fuse per pair, about 96 W per pair |
 | Dock fans | 5 V or 24 V, one selector per fan | 24 V only |
 | Dock LEDs | one output per dock, eight outputs | two pixels chained on each of four outputs |
@@ -43,6 +47,7 @@ fan outputs to spare, and you do not need dock LEDs. The macros ask for
 - **Dock LEDs:** eight Neopixel outputs, `PE0` to `PE7`, one LED per dock.
 - **Board cooling:** `[controller_fan hydra_fan]` on `PB10`, with an optional
   tachometer on `PD8`.
+- **Link to the host:** one USB cable, and one `serial:` path in `[mcu Hydra]`.
 
 The hotend heater, thermistor, dock fan and dock LED are **dock-side**. They stay
 on the frame when a tool is picked up, so nothing about them moves with the
@@ -68,52 +73,63 @@ board from its own fused 24 V branch, not from the branch that feeds the motion
 side. [Wiring and power](../../wiring/README.md#power-and-fusing) gives the
 branch, the ground rule and the two-supply case.
 
-## CAN header (board revision 1.2)
+## The CAN header stays empty
 
-The Hydra's 4-pin CAN header is labelled on the back of the PCB:
+The Hydra's 4-pin CAN header carries `CH`, `CL`, `+24V` and `GND`, and board
+revision 1.2 labels it on the back of the PCB. **This package does not use it.**
+The Hydra is a USB board here, so leave the header empty: no `CAN_H`, no `CAN_L`,
+and above all no second 24 V feed into `+24V`, because the screw terminal already
+powers the board.
 
-| Pin | Meaning | Use here |
-|---|---|---|
-| `CH` | CAN_H | to the adapter's `CAN_H` |
-| `CL` | CAN_L | to the adapter's `CAN_L` |
-| `+24V` | Bus power | **leave empty** — the screw terminal already powers the board |
-| `GND` | Ground | to the adapter's ground |
+If you want CAN on the moving carriage, fit the Mellow Fly Tool-Lite and give
+that one board the CAN link. Do not put the Hydra on the bus as well: the package
+writes no `canbus_uuid:` line for it.
 
-Do not feed 24 V into both the screw terminal and the CAN header. The other
-silkscreen names (`FAN0`–`FAN8`, `TH0`–`TH7`, `HE0`–`HE7`, and the 3.3 V / 5 V
-sensor headers) match the pin names in `toolchanger/00_config.cfg` and
-`tool_0.cfg`.
+The other silkscreen names (`FAN0`–`FAN8`, `TH0`–`TH7`, `HE0`–`HE7`, and the
+3.3 V / 5 V sensor headers) match the pin names in `toolchanger/00_config.cfg`
+and `tool_0.cfg`.
 
-## USB instead of CAN
+## USB
 
-The Hydra also runs as a plain USB board (`--hydra-bus usb`). Its USB cable goes
-to the **host running Klipper** — a Pi, a CB1/CB2, a CM4/CM5 or a Linux PC — and
-not into a mainboard that is only an MCU.
+The Hydra's USB cable goes to the **host running Klipper** — a Pi, a CB1/CB2, a
+CM4/CM5 or a Linux PC — and not into a mainboard that is only an MCU. Its block
+is one line with a full path:
 
-On USB the Hydra is not a CAN node, so it needs no terminator, and the USB cable
-is its ground reference to the host. The adapter is then needed only for a
-carriage board on CAN. [MCU options](../../mcu/README.md) has the `[mcu]` block.
+```ini
+[mcu Hydra]
+serial: /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00
+```
+
+`ls /dev/serial/by-id/` prints that path. Copy it whole, and never write
+`/dev/ttyACM0`, whose number changes when a board is plugged in or reflashed.
+`configure.py` fills it from `--hydra /dev/serial/by-id/...`, and
+[MCU options](../../mcu/README.md) has the block and the blank.
+
+On USB the Hydra is not a CAN node, so it needs no terminator and no bitrate. The
+USB cable is its ground reference to the host. A USB-to-CAN adapter is needed
+only for a Tool-Lite on the carriage, and if you fit none, the copy has no CAN
+device at all.
 
 ## Firmware
 
-- **CAN:** STM32F446, 32 KiB bootloader offset, 8 MHz crystal, CAN on PB8/PB9 at
-  1,000,000 baud. Katapult first, then Klipper with `flashtool.py`.
 - **USB:** STM32F446, **no bootloader**, 8 MHz crystal, USB on PA11/PA12. Flash
   with `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB).
+- One build serves USB only: this board has no CAN firmware in this package, so
+  there is nothing to switch later.
 
-One build serves one interface. Changing CAN to USB later means reflashing.
-[Host setup](../../docs/host-setup.md) brings `can0` up, and
-[MCU options](../../mcu/README.md#finding-your-values) reads the ID.
+[Host setup](../../docs/host-setup.md) covers the host side, and
+[MCU options](../../mcu/README.md#finding-your-values) reads the path.
 
 ## Check before you power on
 
 1. The 5 A heater fuse is fitted and not bypassed.
 2. Each dock fan matches the 5 V / 24 V selector, and the selector is not moved
    while the board has power.
-3. One ground reference only: the CAN cable's ground **or** a star point at the
+3. One ground reference only: the USB cable's ground **or** a star point at the
    supplies, never both.
-4. With CAN, about 60 Ω across CAN_H and CAN_L with everything off.
-5. Nothing is connected to the header's `+24V` pin.
+4. The CAN header is empty, including its `+24V` pin.
+5. With a Tool-Lite fitted, about 60 Ω across that link's CAN_H and CAN_L with
+   everything off. With direct wiring, no CAN measurement is needed.
 
 Sources: Pulsar3D's [Hardware
 Reference](https://github.com/Pulsar3D-Official/Hydra/blob/main/Hardware%20Reference.md),

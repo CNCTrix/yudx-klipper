@@ -15,8 +15,9 @@ covers and what a useful report contains.
 
 Only the virtual harness (Test 1) and the example configurations (Test 3) have
 been checked. Unverified on a physical machine: hotend heating and PID with all
-eight tools, the shared 5 A / ~120 W heater budget and `_TCH_POWER_STATUS`, CAN
-discovery and UUID labelling, dock alignment and `TEST_DOCK`, gear E-moves and
+eight tools, the shared 5 A / ~120 W heater budget and `_TCH_POWER_STATUS`, USB
+paths and UUID labelling, the Fly Tool-Lite's CAN discovery, dock alignment and
+`TEST_DOCK`, gear E-moves and
 nozzle offsets, tool-change timing and the JIT preheat, and probe homing / QGL /
 bed mesh.
 
@@ -70,7 +71,8 @@ in HelixScreen, and whether `SET_TOOL_SPOOL` changed the active spool.
 **Decision:** the scope stays as written. The converter is a copy, not a chooser.
 `Printer Config Converter/` prepares a reversible copy of an existing config and
 comments out clashing sections. It deliberately does not choose pin names or MCU
-IDs, dock coordinates or offsets, the CAN/USB/direct interface, or which
+IDs, dock coordinates or offsets, the interface (a heater board is a USB device,
+and the carriage carries the package's only CAN link), or which
 firmware to flash — still the most common source of confusion on a first
 conversion.
 
@@ -83,8 +85,8 @@ passwords and API keys.
 
 ## 5 — Gaps in the procedure, walked 2026-12-13
 
-Walked the order from unboxing to a working eight-tool changer across all four
-builds. The steps with no page were fixed the same day:
+Walked the order from unboxing to a working eight-tool changer across all six
+combinations. The steps with no page were fixed the same day:
 
 - **Incoming inspection** — `docs/parts.md`: what each way arrives as, what to
   look at on a board before building, what no box holds, and the paper table for

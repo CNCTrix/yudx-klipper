@@ -1,29 +1,32 @@
 # MCU interfaces and firmware
 
-## CAN, USB, mixed, or direct — choose one
+## USB on every heater board, CAN only on the carriage
 
 The firmware decides the interface at build time, so the config alone is not
-enough. Pick one option and copy its `[mcu]` blocks into
-`toolchanger/00_config.cfg`, replacing the CAN blocks there (for the direct
-umbilical, delete `[mcu toolhead]` instead):
+enough. This package has exactly two arrangements, and they differ in one block:
 
-- **[CAN only](../mcu/canbus.cfg.example)** — both boards on `can0` via BTT U2C or Mellow FLY-UTOC-1; thin moving harness.
-- **[USB only](../mcu/usb.cfg.example)** — both boards on `/dev/serial/by-id/`; simplest wiring. The toolhead board has to be one whose vendor ships USB firmware. The Tool-Lite is not: it has CAN firmware only.
-- **[Mixed CAN + USB](../mcu/mixed.cfg.example)** — one board on each bus. The arrangement for the Tool-Lite is the frame-mounted Hydra on USB and the moving toolhead board on CAN, which is build C on [Pick your build](start.md#the-four-builds).
-- **[Direct umbilical](../mcu/direct.cfg.example)** — no toolhead board: the shared extruder stepper, both toolhead fans and the Z probe are wired to the printer mainboard through the umbilical.
+- **[Hydra on USB, Fly Tool-Lite CAN on the carriage](../mcu/toolhead-can.cfg.example)**
+  — the shipped example. The Hydra appears as one `/dev/serial/by-id/` path; the
+  Tool-Lite is the only CAN device, reached through a BTT U2C or Mellow
+  FLY-UTOC-1 adapter, or through the mainboard's own CAN port.
+- **[Hydra on USB, nothing on the carriage](../mcu/direct.cfg.example)** — the
+  stock YUDX wiring. The shared extruder stepper, both toolhead fans and the Z
+  probe are wired to the printer mainboard through the umbilical, and
+  `[mcu toolhead]` is deleted rather than replaced.
 
-[mcu/README.md](../mcu/README.md) has the UUID lookup and the exact blocks.
+The same two answers hold for the four Micro 4 boards and for your own heater
+boards: every heater board is a USB device, and the carriage is the only place
+CAN can appear. A heater board has no CAN form in this package, and the Tool-Lite
+has no USB form.
+
+[mcu/README.md](../mcu/README.md) has the exact blocks and how to find each ID.
 [wiring/README.md](../wiring/README.md) has the power, USB and CAN routing.
 
-CAN keeps the moving harness thin and needs 120 Ω at its two ends. USB needs one
-cable per board and no termination, so the `[mcu]` line reads
-`serial: /dev/serial/by-id/...` instead of `canbus_uuid:`.
-
-`configure.py --interface can|usb|mixed|direct` writes the blocks for the option
-you pick; the same four blocks are in `mcu/` if you would rather paste them.
-`00_config.cfg` ships with the CAN blocks active. Do not leave a CAN and a USB
-block for the same board active at once. All other files are
-communication-agnostic.
+`configure.py --build a|b` writes the blocks for the build you pick, and
+`--toolhead-board none|tool-lite` picks the same two answers directly. The same
+blocks are in `mcu/` if you would rather paste them; `00_config.cfg` ships with
+the Tool-Lite's block active. Do not leave a CAN and a USB block for the same
+board active at once. All other files are communication-agnostic.
 
 ### Pins when the wiring changes
 
@@ -35,11 +38,11 @@ decides the rest:
 | Build | `--pin PROBE_PIN=PA3` is written as | Where the pin is |
 |---|---|---|
 | A — direct umbilical | `pin: ^PA3` | printer mainboard, bare name |
-| B, C, D — toolhead board | `pin: ^toolhead:PA3` | the `[mcu toolhead]` board |
+| B — Fly Tool-Lite | `pin: ^toolhead:PA3` | the `[mcu toolhead]` board |
 
-A prefix you type anyway (`toolhead:PA3`) is stripped rather than doubled. On a
-build with a toolhead board the Hydra keeps its own pins (`Hydra:PE9` for the
-heaters), so nothing about the heater board changes with this choice.
+A prefix you type anyway (`toolhead:PA3`) is stripped rather than doubled. The
+Hydra keeps its own pins (`Hydra:PE9` for the heaters), so nothing about the
+heater board changes with this choice.
 
 ## Two part-cooling blowers, one speed
 
@@ -66,9 +69,9 @@ fan outputs (one PWM) has no such limit.
 
 ## ⚠️ Read before starting Klipper
 
-1. **Replace every `__PLACEHOLDER__` token** with a real pin, UUID or USB ID.
-   They are invalid on purpose, so Klipper refuses to boot until all are real —
-   that is a safety feature. `Hydra:...` pins come from Pulsar3D's
+1. **Replace every `__PLACEHOLDER__` token** with a real pin, CAN UUID or USB
+   path. They are invalid on purpose, so Klipper refuses to boot until all are
+   real — that is a safety feature. `Hydra:...` pins come from Pulsar3D's
    `Hydra_example.cfg`: a known-good start, still check it against your board
    revision and wiring before power.
 2. **All hotends on one Hydra share one 5 A heater fuse** (about 120 W), so two
@@ -87,23 +90,22 @@ fan outputs (one PWM) has no such limit.
 
 The blocks themselves are in [mcu/README.md](../mcu/README.md).
 
-### CAN firmware
-- **Hydra:** STM32F446, 32 KiB offset, 8 MHz crystal, CAN on PB8/PB9 at
-  1,000,000 baud. Katapult first, then Klipper with `flashtool.py`.
-- **Toolhead board:** the vendor's CAN settings, at the same 1,000,000 baud.
-- Terminate with 120 Ω at the two **physical ends** only.
-- UUIDs come from `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.
-
-### USB firmware
+### USB firmware — every heater board
 - **Hydra:** STM32F446, **no bootloader**, 8 MHz crystal, **USB on PA11/PA12**;
   flash with `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB).
-- **Toolhead board:** the vendor's USB firmware.
-- Names come from `ls /dev/serial/by-id/` after plugging in.
-
-### Heater boards
-- **Four Mellow Fly Micro 4 boards:** the CAN form uses RX `gpio4` and TX
-  `gpio5` at 16 KiB offset; the USB form is a second file. [The board
-  set](../board-sets/mellow-micro4-x4/README.md#firmware-build-for-the-micro-4)
-  has both builds, the flashing steps and the chain order.
-- **Your own heater boards:** the vendor's firmware, and their pins go in the
+- **Four Mellow Fly Micro 4 boards:** RP2040, 16 KiB bootloader offset,
+  communication **USB**. One file runs on all four; only the path differs. [The
+  board set](../board-sets/mellow-micro4-x4/README.md#firmware-build-for-the-micro-4)
+  has the build and the flashing steps.
+- **Your own heater boards:** the vendor's USB firmware, and their pins go in the
   `--own-boards` file.
+- Paths come from `ls /dev/serial/by-id/` after plugging a board in.
+
+### CAN firmware — the Fly Tool-Lite only
+- **Tool-Lite:** Mellow's CAN settings, RX `gpio1` / TX `gpio0`, 16 KiB
+  bootloader offset, 1,000,000 baud. [The board
+  set](../board-sets/mellow-micro4-x4/README.md#flashing-a-tool-lite) has the
+  build and the flashing steps.
+- Terminate that one link with 120 Ω at its two **physical ends** only.
+- The UUID comes from
+  `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0`.

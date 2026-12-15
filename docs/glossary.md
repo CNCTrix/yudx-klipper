@@ -10,8 +10,8 @@ Every board, section, file, command and setting in this package has a fixed name
 | `Mellow Fly Tool-Lite CAN` | A small board on the moving toolhead, or at a dock with one hotend on it (that one has no LED output). | Carries the shared extruder stepper, the two fans and the Z probe, and talks to the host over CAN. |
 | `Fly Tool-Lite KF CAN` | The same board with screw terminals instead of the XT30 plug. | Same job and same pins. |
 | `Mellow Fly Micro 4` | An optional rear board, two hotends each. Four of them replace the one Hydra. | Heats two hotends and runs two dock fans and one RGB LED. It is an option, not the shipped build. |
-| `Mellow FLY-UTOC-1` | A box that turns USB from the host into CAN, and can pass 24 V to the toolhead board. | Gives the boards a CAN link. |
-| `BTT U2C` | A USB-to-CAN adapter from another maker. | Same job as the UTOC-1 for the toolhead board, without the 24 V feed. |
+| `Mellow FLY-UTOC-1` | A box that turns USB from the host into CAN, and can pass 24 V to the toolhead board. | Gives the Tool-Lite its CAN link, and its power over the harness. |
+| `BTT U2C` | A USB-to-CAN adapter from another maker. | Same job as the UTOC-1 for the Tool-Lite, without the 24 V feed. |
 | `Katapult` | A small bootloader that runs before Klipper on the boards. | Lets you flash Klipper over USB or CAN without a probe clip. |
 | `Omron D2F-01` | A small microswitch under the fan shroud, closed by nozzle contact. | It is the Z probe. It gives Z homing, bed leveling and bed mesh. |
 | `dock fan` (`dock_fan_tN`) | One 5 V two-wire fan at each dock. | Cools a parked hotend so it does not ooze. It starts when that tool's heater is above 50 °C. |
@@ -23,9 +23,11 @@ Every board, section, file, command and setting in this package has a fixed name
 
 | Name | What it is | What it does |
 |---|---|---|
-| `CAN` | The two-wire bus the boards talk over. | Carries commands and data between the host and the boards. |
-| `UUID` | The unique ID of one board on a CAN bus. | Tells Klipper which board is which. `configure.py` writes it into the `[mcu]` block. |
-| `can0` | The name Linux gives the CAN adapter. | The interface Klipper and `canbus_query.py` use. |
+| `CAN` | The two-wire link the Fly Tool-Lite talks over. | Carries commands and data between the host and that one board. It is the only CAN device in this package. |
+| `direct wiring` | The stock YUDX wiring. | The extruder, both toolhead fans and the probe go straight to the printer mainboard, so there is no carriage board and no CAN device. |
+| `UUID` | The unique ID of one board on a CAN link. Only the Fly Tool-Lite has one. | Tells Klipper which board is which. `configure.py` writes it into `[mcu toolhead]`. |
+| `USB path` | The `/dev/serial/by-id/...` name of one USB board. | Every heater board has one, and so does the mainboard. `configure.py` writes it into the `[mcu]` block. |
+| `can0` | The name Linux gives the CAN adapter, or the mainboard's own CAN port. | The interface Klipper and `canbus_query.py` use for the Tool-Lite. |
 | `Klipper`, `Klippy` | The firmware that reads the config and moves the machine; Klippy is its host process. | Loads the `toolchanger/` macros. The virtual tests ask "does Klippy load this?". |
 | `Moonraker` | The service between Klipper and a browser UI. | Serves Mainsail and Fluidd and runs the optional Spoolman link. |
 | `Mainsail`, `Fluidd` | Two browser interfaces for Klipper. | Show status, and let you pick a spool for a tool. |
@@ -41,8 +43,8 @@ Every board, section, file, command and setting in this package has a fixed name
 | Name | What it is | What it does |
 |---|---|---|
 | `[mcu]` | The unnamed mainboard of the printer. | Runs the motion system, the bed and the original endstops. |
-| `[mcu Hydra]` | The rear Hydra board. | Runs the heaters, thermistors and dock fans. `Hydra:` before a pin names this board. |
-| `[mcu toolhead]` | The Tool-Lite on the carriage. | Runs the extruder, the two fans and the probe. `toolhead:` before a pin names this board. |
+| `[mcu Hydra]` | The rear Hydra board. | Runs the heaters, thermistors and dock fans, and reaches the host by USB. `Hydra:` before a pin names this board. |
+| `[mcu toolhead]` | The Fly Tool-Lite on the carriage. | Runs the extruder, the two fans and the probe, and reaches the host over CAN. `toolhead:` before a pin names this board. Delete it for direct wiring. |
 | `extra_mcu` | The factory toolhead board of a prebuilt printer. | It is removed in a conversion. The name is an example: yours may differ. |
 | `[extruder]` | The one shared extruder stepper and T0's heater and sensor. | Moves filament for all eight tools. |
 | `extruderN` (`extruder1`..`extruder7`) | The heater and thermistor of tool N. | Heats tool N. It has no stepper of its own. |
@@ -77,7 +79,7 @@ Every board, section, file, command and setting in this package has a fixed name
 | `tool_N.cfg` | One tool's config. | Holds `_VARS_Tn`, the `Tn` command, the heater, the dock fan and the LED. |
 | `printer_snippet.cfg` | The lines to add to `printer.cfg`. | The include line and the notes for the optional parts. |
 | `optional/*.example` | Opt-in files. | Each one ends in `.example` so the wildcard include ignores it. |
-| `mcu/*.cfg.example` | The four interface choices. | Copy one set of `[mcu]` blocks, or let `configure.py` write them. |
+| `mcu/*.cfg.example` | The two `[mcu]` arrangements: `toolhead-can.cfg.example` and `direct.cfg.example`. | Copy one set of `[mcu]` blocks, or let `configure.py` write them. |
 
 ## 5. Commands and macros
 
@@ -146,10 +148,9 @@ Every board, section, file, command and setting in this package has a fixed name
 
 | Name | What you put there |
 |---|---|
-| `__HYDRA_CAN_UUID__` | The Hydra's CAN UUID. |
-| `__TOOLHEAD_CAN_UUID__` | The toolhead board's CAN UUID. |
-| `__HYDRA_USB_ID__` | The Hydra's USB device path. |
-| `__TOOLHEAD_USB_ID__` | The toolhead board's USB device path. |
+| `__HYDRA_USB_ID__` | The Hydra's USB device path, from `ls /dev/serial/by-id/`. |
+| `__HOTEND_1_2_USB_ID__` … `__HOTEND_7_8_USB_ID__` | The USB device path of each Micro 4 board, one per board. |
+| `__TOOLHEAD_CAN_UUID__` | The Fly Tool-Lite's CAN UUID. |
 | `__PART_FAN_PIN__` | The part-cooling fan pin. |
 | `__PART_FAN2_PIN__` | A second part-fan pin, for two separate outputs. |
 | `__HOTEND_FAN_PIN__` | The heatsink fan pin. |
@@ -165,13 +166,10 @@ Every board, section, file, command and setting in this package has a fixed name
 
 | Name | What it is |
 |---|---|
-| build A | Direct wiring: no toolhead board, so the seven signals are mainboard pins, and the Hydra is on CAN. |
-| build B | Tool-Lite on the carriage and the Hydra, both on CAN. |
-| build C | Tool-Lite on CAN and the Hydra on USB. |
-| build D | Both boards on USB. |
-| scheme A / B / C | The three physical layouts: direct, Tool-Lite with a UTOC-1, and USB with a U2C for the toolhead only. |
-| `direct`, `can`, `usb`, `mixed` | The `--interface` values: which `[mcu]` blocks are written. |
-| `none`, `can`, `tool-lite`, `usb` | The `--toolhead-board` values: what sits on the carriage. |
+| build A | Direct wiring: no toolhead board, so the seven signals are mainboard pins. No CAN device. |
+| build B | The Fly Tool-Lite on the carriage, on CAN. |
+| scheme A / B | The two physical layouts: direct wiring, and the Tool-Lite with a U2C or UTOC-1. |
+| `none`, `tool-lite` | The `--toolhead-board` values: what sits on the carriage. `can`, `flylite` and `fly-lite` still work and mean `tool-lite`. |
 | `toolhead:gpio22` | A pin on the Tool-Lite board. The part before `:` names the MCU. |
 | bare pin (`PA0`, `io13`) | A pin on the unnamed `[mcu]`. |
 | `^`, `!`, `~` | Klipper's marks before a pin: pull-up, invert, pull-down. |

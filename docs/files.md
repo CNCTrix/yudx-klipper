@@ -24,21 +24,22 @@ yudx-klipper/
 │   ├── 08_compat.cfg         PRINT_START / PRINT_END aliases for stock configs
 │   ├── tool_0.cfg            T0 + [extruder] (owns the shared toolhead stepper)
 │   └── tool_1.cfg … tool_7.cfg   (only up to --tools n are copied)
-├── mcu/                      ← pick CAN, USB, mixed or direct here
+├── mcu/                      ← the two [mcu] arrangements, and your own boards
 │   ├── README.md             decision guide, firmware notes, how to find IDs
 │   ├── own-example.json      your own heater boards, for --heater-board own
-│   └── canbus / usb / mixed / direct .cfg.example
+│   ├── toolhead-can.cfg.example  Hydra on USB + the Fly Tool-Lite on CAN (shipped)
+│   └── direct.cfg.example        Hydra on USB, nothing on the carriage
 ├── machines/boards.json      mainboard pin tables, for --mainboard
 ├── board-sets/               ← one folder per heater way
 │   ├── pulsar3d-hydra/       the shipped example: one board for eight hotends
-│   │   └── README.md         pins, CAN header, 5 A fuse, USB, firmware, checks
+│   │   └── README.md         pins, 5 A fuse, USB, firmware, checks
 │   └── mellow-micro4-x4/     four Micro 4 boards in place of the one Hydra
-│       ├── README.md         pin map, power budget, CAN/USB chain, firmware, checks
+│       ├── README.md         pin map, power budget, USB hub, firmware, checks
 │       ├── 00_boards.cfg.example  the four [mcu] blocks
 │       ├── 00_leds.cfg.example    four outputs, two dock LEDs in series each
 │       ├── prepare_virtual.py     test copy for virtual Klipper
 │       └── prebuilt_check.py      the same, inside a bundled prebuilt config
-├── wiring/README.md          power, USB and CAN wiring, board by board
+├── wiring/README.md          power, USB wiring, and the one CAN link
 ├── conversion/               converting an existing Klipper printer
 │   ├── README.md             generic procedure
 │   ├── prebuilt-printer.md   worked example: factory toolhead board
@@ -59,7 +60,7 @@ yudx-klipper/
 │   ├── prepare_layouts.py    one copy per --heater-board, for the layout check
 │   ├── prepare_folder_test.py  the test install under a named folder (yudx/)
 │   ├── prepare_chain_test.py   stock config through inspect, convert, build, load
-│   ├── scenarios.py          every answer configure.py reads (50 cases)
+│   ├── scenarios.py          every answer configure.py reads (40 cases)
 │   ├── variants.py           eight machine shapes, from printer.cfg
 │   ├── printer.cfg, yudx.test, heat.test   the three test configs
 │   ├── tests/                unit tests for the Python tools (unittest)
@@ -87,7 +88,9 @@ define the sections twice. `spoolman_moonraker.conf.example` goes in
 `pause_resume.cfg.example` both define PAUSE/RESUME — enable **only one**.
 
 Files in `mcu/` are `.example` too: copy the `[mcu]` blocks from the chosen
-interface into `toolchanger/00_config.cfg`, or let `configure.py` write them.
+arrangement into `toolchanger/00_config.cfg`, or let `configure.py` write them.
+Every heater board is on USB; `[mcu toolhead]` is the Fly Tool-Lite on CAN, and
+it is deleted for direct wiring.
 Do not rename them to `.cfg` inside `toolchanger/` — that makes duplicate
 `[mcu]` sections.
 
@@ -112,8 +115,9 @@ include. [README.md](../README.md) has the install order.
 `configure.py` writes a finished copy instead of you editing eight files:
 
 ```bash
-python configure.py --out ~/yudx-install --interface can \
-    --hydra <uuid> --toolhead <uuid> \
+python configure.py --out ~/yudx-install \
+    --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 \
+    --toolhead <tool-lite-uuid> \
     --dock-x 10 --dock-y 200 --dock-z 200 --pitch 40 \
     --dock-mount frame_front_top \
     --pin PROBE_PIN=toolhead:gpio22

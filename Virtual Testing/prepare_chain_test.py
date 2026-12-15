@@ -47,7 +47,7 @@ VENDOR_SECTIONS = {"z_offset_calibration", "probe_pressure"}
 # A vendor fork's own macro files that make no sense outside it.
 VENDOR_FILES = {"get_ip.cfg"}
 TOOLHEAD_ID = "89abcdef0123"
-HYDRA_ID = "0123456789ab"
+HYDRA_ID = "/dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00"
 
 _spec = importlib.util.spec_from_file_location(
     "yudx_prepare", HERE / "prepare.py")
@@ -192,7 +192,8 @@ def main(argv=None):
 
     print("3. configure - build the package for that machine")
     run(["configure.py", "--from-config", str(machine), "--out", str(out / "build"),
-         "--interface", "can", "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID,
+         "--toolhead-board", "tool-lite", "--hydra", HYDRA_ID,
+         "--toolhead", TOOLHEAD_ID,
          "--printer", sample.name])
 
     print("4. install  - the build as {}/ beside the converted config".format(args.folder))

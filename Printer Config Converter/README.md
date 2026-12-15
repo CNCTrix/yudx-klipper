@@ -93,7 +93,8 @@ This writes `Printer Config Converter/converted/` and, for each file:
 - `CONVERSION_REPORT.txt` lists every change.
 
 What it cannot do: choose pins, MCU IDs, dock coordinates, nozzle offsets, wiper
-points, park coordinates, the CAN/USB/direct interface, or the firmware. Those
+points, park coordinates, the carriage wiring (direct, or the Fly Tool-Lite),
+or the firmware. Those
 are the manual steps in [`../conversion/README.md`](../conversion/README.md).
 
 Your own fork's plugin sections stay as they are: `[gcode_shell_command]`,
@@ -119,7 +120,7 @@ clashes, comment the remaining block by hand.
 
 ## 6 — Continue
 
-The four builds and the one command each are on
+The two builds, and the one command each, are on
 [Pick your build](../docs/start.md). Otherwise:
 
 1. Manual values and hardware work: [`../conversion/README.md`](../conversion/README.md).

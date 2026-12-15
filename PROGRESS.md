@@ -16,16 +16,16 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 
 - Klipper host with Moonraker and Mainsail/Fluidd; OrcaSlicer 2.5.3 with post-processing; Python 3
   helpers, MCU dictionaries for simulated boards, Docker for UI testing. GPL-3.0; KAMP is linked.
-- Boards: Pulsar3D Hydra (STM32F446) or four Mellow Fly Micro 4 for the eight heaters; Mellow Fly
-  Tool-Lite CAN (RP2040) or direct wiring on the carriage; your mainboard (for example STM32F103).
-- One USB-to-CAN adapter (U2C or UTOC-1) is the only source on the bus: no board runs bridge
-  firmware. The Tool-Lite flashes over CAN through the adapter; the Micro 4 flashes over USB only.
+- Boards: Pulsar3D Hydra (STM32F446, USB) or four Mellow Fly Micro 4 (RP2040, USB) for the eight
+  heaters; Mellow Fly Tool-Lite CAN (RP2040) or direct wiring on the carriage; your mainboard.
+- Every heater board is a USB device. The Fly Tool-Lite is the only CAN device: one USB-to-CAN
+  adapter (U2C or UTOC-1), or the mainboard's own CAN port, serves that one link, and no board runs
+  bridge firmware. The Tool-Lite flashes over CAN; every heater board flashes over USB.
 
 ## What works now
 
-- `README.md` opens with the three choices (heater board, carriage board, bus), the nine
-  combinations, the bus table, what each choice changes, all 34 installer flags and a "Start here"
-  table by experience level (R151, R152). The six largest user-facing pages were trimmed 18 percent
+- `README.md` opens with the two choices (heater board, carriage board), the six combinations,
+  what each choice changes, all 31 installer flags and the order of operations (R151, R152, R164). The six largest user-facing pages were trimmed 18 percent
   in R152; `CHANGELOG.md` keeps R140 onward, and `CHANGELOG-archive.md` holds R1-R139.
 - R153 trimmed the other seventeen pages (2,479 to 2,128 lines), the config and example comments
   (220 lines, no live line changed) and one dead helper in `configure.py`. Tracked lines: 17,446 at
@@ -45,13 +45,20 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   any page under `docs/` or `README.md` names that screen.
 - R163 rebuilt the front page around the two board choices: `README.md` now says
   why to pick the Hydra, four Micro 4 boards or your own outputs, and why to pick
-direct wiring, a Fly Tool-Lite CAN board or a USB carriage board. Each heater way
+direct wiring or a Fly Tool-Lite CAN board. Each heater way
   has one home under `board-sets/`: the new `pulsar3d-hydra/README.md` and the
   existing `mellow-micro4-x4/README.md`, and `wiring/README.md` is now
-  heater-independent. The nine-combination table has one copy (the front page),
-  and `docs/start.md` links to it; `docs/testers.md` keeps its layout table and
-  links to the two board pages. Docs and tests only; no setting changed and no tag
-  moved.
+  heater-independent. The combination table has one copy (the front page), and
+  `docs/start.md` links to it; `docs/testers.md` keeps its layout table and links
+  to the two board pages.
+- R164 made every heater board a USB device and left the Fly Tool-Lite CAN as the
+  only CAN board: the Hydra and the four Micro 4 boards write one `serial:` path
+  each, `--interface`, `--heater-bus` and `--hydra-bus` are gone, `--build` is a
+  (direct) or b (Tool-Lite), and there are six combinations. `mcu/` holds
+  `toolhead-can.cfg.example` and `direct.cfg.example`; `canbus.cfg.example`,
+  `usb.cfg.example` and `mixed.cfg.example` are deleted. Every page, the harness
+  scripts, the issue form and the front page were read for the old model. No
+  setting changed and no tag moved.
 - R162 fixed the documentation after a whole-package gap review: `docs/testers.md` now defines the
   eight milestones the report form asks for (with the step mapping), the report form asks which
   heater board and makes the Hydra revision optional, `README.md` Install points at the release zip
@@ -69,11 +76,10 @@ direct wiring, a Fly Tool-Lite CAN board or a USB carriage board. Each heater wa
   label on the build sheet only; `--kinematics`/`--dock-style`/`--xy-drive` cover custom builds;
   every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`.
 - Three answers heat the eight hotends: your own outputs, one Hydra, or four Micro 4. Every page
-  lists them; Hydra is the worked example, not a requirement. `docs/start.md` now has one nine-row
-  table of heater x carriage combinations, each with its flags and page (R150). The four Micro 4 boards reach the host
-  on one CAN chain (default) or, with `--heater-bus usb`, as four `serial:` paths through one
-  hub (R146; R147 removed the powered-hub requirement, R148 says 1 m cables are well inside the 5 m
-  USB limit); the four rear ID blanks fill with `--pin`.
+  lists them; Hydra is the worked example, not a requirement. Each board reaches the host as one
+  `serial:` path, and four Micro 4 boards share one USB 2.0 hub (R146; R147 removed the powered-hub
+  requirement, R148 says 1 m cables are well inside the 5 m USB limit; R164 made USB the only form).
+  The four rear ID blanks fill with `--pin`.
 - The install folder is a choice (R135, R136): `--folder NAME` on `configure.py`,
   `convert_config.py`, `inspect_config.py` and `check_conflicts.py`, default `toolchanger`. The
   builder takes the name the intake recorded in `machine.json` unless a flag states one, and writes
@@ -90,12 +96,12 @@ direct wiring, a Fly Tool-Lite CAN board or a USB carriage board. Each heater wa
   fails the suite if a remote `uses:` line names a tag - in any workflow or `action.yml` in the tree.
 - The gate builds Klipper at `e6c3e65` (2026-11-27), fetched by SHA. `klipper-drift.yml` runs the
   same gate against master every Monday and keeps one tracking issue open while it fails.
-- 193 unit tests pass, seventeen of them in `Virtual Testing/tests/test_docs.py`, which fails if a page
-  stops naming a heater or carriage choice, if a link breaks, if the front page stops saying why to
-  pick each board, or if the flag table and `--help` disagree (R154, R163).
+- 192 unit tests pass, seventeen of them in `Virtual Testing/tests/test_docs.py`, which fails if a
+  page stops naming a heater or carriage choice, if a link breaks, if the front page stops saying why
+  to pick each board, or if the flag table and `--help` disagree (R154, R163, R164).
 - The R163 pushes ran green on 2026-12-14, one job `test-klippy` each: `3d66489`
   (run 49423795574), `d045bac` (49424136732) and `eeb7a45` (49424631428), the last
-  including the Micro 4 USB build and its virtual check. The 193 tests also pass in
+  including the Micro 4 USB build and its virtual check. The 192 tests also pass in
   this checkout.
 - The push of `57ba3a0` (R162) ran green on 2026-12-14 (run 49418697022), with 190
   tests at the time.

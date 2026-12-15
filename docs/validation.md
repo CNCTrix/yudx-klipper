@@ -18,9 +18,11 @@ Values in backticks are the shipped defaults from `toolchanger/00_config.cfg` an
 - A stopwatch or phone, a thin piece of paper for the nozzle-Z check, and a
   marker for the offset check.
 - About two hours for stages 1-5, plus an optional endurance run.
-- Only for four Micro 4 boards on USB instead of CAN: a 4-port USB 2.0 hub and
-  one USB-A to USB-C data cable per board. The hub needs no 5 V supply; step 1.1b
-  says why.
+- For the four-board set: a 4-port USB 2.0 hub and one USB-A to USB-C data
+  cable per board. The hub needs no 5 V supply; step 1.1b says why.
+- Only with a Fly Tool-Lite on the carriage: a USB-to-CAN adapter (BTT U2C or
+  Mellow FLY-UTOC-1), or the mainboard's own CAN port, and 120 Ω at each end of
+  that one link.
 
 ## Stage 0 - Before power
 
@@ -28,37 +30,35 @@ No commands, meter and eyes only.
 
 | Check | Expected |
 |---|---|
-| CAN bus, power off, between CANH and CANL | ~60 Ω (two 120 Ω terminators in parallel) |
+| Every heater board | one USB cable to the host or hub, and its own fused 24 V branch |
+| Fly Tool-Lite only: CAN link, power off, between CANH and CANL | ~60 Ω (two 120 Ω terminators in parallel) |
 | 24 V at the Hydra screw terminal | 24 V ± 5 %, no sag when the bed heats |
 | 5 V rail loaded | under 5 A total; eight dock fans plus one lit LED is roughly 1.5 A |
 | Thermistor plugs | seated on all eight, no pinched wires at the docks |
 | Dock leakage blockers | fitted, not fouling the nozzle path |
 | Heater fuses | 5 A time-delay on the heater circuit, not bypassed |
-| USB rear build, power off | four data cables seated in the hub and the host, each board also on its own 24 V branch, none run from a USB port |
+| Four-board set, power off | four data cables seated in the hub and the host, each board also on its own 24 V branch, none run from a USB port |
 
 ## Stage 1 - Identity and cold readings
 
-**1.1 CAN discovery.** With one board connected at a time:
-
-```bash
-~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
-```
-
-Expected: one UUID per board, matching `00_config.cfg`. Record both. A board that
-answers with a different UUID is the most common cause of "Unable to connect".
-
-**1.1b Four Micro 4 boards on USB instead of CAN.** Skip 1.1; this replaces it.
-The four rear boards carry `serial:` paths, not UUIDs.
+**1.1 USB IDs.** Every heater board is a USB device. With one board connected at
+a time:
 
 ```bash
 ls -l /dev/serial/by-id/
 ```
 
-Expected: four entries like `usb-Klipper_rp2040_<serial>-if00`, one per board,
-matching the four `serial:` lines in `00_config.cfg`. With one board disconnected
-(power off first, as Mellow asks) exactly that entry goes away, and it returns on
-the same path. Record the four paths, the hub model, and whether the hub has a
-supply of its own.
+Expected: one entry per board, matching the `serial:` line that board has in
+`00_config.cfg` - `usb-Klipper_stm32f446xx_...-if00` for a Hydra,
+`usb-Klipper_rp2040_...-if00` for a Micro 4 or one of your own boards. Record
+each one next to its board name. An entry that moved is the most common cause of
+"Unable to connect".
+
+**1.1b Four Micro 4 boards through one hub.** All four stay plugged in and the
+list above shows four paths. With one board disconnected (power off first, as
+Mellow asks) exactly that entry goes away, and it returns on the same path.
+Record the four paths, the hub model, and whether the hub has a supply of its
+own.
 
 The hub does not need one: each board runs from its 24 V input, and the board's
 own 5 V and 3.3 V regulators run the RP2040 and its USB transceiver, so the port
@@ -68,6 +68,17 @@ K-Hub V1.0 also works. Record which you used.
 Never write `/dev/ttyACM0`: that number changes when a board is plugged in,
 removed or reflashed. Then do 1.2 and 1.3, and run 2.1 and 2.2 on one tool from
 each board, so every board's heater output is proved.
+
+**1.1c The Fly Tool-Lite CAN link.** This is the only CAN device in the package,
+so it is the only link that needs an adapter or a CAN port. With the link up at
+1,000,000 baud and only that board powered:
+
+```bash
+~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
+```
+
+Expected: one UUID, matching `__TOOLHEAD_CAN_UUID__` in `00_config.cfg`. Record
+it. Skip this step when the carriage is wired straight to the mainboard.
 
 **1.2 Boot.** Restart Klipper.
 
@@ -322,9 +333,8 @@ Use the [hardware validation
 form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml)
 and give the step number of every result, plus the milestone you reached (the
 mapping is on [For testers](testers.md#the-twelve-steps)). It asks for the
-machine, the boards and
-their bus, the host and Klipper version, the cartridge ratings, the build and the
-values you changed.
+machine, the heater boards, the carriage (nothing, or a Fly Tool-Lite), the host
+and Klipper version, the cartridge ratings, the build and the values you changed.
 
 - **Results:** `Step | Expected (this runbook) | Actual | PASS or FAIL`, starting
   `2.1 | ~200 C, settles +/-2 C` and `2.4 | <= 5 A, max 2 ramping`.

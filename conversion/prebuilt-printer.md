@@ -74,8 +74,9 @@ should report no clashes.
 
 1. Copy `toolchanger/` next to `printer.cfg`.
 2. Add `[include toolchanger/*.cfg]`.
-3. In `00_config.cfg` keep `[mcu Hydra]`; add `[mcu toolhead]` only if the
-   Tool-Lite is fitted. There is no `extra_mcu` in the result.
+3. In `00_config.cfg` keep `[mcu Hydra]` and give it the Hydra's USB path; keep
+   `[mcu toolhead]` only if the Tool-Lite is fitted, and give it the Tool-Lite's
+   CAN UUID. There is no `extra_mcu` in the result.
 4. Fill the placeholders, then set docks, offsets, wipers and park positions.
 
 ## 5. Final MCU map

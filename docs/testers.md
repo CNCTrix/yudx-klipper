@@ -7,7 +7,9 @@ checking it. Follow it in order. If a name is new to you, the
 The build it installs is `v0.1.5-test`. That zip is fixed for the test window, so
 clarifications appear on this page, not in the download. It carries the repaired
 pages: every heater and carriage combination, the four Micro 4 boards on USB, and
-any USB 2.0 hub. The settings are the same as in `v0.1.4-test`. `v0.1.4-test`
+any USB 2.0 hub. The firmware is USB on every heater board, and CAN is used only
+by the Fly Tool-Lite on the carriage. The settings are the same as in
+`v0.1.4-test`. `v0.1.4-test`
 back to `v0.1.0-test` stay where they are.
 
 ## What you need
@@ -62,11 +64,11 @@ hand; [the converter](../Printer%20Config%20Converter/README.md) does it for you
 Two choices decide which page steps 2, 3 and 7 follow: what heats the hotends,
 and what sits on the carriage. Find your row, then do the steps in order.
 
-| Heater board | Nothing on the carriage | A CAN board | A USB board |
-|---|---|---|---|
-| **your own outputs** | `--heater-board own --toolhead-board none` | `--heater-board own --toolhead-board can` | `--heater-board own --toolhead-board usb` |
-| **one Pulsar3D Hydra** (shipped) | `--build a` | `--build b`, or `--build c` with the Hydra on USB | `--build d` |
-| **four Micro 4 boards** | `--heater-board micro4 --toolhead-board none` | `--heater-board micro4 --toolhead-board can` | `--heater-board micro4 --toolhead-board usb` |
+| Heater board (all on USB) | Nothing on the carriage | Fly Tool-Lite CAN |
+|---|---|---|
+| **your own outputs** | `--heater-board own --toolhead-board none` | `--heater-board own --toolhead-board tool-lite` |
+| **one Pulsar3D Hydra** (shipped) | `--build a` | `--build b` |
+| **four Micro 4 boards** | `--heater-board micro4 --toolhead-board none` | `--heater-board micro4 --toolhead-board tool-lite` |
 
 Where each one is written down: [the Hydra](../board-sets/pulsar3d-hydra/README.md),
 [the four Micro 4 boards](../board-sets/mellow-micro4-x4/README.md), [your own
@@ -80,10 +82,13 @@ steps do not change. Pass your layout to `configure.py`, so it writes the right
 each tool's heater, thermistor and dock fan; `--heater-board own` writes nothing
 and stops at `mcu/`.
 
+Every heater board is a USB device. Only the carriage board uses CAN, and only
+when you fit the Fly Tool-Lite: it reaches the host through a USB-to-CAN adapter
+(BTT U2C or Mellow FLY-UTOC-1) or through the mainboard's own CAN port.
+
 On the four-board set:
 
-- **CAN or USB.** CAN is one chain and one adapter, the default. Add
-  `--heater-bus usb` for four `/dev/serial/by-id/` paths, named `HOTEND_1_2` to
+- **USB only.** Four `/dev/serial/by-id/` paths, named `HOTEND_1_2` to
   `HOTEND_7_8`, through one USB 2.0 hub. Each board runs from its 24 V input, so
   the port carries data only, and cables of about 1 m are far inside the 5 m
   limit.
@@ -134,22 +139,25 @@ after a flash it is yours.
 
 ### 2. Wire it, with the power off
 
-[Wiring and power](../wiring/README.md) has the three schemes: stock direct
-wiring, a CAN board on the carriage (the Tool-Lite with a UTOC-1 in this kit),
-and USB and power with no CAN. Before any power goes on:
+[Wiring and power](../wiring/README.md) has the two schemes: direct wiring with
+nothing on the carriage, and the Fly Tool-Lite CAN with a U2C or UTOC-1 adapter.
+Before any power goes on:
 
 - every 24 V branch is fused, and every heater board's fuse is fitted and not
   bypassed;
 - there is one ground reference, not two — a ground loop causes faults that look
   like firmware bugs;
-- with CAN, the meter reads about 60 Ω across CAN_H and CAN_L with everything
-  off: two 120 Ω terminators. ~120 Ω means one is missing, ~40 Ω means a third.
-  Thirty seconds, and it rules out the most common connection problem.
+- every heater board has its USB cable, and the hub is near the boards with one
+  cable each to the host; the port carries data only, because each board runs
+  from its own 24 V branch;
+- **with a Fly Tool-Lite,** the meter reads about 60 Ω across CAN_H and CAN_L of
+  that one link with everything off: two 120 Ω terminators. ~120 Ω means one is
+  missing, ~40 Ω means a third. Thirty seconds, and it rules out the most common
+  connection problem. No other link in this package uses CAN.
 - **four Micro 4 boards:** one 24 V branch and one 5 A fuse per board, 24 V dock
-  fans, and the CAN pair on each board's two-pin `L`/`H` terminal. On USB, the hub
-  sits near the boards with one data cable per board. [The board
+  fans, and one USB cable each. [The board
   set](../board-sets/mellow-micro4-x4/README.md#before-you-power-it-on) has the
-  order and the jumper rule.
+  order.
 
 ### 3. Flash the boards, then write down their IDs
 
@@ -157,9 +165,10 @@ Set the host up first: [Host setup](host-setup.md) fetches `flashtool.py` and
 brings `can0` up at 1 000 000 bit/s. Every scan and flash command needs it. Your
 boards arrive with Katapult already on them, so nothing on that page builds it.
 
-This is the long terminal step. Choose the connection — CAN, USB, mixed or direct
-— in [MCU options](../mcu/README.md), because the firmware build fixes it, not
-the settings file. One build per board. There is no button for any of this: if
+This is the long terminal step. Every heater board takes **USB** firmware; the
+Fly Tool-Lite takes **CAN** firmware. [MCU options](../mcu/README.md) shows the
+two `[mcu]` arrangements, because the firmware build fixes the interface, not the
+settings file. One build per board. There is no button for any of this: if
 you have never opened a terminal, ask whoever gave you this package to sit with
 you for steps 2 and 3 — about twenty minutes, and the rest is clicking. A board
 already flashed for your connection needs no new flash.
@@ -167,26 +176,26 @@ already flashed for your connection needs no new flash.
 Then, with one board plugged in at a time, read its ID:
 
 ```bash
-# CAN
-~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
-
-# USB
+# USB: the Hydra, every Micro 4, and your own heater boards
 ls /dev/serial/by-id/
+
+# CAN: the Fly Tool-Lite only
+~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
 ```
 
 Write down which ID belongs to which board — the two are otherwise
 indistinguishable. Copy the full USB path rather than `/dev/ttyUSB0`, which
 changes between reboots.
 
-- **One Hydra, or one carriage board:** plug in one board, scan, write the ID
-  down, then do the next one.
-- **Four Micro 4 boards on CAN:** build the chain one board at a time and scan
-  after each, so the new UUID is the board you just added. The board set page has
-  the order and the 120 Ω jumper rule for it.
-- **Four Micro 4 boards on USB:** leave all four on the hub and run
+- **One Hydra:** plug it in, read its path, write it down. Unplug it before the
+  next board.
+- **Four Micro 4 boards:** leave all four on the hub and run
   `ls /dev/serial/by-id/`. You get four `usb-Klipper_rp2040_...-if00` paths;
   unplug one board and check that exactly one line goes away. Write each path
   next to its board: `HOTEND_1_2`, `HOTEND_3_4`, `HOTEND_5_6`, `HOTEND_7_8`.
+- **The Fly Tool-Lite:** bring the CAN link up first, then scan with only that
+  board powered. It answers as `Katapult`/`CanBoot` with one UUID. Write it next
+  to `toolhead`, and flash it over the same link.
 
 A board that stops answering later is covered by [Recovery](recovery.md).
 
@@ -245,9 +254,8 @@ Three things look like blanks and are not:
 
 `configure.py --pin` fills them for you and tells you when none are left. For the
 four-board set, `--heater-board micro4` writes the four `[mcu]` blocks and names
-their blanks: `--pin HOTEND_1_2_CAN_UUID=<uuid>` on CAN, or
-`--pin HOTEND_1_2_USB_ID=/dev/serial/by-id/...` on USB, and the same for the other
-three boards. When every real blank is filled, click **Restart Klipper** (circular
+their blanks: `--pin HOTEND_1_2_USB_ID=/dev/serial/by-id/...`, and the same for
+the other three boards. The Tool-Lite's blank is its CAN UUID. When every real blank is filled, click **Restart Klipper** (circular
 arrow, top right) and it should come up ready.
 
 ### 8. Find where the docks are
@@ -333,7 +341,8 @@ it wrong.
 
 That is the one-Hydra build, where eight heaters share one fuse. On the four-board
 set each board has its own 5 A fuse for two heaters, so no fuse sees more than
-about 96 W.
+about 96 W. Every heater board is on USB in both cases, so a clip round the live
+feed measures the heaters, not a CAN cable.
 
 ### 12. Report back
 

@@ -1,32 +1,18 @@
 # =====================================================================
-#  Direct umbilical — no toolhead board MCU.
+#  OPTION B — the Hydra on USB, with nothing on the carriage
 #
-#  The shared extruder stepper, both toolhead fans and the Z probe are wired
-#  straight to the printer mainboard through a multi-conductor umbilical. The
-#  rear board stays on CAN or USB as usual. This option DELETES the
-#  [mcu toolhead] section instead of replacing it: the mainboard MCU in
-#  printer.cfg owns those pins.
+#  Copy this block into toolchanger/00_config.cfg, replacing the two
+#  blocks there. Delete [mcu toolhead]: the shared extruder stepper, both
+#  toolhead fans and the Z probe wire straight to the printer mainboard
+#  through the umbilical, so their pins carry no MCU prefix.
 #
-#  What changes in the active config:
-#    - DELETE the whole "[mcu toolhead]" block from
-#      toolchanger/00_config.cfg (its canbus_uuid or serial line).
-#    - Replace every "toolhead:__..._PIN__" with the mainboard pin
-#      name, e.g. "toolhead:__E_STEP_PIN__" becomes the mainboard's
-#      actual step pin.
-#    - tool_0.cfg's [extruder] step/dir/enable pins and its optional
-#      [tmc2209 extruder] UART move to mainboard pins as well.
-#    - All other files are unchanged.
+#  This is the stock YUDX wiring. It needs no CAN adapter and no carriage
+#  board: the only CAN device this package supports is the Mellow Fly
+#  Tool-Lite CAN, and this copy has none.
 #
-#  Umbilical conductor budget (shielded drag-chain cable recommended):
-#    - Extruder stepper: 4 wires (A+/A-/B+/B-)
-#    - Part cooling fan: 2 wires
-#    - Hotend (heatsink) fan: 2 wires
-#    - Z probe / endstop (Omron D2F-01): 2-3 wires (signal, GND, opt. V)
-#    - Optional toolhead LEDs / sensors: as needed
-#    - Shield drain wire, grounded at the mainboard end only
-#
-#  Against a toolhead board: no board to buy, flash or mount, and fewer MCU
-#  UUIDs and serial paths to manage. In return the drag chain carries a stiff
-#  multi-conductor cable with stepper EMI, and more conductors and crimps than
-#  a 4-wire CAN bus.
+#  Hydra firmware: STM32F446, no bootloader, 8 MHz crystal, communication
+#  interface USB (PA11/PA12). Find the path with ls /dev/serial/by-id/.
 # =====================================================================
+
+[mcu Hydra]
+serial: /dev/serial/by-id/__HYDRA_USB_ID__

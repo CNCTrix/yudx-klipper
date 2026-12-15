@@ -22,6 +22,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R164 | 2026-12-15 | this entry | Heater boards are USB only: the Hydra and the four Micro 4 boards lose every CAN form, and the Fly Tool-Lite CAN is the only CAN device left, reached through a U2C or UTOC-1 adapter or the mainboard's CAN port. `--interface`, `--heater-bus` and `--hydra-bus` go, the builds are A (direct) and B (Tool-Lite), and the six combinations replace the nine |
 | R163 | 2026-12-14 | this entry | Front page rebuilt around the two board choices: why the Hydra, four Micro 4 boards or your own heater outputs, and why direct wiring, a Fly Tool-Lite CAN board or a USB carriage board. Each heater way has one page under `board-sets/`, wiring is heater-independent, and the nine-combination table has one copy |
 | R162 | 2026-12-14 | `57ba3a0` | Documentation gaps from a whole-package review: the eight milestones, the report form's heater-board question, the release zip in the install steps, one hall-sensor statement and one enable instruction for the optional files |
 | R161 | 2026-12-14 | this entry | GuppyScreen is no longer offered: the display choice is KlipperScreen or HelixScreen, and no current page, test or link names GuppyScreen |
@@ -873,3 +874,58 @@ four pages, and a reader could not tell which page owned it.
 Verified: 193 unit tests pass (190 before), every link and anchor resolves.
 
 Not verified: no page was read in a browser, and nothing here ran on a printer.
+
+## R164 — Every heater board is USB, and the Fly Tool-Lite is the only CAN device (`configure.py`, `mcu/`, every page, 2026-12-15)
+
+The package offered four `[mcu]` arrangements and nine heater-and-carriage
+combinations, and most of them put a heater board on CAN. That is not what a
+builder needs: the heater boards do not move, so a USB cable reaches each one, and
+CAN earns its place only on the carriage, where four wires replace seven.
+
+- **The Hydra is a USB board.** `[mcu Hydra]` holds `serial:
+  /dev/serial/by-id/__HYDRA_USB_ID__`; its CAN form, the `PB8/PB9` firmware build
+  and `--hydra-bus` are gone. CI builds the STM32F446 dictionary with
+  `CONFIG_STM32_USB_PA11_PA12=y` for it.
+- **The four Micro 4 boards are USB boards.** `[mcu HOTEND_1_2]` …
+  `[mcu HOTEND_7_8]` hold `serial: __HOTEND_x_y_USB_ID__`, four paths through one
+  USB 2.0 hub. `--heater-bus` is gone; the USB form is the only form. Their
+  firmware is the USB build, and `prepare_virtual.py` reduces each block to
+  `serial: /dev/null`.
+- **The Fly Tool-Lite CAN is the only CAN device.** It stays exactly as it was:
+  1,000,000 baud, `canbus_query.py can0`, 120 Ω at the two ends of that one link,
+  reached through a BTT U2C, a Mellow FLY-UTOC-1, or the mainboard's own CAN port.
+  `--toolhead-board none|tool-lite` is the whole choice; `can`, `flylite` and
+  `fly-lite` remain as old names for `tool-lite`.
+- **Two builds, not four.** `--build a` is direct wiring, `--build b` is the Fly
+  Tool-Lite. `--interface`, `--heater-bus` and `--hydra-bus` are removed, so the
+  command line has one answer per board. The six heater-by-carriage combinations
+  replace the nine.
+- **Your own boards follow the same rule.** `mcu/own-example.json` and the JSON
+  default name `<NAME>_USB_ID`, and a rear ID that is not a `/dev/serial/by-id/`
+  path is refused before anything is written.
+- **`mcu/` is two examples, not four.** `toolhead-can.cfg.example` (Hydra on USB,
+  Tool-Lite on CAN, the shipped copy) and `direct.cfg.example` (no carriage board)
+  replace `canbus.cfg.example`, `usb.cfg.example` and `mixed.cfg.example`, which
+  are deleted; `00_config.cfg` ships with the two shipped blocks active.
+- **Every page says the same thing.** The front page has two choices and six
+  combinations; `docs/start.md` has the two builds; `docs/testers.md` has the 3 × 2
+  layout table and the USB ID steps; `wiring/README.md` has two schemes instead of
+  three; both board pages, `docs/interfaces.md`, `docs/host-setup.md`,
+  `docs/parts.md`, `docs/verify.md`, `docs/recovery.md`, `docs/files.md`,
+  `docs/glossary.md`, `docs/hardware.md`, `docs/validation.md`, the conversion
+  pages, the converter page, `Virtual Testing/README.md` and the issue form were
+  read line by line for the old model.
+- **The harness follows.** `prepare_layouts.py` takes `--toolhead-board
+  {tool-lite,none}` and writes 20 matrix cases, `scenarios.py` writes 40 and states
+  15,360 for the full cross product, and `prepare.py` reduces a USB ID to
+  `/dev/null` like a CAN UUID before it.
+
+Verified: 192 unit tests pass in this checkout, including the link and anchor
+check on every page and the flag table against `--help`. The copies this run
+wrote were read: the Hydra copy has one `serial:` block and a `canbus_uuid:` only
+for the Tool-Lite, the Micro 4 copy has four `serial:` blocks, and the direct copy
+has no `[mcu toolhead]` and no `toolhead:` pin.
+
+Not verified: no hardware and no tester report, so nothing here was seen on a
+printer, and no tag moved. `v0.1.5-test` stays the build testers download; the new
+pages reach them on `main`, not in that zip.

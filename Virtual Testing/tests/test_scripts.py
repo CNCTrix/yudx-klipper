@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-HYDRA_ID = "0123456789ab"
+HYDRA_ID = "/dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00"
 TOOLHEAD_ID = "89abcdef0123"
 
 
@@ -362,7 +362,7 @@ class ConfigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "named"
             configure.main(["--out", str(out), "--printer", "my own frame",
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("printer: my own frame", sheet)
         self.assertIn("dock mount: frame_front_top", sheet)
@@ -380,7 +380,7 @@ class ConfigureTests(unittest.TestCase):
             configure.main(["--out", str(out), "--printer", "my_own_v2",
                             "--xy-drive", "awd", "--kinematics", "corexy",
                             "--dock-style", "gantry", "--size", "350x350x330",
-                            "--interface", "can", "--hydra", HYDRA_ID,
+                            "--toolhead-board", "tool-lite", "--hydra", HYDRA_ID,
                             "--toolhead", TOOLHEAD_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("printer: my_own_v2", sheet)
@@ -393,14 +393,14 @@ class ConfigureTests(unittest.TestCase):
             with contextlib.redirect_stderr(buffer):
                 configure.main(["--out", str(Path(tmp) / "x"), "--size", "200x200",
                                 "--pitch", "40", "--tools", "8", "--dock-x", "10",
-                                "--interface", "direct", "--hydra", HYDRA_ID])
+                                "--toolhead-board", "none", "--hydra", HYDRA_ID])
         self.assertIn("do not fit", buffer.getvalue())
 
     def test_the_folder_flag_names_the_install_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "build"
             configure.main(["--out", str(out), "--folder", "yudx",
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
             snippet = (out / "printer_snippet.txt").read_text(encoding="utf-8")
             no_cfg_snippet = not (out / "printer_snippet.cfg").exists()
@@ -420,7 +420,7 @@ class ConfigureTests(unittest.TestCase):
                 with self.assertRaises(SystemExit) as caught:
                     configure.main(["--out", str(Path(tmp) / "b"),
                                     "--folder", "../yudx",
-                                    "--interface", "direct", "--hydra", HYDRA_ID])
+                                    "--toolhead-board", "none", "--hydra", HYDRA_ID])
         self.assertEqual(caught.exception.code, 2)
         self.assertIn("--folder", buffer.getvalue())
 
@@ -428,7 +428,7 @@ class ConfigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
                 configure.main(["--out", str(Path(tmp) / "x"), "--size", "huge",
-                                "--interface", "direct", "--hydra", HYDRA_ID])
+                                "--toolhead-board", "none", "--hydra", HYDRA_ID])
         self.assertIn("--size", str(caught.exception))
 
     def test_every_motion_and_style_pair_is_reachable_from_flags(self):
@@ -436,7 +436,7 @@ class ConfigureTests(unittest.TestCase):
             for style, mount in configure.DOCK_STYLES.items():
                 with tempfile.TemporaryDirectory() as tmp:
                     out = Path(tmp) / (kinematics + style)
-                    configure.main(["--out", str(out), "--interface", "direct",
+                    configure.main(["--out", str(out), "--toolhead-board", "none",
                                     "--kinematics", kinematics,
                                     "--dock-style", style, "--hydra", HYDRA_ID])
                     config = (out / "00_config.cfg").read_text(encoding="utf-8")
@@ -457,7 +457,7 @@ class ConfigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "fixed"
             configure.main(["--out", str(out), "--dock-style", "fixed",
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
         self.assertIn("variable_dock_mount:              'fixed_gantry'", config)
 
@@ -466,7 +466,7 @@ class ConfigureTests(unittest.TestCase):
             out = Path(tmp) / "fixed"
             configure.main(["--out", str(out), "--dock-style", "fixed",
                             "--dock-mount", "frame_front_top",
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
         self.assertIn("variable_dock_mount:              'frame_front_top'", config)
 
@@ -474,7 +474,7 @@ class ConfigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "mine"
             configure.main(["--out", str(out), "--printer", "custom",
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
         self.assertIn("variable_dock_mount:              'frame_front_top'", config)
 
@@ -483,7 +483,7 @@ class ConfigureTests(unittest.TestCase):
             out = Path(tmp) / "build"
             configure.main(["--out", str(out), "--printer", "custom",
                             "--kinematics", "corexy", "--dock-style", "gantry",
-                            "--interface", "can", "--hydra", HYDRA_ID,
+                            "--toolhead-board", "tool-lite", "--hydra", HYDRA_ID,
                             "--toolhead", TOOLHEAD_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("kinematics: corexy", sheet)
@@ -505,7 +505,7 @@ class ConfigureTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp:
                 out = Path(tmp) / "mine"
                 configure.main(["--out", str(out), "--printer", "custom",
-                                "--interface", "direct", "--hydra", HYDRA_ID] + extra)
+                                "--toolhead-board", "none", "--hydra", HYDRA_ID] + extra)
                 config = (out / "00_config.cfg").read_text(encoding="utf-8")
             self.assertIn("variable_dock_mount:              '{}'".format(expected),
                           config, extra)
@@ -513,7 +513,7 @@ class ConfigureTests(unittest.TestCase):
     def test_unknown_pin_name_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
-                configure.main(["--out", str(Path(tmp) / "x"), "--interface", "direct",
+                configure.main(["--out", str(Path(tmp) / "x"), "--toolhead-board", "none",
                                 "--hydra", HYDRA_ID, "--pin", "PROBE_PNI=toolhead:gpio22"])
         message = str(caught.exception)
         self.assertIn("PROBE_PNI", message)
@@ -522,7 +522,7 @@ class ConfigureTests(unittest.TestCase):
     def test_pin_given_twice_with_two_values_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
-                configure.main(["--out", str(Path(tmp) / "x"), "--interface", "direct",
+                configure.main(["--out", str(Path(tmp) / "x"), "--toolhead-board", "none",
                                 "--hydra", HYDRA_ID, "--pin", "PROBE_PIN=a",
                                 "--pin", "PROBE_PIN=b"])
         self.assertIn("twice", str(caught.exception))
@@ -530,7 +530,7 @@ class ConfigureTests(unittest.TestCase):
     def test_empty_pin_value_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
-                configure.main(["--out", str(Path(tmp) / "x"), "--interface", "direct",
+                configure.main(["--out", str(Path(tmp) / "x"), "--toolhead-board", "none",
                                 "--hydra", HYDRA_ID, "--pin", "PROBE_PIN="])
         self.assertIn("has no value", str(caught.exception))
 
@@ -541,7 +541,7 @@ class ConfigureTests(unittest.TestCase):
             marker = out / "00_config.cfg"
             marker.write_text("filled in by hand", encoding="utf-8")
             with self.assertRaises(SystemExit):
-                configure.main(["--out", str(out), "--force", "--interface", "direct",
+                configure.main(["--out", str(out), "--force", "--toolhead-board", "none",
                                 "--hydra", HYDRA_ID, "--pin", "NOPE=x"])
             self.assertEqual(marker.read_text(encoding="utf-8"), "filled in by hand")
 
@@ -551,7 +551,7 @@ class ConfigureTests(unittest.TestCase):
             target.write_text("x", encoding="utf-8")
             with self.assertRaises(SystemExit) as caught:
                 configure.main(["--out", str(target), "--force",
-                                "--interface", "direct", "--hydra", HYDRA_ID])
+                                "--toolhead-board", "none", "--hydra", HYDRA_ID])
             self.assertTrue(target.exists())
         self.assertIn("needs a directory", str(caught.exception))
 
@@ -559,20 +559,20 @@ class ConfigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
                 configure.main(["--out", str(Path(tmp) / "x"), "--tools", "9",
-                                "--interface", "direct", "--hydra", HYDRA_ID])
+                                "--toolhead-board", "none", "--hydra", HYDRA_ID])
         self.assertIn("1..8", str(caught.exception))
 
     def test_pitch_must_be_positive(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
                 configure.main(["--out", str(Path(tmp) / "x"), "--pitch", "0",
-                                "--interface", "direct", "--hydra", HYDRA_ID])
+                                "--toolhead-board", "none", "--hydra", HYDRA_ID])
         self.assertIn("greater than 0", str(caught.exception))
 
     def test_flying_gantry_ignores_the_dock_height(self):
         base = "variable_dock_position_z:         None    # dock height\n"
         args = configure.argparse.Namespace(
-            interface="direct", hydra="abc", toolhead="", tools=8,
+            board="none", hydra="abc", toolhead="", tools=8,
             dock_x=10.0, dock_y=200.0, dock_z=195.0, pitch=40.0, pitch_y=0.0,
             dock_mount="flying_gantry")
         text = configure.apply_config(base, args)
@@ -583,7 +583,7 @@ class ConfigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "build"
             configure.main(["--out", str(out), "--tools", "4",
-                            "--dock-style", "gantry", "--interface", "direct",
+                            "--dock-style", "gantry", "--toolhead-board", "none",
                             "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("YUDX 4-tool changer", sheet)
@@ -673,64 +673,49 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("END_PRINT {rawparams}", text)
 
     def test_build_letters_choose_the_mcu_blocks(self):
+        # A is direct wiring: one block, the Hydra on USB. B adds the Tool-Lite
+        # on CAN, which is the only CAN block the package writes.
         cases = {
-            "a": (1, None, "canbus_uuid: " + HYDRA_ID),
-            "b": (2, "canbus_uuid: " + TOOLHEAD_ID, "canbus_uuid: " + HYDRA_ID),
-            "c": (2, "canbus_uuid: " + TOOLHEAD_ID, "serial: /dev/serial/by-id/usb-Hydra"),
-            "d": (2, "serial: /dev/serial/by-id/usb-Board", "serial: /dev/serial/by-id/usb-Hydra"),
+            "a": (1, None),
+            "b": (2, "canbus_uuid: " + TOOLHEAD_ID),
         }
-        for letter, (count, toolhead_line, hydra_line) in cases.items():
+        for letter, (count, toolhead_line) in cases.items():
             argv = ["--build", letter, "--hydra", HYDRA_ID]
             if letter == "b":
                 argv += ["--toolhead", TOOLHEAD_ID]
-            if letter in ("c", "d"):
-                argv = ["--build", letter,
-                        "--hydra", "/dev/serial/by-id/usb-Hydra-if00"]
-            if letter == "c":
-                argv += ["--toolhead", TOOLHEAD_ID]
-            if letter == "d":
-                argv += ["--toolhead", "/dev/serial/by-id/usb-Board-if00"]
             with tempfile.TemporaryDirectory() as tmp:
                 out = Path(tmp) / "build"
                 configure.main(["--out", str(out)] + argv)
                 config = (out / "00_config.cfg").read_text(encoding="utf-8")
             self.assertEqual(len(re.findall(r"(?m)^\[mcu", config)), count, letter)
-            self.assertIn(hydra_line, config, letter)
+            self.assertIn("serial: " + HYDRA_ID, config, letter)
+            self.assertNotIn("canbus_uuid: " + HYDRA_ID, config, letter)
             if toolhead_line:
                 self.assertIn(toolhead_line, config, letter)
 
-    def test_board_and_bus_cover_the_combinations_left_out(self):
+    def test_a_usb_board_and_a_can_hydra_are_gone(self):
+        # The two answers the old builds used to leave out are not offered: a
+        # heater board has no CAN form, and the only carriage board is the
+        # Tool-Lite, which has no USB form.
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "no-board-usb"
-            configure.main(["--out", str(out), "--toolhead-board", "none",
-                            "--hydra-bus", "usb",
-                            "--hydra", "/dev/serial/by-id/usb-Hydra-if00"])
-            config = (out / "00_config.cfg").read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r"(?m)^\[mcu", config)), 1)
-        self.assertIsNone(re.search(r"(?m)^\[mcu toolhead\]", config))
-        self.assertIn("serial: /dev/serial/by-id/usb-Hydra-if00", config)
-
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "usb-board-can"
-            # A USB board stays on USB whatever the Hydra uses, so it is
-            # asked for a /dev/serial/by-id path, not a CAN UUID.
-            configure.main(["--out", str(out), "--toolhead-board", "usb",
-                            "--hydra-bus", "can", "--hydra", HYDRA_ID,
-                            "--toolhead", "/dev/serial/by-id/usb-Board-if00"])
-            config = (out / "00_config.cfg").read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r"(?m)^\[mcu", config)), 2)
-        self.assertIn("canbus_uuid: " + HYDRA_ID, config)
-        self.assertIn("serial: /dev/serial/by-id/usb-Board-if00", config)
+            with self.assertRaises(SystemExit):
+                configure.main(["--out", str(Path(tmp) / "x"),
+                                "--toolhead-board", "usb",
+                                "--hydra", HYDRA_ID])
+            with self.assertRaises(SystemExit):
+                configure.main(["--out", str(Path(tmp) / "y"),
+                                "--hydra-bus", "can", "--hydra", HYDRA_ID])
 
     def test_an_id_in_the_wrong_form_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit) as caught:
-                configure.main(["--out", str(Path(tmp) / "one"), "--build", "c",
-                                "--hydra", HYDRA_ID])
+                configure.main(["--out", str(Path(tmp) / "one"), "--build", "b",
+                                "--hydra", "0123456789ab"])
             self.assertIn("/dev/serial/by-id/", str(caught.exception))
             with self.assertRaises(SystemExit) as caught:
-                configure.main(["--out", str(Path(tmp) / "two"), "--build", "a",
-                                "--hydra", "/dev/serial/by-id/usb-Hydra-if00"])
+                configure.main(["--out", str(Path(tmp) / "two"), "--build", "b",
+                                "--hydra", HYDRA_ID,
+                                "--toolhead", "/dev/serial/by-id/usb-Board-if00"])
             self.assertIn("CAN UUID", str(caught.exception))
 
     def test_the_wizard_keeps_the_flags_as_defaults(self):
@@ -756,7 +741,7 @@ class ConfigureTests(unittest.TestCase):
 
     def test_wizard_asks_and_applies_the_answers(self):
         answers = ["monolith", "awd", "350x350", "fixed", "leave blank",
-                   "c", "/dev/serial/by-id/usb-Hydra-if00", TOOLHEAD_ID]
+                   "b", "/dev/serial/by-id/usb-Hydra-if00", TOOLHEAD_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "wizard"
@@ -771,29 +756,22 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("variable_dock_mount:              'fixed_gantry'", config)
         self.assertIn("serial: /dev/serial/by-id/usb-Hydra-if00", config)
         self.assertIn("canbus_uuid: " + TOOLHEAD_ID, config)
-        self.assertIn("C - CAN carriage board, Hydra on USB", sheet)
+        self.assertIn("B - Fly Tool-Lite CAN on the carriage", sheet)
         self.assertIn("XY drive: AWD (4 motors)", sheet)
 
     def test_an_id_blank_names_the_bus_its_board_is_on(self):
-        """A USB Hydra needs a path: build C must not ask it for a CAN UUID."""
-        expected = {
-            "b": ("__HYDRA_CAN_UUID__", "__TOOLHEAD_CAN_UUID__"),
-            "c": ("__HYDRA_USB_ID__", "__TOOLHEAD_CAN_UUID__"),
-            "d": ("__HYDRA_USB_ID__", "__TOOLHEAD_USB_ID__"),
-        }
-        known = {"__HYDRA_CAN_UUID__", "__HYDRA_USB_ID__",
-                 "__TOOLHEAD_CAN_UUID__", "__TOOLHEAD_USB_ID__"}
+        """The Hydra is on USB and asks for a path; the Tool-Lite asks for a UUID."""
         with tempfile.TemporaryDirectory() as tmp:
-            for build, wanted in expected.items():
-                out = Path(tmp) / build
-                configure.main(["--out", str(out), "--build", build])
-                config = (out / "00_config.cfg").read_text(encoding="utf-8")
-                sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
-                found = {name for name in known if name in config}
-                self.assertEqual(found, set(wanted), build)
-                self.assertNotIn("____", sheet, build)
-                if "__HYDRA_USB_ID__" in wanted:
-                    self.assertIn("the Hydra's USB device path", sheet, build)
+            out = Path(tmp) / "b"
+            configure.main(["--out", str(out), "--build", "b"])
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("__HYDRA_USB_ID__", config)
+        self.assertIn("__TOOLHEAD_CAN_UUID__", config)
+        self.assertNotIn("__HYDRA_CAN_UUID__", config)
+        self.assertNotIn("__TOOLHEAD_USB_ID__", config)
+        self.assertNotIn("____", sheet)
+        self.assertIn("the Hydra's USB device path", sheet)
 
     def test_the_wizard_fills_the_pins_from_your_mainboard(self):
         """A shape from flags and a board with a table: the pins come free."""
@@ -819,17 +797,19 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("PE5", config)
         self.assertEqual(fake.lines, [])
 
-    def test_list_builds_names_the_four(self):
+    def test_list_builds_names_the_two(self):
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
             self.assertEqual(configure.main(["--list-builds"]), 0)
         printed = buffer.getvalue()
-        for letter in "ABCD":
+        for letter in "AB":
             self.assertIn(letter, printed)
+        for letter in "CD":
+            self.assertNotIn(letter + "   toolhead", printed)
 
     def test_one_mcu_block_per_board(self):
         base = """[mcu Hydra]
-canbus_uuid: __HYDRA_CAN_UUID__
+serial: __HYDRA_USB_ID__
 
 [mcu toolhead]
 canbus_uuid: __TOOLHEAD_CAN_UUID__
@@ -838,7 +818,7 @@ canbus_uuid: __TOOLHEAD_CAN_UUID__
 filename: x
 """
         args = configure.argparse.Namespace(
-            interface="can", hydra="h1", toolhead="t1", tools=8,
+            board="tool-lite", hydra="h1", toolhead="t1", tools=8,
             dock_x=10.0, dock_y=200.0, pitch=40.0, pitch_y=0.0)
         text = configure.apply_config(base, args)
         self.assertEqual(text.count("[mcu Hydra]"), 1)
@@ -931,9 +911,9 @@ filename: x
         self.assertIsNone(configure.part_fan_note(
             configure.argparse.Namespace(board="tool-lite", part_fans=1)))
 
-    def test_direct_interface_writes_no_toolhead_block(self):
+    def test_direct_wiring_writes_no_toolhead_block(self):
         base = """[mcu Hydra]
-canbus_uuid: __HYDRA_CAN_UUID__
+serial: __HYDRA_USB_ID__
 
 [mcu toolhead]
 canbus_uuid: __TOOLHEAD_CAN_UUID__
@@ -942,37 +922,36 @@ canbus_uuid: __TOOLHEAD_CAN_UUID__
 filename: x
 """
         args = configure.argparse.Namespace(
-            interface="direct", hydra="abc123", toolhead="", tools=8,
+            board="none", hydra="abc123", toolhead="", tools=8,
             dock_x=10.0, dock_y=200.0, pitch=40.0, pitch_y=0.0)
         text = configure.apply_config(base, args)
         self.assertEqual(text.count("[mcu Hydra]"), 1)
         self.assertEqual(text.count("[mcu toolhead]"), 0)
 
-    def test_mcu_block_per_interface(self):
+    def test_the_two_blocks_carry_their_own_bus(self):
         base = (
-            "[mcu Hydra]\ncanbus_uuid: __HYDRA_CAN_UUID__\n"
-            "# restart_method: command\n\n"
+            "[mcu Hydra]\nserial: __HYDRA_USB_ID__\n\n"
             "[mcu toolhead]\ncanbus_uuid: __TOOLHEAD_CAN_UUID__\n\n"
             "[save_variables]\nfilename: x\n"
         )
         args = configure.argparse.Namespace(
-            interface="usb", hydra="/dev/serial/by-id/hydra",
-            toolhead="/dev/serial/by-id/head", tools=8,
+            board="tool-lite", hydra="/dev/serial/by-id/hydra",
+            toolhead="abc123def456", tools=8,
             dock_x=10.0, dock_y=200.0, pitch=40.0, pitch_y=0.0)
         text = configure.apply_config(base, args)
         self.assertIn("serial: /dev/serial/by-id/hydra", text)
-        self.assertIn("serial: /dev/serial/by-id/head", text)
-        self.assertNotIn("__HYDRA_CAN_UUID__", text)
+        self.assertIn("canbus_uuid: abc123def456", text)
+        self.assertNotIn("__HYDRA_USB_ID__", text)
         self.assertIn("[save_variables]", text)
 
-    def test_direct_interface_drops_the_toolhead_mcu(self):
-        base = "[mcu Hydra]\ncanbus_uuid: __HYDRA_CAN_UUID__\n\n[mcu toolhead]\ncanbus_uuid: __TOOLHEAD_CAN_UUID__\n\n[save_variables]\nfilename: x\n"
+    def test_direct_wiring_drops_the_toolhead_mcu(self):
+        base = "[mcu Hydra]\nserial: __HYDRA_USB_ID__\n\n[mcu toolhead]\ncanbus_uuid: __TOOLHEAD_CAN_UUID__\n\n[save_variables]\nfilename: x\n"
         args = configure.argparse.Namespace(
-            interface="direct", hydra="abc123",
+            board="none", hydra="/dev/serial/by-id/hydra",
             toolhead="", tools=8,
             dock_x=10.0, dock_y=200.0, pitch=40.0, pitch_y=0.0)
         text = configure.apply_config(base, args)
-        self.assertIn("canbus_uuid: abc123", text)
+        self.assertIn("serial: /dev/serial/by-id/hydra", text)
         self.assertNotIn("[mcu toolhead]", text)
 
     def test_tool_count_and_dock_row(self):
@@ -984,7 +963,7 @@ filename: x
             "variable_dock_position_z:         None    # dock height\n"
         )
         args = configure.argparse.Namespace(
-            interface="can", hydra="h", toolhead="t", tools=4,
+            board="tool-lite", hydra="h", toolhead="t", tools=4,
             dock_x=12.5, dock_y=210.0, dock_z=195.0, pitch=35.0, pitch_y=1.0)
         text = configure.apply_config(base, args)
         self.assertIn("variable_tool_count:              4", text)
@@ -995,7 +974,7 @@ filename: x
     def test_dock_mount_is_written(self):
         base = "variable_dock_mount:              'frame_front_top'   # where\n"
         args = configure.argparse.Namespace(
-            interface="direct", hydra="abc123", toolhead="", tools=8,
+            board="none", hydra="abc123", toolhead="", tools=8,
             dock_x=10.0, dock_y=200.0, pitch=40.0, pitch_y=0.0,
             dock_mount="flying_gantry")
         text = configure.apply_config(base, args)
@@ -1005,12 +984,12 @@ filename: x
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "install"
             code = configure.main([
-                "--out", str(out), "--interface", "direct", "--hydra", HYDRA_ID,
+                "--out", str(out), "--toolhead-board", "none", "--hydra", HYDRA_ID,
                 "--tools", "8", "--dock-x", "10", "--dock-y", "200",
             ])
             self.assertEqual(code, 2)  # pins still missing
             code = configure.main([
-                "--out", str(out), "--interface", "direct", "--hydra", HYDRA_ID,
+                "--out", str(out), "--toolhead-board", "none", "--hydra", HYDRA_ID,
                 "--force",
                 "--pin", "PROBE_PIN=toolhead:gpio22",
                 "--pin", "PART_FAN_PIN=toolhead:gpio13",
@@ -1483,7 +1462,7 @@ class FromConfigTests(unittest.TestCase):
             path = self.machine_json(tmp)
             out = Path(tmp) / "install"
             configure.main(["--out", str(out), "--from-config", str(path),
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("variable_dock_mount:              'fixed_gantry'", config)
@@ -1500,7 +1479,7 @@ class FromConfigTests(unittest.TestCase):
                              "section": "extruder", "text": "5"}})
             out = Path(tmp) / "install"
             configure.main(["--out", str(out), "--from-config", str(path),
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             config = (out / "tool_0.cfg").read_text(encoding="utf-8")
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertRegex(config, r"(?m)^min_temp: 0")
@@ -1515,7 +1494,7 @@ class FromConfigTests(unittest.TestCase):
             path = self.machine_json(tmp, folder="yudx")
             out = Path(tmp) / "install"
             configure.main(["--out", str(out), "--from-config", str(path),
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
             snippet = (out / "printer_snippet.txt").read_text(encoding="utf-8")
         self.assertIn("[include yudx/*.cfg]", sheet)
@@ -1527,7 +1506,7 @@ class FromConfigTests(unittest.TestCase):
             out = Path(tmp) / "install"
             configure.main(["--out", str(out), "--from-config", str(path),
                             "--folder", "mine",
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("[include mine/*.cfg]", sheet)
         self.assertNotIn("[include yudx/*.cfg]", sheet)
@@ -1537,7 +1516,7 @@ class FromConfigTests(unittest.TestCase):
             path = self.machine_json(tmp, folder="../escape")
             out = Path(tmp) / "install"
             configure.main(["--out", str(out), "--from-config", str(path),
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("[include toolchanger/*.cfg]", sheet)
 
@@ -1547,7 +1526,7 @@ class FromConfigTests(unittest.TestCase):
             out = Path(tmp) / "install"
             configure.main(["--out", str(out), "--from-config", str(path),
                             "--dock-mount", "frame_front_top",
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             config = (out / "00_config.cfg").read_text(encoding="utf-8")
         self.assertIn("variable_dock_mount:              'frame_front_top'", config)
 
@@ -1562,7 +1541,7 @@ class FromConfigTests(unittest.TestCase):
     def test_fewer_tools_do_not_bring_their_extruders(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "four"
-            configure.main(["--out", str(out), "--interface", "direct",
+            configure.main(["--out", str(out), "--toolhead-board", "none",
                             "--hydra", HYDRA_ID, "--tools", "4"])
             names = sorted(path.name for path in out.glob("tool_*.cfg"))
             self.assertEqual(names, ["tool_0.cfg", "tool_1.cfg", "tool_2.cfg",
@@ -1577,7 +1556,7 @@ class FromConfigTests(unittest.TestCase):
             path = self.machine_json(tmp, x_travel=200.0)
             out = Path(tmp) / "install"
             configure.main(["--out", str(out), "--from-config", str(path),
-                            "--interface", "direct", "--hydra", HYDRA_ID,
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID,
                             "--tools", "8", "--pitch", "40", "--dock-x", "10"])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("do not fit", sheet)
@@ -1589,7 +1568,7 @@ class FromConfigTests(unittest.TestCase):
             path = self.machine_json(tmp, x_travel=300.0, y_travel=200.0)
             out = Path(tmp) / "install"
             configure.main(["--out", str(out), "--from-config", str(path),
-                            "--interface", "direct", "--hydra", HYDRA_ID,
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID,
                             "--tools", "8", "--pitch", "10", "--pitch-y", "40"])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("Y: the row spans", sheet)
@@ -1638,7 +1617,7 @@ class FromConfigTests(unittest.TestCase):
             texts = "".join(path.read_text(encoding="utf-8")
                              for path in out.glob("*.cfg"))
         self.assertEqual(code, 0)
-        self.assertIn("interface: direct", sheet)
+        self.assertIn("carriage: none", sheet)
         self.assertIn("fit: inside this machine's X travel (350.0 mm)", sheet)
         self.assertNotIn("toolhead:", texts)
         self.assertIn("step_pin: PE2", texts)
@@ -1647,7 +1626,7 @@ class FromConfigTests(unittest.TestCase):
         self.assertNotIn("!!", texts)
 
     def test_the_spider_manifest_alone_decides_its_own_build(self):
-        # No --build, --interface or --dock-style: the manifest's own fields
+        # No --build, --toolhead-board or --dock-style: the manifest's own fields
         # (cable bundle, flying gantry) must drive the copy.
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "spider"
@@ -1660,7 +1639,7 @@ class FromConfigTests(unittest.TestCase):
                              for path in out.glob("*.cfg"))
         self.assertEqual(code, 2)  # 6 pins still to fill, by design
         self.assertIn("build: A", sheet)
-        self.assertIn("interface: direct", sheet)
+        self.assertIn("carriage: none", sheet)
         self.assertIn("dock mount: flying_gantry", sheet)
         self.assertNotIn("toolhead:", texts)
 
@@ -1688,7 +1667,7 @@ class FromConfigTests(unittest.TestCase):
             texts = "".join(path.read_text(encoding="utf-8")
                              for path in out.glob("*.cfg"))
         self.assertIn("build: A", sheet)
-        self.assertIn("interface: direct", sheet)
+        self.assertIn("carriage: none", sheet)
         self.assertNotIn("toolhead:", texts)
 
     def test_a_generator_manifest_build_area_reaches_the_sheet(self):
@@ -1713,12 +1692,12 @@ class FromConfigTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "spider"
             configure.main([
-                "--out", str(out), "--interface", "can",
+                "--out", str(out), "--toolhead-board", "tool-lite",
                 "--from-config",
                 str(ROOT / "Virtual Testing/examples/spider_ab_350/manifest.json"),
                 "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
-        self.assertIn("interface: can", sheet)
+        self.assertIn("carriage: tool-lite", sheet)
         self.assertIn("build: B", sheet)
 
     def test_a_marker_the_file_already_writes_is_not_doubled(self):
@@ -1781,7 +1760,7 @@ class FromConfigTests(unittest.TestCase):
                             "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("build: A", sheet)
-        self.assertIn("interface: direct", sheet)
+        self.assertIn("carriage: none", sheet)
         self.assertIn("wired straight to the mainboard", sheet)
 
     def test_a_donor_with_a_carriage_board_is_told_why_it_is_build_b(self):
@@ -1811,7 +1790,7 @@ class FromConfigTests(unittest.TestCase):
             self.assertIn(token, sheet)
         self.assertIn("what:", printed)
         self.assertIn("find:", printed)
-        self.assertIn("canbus_query.py", printed)
+        self.assertIn("serial/by-id", printed)
         self.assertIn("What each blank is, and how to find it", sheet)
 
     def test_the_sheet_says_how_to_settle_what_it_had_to_guess(self):
@@ -1894,7 +1873,7 @@ class FromConfigTests(unittest.TestCase):
             }), encoding="utf-8")
             out = Path(tmp) / "install"
             configure.main(["--out", str(out), "--from-config", str(manifest),
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("XY layout: AB and AWD take the same copy", sheet)
         self.assertIn("XY drive: awd (4 motors)", sheet)
@@ -1925,9 +1904,9 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("PROBE_PIN=PA1", sheet)
         self.assertNotIn("PROBE_PIN=PB7", sheet)
 
-    def test_a_can_toolhead_board_needs_no_brand_name(self):
-        # `can` is the same wiring as Mellow's board, so a builder with an EBB or
-        # an SB2209 does not have to name a Mellow board to get build B.
+    def test_the_old_can_name_means_the_tool_lite(self):
+        # `can` is the same wiring as Mellow's board, kept so old notes and old
+        # commands still build the one carriage board this package supports.
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "can"
             configure.main(["--out", str(out), "--toolhead-board", "can",
@@ -1935,7 +1914,7 @@ class FromConfigTests(unittest.TestCase):
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
             texts = "".join(item.read_text(encoding="utf-8")
                             for item in out.glob("*.cfg"))
-        self.assertIn("B - CAN carriage board, Hydra on CAN", sheet)
+        self.assertIn("B - Fly Tool-Lite CAN on the carriage", sheet)
         self.assertIn("toolhead:", texts)
 
     def test_tool_lite_is_the_one_name_for_the_carriage_board(self):
@@ -1981,7 +1960,7 @@ class FromConfigTests(unittest.TestCase):
             }), encoding="utf-8")
             out = Path(tmp) / "install"
             configure.main(["--out", str(out), "--from-config", str(manifest),
-                            "--interface", "direct", "--hydra", HYDRA_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("bundle manifest", sheet)
         self.assertIn("inside this machine's X travel (300.0 mm)", sheet)
@@ -1991,7 +1970,7 @@ class FromConfigTests(unittest.TestCase):
             path = self.machine_json(tmp, x_travel=300.0)
             out = Path(tmp) / "install"
             configure.main(["--out", str(out), "--from-config", str(path),
-                            "--interface", "direct", "--hydra", HYDRA_ID,
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID,
                             "--tools", "4", "--pitch", "40", "--dock-x", "10"])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("inside this machine's X travel (300.0 mm)", sheet)
@@ -2023,7 +2002,7 @@ class CarriedValuesTests(unittest.TestCase):
         path.write_text(json.dumps(data), encoding="utf-8")
         out = Path(tmp) / "install"
         configure.main(["--out", str(out), "--from-config", str(path),
-                        "--interface", "direct", "--hydra", HYDRA_ID] + list(extra))
+                        "--toolhead-board", "none", "--hydra", HYDRA_ID] + list(extra))
         return out
 
     def test_the_intake_says_what_happens_to_each_value(self):

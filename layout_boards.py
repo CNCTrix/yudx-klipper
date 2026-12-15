@@ -109,13 +109,11 @@ def layout_for(name):
     return LAYOUTS.get(name, LAYOUTS["hydra"])
 
 
-def toolhead_block(interface, toolhead):
-    """The carriage board's block, or nothing on direct wiring."""
-    if interface in ("can", "mixed"):
-        return "[mcu toolhead]\ncanbus_uuid: {}\n".format(toolhead)
-    if interface in ("usb", "split"):
-        return "[mcu toolhead]\nserial: {}\n".format(toolhead)
-    return ""
+def toolhead_block(board, toolhead):
+    """The Mellow Fly Tool-Lite's block, or nothing on direct wiring."""
+    if board == "none":
+        return ""
+    return "[mcu toolhead]\ncanbus_uuid: {}\n".format(toolhead)
 
 
 USB_NOTE = (
@@ -124,53 +122,56 @@ USB_NOTE = (
     "# on all four; only the path differs. Never write /dev/ttyACM0 here.\n"
 )
 
+# The header 00_config.cfg ships with, and what a rear-board copy says instead.
+SHARED_HEADER = (
+    "#  MCU interface: every heater board is a USB device, and the Mellow Fly\n"
+    "#  Tool-Lite CAN is the only CAN device here. The Tool-Lite reaches the\n"
+    "#  host through a USB-to-CAN adapter (U2C or UTOC-1) or the mainboard's\n"
+    "#  own CAN port. For direct wiring, delete [mcu toolhead]: the pins then\n"
+    "#  carry no prefix (build A / --toolhead-board none).\n"
+)
+REAR_HEADER = (
+    "#  MCU interface: the rear heater boards are on USB, one path each,\n"
+    "#  through one hub (data only: each board runs from its 24 V input).\n"
+    "#  The Mellow Fly Tool-Lite CAN is the only CAN device here, reached\n"
+    "#  through a USB-to-CAN adapter or the mainboard's own CAN port. Delete\n"
+    "#  [mcu toolhead] for direct wiring (build A / --toolhead-board none).\n"
+)
 
-def rear_id_names(layout, bus="can"):
+
+def rear_id_names(layout):
     """The ID blank of each rear board, in board order."""
     keys = layout.get("id_keys") or {}
-    suffix = "CAN_UUID" if bus == "can" else "USB_ID"
-    return [keys.get(name) or "{}_{}".format(name, suffix)
+    return [keys.get(name) or "{}_USB_ID".format(name)
             for name in layout["boards"]]
 
 
-def rear_blocks(layout, bus="can"):
-    """One [mcu] block per rear board, with a placeholder for its own ID.
+def rear_blocks(layout):
+    """One [mcu] block per rear board, with a placeholder for its own USB path.
 
     A builder's own file may name that blank anything, so id_keys wins when it
-    is present. The documented sets keep the <BOARD>_CAN_UUID shape, or
-    <BOARD>_USB_ID for the boards Mellow's USB firmware reports a path for.
+    is present. The documented sets keep the <BOARD>_USB_ID shape.
     """
-    field = "canbus_uuid" if bus == "can" else "serial"
     blocks = "\n".join(
-        "[mcu {}]\n{}: __{}__\n".format(name, field, blank)
-        for name, blank in zip(layout["boards"], rear_id_names(layout, bus))
+        "[mcu {}]\nserial: __{}__\n".format(name, blank)
+        for name, blank in zip(layout["boards"], rear_id_names(layout))
     )
-    return USB_NOTE + "\n" + blocks if bus == "usb" else blocks
+    return USB_NOTE + "\n" + blocks
 
 
-def rewrite_rear_boards(text, interface, toolhead, heater_board, heater_bus="can"):
+def rewrite_rear_boards(text, board, toolhead, heater_board):
     """Replace the single Hydra with the rear boards this layout needs."""
     layout = layout_for(heater_board)
-    blocks = rear_blocks(layout, heater_bus)
-    tool = toolhead_block(interface, toolhead)
+    blocks = rear_blocks(layout)
+    tool = toolhead_block(board, toolhead)
     text = HYDRA_BLOCK.sub("{}\n{}".format(blocks, tool) if tool else blocks,
                            text, count=1)
     if not layout["controller_fan"]:
         text = CONTROLLER_FAN_BLOCK.sub("", text)
     text = relayout_comments(text, layout)
-    if heater_bus == "usb":
-        # The shared header describes a CAN copy; this one is not one.
-        text = text.replace(
-            "#  MCU interface: the [mcu] blocks below are CAN (the default). For USB or a\n"
-            "#  mixed setup, copy the blocks from ../mcu/ over these ones:\n"
-            "#    ../mcu/canbus.cfg.example   CAN only\n"
-            "#    ../mcu/usb.cfg.example      USB only\n"
-            "#    ../mcu/mixed.cfg.example    one board on each interface\n",
-            "#  MCU interface: the four rear boards are on USB, one path each,\n"
-            "#  through one hub (data only: each board runs from its 24 V input).\n"
-            "#  The carriage board keeps its own cable\n"
-            "#  (CAN in this copy); for a USB carriage board, copy\n"
-            "#  ../mcu/usb.cfg.example over its block.\n")
+    # The shared header describes the shipped Hydra copy; this one has rear
+    # boards on USB instead.
+    text = text.replace(SHARED_HEADER, REAR_HEADER)
     text = apply_leds(text, layout)
     return re.sub(r"\n{3,}", "\n\n", text)
 
@@ -225,10 +226,10 @@ def relayout_comments(text, layout):
         "#  Hydra pins below come from Pulsar3D's Hydra_example.cfg (rev 1.2).\n",
         "#  Rear boards: {} - {}\n".format(layout["name"], layout["page"]))
     text = text.replace(
-        "#  Keep exactly one [mcu Hydra], and one [mcu toolhead] unless the extruder,\n"
-        "#  fans and probe are wired direct to the mainboard (build A / --interface direct).\n",
-        "#  Keep every rear board above, and one [mcu toolhead] unless the extruder,\n"
-        "#  fans and probe are wired direct to the mainboard (build A / --interface direct).\n")
+        "#  Keep exactly one [mcu Hydra] and, unless the wiring is direct, one\n"
+        "#  [mcu toolhead].\n",
+        "#  Keep every rear board above and, unless the wiring is direct, one\n"
+        "#  [mcu toolhead].\n")
     return text.replace("# Hydra board cooling fan (9th Hydra fan output)\n", "")
 
 
@@ -342,7 +343,7 @@ def load_own_layout(path, tool_count=8):
     The file is JSON: one entry per heater board, and inside it the heater,
     thermistor and dock fan pin of each tool that board drives::
 
-        {"boards": [{"name": "REAR_A", "id_key": "REAR_A_CAN_UUID",
+        {"boards": [{"name": "REAR_A", "id_key": "REAR_A_USB_ID",
                       "tools": [{"tool": 0, "heater": "gpio4",
                                  "sensor": "gpio29", "fan": "gpio10"}]}]}
 
@@ -380,7 +381,7 @@ def load_own_layout(path, tool_count=8):
                 .format(name, name))
         if name in id_keys:
             raise ValueError("board {} is listed twice".format(name))
-        key = entry.get("id_key") or "{}_CAN_UUID".format(name)
+        key = entry.get("id_key") or "{}_USB_ID".format(name)
         if not isinstance(key, str) or not MCU_NAME.match(key):
             raise ValueError(
                 "board {} needs an id_key of letters, digits and underscores"

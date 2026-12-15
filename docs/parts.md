@@ -14,22 +14,28 @@ and the fusing.
 
 | Way | Boards in the box | Connectors that matter | Fuses on the boards |
 |---|---|---|---|
-| **One Hydra** | 1 Pulsar3D Hydra | CAN on XH2.54, or USB | one 5 A heater fuse, fitted on the board |
-| **Four Micro 4** | 4 Mellow Fly Micro 4 | CAN is a two-pin `L`/`H` screw terminal | one 5 A heater fuse per board |
-| **Carriage board** | 1 Mellow Fly Tool-Lite CAN (the KF version is the same board) | XT30, or the KF terminals | none |
-| **Adapter** | 1 Mellow FLY-UTOC-1 or 1 BTT U2C | UTOC-1: two XH2.54-4P sockets and two KF128 terminals; U2C: one screw terminal pair | 1 A on the adapter's 24 V lead |
+| **One Hydra** | 1 Pulsar3D Hydra | one USB socket | one 5 A heater fuse, fitted on the board |
+| **Four Micro 4** | 4 Mellow Fly Micro 4 | one USB socket per board, and a two-pin `L`/`H` CAN terminal each (unused here) | one 5 A heater fuse per board |
+| **Your own outputs** | none: your printer's own boards drive the heaters | their USB sockets | yours |
+| **Carriage board** | 1 Mellow Fly Tool-Lite CAN (the KF version is the same board) | XT30 CAN, or the KF terminals, plus USB-C for flashing | none |
+| **Adapter — only with a Tool-Lite** | 1 Mellow FLY-UTOC-1 or 1 BTT U2C | UTOC-1: two XH2.54-4P sockets and two KF128 terminals; U2C: one screw terminal pair | 1 A on the adapter's 24 V lead |
 
-A mainboard with its own CAN port needs no adapter. [Host
-setup](host-setup.md#3-the-adapter-u2c-or-utoc-1) covers the two.
+Every heater board is a USB device. The Tool-Lite is the only board that uses
+CAN, so it is the only board that needs an adapter — unless your mainboard has a
+CAN port of its own, which needs none. [Host
+setup](host-setup.md#3-the-adapter-u2c-or-utoc-1) covers the two adapters.
 
 ## Look at each board before you build
 
-1. **Count them.** Nine where the table says nine, four where it says four. A
-   short box is a conversation with the seller, not a config problem.
+1. **Count them.** One Hydra, four Micro 4 boards, plus a Tool-Lite and an
+   adapter if you chose them. A short box is a conversation with the seller, not
+   a config problem.
 2. **Look at the connectors.** No bent pin, no pushed-in housing, no loose
-   terminal block, no cracked XT30.
-3. **Find the terminator jumper.** It is marked `120Ω` or `120R`, and the bus
-   needs exactly two. Find it before the wiring step.
+   terminal block, no cracked XT30, no crushed USB socket.
+3. **Find the 120 Ω jumper.** Only the Tool-Lite's CAN link uses it, and that
+   link needs exactly two terminators: the adapter's or the mainboard's, and the
+   Tool-Lite's own. A Micro 4 carries a jumper marked `120Ω` as well; on a USB
+   build it is not on a CAN link, so leave it alone.
 4. **Read the fuse.** The rating is printed on the board. It must match the page
    for your way.
 5. **Report a fault before you flash.** A flash writes the chip, and some sellers
@@ -45,34 +51,37 @@ Yours to supply; no page can measure them for you:
   page](../board-sets/pulsar3d-hydra/README.md) and [the Micro 4
   page](../board-sets/mellow-micro4-x4/README.md) give the gauge, the fuse rating
   and the current for each branch.
-- **A USB hub, only for four Micro 4 boards on USB.** Any 4-port USB 2.0 hub
-  works, with or without its own 5 V supply: each board runs from its 24 V input
-  and makes its own 5 V, so the port carries data only. Plus one USB-A to USB-C
-  data cable per board.
-- **CAN and power leads cut to your frame.** [The board
+- **A USB hub for four Micro 4 boards.** Any 4-port USB 2.0 hub works, with or
+  without its own 5 V supply: each board runs from its 24 V input and makes its
+  own 5 V, so the port carries data only. Plus one USB-A to USB-C data cable per
+  board, 0.5-1.5 m, and one short cable from the hub to the host.
+- **Power leads cut to your frame.** [The board
   set](../board-sets/mellow-micro4-x4/README.md) gives the connector, gauge and
-  fuse for each branch. Measure before you cut, and label both ends.
+  fuse for each branch. With a Tool-Lite, add one four-wire CAN and power harness
+  to the carriage. Measure before you cut, and label both ends.
 - **A label for each board.** Write its name and ID on the board and on the
   paper table below, as you read the ID.
 
-If a bracket or a harness is not made yet, stop there. A half-mounted board is
-the most common way a CAN bus "loses" a node.
+If a bracket or a harness is not made yet, stop there. A half-mounted board or a
+loose USB cable is the most common way a board stops answering.
 
 ## Write it down once
 
 Copy this table into a text file or onto paper and fill it as the IDs are read.
-A UUID comes from the chip, so a reflash keeps it, but a **replaced** board has
-a new one. This table is what tells you which ID belongs to which hotend.
+Write the whole `/dev/serial/by-id/` path for a USB board: it holds the chip's
+serial number, so a reflash keeps it, but a **replaced** board has a new one. The
+Tool-Lite is the only board with a CAN UUID instead of a path. This table is what
+tells you which ID belongs to which hotend.
 
 ```text
-Board            Where it sits          UUID or USB path      Filled into
-HOTEND_1_2       rear, T0 and T1        ________________     00_config.cfg
-HOTEND_3_4       rear, T2 and T3        ________________     00_config.cfg
-HOTEND_5_6       rear, T4 and T5        ________________     00_config.cfg
-HOTEND_7_8       rear, T6 and T7        ________________     00_config.cfg
-toolhead         carriage               ________________     00_config.cfg
-mainboard        frame                  ________________     00_config.cfg
-Hydra            frame (one-Hydra way)  ________________     00_config.cfg
+Board            Where it sits          ID (USB path or UUID)  Filled into
+HOTEND_1_2       rear, T0 and T1        ________________       00_config.cfg
+HOTEND_3_4       rear, T2 and T3        ________________       00_config.cfg
+HOTEND_5_6       rear, T4 and T5        ________________       00_config.cfg
+HOTEND_7_8       rear, T6 and T7        ________________       00_config.cfg
+toolhead         carriage (Tool-Lite)   ________________       00_config.cfg
+mainboard        frame                  ________________       00_config.cfg
+Hydra            frame (one-Hydra way)  ________________       00_config.cfg
 ```
 
 The Micro 4 set names its blocks `HOTEND_1_2` … `HOTEND_7_8`, one board per pair

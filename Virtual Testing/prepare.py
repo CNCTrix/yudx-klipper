@@ -8,7 +8,7 @@ Run from anywhere:
 It copies every toolchanger/*.cfg into "Virtual Testing/generated/" and applies
 test-only substitutions:
 
-  * CAN MCUs become /dev/null serial MCUs (batch mode uses data dictionaries)
+  * every MCU becomes a /dev/null serial MCU (batch mode uses data dictionaries)
   * toolhead pin placeholders become real Tool-Lite RP2040 pin names
   * save_variables goes to /tmp
   * delayed_gcode blocks become plain macros, so a test can call the heater
@@ -32,7 +32,7 @@ SOURCE = HERE.parent / "toolchanger"
 DEST = HERE / "generated"
 
 CONFIG_REPLACEMENTS = {
-    "canbus_uuid: __HYDRA_CAN_UUID__": "serial: /dev/null",
+    "serial: __HYDRA_USB_ID__": "serial: /dev/null",
     "canbus_uuid: __TOOLHEAD_CAN_UUID__": "serial: /dev/null",
     "toolhead:__PART_FAN_PIN__": "toolhead:gpio13",
     "toolhead:__HOTEND_FAN_PIN__": "toolhead:gpio14",

@@ -109,7 +109,7 @@ def main():
     boards = live_lines(HERE / "00_boards.cfg.example")
     for name in ("1_2", "3_4", "5_6", "7_8"):
         boards = boards.replace(
-            "canbus_uuid: __HOTEND_{}_CAN_UUID__".format(name), "serial: /dev/null"
+            "serial: __HOTEND_{}_USB_ID__".format(name), "serial: /dev/null"
         )
     leds = live_lines(HERE / "00_leds.cfg.example")
 
@@ -184,8 +184,8 @@ def main():
 #       "<repo>/board-sets/mellow-micro4-x4/micro4.test" -v
 #
 # stm32f103 is the unnamed [mcu], a pretend prebuilt mainboard. The four rear
-# boards and the Tool-Lite are all RP2040, but they are built with their own
-# CAN pins: RX 4 / TX 5 on the Micro 4, RX 1 / TX 0 on the Tool-Lite.
+# boards and the Tool-Lite are all RP2040. The rear boards are USB devices; the
+# Tool-Lite is a CAN board, built with RX 1 / TX 0.
 
 DICTIONARY stm32f103.dict HOTEND_1_2=rp2040.dict HOTEND_3_4=rp2040.dict HOTEND_5_6=rp2040.dict HOTEND_7_8=rp2040.dict toolhead=rp2040.dict
 CONFIG printer_micro4.cfg

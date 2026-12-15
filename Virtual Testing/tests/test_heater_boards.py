@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-HYDRA_ID = "0123456789ab"
+HYDRA_ID = "/dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00"
 TOOLHEAD_ID = "89abcdef0123"
 
 
@@ -89,12 +89,10 @@ class HeaterBoardTests(unittest.TestCase):
         self.assertIn("sensor_pin: HOTEND_7_8:gpio29", last)
         self.assertIn("four Mellow Fly Micro 4 boards", self.read(out, "BUILD_SHEET.txt"))
 
-    def test_micro4_boards_can_run_on_usb_through_one_hub(self):
-        # Mellow documents the USB firmware for a Micro 4 that has no CAN tool
-        # board on it, so the four rear boards may name a USB path instead of
-        # a CAN UUID. The pins do not change.
-        out, _, _, code = self.run_layout(
-            "--heater-board", "micro4", "--heater-bus", "usb")
+    def test_micro4_boards_are_usb_devices(self):
+        # Every heater board is on USB, so the four rear boards name a path from
+        # ls /dev/serial/by-id/. The pins do not change.
+        out, _, _, code = self.run_layout("--heater-board", "micro4")
         config = self.read(out, "00_config.cfg")
         for name in ("HOTEND_1_2", "HOTEND_3_4", "HOTEND_5_6", "HOTEND_7_8"):
             self.assertIn("[mcu {}]\nserial: __{}_USB_ID__".format(name, name),
@@ -110,35 +108,32 @@ class HeaterBoardTests(unittest.TestCase):
         self.assertIn("ls /dev/serial/by-id/", config)
         self.assertNotIn("the [mcu] blocks below are CAN", config)
         sheet = self.read(out, "BUILD_SHEET.txt")
-        self.assertIn("rear board bus: USB", sheet)
+        self.assertIn("rear heater boards: four Mellow Fly Micro 4 boards", sheet)
         self.assertIn("through one hub", sheet)
         self.assertEqual(code, 2)
 
-    def test_a_rear_id_is_checked_against_the_bus_it_is_on(self):
-        with self.assertRaises(SystemExit) as caught:
-            self.run_layout("--heater-board", "micro4", "--heater-bus", "usb",
-                            "--pin", "HOTEND_1_2_USB_ID=" + HYDRA_ID)
-        self.assertIn("USB path", str(caught.exception))
+    def test_a_rear_id_must_be_a_usb_path(self):
         with self.assertRaises(SystemExit) as caught:
             self.run_layout("--heater-board", "micro4",
-                            "--pin", "HOTEND_1_2_CAN_UUID="
-                                     "/dev/serial/by-id/usb-Klipper_rp2040_x-if00")
-        self.assertIn("CAN UUID", str(caught.exception))
+                            "--pin", "HOTEND_1_2_USB_ID=1a2b3c4d5e6f")
+        self.assertIn("USB path", str(caught.exception))
 
     def test_a_rear_board_id_can_be_filled_with_pin(self):
         # The four rear blocks are written by the builder, not shipped, so their
-        # ID blanks were unknown to --pin and the sheet named a command that
-        # refused them (R146).
+        # ID blanks are filled with --pin.
         out, _, _, _ = self.run_layout(
             "--heater-board", "micro4",
-            "--pin", "HOTEND_1_2_CAN_UUID=1a2b3c4d5e6f")
-        self.assertIn("canbus_uuid: 1a2b3c4d5e6f",
+            "--pin", "HOTEND_1_2_USB_ID=/dev/serial/by-id/usb-Klipper_rp2040_1-if00")
+        self.assertIn("serial: /dev/serial/by-id/usb-Klipper_rp2040_1-if00",
                       self.read(out, "00_config.cfg"))
 
-    def test_heater_bus_usb_is_only_for_the_micro4_set(self):
-        with self.assertRaises(SystemExit) as caught:
-            self.run_layout("--heater-bus", "usb")
-        self.assertIn("Micro 4", str(caught.exception))
+    def test_the_hydra_is_a_usb_board(self):
+        # The Hydra has no CAN form in this package: its block names a USB path,
+        # and the only CAN block left is the carriage board's.
+        out, _, _, _ = self.run_layout()
+        config = self.read(out, "00_config.cfg")
+        self.assertIn("[mcu Hydra]\nserial: " + HYDRA_ID, config)
+        self.assertNotIn("canbus_uuid: " + HYDRA_ID, config)
 
     def test_the_nine_board_layout_is_gone(self):
         # One Tool-Lite per dock was removed on 2026-12-14: four Micro 4 boards
@@ -166,11 +161,11 @@ class HeaterBoardTests(unittest.TestCase):
         self.assertIn("variable_led_white:               False",
                       self.read(out, "00_config.cfg"))
 
-    def test_each_rear_board_asks_for_its_own_can_id(self):
+    def test_each_rear_board_asks_for_its_own_usb_path(self):
         out, _, _, _ = self.run_layout("--heater-board", "micro4")
         sheet = self.read(out, "BUILD_SHEET.txt")
         for name in ("HOTEND_1_2", "HOTEND_3_4", "HOTEND_5_6", "HOTEND_7_8"):
-            self.assertIn("__{}_CAN_UUID__".format(name), sheet)
+            self.assertIn("__{}_USB_ID__".format(name), sheet)
 
     def test_a_fewer_tool_machine_lists_only_its_own_heaters(self):
         # Klipper refuses a controller fan that names a heater the copy lacks.
@@ -202,7 +197,7 @@ class HeaterBoardTests(unittest.TestCase):
 
     def own_two_boards(self):
         return {"boards": [
-            {"name": "REAR_A", "id_key": "REAR_A_CAN_UUID",
+            {"name": "REAR_A", "id_key": "REAR_A_USB_ID",
              "tools": self.own_tools("REAR_A", range(0, 4))},
             {"name": "REAR_B",
              "tools": self.own_tools("REAR_B", range(4, 8))},
@@ -213,10 +208,10 @@ class HeaterBoardTests(unittest.TestCase):
         out, stdout, stderr, code = self.run_layout(
             "--heater-board", "own", "--own-boards", str(path))
         # Exit 2 is the normal end of a run that still has ID blanks; the two
-        # rear boards' UUIDs are blank on purpose.
+        # rear boards' USB paths are blank on purpose.
         self.assertIn(code, (0, 2), stderr)
         self.assertFalse(stderr, "a good file must not warn")
-        self.assertIn("__REAR_A_CAN_UUID__", stdout)
+        self.assertIn("__REAR_A_USB_ID__", stdout)
         config = self.read(out, "00_config.cfg")
         self.assertIn("[mcu REAR_A]", config)
         self.assertIn("[mcu REAR_B]", config)
@@ -232,8 +227,8 @@ class HeaterBoardTests(unittest.TestCase):
         self.assertIn("pin: REAR_B:gpio15", tool5)
         sheet = self.read(out, "BUILD_SHEET.txt")
         self.assertIn("your own heater boards", sheet)
-        self.assertIn("REAR_A: __REAR_A_CAN_UUID__", sheet)
-        self.assertIn("REAR_B: __REAR_B_CAN_UUID__", sheet)
+        self.assertIn("REAR_A: __REAR_A_USB_ID__", sheet)
+        self.assertIn("REAR_B: __REAR_B_USB_ID__", sheet)
 
     def test_own_names_the_tool_the_file_does_not_list(self):
         data = self.own_two_boards()
@@ -288,7 +283,7 @@ class LayoutHarnessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             prepare_layouts.write_layout(
                 "micro4", Path(tmp),
-                ["--interface", "direct", "--tools", "4"],
+                ["--toolhead-board", "none", "--tools", "4"],
                 "micro4-direct-t4")
             config = (Path(tmp) / "micro4-direct-t4" / "generated" /
                       "00_config.cfg").read_text(encoding="utf-8")
@@ -300,14 +295,13 @@ class LayoutHarnessTests(unittest.TestCase):
             self.assertNotIn(chr(10) + "[mcu toolhead]", config)
 
     def test_the_matrix_covers_every_case(self):
-        self.assertEqual(prepare_layouts.INTERFACES,
-                         ("can", "usb", "mixed", "direct"))
+        self.assertEqual(prepare_layouts.CARRIAGES, ("tool-lite", "none"))
         self.assertEqual(prepare_layouts.TOOL_COUNTS, (4, 5, 6, 7, 8))
         self.assertEqual(len(prepare_layouts.LAYOUT_DICTS), 2)
         self.assertEqual(
             len(prepare_layouts.LAYOUT_DICTS) *
-            len(prepare_layouts.INTERFACES) *
-            len(prepare_layouts.TOOL_COUNTS), 40)
+            len(prepare_layouts.CARRIAGES) *
+            len(prepare_layouts.TOOL_COUNTS), 20)
 
 
 class ScenarioTests(unittest.TestCase):
@@ -352,30 +346,11 @@ class ScenarioTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             prepare_layouts.write_layout(
                 "hydra", Path(tmp),
-                ["--part-fans", "2", "--interface", "can"], "fans2")
+                ["--part-fans", "2", "--toolhead-board", "tool-lite"], "fans2")
             config = (Path(tmp) / "fans2" / "generated" /
                       "00_config.cfg").read_text(encoding="utf-8")
             self.assertNotIn("__PART_FAN2_PIN__", config)
             self.assertIn("[multi_pin part_fans]", config)
-
-    def test_a_usb_carriage_board_on_a_can_hydra_asks_for_a_usb_path(self):
-        # The covering array holds both combinations the four builds leave out.
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "bundle"
-            stdout, stderr = io.StringIO(), io.StringIO()
-            with contextlib.redirect_stdout(stdout), \
-                    contextlib.redirect_stderr(stderr):
-                code = configure.main([
-                    "--out", str(out), "--toolhead-board", "usb",
-                    "--hydra-bus", "can", "--hydra", HYDRA_ID,
-                    "--toolhead", "/dev/serial/by-id/usb-Klipper_test",
-                    # A carriage table fills the carriage pins.
-                    "--mainboard", "tool_lite",
-                ])
-            self.assertEqual(code, 0)
-            config = (out / "00_config.cfg").read_text(encoding="utf-8")
-            self.assertIn("canbus_uuid: {}".format(HYDRA_ID), config)
-            self.assertIn("serial: /dev/serial/by-id/usb-Klipper_test", config)
 
     def test_a_mainboard_table_does_not_fill_carriage_pins(self):
         # Klipper stops at "Pin 'PA8' is not a valid pin name on mcu
@@ -386,7 +361,7 @@ class ScenarioTests(unittest.TestCase):
             with contextlib.redirect_stdout(stdout), \
                     contextlib.redirect_stderr(stderr):
                 code = configure.main([
-                    "--out", str(out), "--interface", "can",
+                    "--out", str(out), "--toolhead-board", "tool-lite",
                     "--mainboard", "btt_octopus", "--hydra", HYDRA_ID,
                     "--toolhead", TOOLHEAD_ID,
                 ])
@@ -398,7 +373,7 @@ class ScenarioTests(unittest.TestCase):
     def test_a_case_carries_its_machine_shape(self):
         with tempfile.TemporaryDirectory() as tmp:
             prepare_layouts.write_layout(
-                "hydra", Path(tmp), ["--interface", "can"], "awd",
+                "hydra", Path(tmp), ["--toolhead-board", "tool-lite"], "awd",
                 machine="awd-bed-mesh")
             printer = (Path(tmp) / "awd" / "printer.cfg").read_text(
                 encoding="utf-8")

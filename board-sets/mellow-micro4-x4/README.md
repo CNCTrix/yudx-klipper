@@ -6,8 +6,13 @@ with four Mellow Fly Micro 4 V1.0 boards at the rear of the frame, two hotends
 each.
 
 Why choose it: one 5 A heater fuse per board, about 100 W per pair, so a pair can
-heat together. Why not: four boards to build, flash and record an ID for, and 24 V
-dock fans.
+heat together. Why not: four boards to build, flash and record a USB path for, 24 V
+dock fans, and four small brackets.
+
+Each Micro 4 is a **USB board**. It talks to the host through its own
+`/dev/serial/by-id/` path, so four boards need one USB 2.0 hub and nothing else.
+No board in this set is a CAN node, and no CAN adapter, chain, bitrate or
+terminator belongs to the heater boards.
 
 Nothing else changes: the same `toolchanger/` files, macros, dock rows and offsets
 apply, and every section the macros look for (`[extruder]` … `[extruder7]`,
@@ -34,6 +39,7 @@ Sources: Mellow's [FLY-Micro4 docs](https://mellow.klipper.cn/en/docs/category/f
 | Dock fans | Hydra 5 V outputs | Micro 4 `FAN0`/`FAN1`, **24 V** fans |
 | Dock LEDs | 8 outputs, one LED each | 4 outputs, 2 LEDs chained on each |
 | Board cooling | `[controller_fan hydra_fan]` on `Hydra:PB10` | none; Micro 4 has an always-on fan header |
+| Connection to the host | one USB path | four USB paths, through one USB 2.0 hub |
 | Toolhead, part and hotend fan, probe, stepper, TMC | as shipped | unchanged |
 
 ## Power budget at 24 V (add-on hardware)
@@ -76,64 +82,19 @@ fuse and holder for at least 32 V: a glass fuse sold for AC only can arc at 24 V
 | PSU to the +24 V / −24 V busbars (18.5 A) | 14–16 AWG | one 25 A breaker or fuse |
 
 Two supplies on a retrofit: tie the **−24 V** rails with one reference wire so
-every CAN node shares a ground, and never tie the **+24 V** rails.
+every board shares a ground, and never tie the **+24 V** rails.
 
-## CAN bus
+## USB: one hub, four paths
 
-Six nodes: the CAN source (the mainboard's own CAN port, or **one** USB-to-CAN
-adapter: a BTT U2C or a Mellow FLY-UTOC-1), the four heater boards and the Tool-Lite.
+Every Micro 4 in this set is a USB device, and that is the only bus it uses. Mellow
+ships the USB firmware for this board, so it is the normal choice here: no CAN
+adapter, no chain, no bitrate and no terminator. CAN remains in this package for
+one thing only, the Fly Tool-Lite CAN on the carriage.
 
-- Bitrate: **1000000**. Every board, the adapter and the host must use it. On the
-  host, in `/etc/network/interfaces.d/can0`:
-
-  ```
-  allow-hotplug can0
-  iface can0 can static
-      bitrate 1000000
-      up ip link set $IFACE txqueuelen 128
-  ```
-
-- **One adapter**, U2C or UTOC-1: USB in, one CAN bus out. A U2C needs its 120 Ω
-  jumper **on**, and its candleLight firmware left alone if the host already shows
-  `can0`; a UTOC-1 has its 120 Ω fixed on, and its USB-A sockets are for STM32 CAN
-  boards, not a second bus. Neither has a UUID: every UUID belongs to a board. No
-  board runs bridge firmware, so all four take the same plain `CAN bus` file.
-- The USB-C port gives no UUID either: you need the adapter, 24 V on the board and
-  `canbus_query.py` on the host. A USB plug into a PC shows the `RPI-RP2` drive or
-  a `katapult` entry, both for flashing only.
-- A UUID that is already in `printer.cfg` does not appear in a search: use one
-  board at a time, or comment its line out, restart Klipper, power-cycle and scan
-  again. Katapult and Klipper share the **same** CAN ID, so one scan is enough.
-- The search reports the state: `Application: Klipper` means ready,
-  `Application: CanBoot` (or Katapult) means the board waits for firmware and its
-  LED blinks, and `Total 0 uuids found` means no board answered — check the rate,
-  the wiring, and whether Klipper holds the ID. Power each board from the busbar
-  before you search, and scan and flash while the printer is **not** printing.
-- One line, not a star: chain the four rear boards in order, then the umbilical
-  to the Tool-Lite. Rear links can be short (75–150 mm) with service slack;
-  high-flex twisted pair on the 1–1.2 m moving umbilical. Run 24 V to each board
-  as a star from the busbar, not through the CAN connectors.
-- 120 Ω **on** at the two physical ends only. With an adapter as the source, its
-  own resistor is the source end, so all four Micro 4 jumpers stay **off**,
-  including the one next to the adapter. The Tool-Lite's is a 2-pin **jumper cap**
-  next to its CAN terminal at the top left; the Micro 4's is the header marked
-  `120Ω` next to `BOOT`. Power off before you move either.
-- Power-off check across CAN H and CAN L with everything connected: about
-  **60 Ω**. One 120 Ω reads 120 Ω; three or more read below 60 Ω.
-- The Micro 4 breaks CAN out on a two-pin terminal marked `L` and `H` on the
-  board edge. Land the incoming and outgoing pair there, or use a small 2-way
-  splice next to the board. Do not put three wires in one clamp.
-
-Tool-Lite CAN terminal labels: `OUT/H` = CAN H, `IN/L` = CAN L, `VIN-` = GND,
-`VIN+` = +24 V.
-
-## USB instead of CAN: one hub
-
-Each Micro 4 is also a plain USB board, and Mellow makes the USB firmware the
-normal choice when no CAN board hangs off the heaters. You still need 12-24 V on
-every board: that input runs the board, its four drivers and its heaters. Onboard
-5 V and 3.3 V regulators make the supply for the MCU and its USB transceiver from
-the same 24 V, so the port is the data link only and no board draws hub power.
+You still need 12-24 V on every board: that input runs the board, its four drivers
+and its heaters. Onboard 5 V and 3.3 V regulators make the supply for the MCU and
+its USB transceiver from the same 24 V, so the port is the data link only and no
+board draws hub power.
 
 - **Any USB 2.0 hub will do.** Four ports is enough, and it needs no 5 V supply
   of its own: a bus-powered hub carries almost no load, because each board runs
@@ -151,16 +112,21 @@ the same 24 V, so the port is the data link only and no board draws hub power.
 - **One firmware file for all four:** build it with the USB interface
   (`micro4-usb.bin`) and flash each board as [Flashing a Micro
   4](#flashing-a-micro-4) says; only the path in the copy differs.
-- **The copy:** `[mcu HOTEND_1_2]` with `serial: <path>` instead of
-  `canbus_uuid:`. `configure.py --heater-board micro4 --heater-bus usb` writes it.
+- **The copy:** four blocks, each naming its own path:
+
+  ```ini
+  [mcu HOTEND_1_2]
+  serial: /dev/serial/by-id/usb-Klipper_rp2040_<serial>-if00
+  ```
+
+  `configure.py --heater-board micro4` writes them, and each one keeps its own
+  blank (`__HOTEND_1_2_USB_ID__` …) until you fill it.
 - **No terminator jumpers, no adapter, no bitrate, no bridge firmware** on this
-  build. Keep the USB-to-CAN adapter only for a Tool-Lite on the carriage, and
-  leave every board on the plain USB file.
+  build. A USB-to-CAN adapter is only ever there for a Tool-Lite on the carriage.
 - **Cable length: one metre is plenty.** USB 2.0 sets 5 m as the limit for one
   cable, and four 1 m cables plus one short cable to the host stay far inside it.
-  Only a board several metres from the host makes CAN the better choice. Klipper
-  talks to all four at once, and their traffic (two heaters, two thermistors, one
-  fan and one dock LED each) is small.
+  Klipper talks to all four at once, and their traffic (two heaters, two
+  thermistors, one fan and one dock LED each) is small.
 
 ## Pin map, per Micro 4 board
 
@@ -195,7 +161,7 @@ Unused on each Micro 4: the four TMC2209 drivers and their motors, `LASER`
 (`gpio10`), the `PROBE` and `SERVO` pins (`gpio18`, `gpio19`) and `BOOT`. The probe
 and servo belong to the Tool-Lite, so do not configure them twice.
 
-Board order on the chain, and the hotends it owns:
+Board order in the copy, and the hotends each one owns:
 
 | Board | Hotends | Tools |
 |---|---|---|
@@ -210,52 +176,51 @@ Mellow's settings for the rear boards, in `make menuconfig`:
 
 - Architecture Raspberry Pi RP2040/RP235x, processor model `rp2040`
 - Bootloader offset **16 KiB**
-- Communication interface **CAN bus**
-- CAN RX gpio **4**, CAN TX gpio **5**
-- CAN bus speed **1000000**
+- Communication interface **USB (serial)**
 - `Optimize stepper code for step on both edges`
 - `USB ids`: the default; GPIO at startup **Not set** on plain Klipper. Mellow's
   `!gpio18` there is a FlyOS extension.
 
-So you need **two files**: one for the four Micro 4 boards (RX 4 / TX 5) and one
-for the Tool-Lite (RX 1 / TX 0). All four Micro 4 boards take the same plain
-`CAN bus` file, because the adapter is the CAN source. Press `Q`, then `Y`, then
-`make -j4`; the build ends with `out/klipper.bin`.
+So this set needs **two files**: one USB file for the four Micro 4 boards and one
+CAN file for the Tool-Lite (RX 1 / TX 0). All four Micro 4 boards take the same
+USB file; only the path differs. Press `Q`, then `Y`, then `make -j4`; the build
+ends with `out/klipper.bin`.
 
 ### Flashing a Micro 4
 
-One file serves all four boards: `micro4-can.bin`, built as above.
+One file serves all four boards: `micro4-usb.bin`, built as above.
 
 This board flashes over **USB**, first time and updates alike: Mellow's only
 Katapult file for it is the USB one (`Mico_Katapult_USB.uf2`), so a Micro 4 never
-answers as Katapult on the CAN bus. The Tool-Lite flashes over the bus.
-
-A board with no Klipper starts Katapult when you plug the cable in, and its one
-button is `BOOT`. Do this for each board, one at a time:
+answers as Katapult on a CAN bus. A board with no Klipper starts Katapult when you
+plug the cable in, and its one button is `BOOT`. Do this for each board, one at a
+time:
 
 1. Stop Klipper on the host: `sudo systemctl stop klipper`.
 2. Plug the Type-C data cable into the board, then into the host.
 3. Run `ls /dev/serial/by-id/` and write down the `usb-katapult_rp2040_...` name.
 4. Flash the file:
-   `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -f ~/micro4-can.bin -d /dev/serial/by-id/<the name from step 3>`
-5. Unplug the cable. The LED stops blinking and stays on when Klipper starts.
+   `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -f ~/micro4-usb.bin -d /dev/serial/by-id/<the name from step 3>`
+5. Unplug the cable, plug it back in, and let Klipper start. The path is now
+   `usb-Klipper_rp2040_...-if00`.
 
-That LED is the first sign the flash worked. Mellow's page runs
-`~/klipper/lib/canboot/flash_can.py` instead, which is in Mellow's Klipper, not
-mainline.
+That path is the first sign the flash worked, and it is the path the copy needs.
+Mellow's page runs `~/klipper/lib/canboot/flash_can.py` instead, which is in
+Mellow's Klipper, not mainline.
 
-For a board that already runs Klipper, run this before step 2, because Klipper
-holds the port and the board shows no serial line until it reboots into Katapult:
-`~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -i can0 -u <that board's UUID> -r`.
+For a board that already runs Klipper, Klipper holds the port and the board shows
+no serial line until it reboots into Katapult. Stop Klipper, or restart the board
+into Katapult with `flashtool.py -f ~/katapult/out/katapult.uf2 -d <its path>`,
+before step 2.
 
 Three things go wrong in practice: a charge-only Type-C cable gives no serial
 line, Klipper on the host holds the port (stop it first), and a build with the
-`USB` interface flashes fine and then cannot connect.
+**CAN bus** interface flashes fine and then cannot connect.
 
 ### No Katapult on the board
 
 The **16 KiB** build makes `out/klipper.bin`, and that file needs Katapult. With no
-Katapult, build again with the same CAN pins and **No bootloader** (offset `0`);
+Katapult, build again with the USB interface and **No bootloader** (offset `0`);
 that build makes `out/klipper.uf2`.
 
 1. Hold the board's `BOOT` button down.
@@ -270,29 +235,27 @@ power-cycle it. Mellow's [recovery
 page](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/flash/bl)
 has the files.
 
-### UUID order: four boards and the toolhead
+### Path order: four boards, one hub
 
-Do not wire all six boards and scan once: you get six UUIDs and no way to tell
-which is which. Build the chain up, one UUID per scan.
+Four boards look the same, so do not plug all four in and guess. Plug in one board
+at a time, read its path, and write it next to the board's name.
 
-1. Build **one** plain `CAN bus` file (RX `gpio4`, TX `gpio5`, 16 KiB).
-2. Flash it to each board with the list above, one board at a time. No CAN bus
-   and no 24 V are needed for this step.
-3. Connect the adapter and bring up `can0` at 1 Mbps, with its 120 Ω jumper
-   **on**. A U2C that already shows `can0` needs **no** flash.
-4. Connect board 1 to the adapter and give board 1 its 24 V. Board 1 is now the
-   far end of a two-node bus, so its 120 Ω jumper is **on**. Scan and write the
-   UUID next to `HOTEND_1_2`.
-5. Add board 2 past board 1: 120 Ω **off** on board 1, **on** on board 2. Scan;
-   the extra UUID is `HOTEND_3_4`. Repeat for boards 3 and 4 the same way.
-6. Add the Tool-Lite at the far end with its 120 Ω **on**, give it 24 V and
-   scan. It answers as `Application: CanBoot` with one UUID: write it next to
-   `toolhead`, then flash it over the bus.
+1. Build **one** USB file (16 KiB, communication USB).
+2. Flash it to each board with the list above, one board at a time. 24 V is not
+   needed for this step.
+3. Plug board 1 into the host, run `ls /dev/serial/by-id/`, and write the
+   `usb-Klipper_rp2040_...-if00` path next to `HOTEND_1_2`. Unplug it.
+4. Do the same for boards 2, 3 and 4, and write their paths next to
+   `HOTEND_3_4`, `HOTEND_5_6` and `HOTEND_7_8`.
+5. Now plug all four into the hub and run `ls /dev/serial/by-id/` again: four
+   lines, the four you wrote down. Unplug one board and check that exactly one
+   line goes away. That is the check that no path was written twice.
+6. A Tool-Lite on the carriage is separate: it answers `canbus_query.py can0`
+   with one UUID, and you flash it over that CAN link.
 
-At the end the jumpers are on in two places only: the adapter and the Tool-Lite.
-Stop Klipper before each scan, keep the list on paper, and add the lines to
-`printer.cfg` after the last scan: a UUID already in the config stops that board
-from answering.
+Stop Klipper before you read the paths, because it holds the port of a board it
+already knows. Keep the list on paper, and add the four blocks to `printer.cfg`
+after the last check.
 
 ## Toolhead: Fly Tool-Lite CAN
 
@@ -377,23 +340,28 @@ probe_points: 100, 100, 20
 
 ## Install
 
-1. Build the two files at **1000000** bit/s (Micro 4: RX `4` / TX `5`; Tool-Lite:
-   RX `1` / TX `0`). With no CAN port on the mainboard, add one USB-to-CAN adapter.
-3. Flash them with the lists above, then record the IDs.
-4. Write the copy with the flag for this set: four `[mcu]` blocks, no
-   `[controller_fan hydra_fan]`, four `[neopixel]` sections (two LEDs in series
-   each), and every tool's heater, thermistor and dock fan moved:
+1. Build one **USB** file for the four boards. Build a **CAN** file (RX `1` /
+   TX `0`, 1,000,000 baud) only if you also fit the Tool-Lite.
+2. Flash them with the lists above, then record the four paths, and the
+   Tool-Lite's UUID if you have one.
+3. Write the copy with the flag for this set: four `[mcu]` blocks with a path
+   each, no `[controller_fan hydra_fan]`, four `[neopixel]` sections (two LEDs in
+   series each), and every tool's heater, thermistor and dock fan moved:
 
    ```bash
    python configure.py --out ~/yudx-install --heater-board micro4 \
-       --interface can --mainboard <your board> \
-       --hydra 0123456789ab --toolhead <the Tool-Lite UUID>
+       --toolhead-board tool-lite --mainboard <your board> \
+       --toolhead <the Tool-Lite UUID>
    ```
+
+   With nothing on the carriage, pass `--toolhead-board none` instead and leave
+   `--toolhead` out.
 
    The two `.example` files here are what that copy contains; the table below has
    the per-tool pins for a hand edit.
-5. In `tool_0.cfg`, uncomment `[tmc2209 extruder]` and set `uart_pin:
-   toolhead:gpio25` and `run_current`. Then `FIRMWARE_RESTART` and fix every
+4. In `tool_0.cfg`, uncomment `[tmc2209 extruder]` and set `uart_pin` to
+   `toolhead:gpio25` with a Tool-Lite (`gpio25` bare on direct wiring), and set
+   `run_current`. Then `FIRMWARE_RESTART` and fix every
    `Toolchanger: Error:` line until the check is `[OK]`. Continue at
    `docs/first-change.md`.
 
@@ -436,11 +404,12 @@ cd ~/klipper
 both `.example` files as they stand, so a bad pin or option fails the check.
 Success is the last line reading `All 1 test cases passed`.
 
-It loads six MCUs: the mainboard and the five boards. Each rear board reports
-`CANBUS_FREQUENCY=1000000` and `RESERVE_PINS_CAN=gpio4,gpio5`, the build above.
+It loads the mainboard and the boards: four USB rear boards, and the Tool-Lite
+when one is in the copy. Each rear board opens `serial: /dev/null`, as the
+harness does for every USB board.
 
-What it does **not** prove: heating, PID, the 5 A fuse per board, the CAN chain,
-dock alignment or the latch. Those need the machine.
+What it does **not** prove: heating, PID, the 5 A fuse per board, the USB hub or
+the Tool-Lite's CAN link, dock alignment or the latch. Those need the machine.
 
 **The same check inside a real prebuilt config.** This loads the set into a stock
 prebuilt config from `Virtual Testing/examples/`, with the Micro 4 boards in place
@@ -467,23 +436,26 @@ Two mechanical things are yours, and neither is in the box:
 
 - **The bracket.** The upstream YUDX STLs are drawn for the stock electronics, so
   a plate that holds a Micro 4 and keeps its always-on fan clear of the gantry is
-  yours to design or print, with the CAN and heater terminals reachable.
-- **The harness.** Each board needs a fused 24 V pair, a CAN pair to the `L`/`H`
-  terminal, and the heater, thermistor and dock fan leads for its hotends. Gauge,
-  fuse and current are in [Fusing and cable](#fusing-and-cable).
+  yours to design or print, with the USB socket and heater terminals reachable.
+- **The harness.** Each board needs a fused 24 V pair, a USB data cable to the
+  hub, and the heater, thermistor and dock fan leads for its hotends. Gauge, fuse
+  and current are in [Fusing and cable](#fusing-and-cable).
 
 Four boards look the same in a dark frame, and a swapped pair heats the wrong
 hotend. Label both ends of every lead with the board name (`HOTEND_1_2` …), write
-the UUID on the board as you read it — [What
-arrives](../../docs/parts.md#write-it-down-once) has the table — and meter before
-power: about 60 Ω across CAN H and CAN L, right polarity at each board.
+each USB path on the board as you read it — [What
+arrives](../../docs/parts.md#write-it-down-once) has the table — and check before
+power: right polarity at each board, one cable in each socket, and no shared USB
+path in the copy.
 
 ## Before you power it on
 
-1. Power off. 120 Ω jumpers: on at the adapter and the Tool-Lite, off on all four
-   Micro 4 boards. Meter across CAN H and CAN L: about 60 Ω.
+1. Power off. No 120 Ω jumper is moved on a Micro 4 in this build: they are not
+   CAN nodes. With a Tool-Lite fitted, its jumper and the adapter's are the two on
+   that one link, and the meter reads about 60 Ω across its CAN H and CAN L.
 2. One ground between the two supplies, if you run two. Every fuse on the +24 V
-   side, 5 A per Micro 4. Every dock fan is a 24 V fan.
+   side, 5 A per Micro 4. Every dock fan is a 24 V fan. One USB cable per board,
+   and the hub on the same 24 V branch when it has its own supply.
 3. Nothing is wired to the Micro 4 `DIAG` jumpers.
 4. `QUERY_PROBE` reads `open` with the nozzle in the air.
 6. Config check `[OK]`, then `docs/first-change.md`, cold, one dock at a time.

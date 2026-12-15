@@ -5,16 +5,15 @@ The machine itself comes from
 its CAD, STLs, bill of materials and assembly PDF. This page chooses only the
 Klipper side. [Where this package fits](upstream.md) shows how the two meet.
 
-The three hardware choices are explained on the front page: [what heats the
-eight hotends](../README.md#1-what-heats-the-eight-hotends), [what sits on the
-carriage](../README.md#2-what-sits-on-the-carriage) and [how each board reaches
-the host](../README.md#3-how-each-board-reaches-the-host). This page covers what
-is left: the machine itself, the four build letters, and the command.
+The two hardware choices are explained on the front page: [what heats the eight
+hotends](../README.md#1-what-heats-the-eight-hotends) and [what sits on the
+carriage](../README.md#2-what-sits-on-the-carriage). This page covers what is
+left: the machine itself, the two build letters, and the command.
 
-## The nine combinations
+## The six combinations
 
-Find your heater board and carriage answer in [the nine
-combinations](../README.md#the-nine-combinations). Each row gives the flags you
+Find your heater board and carriage answer in [the six
+combinations](../README.md#the-six-combinations). Each row gives the flags you
 type. Nothing else changes between the rows.
 
 Where each way is written down: your own boards in
@@ -23,21 +22,22 @@ page](../board-sets/pulsar3d-hydra/README.md), the four Micro 4 boards in [their
 board set](../board-sets/mellow-micro4-x4/README.md), and the carriage in
 [Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none).
 
-## The four builds
+Every heater board is on USB, so the only CAN link in any of the six is the Fly
+Tool-Lite's, and it exists in rows 2, 4 and 6 only.
 
-The four `--build` letters are shortcuts for the four common wiring combinations
-with a Hydra. Any CAN board on the carriage does the job of B or C, and any USB
-board the job of D. `--list-builds` prints them.
+## The two builds
 
-| Build | Carriage board | Hydra | Adapter the buses need | Firmware builds |
-|---|---|---|---|---|
-| **A. Direct** | none, extruder wired to the mainboard | CAN | one CAN adapter for the Hydra | mainboard, Hydra |
-| **B. All CAN** | a CAN board | CAN | one adapter that can also power the carriage board (a UTOC-1 does) | mainboard, Hydra, that board |
-| **C. Carriage CAN, Hydra USB** | a CAN board | USB | one adapter for the carriage board only (a U2C does) | mainboard, Hydra, that board |
-| **D. All USB** | a USB board | USB | none | mainboard, Hydra, that board |
+The two `--build` letters are shortcuts for the two carriage answers with a
+Hydra. `--list-builds` prints them.
 
-The wiring for each is in [Wiring and power](../wiring/README.md) as schemes A, B
-and C, with the pinouts, the fusing and the termination rules.
+| Build | Carriage board | What it needs |
+|---|---|---|
+| **A. Direct** | none: the extruder, fans and probe wired to the mainboard | no CAN device and no adapter; seven mainboard pins |
+| **B. Fly Tool-Lite CAN** | the Mellow Fly Tool-Lite CAN | one CAN link to the host: a USB-to-CAN adapter (BTT U2C or Mellow FLY-UTOC-1), or the mainboard's own CAN port |
+
+Both builds keep the heater boards on USB. The wiring for each is in [Wiring and
+power](../wiring/README.md), with the pinouts, the fusing and the termination
+rule for the one CAN link.
 
 ## The machine itself
 
@@ -68,35 +68,34 @@ machine: new build - AB XY motors, monolith kinematics, dock mount flying_gantry
 Start from the row you found:
 
 ```bash
-# rows 4-6, the Hydra: the build letter carries the wiring
-python configure.py --out ~/yudx-build --build a --hydra <hydra-uuid>
-python configure.py --out ~/yudx-build --build b --hydra <hydra-uuid> \
-  --toolhead <carriage-board-uuid>
-python configure.py --out ~/yudx-build --build c \
-  --hydra /dev/serial/by-id/<hydra> --toolhead <carriage-board-uuid>
-python configure.py --out ~/yudx-build --build d \
-  --hydra /dev/serial/by-id/<hydra> --toolhead /dev/serial/by-id/<carriage-board>
+# rows 3-4, the Hydra: the build letter carries the carriage
+python configure.py --out ~/yudx-build --build a \
+  --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00
+python configure.py --out ~/yudx-build --build b \
+  --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 \
+  --toolhead 0123456789ab
 
-# rows 7-9, the four boards: name the set, then the carriage
+# rows 5-6, the four boards: name the set, then the carriage
 python configure.py --out ~/yudx-build --heater-board micro4 \
-  --toolhead-board can --hydra <micro4-1-uuid>
+  --toolhead-board none
+python configure.py --out ~/yudx-build --heater-board micro4 \
+  --toolhead-board tool-lite --toolhead 0123456789ab
 
-# rows 1-3, your own boards
+# rows 1-2, your own boards
 python configure.py --out ~/yudx-build --heater-board own \
-  --own-boards my-boards.json --toolhead-board can
+  --own-boards my-boards.json --toolhead-board tool-lite
 ```
 
 Add `--kinematics monolith`, `--dock-style fixed` and `--dock-z` where they
 apply. Add `--tools 4`, `--dock-x`, `--dock-y`, `--pitch` and `--pitch-y` when
 you already know the row. `--printer "Name"` only labels the build sheet.
 
-The ID form follows the bus, and the tool refuses the wrong one rather than
-writing it: a CAN UUID is the twelve hex characters `canbus_query.py can0`
-prints, and a USB ID is the `/dev/serial/by-id/...` path `ls /dev/serial/by-id/`
-prints.
+The ID form follows the board, and the tool refuses the wrong one rather than
+writing it: the Hydra and every Micro 4 name a `/dev/serial/by-id/...` path, and
+the Fly Tool-Lite names the twelve hex characters `canbus_query.py can0` prints.
 
 Prefer being asked? `--wizard` prompts for the machine, the dock style, the
-mainboard, the wiring and the IDs, then writes the same folder.
+mainboard, the carriage and the IDs, then writes the same folder.
 
 ## The seven pins
 
@@ -109,9 +108,8 @@ Re-run with --pin NAME=VALUE for each one, then install.
   __E_STEP_PIN__  __E_DIR_PIN__  __E_ENABLE_PIN__  __E_UART_PIN__
 ```
 
-They are the mainboard's pins with no carriage board (`PA0`, `PE5`, …), the
-carriage board's with one (`toolhead:gpio22` on a Tool-Lite), and the USB board's
-on a USB carriage.
+They are the mainboard's pins with no carriage board (`PA0`, `PE5`, …), and the
+Tool-Lite's with one (`toolhead:gpio22`, `toolhead:gpio13`, …).
 
 Most of the time you do not type them: `--mainboard <your board>` fills them from
 `machines/boards.json` when the table knows your board (`--list-mainboards` lists
@@ -119,8 +117,9 @@ the keys), and converting an existing printer fills them from the pins its old
 toolhead used. Any other name is accepted, fills nothing, and says so.
 
 ```bash
-python configure.py --out ~/yudx-build --interface can --hydra <hydra-uuid> \
-  --toolhead <carriage-board-uuid> --dock-mount flying_gantry --force \
+python configure.py --out ~/yudx-build --build b \
+  --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 \
+  --toolhead 0123456789ab --dock-mount flying_gantry --force \
   --pin PROBE_PIN=toolhead:gpio22 --pin PART_FAN_PIN=toolhead:gpio13 \
   --pin HOTEND_FAN_PIN=toolhead:gpio14 --pin E_STEP_PIN=toolhead:gpio24 \
   --pin E_DIR_PIN=toolhead:gpio23 --pin E_ENABLE_PIN=toolhead:gpio29 \
@@ -128,9 +127,8 @@ python configure.py --out ~/yudx-build --interface can --hydra <hydra-uuid> \
 ```
 
 For the four-board set, `--heater-board micro4` writes the four `[mcu]` blocks
-and names their blanks too, on the bus you chose:
-`--pin HOTEND_1_2_CAN_UUID=<uuid>` on CAN, or
-`--pin HOTEND_1_2_USB_ID=/dev/serial/by-id/...` on USB.
+and names their blanks too: `--pin HOTEND_1_2_USB_ID=/dev/serial/by-id/...`, and
+the same for the other three.
 
 ## Every flag
 
@@ -180,7 +178,9 @@ or the motors is assumed.
 python "Printer Config Converter/inspect_config.py" ~/printer_data/config
 python "Printer Config Converter/convert_config.py" ~/printer_data/config --out ~/yudx-copy
 python configure.py --from-config "Printer Config Converter/inspection/machine.json" \
-    --out ~/yudx-build --build b --hydra <hydra-uuid> --toolhead <carriage-board-uuid>
+    --out ~/yudx-build --build b \
+    --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 \
+    --toolhead 0123456789ab
 ```
 
 The first command writes `MACHINE_INVENTORY.txt`: kinematics, AB or four-motor

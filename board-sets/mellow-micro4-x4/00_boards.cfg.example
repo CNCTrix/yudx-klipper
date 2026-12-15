@@ -2,41 +2,35 @@
 #  Alternative rear board set: 4 x Mellow Fly Micro 4 V1.0 (RP2040)
 #
 #  These four blocks REPLACE the single [mcu Hydra] block in
-#  toolchanger/00_config.cfg. Keep [mcu toolhead] as it is.
+#  toolchanger/00_config.cfg. Keep [mcu toolhead] as it is, or delete it for
+#  direct wiring.
 #
 #  This file is not installed as-is and is not in any include glob.
 #  Read README.md in this folder first.
 #
-#  Fill each UUID from:  ~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
-#  Run it with one board connected at a time, and write down which board
-#  belongs to which UUID. Placeholders start with __ on purpose, so Klipper
-#  will not boot until all four are real.
-#
-#  A board whose UUID is already written here does not answer a later search:
-#  comment the line out, restart Klipper, power-cycle the board and search again.
-#  Katapult and Klipper on one board use the same UUID, so one scan is enough.
+#  Each Micro 4 is a USB board: fill each path from
+#      ls /dev/serial/by-id/
+#  with one board plugged in at a time, and write down which board belongs to
+#  which path. Placeholders start with __ on purpose, so Klipper will not boot
+#  until all four are real.
 #
 #  configure.py --heater-board micro4 writes these blocks for you. This file
-#  is the hand-edit copy of them, and the reason for each line.
-#
-#  The same four blocks with Mellow's USB firmware name a path instead:
-#      [mcu HOTEND_1_2]
-#      serial: /dev/serial/by-id/usb-Klipper_rp2040_...-if00
-#  configure.py --heater-board micro4 --heater-bus usb writes that form, one
-#  path per board. See README.md, 'USB instead of CAN: one hub'.
+#  is the hand-edit copy of them, and the reason for each line. The pins do not
+#  change from the Hydra: only the board each tool's heater, thermistor and dock
+#  fan belongs to.
 # =====================================================================
 
 [mcu HOTEND_1_2]
-canbus_uuid: __HOTEND_1_2_CAN_UUID__
+serial: __HOTEND_1_2_USB_ID__
 
 [mcu HOTEND_3_4]
-canbus_uuid: __HOTEND_3_4_CAN_UUID__
+serial: __HOTEND_3_4_USB_ID__
 
 [mcu HOTEND_5_6]
-canbus_uuid: __HOTEND_5_6_CAN_UUID__
+serial: __HOTEND_5_6_USB_ID__
 
 [mcu HOTEND_7_8]
-canbus_uuid: __HOTEND_7_8_CAN_UUID__
+serial: __HOTEND_7_8_USB_ID__
 
 # ---------------------------------------------------------------------
 #  Also delete [controller_fan hydra_fan] from 00_config.cfg.

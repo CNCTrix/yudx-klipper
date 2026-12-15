@@ -736,7 +736,7 @@ def missing_hints(data):
     if named:
         gaps.append(("carriage wiring", "these pins name a board this config does "
                      "not define ({}), so configure.py keeps a carriage board "
-                     "(build B/C/D); pass --build a only if that board comes off"
+                     "(build B); pass --build a only if that board comes off"
                      .format(", ".join("{}={}".format(k, v)
                                       for k, v in sorted(named.items())))))
     elif not data["removed"] or all(

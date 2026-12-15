@@ -28,7 +28,7 @@ PAGES_THAT_PICK_A_BUILD = [
 
 HEATER_BOARDS = ["Hydra", "Micro 4", "own"]
 
-CARRIAGE_ANSWERS = ["--toolhead-board none", "--toolhead-board can", "--toolhead-board usb"]
+CARRIAGE_ANSWERS = ["--toolhead-board none", "--toolhead-board tool-lite"]
 
 
 def read(rel):
@@ -48,9 +48,9 @@ class EveryChoiceIsNamed(unittest.TestCase):
             for name in HEATER_BOARDS:
                 self.assertIn(name, text, "{} does not name the {} heater board".format(page, name))
 
-    def test_the_tester_page_lists_all_nine_combinations(self):
+    def test_the_tester_page_lists_every_combination(self):
         text = read("docs/testers.md")
-        for flags in ("--build a", "--build b", "--build c", "--build d"):
+        for flags in ("--build a", "--build b"):
             self.assertIn(flags, text, "the tester page does not list " + flags)
         for heater in ("own", "micro4"):
             for answer in CARRIAGE_ANSWERS:
@@ -59,7 +59,7 @@ class EveryChoiceIsNamed(unittest.TestCase):
 
     def test_the_tester_page_carries_the_four_boards_on_usb(self):
         text = read("docs/testers.md")
-        for phrase in ("heater-bus usb", "hub", "serial/by-id", "HOTEND_1_2",
+        for phrase in ("USB", "hub", "serial/by-id", "HOTEND_1_2",
                        "HOTEND_7_8", "USB 2.0"):
             self.assertIn(phrase, text, "the tester page does not mention " + phrase)
 
@@ -82,17 +82,18 @@ def combination_rows(page, heading):
 
 
 class TheTablesAgree(unittest.TestCase):
-    def test_the_front_page_lists_nine_combinations(self):
-        front = combination_rows("README.md", "## The nine combinations")
-        self.assertEqual(len(front), 9, "the front page does not have nine rows")
+    def test_the_front_page_lists_every_combination(self):
+        front = combination_rows("README.md", "## The six combinations")
+        self.assertEqual(len(front), 6,
+                         "the front page does not have six rows")
 
     def test_the_pick_page_points_at_the_one_table(self):
         """One table, one home. A second copy is what drifted before."""
         text = read("docs/start.md")
-        self.assertIn("README.md#the-nine-combinations", text,
+        self.assertIn("README.md#the-six-combinations", text,
                       "docs/start.md does not point at the front-page table")
         self.assertNotIn("| # | Heater board |", text,
-                         "docs/start.md keeps a second copy of the nine rows")
+                         "docs/start.md keeps a second copy of the six rows")
 
     def test_both_heater_pages_are_linked_from_the_choice_pages(self):
         for page in ("README.md", "docs/start.md"):

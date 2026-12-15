@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 
 MAIN_DICT = "stm32f103.dict"
-HYDRA_ID = "0123456789ab"
+HYDRA_ID = "/dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00"
 TOOLHEAD_ID = "89abcdef0123"
 DICTIONARY_LINE = "DICTIONARY "
 
@@ -48,7 +48,7 @@ DIRECT_PINS = {
     "__E_ENABLE_PIN__": "PC9",
     "__E_UART_PIN__": "PC10",
 }
-INTERFACES = ("can", "usb", "mixed", "direct")
+CARRIAGES = ("tool-lite", "none")
 
 
 TOOL_COUNTS = (4, 5, 6, 7, 8)
@@ -79,7 +79,7 @@ scenarios = load("yudx_scenarios", HERE / "scenarios.py")
 # placeholder swaps in prepare.py would only print a warning here.
 prepare.CONFIG_REPLACEMENTS = {
     key: value for key, value in prepare.CONFIG_REPLACEMENTS.items()
-    if not key.startswith("canbus_uuid:")}
+    if key.startswith("~/") or key.startswith("toolhead:")}
 configure = load("yudx_configure", ROOT / "configure.py")
 
 
@@ -91,25 +91,14 @@ def option(extra, name):
     return None
 
 
-def wiring(extra):
-    """(carriage board, Hydra bus) for the flags this copy is built with."""
-    interface = option(extra, "--interface")
-    if interface:
-        return {"can": ("tool-lite", "can"), "usb": ("usb", "usb"),
-                "mixed": ("tool-lite", "usb"),
-                "direct": ("none", "can")}[interface]
-    return (option(extra, "--toolhead-board") or "tool-lite",
-            option(extra, "--hydra-bus") or "can")
+def carriage(extra):
+    """The carriage answer these flags build: the Tool-Lite unless stated."""
+    return option(extra, "--toolhead-board") or "tool-lite"
 
 
 def board_ids(extra):
-    """IDs that fit the wiring: a USB board wants a serial path, not a UUID."""
-    board, bus = wiring(extra)
-    hydra = (HYDRA_ID if bus == "can"
-             else "/dev/serial/by-id/usb-Klipper_test_hydra")
-    if board == "usb":
-        return hydra, "/dev/serial/by-id/usb-Klipper_test_toolhead"
-    return hydra, TOOLHEAD_ID
+    """IDs that fit the wiring: the Hydra is on USB, the Tool-Lite on CAN."""
+    return "/dev/serial/by-id/usb-Klipper_test_hydra", TOOLHEAD_ID
 
 
 def write_layout(layout, dest, extra=(), label=None, machine=None):
@@ -121,7 +110,7 @@ def write_layout(layout, dest, extra=(), label=None, machine=None):
     folder = dest / (label or layout)
     generated = folder / "generated"
     generated.mkdir(parents=True, exist_ok=True)
-    direct = wiring(extra)[0] == "none"
+    direct = carriage(extra) == "none"
     hydra, toolhead = board_ids(extra)
     quiet_out, quiet_err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(quiet_out),             contextlib.redirect_stderr(quiet_err):
@@ -184,20 +173,16 @@ def main():
                         help="folder for the copies (default: a new temp folder)")
     parser.add_argument("--tools", default=None,
                         help="tool count to generate (default: 8)")
-    parser.add_argument("--interface", default=None,
-                        choices=INTERFACES,
-                        help="carriage wiring to generate (default: CAN)")
-    parser.add_argument("--heater-bus", choices=("can", "usb"), default=None,
-                        help="how the rear heater boards reach the host: can "
-                             "(default) or usb, which writes the four Micro 4 "
-                             "boards as USB devices. Only the single-layout run "
-                             "uses it; --matrix and --scenarios stay on can")
+    parser.add_argument("--toolhead-board", default=None,
+                        choices=CARRIAGES,
+                        help="carriage wiring to generate: tool-lite (default, "
+                             "the Fly Tool-Lite CAN) or none (direct wiring)")
     parser.add_argument("--matrix", action="store_true",
-                        help="one copy per layout, interface and tool count "
+                        help="one copy per layout, carriage and tool count "
                              "({} x {} x {} = {} cases)".format(
-                                 len(LAYOUT_DICTS), len(INTERFACES),
+                                 len(LAYOUT_DICTS), len(CARRIAGES),
                                  len(TOOL_COUNTS),
-                                 len(LAYOUT_DICTS) * len(INTERFACES) *
+                                 len(LAYOUT_DICTS) * len(CARRIAGES) *
                                  len(TOOL_COUNTS)))
     parser.add_argument("--scenarios", action="store_true",
                         help="one copy per case of scenarios.py: every answer "
@@ -206,10 +191,8 @@ def main():
     extra = []
     if args.tools:
         extra += ["--tools", args.tools]
-    if args.interface:
-        extra += ["--interface", args.interface]
-    if args.heater_bus:
-        extra += ["--heater-bus", args.heater_bus]
+    if args.toolhead_board:
+        extra += ["--toolhead-board", args.toolhead_board]
     dest = args.out or Path(tempfile.mkdtemp(prefix="yudx-layouts-"))
     dest.mkdir(parents=True, exist_ok=True)
     if args.scenarios:
@@ -221,21 +204,16 @@ def main():
         return
     if args.matrix:
         for layout in LAYOUT_DICTS:
-            for interface in INTERFACES:
+            for carriage in CARRIAGES:
                 for tools in TOOL_COUNTS:
-                    label = "{}-{}-t{}".format(layout, interface, tools)
-                    case = ["--interface", interface, "--tools", str(tools)]
+                    label = "{}-{}-t{}".format(layout, carriage, tools)
+                    case = ["--toolhead-board", carriage,
+                            "--tools", str(tools)]
                     print("{}: {}".format(
                         label, write_layout(layout, dest, case, label)))
         return
-    suffix = "-usb" if args.heater_bus == "usb" else ""
-    for layout, _ in LAYOUT_DICTS.items():
-        if args.heater_bus == "usb" and layout != "micro4":
-            # --heater-bus usb is written for the four Micro 4 boards only.
-            continue
-        print("{}: {}".format(layout + suffix,
-                              write_layout(layout, dest, extra,
-                                           layout + suffix)))
+    for layout in LAYOUT_DICTS:
+        print("{}: {}".format(layout, write_layout(layout, dest, extra, layout)))
 
 
 if __name__ == "__main__":
