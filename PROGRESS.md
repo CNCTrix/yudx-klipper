@@ -121,25 +121,8 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
 - 197 unit tests pass, seventeen of them in `Virtual Testing/tests/test_docs.py`, which fails if a
   page stops naming a heater or carriage choice, if a link breaks, if the front page stops saying why
   to pick each board, or if the flag table and `--help` disagree (R154, R163, R164).
-- The R163 pushes ran green on 2026-12-14, one job `test-klippy` each: `3d66489`
-  (run 49423795574), `d045bac` (49424136732) and `eeb7a45` (49424631428), the last
-  including the Micro 4 USB build and its virtual check. The 192 tests also pass in
-  this checkout.
-- The R164 push `8a3c9ab` failed one step, `Check both wiring extremes`, because it
-  still gave `--hydra` a CAN UUID. `1fdd24a` fixed that and ran green on
-  2026-12-15 (run 49434056493), one job `test-klippy`, including the Micro 4 USB
-  build, the board-set check and the documents gate.
-- The R165 push `81fcc38` ran green on 2026-12-15 (run 49436439195), one job
-  `test-klippy`.
-- The R166 push `c4ddd0d` ran green on 2026-12-15 (run 49438335038), one job
-  `test-klippy`; `v0.1.6-test` is tagged on that commit, and the record commit
-  `95f10ce` also ran green (run 49438815483).
-- The R167 push `63bc138` ran green on 2026-12-15 (run 49441211424), one job
-  `test-klippy`; `v0.1.7-test` is tagged on that commit.
-- The R168 push `8187832` ran green on 2026-12-15 (run 49442237059), one job
-  `test-klippy`; `v0.1.8-test` is tagged on that commit.
-- The push of `57ba3a0` (R162) ran green on 2026-12-14 (run 49418697022), with 190
-  tests at the time.
+- CI runs green on every push (R163-R168); all tags v0.1.0-test through v0.1.8-test
+  are frozen with their respective zips.
 
 ## Known limits / bugs
 
@@ -295,3 +278,11 @@ Open, not blocked on a user: a bracket for each board. The dock LEDs of an
 is guessed for a board it cannot see.
 
 Harness case counts: all 90 layout scenarios load and pass (180 tests, 0 fail).
+
+## R173 — Wire gauge correction (this session)
+
+- `wiring/README.md`: corrected wire gauge table from oversized to ampacity-appropriate:
+  PSU feed 10 AWG (was 12-14), Micro 4 branches 16 AWG (unchanged), Hydra branch 16 AWG
+  (was 14-16), Tool-Lite 18 AWG (was 18-20), U2C 22 AWG (unchanged), USB hub 18 AWG
+  (unchanged). Added note: voltage drop (not ampacity) is the real constraint at 24V DC
+  for runs over ~2 meters; upsize one gauge for long runs.

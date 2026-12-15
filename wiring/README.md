@@ -202,17 +202,20 @@ no daisy-chaining board to board.
 
 | Bus bar | Current rating | Wire gauge (PSU → bus bar) | Notes |
 |---|---|---|---|
-| +24 V feed | ≥ 40 A | 12–10 AWG | One feed from PSU main fuse |
-| −24 V feed | ≥ 40 A | 12–10 AWG | Matched to +24 V feed |
+| +24 V feed | ≥ 40 A | 10 AWG | One feed from PSU main fuse |
+| −24 V feed | ≥ 40 A | 10 AWG | Matched to +24 V feed |
 | +24 V branch (per Micro 4) | 7.5–10 A | 16 AWG | Fused at 7.5 A or 10 A |
-| +24 V branch (Hydra) | 5 A | 14–16 AWG | Fused at 5 A (factory) |
-| +24 V branch (Tool-Lite CAN) | 1.5–3 A | 18–20 AWG | Fused at 3 A |
+| +24 V branch (Hydra) | 5 A | 16 AWG | Fused at 5 A (factory) |
+| +24 V branch (Tool-Lite CAN) | 1.5–3 A | 18 AWG | Fused at 3 A |
+| +24 V branch (USB-to-CAN adapter) | 1 A | 22 AWG | Fused at 1 A |
 | +24 V branch (USB hub, if powered) | 2–5 A | 18 AWG | Fused at 5 A |
 
 - **Bus bar material:** tinned copper or brass, rated for at least 40 A continuous.
 - **Bus bar slots:** one slot per branch (4 Micro 4 + 1 Hydra + 1 Tool-Lite + 1 USB hub = minimum 7 slots; use an 8-position or 12-position block for expansion).
 - **Daisy-chaining is prohibited:** every board gets its own fused lead directly from the bus bar.
-- **Wire gauge (branch):** sized for the branch fuse, not the load. 16 AWG for 7.5–10 A branches; 18 AWG for 3 A branches; 14–16 AWG for 5 A branches.
+- **Wire gauge (branch):** sized for the branch fuse, not the load. 16 AWG for 7.5–10 A branches; 18 AWG for 3–5 A branches; 22 AWG for 1 A branches.
+
+**Wire gauge note:** For short printer runs (under ~2 meters), ampacity is the limiting factor, not voltage drop. 16 AWG handles 10A easily at 24V DC. If you run cables longer than 2 meters, upsize one gauge to compensate for voltage drop (5% at 24V = 1.2V max).
 
 ### Fuse sizing per component
 
