@@ -1,126 +1,87 @@
 # Nozzle Offset Calibration
 
-Each toolhead in the YUDX changer sits at a slightly different position. After you install all eight hotends, you must measure each nozzle's offset relative to tool 0 (the reference tool) and save it in Klipper so tool changes land at the same XYZ position.
+Each nozzle in the YUDX changer sits at a slightly different height relative to its dock. After you install all eight hotends, you must measure each nozzle's offset relative to tool 0 (the reference tool) and save it in Klipper so tool changes land at the same XYZ position.
 
 You only need to calibrate once per hotend. The values persist across restarts via `save_variables`.
 
 ---
 
-## Prerequisites
+## How the Omron probe works
 
-Before calibrating offsets:
+The YUDX toolhead has one Omron D2F-01 microswitch mounted on the **bottom of the toolhead**, with the switch button facing the bed. The **button itself touches the bed** — not the nozzle. This means:
 
-- [ ] All eight hotends are mounted and wired
-- **Step 8** of [Start here](getting-started.md) is complete: `SET_DOCK_ROW X=.. Y=.. Z=.. [PITCH=..]` has been run, so all eight dock positions are known
-- Each tool can be picked up and docked reliably (`TOOLCHANGE_DEMO SAMPLES=5` works)
-- The bed is level and homed (`G28`)
-
----
-
-## Method 1: Axiscope (camera under nozzle) — XY calibration
-
-**Best for:** Precise XY measurement without touching the nozzle.
-
-The Axiscope is a camera mounted under the nozzle looking down at the bed. You move the tool to a known mark on the bed, read the pixel coordinates, then move another tool to the same pixel position. The difference between the two tool positions is the XY offset.
-
-### Procedure
-
-1. Mount the Axiscope camera under tool 0's nozzle.
-2. Home the printer: `G28`
-3. Move tool 0 so the nozzle is centered over a known point on the bed (e.g., a printed crosshair or the edge of a fiducial mark). Record this position: `X0, Y0`.
-4. Remove tool 0 and mount tool 1.
-5. Move tool 1 so its nozzle is centered over the **same** mark. Record this position: `X1, Y1`.
-6. Calculate the offset:
-   - `offset_x = X1 - X0`
-   - `offset_y = Y1 - Y0`
-7. Save the offset:
-   ```bash
-   SAVE_TOOL_OFFSET TOOL=1 X=<offset_x> Y=<offset_y> Z=0
-   ```
-8. Repeat for tools 2–7, always measuring against tool 0 (or against the previous tool if you prefer chained measurements, but measuring all against T0 is less error-prone).
+- The Omron triggers at the **same Z height regardless of which nozzle is loaded** (or if no nozzle is loaded at all).
+- The nozzle extends **below** the Omron button, so you **cannot** home Z with a hotend loaded — the nozzle would hit the bed before the switch triggers.
+- Z homing, QGL / bed tilt, and bed mesh are done **with no hotend loaded**, using the Omron as the bed reference.
 
 ---
 
-## Method 2: Omron micro switch in toolhead — Z zeroing
+## Full calibration sequence
 
-**Best for:** Fast, repeatable Z zeroing without touching the bed.
+Do these steps in order, once per machine setup.
 
-The YUDX toolhead includes an Omron D2F-01 microswitch on the nozzle. When the nozzle touches a flat surface, the switch triggers. You can use this to set Z zero for each tool without touching the bed with the nozzle itself.
+### Step 1: Machine reference (no hotend loaded)
 
-### Procedure
+With **no hotend in the toolhead**:
 
-1. With tool 0 mounted, home the printer: `G28`
-2. Move tool 0 down until the Omron switch triggers (the probe pin goes high). Record this Z position as tool 0's Z zero.
-3. Save tool 0's Z offset (normally 0, since T0 is the reference):
-   ```bash
-   SAVE_TOOL_OFFSET TOOL=0 X=0 Y=0 Z=0
-   ```
-4. Mount tool 1. Move it down until its Omron switch triggers. Record this Z position.
-5. Calculate the offset: `offset_z = Z_tool1 - Z_tool0`
-6. Save it:
-   ```bash
-   SAVE_TOOL_OFFSET TOOL=1 X=0 Y=0 Z=<offset_z>
-   ```
-7. Repeat for tools 2–7.
+1. Home X and Y: `G28 X Y`
+2. Home Z on the Omron: `G28 Z` — the Omron button touches the bed, setting `Z = 0` at the Omron trigger point.
+3. Level: `QUAD_GANTRY_LEVEL` (flying gantry) or `Z_TILT_ADJUST` (fixed gantry / moving bed).
+4. Build the bed mesh: `BED_MESH_CALIBRATE`.
+5. `SAVE_CONFIG` — locks in the probe offset and mesh.
 
----
+The machine now knows where the bed is relative to the toolhead, but it does not yet know where any specific nozzle tip is.
 
-## Method 3: Bed touch method — Z zeroing without Omron switch
+### Step 2: Probe z_offset — Omron to T0 nozzle (done once)
 
-**Best for:** Printers without a reliable Omron switch, or when you want to verify the Omron reading.
+1. **Mount T0** in the toolhead.
+2. Lower Z slowly until the **T0 nozzle tip** just touches the bed (use the paper method: slight resistance on a sheet of paper). Record that Z.
+3. That Z value is the **probe z_offset** — the distance from the Omron trigger point to T0's nozzle tip.
+4. In your printer config `[probe]` section, set `z_offset` to that value.
+5. `SAVE_CONFIG`.
 
-Instead of using the Omron switch, you physically touch the nozzle tip to the bed and use that as Z zero.
+This is measured **once**. It does not change unless you remount T0 or change the Omron position.
 
-### Procedure
+### Step 3: Nozzle offsets — sexball method (T1–T7 relative to T0)
 
-1. Home the printer: `G28`
-2. Mount tool 0. Move Z down slowly in 0.1 mm increments until the nozzle just touches the bed (you feel slight resistance or see the paper grip if using paper feeler method).
-3. Record this Z position as tool 0's Z zero (normally `Z=0`).
-4. Mount tool 1. Move Z down until its nozzle just touches the bed at the same XY position.
-5. Calculate the offset: `offset_z = Z_tool1 - Z_tool0`
-6. Save:
-   ```bash
-   SAVE_TOOL_OFFSET TOOL=1 X=0 Y=0 Z=<offset_z>
-   ```
-7. Repeat for tools 2–7.
-
-**Tip:** Use a thin piece of paper between the nozzle and bed. When you feel slight resistance when moving the paper, the nozzle is at bed level. Be consistent — always use the same paper thickness and pressure.
-
----
-
-## Method 4: Sexball method — per-nozzle calibration
-
-**Best for:** Maximum precision when you have access to the YUDX sexball calibration tool (a steel ball with a known diameter that sits in a socket on the bed).
-
-The sexball method uses a precision ball as a fixed reference point. Each tool touches the ball, and you measure how far each nozzle is from the ball surface.
-
-### Procedure
+With the bed mesh saved and T0 still mounted:
 
 1. Install the sexball on the bed at a known position.
-2. Mount tool 0. Move the nozzle down until it just touches the top of the sexball. Record this Z position.
-3. Calculate each subsequent tool's offset relative to tool 0:
-   ```bash
-   offset_z = Z_toolN - Z_tool0
-   ```
-4. Save:
-   ```bash
-   SAVE_TOOL_OFFSET TOOL=n X=0 Y=0 Z=<offset_z>
-   ```
-5. Repeat for tools 1–7.
+2. Mount T0. Lower the nozzle until it just touches the top of the sexball. Record this Z as T0's reference (offset = 0).
+3. Mount T1. Lower the nozzle until it just touches the sexball at the same position. Record this Z.
+4. `offset_z = Z_tool1 - Z_tool0`
+5. `SAVE_TOOL_OFFSET TOOL=1 Z=<offset_z>`
+6. Repeat for tools 2–7.
 
-For XY offset with sexball: move each tool until the nozzle touches the side of the ball at the same horizontal position, then measure the X/Y offset from tool 0's position.
+XY offsets: move each tool until the nozzle touches the side of the sexball at the same horizontal position, then measure the X/Y offset from T0's position. Save with `SAVE_TOOL_OFFSET TOOL=n X=.. Y=.. Z=..`.
+
+### Step 4: Save everything
+
+```
+SAVE_CONFIG
+```
+
+All values now live in `variables.cfg` and persist across restarts.
 
 ---
 
-## Method 5: Paper feeler method (alternative)
+## How Klipper uses it during printing
 
-**Best for:** Quick, no-special-equipment calibration.
+```
+Z_target = bed_mesh_height + probe_z_offset (T0) + tool_offset_N
+```
 
-1. Put a piece of standard printer paper (~0.1 mm thick) on the bed.
-2. Mount tool 0. Move Z down until you feel slight resistance when sliding the paper. This is Z=0 for tool 0.
-3. Mount tool 1. Move Z down until you feel the same resistance on the paper.
-4. The difference in Z is your offset. Save it.
-5. Repeat for all tools.
+- **bed_mesh_height**: from the mesh built with the Omron (machine reference, no hotend).
+- **probe_z_offset**: measured once with T0 loaded — how far T0's nozzle sits below the Omron trigger.
+- **tool_offset_N**: sexball offset for whichever tool is loaded (T0 = 0, T1–T7 measured relative to T0).
+
+When you run `T1`:
+1. Klipper parks T0.
+2. Picks up T1.
+3. Applies `mesh + probe_z_offset + sexball_offset_T1`.
+4. The nozzle lands at the correct height.
+
+No re-homing, no re-probing between tool changes.
 
 ---
 
@@ -136,9 +97,12 @@ SAVE_TOOL_OFFSET TOOL=1 X=1.2 Y=0 Z=-0.3
 Offsets are stored in `variables.cfg` and persist across restarts.
 
 To apply a previously saved offset immediately (without restarting Klipper):
+
 ```bash
 SET_GCODE_OFFSET TOOL=1 X=1.2 Y=0 Z=-0.3 MOVE=1
 ```
+
+---
 
 ## Verifying offsets
 
@@ -162,6 +126,7 @@ After calibrating all tools:
 | Offset changes after restart | `SAVE_TOOL_OFFSET` not run | Re-run and save |
 | Offset drifts over time | Mechanical looseness in dock | Tighten dock mounting |
 | Offset differs between heat-up cycles | Thermal expansion | Measure at printing temperature |
+| Nozzle crashes before Omron triggers | Hotend loaded during Z homing | Home Z with no hotend loaded |
 
 ---
 
@@ -170,3 +135,4 @@ After calibrating all tools:
 - [Start here](getting-started.md) — full build and installation steps
 - [First tool change](first-change.md) — testing docks after offset calibration
 - [Hardware validation](validation.md) — measuring and validating the full system
+- [Hardware configuration](hardware.md) — Omron probe mount, docks, fans

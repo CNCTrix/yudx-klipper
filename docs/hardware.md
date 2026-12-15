@@ -41,9 +41,16 @@ or backfeed it from another supply.
 
 ## Z probe — Omron D2F-01 microswitch
 
-The toolhead has one Omron micro switch that serves as Z probe, bed leveling
-probe and `Z_TILT_ADJUST` target. It is normally closed (pull-up), triggered by
-nozzle contact — no separate probe needed.
+The toolhead has one Omron D2F-01 microswitch mounted on the **bottom of the
+toolhead**, with the switch button facing the bed. The **button itself touches
+the bed** — not the nozzle. The nozzle extends below the Omron button, so:
+
+- Z homing, `QUAD_GANTRY_LEVEL` / `Z_TILT_ADJUST`, and `BED_MESH_CALIBRATE`
+  are done **with no hotend loaded** in the toolhead.
+- The Omron triggers at the same Z height regardless of which nozzle is
+  loaded (or if no nozzle is loaded at all).
+- Each nozzle's height relative to the Omron reference is measured once with
+  the sexball method and saved with `SAVE_TOOL_OFFSET`.
 
 `[probe]` in `00_config.cfg` uses `^toolhead:gpio22` (Tool-Lite) or a bare mainboard
 pin (direct wiring). The printer's `[stepper_z]` needs:
@@ -52,8 +59,10 @@ pin (direct wiring). The printer's `[stepper_z]` needs:
 endstop_pin: probe:z_virtual_endstop
 ```
 
-Calibrate with `PROBE_CALIBRATE`. One switch serves all eight nozzles; each
-tool's offset is saved with `SAVE_TOOL_OFFSET`.
+Calibrate with `PROBE_CALIBRATE`. Then measure the probe z_offset (distance from
+the Omron trigger to T0's nozzle tip) once, and save per-tool offsets with
+`SAVE_TOOL_OFFSET`. See [offset calibration](offset-calibration.md) for the full
+sequence.
 
 ---
 

@@ -290,3 +290,38 @@ now records R169-R203. No settings fault is open and no tag moved. R190-R203 cha
 3. Sibling repos: keep corexy-klipper-config-gen as the single-toolhead donor generator; do
    not use klipper-machine-catalog for generation until it has verified records. The read-only
    CoreXY snapshot is pinned in `machines/catalog-snapshot/` with a CI test.
+
+## R204 — Axiscope removed; Omron + sexball calibration workflow (this session)
+
+- `docs/offset-calibration.md`: rewritten as an ordered 4-step sequence: (1) machine
+  reference with Omron and no hotend loaded (XYZ zero, QGL/Z_TILT, BED_MESH), (2) probe
+  z_offset measured once with T0 loaded (Omron-to-nozzle distance), (3) sexball offsets for
+  T1–T7 relative to T0, (4) SAVE_CONFIG. Removed Method 1 (Axiscope) entirely. Corrected
+  Method 2 (Omron): the switch button touches the bed directly, not the nozzle; Z homing
+  cannot be done with a hotend loaded because the nozzle extends below the Omron button.
+- `docs/hardware.md`: Z probe section rewritten — Omron mounted on bottom of toolhead, button
+  faces bed, triggers at same height regardless of nozzle; homing/leveling/mesh done with no
+  hotend loaded.
+- `docs/glossary.md`: Omron D2F-01 entry corrected — button touches bed directly, no hotend
+  needed for Z homing.
+- `docs/getting-started.md`: step 8 reference updated — removed "Axiscope camera," from the
+  list of calibration methods.
+- `docs/references.md`: removed Axiscope entry from calibration tools and probes section.
+- `CHANGELOG-archive.md`: left untouched (historical record of past releases).
+- `docs/offset-calibration.md`, `docs/hardware.md`, `docs/glossary.md`, `docs/getting-started.md`,
+  `docs/references.md` updated. No settings changed, no tag moved, no zip rebuilt.
+
+## Exact next step
+
+CI is green on `main`: run `49636442317` on `ac9d46e` (R203, includes R202). `CHANGELOG.md`
+now records R169-R203. No settings fault is open and no tag moved. R190-R203 changes are on
+`main` only and not in the frozen `v0.1.8-test` zip. This record commit changes only
+`PROGRESS.md` and `CHANGELOG.md`.
+1. The live-printer work still needs the machine: do the conversion branch (or fresh install),
+   assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer
+   validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through
+   v0.1.8-test frozen.
+2. Reconnect Freebuff to load the registered REA MCP server.
+3. Sibling repos: keep corexy-klipper-config-gen as the single-toolhead donor generator; do
+   not use klipper-machine-catalog for generation until it has verified records. The read-only
+   CoreXY snapshot is pinned in `machines/catalog-snapshot/` with a CI test.

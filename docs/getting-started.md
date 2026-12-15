@@ -264,7 +264,7 @@ the distance from dock 1 to dock 2. You will get eight lines back, one per tool.
 
 Once the docks are set, calibrate each nozzle's offset relative to tool 0. See
 [offset calibration](offset-calibration.md) for the full procedure using the Omron
-probe, bed touch, Axiscope camera, or YUDX sexball.
+probe and YUDX sexball.
 
 ### 9. Check the values that differ between machines
 

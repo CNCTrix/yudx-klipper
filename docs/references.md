@@ -256,7 +256,6 @@ before flashing. None of these machines has a YUDX build report.
 
 ### Calibration tools and probes
 
-- **nic335 and N3MI-DG** — Axiscope camera-assisted tool alignment. MIT. https://github.com/nic335/Axiscope
 - **zruncho3d / jkutianski** — Nudge multi-axis contact probe. https://github.com/zruncho3d/nudge
 - **hartk** — Sexbolt Z endstop, the base of the Sexball probe. https://github.com/hartk1213/MISC/tree/main/Voron%20Mods/Voron%202-Trident/2.4/Voron2.4_SexBolt_ZEndstop
 - **LDO Motors** — Sexball probe hardware in the Base StealthChanger Kit, and thermistor guidance. https://docs.ldomotors.com/

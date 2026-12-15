@@ -13,7 +13,7 @@ Every board, section, file, command and setting in this package has a fixed name
 | `Mellow FLY-UTOC-1` | A box that turns USB from the host into CAN, and can pass 24 V to the toolhead board. | Gives the Tool-Lite its CAN link, and its power over the harness. |
 | `BTT U2C` | A USB-to-CAN adapter from another maker. | Same job as the UTOC-1 for the Tool-Lite, without the 24 V feed. |
 | `Katapult` | A small bootloader that runs before Klipper on the boards. | Lets you flash Klipper over USB or CAN without a probe clip. |
-| `Omron D2F-01` | A small microswitch under the fan shroud, closed by nozzle contact. | It is the Z probe. It gives Z homing, bed leveling and bed mesh. |
+| `Omron D2F-01` | A small microswitch on the bottom of the toolhead, button facing the bed. | It is the Z probe. It gives Z homing, bed leveling and bed mesh. The button touches the bed directly — no hotend needs to be loaded. |
 | `dock fan` (`dock_fan_tN`) | One 5 V two-wire fan at each dock. | Cools a parked hotend so it does not ooze. It starts when that tool's heater is above 50 °C. |
 | `hotend fan` (`hotend_fan`) | One 24 V fan on the toolhead. | Cools the heatsink of the tool that is mounted now. |
 | `part fan` (`[fan]`) | The print-cooling blower or blowers. | Cools the plastic as it is laid down. Two blowers can share one output. |
