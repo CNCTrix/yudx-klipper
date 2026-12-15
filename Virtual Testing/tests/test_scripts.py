@@ -1735,14 +1735,14 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("__E_ENABLE_PIN__", texts)
         self.assertNotIn("^^", texts)
 
-    def test_the_build_sheet_links_the_tester_page_it_names(self):
+    def test_the_build_sheet_links_the_start_page_it_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "install"
             configure.main(["--out", str(out), "--hydra", HYDRA_ID,
                             "--toolhead", TOOLHEAD_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn(
-            "https://github.com/CNCTrix/yudx-klipper/blob/main/docs/testers.md"
+            "https://github.com/CNCTrix/yudx-klipper/blob/main/docs/getting-started.md"
             "#step-by-step", sheet)
 
     def test_a_mainboard_wired_donor_builds_direct_without_being_told(self):

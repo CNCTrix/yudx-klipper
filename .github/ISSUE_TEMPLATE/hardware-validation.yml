@@ -7,7 +7,7 @@ body:
       value: |
         Thanks for testing this build on real hardware. This form asks for everything a report needs, in one order, so reports can be read side by side.
 
-        - The steps, in order: [For testers](https://github.com/CNCTrix/yudx-klipper/blob/main/docs/testers.md)
+        - The steps, in order: [Start here](https://github.com/CNCTrix/yudx-klipper/blob/main/docs/getting-started.md)
         - The runbook behind milestone 7 and the heater measurement in 2.4: [Hardware validation](https://github.com/CNCTrix/yudx-klipper/blob/main/docs/validation.md)
         - Nothing here has run on a printer yet, so "it broke at milestone 4" is a useful report, not a bad one.
 
@@ -15,7 +15,7 @@ body:
     id: milestone
     attributes:
       label: Last milestone reached
-      description: The eight milestones, not the step numbers - both are on "For testers". Say which was the furthest you got.
+      description: The eight milestones, not the step numbers - both are on "Start here". Say which was the furthest you got.
       options:
         - "0 - still building or wiring the machine"
         - "1 - machine built and assembled"

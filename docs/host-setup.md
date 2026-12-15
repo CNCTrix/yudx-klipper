@@ -1,6 +1,6 @@
 # Host setup: Katapult and the Tool-Lite's CAN link
 
-Do this once, before step 3 of [For testers](testers.md); every board page
+Do this once, before step 3 of [Start here](getting-started.md); every board page
 assumes it is done. Every heater board in this package is USB, so a copy with
 nothing on the carriage needs no CAN setup at all: it only needs Katapult if you
 flash a board through it. Parts 2 to 4 below are for the **Fly Tool-Lite CAN**,

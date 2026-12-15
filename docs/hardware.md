@@ -32,7 +32,7 @@ option 3 is `--dock-mount frame_front_top`, which wins over the style.
 `--dock-z` sets the height for options 2 and 3 and is ignored for option 1;
 without it the copy loads, but tool changes are refused until
 `SET_DOCK_ROW Z=...` runs. Dock 1's X/Y and the pitch are measured the same way
-in all three ([For testers](testers.md), step 8).
+in all three ([Start here](getting-started.md), step 8).
 
 Whatever you pick, the docks must clear the gantry, the toolhead and the
 umbilical through full travel, and a docked tool must clear the bed and the part

@@ -154,7 +154,7 @@ and AWD (four) are the same package.
 - **New build:** the folder `--out` wrote is the whole toolchanger configuration.
   Copy it to `~/printer_data/config/toolchanger/`, put your board definitions in
   `printer.cfg`, and add `[include toolchanger/*.cfg]`. Then continue at
-  [step 4 of For testers](testers.md#step-by-step).
+  [step 4 of Start here](getting-started.md#step-by-step).
 - **Existing working printer:** convert its config first, in one pass, so the
   stock toolhead and everything that used it is commented out:
 
@@ -213,5 +213,5 @@ which this package ships as aliases for `START_PRINT` and `END_PRINT`.
 ## The rest is one page, not one setting
 
 Milestones, order and the parts that need a terminal:
-[For testers](testers.md). Docks, nozzle offsets and the wiper are measured on
+[Start here](getting-started.md). Docks, nozzle offsets and the wiper are measured on
 the machine, in steps 8 and 9 of that page.

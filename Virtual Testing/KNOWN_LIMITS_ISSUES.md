@@ -26,7 +26,7 @@ bed mesh.
 asks the same questions in the same order, so reports can be compared rather than
 read one at a time; this issue records the limit itself.
 
-**Report by milestone.** [For testers](https://github.com/CNCTrix/yudx-klipper/blob/main/docs/testers.md)
+**Report by milestone.** [Start here](https://github.com/CNCTrix/yudx-klipper/blob/main/docs/getting-started.md)
 lists the work as these eight, so the form asks which one was reached: build the machine; wire it, power off; flash the
 boards and record their IDs; install the settings; set the dock row; check the
 per-printer values; first cold tool change; measure the heater current. Milestones 1 and 2 are the reporter's own machine, so they are
@@ -77,7 +77,7 @@ firmware to flash — still the most common source of confusion on a first
 conversion.
 
 **Reopen it if** a decision is still unclear after `Printer Config Converter/README.md`
-and [For testers](https://github.com/CNCTrix/yudx-klipper/blob/main/docs/testers.md),
+and [Start here](https://github.com/CNCTrix/yudx-klipper/blob/main/docs/getting-started.md),
 which gives the order that covers those choices. Then report which decision was
 unclear, the config you started from, and what you expected. That is a docs
 fault, not a new feature. Device IDs are fine; remove Wi-Fi credentials,

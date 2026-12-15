@@ -537,7 +537,7 @@ ID_HELP = {
         "power only the Tool-Lite and run "
         "'python ~/klipper/scripts/canbus_query.py can0', with the adapter "
         "brought up or the mainboard's CAN port configured",
-        "docs/testers.md step 3",
+        "docs/getting-started.md step 3",
     ),
     "HYDRA_USB_ID": (
         "the Hydra's USB device path",
@@ -545,7 +545,7 @@ ID_HELP = {
         "without it",
         "plug the Hydra into the host and run 'ls /dev/serial/by-id/' - paste "
         "the whole path, /dev/serial/by-id/usb-Klipper_... included.",
-        "docs/testers.md step 3",
+        "docs/getting-started.md step 3",
     ),
 }
 
@@ -572,7 +572,7 @@ GAP_HELP = {
         "jog the carriage into dock 1 by hand until the toolhead sits in it, then "
         "run SET_DOCK_ROW X=.. Y=.. Z=.. PITCH=.. on the printer. Docks that ride "
         "the gantry need no height because they travel with it",
-        "docs/testers.md step 8",
+        "docs/getting-started.md step 8",
     ),
 }
 
@@ -1243,7 +1243,7 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("  3. FIRMWARE_RESTART. Fix every 'Toolchanger: Error:' line before going on.")
     add("  4. Measure and save the row: SET_DOCK_ROW X=.. Y=.. Z=.. PITCH=..")
     add("     (step 8 of https://github.com/CNCTrix/yudx-klipper/blob/main/"
-        "docs/testers.md#step-by-step")
+        "docs/getting-started.md#step-by-step")
     add("      - the numbers come off your machine, not this file)")
     add("  5. TEST_DOCK TOOL=0 DRY=1, then CHANGE_TOOL TOOL=1 with cold hotends.")
     add("  6. Calibrate nozzle offsets and the wiper (step 9), then the heating check")

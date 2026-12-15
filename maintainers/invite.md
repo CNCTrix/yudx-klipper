@@ -1,11 +1,11 @@
-# Invite — YUDX 8-tool Klipper early build (`v0.1.5-test`)
+# Invite — YUDX 8-tool Klipper early build (`v0.1.6-test`)
 
 The one invite, for everyone. Paste it as-is into an email, a DM or a forum
 thread.
 
-This folder is for whoever sends invitations. It is not part of the tester
-package: testers read [`docs/testers.md`](../docs/testers.md) and never need
-anything here.
+This folder is for whoever sends invitations. It is not part of the package:
+readers start at [`docs/getting-started.md`](../docs/getting-started.md) and never
+need anything here.
 
 ---
 
@@ -36,13 +36,14 @@ meter.
 in a pretend version of Klipper on a laptop, and that's everything anyone knows
 about it. So there will be mistakes, and finding them is the point.
 
-**Test build:** https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.5-test
+**Build:** https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.6-test
 Open it on a computer rather than the phone app: it says what this build is and
 isn't, the download is there, and it links the page to start from. Everyone has
-the same one, `v0.1.5-test`, and it won't change while people are testing.
+the same one, `v0.1.6-test`, and the tags never move, so a report and the
+files it describes stay together.
 
-**One line back when you reply:** which of the three wirings you have - the stock
-direct wiring, a Mellow Fly Tool-Lite with a UTOC-1, or USB and power with no CAN bus.
+**One line back when you reply:** which of the two carriage wirings you have - direct
+wiring with nothing on the carriage, or the Mellow Fly Tool-Lite with a UTOC-1.
 It decides which of my instructions apply to you, and I would like at least one of
 each in the group.
 

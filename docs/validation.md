@@ -332,7 +332,7 @@ reset must stay below that distance.
 Use the [hardware validation
 form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml)
 and give the step number of every result, plus the milestone you reached (the
-mapping is on [For testers](testers.md#the-twelve-steps)). It asks for the
+mapping is on [Start here](getting-started.md#the-twelve-steps)). It asks for the
 machine, the heater boards, the carriage (nothing, or a Fly Tool-Lite), the host
 and Klipper version, the cartridge ratings, the build and the values you changed.
 

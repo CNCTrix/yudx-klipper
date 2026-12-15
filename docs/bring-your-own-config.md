@@ -119,7 +119,7 @@ with a warning that names the bare pin to pass, and the sheet still asks for it.
 
 What it still does not decide, because only your machine can: dock row, dock
 height, nozzle offsets, wiper points and park coordinates. Those are steps 8 and
-9 of [For testers](testers.md).
+9 of [Start here](getting-started.md).
 
 **The changer's own pins are filled for you, from two sources.** The pins your old
 toolhead used come from the sections the changer replaces, and the sheet lists

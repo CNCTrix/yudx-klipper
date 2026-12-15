@@ -47,11 +47,11 @@ Three differences are worth knowing before you compare the two:
 
 | Way | What you get | Where |
 |---|---|---|
-| **A kit** | the changer ready to assemble, all hardware in the box | the seller's listing, linked in [For testers](testers.md#1-start-from-an-assembled-machine) |
+| **A kit** | the changer ready to assemble, all hardware in the box | the seller's listing, linked in [Start here](getting-started.md#1-start-from-an-assembled-machine) |
 | **Build it** | print the FDM parts, make the CNC and SLS parts, buy the screws, bearings and magnets from the bill of materials | [the repository](https://github.com/dumplinglab/YUDX-tool-changer): `STLs/`, `CNC Parts/`, `CAD/`, [`BOM.xlsx`](https://github.com/dumplinglab/YUDX-tool-changer/blob/main/BOM.xlsx), [assembly PDF](https://github.com/dumplinglab/YUDX-tool-changer/blob/main/YUDX%20Assembly%20Instruction.pdf) |
 
 Whichever way, stop when the changer moves freely by hand and the printer prints
-with its own settings. Step 1 of [For testers](testers.md#step-by-step) says what
+with its own settings. Step 1 of [Start here](getting-started.md#step-by-step) says what
 that means.
 
 ## The mechanism, in five numbers
@@ -118,5 +118,5 @@ build around it until upstream says it is back.
 - It will not choose your mainboard, drivers or endstops: those stay in your own
   `printer.cfg`.
 - It will not prove a physical result. Nothing here has run on a printer yet;
-  [For testers](testers.md) and the [validation runbook](validation.md) are how
+  [Start here](getting-started.md) and the [validation runbook](validation.md) are how
   that changes.

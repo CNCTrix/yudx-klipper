@@ -2,7 +2,7 @@
 
 Agent rule: this file holds the current state only. History that no longer applies is in
 [PROGRESS-archive.md](PROGRESS-archive.md), and every revision is in `CHANGELOG.md`. Hardware
-validation is the test group's job; `docs/testers.md` states once what the package does not cover.
+validation is the test group's job; `docs/getting-started.md` states once what the package does not cover.
 Never imply a simulation proved a physical result.
 
 Build stage (user direction, 2026-12-13): no parts are on hand. This work writes the whole procedure
@@ -31,7 +31,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   (220 lines, no live line changed) and one dead helper in `configure.py`. Tracked lines: 17,446 at
   the start of the trim, 16,495 now. A fact check after the trims checks links, flags, settings,
   macros, the file tree and the nine combinations; its script is throwaway, not tracked.
-- R152 dropped the layout tables from `docs/testers.md` and R154 put them back: the page now has the
+- R152 dropped the layout tables from `docs/getting-started.md` and R154 put them back: the page now has the
   nine combinations, the four boards' wiring, the USB hub and the rear ID flags. Do not trim that
   page below the choices again; `test_docs.py` fails if it happens.
 - R155 rewrote `docs/start.md` in the order of the decisions (heater board, carriage, bus, the nine
@@ -49,7 +49,7 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   has one home under `board-sets/`: the new `pulsar3d-hydra/README.md` and the
   existing `mellow-micro4-x4/README.md`, and `wiring/README.md` is now
   heater-independent. The combination table has one copy (the front page), and
-  `docs/start.md` links to it; `docs/testers.md` keeps its layout table and links
+  `docs/start.md` links to it; `docs/getting-started.md` keeps its layout table and links
   to the two board pages.
 - R164 made every heater board a USB device and left the Fly Tool-Lite CAN as the
   only CAN board: the Hydra and the four Micro 4 boards write one `serial:` path
@@ -66,7 +66,13 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   marks the one step where the two builds differ (the Hydra's firmware), and the
   `README.md` banner says the same in one sentence. No setting changed and no tag
   moved.
-- R162 fixed the documentation after a whole-package gap review: `docs/testers.md` now defines the
+- R166 made the entry page everyone's, not a tester's: `docs/getting-started.md`
+  ("Start here") replaces `docs/testers.md`, the front page banner, the order
+  table, the install step, twelve cross-links, the issue form, `configure.py`'s
+  build-sheet text, `maintainers/invite.md` and two test names follow it, and the
+  two R165 blocks about `v0.1.5-test` against `main` are gone because the release
+  now matches the pages. Tagged `v0.1.6-test`.
+- R162 fixed the documentation after a whole-package gap review: `docs/getting-started.md` now defines the
   eight milestones the report form asks for (with the step mapping), the report form asks which
   heater board and makes the Hydra revision optional, `README.md` Install points at the release zip
   instead of `main`, the hall sensor is described once (not implemented) in `docs/hardware.md`, the
@@ -170,9 +176,10 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   `dumplinglab/YUDX-tool-changer` (Voron 2.4 and Trident, CAD/STLs/BOM/PDF, RRF
   G-code), the settings are here, and upstream's Klipper example keeps the same
   `_TOOLHEAD_CFG` names. README scope now names the two source printers.
-- `v0.1.5-test` (R156) is the current test build: the same settings as `v0.1.4-test`, with the
-  repaired pages inside the zip. Tag on `6555eff`, one zip of 436459 bytes; the five older tags
-  stay.
+- `v0.1.5-test` (R156) is frozen: the same settings as `v0.1.4-test`, with the repaired pages
+  inside the zip. Tag on `6555eff`, one zip of 436459 bytes.
+- `v0.1.6-test` (R166) is the newest build and the first with the USB-only heater wiring; its zip
+  carries the "Start here" page.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
@@ -191,22 +198,20 @@ removed. None of them is a package fault; the printer keeps its own fork and its
 
 ## Exact next step
 
-The next action is a decision, not a page: the four settings faults above (a-d) belong in
-`v0.1.6-test`, cut from `main` with short notes and a new zip; no existing tag or zip moves. They
-stay out of `main` until that build is approved, because a settings change on `main` alone leaves
-the frozen zip behind a page that no longer describes it. R164 already made that break: the
-heater wiring on `main` is USB only while `v0.1.5-test` still ships a CAN Hydra. R165 covers it on
-the pages until the build is cut, and the build notes must say that the Hydra moves to a USB path,
-its firmware build changes, and `--interface`/`--hydra-bus`/`--heater-bus` are gone. (a) is the one that matters most: it
+The four settings faults above (a-d) are the next build's work. They were due in
+`v0.1.6-test`, which now ships the USB-only wiring without them: they are older than this
+wiring and sit in every earlier build too, so nothing regresses, but they must not wait
+again. They need `v0.1.7-test`, cut from `main` with short notes and a new zip; no existing
+tag or zip moves. They stay out of `main` until that build is approved, because a settings
+change on `main` alone leaves the released zip behind a page that no longer describes it. (a) is the one that matters most: it
 would only show on a real print with an `M82` slicer, and OrcaSlicer sends `M83`, which is why the
 harness never saw it.
 
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
-`docs/testers.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
+`docs/getting-started.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
-No tester has reported. Testers download `v0.1.5-test` (R156), which carries the repaired pages and
-the same settings as `v0.1.4-test`; the five older tags stay for anyone already testing them. That
-zip is the CAN Hydra layout, and `docs/testers.md` says so (R165). The
+Nobody has reported a run yet. The newest build is `v0.1.6-test` (R166), the first with the
+USB-only heater wiring; the older tags stay for anyone already building from them. The
 display is a choice - KlipperScreen or HelixScreen (R161) - and both read Spoolman, so colour
 and material per dock come from one record (`docs/printing.md`). Both select all eight tools.
 On HelixScreen, `SET_TOOL_SPOOL` sets the active spool, because HelixScreen sees

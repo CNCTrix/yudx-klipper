@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGES_THAT_PICK_A_BUILD = [
     "README.md",
     "docs/start.md",
-    "docs/testers.md",
+    "docs/getting-started.md",
     "docs/parts.md",
     "wiring/README.md",
     "mcu/README.md",
@@ -48,20 +48,20 @@ class EveryChoiceIsNamed(unittest.TestCase):
             for name in HEATER_BOARDS:
                 self.assertIn(name, text, "{} does not name the {} heater board".format(page, name))
 
-    def test_the_tester_page_lists_every_combination(self):
-        text = read("docs/testers.md")
+    def test_the_start_page_lists_every_combination(self):
+        text = read("docs/getting-started.md")
         for flags in ("--build a", "--build b"):
-            self.assertIn(flags, text, "the tester page does not list " + flags)
+            self.assertIn(flags, text, "the start page does not list " + flags)
         for heater in ("own", "micro4"):
             for answer in CARRIAGE_ANSWERS:
                 line = "--heater-board {} {}".format(heater, answer)
-                self.assertIn(line, text, "the tester page does not list " + line)
+                self.assertIn(line, text, "the start page does not list " + line)
 
-    def test_the_tester_page_carries_the_four_boards_on_usb(self):
-        text = read("docs/testers.md")
+    def test_the_start_page_carries_the_four_boards_on_usb(self):
+        text = read("docs/getting-started.md")
         for phrase in ("USB", "hub", "serial/by-id", "HOTEND_1_2",
                        "HOTEND_7_8", "USB 2.0"):
-            self.assertIn(phrase, text, "the tester page does not mention " + phrase)
+            self.assertIn(phrase, text, "the start page does not mention " + phrase)
 
     def test_the_front_page_lists_every_installer_flag(self):
         text = read("README.md")
@@ -113,9 +113,9 @@ class TheTablesAgree(unittest.TestCase):
 
     def test_the_two_pages_number_their_steps_the_same(self):
         front = re.findall(r"^\| (\d+) \| ", read("README.md").split("## Order of operations")[1], re.M)
-        tester = re.findall(r"^### (\d+)\. ", read("docs/testers.md"), re.M)
+        start = re.findall(r"^### (\d+)\. ", read("docs/getting-started.md"), re.M)
         self.assertEqual(front, [str(n) for n in range(1, 13)], "the order table is not steps 1-12")
-        self.assertEqual(tester, [str(n) for n in range(1, 13)], "the tester page is not steps 1-12")
+        self.assertEqual(start, [str(n) for n in range(1, 13)], "the start page is not steps 1-12")
 
 
 class LinksResolve(unittest.TestCase):
@@ -166,7 +166,7 @@ class TheRecordIsWhole(unittest.TestCase):
         # The reason this repository exists: upstream's G-code is for another firmware.
         for name in ("RepRapFirmware", "tfree0", "tpost0", "offest"):
             self.assertIn(name, page, "the page does not say what upstream G-code targets")
-        for entry in ("README.md", "docs/start.md", "docs/parts.md", "docs/testers.md"):
+        for entry in ("README.md", "docs/start.md", "docs/parts.md", "docs/getting-started.md"):
             self.assertIn("upstream.md", read(entry), "{} does not link the upstream page".format(entry))
 
     def test_the_archive_says_what_it_holds(self):

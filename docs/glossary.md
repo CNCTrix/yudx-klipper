@@ -187,4 +187,4 @@ Every board, section, file, command and setting in this package has a fixed name
 | wiper, wiper strip | The silicone strip at a dock, and the move that cleans the nozzle on it. |
 | prime lines | The purge lines the package draws before a print. |
 
-For the physical build steps see [the tester guide](testers.md). For the dock choices see [hardware](hardware.md). For the files see [files](files.md).
+For the physical build steps see [Start here](getting-started.md). For the dock choices see [hardware](hardware.md). For the files see [files](files.md).

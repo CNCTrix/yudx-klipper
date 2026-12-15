@@ -35,9 +35,9 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
 - Update `PROGRESS.md` in place with any new verified facts, decisions, bugs,
   or next steps. Keep it under 300 lines (user direction, 2026-12-13; it was
   200).
-- The current test tag (`v0.1.5-test`; `v0.1.4-test`, `v0.1.3-test`, `v0.1.2-test`,
-  `v0.1.1-test` and `v0.1.0-test` before it) is frozen while the pre-release test
-  group is testing:
+- The released build tags (`v0.1.6-test`; `v0.1.5-test`, `v0.1.4-test`,
+  `v0.1.3-test`, `v0.1.2-test`, `v0.1.1-test` and `v0.1.0-test` before it) are
+  frozen while the pre-release group is testing:
   it stays on one commit, so every report compares against the same download. Do
   not move it for a docs fix, and never replace the zip: two files behind one
   link are two builds nobody can tell apart. If a change truly cannot wait, cut
@@ -86,8 +86,8 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
 
 ## 6. Documentation rules
 
-- `docs/testers.md` is the tester's single entry point. Keep it in build order:
-  assemble, wire, flash, install, test. It is linked from the release notes and
+- `docs/getting-started.md` ("Start here") is every reader's single entry point.
+  Keep it in build order: assemble, wire, flash, install, test. It is linked from the release notes and
   from `README.md`.
 - Do not put prices in the repository. They vary by region, seller and kit;
   link the seller's listing instead.

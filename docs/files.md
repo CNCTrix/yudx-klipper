@@ -65,7 +65,7 @@ yudx-klipper/
 │   ├── printer.cfg, yudx.test, heat.test   the three test configs
 │   ├── tests/                unit tests for the Python tools (unittest)
 │   └── examples/             stock config snapshots and their sources
-├── docs/                     the pages: start, testers, glossary, validation and the rest
+├── docs/                     the pages: start, getting-started, glossary, validation and the rest
 ├── integrations/README.md    optional KAMP / mesh / sensor features
 ├── maintainers/invite.md     the invite message (not part of the package)
 ├── optional/                 opt-in files, all `.example` except the script
