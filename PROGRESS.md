@@ -57,13 +57,14 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `test_workflows.py` fails if a remote `uses:` names a tag.
 - **CI is green again.** Run `49490161727` on `51539ff` (2026-12-15) passed every step: unit
   tests, both wiring extremes, board table, three dictionaries, shape matrix, yudx/ install, chain
-  test, Micro 4 build and board set, and the Klippy smoke test. Run `49490565724` on `f129129`
-  and run `49492012295` on `601c9c6` are also green. The previous green before the repair was
-  `49449040488` (R169); R170-R183 had failed 20 pushes at the Unit tests step.
-- Local result on `51539ff`: 198 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
-  -t "Virtual Testing/tests"`), including the new build-sheet layout guard. All Markdown relative
-  links and anchors resolve; no file under `docs/`, `wiring/`, `board-sets/` or `README.md` names
-  the deleted duplicate guide or the wrong example filename.
+  test, Micro 4 build and board set, and the Klippy smoke test. Run `49490565724` on `f129129`,
+  run `49492012295` on `601c9c6` and run `49496785312` on `2851f11` are also green. The previous
+  green before the repair was `49449040488` (R169); R170-R183 had failed 20 pushes at the Unit
+  tests step.
+- Local result on `2851f11`: 201 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
+  -t "Virtual Testing/tests"`), including the conversion branch and converter report guards. All
+  Markdown relative links and anchors resolve; no file under `docs/`, `wiring/`, `board-sets/` or
+  `README.md` names the deleted duplicate guide or the wrong example filename.
 - All tags v0.1.0-test through v0.1.8-test remain frozen with their own zips; no tag moved and no
   zip rebuilt.
 
@@ -96,7 +97,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   The report says the original is untouched, how to uncomment a needed block (remove `# ` from
   every line), not to restore the stock toolhead MCU/extruder/probe/fans, that plugins stay, and
   that configure writes all eight hotend files `tool_0.cfg`-`tool_7.cfg` with their macro
-  variables. `docs/upstream.md` maps every compatible upstream variable. Tests: 201 pass.
+  variables. `docs/upstream.md` maps every compatible upstream variable. Tests: 201 pass;
+  CI run `49496785312` is green on `2851f11`.
 - Revision record is current: `CHANGELOG.md` records R169-R188 in git order, including the grouped
   duplicate labels (R170, R177, R179, R180), the mislabelled R178 simplification commits as R181,
   the unlabelled guide commit as R182, the review as R183, the docs repair as R184, the build-sheet
@@ -148,7 +150,7 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main` (latest verified run `49492012295` on `601c9c6`; the R188 local unit suite
+CI is green on `main` (latest verified run `49496785312` on `2851f11`; the R188 unit suite
 passes 201 tests). `CHANGELOG.md` now records R169-R188. No settings fault is open and no tag
 moved.
 1. The next action needs the machine: do the conversion branch (or fresh install), assemble,

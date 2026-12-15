@@ -28,7 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R188 | 2026-12-15 | `this entry` | Add the existing-printer conversion branch to Start here; align backup folder, copy-only conversion, uncomment rules, eight-hotend defaults, macro variables and plugin handling across converter guides and tools |
+| R188 | 2026-12-15 | `2851f11` | Add the existing-printer conversion branch to Start here; align backup folder, copy-only conversion, uncomment rules, eight-hotend defaults, macro variables and plugin handling across converter guides and tools |
 | R187 | 2026-12-15 | `this entry` | Record the post-R168 revisions in git order: R169-R187 rows and entries, grouped duplicate labels and the mislabelled R178 simplification as R181; close the PROGRESS revision note |
 | R186 | 2026-12-15 | `f129129` | Record the docs repair, build-sheet fix and green CI run in `PROGRESS.md` (143 lines) |
 | R185 | 2026-12-15 | `51539ff` | Fix the build-sheet power block for Hydra, four Micro 4, own boards and the optional Tool-Lite; add a layout guard test; 198 tests pass |
@@ -1255,7 +1255,7 @@ R181, and closes the revision-record item in `PROGRESS.md`. Frozen tags and zips
 are untouched. Verified: 198 unit tests pass locally; CI follows this docs-only
 push.
 
-## R188 — Conversion branch, backup folder and converter guidance (`docs/getting-started.md`, `docs/bring-your-own-config.md`, `README.md`, `docs/upstream.md`, `docs/verify.md`, `conversion/README.md`, `Printer Config Converter/README.md`, `Printer Config Converter/my_printer/README.md`, `Printer Config Converter/convert_config.py`, `Printer Config Converter/check_conflicts.py`, `Printer Config Converter/inspect_config.py`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+## R188 — Conversion branch, backup folder and converter guidance (`docs/getting-started.md`, `docs/bring-your-own-config.md`, `README.md`, `docs/upstream.md`, `docs/verify.md`, `conversion/README.md`, `Printer Config Converter/README.md`, `Printer Config Converter/my_printer/README.md`, `Printer Config Converter/convert_config.py`, `Printer Config Converter/check_conflicts.py`, `Printer Config Converter/inspect_config.py`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `2851f11`, 2026-12-15)
 
 Adds `Choose your path` to Start here, with an existing-printer conversion branch
 before steps 5-6. The branch, the converter guide, the front page, the
@@ -1278,4 +1278,5 @@ upstream macro variable and notes the new variables. Plugin sections such as
 converted copy when they do not use a removed board. No frozen tag or zip moved.
 
 Verified: 201 unit tests pass locally, including new guards for the conversion
-branch and report text; CI follows this push.
+branch and report text. CI run `49496785312` is green on `2851f11`; frozen tags
+and zips are untouched.
