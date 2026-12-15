@@ -24,6 +24,8 @@ Nothing in this package has run on a physical printer yet. Your build is the fir
   catalogue, and [Premade printer configs](references.md#open-printer-designs-and-configs)
   for upstream links and licences. No single brand is the default; the
   catalogue is alphabetical and covers 40 open-source and adapted families.
+  The catalogue is examples, not an allow-list: any other CoreXY/Monolith config
+  can be the donor too, with no profile needed.
   Closed-source printers need a standard Klipper conversion (root, reflash,
   community firmware or board swap) before their profile applies. Select the
   size and board, set the serial, then follow the conversion branch below.

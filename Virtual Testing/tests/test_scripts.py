@@ -1094,6 +1094,22 @@ class ConfigureTests(unittest.TestCase):
                        "RH3D/E3NG"):
             self.assertIn(phrase, printed)
 
+    def test_list_profiles_says_the_catalogue_is_examples_not_a_limit(self):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            self.assertEqual(configure.main(["--list-profiles"]), 0)
+        printed = buffer.getvalue()
+        self.assertIn("examples, not an allow-list", printed)
+        self.assertIn("corexy-klipper-config-gen", printed)
+        self.assertIn("--from-config", printed)
+        help_buffer = io.StringIO()
+        with contextlib.redirect_stdout(help_buffer):
+            with self.assertRaises(SystemExit):
+                configure.main(["--help"])
+        help_text = " ".join(help_buffer.getvalue().split())
+        self.assertIn("examples, not an allow-list",
+                      help_text.replace("allow- list", "allow-list"))
+
     def test_open_printer_catalogue_is_data_driven_and_complete(self):
         data = json.loads(
             (Path(configure.__file__).resolve().parent / "machines"

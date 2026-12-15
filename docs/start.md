@@ -77,7 +77,7 @@ shape presets. It includes Annex Denali, BLV MGN Cube, CR-10 NG, HevORT,
 Monolith Gantry, MY-CoreXY, Rat Rig V-Core, SolidCore CoreXY, Sovol SV08 and
 SV08 Max, VzBot and Voron, plus closed-source printers with a Klipper path
 (Creality K1/K2, Qidi, FlashForge, Elegoo, Prusa and others). No single brand
-is the default.
+is the default. The catalogue is examples, not an allow-list.
 `python configure.py --list-profiles` prints every key, source and licence;
 [Open printers that fit YUDX](printers.md) explains fit and lists them.
 For any other CoreXY/Monolith printer, use `--from-config` on its own config or

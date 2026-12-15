@@ -149,8 +149,11 @@ CoreXY, Sovol SV08/SV08 Max, VzBot, Voron and others) and closed-source
 printers with a Klipper path (Creality K1/K2, Qidi, FlashForge, Elegoo,
 Prusa CORE One/XL, Snapmaker U1 and others). The page also lists conversion
 bases such as Ender 3 NG and the Ender 5 CoreXY conversions. Voron is one
-family in the catalogue, not the default. Any other CoreXY/Monolith printer
-works with `--from-config` or the generic flags. The Klipper side runs a CoreXY
+family in the catalogue, not the default. The catalogue is examples, not an
+allow-list: it is not a list of printers that work. Any other CoreXY/Monolith
+printer config loads with `--from-config` or the generic flags, with no profile
+needed. For a custom CoreXY build, a `corexy-klipper-config-gen` bundle feeds
+`--from-config` through its `manifest.json`. The Klipper side runs a CoreXY
 with two XY motors (AB) or four (AWD); `--kinematics monolith` labels the
 Monolith Gantry family. Closed-source profiles apply only after standard
 Klipper is reached. Cartesian, CoreXZ, delta, cross-gantry, hybrid and IDEX

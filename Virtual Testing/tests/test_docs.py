@@ -305,6 +305,19 @@ class TheOpenPrinterCatalogue(unittest.TestCase):
             self.assertIn("printers.md", read(page_name),
                           page_name + " does not link the open-printer page")
 
+    def test_the_catalogue_is_examples_not_an_allow_list(self):
+        for page_name in ("README.md", "docs/printers.md",
+                          "docs/bring-your-own-config.md",
+                          "docs/start.md", "docs/getting-started.md",
+                          "docs/upstream.md"):
+            flat = " ".join(read(page_name).split()).lower()
+            self.assertIn("examples, not an allow-list", flat,
+                          page_name + " does not call the catalogue examples")
+        data = json.loads(read("machines/printers.json"))
+        self.assertIn("examples, not an allow-list", data["note"])
+        self.assertIn("corexy-klipper-config-gen",
+                      read("docs/bring-your-own-config.md"))
+
     def test_user_supplied_mechanical_fit_reports_are_kept(self):
         page = read("docs/printers.md")
         section = page.split("## Mechanical-fit reports", 1)[1].split("\n## ", 1)[0]

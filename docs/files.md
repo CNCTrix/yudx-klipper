@@ -30,7 +30,7 @@ yudx-klipper/
 │   ├── toolhead-can.cfg.example  Hydra on USB + the Fly Tool-Lite on CAN (shipped)
 │   └── direct.cfg.example        Hydra on USB, nothing on the carriage
 ├── machines/boards.json      mainboard pin tables, for --mainboard
-├── machines/printers.json    open CoreXY/Monolith printer catalogue and shape presets
+├── machines/printers.json    example CoreXY/Monolith printer catalogue and optional shape presets
 ├── board-sets/               ← one folder per heater way
 │   ├── pulsar3d-hydra/       the shipped example: one board for eight hotends
 │   │   └── README.md         pins, 5 A fuse, USB, firmware, checks

@@ -28,6 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R199 | 2026-12-15 | `this entry` | Clarify that the printer catalogue is examples, not an allow-list, in docs and tool output; point custom builds to corexy-klipper-config-gen through its bundle manifest; 240 tests |
 | R198 | 2026-12-15 | `de17051` | Pin read-only klipper-machine-catalog snapshot: 11 unverified CoreXY records, schema, licence and SHA-256 hashes in `machines/catalog-snapshot/`, CI test and credits; 238 tests |
 | R197 | 2026-12-15 | `5883628` | Audit fixes: safe `--out` in converter and builder, strict manifest checks, accurate counts, scrubbed path; 233 tests |
 | R196 | 2026-12-15 | `5027bc3` | Review sibling repositories: corexy-klipper-config-gen is already a working donor generator; klipper-machine-catalog is GPL-3.0 but unverified and early; no data copied |
@@ -1606,3 +1607,30 @@ pins or config generation.
 - No toolchanger macro, setting, frozen tag or zip changed. CI run `49529694020` is green
   on `de17051` (covers R197 and R198); frozen tags and zips are untouched. No physical
   validation.
+
+## R199 — The printer catalogue is examples, not an allow-list (`configure.py`, `README.md`, `machines/printers.json`, `docs/printers.md`, `docs/bring-your-own-config.md`, `docs/start.md`, `docs/getting-started.md`, `docs/upstream.md`, `docs/files.md`, `docs/references.md`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+The user asked for a printer-agnostic package that accepts any loaded printer
+config, not only the catalogue examples. After review the user kept the motion
+scope at CoreXY/Monolith (AB or AWD) and asked only to make clear that the
+catalogue is examples, not a limit.
+
+- `configure.py`: `--list-profiles` now states that the catalogue is examples,
+  not an allow-list, that any other CoreXY or Monolith config works with
+  `--from-config` or the generic flags, and that a custom CoreXY build can feed
+  `--from-config` through a `corexy-klipper-config-gen` bundle `manifest.json`.
+  `--profile` help now calls the profile an optional shortcut and names the
+  generic route.
+- `machines/printers.json`: the note states the catalogue is examples, not an
+  allow-list; no family or profile changed (40 families, 73 presets).
+- Docs: README, `docs/printers.md`, `docs/bring-your-own-config.md`,
+  `docs/start.md`, `docs/getting-started.md` and `docs/upstream.md` say the
+  catalogue is examples, not an allow-list and that no profile or catalogue
+  entry is needed. `docs/bring-your-own-config.md` and `docs/printers.md` link
+  `corexy-klipper-config-gen` for custom builds and its bundle manifest;
+  `docs/references.md` gains the generator setup form; `docs/files.md` calls
+  the presets optional.
+- Tests: 2 new guards (240 total at this commit): every page and the JSON note
+  say the catalogue is examples; `--list-profiles` and `--profile` help state
+  it and name the generator manifest. No motion, board, pin, heater, toolchanger
+  macro, setting, frozen tag or zip changed. No physical validation.

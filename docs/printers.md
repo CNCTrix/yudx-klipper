@@ -9,6 +9,13 @@ Voron and VzBot, and closed-source printers with a Klipper path from Creality,
 Qidi, FlashForge, Elegoo, Prusa and others. Voron is one family in the
 catalogue, not the default.
 
+The catalogue is **examples, not an allow-list**: it is not a list of printers
+that work. Any other CoreXY or Monolith config loads with `--from-config` or the
+generic flags, with no profile and no catalogue entry. For a custom CoreXY build,
+[corexy-klipper-config-gen](https://github.com/CNCTrix/corexy-klipper-config-gen)
+can write the donor config; its bundle `manifest.json` feeds `--from-config`
+directly.
+
 The compatibility reports below were supplied by the user on 2026-12-15. They
 are mechanical-fit reports, not tests run by this repository. No machine in this
 repository has been validated with YUDX on hardware. Closed-source entries are
@@ -318,5 +325,7 @@ entries to shape facts and links. Do not copy configs from a project whose
 licence is not compatible with GPL-3.0; link it and credit it in
 [References and acknowledgements](references.md#open-printer-designs-and-configs).
 
-If your printer is missing, open an issue with its repository, licence, gantry
-style, XY drive, build area and official Klipper config link.
+A catalogue entry is a convenience only. Any CoreXY or Monolith printer can use
+`--from-config` or the generic flags without one. If your printer is missing,
+open an issue with its repository, licence, gantry style, XY drive, build area
+and official Klipper config link.

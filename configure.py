@@ -229,8 +229,11 @@ def print_profiles():
         print("")
     print("A profile fills only the machine shape. Wiring, mainboard, IDs and "
           "the dock row are still your choices; explicit flags win.")
-    print("Any other CoreXY or Monolith printer can use --from-config or the "
-          "generic flags; see docs/printers.md.")
+    print("This catalogue is examples, not an allow-list: any other CoreXY or "
+          "Monolith printer config works with --from-config or the generic "
+          "flags. See docs/printers.md.")
+    print("For a custom CoreXY build, the corexy-klipper-config-gen bundle "
+          "manifest.json works with --from-config too.")
 
 
 # Mainboard pin tables live in machines/boards.json: the changer's own pins are
@@ -1703,11 +1706,13 @@ def main(argv=None):
                              "from --kinematics, --xy-drive, --size, --profile, "
                              "--from-config or --wizard")
     parser.add_argument("--profile", metavar="NAME", choices=tuple(sorted(PROFILES)),
-                        help="shape preset for an open CoreXY/Monolith printer in "
-                             "machines/printers.json (see --list-profiles). Fills "
-                             "kinematics, XY drive, dock style, travel and sheet label; "
-                             "wiring, mainboard, IDs and dock positions stay explicit. "
-                             "Explicit flags win")
+                        help="optional shape shortcut for an open CoreXY/Monolith "
+                             "printer in machines/printers.json (see "
+                             "--list-profiles). The catalogue is examples, not an "
+                             "allow-list: for any other printer use --from-config "
+                             "or the generic flags. Fills kinematics, XY drive, dock "
+                             "style, travel and sheet label; wiring, mainboard, IDs "
+                             "and dock positions stay explicit. Explicit flags win")
     parser.add_argument("--list-profiles", action="store_true",
                         help="print every printer family, its shape presets, "
                              "sources and licences, then exit")
