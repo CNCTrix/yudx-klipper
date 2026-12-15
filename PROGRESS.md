@@ -82,7 +82,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `rea doctor --client freebuff --json` reports the registration healthy. The running Freebuff
   session still lists only `context7`; reconnect/restart Freebuff to load the REA MCP server.
   The REA CLI (`npx -y rea-agents@6.10.1 inspect-artifact`) inspected a temporary SnakeOil XY
-  archive (1.2 GB, removed). CI pending for R192.
+  archive (1.2 GB, removed). CI run `49512955648` is green on `26c3a35`.
 - Local result on R191: 216 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the new profile, automatic Tool-Lite pin fill,
   dock-direction and Manta/Spider board-table guards. A premade official Voron 2.4 Manta M8P
@@ -205,10 +205,10 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-R192's catalogue, profiles and docs are on `main` in the following commit; CI pending. Local
-R192 suite passes 219 tests. CI was green on R191 (`49508016047` on `5d7e48d`, 216 tests).
+CI is green on `main` (`49512955648` on `26c3a35`; R192 suite passes 219 tests).
 `CHANGELOG.md` now records R169-R192. No settings fault is open and no tag moved. R190-R192
-changes are on `main` only and not in the frozen `v0.1.8-test` zip.
+changes are on `main` only and not in the frozen `v0.1.8-test` zip. This record commit
+changes only `PROGRESS.md` and `CHANGELOG.md`.
 1. The user offered a list of example open printers; add those families to
    `machines/printers.json` and `docs/printers.md` when supplied, with licence and config
    sources checked. Reconnect Freebuff to load the registered REA MCP server.
