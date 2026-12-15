@@ -251,6 +251,27 @@ class HeaterBoardTests(unittest.TestCase):
         self.assertIn("listed twice", stderr)
         self.assertFalse(out.exists(), "nothing may be written for a bad file")
 
+    def test_the_power_block_matches_the_heater_and_carriage_choice(self):
+        out, _, _, _ = self.run_layout()
+        sheet = self.read(out, "BUILD_SHEET.txt")
+        self.assertIn("Board: Pulsar3D Hydra", sheet)
+        self.assertIn("Fuse: 5A time-delay", sheet)
+        self.assertNotIn("Fly Micro-4", sheet)
+        self.assertIn("Carriage board: Fly Tool-Lite CAN", sheet)
+
+        out, _, _, _ = self.run_layout("--heater-board", "micro4")
+        sheet = self.read(out, "BUILD_SHEET.txt")
+        self.assertIn("Fuse: 7.5A or 10A per board branch", sheet)
+        self.assertNotIn("exceeds 5A per board fuse", sheet)
+
+        path = self.write_own(self.own_two_boards())
+        out, _, _, _ = self.run_layout(
+            "--heater-board", "own", "--own-boards", str(path))
+        sheet = self.read(out, "BUILD_SHEET.txt")
+        self.assertIn("own heater board(s)", sheet)
+        self.assertIn("size each board's 24V branch fuse", sheet)
+        self.assertNotIn("Fly Micro-4", sheet)
+
     def test_a_fewer_tool_machine_keeps_its_boards(self):
         out, _, _, _ = self.run_layout("--heater-board", "micro4", "--tools", "4")
         config = self.read(out, "00_config.cfg")

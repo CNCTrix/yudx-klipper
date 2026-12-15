@@ -1200,13 +1200,20 @@ def write_build_sheet(out, args, style, remaining, argv):
     else:
         layout = layouts.layout_for(getattr(args, "heater_board", "hydra"))
         num_boards = len(layout["boards"])
-        add("  Boards: {} Fly Micro-4 (RP2040), USB, one per pair of hotends".format(num_boards))
-        add("  Fuse: 7.5A or 10A per board branch (one fuse per board, not shared)")
-        add("  Max simultaneous heaters: 2 at once across ALL boards (scheduler-enforced)")
-        add("  Max per board: 2 heaters = ~96W (4A at 24V) - within 7.5A/10A fuse")
-        add("  Max all-at-once: 8 heaters = ~384W (16A at 24V) - exceeds 5A per board fuse")
+        if layout.get("own"):
+            add("  Boards: {} own heater board(s), USB, named in your --own-boards file".format(num_boards))
+            add("  Fuse: size each board's 24V branch fuse for your board and heaters (not set by this package)")
+            add("  Max simultaneous heaters: 2 at once across ALL boards (scheduler-enforced)")
+            add("  Max per board: check your board's heater output rating against its branch fuse")
+        else:
+            add("  Boards: {} Fly Micro-4 (RP2040), USB, one per pair of hotends".format(num_boards))
+            add("  Fuse: 7.5A or 10A per board branch (one fuse per board, not shared)")
+            add("  Max simultaneous heaters: 2 at once across ALL boards (scheduler-enforced)")
+            add("  Max per board: 2 heaters = ~96W (4A at 24V) - within 7.5A/10A fuse")
+        add("  Max all-at-once: 8 heaters = ~384W (16A at 24V) - never run all 8 outside the scheduler")
         add("  Heater budget: 120W shared across all heaters (_TCH_HEAT_TICK scheduler)")
-        add("  USB: one path per board, one USB 2.0 hub recommended")
+        add("  USB: one path per board{}".format(
+            ", one USB 2.0 hub recommended" if num_boards > 1 else ""))
         add("")
     board = getattr(args, "board", "tool-lite")
     if board != "none":
@@ -1219,15 +1226,16 @@ def write_build_sheet(out, args, style, remaining, argv):
         add("")
     add("Total heater power at nameplate (all 8 hotends at once): ~384W (16A at 24V)")
     add("Typical concurrent draw (scheduler limits to 2 heaters ramping): ~96W (4A at 24V)")
-    add("Estimated total system 24V draw (all boards, fans, Tool-Lite): ~427-445W")
+    add("Estimated total 24V draw (all boards, fans{}): ~427-445W".format(
+        ", Tool-Lite" if board != "none" else ""))
     add("")
     add("PSU sizing guide:")
     add("  New build, DC bed heater (200-300W): 800W-1000W at 24V (33-42A)")
     add("  New build, AC bed heater (mains): 500W-600W at 24V (21-25A)")
     add("  Retrofit: feed from existing PSU if spare 24V capacity (~20A+),")
     add("          otherwise add dedicated 24V PSU for heater boards")
-    add("  Single 15A AC circuit is sufficient for most builds; 20A required if")
-    add("  combining AC bed heater 1000W + chamber heater 600W + other loads")
+    add("  Mains circuit: 15A at 120V covers most builds; use 20A for AC bed 1000W")
+    add("  + chamber 600W + other loads. At 230V, a standard 10A/16A circuit is enough.")
     add("")
     if getattr(args, "reused", None) or getattr(args, "from_board", None):
         add("Filled for you, check them once")
