@@ -158,10 +158,11 @@ Before any power goes on:
   that one link with everything off: two 120 Ω terminators. ~120 Ω means one is
   missing, ~40 Ω means a third. Thirty seconds, and it rules out the most common
   connection problem. No other link in this package uses CAN.
-- **four Micro 4 boards:** one 24 V branch and one 5 A fuse per board, 24 V dock
-  fans, and one USB cable each. [The board
-  set](../board-sets/mellow-micro4-x4/README.md#before-you-power-it-on) has the
-  order.
+- **four Micro 4 boards:** one fused 24 V branch per board (7.5 A or 10 A from
+  the 4-channel fuse block on the busbar), 24 V dock fans, and one USB cable each
+  to the hub. [The board
+  set](../board-sets/mellow-micro4-x4/README.md#fusing-and-cable) has the fuse,
+  bus bar and hub details.
 
 ### 3. Flash the boards, then write down their IDs
 
@@ -343,9 +344,10 @@ settings assume it stays under about 5 amps; your reading backs that up or prove
 it wrong.
 
 That is the one-Hydra build, where eight heaters share one fuse. On the four-board
-set each board has its own 5 A fuse for two heaters, so no fuse sees more than
-about 96 W. Every heater board is on USB in both cases, so a clip round the live
-feed measures the heaters, not a CAN cable.
+set each board has its own 7.5 A or 10 A fuse for two heaters, so no fuse sees more
+than about 96 W at the heater level (4.0 A at 24 V for two 48 W heaters; fans and
+LEDs add ~1 A). Every heater board is on USB in both cases, so a clip round the
+live feed measures the heaters, not a CAN cable.
 
 ### 12. Report back
 

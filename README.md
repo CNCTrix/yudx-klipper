@@ -36,7 +36,7 @@ three ways to get them, and each one talks to the host over its own USB cable.
 | Way | Choose it if | What it costs |
 |---|---|---|
 | **One Pulsar3D Hydra** (shipped example) | you want the fewest boards: one firmware build, one USB path, eight dock LEDs, one bracket | one 5 A fuse feeds all eight heaters (about 120 W), so at most two heat at a time; one board failure stops all eight |
-| **Four Mellow Fly Micro 4 boards** | you want a 5 A fuse per pair of heaters (about 96 W per pair), a failed board to cost one pair, or four small boards fit your frame better | four boards to build, flash and record a USB path for; 24 V dock fans; two dock LEDs chained on each board; four brackets |
+| **Four Mellow Fly Micro 4 boards** | you want a 7.5 A or 10 A fuse per pair of heaters (about 96 W per pair), a failed board to cost one pair, or four small boards fit your frame better | four boards to build, flash and record a USB path for; 24 V dock fans; two dock LEDs chained on each board; four brackets |
 | **Your own outputs** | your printer already has the heater, thermistor and fan outputs to spare | no dock LEDs unless you add them; you write the pins |
 
 The macros ask for `[extruderN]` and `[dock_fan_tN]`, never for a board, so
@@ -93,7 +93,7 @@ These are the parts the two answers move:
 | | One Hydra | Four Micro 4 | Your own outputs |
 |---|---|---|---|
 | Heater, thermistor, dock fan | all on the Hydra | two tools on each board | on your boards |
-| Heater fuse | one 5 A fuse for all eight, about 120 W, so heat-ups stagger | one 5 A fuse per board, about 96 W per pair | yours |
+| Heater fuse | one 5 A fuse for all eight, about 120 W, so heat-ups stagger | one 7.5 A or 10 A fuse per board, about 96 W per pair | yours |
 | Dock LEDs | eight outputs on the Hydra | chained pixels, two per board | none until you add them |
 | Firmware builds | one | four | yours |
 | Shipped pins | written for the Hydra | written by `configure.py` | from your JSON file |

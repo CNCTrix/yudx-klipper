@@ -62,7 +62,9 @@ Verify and edit these values for each machine:
   is the soft budget for concurrent ramps; `variable_hard_watts` (115 W) is the
   ceiling one ramp may still start under when several tools are already holding.
   Run `_TCH_POWER_STATUS` with all used tools at target and confirm the measured
-  total before changing these.
+  total before changing these. On the four Micro 4 build, each board's branch
+  fuse (7.5 A or 10 A at 24 V) is the hard limit for its two heaters — confirm
+  measured draw stays under it.
 - **`variable_idle_temp`** in `_TOOLHEAD_CFG` (`00_config.cfg`) - 170 °C by default,
   used when a tool has no `variable_standby_temp` of its own. Set a per-tool value
   with `SET_STANDBY_TEMP TOOL=n TEMP=…` (`0` clears it). During a print a used tool

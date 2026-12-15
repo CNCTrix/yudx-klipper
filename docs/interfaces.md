@@ -78,7 +78,9 @@ fan outputs (one PWM) has no such limit.
    heat at a time and the scheduler staggers the rest. The [Hydra
    page](../board-sets/pulsar3d-hydra/README.md#power-and-the-heater-fuse) has
    the scheduler and the Pulsar3D limits. The four Micro 4 boards have one fuse
-   per pair of hotends instead. Never bypass or replace a factory fuse.
+   per pair of hotends instead — size each at **7.5 A or 10 A** at 24 V (two 48 W
+   heaters draw 4.0 A, plus fans and LEDs brings a board to ~4.6–5.0 A). Never
+   bypass or replace a factory fuse.
 3. The gear open/close is **E-moves** on the shared stepper, and those are
    mechanical, so every extruder ships with `min_extrude_temp: 0`: the latch
    works cold, and the JIT preheater keeps the incoming tool hot.

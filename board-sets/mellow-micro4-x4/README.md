@@ -5,7 +5,7 @@ are your own heater outputs and one Pulsar3D Hydra. This set replaces the Hydra
 with four Mellow Fly Micro 4 V1.0 boards at the rear of the frame, two hotends
 each.
 
-Why choose it: one 5 A heater fuse per board, about 100 W per pair, so a pair can
+Why choose it: one 7.5 A or 10 A heater fuse per board, about 96 W per pair, so a pair can
 heat together. Why not: four boards to build, flash and record a USB path for, 24 V
 dock fans, and four small brackets.
 
@@ -34,7 +34,7 @@ Sources: Mellow's [FLY-Micro4 docs](https://mellow.klipper.cn/en/docs/category/f
 |---|---|---|
 | Rear board | 1 × Pulsar3D Hydra, STM32F446 | 4 × Mellow Fly Micro 4 V1.0, RP2040 |
 | Heaters | 8 outputs on one board | 2 per board (`HE0` = `GPIO20`, `BED_HE` = `GPIO21`) |
-| Heater fuse | one 5 A fuse for all eight (~120 W) | one 5 A fuse per board (~100 W) |
+| Heater fuse | one 5 A fuse for all eight (~120 W) | one 7.5 A or 10 A fuse per board (~96 W) |
 | Thermistors | 8 on the Hydra | 2 per board (`TH0` = `GPIO28`, `TH1` = `GPIO29`) |
 | Dock fans | Hydra 5 V outputs | Micro 4 `FAN0`/`FAN1`, **24 V** fans |
 | Dock LEDs | 8 outputs, one LED each | 4 outputs, 2 LEDs chained on each |
@@ -48,16 +48,20 @@ Sources: Mellow's [FLY-Micro4 docs](https://mellow.klipper.cn/en/docs/category/f
 |---|---|---|
 | 8 hotend heaters, 48 W each | 384.0 W | 16.00 A |
 | 8 dock axial fans, ~0.08 A each | 15.4 W | 0.64 A |
-| 8 SK6812 RGBW LEDs (from the boards' 5 V) | 3.2 W | 0.13 A |
+| 2–8 SK6812 RGBW LEDs (from board 5 V ports) | 0.8–3.2 W | 0.03–0.13 A |
 | 4 Micro 4 boards, ~1.5 W each | 6.0 W | 0.25 A |
 | Tool-Lite CAN, 19.2–36 W | 19.2–36.0 W | 0.80–1.50 A |
+| **Per Micro 4 board, both heaters on** | **~96–100 W** | **~4.0–4.2 A** |
+| **Per Micro 4 board, with fans and LEDs** | **~110–120 W** | **~4.6–5.0 A** |
 | **Peak, all eight heaters at once** | **427.8–444.6 W** | **17.8–18.5 A** |
 
-One 5 A fuse holds two hotends, so no fuse sees more than about 96 W.
-`_TCH_HEAT_TICK` ramps at most two heaters at once (about 96 W), so the peak never
-happens in normal use. All eight at once would be 16 A: a settings change in
-`_TCH_HEAT_STATE` (`max_watts`, `hard_watts`, `max_ramping`) for its own revision.
-A 500 W PSU is comfortable, but 445 W is 89 % of it: use **600 W (25 A)**.
+One 5 A fuse holds two hotends at the heater level, but at 24 V two 48 W heaters
+draw 4.0 A — too close to a 5 A limit once fans and LEDs are added. Size each
+board's branch fuse at **7.5 A or 10 A**. `_TCH_HEAT_TICK` ramps at most two
+heaters at once (about 96 W), so the peak never happens in normal use. All eight
+at once would be 16 A: a settings change in `_TCH_HEAT_STATE` (`max_watts`,
+`hard_watts`, `max_ramping`) for its own revision. A 500 W PSU is comfortable,
+but 445 W is 89 % of it: use **600 W (25 A)**.
 
 ## Fusing and cable
 
@@ -76,13 +80,165 @@ fuse and holder for at least 32 V: a glass fuse sold for AC only can arc at 24 V
 
 | Load | Cable | Fuse |
 |---|---|---|
-| Each Micro 4 pair board (2 heaters, 2 fans, logic, ≈4.3 A) | 18 AWG | 5 A |
+| Each Micro 4 pair board (2 heaters, 2 fans, logic, ≈4.6–5.0 A) | 16 AWG | 7.5 A or 10 A |
 | Tool-Lite CAN (≈1.5 A) | 18–20 AWG high-flex | 3 A |
 | UTOC-1 or U2C adapter, if used (< 0.2 A) | 22 AWG | 1 A |
-| PSU to the +24 V / −24 V busbars (18.5 A) | 14–16 AWG | one 25 A breaker or fuse |
+| PSU to the +24 V / −24 V busbars (18.5 A worst case) | 12–14 AWG | one 25 A breaker or fuse |
 
 Two supplies on a retrofit: tie the **−24 V** rails with one reference wire so
 every board shares a ground, and never tie the **+24 V** rails.
+
+## 4-channel automotive fuse block
+
+Use a **4-channel blade fuse block** on the +24 V busbar, one channel per Micro 4
+board. It is rated to at least 32 VDC, which covers both 12 V and 24 V systems.
+
+- **Feed:** one cable from the PSU +24 V to the fuse block input, sized for the
+  combined current of all four channels (up to ~20 A if every board heated at
+  once — use 12–14 AWG).
+- **Outputs:** one fused output per channel, each going to one Micro 4 board
+  (16 AWG per branch).
+- **Fuse sizes:** start with 7.5 A per channel at 24 V. Measure each board's
+  actual current with a clamp meter in series while both heaters are at target
+  temperature, then move to the next standard size up (7.5 A → 10 A → 15 A) that
+  does not nuisance-trip. Never bypass or replace a factory fuse.
+- **Mounting:** secure the block so it cannot vibrate loose, and label each
+  channel (`Micro 4 #1`, `#2`, `#3`, `#4`).
+
+**Do not put fuses in the V−/ground path.** Keep ground common on the −24 V busbar.
+
+## Bus bar wiring (V+ and V-)
+
+Run a **+24 V busbar** and a **−24 V busbar** to all four Micro 4 boards. Tap each
+board off the busbar with its own fused lead.
+
+- **+24 V:** from the PSU → main fuse (25 A) → busbar → per-board fuse (7.5 A or
+  10 A) → Micro 4 board VIN+.
+- **−24 V:** from the PSU −24 V → busbar → each Micro 4 board VIN−.
+- Every board shares the same busbar potentials; do not daisy-chain board to
+  board — star each one from the busbar.
+
+## Ground jumper for retrofit builds
+
+If this is built on an existing printer, add a **ground jumper** from the
+original PSU −24 V (or its ground lug) to the new PSU −24 V busbar, or directly
+to the new −24 V busbar. This single bond keeps all 0 V references at the same
+potential, which is critical for:
+
+- CAN bus signal integrity (the Tool-Lite needs a common ground with the host
+  adapter);
+- preventing ground loops or floating grounds between the frame, original
+  electronics, and the new Micro 4 boards.
+
+Use a short, low-resistance jumper (10–16 AWG or larger depending on current)
+connected at a single point to avoid ground loops.
+
+## USB hub for four Micro 4 boards
+
+Every Micro 4 is a USB device. Four boards need one USB 2.0 hub:
+
+- **Use a powered USB 2.0 hub.** A bus-powered hub works because each board runs
+  from its own 24 V input and draws almost nothing from the hub's 5 V, but a
+  powered hub adds headroom if you add a fifth device.
+- **Do not use a passive USB splitter.** Use a hub with separate downstream
+  ports, one cable per board.
+- **One USB cable per Micro 4** from the hub to the board. Each board appears as
+  its own `/dev/serial/by-id/...` device.
+- **Cable:** normal USB data cable (not charge-only), USB-A to USB-C, 0.5–1.5 m.
+  Power off before plugging a board in — Mellow's own rules ask for it, and a
+  board mid-flash is the one time a hot plug can cost the firmware.
+- **Hub power:** if the hub has its own supply, keep it on the same 24 V branch
+  as the boards so a single switch stops everything.
+
+USB 2.0 sets 5 m as the limit for one cable. Four 1 m cables plus one short
+cable to the host stay far inside it. Klipper talks to all four at once, and
+their traffic is small.
+
+## USB-only flashing guide for the Micro 4 boards
+
+Every Micro 4 flashes over **USB** — never CAN. This board set has no CAN nodes,
+no CAN adapter, no bitrate and no terminator for the heater boards. CAN exists in
+this package only for the Fly Tool-Lite CAN on the carriage.
+
+### Firmware build
+
+Build one USB firmware file that serves all four boards:
+
+```bash
+cd ~/klipper
+make clean && rm -rf .config && make menuconfig
+```
+
+Select in menuconfig:
+- **Enable extra low-level configuration options** → Enter
+- **Micro-controller Architecture** → Raspberry Pi RP2040/RP235x
+- **Processor model** → rp2040
+- **Bootloader offset** → 16 KiB bootloader
+- **Communication interface** → USB (serial)
+- **Optimize stepper code for step on both edges** → Enter
+- **GPIO pins to set at micro-controller startup** → Not set (plain Klipper)
+- Save and exit: `Q`, then `Y`
+
+```bash
+make -j4
+```
+
+The build ends with `Creating bin file out/klipper.bin`. One file runs on all
+four boards; only the serial path differs.
+
+### Flash each board, one at a time
+
+Mellow's only Katapult file for the Micro 4 is the USB one
+(`Mico_Katapult_USB.uf2`). A Micro 4 never answers as Katapult on a CAN bus.
+
+```bash
+sudo systemctl stop klipper
+```
+
+For each board:
+
+1. Plug the Type-C data cable into the board, then into the host (or hub).
+2. Run `ls /dev/serial/by-id/` and write down the `usb-katapult_rp2040_...` name.
+3. Flash:
+   ```bash
+   ~/klippy-env/bin/python ~/katapult/scripts/flashtool.py \
+     -f ~/micro4-usb.bin \
+     -d /dev/serial/by-id/usb-katapult_rp2040_<serial>
+   ```
+4. Unplug the cable, plug it back in. The path is now
+   `usb-Klipper_rp2040_...-if00`.
+
+**Plug in one board at a time** — four boards look identical, so read each path
+individually and write it next to the board name:
+`HOTEND_1_2`, `HOTEND_3_4`, `HOTEND_5_6`, `HOTEND_7_8`.
+
+After all four are flashed, plug them all into the hub and run
+`ls /dev/serial/by-id/` again. You should see four lines. Unplug one board and
+check that exactly one line goes away — that confirms no path was written twice.
+
+If a board already runs Klipper, stop Klipper first (or restart the board into
+Katapult with `flashtool.py -f ~/katapult/out/katapult.uf2 -d <its path>`) before
+flashing.
+
+### No Katapult on the board
+
+The 16 KiB build makes `out/klipper.bin`, which needs Katapult. With no Katapult,
+build again with **No bootloader** (offset `0`); that build makes
+`out/klipper.uf2`:
+
+1. Hold the board's `BOOT` button down.
+2. Plug the Type-C data cable in.
+3. Let go of `BOOT` when `RPI-RP2` appears on the host.
+4. Copy `out/klipper.uf2` onto that drive.
+5. The board restarts and the drive goes away.
+
+Three things go wrong in practice: a charge-only Type-C cable gives no serial
+line, Klipper on the host holds the port (stop it first), and a build with the
+**CAN bus** interface flashes fine but then cannot connect. Use USB only for
+these boards.
+
+Stop Klipper before reading paths, because it holds the port of a board it
+already knows.
 
 ## USB: one hub, four paths
 
@@ -408,7 +564,7 @@ It loads the mainboard and the boards: four USB rear boards, and the Tool-Lite
 when one is in the copy. Each rear board opens `serial: /dev/null`, as the
 harness does for every USB board.
 
-What it does **not** prove: heating, PID, the 5 A fuse per board, the USB hub or
+What it does **not** prove: heating, PID, the per-board fuse, the USB hub or
 the Tool-Lite's CAN link, dock alignment or the latch. Those need the machine.
 
 **The same check inside a real prebuilt config.** This loads the set into a stock
@@ -454,7 +610,7 @@ path in the copy.
    CAN nodes. With a Tool-Lite fitted, its jumper and the adapter's are the two on
    that one link, and the meter reads about 60 Ω across its CAN H and CAN L.
 2. One ground between the two supplies, if you run two. Every fuse on the +24 V
-   side, 5 A per Micro 4. Every dock fan is a 24 V fan. One USB cable per board,
+   side, 7.5 A or 10 A per Micro 4. Every dock fan is a 24 V fan. One USB cable per board,
    and the hub on the same 24 V branch when it has its own supply.
 3. Nothing is wired to the Micro 4 `DIAG` jumpers.
 4. `QUERY_PROBE` reads `open` with the nozzle in the air.

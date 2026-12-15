@@ -221,6 +221,21 @@ Nothing is open at source level: the four settings faults shipped fixed in `v0.1
 back to absolute E. The next action needs the machine: assemble, wire, flash, install and
 test with parts on hand.
 
+## R169 — Micro 4 power, fusing and USB docs (this session)
+
+- `board-sets/mellow-micro4-x4/README.md`: fuse sizing changed from 5 A to 7.5 A or 10 A
+  per board at 24 V; power budget table updated with per-board currents (~4.6–5.0 A with
+  fans and LEDs); new sections: 4-channel automotive fuse block, bus bar wiring (V+/V-),
+  ground jumper for retrofits, enhanced USB hub for four Micro 4 boards, and a prominent
+  USB-only flashing guide (no CAN for Micro 4 boards).
+- `wiring/README.md`: added 4-channel fuse block, bus bar wiring, ground jumper, and USB
+  hub subsections under Power and fusing.
+- `docs/interfaces.md`: fuse sizing note updated to 7.5 A or 10 A for Micro 4 boards.
+- `docs/verify.md`: heater budget note updated to reference per-board branch fuse.
+- `docs/getting-started.md`: step 2 and step 11 updated for Micro 4 fuse sizing.
+- `README.md`: comparison tables updated to 7.5 A or 10 A fuses for Micro 4 boards.
+- Hydra README verified USB-only, no CAN references — no changes needed.
+
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
 `docs/getting-started.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
