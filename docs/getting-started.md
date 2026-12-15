@@ -16,6 +16,30 @@ Nothing in this package has run on a physical printer yet, so the last step
 matters: what you see on your machine is the first real test of it. Step 1 starts
 where the mechanical build ends.
 
+## Before you start — adding your printer config
+
+If your printer already runs Klipper, you need to add your printer's config to
+this repository so the toolchanger can be installed on it. **Do this before
+starting Step 1** below:
+
+1. Copy your printer's `printer.cfg` and all included files into
+   `Printer Config Converter/my_printer/`.
+2. Run:
+   ```bash
+   python "Printer Config Converter/inspect_config.py" my_printer
+   python "Printer Config Converter/check_conflicts.py" "Printer Config Converter/my_printer"
+   python "Printer Config Converter/convert_config.py" "Printer Config Converter/my_printer"
+   ```
+3. Copy the converted files from `Printer Config Converter/converted/` to your
+   printer's `~/printer_data/config/` folder.
+4. Add `[include toolchanger/*.cfg]` to your `printer.cfg`.
+5. Fill in all `__PLACEHOLDER__` values (USB serial IDs, CAN UUIDs, pin numbers).
+
+Full instructions: [Adding Your Printer Config](adding-your-printer-config.md).
+Includes step-by-step instructions, backup warnings, example configs, and what
+to do if something goes wrong.
+
+
 ## What you need
 
 - The changer built and fitted, moving freely by hand.

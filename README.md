@@ -16,6 +16,15 @@ package, so CAN appears once: on the moving carriage.
 > install that zip rather than this branch, and nothing in it has run on a printer
 > yet. `v0.1.6-test` and older stay as they are, for anyone who already built from
 > them.
+>
+> **Have a printer already? [Adding Your Printer Config](../docs/adding-your-printer-config.md)** —
+> step-by-step guide to adding your existing printer config to this repo, what
+> files to copy, what gets changed automatically, and what you need to fill in
+> yourself. Includes USB serial IDs, CAN UUIDs, pin assignments, and backup
+> instructions before you start.
+> install that zip rather than this branch, and nothing in it has run on a printer
+> yet. `v0.1.6-test` and older stay as they are, for anyone who already built from
+> them.
 
 ## The two choices
 
