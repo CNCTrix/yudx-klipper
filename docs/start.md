@@ -39,6 +39,27 @@ Both builds keep the heater boards on USB. The wiring for each is in [Wiring and
 power](../wiring/README.md), with the pinouts, the fusing and the termination
 rule for the one CAN link.
 
+### Power before you build — read this before you run configure.py
+
+Your hardware choice determines your power requirements. Read
+[wiring/README.md](../wiring/README.md) for full details on bus bars, fuses, wire
+gauge, grounding, and USB hubs. Quick summary:
+
+| Your choice | Power implication | Fuse needed | Typical 24V draw |
+|-------------|-------------------|-------------|------------------|
+| One Hydra (all 8 hotends) | One USB board, one 24V branch | 5A time-delay (factory, shared) | ~4.0A heating two hotends, up to 16.0A all eight |
+| Four Fly Micro-4 boards (2 hotends each) | Four USB boards, four 24V branches | 7.5A or 10A **per board** | ~4.7A per board, ~18.5A all eight |
+| Fly Tool-Lite CAN (carriage) | CAN bus, not USB | 3A | ~0.8–1.5A |
+| USB-to-CAN adapter (U2C / UTOC-1) | CAN link to host | 1A | ~0.1–0.2A |
+| Powered USB hub (for four Micro-4 boards) | USB hub power | 5A | ~0.2–0.4A |
+
+**Before you run configure.py:**
+
+1. **Check your PSU capacity.** The YUDX heater boards add ~384W–445W (16A–18.5A at 24V) if all eight heaters run at once. If retrofitting, confirm your existing PSU has spare 24V capacity; otherwise add a dedicated 24V PSU.
+2. **Feed each board from its own fused branch.** Every Micro-4 gets its own 7.5A or 10A fuse from a bus bar. The Hydra gets one 5A fuse (factory, shared across all eight heaters).
+3. **Single 15A AC circuit is enough for most builds** — worst case ~12.4A at 120V with a 1000W AC bed heater. With a 600W chamber heater added, you may need 20A. See
+   [PSU sizing: retrofit vs new build](../wiring/README.md#psu-sizing-retrofit-vs-new-build) for full details including AC vs DC bed heater, retrofit vs new build, and worldwide voltage options (120V/240V 60Hz, 230V/240V 50Hz).
+
 ## The machine itself
 
 Four questions, all answerable off the hardware in front of you.
