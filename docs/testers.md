@@ -5,12 +5,35 @@ checking it. Follow it in order. If a name is new to you, the
 [glossary](glossary.md) says what the real item is.
 
 The build it installs is `v0.1.5-test`. That zip is fixed for the test window, so
-clarifications appear on this page, not in the download. It carries the repaired
-pages: every heater and carriage combination, the four Micro 4 boards on USB, and
-any USB 2.0 hub. The firmware is USB on every heater board, and CAN is used only
-by the Fly Tool-Lite on the carriage. The settings are the same as in
-`v0.1.4-test`. `v0.1.4-test`
-back to `v0.1.0-test` stay where they are.
+clarifications appear on this page, not in the download. `v0.1.4-test` back to
+`v0.1.0-test` stay where they are.
+
+### What the download really contains
+
+`v0.1.5-test` is the older layout. Its `00_config.cfg` ships `[mcu Hydra]` with
+`canbus_uuid: __HYDRA_CAN_UUID__`, so **the Hydra is a CAN board in that zip**.
+It has these settings:
+
+| In the `v0.1.5-test` zip | What it means |
+|---|---|
+| `[mcu Hydra]` `canbus_uuid:` | the Hydra is a CAN node and needs an adapter, 120 Ω and a UUID |
+| `[mcu toolhead]` `canbus_uuid:` | the Fly Tool-Lite, also on CAN |
+| four Micro 4 boards | one CAN chain by default; `--heater-bus usb` writes four `serial:` paths instead |
+| `--interface can\|usb\|mixed\|direct` | which `[mcu]` blocks are written |
+| `--hydra-bus can\|usb`, `--heater-bus can\|usb` | the bus each board uses |
+| `--build a`, `b`, `c`, `d` | the four wiring combinations |
+
+### What the USB-only layout is, and where it lives
+
+The USB-only layout is on `main`: `[mcu Hydra]` is one
+`/dev/serial/by-id/` path, the four Micro 4 boards are four paths through one
+USB 2.0 hub, your own boards are paths too, and the Fly Tool-Lite CAN is the only
+CAN device. Its flags are `--build a|b` and `--toolhead-board none|tool-lite`;
+`--interface`, `--hydra-bus` and `--heater-bus` no longer exist there.
+
+**No test build carries it yet.** It reaches testers in the next build cut from
+`main`, not in `v0.1.5-test`. So a report against `v0.1.5-test` describes the CAN
+Hydra layout, and the steps below say where the two builds differ.
 
 ## What you need
 
@@ -64,11 +87,19 @@ hand; [the converter](../Printer%20Config%20Converter/README.md) does it for you
 Two choices decide which page steps 2, 3 and 7 follow: what heats the hotends,
 and what sits on the carriage. Find your row, then do the steps in order.
 
-| Heater board (all on USB) | Nothing on the carriage | Fly Tool-Lite CAN |
+The commands below are the `main` layout, which is the one the next test build
+will carry.
+
+| Heater board | Nothing on the carriage | Fly Tool-Lite CAN |
 |---|---|---|
 | **your own outputs** | `--heater-board own --toolhead-board none` | `--heater-board own --toolhead-board tool-lite` |
 | **one Pulsar3D Hydra** (shipped) | `--build a` | `--build b` |
 | **four Micro 4 boards** | `--heater-board micro4 --toolhead-board none` | `--heater-board micro4 --toolhead-board tool-lite` |
+
+In the `v0.1.5-test` zip the same commands run, but the Hydra's block stays
+`canbus_uuid:`: add `--hydra-bus usb`, or pass `--build c` or `d`, to give the
+Hydra a `serial:` line, and add `--heater-bus usb` to write the four Micro 4
+boards as `serial:` blocks.
 
 Where each one is written down: [the Hydra](../board-sets/pulsar3d-hydra/README.md),
 [the four Micro 4 boards](../board-sets/mellow-micro4-x4/README.md), [your own
@@ -82,9 +113,11 @@ steps do not change. Pass your layout to `configure.py`, so it writes the right
 each tool's heater, thermistor and dock fan; `--heater-board own` writes nothing
 and stops at `mcu/`.
 
-Every heater board is a USB device. Only the carriage board uses CAN, and only
-when you fit the Fly Tool-Lite: it reaches the host through a USB-to-CAN adapter
-(BTT U2C or Mellow FLY-UTOC-1) or through the mainboard's own CAN port.
+On `main`, every heater board is a USB device. Only the carriage board uses CAN,
+and only when you fit the Fly Tool-Lite: it reaches the host through a USB-to-CAN
+adapter (BTT U2C or Mellow FLY-UTOC-1) or through the mainboard's own CAN port. In
+the `v0.1.5-test` zip the Hydra is on CAN as well, so that build needs an adapter
+unless you move the Hydra to USB with its own flag.
 
 On the four-board set:
 
@@ -165,10 +198,14 @@ Set the host up first: [Host setup](host-setup.md) fetches `flashtool.py` and
 brings `can0` up at 1 000 000 bit/s. Every scan and flash command needs it. Your
 boards arrive with Katapult already on them, so nothing on that page builds it.
 
-This is the long terminal step. Every heater board takes **USB** firmware; the
-Fly Tool-Lite takes **CAN** firmware. [MCU options](../mcu/README.md) shows the
-two `[mcu]` arrangements, because the firmware build fixes the interface, not the
-settings file. One build per board. There is no button for any of this: if
+This is the long terminal step. On `main`, every heater board takes **USB**
+firmware; the Fly Tool-Lite takes **CAN** firmware. [MCU options](../mcu/README.md)
+shows the two `[mcu]` arrangements, because the firmware build fixes the
+interface, not the settings file. One build per board.
+
+On the `v0.1.5-test` zip, the Hydra is the exception: that build's Hydra takes
+**CAN** firmware, so flash it for CAN and give `--hydra` a UUID. The two builds
+differ here and nowhere else in this step. There is no button for any of this: if
 you have never opened a terminal, ask whoever gave you this package to sit with
 you for steps 2 and 3 — about twenty minutes, and the rest is clicking. A board
 already flashed for your connection needs no new flash.

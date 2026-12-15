@@ -22,7 +22,8 @@ actually downloads. Since R52 the tag is frozen for the test window.
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R164 | 2026-12-15 | this entry | Heater boards are USB only: the Hydra and the four Micro 4 boards lose every CAN form, and the Fly Tool-Lite CAN is the only CAN device left, reached through a U2C or UTOC-1 adapter or the mainboard's CAN port. `--interface`, `--heater-bus` and `--hydra-bus` go, the builds are A (direct) and B (Tool-Lite), and the six combinations replace the nine |
+| R165 | 2026-12-15 | this entry | The tester page said the `v0.1.5-test` download had every heater board on USB. It does not: that zip ships `[mcu Hydra]` with `canbus_uuid:`, one CAN chain for the four Micro 4 boards and the old interface flags. The page now lists what the zip contains, says the USB-only layout is on `main` and in the next test build, and marks the step-3 firmware difference |
+| R164 | 2026-12-15 | `8a3c9ab` | Heater boards are USB only: the Hydra and the four Micro 4 boards lose every CAN form, and the Fly Tool-Lite CAN is the only CAN device left, reached through a U2C or UTOC-1 adapter or the mainboard's CAN port. `--interface`, `--heater-bus` and `--hydra-bus` go, the builds are A (direct) and B (Tool-Lite), and the six combinations replace the nine |
 | R163 | 2026-12-14 | this entry | Front page rebuilt around the two board choices: why the Hydra, four Micro 4 boards or your own heater outputs, and why direct wiring, a Fly Tool-Lite CAN board or a USB carriage board. Each heater way has one page under `board-sets/`, wiring is heater-independent, and the nine-combination table has one copy |
 | R162 | 2026-12-14 | `57ba3a0` | Documentation gaps from a whole-package review: the eight milestones, the report form's heater-board question, the release zip in the install steps, one hall-sensor statement and one enable instruction for the optional files |
 | R161 | 2026-12-14 | this entry | GuppyScreen is no longer offered: the display choice is KlipperScreen or HelixScreen, and no current page, test or link names GuppyScreen |
@@ -929,3 +930,36 @@ has no `[mcu toolhead]` and no `toolhead:` pin.
 Not verified: no hardware and no tester report, so nothing here was seen on a
 printer, and no tag moved. `v0.1.5-test` stays the build testers download; the new
 pages reach them on `main`, not in that zip.
+
+## R165 — The tester page states what the download really ships (`docs/testers.md`, `README.md`, 2026-12-15)
+
+`docs/testers.md` said the `v0.1.5-test` download had every heater board on USB,
+with CAN only for the Fly Tool-Lite. The zip does not: its `00_config.cfg` ships
+`[mcu Hydra]` with `canbus_uuid: __HYDRA_CAN_UUID__`, the four Micro 4 boards
+reach the host on one CAN chain unless `--heater-bus usb` is passed, and its
+`configure.py` still takes `--interface`, `--hydra-bus` and `--heater-bus` and the
+build letters `a` to `d`. A tester who read the page and then opened the zip found
+a different machine.
+
+- **Two new blocks at the top of the page.** "What the download really contains"
+  gives the zip's five settings in a table, starting with the Hydra's
+  `canbus_uuid:` line. "What the USB-only layout is, and where it lives" says that
+  layout is on `main`, lists its two flags, and says plainly that no test build
+  carries it yet: it reaches testers in the next build cut from `main`.
+- **The layout table is marked as the `main` layout**, and a paragraph under it
+  gives the zip's extra flags: `--hydra-bus usb`, `--build c`/`d` and
+  `--heater-bus usb` are what move that build's Hydra and Micro 4 boards to
+  `serial:`.
+- **Step 3 splits the two builds.** The zip's Hydra takes CAN firmware and needs
+  a UUID; on `main` every heater board takes USB firmware. That is the only place
+  in the step where they differ.
+- **`README.md`'s tester banner** adds one sentence: the zip still ships the Hydra
+  as a CAN board, and the USB-only layout reaches testers in the next build.
+
+Verified: 192 unit tests pass in this checkout, including the link and anchor
+check and the phrases the tester page must keep. The two new tables were read in
+the source file.
+
+Not verified: no page was read in a browser, nothing here ran on a printer, and no
+tag moved. `v0.1.5-test` still ships the CAN Hydra, so the next build cut from
+`main` is the first with the USB-only layout.

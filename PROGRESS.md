@@ -59,6 +59,13 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   `usb.cfg.example` and `mixed.cfg.example` are deleted. Every page, the harness
   scripts, the issue form and the front page were read for the old model. No
   setting changed and no tag moved.
+- R165 made the tester page say what its download really ships. `v0.1.5-test` carries
+  `[mcu Hydra]` with `canbus_uuid:`, one CAN chain for the four Micro 4 boards and
+  `--interface`/`--hydra-bus`/`--heater-bus` with builds a-d; the page now lists
+  those, says the USB-only layout is on `main` and in the next build cut from it,
+  marks the one step where the two builds differ (the Hydra's firmware), and the
+  `README.md` banner says the same in one sentence. No setting changed and no tag
+  moved.
 - R162 fixed the documentation after a whole-package gap review: `docs/testers.md` now defines the
   eight milestones the report form asks for (with the step mapping), the report form asks which
   heater board and makes the Hydra revision optional, `README.md` Install points at the release zip
@@ -185,7 +192,10 @@ removed. None of them is a package fault; the printer keeps its own fork and its
 The next action is a decision, not a page: the four settings faults above (a-d) belong in
 `v0.1.6-test`, cut from `main` with short notes and a new zip; no existing tag or zip moves. They
 stay out of `main` until that build is approved, because a settings change on `main` alone leaves
-the frozen zip behind a page that no longer describes it. (a) is the one that matters most: it
+the frozen zip behind a page that no longer describes it. R164 already made that break: the
+heater wiring on `main` is USB only while `v0.1.5-test` still ships a CAN Hydra. R165 covers it on
+the pages until the build is cut, and the build notes must say that the Hydra moves to a USB path,
+its firmware build changes, and `--interface`/`--hydra-bus`/`--heater-bus` are gone. (a) is the one that matters most: it
 would only show on a real print with an `M82` slicer, and OrcaSlicer sends `M83`, which is why the
 harness never saw it.
 
@@ -193,7 +203,8 @@ The procedure is written for a build with parts on hand: assemble, wire, flash, 
 `docs/testers.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
 No tester has reported. Testers download `v0.1.5-test` (R156), which carries the repaired pages and
-the same settings as `v0.1.4-test`; the five older tags stay for anyone already testing them. The
+the same settings as `v0.1.4-test`; the five older tags stay for anyone already testing them. That
+zip is the CAN Hydra layout, and `docs/testers.md` says so (R165). The
 display is a choice - KlipperScreen or HelixScreen (R161) - and both read Spoolman, so colour
 and material per dock come from one record (`docs/printing.md`). Both select all eight tools.
 On HelixScreen, `SET_TOOL_SPOOL` sets the active spool, because HelixScreen sees

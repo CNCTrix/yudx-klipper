@@ -13,8 +13,10 @@ package, so CAN appears once: on the moving carriage.
 > **Testers: the build under test is `v0.1.5-test`, not this `main` branch.**
 > Start at [For testers](docs/testers.md); the download is attached to the
 > [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.5-test),
-> and nothing in it has run on a printer yet. `v0.1.4-test` back to
-> `v0.1.0-test` stay where they are for anyone already testing them.
+> and nothing in it has run on a printer yet. That zip still ships the Hydra as a
+> CAN board; the USB-only layout on this page reaches testers in the next build.
+> `v0.1.4-test` back to `v0.1.0-test` stay where they are for anyone already
+> testing them.
 
 ## The two choices
 
