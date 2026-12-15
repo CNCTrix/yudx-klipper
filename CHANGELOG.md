@@ -28,7 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R198 | 2026-12-15 | `this entry` | Pin read-only klipper-machine-catalog snapshot: 11 unverified CoreXY records, schema, licence and SHA-256 hashes in `machines/catalog-snapshot/`, CI test and credits; 238 tests |
+| R198 | 2026-12-15 | `de17051` | Pin read-only klipper-machine-catalog snapshot: 11 unverified CoreXY records, schema, licence and SHA-256 hashes in `machines/catalog-snapshot/`, CI test and credits; 238 tests |
 | R197 | 2026-12-15 | `5883628` | Audit fixes: safe `--out` in converter and builder, strict manifest checks, accurate counts, scrubbed path; 233 tests |
 | R196 | 2026-12-15 | `5027bc3` | Review sibling repositories: corexy-klipper-config-gen is already a working donor generator; klipper-machine-catalog is GPL-3.0 but unverified and early; no data copied |
 | R195 | 2026-12-15 | `b9764cc` | Cover closed-source and adapted CoreXY printers plus conversion bases: 40 families and 73 presets, optional `openness`/`klipper_route`, Ender 3 NG, adaptation paths, credits and guards; 223 tests |
@@ -1580,7 +1580,7 @@ data-loss paths and several stale statements; all are fixed here.
   `xy_drive`, non-CoreXY kinematics and accepted monolith kinematics.
 - No toolchanger macro, setting, frozen tag or zip changed.
 
-## R198 — Pin read-only klipper-machine-catalog snapshot (`machines/catalog-snapshot/`, `Virtual Testing/tests/test_catalog.py`, `docs/printers.md`, `docs/files.md`, `docs/references.md`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+## R198 — Pin read-only klipper-machine-catalog snapshot (`machines/catalog-snapshot/`, `Virtual Testing/tests/test_catalog.py`, `docs/printers.md`, `docs/files.md`, `docs/references.md`, `CHANGELOG.md`, `PROGRESS.md`, `de17051`, 2026-12-15)
 
 Incorporates the sibling `CNCTrix/klipper-machine-catalog` repository (public,
 GPL-3.0, same author) as a pinned reference copy. All 101 catalog records are
@@ -1603,5 +1603,6 @@ pins or config generation.
   used to generate a profile or config) and fixes a wording typo;
   `docs/references.md` credits the catalog; `docs/files.md` mentions the
   snapshot.
-- No toolchanger macro, setting, frozen tag or zip changed. No physical
+- No toolchanger macro, setting, frozen tag or zip changed. CI run `49529694020` is green
+  on `de17051` (covers R197 and R198); frozen tags and zips are untouched. No physical
   validation.
