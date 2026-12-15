@@ -279,6 +279,17 @@ is guessed for a board it cannot see.
 
 Harness case counts: all 90 layout scenarios load and pass (180 tests, 0 fail).
 
+## R179 — Simplify all documentation (this session)
+
+- `docs/getting-started.md`: Rewritten as 12-step checklist with per-step commands and expected results
+- `docs/start.md`: Rewritten as pick-your-build table with per-board fuse ratings, PSU sizing, seven-pin wiring guide, example compile commands
+- `docs/wiring/README.md`: Rewritten as bus bar sizing table, per-component fuse/wire table, component wiring diagrams, USB hub rules, CAN termination, power-on sequence, PSU sizing table, 15A vs 20A circuit guidance
+- `docs/interfaces.md`: Rewritten as two communication setups (USB vs CAN), seven toolhead pins table, firmware per board, two fan outputs, compile prerequisites
+- `docs/verify.md`: Rewritten as USB ID reading, dock position setting, heater budget, canbus_query, what converter replaces vs keeps
+- `docs/hardware.md`: Rewritten as dock mounting options (3 types), fan table, Omron probe pinout, latch mechanism explanation, nozzle offsets, stepper calibration
+- `docs/printing.md`: Rewritten as START_PRINT/END_PRINT flow, OrcaSlicer post-processing, first print checklist, Spoolman setup, HelixScreen vs KlipperScreen comparison
+- `docs/validation.md`: Rewritten as stage-by-stage runbook from power-on through endurance testing, per-board current draw table, complete system scenarios with total AC draw, circuit breaker headroom table, when 15A vs 20A is required
+
 ## R173 — Wire gauge correction (this session)
 
 - `wiring/README.md`: corrected wire gauge table from oversized to ampacity-appropriate:
