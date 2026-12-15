@@ -309,3 +309,13 @@ Harness case counts: all 90 layout scenarios load and pass (180 tests, 0 fail).
   - Confirmation: 15A AC circuit is sufficient for all builds worldwide, but with 1000W AC bed heater you're at ~83% of 15A breaker — avoid other high-draw appliances on same circuit
   - Per-component AC draw breakdown included
   - Retrofit and new build sections updated with AC bed heater current draw
+
+## R176 — Additional AC loads: LED lighting, chamber heaters, air scrubbers (this session)
+
+- `wiring/README.md`: added **Additional Loads — LED Lighting, Chamber Heaters, Air Scrubbers, Etc.** section with:
+  - Per-component power draw table for LED strips/panels (5–60W), chamber heaters (100–600W), air scrubbers (50–150W), host PC, monitors, case fans, UV-C lamps
+  - Complete system scenario tables including Micro-4 and Hydra with LED, chamber heater, and AC bed heater combinations
+  - Circuit breaker headroom analysis showing when 15A is sufficient vs when 20A is required
+  - Worst case: Micro-4 + AC bed heater 1000W + chamber heater 600W = 15.2A at 120V (exceeds 15A, requires 20A)
+  - Quick reference table: when 15A is enough vs when 20A is required
+  - Note: 230V/240V 50Hz circuits handle all combinations easily

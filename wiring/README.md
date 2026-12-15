@@ -589,6 +589,71 @@ This section covers AC wall-outlet draw for every country's mains voltage. All f
 - **Scheduler limits concurrent heater ramps to 2 at once** — actual printing draw is usually ~96–120W DC (~113–141W AC), not the nameplate ~445W DC.
 - **Always measure before you trust** — run `_TCH_POWER_STATUS` with all heaters at target and verify with a clamp meter on the AC input line.
 
+---
+
+### Additional Loads — LED Lighting, Chamber Heaters, Air Scrubbers, Etc.
+
+Custom 3D printer builds often add loads beyond the printer itself. These are **not** part of the YUDX tool-changer, but they share the same 15A or 20A AC circuit. This table shows typical draw so you can size your circuit correctly.
+
+| Additional Load | Typical Power | Current at 120V AC | Current at 230V AC | Notes |
+|-----------------|---------------|--------------------|--------------------|-------|
+| LED strip lighting (per meter) | 5–15 W | 0.04–0.13 A | 0.02–0.07 A | Addressable RGB strips vary widely |
+| LED panel / room light | 10–60 W | 0.08–0.50 A | 0.04–0.26 A | Depends on brightness and size |
+| Chamber heater (small, enclosed) | 100–300 W | 0.83–2.50 A | 0.43–1.30 A | Heats build chamber for ABS/ASA |
+| Chamber heater (large, enclosed) | 300–600 W | 2.50–5.00 A | 1.30–2.60 A | Larger enclosures, higher temps |
+| Air scrubber / fume extractor | 50–150 W | 0.42–1.25 A | 0.22–0.65 A | HEPA/carbon filter with fan |
+| HEPA filter fan only | 20–60 W | 0.17–0.50 A | 0.09–0.26 A | Just the fan motor |
+| UV-C sterilizer lamp | 20–40 W | 0.17–0.33 A | 0.09–0.17 A | Germicidal lamp |
+| Additional case fans (each) | 2–10 W | 0.02–0.08 A | 0.01–0.04 A | 120mm case fan |
+| Host PC (Raspberry Pi 5) | 5–15 W | 0.04–0.13 A | 0.02–0.07 A | Idle to under load |
+| Host PC (full desktop PC) | 100–300 W | 0.83–2.50 A | 0.43–1.30 A | Depends on CPU/GPU load |
+| Monitor / display | 20–60 W | 0.17–0.50 A | 0.09–0.26 A | Depends on size and type |
+
+#### Complete System Scenarios — Including Additional Loads
+
+| Scenario | DC Draw | AC Draw @ 85% | **120V / 60Hz** | **230V / 50Hz** | **240V / 50Hz** | Circuit Needed |
+|----------|---------|---------------|-----------------|-----------------|-----------------|----------------|
+| Micro-4 + DC bed heater + LED strip (5m) | ~830W | ~977W | **8.1A** | **4.2A** | **4.1A** | 15A ✅ |
+| Micro-4 + DC bed heater + chamber heater (300W) | ~1126W | ~1325W | **11.0A** | **5.8A** | **5.5A** | 15A ✅ |
+| Micro-4 + AC bed heater 1000W + LED strip (5m) | ~526W DC + 1000W AC + 15W | ~1497W | **12.5A** | **6.5A** | **6.2A** | 15A ✅ |
+| Micro-4 + AC bed heater 1000W + chamber heater (300W) | ~526W DC + 1300W AC | ~1529W | **12.7A** | **6.6A** | **6.4A** | 15A ✅ |
+| Micro-4 + AC bed heater 1000W + chamber heater (600W) | ~526W DC + 1600W AC | ~1822W | **15.2A** | **7.9A** | **7.6A** | **20A recommended** |
+| Hydra + DC bed heater + chamber heater (300W) | ~1118W | ~1315W | **11.0A** | **5.7A** | **5.5A** | 15A ✅ |
+| Hydra + AC bed heater 1000W + chamber heater (300W) | ~518W DC + 1300W AC | ~1529W | **12.7A** | **6.6A** | **6.4A** | 15A ✅ |
+| Hydra + AC bed heater 1000W + chamber heater (600W) | ~518W DC + 1600W AC | ~1822W | **15.2A** | **7.9A** | **7.6A** | **20A recommended** |
+
+#### When You Need a 20A Circuit
+
+| Scenario | 120V AC Draw | 15A Breaker? | 20A Breaker? | Recommendation |
+|----------|--------------|--------------|--------------|----------------|
+| Micro-4 + DC bed heater (400W) | ~9.0A | ✅ Yes (60%) | ✅ Yes | 15A is fine |
+| Micro-4 + AC bed heater 1000W | ~12.4A | ✅ Yes (83%) | ✅ Yes | 15A OK, but no other loads |
+| Micro-4 + AC bed heater 1000W + chamber heater 300W | ~12.7A | ⚠️ Tight (85%) | ✅ Yes | Consider 20A |
+| Micro-4 + AC bed heater 1000W + chamber heater 600W | ~15.2A | ❌ No (101%) | ✅ Yes (76%) | **20A required** |
+| Hydra + AC bed heater 1000W + chamber heater 600W | ~15.2A | ❌ No (101%) | ✅ Yes (76%) | **20A required** |
+| Micro-4 + AC bed heater 1000W + chamber heater 600W + desktop PC (300W) | ~17.7A | ❌ No (118%) | ⚠️ Tight (89%) | **20A required, monitor load** |
+
+#### When You Need a Dedicated Circuit
+
+If your total AC draw exceeds **~12.5A at 120V** (~83% of a 15A breaker), you should either:
+
+1. **Upgrade to a 20A circuit** — most homes and shops can accommodate this; an electrician can install a 20A breaker and 12 AWG wiring.
+2. **Split loads across circuits** — put the bed heater or chamber heater on a separate circuit from the printer electronics.
+3. **Reduce concurrent loads** — don't run the chamber heater and bed heater at maximum simultaneously; use the scheduler to stagger heating.
+
+#### Quick Reference: When Is 15A Enough?
+
+| Total AC Draw | 120V Circuit | Verdict |
+|---------------|--------------|---------|
+| Under 10A | 15A | Comfortable, plenty of headroom |
+| 10A–12A | 15A | OK, but monitor other loads |
+| 12A–15A | 15A | Tight; avoid other appliances |
+| Over 15A | **20A required** | Upgrade circuit or split loads |
+
+#### Remember: 230V/240V 50Hz Is Much Easier
+
+At 230V, the same wattage draws roughly half the current. A 10A circuit at 230V can handle ~2300W — more than double what a 15A circuit at 120V can handle. If you're building in Europe, UK, Australia, or most of the world, a standard 10A or 16A circuit is sufficient for almost any YUDX configuration short of running multiple 1000W heaters simultaneously.
+
 ## Grounding and termination
 
 ### Grounding — pick one reference
