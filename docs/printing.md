@@ -46,14 +46,45 @@ SET_TOOL_SPOOL TOOL=0 ID=12
 SET_ACTIVE_SPOOL ID=12
 ```
 
-Mainsail/Fluidd read `variable_spool_id` on each `Tn` macro. The ID is saved as `T0__SPOOL_ID` and restored on restart. Without Spoolman, leave `spool_id` as `None` and set `variable_color` by hand.
+Mainsail/Fluidd read `variable_spool_id` on each `Tn` macro. The ID is saved as
+`T0__SPOOL_ID` and restored on restart. Without Spoolman, leave `spool_id` as
+`None` and set `variable_color` by hand.
 
-KlipperScreen and HelixScreen each have one active spool for the whole printer, so use `SET_TOOL_SPOOL` to set the spool per tool. HelixScreen leaves the active spool to the macros because it sees `SET_ACTIVE_SPOOL` in every `Tn` template; it does not switch the active spool by itself. Set each dock's spool from the console:
-```
-SET_TOOL_SPOOL TOOL=0 ID=<spool_id>
+### HelixScreen per-tool filament
+
+HelixScreen and KlipperScreen each have one active spool for the whole printer.
+HelixScreen does **not** switch the active spool by itself — it reads
+`SET_ACTIVE_SPOOL` in each `Tn` macro and leaves the active spool to the macros.
+This means:
+
+1. Assign a spool to each tool once:
+   ```
+   SET_TOOL_SPOOL TOOL=0 ID=<spool_id>
+   SET_TOOL_SPOOL TOOL=1 ID=<spool_id>
+   ...
+   ```
+2. Every `Tn` macro already contains `SET_ACTIVE_SPOOL ID={spool_id}`, so when
+   you run `T1`, HelixScreen sees the active spool change and shows the correct
+   spool colour/material for that tool.
+3. The spool IDs persist in `variables.cfg` across restarts, so you only assign
+   them once.
+
+### Moonraker Spoolman config
+
+Add this to your `moonraker.conf` (not `printer.cfg`):
+
+```ini
+[spoolman]
+api_key: <your_api_key>
+host: 127.0.0.1
+port: 8091
 ```
 
-Do **not** install `klipper-toolchanger` — it registers its own `[tool]` objects and `SELECT_TOOL`, which conflict with this package's `Tn` macros. The toolchanger works without it.
+The example file lives at `optional/spoolman_moonraker.conf.example`.
+
+Do **not** install `klipper-toolchanger` — it registers its own `[tool]`
+objects and `SELECT_TOOL`, which conflict with this package's `Tn` macros. The
+toolchanger works without it.
 
 ## Links
 

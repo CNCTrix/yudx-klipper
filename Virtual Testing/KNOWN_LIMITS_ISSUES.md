@@ -19,8 +19,11 @@ eight tools, the Hydra shared 5 A / ~120 W heater budget, the Micro 4 per-board
 fuses and 400 W all-pair copy, `_TCH_POWER_STATUS`, USB
 paths and UUID labelling, the Fly Tool-Lite's CAN discovery, dock alignment and
 `TEST_DOCK`, gear E-moves and
-nozzle offsets, tool-change timing and the JIT preheat, and probe homing / QGL /
-bed mesh.
+nozzle offsets, tool-change timing and the JIT preheat, and probe homing /
+QGL / bed mesh with the Omron D2F-01 switch on `toolhead:gpio22`. The Omron
+button touches the bed directly at a fixed height regardless of which nozzle is
+loaded, so Z homing must be done with no hotend loaded — the nozzle extends
+below the Omron button and would crash into the bed first.
 
 **Reports go through the form, not this thread.** The
 [hardware validation form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml)
@@ -43,27 +46,49 @@ the milestones not done. Do not report a simulated result as a hardware result.
 
 **Issue:** [#6](https://github.com/CNCTrix/yudx-klipper/issues/6)
 
-`integrations/README.md` documents KAMP adaptive mesh (`ADAPTIVE_MESH=1` on
-`START_PRINT`) and per-tool inline motion/runout sensors
+Why it's an issue: `integrations/README.md` documents KAMP adaptive mesh
+(`ADAPTIVE_MESH=1` on `START_PRINT`) and per-tool inline motion/runout sensors
 (`optional/filament_motion.cfg.example`). Both are inert unless enabled, but
-neither can be called supported without a real report.
+neither can be called supported without a real hardware report. KAMP needs the
+Omron probe (already configured as `[probe]` on `toolhead:gpio22`) to probe the
+bed, and the filament sensors need one inline sensor per tool — neither has been
+verified on a physical printer.
 
-**What to report:** how you enabled it, Klipper/Mainsail versions, the macro
-output, and whether it matched the guide.
+The solution for KAMP: Install KAMP on the host, add `[exclude_object]` and the
+two KAMP includes to `printer.cfg`, pass `ADAPTIVE_MESH=1` to `START_PRINT`,
+and confirm `BED_MESH_CALIBRATE` runs with the Omron probe. The Omron button
+touches the bed directly at a fixed height regardless of nozzle, so KAMP gets a
+consistent reference.
+
+The solution for filament sensors: Copy
+`optional/filament_motion.cfg.example` into your install folder as a `.cfg`
+file, replace `Hydra:SW1`…`Hydra:SW8` with real pins, set `pause_on_runout:
+True`, and confirm only the mounted tool's sensor is active during a print.
+
+**What to report:** how you enabled each feature, Klipper/Mainsail versions, the
+macro output, and whether it matched the guide.
 
 ## 3 — HelixScreen per-dock panel and spool switching
 
 **Issue:** [#4](https://github.com/CNCTrix/yudx-klipper/issues/4)
 
-HelixScreen's own source counts the extruder heaters Klipper reports, so with
-this package's eight `[extruder]` sections the per-dock panel should appear
-without `klipper-toolchanger`. No screen has shown it yet. HelixScreen also
-reads the `SET_ACTIVE_SPOOL` text in each `Tn` template and leaves the active
-spool to the macros, so `SET_TOOL_SPOOL` sets the spool for each tool.
+Why it's an issue: HelixScreen's own source counts the extruder heaters Klipper
+reports. With this package's eight `[extruder]` sections, the per-dock panel
+should appear without `klipper-toolchanger`. But no screen has shown it yet, so
+we cannot confirm HelixScreen actually displays eight docks or switches spools
+per tool. Additionally, HelixScreen reads `SET_ACTIVE_SPOOL` in each `Tn`
+template and leaves the active spool to the macros — if `SET_TOOL_SPOOL` was
+never assigned for a tool, HelixScreen will show no spool for it.
+
+The solution: `SET_TOOL_SPOOL TOOL=n ID=<spool_id>` assigns a Spoolman spool to
+each tool. Every `Tn` macro already contains `SET_ACTIVE_SPOOL ID={spool_id}`,
+so running `T1` tells HelixScreen which spool is loaded. The spool IDs persist
+in `variables.cfg` across restarts, so you assign them once.
 
 **What to report:** HelixScreen version, whether the panel appeared with eight
 docks, whether each dock showed its spool colour and material after linking it
-in HelixScreen, and whether `SET_TOOL_SPOOL` changed the active spool.
+in HelixScreen, and whether `SET_TOOL_SPOOL` changed the active spool when you
+ran `T0` through `T7`.
 
 ## 4 — Converter scope (closed 2026-12-14)
 

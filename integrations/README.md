@@ -7,7 +7,13 @@ external GPL-3.0 project.
 ## 1. KAMP adaptive bed mesh — recommended
 
 [KAMP](https://github.com/kyleisah/Klipper-Adaptive-Meshing-Purging), GPL-3.0,
-probes only the area the print uses. It works with the YUDX Omron probe.
+probes only the area the print uses. It works with the YUDX Omron probe, which
+is already configured as Klipper's `[probe]` on `toolhead:gpio22`.
+
+**Why the Omron works for KAMP:** The Omron button is mounted on the bottom of
+the toolhead and touches the bed directly. It triggers at the same Z height
+regardless of which nozzle is loaded, so KAMP gets a consistent bed reference
+without per-nozzle probe offsets.
 
 You need KAMP on the host (its `KAMP_Settings.cfg` and `Adaptive_Meshing.cfg`,
 installed as KAMP says), `[exclude_object]` in `printer.cfg`, and object labels
