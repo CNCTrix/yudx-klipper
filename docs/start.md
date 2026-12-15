@@ -1,238 +1,176 @@
 # Pick your build
 
-The machine itself comes from
-[dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer):
-its CAD, STLs, bill of materials and assembly PDF. This page chooses only the
-Klipper side. [Where this package fits](upstream.md) shows how the two meet.
+Two choices decide what you build:
 
-The two hardware choices are explained on the front page: [what heats the eight
-hotends](../README.md#1-what-heats-the-eight-hotends) and [what sits on the
-carriage](../README.md#2-what-sits-on-the-carriage). This page covers what is
-left: the machine itself, the two build letters, and the command.
+| Choice | Options | What it changes |
+|--------|---------|-----------------|
+| **Heater board** | Hydra, four Fly Micro 4 boards, or your own outputs | Heater power distribution, fuse size |
+| **Carriage board** | Nothing (direct wiring), or Fly Tool-Lite CAN | Wiring, CAN adapter |
 
-## The six combinations
+Find your row below, then follow the steps:
 
-Find your heater board and carriage answer in [the six
-combinations](../README.md#the-six-combinations). Each row gives the flags you
-type. Nothing else changes between the rows.
+| # | Heater board | Carriage board | Command |
+|---|-----------|---------------|---------|
+| 1 | Your own outputs | Nothing | `--heater-board own --toolhead-board none` |
+| 2 | Your own outputs | Fly Tool-Lite CAN | `--heater-board own --toolhead-board tool-lite` |
+| 3 | Hydra | Nothing | `--build a` |
+| 4 | Hydra | Fly Tool-Lite CAN | `--build b` |
+| 5 | Four Fly Micro 4 boards | Nothing | `--heater-board micro4 --toolhead-board none` |
+| 6 | Four Fly Micro 4 boards | Fly Tool-Lite CAN | `--heater-board micro4 --toolhead-board tool-lite` |
 
-Where each way is written down: your own boards in
-[MCU options](../mcu/README.md), the Hydra in [its board
-page](../board-sets/pulsar3d-hydra/README.md), the four Micro 4 boards in [their
-board set](../board-sets/mellow-micro4-x4/README.md), and the carriage in
-[Wiring](../wiring/README.md#the-toolhead-board-fly-tool-lite-or-none).
+---
 
-Every heater board is on USB, so the only CAN link in any of the six is the Fly
-Tool-Lite's, and it exists in rows 2, 4 and 6 only.
+## Before you run configure.py
 
-## The two builds
+**Fuse each board.** Every heater board gets its own fused 24V branch:
 
-The two `--build` letters are shortcuts for the two carriage answers with a
-Hydra. `--list-builds` prints them.
+| Board type | Fuse per board |
+|------------|----------------|
+| Micro-4 | 7.5A or 10A |
+| Hydra | 5A (factory, shared by all 8 heaters) |
 
-| Build | Carriage board | What it needs |
-|---|---|---|
-| **A. Direct** | none: the extruder, fans and probe wired to the mainboard | no CAN device and no adapter; seven mainboard pins |
-| **B. Fly Tool-Lite CAN** | the Mellow Fly Tool-Lite CAN | one CAN link to the host: a USB-to-CAN adapter (BTT U2C or Mellow FLY-UTOC-1), or the mainboard's own CAN port |
-
-Both builds keep the heater boards on USB. The wiring for each is in [Wiring and
-power](../wiring/README.md), with the pinouts, the fusing and the termination
-rule for the one CAN link.
-
-### Power before you build — read this before you run configure.py
-
-Your hardware choice determines your power requirements. Read
-[wiring/README.md](../wiring/README.md) for full details on bus bars, fuses, wire
-gauge, grounding, and USB hubs. Quick summary:
-
-| Your choice | Power implication | Fuse needed | Typical 24V draw |
-|-------------|-------------------|-------------|------------------|
-| One Hydra (all 8 hotends) | One USB board, one 24V branch | 5A time-delay (factory, shared) | ~4.0A heating two hotends, up to 16.0A all eight |
-| Four Fly Micro-4 boards (2 hotends each) | Four USB boards, four 24V branches | 7.5A or 10A **per board** | ~4.7A per board, ~18.5A all eight |
-| Fly Tool-Lite CAN (carriage) | CAN bus, not USB | 3A | ~0.8–1.5A |
-| USB-to-CAN adapter (U2C / UTOC-1) | CAN link to host | 1A | ~0.1–0.2A |
-| Powered USB hub (for four Micro-4 boards) | USB hub power | 5A | ~0.2–0.4A |
-
-**Before you run configure.py:**
-
-1. **Check your PSU capacity.** The YUDX heater boards add ~384W–445W (16A–18.5A at 24V) if all eight heaters run at once. If retrofitting, confirm your existing PSU has spare 24V capacity; otherwise add a dedicated 24V PSU.
-2. **Feed each board from its own fused branch.** Every Micro-4 gets its own 7.5A or 10A fuse from a bus bar. The Hydra gets one 5A fuse (factory, shared across all eight heaters).
-3. **Single 15A AC circuit is enough for most builds** — worst case ~12.4A at 120V with a 1000W AC bed heater. With a 600W chamber heater added, you may need 20A. See
-   [PSU sizing: retrofit vs new build](../wiring/README.md#psu-sizing-retrofit-vs-new-build) for full details including AC vs DC bed heater, retrofit vs new build, and worldwide voltage options (120V/240V 60Hz, 230V/240V 50Hz).
-
-## The machine itself
-
-Four questions, all answerable off the hardware in front of you.
-
-| Question | How to answer it | The flag |
-|---|---|---|
-| **What motion?** | `[printer] kinematics` in your own `printer.cfg` | `--kinematics corexy` or `monolith` |
-| **How many XY motors?** | count them: two (AB) or four (AWD). The copy is the same either way | `--xy-drive ab` or `awd` |
-| **How big is it?** | the build area on the spec sheet, `position_max`, or a tape measure | `--size 350x350` |
-| **Where do the docks park?** | does the whole gantry climb on its Z motors? Then the docks ride it. Does the bed rise while the gantry stays put? Then they bolt to the frame | `--dock-style gantry` or `fixed`; `--dock-mount` overrides |
-
-The build area is what the dock row is checked against: eight 40 mm docks need at
-least 280 mm of X travel, and a row that cannot fit is reported before anything
-is installed.
-
-`--dock-mount` wins over `--dock-style`, so a flying-gantry machine with the
-docks on the front extrusion is `--dock-style gantry --dock-mount
-frame_front_top`. With neither flag it keeps the shipped `frame_front_top`
-default, and the run prints what it settled on:
-
-```text
-machine: new build - AB XY motors, monolith kinematics, dock mount flying_gantry
-```
+**Check your PSU.** Add up the heater watts (8 × 48W = 384W max) plus bed, motors, fans. Size your PSU accordingly — see [wiring/README.md](../wiring/README.md#psu-sizing-retrofit-vs-new-build) for full power calculations including AC vs DC bed heater.
 
 ## One command
 
-Start from the row you found:
-
 ```bash
-# rows 3-4, the Hydra: the build letter carries the carriage
-python configure.py --out ~/yudx-build --build a \
-  --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00
-python configure.py --out ~/yudx-build --build b \
-  --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 \
+# Examples - pick your row from the table above:
+python configure.py --out ~/yudx-build --build a      # Hydra, direct wiring
+python configure.py --out ~/yudx-build --build b \      # Hydra + Tool-Lite CAN
+  --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_AAAAAAAA-if00 \
   --toolhead 0123456789ab
 
-# rows 5-6, the four boards: name the set, then the carriage
-python configure.py --out ~/yudx-build --heater-board micro4 \
+python configure.py --out ~/yudx-build --heater-board micro4 \   # Four Micro-4 boards
   --toolhead-board none
-python configure.py --out ~/yudx-build --heater-board micro4 \
+
+python configure.py --out ~/yudx-build --heater-board micro4 \   # Four Micro-4 + Tool-Lite
   --toolhead-board tool-lite --toolhead 0123456789ab
 
-# rows 1-2, your own boards
-python configure.py --out ~/yudx-build --heater-board own \
+python configure.py --out ~/yudx-build --heater-board own \      # Your own outputs
   --own-boards my-boards.json --toolhead-board tool-lite
 ```
 
-Add `--kinematics monolith`, `--dock-style fixed` and `--dock-z` where they
-apply. Add `--tools 4`, `--dock-x`, `--dock-y`, `--pitch` and `--pitch-y` when
-you already know the row. `--printer "Name"` only labels the build sheet.
-
-The ID form follows the board, and the tool refuses the wrong one rather than
-writing it: the Hydra and every Micro 4 name a `/dev/serial/by-id/...` path, and
-the Fly Tool-Lite names the twelve hex characters `canbus_query.py can0` prints.
-
-Prefer being asked? `--wizard` prompts for the machine, the dock style, the
-mainboard, the carriage and the IDs, then writes the same folder.
+Add `--kinematics monolith`, `--dock-style fixed`, `--dock-x 10 --dock-y 200 --pitch 40` as needed for your machine.
 
 ## The seven pins
 
-The copy exits 2 the first time, and that is deliberate: it names the pins only
-you know.
-
-```text
-Re-run with --pin NAME=VALUE for each one, then install.
-  __PROBE_PIN__  __PART_FAN_PIN__  __HOTEND_FAN_PIN__
-  __E_STEP_PIN__  __E_DIR_PIN__  __E_ENABLE_PIN__  __E_UART_PIN__
-```
-
-They are the mainboard's pins with no carriage board (`PA0`, `PE5`, …), and the
-Tool-Lite's with one (`toolhead:gpio22`, `toolhead:gpio13`, …).
-
-Most of the time you do not type them: `--mainboard <your board>` fills them from
-`machines/boards.json` when the table knows your board (`--list-mainboards` lists
-the keys), and converting an existing printer fills them from the pins its old
-toolhead used. Any other name is accepted, fills nothing, and says so.
+`configure.py` will tell you which pins are still missing (blanks like `__PROBE_PIN__`). Fill them in:
 
 ```bash
-python configure.py --out ~/yudx-build --build b \
-  --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 \
-  --toolhead 0123456789ab --dock-mount flying_gantry --force \
-  --pin PROBE_PIN=toolhead:gpio22 --pin PART_FAN_PIN=toolhead:gpio13 \
-  --pin HOTEND_FAN_PIN=toolhead:gpio14 --pin E_STEP_PIN=toolhead:gpio24 \
-  --pin E_DIR_PIN=toolhead:gpio23 --pin E_ENABLE_PIN=toolhead:gpio29 \
-  --pin E_UART_PIN=toolhead:gpio25
+make flash FLASH_DEVICE=/dev/serial/by-id/usb-katapult_rp2040_AAAAAAAA-if00
 ```
 
-For the four-board set, `--heater-board micro4` writes the four `[mcu]` blocks
-and names their blanks too: `--pin HOTEND_1_2_USB_ID=/dev/serial/by-id/...`, and
-the same for the other three.
-
-## Every flag
-
-The full list, with defaults, is on the front page: [every choice on the
-command line](../README.md#every-choice-on-the-command-line). The same list is
-in `python configure.py --help`. It exits 0 when the copy is complete and 2 while
-placeholders remain, so it can gate a script, and every run writes
-`BUILD_SHEET.txt` next to the configs.
-
-## The shapes this package suits
-
-Four combinations cover every machine here: CoreXY or Monolith motion, with the
-docks riding the gantry that moves in Z, or bolted to a fixed frame.
-
-Monolith is the Monolith3D gantry platform, which LDO sells as milled kits for a
-V2.4 frame and a Trident frame, so it appears in both rows. Bed-slingers, CoreXZ
-and delta machines are out of scope: the changer needs a CoreXY or Monolith
-gantry with either the gantry moving in Z or the bed doing it. AB (two XY motors)
-and AWD (four) are the same package.
-
-## Then: new build, or a printer you already have
-
-- **New build:** the folder `--out` wrote is the whole toolchanger configuration.
-  Copy it to `~/printer_data/config/toolchanger/`, put your board definitions in
-  `printer.cfg`, and add `[include toolchanger/*.cfg]`. Then continue at
-  [step 4 of Start here](getting-started.md#step-by-step).
-- **Existing working printer:** convert its config first, in one pass, so the
-  stock toolhead and everything that used it is commented out:
-
-  ```bash
-  python "Printer Config Converter/check_conflicts.py" ~/printer_data/config
-  python "Printer Config Converter/convert_config.py"  ~/printer_data/config
-  python "Printer Config Converter/check_conflicts.py" converted
-  ```
-
-  Both headings of the last command should say "none". Then put the `--out`
-  folder beside it. The conversion page explains every line it touched:
-  [Converting an existing printer](../conversion/README.md).
-
-## Start from the config you already have
-
-Prebuilt, kit or custom: the intake is the same. Read the printer's own config
-first, then convert and build on top of it. Nothing about the board, the drivers
-or the motors is assumed.
+For the four-board set:
 
 ```bash
-python "Printer Config Converter/inspect_config.py" ~/printer_data/config
-python "Printer Config Converter/convert_config.py" ~/printer_data/config --out ~/yudx-copy
-python configure.py --from-config "Printer Config Converter/inspection/machine.json" \
-    --out ~/yudx-build --build b \
-    --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 \
-    --toolhead 0123456789ab
+pip install pyserial
 ```
 
-The first command writes `MACHINE_INVENTORY.txt`: kinematics, AB or four-motor
-XY, Z motors, dock style, exactly which sections the changer replaces, and
-anything that stops the job. The conversion is refused when it would remove a
-stepper with the stock toolhead board. Full page: [Start from the config you
-already have](bring-your-own-config.md).
+- **First board:** plug in only that board, read its `/dev/serial/by-id/...` path, write it down next to its board name (HOTEND_1_2, HOTEND_3_4, HOTEND_5_6, HOTEND_7_8)
+- **Repeat** for each board, one at a time
+- **Check:** plug all four in at once — `ls /dev/serial/by-id/` should show exactly four paths. Unplug one board — exactly one line should disappear. That confirms no two paths are the same.
+- **The Fly Tool-Lite:** connect the CAN bridge, run `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0` — one UUID appears.
 
-## If you have no printer.cfg yet
+### Step 3 — Write down all IDs
 
-Write the machine side first — mainboard, drivers, motors, endstops, bed and
-leveling — in your own `printer.cfg`, and add the changer on top with one line:
+Write down every serial ID and CAN UUID. You'll need them in Step 4.
+
+---
+
+## Step 4 — Download and install the settings
+
+Download the release zip:
+
+https://github.com/CNCTrix/yudx-klipper/releases/latest
+
+Extract it. Inside is `toolchanger/` — that's the settings.
+
+In Mainsail/Fluidd, go to Machine → Configuration, click **Create folder**, name it `toolchanger`, upload everything from the `toolchanger` folder.
+
+Click your own `printer.cfg`, click **Edit**, add this line at the bottom:
 
 ```ini
 [include toolchanger/*.cfg]
 ```
 
-Then run the same steps above. The intake reads what you wrote, and
-`configure.py` fills the changer's pins and dock row. This package owns the
-changer only: it does not own the machine, and it is not a second Klipper.
+Click **Save & Restart**. Klipper will not start yet — that's expected, you have blanks to fill next.
 
-A single-toolhead config from
-[`CNCTrix/corexy-klipper-config-gen`](https://github.com/CNCTrix/corexy-klipper-config-gen)
-still works as a donor: run `convert_config.py` on what it wrote before you add
-this package. Copy the **converted** `essential_macros.cfg` too — keeping the
-original next to the changer leaves two `PRINT_START` macros, and Klipper refuses
-to load. Most stock configs and that donor call `PRINT_START` and `PRINT_END`,
-which this package ships as aliases for `START_PRINT` and `END_PRINT`.
+---
 
-## The rest is one page, not one setting
+## Step 4 — Fill in the blanks
 
-Milestones, order and the parts that need a terminal:
-[Start here](getting-started.md). Docks, nozzle offsets and the wiper are measured on
-the machine, in steps 8 and 9 of that page.
+In every file in `toolchanger/`, press **Ctrl+F** and search for `__`. Replace every `__NAME__` placeholder:
+
+| What | Where to find it |
+|------|------------------|
+| `__HYDRA_USB_ID__` | `ls /dev/serial/by-id/` (Hydra only) |
+| `__HOTEND_1_2_USB_ID__` | `ls /dev/serial/by-id/` (Micro-4 #1) |
+| `__HOTEND_3_4_USB_ID__` | `ls /dev/serial/by-id/` (Micro-4 #2) |
+| `__HOTEND_5_6_USB_ID__` | `ls /dev/serial/by-id/` (Micro-4 #3) |
+| `__HOTEND_7_8_USB_ID__` | `ls /dev/serial/by-id/` (Micro-4 #4) |
+| `__TOOLHEAD_CAN_UUID__` | `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0` |
+| `__PROBE_PIN__` | Your probe GPIO pin |
+| `__PART_FAN_PIN__` | Your part cooling fan GPIO pin |
+| `__HOTEND_FAN_PIN__` | Your hotend fan GPIO pin |
+| `__E_STEP_PIN__` | Extruder stepper step pin |
+| `__E_DIR_PIN__` | Extruder stepper dir pin |
+| `__E_ENABLE_PIN__` | Extruder stepper enable pin |
+| `__E_UART_PIN__` | Extruder stepper UART pin |
+
+Click **Restart Klipper** when done. It should say `Config Check [OK]`.
+
+---
+
+## Step 5 — Find where the docks are
+
+Home the printer (`G28`). Fit tool T0 into dock 1 by hand. Use the **Move** panel in Mainsail/Fluidd to move X, Y, Z until the tool sits exactly in the dock.
+
+Type in the console:
+
+```
+SET_DOCK_ROW X=10 Y=200 Z=200 PITCH=40
+```
+
+Replace the numbers with your measured values. `X` and `Y` are the middle of dock 1. `Z` is the height (skip if your docks ride the gantry). `PITCH` is the distance from dock 1 to dock 2.
+
+You'll get eight lines back, one per tool. Repeat `SET_DOCK TOOL=n X=.. Y=..` for any dock that's slightly off.
+
+---
+
+## Step 6 — Check per-printer values
+
+See [verify.md](verify.md) — check pins, stop positions, temperatures before flashing heaters.
+
+---
+
+## Step 7 — First tool change (cold)
+
+See [first-change.md](first-change.md). Work through it one dock at a time with your hand near the stop button.
+
+---
+
+## Step 8 — Measure heating
+
+See [validation.md](validation.md). Start all eight hotends, clamp the feed wire, write down the highest current reading. Compare to your fuse ratings (7.5A or 10A per Micro-4 board).
+
+---
+
+## Step 9 — Report back
+
+Report at https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml. Include your printer model, boards, heater ratings, Klipper version (`cd ~/klipper && git describe --tags --always`), build version, what steps you did, and what happened.
+
+Stopping halfway is fine: "it got to the fourth tool and then did this" is a good report.
+
+---
+
+## Things that look like bugs (but aren't)
+
+- **"Dock is not calibrated"** — run `SET_DOCK_ROW` first (step 8)
+- **"Dock height is not set"** — re-run `SET_DOCK_ROW` with `Z=..`
+- **"Dock row is off the bed"** — save your real row; the shipped values are placeholders
+- **Klipper won't start** — you left `__` placeholders; search and replace them all
+- **`_TCH_POWER_STATUS` says heaters queued** — only two heat at once by design
+
+---
+
+This page intentionally leaves advanced wiring details to [wiring/README.md](../wiring/README.md) and advanced options to [`configure.py --help`](#).
