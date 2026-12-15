@@ -61,7 +61,9 @@ kinematics.
 
 ## Open-source and community catalogue
 
-A profile fills **shape only**: kinematics, XY drive, dock style and travel.
+A profile fills **shape**: kinematics, XY drive, dock style and travel. It may
+also carry optional numeric toolchanger presets for the hotend fan thresholds
+and poll, park position or ramp band; unset values keep the shipped defaults.
 It does not choose the mainboard, wiring, board IDs, dock origin, direction,
 pitch, offsets or wipe points. Explicit flags still win. For a closed-source
 printer, the profile applies only after standard Klipper is reached; it does
@@ -320,7 +322,11 @@ state that a profile applies only after standard Klipper is reached. Add
 `fit_status` when a user or builder reports mechanical fit, and state that it is
 not this repository's validation. Each profile needs a unique key, a label and
 positive `travel_x` / `travel_y`; a family can have no profiles when its size is
-unpublished or no config exists (see SnakeOilXY-LFR and CR-10 CoreXY). Keep
+unpublished or no config exists (see SnakeOilXY-LFR and CR-10 CoreXY). A family
+or profile may also carry an optional `toolchanger` object with numeric values
+for `hotend_fan_on_temp`, `hotend_fan_off_temp`, `hotend_fan_poll`, `park_x`,
+`park_y`, `park_z` or `ramp_band`; profile values win over family values and
+explicit flags win over both. Keep
 entries to shape facts and links. Do not copy configs from a project whose
 licence is not compatible with GPL-3.0; link it and credit it in
 [References and acknowledgements](references.md#open-printer-designs-and-configs).

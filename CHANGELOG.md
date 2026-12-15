@@ -28,6 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R201 | 2026-12-15 | `this entry` | Write toolchanger variables (fan thresholds/poll, park X/Y/Z, ramp band) from configure.py flags, --set or optional profile presets; unset values keep shipped defaults; 252 tests |
 | R200 | 2026-12-15 | `fa7cc01`, this entry | Name the hard-coded hotend-fan thresholds/poll, park position and heat ramp band as toolchanger variables; validate CLEAR_TOOL_SPOOL and SET_TOOL_LED tool numbers; document every toolchanger setting in the glossary; 246 tests |
 | R199 | 2026-12-15 | `02fd939` | Clarify that the printer catalogue is examples, not an allow-list, in docs and tool output; point custom builds to corexy-klipper-config-gen through its bundle manifest; 240 tests |
 | R198 | 2026-12-15 | `de17051` | Pin read-only klipper-machine-catalog snapshot: 11 unverified CoreXY records, schema, licence and SHA-256 hashes in `machines/catalog-snapshot/`, CI test and credits; 238 tests |
@@ -1650,3 +1651,13 @@ of a macro body.
 - `06_maintenance.cfg` and `02_setup.cfg`: `CLEAR_TOOL_SPOOL` now rejects a missing or out-of-range `TOOL` like `SET_TOOL_SPOOL`; `SET_TOOL_LED` rejects `TOOL` above the tool count (and below -1).
 - Docs: `docs/glossary.md` section 6 now lists every editable variable in `_TOOLHEAD_CFG`, `_TCH_NOZZLE_CFG` and `_TCH_HEAT_STATE` (previously many were missing); `docs/hardware.md` fan table, `docs/macros.md` END_PRINT row and `docs/first-change.md` heat budget mention the new variables.
 - Tests: 6 new guards (246 total at this commit): fan watcher, END_PRINT park defaults, scheduler ramp band, CLEAR_TOOL_SPOOL/SET_TOOL_LED validation, and a doc test that every variable in those three macros is in the   glossary. Macro bodies compile with Jinja2's single-brace environment (41 bodies checked locally). CI run `49537445369` is green on `fa7cc01`; frozen tags and zips are untouched. No board, pin, heater, motion, frozen tag or zip changed. No physical validation.
+
+## R201 — Write toolchanger variables from configure.py (`configure.py`, `README.md`, `docs/printers.md`, `docs/files.md`, `machines/printers.json`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+`configure.py` now writes the toolchanger variables added in R200 into the generated copy when the builder supplies a value or a profile carries a preset. Without a value, the shipped defaults in `toolchanger/` stay untouched.
+
+- New flags: `--hotend-fan-on-temp`, `--hotend-fan-off-temp`, `--hotend-fan-poll`, `--park-x`, `--park-y`, `--park-z` and `--ramp-band`. Each writes its `variable_...` line in `00_config.cfg` or, for `ramp_band`, `02_setup.cfg`, and keeps the line's comment.
+- `--set` accepts the same seven names (with or without the `variable_` prefix). A profile or family in `machines/printers.json` may carry an optional numeric `"toolchanger"` object with presets. Precedence is explicit flag, then `--set`, then profile preset, then the shipped default.
+- `configure.py` checks numeric values: fan off temperature must be 0 or higher, fan on temperature must be higher than fan off, and fan poll and ramp band must be greater than 0. `BUILD_SHEET.txt` lists the toolchanger values written. `--list-profiles` shows any preset.
+- Docs: README flag table and `--set` / `--profile` descriptions, `docs/printers.md`, `docs/files.md` and the `machines/printers.json` note. All 41 flags match `--help`.
+- Tests: 6 new guards (252 total at this commit): defaults stay, flags write values and comments, `--set` names, profile preset and precedence, profile loader reading and merging family/profile presets, and invalid value refusal. No toolchanger `.cfg`, board, pin, heater, motion, frozen tag or zip changed. No physical validation.

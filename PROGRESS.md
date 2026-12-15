@@ -25,7 +25,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 ## What works now
 
 - `README.md` opens with the two choices (heater board, carriage board), the six combinations,
-  what each choice changes, all 34 installer flags and the order of operations (R151, R152, R164).
+  what each choice changes, all 41 installer flags and the order of operations (R151, R152, R164, R201).
   R152-R153 trimmed the pages; `CHANGELOG.md` keeps R140 onward, `CHANGELOG-archive.md` R1-R139.
 - R154-R168: the entry page (`docs/getting-started.md`, everyone's "Start here") carries the six
   combinations, the four boards' wiring, the USB hub and the rear ID flags; `docs/start.md` points
@@ -43,7 +43,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - `configure.py` writes one `[mcu]` per board and reaches "No placeholders left"; `--printer` is a
   label on the build sheet only when no profile is chosen; `--kinematics`/`--dock-style`/
   `--xy-drive` cover custom builds; every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`.
-  All 34 flags match the README table.
+  All 41 flags match the README table.
 - R192-R195 make the package printer-agnostic across open and adapted CoreXY/Monolith families:
   `machines/printers.json` is the one catalogue (now 40 families, 73 shape presets; R195 added
   closed-source/adapted printers; R192 started with 15 families, 32 presets:
@@ -108,6 +108,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   SET_TOOL_LED tool numbers, and lists every editable variable in docs/glossary.md. 246 tests
   pass; macro bodies compile with Jinja2. CI run `49537445369` is green on `fa7cc01`. No
   motion, board, pin, heater, tag or zip changed.
+- R201 makes configure.py write the R200 toolchanger variables (hotend fan thresholds and poll,
+  park position, ramp band) when flags, --set or a profile's optional toolchanger preset supply
+  them; unset values keep the shipped defaults. 252 tests pass. No toolchanger .cfg, board, pin,
+  heater, tag or zip changed.
 - `--folder NAME` works across `configure.py`, `convert_config.py`, `inspect_config.py` and
   `check_conflicts.py` (R135, R136). `--from-config` reads `machine.json`, fills donor pins and the
   values the config already set, and refuses out-of-scope machines (R140-R142).
@@ -128,7 +132,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `9ebeded` (R194), `49514677861` on `e3611fd` (R193), `49512955648` on `26c3a35` (R192) and
   `49508016047` on `5d7e48d` (R191).
 - Local results (command: `python -m unittest discover -s "Virtual Testing/tests" -t
-  "Virtual Testing/tests"`): R200 246 pass; R199 240 pass; R198 238 pass; R197 233 pass (audit guards); R196 223 pass; R195
+  "Virtual Testing/tests"`): R201 252 pass; R200 246 pass; R199 240 pass; R198 238 pass; R197 233 pass (audit guards); R196 223 pass; R195
   223 pass; R194 221 pass; R193 220 pass; R192 219 pass; R191 216 pass; R190 207 pass. Earlier
   local results are in the revision entries. REA setup updated `%USERPROFILE%\.agents\mcp.json`;
   the Freebuff session still listed only `context7`.
@@ -194,7 +198,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   as R190, the Voron profiles, Tool-Lite pin fill, board tables and premade-config guidance
   as R191, the open-printer catalogue, profiles and docs as R192, the alphabetical open-printer
   ordering and non-Voron examples as R193, the 24-row user list as R194, closed-source/adapted
-  printers as R195, the sibling review   as R196, the audit fixes as R197, the pinned catalog snapshot as R198, the catalogue examples wording as R199 and the toolchanger variable naming as R200. Do not move any frozen tag or rebuild any zip.
+  printers as R195, the sibling review   as R196, the audit fixes as R197, the pinned catalog snapshot as R198, the catalogue examples wording as R199, the toolchanger variable naming as R200 and the configure.py toolchanger values as R201. Do not move any frozen tag or rebuild any zip.
 - Issues: #5 closed as documented scope (2026-12-14); #4 needs a screen report; #6 and #7 wait for
   hardware reports. The four R162 settings faults shipped fixed in `v0.1.7-test`.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion

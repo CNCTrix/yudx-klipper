@@ -22,14 +22,18 @@ What it fills in
       frame_front_top) or --dock-style
     * variable_dock_position_z from --dock-z (one height for the whole row;
       not used when the docks ride the gantry)
+    * the toolchanger variables from --hotend-fan-on-temp,
+      --hotend-fan-off-temp, --hotend-fan-poll, --park-x, --park-y,
+      --park-z and --ramp-band, --set NAME=VALUE, or a profile's optional
+      toolchanger preset; values not given stay at the shipped defaults
     * the values your own config already set, when --from-config can read them
       (nozzle and filament diameter, microsteps, temperature and extrude
       limits); --set NAME=VALUE overrides any of them
 
 What it deliberately does not decide
-    dock direction, clearance/push distances, nozzle offsets, PID values,
-    wiper points, park coordinates. Those depend on the machine and are set on
-    the printer (SET_DOCK_ROW, SET_WIPE_POS, ...) or in the copied files.
+    clearance/push distances, nozzle offsets, PID values, wiper points. Those
+    depend on the machine and are set on the printer (SET_DOCK_ROW,
+    SET_WIPE_POS, ...) or in the copied files.
 
 Exit status is 0 when the copy is complete, 2 when placeholders remain.
 """
@@ -38,6 +42,7 @@ import argparse
 import difflib
 import importlib.util
 import json
+import math
 import re
 import shutil
 import sys
@@ -101,6 +106,61 @@ DOCK_MOUNTS = ("flying_gantry", "fixed_gantry", "frame_front_top")
 # their profile applies only after standard Klipper is reached.
 PRINTERS_PATH = Path(__file__).resolve().parent / "machines" / "printers.json"
 
+# Toolchanger variables the installer can write. Each entry is (variable name,
+# config file, shipped default, flag, help). A value not supplied stays at the
+# shipped default in toolchanger/.
+TOOLCHANGER_SETTINGS = (
+    ("hotend_fan_on_temp", "00_config.cfg", 50.0, "--hotend-fan-on-temp",
+     "deg C: hotend_fan starts above this (shipped default 50)"),
+    ("hotend_fan_off_temp", "00_config.cfg", 45.0, "--hotend-fan-off-temp",
+     "deg C: hotend_fan stops below this (shipped default 45)"),
+    ("hotend_fan_poll", "00_config.cfg", 2.0, "--hotend-fan-poll",
+     "seconds between hotend_fan checks (shipped default 2)"),
+    ("park_x", "00_config.cfg", 0.0, "--park-x",
+     "END_PRINT final X in mm (shipped default 0)"),
+    ("park_y", "00_config.cfg", 0.0, "--park-y",
+     "END_PRINT final Y in mm (shipped default 0)"),
+    ("park_z", "00_config.cfg", 20.0, "--park-z",
+     "END_PRINT final Z in mm (shipped default 20)"),
+    ("ramp_band", "02_setup.cfg", 5.0, "--ramp-band",
+     "deg C below target counted as still ramping (shipped default 5)"),
+)
+TOOLCHANGER_DEFAULTS = {
+    name: default for name, _, default, _, _ in TOOLCHANGER_SETTINGS}
+TOOLCHANGER_FLAGS = {
+    name: flag for name, _, _, flag, _ in TOOLCHANGER_SETTINGS}
+
+
+def read_toolchanger_preset(source, where):
+    """Read optional numeric toolchanger presets from one profile scope."""
+    if source is None:
+        return {}
+    if not isinstance(source, dict):
+        raise SystemExit("{}: {} toolchanger preset must be an object".format(
+            PRINTERS_PATH, where))
+    values = {}
+    for name, raw in source.items():
+        if name not in TOOLCHANGER_DEFAULTS:
+            raise SystemExit(
+                "{}: {} toolchanger preset has unknown setting {!r}".format(
+                    PRINTERS_PATH, where, name))
+        if raw is None or isinstance(raw, bool):
+            raise SystemExit(
+                "{}: {} toolchanger preset {!r} must be a number".format(
+                    PRINTERS_PATH, where, name))
+        try:
+            number = float(raw)
+        except (TypeError, ValueError):
+            raise SystemExit(
+                "{}: {} toolchanger preset {!r} must be a number".format(
+                    PRINTERS_PATH, where, name))
+        if not math.isfinite(number):
+            raise SystemExit(
+                "{}: {} toolchanger preset {!r} must be a finite number".format(
+                    PRINTERS_PATH, where, name))
+        values[name] = number
+    return values
+
 
 def load_printers():
     """Load the printer catalogue and the shape presets it defines."""
@@ -155,6 +215,11 @@ def load_printers():
                 raise SystemExit(
                     "{}: profile {!r} has an unknown shape value".format(
                         PRINTERS_PATH, key))
+            toolchanger = read_toolchanger_preset(
+                family.get("toolchanger"),
+                "family {!r}".format(family["id"]))
+            toolchanger.update(read_toolchanger_preset(
+                entry.get("toolchanger"), "profile {!r}".format(key)))
             profile = {
                 "label": entry.get("label") or family["name"],
                 "kinematics": kinematics,
@@ -169,6 +234,7 @@ def load_printers():
                 "license": family["license"],
                 "openness": family.get("openness", ""),
                 "klipper_route": family.get("klipper_route", ""),
+                "toolchanger": toolchanger,
             }
             profiles[key] = profile
             family_profiles.append(dict(profile, key=key))
@@ -222,6 +288,11 @@ def print_profiles():
                     "%g" % profile["travel_x"], "%g" % profile["travel_y"]))
                 if profile["source"] != family["source"]:
                     print("    source: {}".format(profile["source"]))
+                if profile.get("toolchanger"):
+                    print("    toolchanger preset: {}".format(
+                        ", ".join("{} {}".format(name, value)
+                                  for name, value in sorted(
+                                      profile["toolchanger"].items()))))
         else:
             print("  no shape preset: use --from-config or the generic flags")
         if family.get("notes"):
@@ -474,6 +545,23 @@ def part_fan_note(args):
     return (
         "no toolhead board: both part fans sit on the mainboard, so it needs "
         "two spare fan outputs (one PWM) plus one for the heatsink fan")
+
+
+def apply_toolchanger_settings(text, filename, values):
+    """Write the toolchanger variables supplied for this run; keep the rest."""
+    for name, target, _, _, _ in TOOLCHANGER_SETTINGS:
+        if target != filename or name not in values:
+            continue
+        number = write_number(values[name])
+        pattern = re.compile(
+            r"^(variable_{}:[ \t]*)\S+".format(re.escape(name)),
+            re.MULTILINE)
+        text, count = pattern.subn(
+            lambda match: match.group(1) + number, text, count=1)
+        if count != 1:
+            raise SystemExit("{}: variable_{} is missing".format(
+                filename, name))
+    return text
 
 
 def apply_config(text, args):
@@ -871,6 +959,14 @@ def write_number(value):
     return str(int(number)) if number.is_integer() else repr(number)
 
 
+def toolchanger_setting_option(name):
+    """A --set name for one toolchanger variable, or None."""
+    key = str(name).strip().lower()
+    if key.startswith("variable_"):
+        key = key[len("variable_"):]
+    return key if key in TOOLCHANGER_DEFAULTS else None
+
+
 def parse_settings(values):
     """--set NAME=VALUE, for the values that are not pins."""
     out = {}
@@ -878,16 +974,57 @@ def parse_settings(values):
         if "=" not in item:
             raise SystemExit("--set expects NAME=VALUE, got {!r}".format(item))
         name, raw = item.split("=", 1)
-        option = setting_option(name)
+        option = setting_option(name) or toolchanger_setting_option(name)
         if option is None:
+            known = sorted(list(SETTING_OPTIONS) + list(TOOLCHANGER_DEFAULTS))
             raise SystemExit(
                 "--set {}: known values are {}. Pins use --pin.".format(
-                    name.strip(), ", ".join(sorted(SETTING_OPTIONS))))
+                    name.strip(), ", ".join(known)))
         number = klipper_number(raw)
         if number is None:
             raise SystemExit("--set {}={}: give a number".format(option, raw.strip()))
         out[option] = number
     return out
+
+
+def toolchanger_values(args, overrides=None):
+    """Toolchanger values for this run: flag, then --set, then profile."""
+    profile = PROFILES.get(getattr(args, "profile", None)) or {}
+    values = dict(profile.get("toolchanger") or {})
+    for name in TOOLCHANGER_DEFAULTS:
+        if overrides and name in overrides:
+            values[name] = float(overrides[name])
+        flag = getattr(args, name, None)
+        if flag is not None:
+            values[name] = float(flag)
+    if not values:
+        return {}
+    for name, value in values.items():
+        if not math.isfinite(value):
+            raise SystemExit("{} must be a finite number".format(
+                TOOLCHANGER_FLAGS[name]))
+    effective = dict(TOOLCHANGER_DEFAULTS)
+    effective.update(values)
+    if effective["hotend_fan_off_temp"] < 0:
+        raise SystemExit("{} must be 0 or higher, got {}".format(
+            TOOLCHANGER_FLAGS["hotend_fan_off_temp"],
+            write_number(effective["hotend_fan_off_temp"])))
+    if effective["hotend_fan_on_temp"] <= effective["hotend_fan_off_temp"]:
+        raise SystemExit(
+            "{} must be higher than {} (got {} and {})".format(
+                TOOLCHANGER_FLAGS["hotend_fan_on_temp"],
+                TOOLCHANGER_FLAGS["hotend_fan_off_temp"],
+                write_number(effective["hotend_fan_on_temp"]),
+                write_number(effective["hotend_fan_off_temp"])))
+    if effective["hotend_fan_poll"] <= 0:
+        raise SystemExit("{} must be greater than 0, got {}".format(
+            TOOLCHANGER_FLAGS["hotend_fan_poll"],
+            write_number(effective["hotend_fan_poll"])))
+    if effective["ramp_band"] <= 0:
+        raise SystemExit("{} must be greater than 0, got {}".format(
+            TOOLCHANGER_FLAGS["ramp_band"],
+            write_number(effective["ramp_band"])))
+    return values
 
 
 def carried_from(detection, overrides):
@@ -902,7 +1039,8 @@ def carried_from(detection, overrides):
         if entry.get("value") is None:
             continue
         values[option] = float(entry["value"])
-    values.update(overrides or {})
+    values.update({key: value for key, value in (overrides or {}).items()
+                   if key in SETTING_OPTIONS})
     return values
 
 
@@ -1297,6 +1435,11 @@ def write_build_sheet(out, args, style, remaining, argv):
             add("  Klipper route: {}".format(profile["klipper_route"]))
     if getattr(args, "dock_direction", None):
         add("  dock direction: {}".format(args.dock_direction))
+    toolchanger = getattr(args, "toolchanger", None) or {}
+    if toolchanger:
+        add("  toolchanger settings: " + ", ".join(
+            "{} {}".format(name, write_number(value))
+            for name, value in sorted(toolchanger.items())))
     add("  kinematics: {}   dock style: {}   dock mount: {}".format(
         args.kinematics or "corexy", style or "not set", args.dock_mount))
     add("  XY drive: {} ({} motors)   build area: {}".format(
@@ -1711,8 +1854,9 @@ def main(argv=None):
                              "--list-profiles). The catalogue is examples, not an "
                              "allow-list: for any other printer use --from-config "
                              "or the generic flags. Fills kinematics, XY drive, dock "
-                             "style, travel and sheet label; wiring, mainboard, IDs "
-                             "and dock positions stay explicit. Explicit flags win")
+                             "style, travel, sheet label and any optional toolchanger "
+                             "preset; wiring, mainboard, IDs and dock positions "
+                             "stay explicit. Explicit flags win")
     parser.add_argument("--list-profiles", action="store_true",
                         help="print every printer family, its shape presets, "
                              "sources and licences, then exit")
@@ -1760,6 +1904,12 @@ def main(argv=None):
                         help="direction the dock row runs from T0: X+, X-, Y+ "
                              "or Y- (sets variable_dock_direction). Omitted: "
                              "leaves the shipped Y+")
+    for name, _, _, flag, help_text in TOOLCHANGER_SETTINGS:
+        parser.add_argument(
+            flag, dest=name, type=float, default=None, metavar="VALUE",
+            help=help_text + "; sets variable_{}. Omitted: keeps the shipped "
+                 "default. Explicit flags win over --set and profile presets"
+                 .format(name))
     parser.add_argument("--pin", action="append", metavar="NAME=VALUE",
                         help="fill __NAME__ with VALUE, e.g. --pin PROBE_PIN=PA3. "
                              "Give the pin without an MCU prefix: the wiring adds "
@@ -1768,9 +1918,11 @@ def main(argv=None):
     parser.add_argument("--set", action="append", metavar="NAME=VALUE",
                         default=None,
                         help="set a value the copy shares with your own config, "
-                             "for example --set max_temp=300 or "
-                             "--set nozzle_diameter=0.6. Known: "
-                             + ", ".join(sorted(SETTING_OPTIONS))
+                             "for example --set max_temp=300, "
+                             "--set nozzle_diameter=0.6 or "
+                             "--set hotend_fan_on_temp=55. Known: "
+                             + ", ".join(sorted(
+                                 list(SETTING_OPTIONS) + list(TOOLCHANGER_DEFAULTS)))
                              + ". Pins use --pin")
     parser.add_argument("--force", action="store_true",
                         help="overwrite --out if it already exists")
@@ -2021,7 +2173,9 @@ def main(argv=None):
         if table_fits and name in known_now and name not in pins:
             pins[name] = clean_pin(value)
             args.from_board[name] = pins[name]
-    args.carried = carried_from(args.detected, parse_settings(args.set))
+    parsed_settings = parse_settings(args.set)
+    args.carried = carried_from(args.detected, parsed_settings)
+    args.toolchanger = toolchanger_values(args, parsed_settings)
     args.kept, args.held = {}, {}
     check_ids(args, board)
     check_rear_ids(args, pins)
@@ -2057,6 +2211,8 @@ def main(argv=None):
         text = src.read_text(encoding="utf-8")
         if src.name == "00_config.cfg":
             text = apply_config(text, args)
+        text = apply_toolchanger_settings(
+            text, src.name, getattr(args, "toolchanger", {}))
         if match:
             text = layouts.apply_tool_pins(
                 text, getattr(args, "heater_board", "hydra"),

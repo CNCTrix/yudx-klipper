@@ -2567,5 +2567,145 @@ class CarriedValuesTests(unittest.TestCase):
         self.assertIn("nozzle_diameter", str(caught.exception))
 
 
+class ToolchangerSettingsTests(unittest.TestCase):
+    """The installer writes the toolchanger settings it is given."""
+
+    def build(self, tmp, extra=()):
+        out = Path(tmp) / "install"
+        with contextlib.redirect_stdout(io.StringIO()):
+            configure.main(["--out", str(out), "--build", "b",
+                            "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID]
+                           + list(extra))
+        return out
+
+    def test_defaults_stay_when_no_toolchanger_value_is_given(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.build(tmp)
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            setup = (out / "02_setup.cfg").read_text(encoding="utf-8")
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        for line in (
+                "variable_hotend_fan_on_temp:      50",
+                "variable_hotend_fan_off_temp:     45",
+                "variable_hotend_fan_poll:         2",
+                "variable_park_x:                  0",
+                "variable_park_y:                  0",
+                "variable_park_z:                  20"):
+            self.assertIn(line, config)
+        self.assertIn("variable_ramp_band: 5", setup)
+        self.assertNotIn("toolchanger settings:", sheet)
+
+    def test_flags_write_values_and_keep_comments(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.build(tmp, (
+                "--hotend-fan-on-temp", "60",
+                "--hotend-fan-off-temp", "52",
+                "--hotend-fan-poll", "1.5",
+                "--park-x", "15", "--park-y", "210", "--park-z", "35",
+                "--ramp-band", "8"))
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            setup = (out / "02_setup.cfg").read_text(encoding="utf-8")
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("variable_hotend_fan_on_temp:      60      # deg C",
+                      config)
+        self.assertIn("variable_hotend_fan_off_temp:     52      # deg C",
+                      config)
+        self.assertIn("variable_hotend_fan_poll:         1.5", config)
+        self.assertIn("variable_park_x:                  15", config)
+        self.assertIn("variable_park_y:                  210", config)
+        self.assertIn("variable_park_z:                  35", config)
+        self.assertIn("variable_ramp_band: 8           # deg C", setup)
+        self.assertIn("toolchanger settings: hotend_fan_off_temp 52, "
+                      "hotend_fan_on_temp 60", sheet)
+        self.assertIn("park_z 35, ramp_band 8", sheet)
+
+    def test_set_can_write_a_toolchanger_value(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.build(tmp, ("--set", "hotend_fan_on_temp=62",
+                                   "--set", "variable_ramp_band=7"))
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            setup = (out / "02_setup.cfg").read_text(encoding="utf-8")
+        self.assertIn("variable_hotend_fan_on_temp:      62", config)
+        self.assertIn("variable_ramp_band: 7", setup)
+
+    def test_profile_toolchanger_presets_are_written_and_flags_win(self):
+        profile = {
+            "label": "Preset Frame", "kinematics": "corexy",
+            "xy_drive": "ab", "dock_style": "gantry",
+            "travel_x": 300.0, "travel_y": 300.0,
+            "source": "test fixture", "family": "test-fixture",
+            "family_name": "Test Fixture", "repo": "https://example.invalid",
+            "license": "GPL-3.0", "openness": "", "klipper_route": "",
+            "toolchanger": {
+                "hotend_fan_on_temp": 64.0, "hotend_fan_off_temp": 55.0,
+                "hotend_fan_poll": 3.0, "park_x": 12.0,
+                "park_y": 180.0, "park_z": 30.0, "ramp_band": 6.0,
+            },
+        }
+        saved = dict(configure.PROFILES)
+        configure.PROFILES["test-preset"] = profile
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = self.build(tmp, (
+                    "--profile", "test-preset", "--park-x", "99",
+                    "--set", "hotend_fan_poll=4"))
+                config = (out / "00_config.cfg").read_text(encoding="utf-8")
+                setup = (out / "02_setup.cfg").read_text(encoding="utf-8")
+        finally:
+            configure.PROFILES.clear()
+            configure.PROFILES.update(saved)
+        self.assertIn("variable_hotend_fan_on_temp:      64", config)
+        self.assertIn("variable_hotend_fan_off_temp:     55", config)
+        self.assertIn("variable_hotend_fan_poll:         4", config)
+        self.assertIn("variable_park_x:                  99", config)
+        self.assertIn("variable_park_y:                  180", config)
+        self.assertIn("variable_park_z:                  30", config)
+        self.assertIn("variable_ramp_band: 6", setup)
+
+    def test_loader_reads_optional_toolchanger_presets(self):
+        data = {"families": [{
+            "id": "demo", "name": "Demo", "repo": "https://example.invalid",
+            "license": "GPL-3.0", "kinematics": "corexy",
+            "xy_drive": "ab", "dock_style": "gantry", "source": "test",
+            "toolchanger": {"hotend_fan_on_temp": 58.0},
+            "profiles": [{
+                "key": "demo-300", "label": "Demo 300",
+                "travel_x": 300, "travel_y": 300,
+                "toolchanger": {"park_z": 25.0},
+            }],
+        }]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "printers.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            saved = configure.PRINTERS_PATH
+            configure.PRINTERS_PATH = path
+            try:
+                families, profiles = configure.load_printers()
+            finally:
+                configure.PRINTERS_PATH = saved
+        self.assertEqual(profiles["demo-300"]["toolchanger"],
+                         {"hotend_fan_on_temp": 58.0, "park_z": 25.0})
+        self.assertEqual(
+            families[0]["profiles"][0]["toolchanger"],
+            {"hotend_fan_on_temp": 58.0, "park_z": 25.0})
+
+    def test_invalid_toolchanger_values_are_refused(self):
+        cases = (
+            (("--hotend-fan-on-temp", "40"), "hotend-fan-on-temp"),
+            (("--hotend-fan-off-temp", "60"), "hotend-fan-off-temp"),
+            (("--hotend-fan-poll", "0"), "hotend-fan-poll"),
+            (("--ramp-band", "0"), "ramp-band"),
+        )
+        for extra, phrase in cases:
+            with self.subTest(extra=extra):
+                with tempfile.TemporaryDirectory() as tmp:
+                    with self.assertRaises(SystemExit) as caught:
+                        configure.main(["--out", str(Path(tmp) / "x"),
+                                        "--build", "b", "--hydra", HYDRA_ID,
+                                        "--toolhead", TOOLHEAD_ID]
+                                       + list(extra))
+                self.assertIn(phrase, str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

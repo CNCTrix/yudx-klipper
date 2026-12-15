@@ -381,7 +381,7 @@ installer is optional: the package also works by hand.
 | `--toolhead-board` | from `--build` | `none` or `tool-lite`: what sits on the carriage. `tool-lite` is the only CAN board |
 | `--hydra ID` | placeholder | the Hydra's `/dev/serial/by-id/` path |
 | `--toolhead ID` | placeholder | the Fly Tool-Lite's CAN UUID |
-| `--profile NAME` | none | shape preset for an open CoreXY/Monolith printer in `machines/printers.json` (see `--list-profiles`): for example `sv08-350`, `snakeoil-250`, `monolith-v2-350` or `ratrig-vcore4-400`; sets kinematics, XY drive, dock style, travel and sheet label. Explicit flags win |
+| `--profile NAME` | none | shape preset for an open CoreXY/Monolith printer in `machines/printers.json` (see `--list-profiles`): for example `sv08-350`, `snakeoil-250`, `monolith-v2-350` or `ratrig-vcore4-400`; sets kinematics, XY drive, dock style, travel, sheet label and any optional toolchanger preset. Explicit flags win |
 | `--list-profiles` | off | print every printer family, its shape presets, sources and licences, then exit |
 | `--kinematics` | `corexy` | `corexy` or `monolith` (Monolith Gantry family label; your own config keeps its Klipper kinematics) |
 | `--xy-drive` | `ab` | `ab` (two XY motors) or `awd` (four) |
@@ -395,6 +395,11 @@ installer is optional: the package also works by hand.
 | `--pitch MM` | 40 | dock spacing along X |
 | `--pitch-y MM` | 0 | dock spacing along Y |
 | `--dock-direction DIR` | from the copy (`Y+`) | dock row direction from T0: `X+`, `X-`, `Y+` or `Y-`; sets `variable_dock_direction` |
+| `--hotend-fan-on-temp C` | `50` | deg C: `hotend_fan` starts above this; sets `variable_hotend_fan_on_temp` |
+| `--hotend-fan-off-temp C` | `45` | deg C: `hotend_fan` stops below this; sets `variable_hotend_fan_off_temp` |
+| `--hotend-fan-poll S` | `2` | seconds between hotend fan checks; sets `variable_hotend_fan_poll` |
+| `--park-x MM`, `--park-y MM`, `--park-z MM` | `0`, `0`, `20` | default `END_PRINT` position; sets `variable_park_x`, `variable_park_y` and `variable_park_z` |
+| `--ramp-band C` | `5` | deg C below target counted as still ramping; sets `variable_ramp_band` |
 | `--tools N` | 8 | tools, from 1 up to the eight shipped tool files |
 | `--part-fans` | `1` | `1` for two blowers on one output, `2` for two outputs driven together |
 | `--mainboard NAME` | none | direct wiring: fills the seven changer pins from `machines/boards.json` when the table knows that board. Build B fills the Tool-Lite pins automatically |
@@ -403,7 +408,7 @@ installer is optional: the package also works by hand.
 | `--folder NAME` | `toolchanger` | the folder the copy is installed in, and the name in the include line |
 | `--printer NAME` | `custom`, or profile label | a label for the sheet only; it selects nothing |
 | `--pin NAME=VALUE` | none | fill one `__NAME__`; repeatable, and what you re-run with |
-| `--set NAME=VALUE` | none | change one shipped setting, such as `max_temp` |
+| `--set NAME=VALUE` | none | change one shipped setting, such as `max_temp`, or a toolchanger variable such as `hotend_fan_on_temp` |
 | `--list-builds` | off | print the two builds and what each one needs, then exit |
 | `--wizard` | off | asks the same questions on the terminal, then writes the copy |
 | `--force` | off | replace `--out` only when it is empty or an earlier build (one with `BUILD_SHEET.txt`) |
