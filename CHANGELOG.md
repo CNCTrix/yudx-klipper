@@ -28,7 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R189 | 2026-12-15 | `this entry` | Verify the conversion branch on both example configs; fix the build-sheet Start here anchor and step order; disable stock `[heater_fan]` / `[heater_fan hotend_fan]` and carry `HOTEND_FAN_PIN`; align docs and messages |
+| R189 | 2026-12-15 | `f6c0b71` | Verify the conversion branch on both example configs; fix the build-sheet Start here anchor and step order; disable stock `[heater_fan]` / `[heater_fan hotend_fan]` and carry `HOTEND_FAN_PIN`; align docs and messages |
 | R188 | 2026-12-15 | `2851f11` | Add the existing-printer conversion branch to Start here; align backup folder, copy-only conversion, uncomment rules, eight-hotend defaults, macro variables and plugin handling across converter guides and tools |
 | R187 | 2026-12-15 | `this entry` | Record the post-R168 revisions in git order: R169-R187 rows and entries, grouped duplicate labels and the mislabelled R178 simplification as R181; close the PROGRESS revision note |
 | R186 | 2026-12-15 | `f129129` | Record the docs repair, build-sheet fix and green CI run in `PROGRESS.md` (143 lines) |
@@ -1280,7 +1280,7 @@ converted copy when they do not use a removed board. No frozen tag or zip moved.
 
 Verified: 201 unit tests pass locally, including new guards for the conversion branch and report text. CI run `49496785312` is green on `2851f11`; frozen tags and zips are untouched.
 
-## R189 — Example conversion verification and repairs (`configure.py`, `Printer Config Converter/convert_config.py`, `Printer Config Converter/inspect_config.py`, `Printer Config Converter/README.md`, `Printer Config Converter/my_printer/README.md`, `docs/bring-your-own-config.md`, `docs/verify.md`, `conversion/README.md`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+## R189 — Example conversion verification and repairs (`configure.py`, `Printer Config Converter/convert_config.py`, `Printer Config Converter/inspect_config.py`, `Printer Config Converter/README.md`, `Printer Config Converter/my_printer/README.md`, `docs/bring-your-own-config.md`, `docs/verify.md`, `conversion/README.md`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `f6c0b71`, 2026-12-15)
 
 Runs the documented conversion branch on both included example configs
 (`example_prebuilt_printer.cfg` and `example_new_build.cfg`) and repairs the
@@ -1300,5 +1300,5 @@ names. No settings file, tag or zip changed.
 
 Verified: 202 unit tests pass locally; both example configs were run end to end
 through inspect, convert, `configure.py --from-config` and build-sheet review on
-this computer with no physical printer. CI run `49497560946` is green on
-`e8e32c5`; CI for this commit follows the push.
+this computer with no physical printer. CI run `49499211881` is green on
+`f6c0b71`; frozen tags and zips are untouched.

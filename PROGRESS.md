@@ -58,9 +58,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - **CI is green again.** Run `49490161727` on `51539ff` (2026-12-15) passed every step: unit
   tests, both wiring extremes, board table, three dictionaries, shape matrix, yudx/ install, chain
   test, Micro 4 build and board set, and the Klippy smoke test. Run `49490565724` on `f129129`,
-  run `49492012295` on `601c9c6`, run `49496785312` on `2851f11` and run `49497560946` on
-  `e8e32c5` are also green. The previous green before the repair was `49449040488` (R169);
-  R170-R183 had failed 20 pushes at the Unit tests step.
+  run `49492012295` on `601c9c6`, run `49496785312` on `2851f11`, run `49497560946` on
+  `e8e32c5` and run `49499211881` on `f6c0b71` are also green. The previous green before the
+  repair was `49449040488` (R169); R170-R183 had failed 20 pushes at the Unit tests step.
 - Local result on R189: 202 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the conversion branch, converter report guards and the
   stock hotend-fan checks. Both included example configs were run through the documented branch:
@@ -107,7 +107,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   on both included example configs, fixed the build sheet link to the real Start here step 8
   anchor `#8-find-where-the-docks-are`, aligned its steps with Start here, disabled stock
   `[heater_fan]` / `[heater_fan hotend_fan]` blocks, and filled `HOTEND_FAN_PIN` from them. Tests:
-  202 pass; CI runs `49496785312` on `2851f11` and `49497560946` on `e8e32c5` are green.
+  202 pass; CI runs `49496785312` on `2851f11`, `49497560946` on `e8e32c5` and `49499211881`
+  on `f6c0b71` are green.
 - Revision record is current: `CHANGELOG.md` records R169-R189 in git order, including the grouped
   duplicate labels (R170, R177, R179, R180), the mislabelled R178 simplification commits as R181,
   the unlabelled guide commit as R182, the review as R183, the docs repair as R184, the build-sheet
@@ -160,7 +161,7 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main` (`49497560946` on `e8e32c5`; the R189 unit suite passes 202 tests).
+CI is green on `main` (`49499211881` on `f6c0b71`; the R189 unit suite passes 202 tests).
 `CHANGELOG.md` now records R169-R189. No settings fault is open and no tag moved.
 1. The next action needs the machine: do the conversion branch (or fresh install), assemble,
    wire, flash, install and test as written in `docs/getting-started.md`. No live printer
