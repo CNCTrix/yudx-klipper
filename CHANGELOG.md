@@ -28,7 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R194 | 2026-12-15 | `this entry` | Add the user's 24-row open-printer list: 27 families and 53 presets, new families plus HevORT/Mercury profiles, user-reported `fit_status`, fit report table and Hybrid/IDEX caveat; 221 tests |
+| R194 | 2026-12-15 | `9ebeded` | Add the user's 24-row open-printer list: 27 families and 53 presets, new families plus HevORT/Mercury profiles, user-reported `fit_status`, fit report table and Hybrid/IDEX caveat; 221 tests |
 | R193 | 2026-12-15 | `e3611fd` | Remove Voron-first framing: alphabetical open-printer catalogue (HevORT first), non-Voron primary examples and scope wording, reordered references; 220 tests |
 | R192 | 2026-12-15 | `26c3a35` | Generalize beyond Voron: open-printer catalogue (`machines/printers.json`, 15 families, 32 presets), `docs/printers.md` fit rules, profile source/licence on the build sheet, broadened scope and guides; 219 tests |
 | R191 | 2026-12-15 | `5d7e48d` | Add Voron 2.4/Trident shape profiles, automatic Tool-Lite pin fill, expanded Octopus/Manta/Spider board tables, dock-direction flag, and premade Voron donor guidance |
@@ -1424,7 +1424,7 @@ example command or `--list-profiles` output. Local suite: 220 tests pass.
 No toolchanger macro, hardware setting, frozen tag or zip changed. CI run
 `49514677861` is green on `e3611fd`; not physically validated.
 
-## R194 — Add the user's open-printer list and mechanical-fit reports (`machines/printers.json`, `docs/printers.md`, `docs/references.md`, `README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/upstream.md`, `configure.py`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+## R194 — Add the user's open-printer list and mechanical-fit reports (`machines/printers.json`, `docs/printers.md`, `docs/references.md`, `README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/upstream.md`, `configure.py`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `9ebeded`, 2026-12-15)
 
 Adds the user-supplied list of 24 printers and variants (2026-12-15) to the
 open-printer catalogue. `machines/printers.json` grows from 15 families/32
@@ -1457,5 +1457,5 @@ families/53 presets.
 
 Tests: 221 pass locally (`test_scripts.py` schema/profile/list guards and
 `test_docs.py` catalogue, 24-row report and references guards). No toolchanger
-macro, hardware setting, frozen tag or zip changed. CI result is recorded after
-the push; no physical validation.
+macro, hardware setting, frozen tag or zip changed. CI run `49517543592` is
+green on `9ebeded`; no physical validation.

@@ -105,8 +105,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   -t "Virtual Testing/tests"`), including the 27-family/53-preset schema, new
   profiles, 24-row user fit table and Hybrid/IDEX caveat guards.
   `python configure.py --list-profiles` starts with Annex Denali and prints the
-  reported fit status. CI is pending on the R194 push; frozen tags and zips are
-  untouched.
+  reported fit status. CI run `49517543592` is green on `9ebeded`; frozen tags
+  and zips are untouched.
 - Local result on R192: 219 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the open-printer catalogue schema, non-Voron shape
   presets, `--list-profiles`, wizard list and docs/link guards. `configure.py --list-profiles`
@@ -241,13 +241,12 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-R194 is pushed; local suite passes 221 tests. `CHANGELOG.md` now records
-R169-R194. No settings fault is open and no tag moved. R190-R194 changes are on
-`main` only and not in the frozen `v0.1.8-test` zip.
-1. Watch CI for the R194 push and record the green run and commit in
-   `CHANGELOG.md`, `PROGRESS.md` and the R194 table row. Reconnect Freebuff to load
-   the registered REA MCP server.
-2. The live-printer work still needs the machine: do the conversion branch (or fresh install),
+CI is green on `main` (`49517543592` on `9ebeded`; R194 suite passes 221 tests).
+`CHANGELOG.md` now records R169-R194. No settings fault is open and no tag moved.
+R190-R194 changes are on `main` only and not in the frozen `v0.1.8-test` zip. This
+record commit changes only `PROGRESS.md` and `CHANGELOG.md`.
+1. The live-printer work still needs the machine: do the conversion branch (or fresh install),
    assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer
    validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through
    v0.1.8-test frozen.
+2. Reconnect Freebuff to load the registered REA MCP server.
