@@ -55,18 +55,14 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   three MCU dictionaries, `prepare.py`, the shape matrix, the yudx/ install, the whole chain on a
   stock config, the Micro 4 board set, then `test_klippy.py`. Every action is pinned by SHA, and
   `test_workflows.py` fails if a remote `uses:` names a tag.
-- **CI is red on `main`.** The last green run is `49449040488` (R169, "Micro 4 fuse block, bus bar
-  wiring, USB hub, and USB-only flashing guide"). All 19 pushes since R170 failed at the **Unit
-  tests** step, starting with run `49450001295` (one broken anchor from R170:
-  `docs/getting-started.md -> wiring/README.md#psu-sizing-retrofit-vs-new-build`). Latest run
-  `49475237313` (75dfe3b) fails with 9 failures in `test_docs.py`; the virtual Klipper test never
-  ran in these pushes, so no config has been verified in CI since R169.
-- Local result on 75dfe3b (2026-12-15): 197 tests, 188 pass, 9 fail, all in `test_docs.py`:
-  every-choice page names (getting-started missing "Micro 4"), start-page combinations (no
-  `--build a`/`--build b`/`--heater-board ... --toolhead-board ...`), relative links/anchors (20
-  broken: 1 missing page, 2 missing images, 17 bad anchors), upstream link missing from
-  `docs/start.md`, both `docs/printing.md` screen/spool tests, both heater pages not linked from
-  `docs/start.md`, and the two-pages-number-their-steps test.
+- **CI is green again.** Run `49490161727` on `51539ff` (2026-12-15) passed every step: unit
+  tests, both wiring extremes, board table, three dictionaries, shape matrix, yudx/ install, chain
+  test, Micro 4 build and board set, and the Klippy smoke test. The previous green before the
+  repair was `49449040488` (R169); R170-R180 had failed 19 pushes at the Unit tests step.
+- Local result on `51539ff`: 198 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
+  -t "Virtual Testing/tests"`), including the new build-sheet layout guard. All Markdown relative
+  links and anchors resolve; no file under `docs/`, `wiring/`, `board-sets/` or `README.md` names
+  the deleted duplicate guide or the wrong example filename.
 - All tags v0.1.0-test through v0.1.8-test remain frozen with their own zips; no tag moved and no
   zip rebuilt.
 
@@ -77,67 +73,22 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   shape matrix, the named-folder install, the chain on a stock config, the Micro 4 set and the
   smoke test - nothing about heat, motion, CAN or fuses. KAMP is opt-in and untested.
 - No settings file changed between `v0.1.8-test` and `main`. The only Python change since that tag
-  is R178's power/fusing block in `configure.py`'s build sheet (`cafe8c9`). One fault found there
-  (verified with `--heater-board own`): the non-Hydra branch prints "Boards: 2 Fly Micro-4 (RP2040)"
-  and the Micro-4 fuse text for **own** boards too, because it only distinguishes Hydra from
-  everything else. For Micro 4 it also says "Max all-at-once ... exceeds 5A per board fuse" -
-  wrong now that the fuse is 7.5 A or 10 A per board and 16 A is spread across four boards.
-- Docs state is broken by R170-R180 pushes (2026-12-14/15), verified on 75dfe3b:
-  - `README.md`: the new "Adding Your Printer Config" link points to `../docs/adding-your-printer-config.md`
-    (outside the repo); the banner text is duplicated (lines 17-19 and 24-27); it still says "six
-    combinations" and "twelve steps" while `docs/getting-started.md` now has 9.
-  - `docs/getting-started.md`: heading says "twelve steps" but the table has 9; "About two hours
-    for steps 4-12" and "Steps 2-3 (wiring and flashing)" no longer match the numbering; Hydra
-    (the default board) has no flashing steps at all; the Micro-4 menuconfig line says
-    "GPIO pins -> gpio8" (board-set page says startup GPIO unset); the Tool-Lite section reuses
-    the Micro-4 USB menuconfig and runs `make flash FLASH_DEVICE=can0` without selecting CAN bus,
-    RX gpio1 / TX gpio0 or 1,000,000 baud; "SET_DOCK_ROW first (step 8)" but dock setup is
-    step 5; no combination flags or board-choice links (fails tests).
-  - `docs/start.md`: second half is pasted from the old getting-started page - no Step 1/2, two
-    "Step 4" headings, "The seven pins" section contains flash/pyserial commands and no pin table,
-    `--own-boards my-boards.json` example with no file, `--help` link is `(#)`, duplicate
-    combination table, no `upstream.md` or board-set links, old `#psu-sizing-retrofit-vs-new-build`
-    anchor.
-  - `docs/adding-your-printer-config.md` (commit `75dfe3b`, which only adds this file) resurrects
-    the page deleted as duplicate in `dfded6f`; `docs/bring-your-own-config.md` remains the linked
-    guide. The new page has two "Step 7" headings; names `example_printer.cfg` (file is
-    `example_prebuilt_printer.cfg`); runs `inspect_config.py my_printer` from the repo root (needs
-    `"Printer Config Converter/my_printer"`); says the converter adds `[mcu Hydra]`/`[mcu toolhead]`
-    blocks (actually `configure.py`); says "Ender" prebuilts are supported (bed-slingers are
-    refused); has `[include toolchanger*.cfg]` missing the slash; broken FAQ bold (`A:**`); backup
-    recovery extracts in `~/printer_data` a tarball taken from `~`; its "Files in This Folder"
-    table describes the repo docs folder as the converter folder.
-  - `Printer Config Converter/my_printer/README.md` and both example config headers also name
-    `example_printer.cfg` (not `example_prebuilt_printer.cfg`), and their inspect command uses
-    `my_printer` instead of `Printer Config Converter/my_printer`. Both examples convert and
-    inspect cleanly (`inspect` says ready; converter disables 7/6 sections and adds the include),
-    but they are not loaded by any test or CI step. The guide describes `example_new_build.cfg` as
-    having a "USB toolhead"; the package has no USB toolhead (direct pins or Tool-Lite CAN only).
-  - R178's `docs/printing.md` lost `variable_spool_id` and the HelixScreen "does not switch the
-    active spool" statement required by `test_docs.py`; its OrcaSlicer heading changed, breaking
-    the anchor in README.
-  - R178's `docs/hardware.md` says nozzle offsets live in `[mcu TOOL-LITE]` (they are per-tool
-    `variable_nozzle_offset_x/y/z` in `tool_N.cfg` / `_VARS_Tn`); `docs/interfaces.md` says the
-    Hydra flashes via a Katapult serial path while `mcu/README.md` and the Hydra page say DFU
-    `make flash FLASH_DEVICE=0483:df11`, and it says "bare pin name (no `toolhead:` prefix)" then
-    shows `--pin PROBE_PIN=toolhead:gpio22`; `docs/validation.md` has "WUDX heater estimate" (actual
-    macro says "YUDX"), expects `TOOLCHANGER_STATUS` to print `canbus_uuid=` (it prints tools, docks,
-    offsets and current tool), and its 5 A / 5 V checks apply only to the Hydra, not the four
-    Micro-4 boards (7.5 A/10 A, 24 V dock fans).
-  - R178 rewrote `wiring/README.md` from 814 to 118 lines and dropped the R169-R177 detail and
-    safety notes (worldwide AC table, breaker headroom, voltage-drop note, powered-hub 5V/12V
-    warning, per-component variables), added "Power-on sequence" twice, and left headings that 17
-    links across README, mcu, conversion, docs and board-sets still point to. The Hydra page's
-    comparison table still says Micro 4 uses "one 5 A fuse per pair" while README and the Micro 4
-    page say 7.5 A or 10 A. The two board-set pages link `examples/fly-micro4.jpg` and
-    `examples/hydra.jpg`; neither image exists in the repo.
-  - `docs/offset-calibration.md` (new in R178) is linked from getting-started; its prerequisites
-    point to "Step 8 of Start here" for `SET_DOCK_ROW` (now Step 5), and its offset sign and
-    methods have had no review or test.
-- Revision record is out of sync: `CHANGELOG.md` has no entries after R168; the R169-R180 commits
-  use R178/R179/R180 inconsistently (two different "R178 simplify" commits, R179/R180 swapped
-  against PROGRESS's session notes, `75dfe3b` unlabelled). `PROGRESS.md` was 346 lines and claimed
-  197 passing tests and green CI; this update corrects that and brings it under 300 lines.
+  is the build-sheet power block in `configure.py`; it now prints the Hydra, four Micro 4 and own
+  variants correctly (own: own board count and "size each board's 24V branch fuse"; Micro 4:
+  7.5 A/10 A per board; direct build omits the Tool-Lite block), with worldwide mains guidance.
+- Docs repair (2026-12-15, commits `e1bee48` and `51539ff`) fixed the 9 `test_docs.py` failures and
+  20 broken links/anchors: `docs/getting-started.md` is the 12-step flow README lists, with Hydra
+  and Micro 4 flashing and the Tool-Lite CAN build settings; `docs/start.md` points at the
+  front-page combination table and both board pages plus `upstream.md`; the detailed
+  `wiring/README.md` (R169-R177 safety detail and headings) is restored without the duplicate
+  power-on/grounding sections; `docs/printing.md`, `hardware.md`, `interfaces.md`, `validation.md`
+  and `verify.md` carry the corrected spool, offset, firmware, fuse and tool-state wording; both
+  missing board images are removed; the duplicate `docs/adding-your-printer-config.md` is deleted
+  and the README points at `docs/bring-your-own-config.md`; converter docs and example headers use
+  the real example filename and path.
+- Revision record still needs a decision: `CHANGELOG.md` has no entries after R168; post-R168
+  commits use R178/R179/R180 inconsistently and `ab0ac91`, `e1bee48`, `51539ff` have no revision
+  entries. Do not move any frozen tag or rebuild any zip.
 - Issues: #5 closed as documented scope (2026-12-14); #4 needs a screen report; #6 and #7 wait for
   hardware reports. The four R162 settings faults shipped fixed in `v0.1.7-test`.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
@@ -175,39 +126,18 @@ CI runs it on every push (R142). It found two real faults, both fixed (R140, R14
 three donor Moonraker plugin sections, comments the start-up mesh load and removes `get_ip.cfg`;
 none is a package fault.
 
-## Review — 2026-12-15 (commit 75dfe3b)
+## Repair — 2026-12-15 (commits e1bee48, 51539ff)
 
-Checked: pulled `origin/main` (up to date, clean tree), read README, PROGRESS, CHANGELOG head,
-docs, board-set pages, converter scripts and examples, ran the 197-test unit suite, checked links
-and anchors across all Markdown, ran `configure.py` for build A/B and own boards, and ran
-`inspect_config.py`/`convert_config.py` on both example configs. Did not touch settings, docs or
-tags: this turn only records the findings.
-
-- The source package (`toolchanger/`) is unchanged from `v0.1.8-test`, which CI last verified
-  green. Everything broken since is in docs, tests and the new build-sheet text.
-- CI first went red at R170 on an anchor added by the same push; it has stayed red for 19 pushes
-  because each later push added more doc-test failures without fixing the first. No later push
-  reached the Klipper harness.
-- The R178 "simplify" rewrite went too far: it deleted safety detail and anchors, introduced wrong
-  factual statements, and broke six docs tests. It was pushed without reading the test result.
-- The R180 sequence deleted `docs/adding-your-printer-config.md` as a duplicate, then `75dfe3b`
-  re-added it and linked it with a broken path; README still links the surviving guide nowhere.
-- `configure.py`'s new build-sheet block mislabels `--heater-board own` as Micro 4 and carries a
-  stale "exceeds 5A per board fuse" line.
-- CHANGELOG and PROGRESS disagree with git history for R169-R180.
+Fixed the 9 `test_docs.py` failures, 20 broken links/anchors, missing board images, the duplicated
+start-page pastes, the removed wiring detail and headings, the duplicate converter guide, the
+example filenames/commands, and the build-sheet variant text. Verified with the unit suite (198
+pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebuilt.
 
 ## Exact next step
 
-Fix the red gate before any new work:
-1. Restore the doc tests on `main`: repair or revert the R178 rewrites of `docs/getting-started.md`,
-   `docs/start.md`, `docs/printing.md`, `docs/hardware.md`, `docs/interfaces.md`, `docs/validation.md`
-   and `wiring/README.md`, and fix the 20 broken links/anchors and the missing board-set images.
-2. Remove the duplicate `docs/adding-your-printer-config.md` (or keep one guide, not two), fix the
-   example filename/paths in `Printer Config Converter/README.md`, `my_printer/README.md` and the
-   example headers, and fix the README banner link and duplicate lines.
-3. Fix `configure.py`'s build-sheet block for `own` and Micro 4 wording, then rerun the unit suite
-   and confirm CI is green on `main`. Do not move any tag or rebuild any zip.
-4. Add the missing CHANGELOG entries for the post-R168 revisions (or state the numbering decision)
-   and keep PROGRESS under 300 lines.
-5. Only after CI is green: back to the machine path (assemble, wire, flash, install, test) when
-   parts are on hand. No live printer validation exists yet.
+CI is green on `main` (`51539ff`, run `49490161727`). No settings fault is open and no tag moved.
+1. Decide and record the post-R168 revision entries in `CHANGELOG.md` (the R169-R180 numbering is
+   currently inconsistent with git history and PROGRESS).
+2. Then the machine path waits for parts: assemble, wire, flash, install and test as written in
+   `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker
+   host. Keep all tags v0.1.0-test through v0.1.8-test frozen.
