@@ -131,6 +131,8 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
 - The R166 push `c4ddd0d` ran green on 2026-12-15 (run 49438335038), one job
   `test-klippy`; `v0.1.6-test` is tagged on that commit, and the record commit
   `95f10ce` also ran green (run 49438815483).
+- The R167 push `63bc138` ran green on 2026-12-15 (run 49441211424), one job
+  `test-klippy`; `v0.1.7-test` is tagged on that commit.
 - The push of `57ba3a0` (R162) ran green on 2026-12-14 (run 49418697022), with 190
   tests at the time.
 
@@ -184,7 +186,9 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   `c4ddd0d`, one zip of 450552 bytes; its Hydra block is `serial: __HYDRA_USB_ID__`, it carries
   `docs/getting-started.md` and no `docs/testers.md`.
 - `v0.1.7-test` (R167) is the newest build: `v0.1.6-test` with the four settings faults fixed and
-  the harness check for the latch E move. The seven older tags keep their releases and zips.
+  the harness check for the latch E move. Tag on `63bc138`, one zip of 453993 bytes, download 200
+  with that count. It was tagged before the pages named it, so its zip's pages still say
+  `v0.1.6-test`; `main` names `v0.1.7-test` now. The seven older tags keep their releases and zips.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)

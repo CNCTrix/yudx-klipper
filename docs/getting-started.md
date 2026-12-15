@@ -6,7 +6,7 @@ Follow it in order. If a name is new to you, the [glossary](glossary.md) says wh
 the real item is.
 
 The build these steps describe is
-[`v0.1.6-test`](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.6-test),
+[`v0.1.7-test`](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.7-test),
 the newest release. Every heater board is on USB: one Hydra, four Micro 4 boards
 through one hub, or your own outputs. CAN appears once, on the carriage, and only
 with the Mellow Fly Tool-Lite. [Pick your build](start.md) is the short version:
@@ -206,9 +206,9 @@ A board that stops answering later is covered by [Recovery](recovery.md).
 ### 4. Download the settings
 
 On a computer, not the phone app, get
-[the release zip](https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.6-test/yudx-klipper-0.1.6-test.zip).
+[the release zip](https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.7-test/yudx-klipper-0.1.7-test.zip).
 Right-click and choose **Extract All** on Windows, or double-click it on a Mac.
-Open the folder `yudx-klipper-0.1.6-test`; inside it is `toolchanger`, and that
+Open the folder `yudx-klipper-0.1.7-test`; inside it is `toolchanger`, and that
 folder is the settings.
 
 ### 5. Put the folder on the printer
