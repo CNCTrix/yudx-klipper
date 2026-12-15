@@ -270,6 +270,7 @@ before flashing. None of these machines has a YUDX build report.
 - **Pulsar3D** — Hydra multi-hotend controller and its example config. https://github.com/Pulsar3D-Official/Hydra
 - **Moonraker** — host API and Spoolman bridge. https://moonraker.readthedocs.io/
 - **corexy-klipper-config-gen** — a single-toolhead config generator, usable as a donor through the converter. GPL-3.0, same author. https://github.com/CNCTrix/corexy-klipper-config-gen
+- **klipper-machine-catalog** — a sibling catalog of prebuilt printers. `machines/catalog-snapshot/` pins 11 CoreXY records at commit `0f37197` (read-only, unverified; never used to generate configs or fill pins). GPL-3.0, same author. https://github.com/CNCTrix/klipper-machine-catalog
 
 **License:** `01_core.cfg` derives from dumplinglab's GPL-3.0 YUDX macros, so this package is **GPL-3.0** — see `LICENSE`. The macro adaptations credited above stay GPL-3.0.
 

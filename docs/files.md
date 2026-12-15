@@ -127,6 +127,8 @@ python configure.py --out ~/yudx-install \
 It fills the `[mcu]` blocks and the dock row, replaces every `__...__` you give
 it with `--pin`, and lists the ones you left. No complete machine is stored in the
 repository: `machines/printers.json` holds printer shape presets only, and
+`machines/catalog-snapshot/` is a pinned, unverified reference copy of CoreXY
+records from `klipper-machine-catalog` that is never used to generate a config.
 `--kinematics`, `--dock-style` and `--dock-mount` describe a custom frame.
 `--printer "Name"` only labels the build sheet when you do not pick a profile. Every flag is in
 [README.md](../README.md#every-choice-on-the-command-line).

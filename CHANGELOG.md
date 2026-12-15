@@ -28,7 +28,8 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R197 | 2026-12-15 | `this entry` | Audit fixes: safe `--out` in converter and builder, strict manifest checks, accurate counts, scrubbed path; 233 tests |
+| R198 | 2026-12-15 | `this entry` | Pin read-only klipper-machine-catalog snapshot: 11 unverified CoreXY records, schema, licence and SHA-256 hashes in `machines/catalog-snapshot/`, CI test and credits; 238 tests |
+| R197 | 2026-12-15 | `5883628` | Audit fixes: safe `--out` in converter and builder, strict manifest checks, accurate counts, scrubbed path; 233 tests |
 | R196 | 2026-12-15 | `5027bc3` | Review sibling repositories: corexy-klipper-config-gen is already a working donor generator; klipper-machine-catalog is GPL-3.0 but unverified and early; no data copied |
 | R195 | 2026-12-15 | `b9764cc` | Cover closed-source and adapted CoreXY printers plus conversion bases: 40 families and 73 presets, optional `openness`/`klipper_route`, Ender 3 NG, adaptation paths, credits and guards; 223 tests |
 | R194 | 2026-12-15 | `9ebeded` | Add the user's 24-row open-printer list: 27 families and 53 presets, new families plus HevORT/Mercury profiles, user-reported `fit_status`, fit report table and Hybrid/IDEX caveat; 221 tests |
@@ -1547,7 +1548,7 @@ snapshot into `yudx-klipper` with CI validation. No records copied; no profiles
 added. CI run `49523665199` is green on `5027bc3`; frozen tags and zips are
 untouched. No physical validation.
 
-## R197 — Audit fixes: safe outputs, strict manifest checks, accurate docs (`Printer Config Converter/convert_config.py`, `configure.py`, `README.md`, `docs/printers.md`, `docs/bring-your-own-config.md`, `docs/getting-started.md`, `docs/start.md`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+## R197 — Audit fixes: safe outputs, strict manifest checks, accurate docs (`Printer Config Converter/convert_config.py`, `configure.py`, `README.md`, `docs/printers.md`, `docs/bring-your-own-config.md`, `docs/getting-started.md`, `docs/start.md`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `5883628`, 2026-12-15)
 
 A full audit of this repository against its own rules found two proven
 data-loss paths and several stale statements; all are fixed here.
@@ -1578,3 +1579,29 @@ data-loss paths and several stale statements; all are fixed here.
   real earlier build; manifest missing schema, moved schema, unknown
   `xy_drive`, non-CoreXY kinematics and accepted monolith kinematics.
 - No toolchanger macro, setting, frozen tag or zip changed.
+
+## R198 — Pin read-only klipper-machine-catalog snapshot (`machines/catalog-snapshot/`, `Virtual Testing/tests/test_catalog.py`, `docs/printers.md`, `docs/files.md`, `docs/references.md`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+Incorporates the sibling `CNCTrix/klipper-machine-catalog` repository (public,
+GPL-3.0, same author) as a pinned reference copy. All 101 catalog records are
+unverified (`provenance.verified_by: null`), so nothing from it feeds profiles,
+pins or config generation.
+
+- `machines/catalog-snapshot/`: the 11 CoreXY records from catalog commit
+  `0f3719713f0bf727a423604708b71f0d998b0c69` (2026-12-15), plus
+  `schema/catalog.schema.json`, the upstream `LICENSE` and `PIN.json` with the
+  full commit and a SHA-256 hash for every copied file. The 90 Cartesian
+  records are not copied. Every pinned record has `verified_by: null`;
+  `README.md` states the reference-only rule and notes the unreviewed CR30
+  `z: 20000000` value.
+- `Virtual Testing/tests/test_catalog.py` checks the commit format, licence,
+  every hash, the 11-record CoreXY subset, unique IDs, required fields, the
+  unverified state, that no snapshot file is left unpinned, and that
+  `configure.py`, `inspect_config.py` and `machines/printers.json` never read
+  or list the snapshot. 238 tests pass.
+- Docs: `docs/printers.md` adds a read-only snapshot section (unverified, never
+  used to generate a profile or config) and fixes a wording typo;
+  `docs/references.md` credits the catalog; `docs/files.md` mentions the
+  snapshot.
+- No toolchanger macro, setting, frozen tag or zip changed. No physical
+  validation.

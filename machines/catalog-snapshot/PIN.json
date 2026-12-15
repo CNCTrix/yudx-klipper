@@ -1,0 +1,36 @@
+{
+  "source": "https://github.com/CNCTrix/klipper-machine-catalog",
+  "commit": "0f3719713f0bf727a423604708b71f0d998b0c69",
+  "licence": "GPL-3.0",
+  "pinned_on": "2026-12-15",
+  "subset": "CoreXY records only; reference only, never a config or pin source",
+  "records": [
+    "creality-cr30-2021",
+    "creality-ender6-2020",
+    "sovol-sv08",
+    "tronxy-x5s-2018",
+    "tronxy-x5sa-pro-2020",
+    "tronxy-x5sa-v6-2019",
+    "twotrees-sapphire-plus-sp-5-v1-1-2021",
+    "twotrees-sapphire-plus-sp-5-v1-2020",
+    "twotrees-sapphire-pro-sp-3-2020",
+    "voron-24-350",
+    "voron-trident-350"
+  ],
+  "verified_count": 0,
+  "sha256": {
+    "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "printers/creality-cr30-2021.json": "5b53215d19f0b34666cb54bc4fe5a1cdfd6d3ca7039d410e2de45ff8ff05fc17",
+    "printers/creality-ender6-2020.json": "91843ae6c49d56865efa04e51508026f223ea7d8bfccf9a60245d08137af5dda",
+    "printers/sovol-sv08.json": "f710a345fae00b06aeab61ce88e285ed8fb87c5c7fde5ae1ca2ce09f2d1bcd68",
+    "printers/tronxy-x5s-2018.json": "4c457b298ff6a4e2877cfeb51eeeb51234484122fc07ad75c796faef82d53a9e",
+    "printers/tronxy-x5sa-pro-2020.json": "7b6cf65d7471f3f9ed07778d8191be1ba0647fb208971c5d53c9d4a16fbddfee",
+    "printers/tronxy-x5sa-v6-2019.json": "872267d90b65914c4e91f02bea5e3ea3cdda4b8159190907a19c0539edc71419",
+    "printers/twotrees-sapphire-plus-sp-5-v1-1-2021.json": "e38b6ed05045e296c55bea7f2cf8cc7b03d83bf51323989fe2ea10130ac6f0bf",
+    "printers/twotrees-sapphire-plus-sp-5-v1-2020.json": "1bb681ae31961b7114b198b323a4dfc11e8ce7652ae1fa332aae1fa5f688ee77",
+    "printers/twotrees-sapphire-pro-sp-3-2020.json": "9aaadc64bf97ed2be30376fc34937c3cd25facb7af99c9c1bb8020713cc628d6",
+    "printers/voron-24-350.json": "1e97fc6eaf5d94100e10db8d6e9659c7cf0700f2ebc22a3e0dbcd547b27ab47d",
+    "printers/voron-trident-350.json": "50683ea3f8e86c52ce8004e6aee1558b7a9532bf4df7fdc87120326ee6cdb56e",
+    "schema/catalog.schema.json": "0fb80f3bad3efe6e344f192dcd2764bc3c9da9c7e146ab4c912e1246183b7b5e"
+  }
+}
