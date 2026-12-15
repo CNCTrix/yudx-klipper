@@ -35,7 +35,7 @@ starting Step 1** below:
 4. Add `[include toolchanger/*.cfg]` to your `printer.cfg`.
 5. Fill in all `__PLACEHOLDER__` values (USB serial IDs, CAN UUIDs, pin numbers).
 
-Full instructions: [Adding Your Printer Config](adding-your-printer-config.md).
+Full instructions: [Adding Your Printer Config](bring-your-own-config.md).
 Includes step-by-step instructions, backup warnings, example configs, and what
 to do if something goes wrong.
 

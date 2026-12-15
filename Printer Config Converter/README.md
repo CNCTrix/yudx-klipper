@@ -7,7 +7,7 @@ so every change can be undone by removing a `# `.
 **Before you start:** Back up your printer's configuration. The converter
 modifies your config by commenting out sections that conflict with YUDX. If
 something goes wrong, you will need your original files to print with your
-original configuration again. See **[Adding Your Printer Config — Start Here](../docs/adding-your-printer-config.md)** for complete backup and conversion instructions.
+original configuration again. See **[Adding Your Printer Config — Start Here](../docs/bring-your-own-config.md)** for complete backup and conversion instructions.
 
 | File | Purpose |
 |------|---------|
@@ -140,7 +140,7 @@ modifies your config by commenting out sections that conflict with YUDX. If
 something goes wrong, you will need your original files to print with your
 original configuration again.
 
-See **[docs/adding-your-printer-config.md](../docs/adding-your-printer-config.md)** for complete instructions on:
+See **[docs/bring-your-own-config.md](../docs/bring-your-own-config.md)** for complete instructions on:
 
 - Backing up your existing printer configuration before any changes
 - What files to copy into `my_printer/` and what to leave out

@@ -1,4 +1,34 @@
-# Start from the config you already have
+# Add Your Printer Config to the YUDX Changer
+
+The YUDX tool-changer config is **printer-agnostic** — it does not come with any
+prebuilt printer configurations. You must add your own printer's configuration
+so the converter knows what hardware you have and what to replace.
+
+## ⚠️ BACK UP BEFORE YOU START
+
+**Before you copy anything, back up your existing printer configuration.** The
+converter modifies your `printer.cfg` by commenting out sections that conflict
+with the YUDX toolchanger (your old `[extruder]`, `[fan]`, `[probe]`, your
+stock toolhead MCU, etc.). If something goes wrong, you need your original
+files to get your printer printing again.
+
+### How to back up
+
+**From Mainsail/Fluidd (web interface):**
+- Open your printer's web interface → Machine → Configuration files
+- Select all files in `~/printer_data/config/`
+- Click **Download** to save them to your computer
+
+**From SSH:**
+```bash
+cd ~
+tar -czf printer-backup-$(date +%Y%m%d-%H%M).tar.gz printer_data/config/
+scp printer-backup-*.tar.gz <your-computer>:~/
+```
+
+**Keep this backup until you've successfully printed with the YUDX toolchanger.**
+
+## Start from the config you already have
 
 The changer is not tied to a printer, a board or a kit. It needs the dock row
 and the way the gantry moves; motors, drivers, endstops, probe and bed it reads
