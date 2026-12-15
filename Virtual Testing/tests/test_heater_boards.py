@@ -263,6 +263,37 @@ class HeaterBoardTests(unittest.TestCase):
         sheet = self.read(out, "BUILD_SHEET.txt")
         self.assertIn("Fuse: 7.5A or 10A per board branch", sheet)
         self.assertNotIn("exceeds 5A per board fuse", sheet)
+        self.assertIn("Max simultaneous heaters: all 8", sheet)
+        self.assertIn("Heater budget: 400W soft / 420W hard", sheet)
+        self.assertNotIn("Max simultaneous heaters: 2 at once across ALL boards", sheet)
+        self.assertNotIn("Heater budget: 120W shared", sheet)
+
+    def test_scheduler_follows_the_board_layout(self):
+        out, _, _, _ = self.run_layout("--heater-board", "micro4")
+        setup = self.read(out, "02_setup.cfg")
+        self.assertIn("variable_max_ramping: 8", setup)
+        self.assertIn("variable_max_watts: 400", setup)
+        self.assertIn("variable_hard_watts: 420", setup)
+        self.assertIn("W budget (four boards, 7.5 A or 10 A fuse per board)",
+                      setup)
+        self.assertNotIn("120 W", setup)
+        tool0 = self.read(out, "tool_0.cfg")
+        self.assertIn("max_ramping 8", tool0)
+        self.assertIn("24 V only", tool0)
+        self.assertNotIn("at most TWO", tool0)
+        self.assertNotIn("120 W", tool0)
+        flow = self.read(out, "03_print.cfg")
+        self.assertIn("400 W heater budget", flow)
+        self.assertNotIn("120 W", flow)
+        self.assertNotIn("120 W", self.read(out, "07_recovery.cfg"))
+        for path in out.glob("*.cfg"):
+            self.assertNotIn("120 W", path.read_text(encoding="utf-8"),
+                             "micro4 still quotes 120 W in {}".format(path.name))
+        out, _, _, _ = self.run_layout()
+        setup = self.read(out, "02_setup.cfg")
+        self.assertIn("variable_max_ramping: 2", setup)
+        self.assertIn("variable_max_watts: 100", setup)
+        self.assertIn("variable_hard_watts: 115", setup)
 
         path = self.write_own(self.own_two_boards())
         out, _, _, _ = self.run_layout(
@@ -294,11 +325,22 @@ class LayoutHarnessTests(unittest.TestCase):
                 self.assertIn("{}=".format(name), test)
             heat = (Path(tmp) / "micro4" / "heat.test").read_text(encoding="utf-8")
             self.assertIn("HOTEND_5_6=rp2040.dict", heat)
+            self.assertIn("max_ramping = 8", heat)
+            self.assertIn("_TCH_TEST_ASSERT_TEMP TOOL=2 TARGET=200", heat)
+            self.assertNotIn("_TCH_TEST_ASSERT_TEMP TOOL=2 TARGET=0", heat)
             config = (Path(tmp) / "micro4" / "generated" /
                       "00_config.cfg").read_text(encoding="utf-8")
             self.assertIn("[mcu HOTEND_5_6]", config)
             self.assertNotIn("canbus_uuid:", config)
             self.assertNotIn("__HOTEND", config)
+
+    def test_hydra_heat_script_keeps_the_two_ramp_wait(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prepare_layouts.write_layout("hydra", Path(tmp))
+            heat = (Path(tmp) / "hydra" / "heat.test").read_text(encoding="utf-8")
+            self.assertIn("max_ramping = 2", heat)
+            self.assertIn("_TCH_TEST_ASSERT_TEMP TOOL=2 TARGET=0", heat)
+            self.assertIn("_TCH_TEST_ASSERT_QUEUE EXPECTED=1", heat)
 
     def test_direct_wiring_puts_the_carriage_pins_on_the_mainboard(self):
         with tempfile.TemporaryDirectory() as tmp:

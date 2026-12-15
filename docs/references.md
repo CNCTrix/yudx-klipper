@@ -36,9 +36,10 @@ difference is stated below.
   detection, sensorless tuning, auto purge, interruptable heatsoak and per-tool
   shaper helpers. GPL-3.0.
   https://github.com/Contomo/klipper-toolchanger-hard
-  The built-in `_TCH_HEAT_STATE` scheduler already limits the Hydra and Micro 4
-  heater draw. The drop-detection and shaper modules need extra hardware or a
-  Klipper Python module, so they are not copied.
+  The built-in `_TCH_HEAT_STATE` scheduler already limits the Hydra (2 ramps,
+  100 W soft / 115 W hard) and the generated Micro 4 copy (8 ramps, 400 W soft /
+  420 W hard, one fuse per board) heater draw. The drop-detection and shaper
+  modules need extra hardware or a Klipper Python module, so they are not copied.
 - **TypQxQ** — KTC universal Klipper toolchanger logic: per-tool heaters and
   standby temperatures, multiple fans, tool remapping, and optional
   RepRapFirmware-compatible `G10`, `M116` and `M568` macros. GPL-3.0.

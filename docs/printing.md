@@ -8,7 +8,7 @@ When you run `T1` (or any tool change):
 2. The new tool is picked up — its heater is already at slicer temperature (preheated just-in-time)
 3. The nozzle wipes on its dock strip and the print continues
 
-Klipper never heats more than two heaters at once (`variable_max_ramping: 2`). If a third tool needs heat, it waits until an earlier one reaches temperature.
+The shipped Hydra copy allows at most two heaters ramping at once (`variable_max_ramping: 2`, `variable_max_watts: 100`). If a third tool needs heat, it waits until an earlier one reaches temperature. The generated Micro 4 copy sets `variable_max_ramping: 8`, `variable_max_watts: 400` and `variable_hard_watts: 420`: all four pairs can heat together within the 400 W heater budget, with each board on its own fuse.
 
 ## OrcaSlicer automatic TOOLS_ORDER
 

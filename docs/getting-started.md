@@ -80,6 +80,8 @@ the CAN link.
 - Every heater board gets its **own fused 24 V branch** from a bus bar. Hydra: one 5 A
   time-delay fuse (factory, shared by all 8 heaters). Four Micro 4 boards: one 7.5 A or
   10 A fuse per board.
+- The eight hotend heater, thermistor and dock-fan connections are the same for one
+  Hydra and four Micro 4 boards; only which board pin they use changes.
 - Four Micro 4 boards use one USB 2.0 hub, one cable per board. Every heater board is a
   USB device; the Fly Tool-Lite is the only CAN device.
 - Fly Tool-Lite CAN uses one CAN link through a USB-to-CAN adapter (U2C or UTOC-1) or
@@ -280,8 +282,11 @@ See [First tool change](first-change.md). Start with `TEST_DOCK TOOL=0 DRY=1`, t
 See [Hardware validation](validation.md). Start the heaters, clamp the feed wire, and
 write down the highest current reading. Compare it to your fuse rating: 5 A time-delay
 shared by all eight heaters on the Hydra, or 7.5 A / 10 A per board on the four Micro 4
-boards. The scheduler ramps at most two heaters at a time. Run `_TCH_POWER_STATUS` and
-check the estimate against the budget.
+boards. The shipped Hydra copy ramps at most two heaters at a time (`max_ramping: 2`,
+100 W soft / 115 W hard). The generated Micro 4 copy sets `max_ramping: 8`,
+`max_watts: 400` and `hard_watts: 420`, so all four pairs can heat together within
+the 400 W heater budget. Run `_TCH_POWER_STATUS` and check the estimate against the
+budget.
 
 ### 12. Report what happened
 
@@ -301,4 +306,4 @@ Stopping halfway is fine: "it got to the fourth tool and then did this" is a goo
 - **"Dock height is not set"** — re-run `SET_DOCK_ROW` with `Z=..`
 - **"Dock row is off the bed"** — save your real row; the shipped values are placeholders
 - **Klipper won't start** — you left `__` placeholders; search and replace them all
-- **`_TCH_POWER_STATUS` says heaters queued** — only two heat at once by design
+- **`_TCH_POWER_STATUS` says heaters queued** — the Hydra copy allows two ramps at once; a queue on the Micro 4 copy means the 400 W budget or another limit is stopping it

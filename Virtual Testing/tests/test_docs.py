@@ -185,6 +185,20 @@ class TheRecordIsWhole(unittest.TestCase):
         self.assertIn("Three are\nopen (#4, #6 and #7)", notes)
         self.assertIn("closed as documented scope", notes)
 
+    def test_micro4_pages_state_the_same_wiring_and_all_pair_heating(self):
+        for entry in ("README.md", "board-sets/mellow-micro4-x4/README.md",
+                      "board-sets/pulsar3d-hydra/README.md"):
+            page = read(entry)
+            self.assertNotIn("four boards to build", page)
+            self.assertNotIn("Why not", page)
+            self.assertIn("the same eight", page)
+        readme = read("README.md")
+        self.assertIn("all four pairs can heat together", readme)
+        self.assertIn("one USB image for all four boards", readme)
+        self.assertIn("variable_max_ramping: 8", read("docs/printing.md"))
+        self.assertIn("400W heater budget", read("docs/verify.md"))
+        self.assertIn("`variable_max_ramping` is 8", read("docs/validation.md"))
+
 
 class TheScreenFindsTheTools(unittest.TestCase):
     """HelixScreen counts extruder heaters and names them T0 to T7.

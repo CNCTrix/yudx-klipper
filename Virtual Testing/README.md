@@ -12,8 +12,8 @@ shape it belongs to. The package itself is identical in all eight.
 
 Every case runs two scripts: `run.test` for the macros (dock row, tool change,
 pause and resume, the LED call and its saved colour, the power report) and
-`heat.test` for the heating scheduler (its queue, the two-ramp cap and the
-release of a waiting tool). The runs cover the heater layouts, the carriage
+`heat.test` for the heating scheduler (its queue, each layout's ramp cap: two on
+Hydra and all four pairs on Micro 4, and the release of a waiting tool). The runs cover the heater layouts, the carriage
 wiring, the tool count, the part fans, the board table, the dock mounting, the
 build area, the motion and eight machine shapes.
 
@@ -122,8 +122,8 @@ done
 
 Each case has two scripts. `run.test` runs the macros: dock row, tool change,
 pause and resume, the LED call and the power report. `heat.test` runs the
-heating scheduler: its queue, the two-ramp cap and the release of a waiting
-tool. A case only passes when both load and run.
+heating scheduler: its queue, each layout's ramp cap, and the release of a
+waiting tool on the Hydra copy. A case only passes when both load and run.
 
 `--scenarios` (40 cases) covers the nine answers `configure.py` asks for: the
 heater layout, the carriage answer, the tool count, the part-fan count, the

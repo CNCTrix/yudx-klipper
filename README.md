@@ -39,14 +39,19 @@ build sheet.
 
 ## 1. What heats the eight hotends
 
-You need eight heater outputs, eight thermistors and eight dock fans. There are
-three ways to get them, and each one talks to the host over its own USB cable.
+You need eight heater outputs, eight thermistors and eight dock fans. All three
+ways use the same eight heater, thermistor and dock-fan connections, and all
+talk to the host over USB.
 
 | Way | Choose it if | What it costs |
 |---|---|---|
-| **One Pulsar3D Hydra** (shipped example) | you want the fewest boards: one firmware build, one USB path, eight dock LEDs, one bracket | one 5 A fuse feeds all eight heaters (about 120 W), so at most two heat at a time; one board failure stops all eight |
-| **Four Mellow Fly Micro 4 boards** | you want a 7.5 A or 10 A fuse per pair of heaters (about 96 W per pair), a failed board to cost one pair, or four small boards fit your frame better | four boards to build, flash and record a USB path for; 24 V dock fans; two dock LEDs chained on each board; four brackets |
+| **One Pulsar3D Hydra** (shipped example) | you want one board, one USB path and the printed default; two heaters heating at a time is enough | one 5 A fuse feeds all eight heaters (about 120 W), so the scheduler limits heat-ups to two at a time; one board failure stops all eight |
+| **Four Mellow Fly Micro 4 boards** | you want all eight hotends to heat together, one 7.5 A or 10 A fuse per pair of heaters (about 96 W per pair), and a failed board to cost one pair only; four small boards may fit your frame better | one USB 2.0 hub for four paths; one USB firmware file flashed to four boards; 24 V dock fans; two dock LEDs chained on each board; four brackets |
 | **Your own outputs** | your printer already has the heater, thermistor and fan outputs to spare | no dock LEDs unless you add them; you write the pins |
+
+The eight heater, thermistor and dock-fan connections are the same for one
+Hydra and four Micro 4 boards. Only the board pin changes: eight connections on
+the Hydra, or two on each Micro 4 board.
 
 The macros ask for `[extruderN]` and `[dock_fan_tN]`, never for a board, so
 nothing else depends on this choice. On the command line it is
@@ -101,10 +106,11 @@ These are the parts the two answers move:
 
 | | One Hydra | Four Micro 4 | Your own outputs |
 |---|---|---|---|
-| Heater, thermistor, dock fan | all on the Hydra | two tools on each board | on your boards |
-| Heater fuse | one 5 A fuse for all eight, about 120 W, so heat-ups stagger | one 7.5 A or 10 A fuse per board, about 96 W per pair | yours |
+| Heater, thermistor, dock fan | the same eight connections on the Hydra | the same eight connections, two per board | the same eight on your boards |
+| Heater fuse | one 5 A fuse for all eight, about 120 W; at most two heat at a time | one 7.5 A or 10 A fuse per board, about 96 W per pair | yours |
+| Concurrent heating | two heaters at a time | all four pairs can heat together | depends on your outputs and scheduler |
 | Dock LEDs | eight outputs on the Hydra | chained pixels, two per board | none until you add them |
-| Firmware builds | one | four | yours |
+| Firmware image | one Hydra image | one USB image for all four boards | your board's image |
 | Shipped pins | written for the Hydra | written by `configure.py` | from your JSON file |
 | Connection | one USB path | four USB paths through one hub | one USB path per board |
 

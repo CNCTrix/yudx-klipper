@@ -17,21 +17,24 @@ for every heater board. This page covers the Hydra itself.
 
 | | One Hydra | Four Micro 4 |
 |---|---|---|
-| Boards to buy, build and flash | one | four |
-| IDs to record | one USB path | four USB paths |
-| Heater fuse | one 5 A fuse for all eight, about 120 W | one 7.5 A or 10 A fuse per board, about 96 W per pair |
+| Boards to buy and flash | one | four; one USB image serves all four |
+| IDs to record | one USB path | one path per board (four) |
+| Heater, thermistor, dock fan wiring | the same eight connections | the same eight connections, two per board |
+| Heater fuse | one 5 A fuse for all eight, about 120 W; at most two heat at a time | one 7.5 A or 10 A fuse per board, about 96 W per pair; all four pairs can heat together |
 | Dock fans | 5 V or 24 V, one selector per fan | 24 V only |
 | Dock LEDs | one output per dock, eight outputs | two pixels chained on each of four outputs |
 | If one board fails | all eight hotends stop | one pair stops |
-| Mounting | one bracket or plate | four brackets |
+| Mounting | one bracket or plate | four small brackets |
 
-**Choose the Hydra** when you want the fewest boards, one firmware build, one ID
-and one LED per dock, and when two hotends heating at a time is enough. The
-shipped files, the pin tables and the worked example all use it.
+Both sets use the same eight heater, thermistor and dock-fan connections.
 
-**Choose the Micro 4 set** when eight channels on one fuse is too little for
-your printing, when you want a failed board to cost one pair of hotends, or when
-four small boards fit your frame better than one large one.
+**Choose the Hydra** when you want the printed default: one board, one USB path,
+one firmware image, one LED per dock, and two hotends heating at a time is
+enough. The shipped files, the pin tables and the worked example all use it.
+
+**Choose the Micro 4 set** when you want all four pairs to heat together, a
+failed board to cost only one pair of hotends, or four small boards to fit your
+frame better than one large one.
 
 **Choose your own outputs** when your printer already has heater, thermistor and
 fan outputs to spare, and you do not need dock LEDs. The macros ask for
@@ -64,9 +67,12 @@ Klipper's `max_power` caps one heater's PWM; it cannot enforce a shared budget.
 So the package uses the **power-aware scheduler** in `02_setup.cfg`
 (`_TCH_HEAT_TICK`): it starts a queued heater only while the estimate stays under
 `variable_max_watts` (100 W), ramps at most two heaters, and holds used tools at
-170 °C between passes. Do not raise `variable_max_watts` or heat outside the
-scheduler without confirming the 120 W figure with Pulsar3D. Never bypass or
-replace the factory fuse.
+170 °C between passes. A generated Micro 4 copy instead sets `max_ramping: 8`,
+`max_watts: 400` and `hard_watts: 420`, because each Micro 4 board has its own
+fuse; the shipped Hydra copy stays at two ramps and a 100 W soft budget. Do not
+raise `variable_max_watts` or heat outside the scheduler on the Hydra without
+confirming the 120 W figure with Pulsar3D. Never bypass or replace the factory
+fuse.
 
 Pulsar3D publishes 100 W per channel and a 20.5 A board input limit. Feed the
 board from its own fused 24 V branch, not from the branch that feeds the motion

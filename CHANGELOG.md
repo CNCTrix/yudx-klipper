@@ -28,6 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R203 | 2026-12-15 | `this entry` | State that one Hydra and four Micro 4 boards use the same eight wiring connections; remove "why not" wording; raise the generated Micro 4 scheduler to max_ramping 8 / 400 W soft / 420 W hard (Hydra stays 2 / 100 / 115); generated copies, build sheet, docs, heat.test and guards follow; 256 tests |
 | R202 | 2026-12-15 | `this entry` | Name the three open issues directly in README and docs (#4, #6 and #7) and note #5 is closed; add a docs guard; 253 tests |
 | R201 | 2026-12-15 | `a856bb7`, this entry | Write toolchanger variables (fan thresholds/poll, park X/Y/Z, ramp band) from configure.py flags, --set or optional profile presets; unset values keep shipped defaults; 252 tests |
 | R200 | 2026-12-15 | `fa7cc01`, this entry | Name the hard-coded hotend-fan thresholds/poll, park position and heat ramp band as toolchanger variables; validate CLEAR_TOOL_SPOOL and SET_TOOL_LED tool numbers; document every toolchanger setting in the glossary; 246 tests |
@@ -1670,3 +1671,21 @@ issues: #5 was closed on 2026-12-14. The README now links #4, #6 and #7
 directly and names #5 as closed. `docs/files.md`, `KNOWN_LIMITS_ISSUES.md` and
 `PROGRESS.md` use the same wording. A test guards the README links and the
 note. 253 tests pass. No settings, config, tag or zip changed.
+
+## R203 — Same wiring, all four pairs heat together (`layout_boards.py`, `configure.py`, `Virtual Testing/prepare_layouts.py`, `Virtual Testing/tests/test_heater_boards.py`, `Virtual Testing/tests/test_docs.py`, `README.md`, `board-sets/mellow-micro4-x4/README.md`, `board-sets/pulsar3d-hydra/README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/printing.md`, `docs/verify.md`, `docs/validation.md`, `docs/references.md`, `docs/glossary.md`, `docs/first-change.md`, `docs/interfaces.md`, `docs/parts.md`, `wiring/README.md`, `Virtual Testing/README.md`, `Virtual Testing/KNOWN_LIMITS_ISSUES.md`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+The Micro 4 pages now say what is true: one Hydra and four Micro 4 boards use
+the same eight heater, thermistor and dock-fan connections, and the Micro 4 set
+is not worse because it has four boards. The "why not" list, "four boards to
+build" framing and the wrong 5 A Micro 4 fuse note are gone. The pages, board
+comparison and README now say all four pairs can heat together, one USB image
+serves all four boards, and the eight connections are split two per board.
+
+The generated Micro 4 copy was limited by the Hydra's scheduler defaults. It now
+writes `max_ramping: 8`, `max_watts: 400` and `hard_watts: 420` in `02_setup.cfg`,
+with matching Micro 4 wording in `02_setup.cfg`, `03_print.cfg`, `07_recovery.cfg`,
+the tool comments, `_TCH_POWER_STATUS` and `BUILD_SHEET.txt`. The shipped Hydra
+template keeps `2 / 100 / 115`. `heat.test` now checks the Micro 4 all-pair
+start and keeps the Hydra wait on the Hydra copy. Tests guard the scheduler
+values, the generated wording, the build sheet and the docs. 256 tests pass.
+No physical validation, frozen tag or zip changed.

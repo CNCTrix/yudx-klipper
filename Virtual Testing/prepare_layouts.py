@@ -53,6 +53,30 @@ CARRIAGES = ("tool-lite", "none")
 
 TOOL_COUNTS = (4, 5, 6, 7, 8)
 
+# heat.test is written for the Hydra's two-ramp cap. A Micro 4 copy has a
+# fuse per board and max_ramping 8, so its third heater starts at once.
+HYDRA_WAIT = """# Two heaters are already ramping (max_ramping = 2), so a third has to wait
+# rather than blow the Hydra's shared heater budget.
+SCHEDULE_HEAT TOOLS=2 TEMP=200
+_TCH_HEAT_TICK
+_TCH_TEST_ASSERT_TEMP TOOL=2 TARGET=0
+_TCH_TEST_ASSERT_QUEUE EXPECTED=1
+
+# When the first two finish, the queued tool is released.
+SET_HEATER_TEMPERATURE HEATER=extruder TARGET=0
+SET_HEATER_TEMPERATURE HEATER=extruder1 TARGET=0
+_TCH_HEAT_TICK
+_TCH_TEST_ASSERT_TEMP TOOL=2 TARGET=200
+_TCH_TEST_ASSERT_QUEUE EXPECTED=0
+"""
+MICRO4_HEAT = """# Micro 4 boards have a fuse per pair and max_ramping = 8, so a third heater
+# starts without waiting.
+SCHEDULE_HEAT TOOLS=2 TEMP=200
+_TCH_HEAT_TICK
+_TCH_TEST_ASSERT_TEMP TOOL=2 TARGET=200
+_TCH_TEST_ASSERT_QUEUE EXPECTED=0
+"""
+
 # The rear boards of each layout and the firmware dictionary that describes
 # them. Every rear board in the Micro 4 set is an RP2040.
 LAYOUT_DICTS = {
@@ -157,6 +181,10 @@ def write_layout(layout, dest, extra=(), label=None, machine=None):
     # The heater scheduler has its own script. It gets the same boards, so a
     # layout is checked for its macros and for its heat queue in one case.
     heat = (HERE / "heat.test").read_text(encoding="utf-8")
+    if layout == "micro4":
+        if HYDRA_WAIT not in heat:
+            raise RuntimeError("heat.test no longer holds the Hydra wait block")
+        heat = heat.replace(HYDRA_WAIT, MICRO4_HEAT)
     heat_cases = [
         DICTIONARY_LINE + MAIN_DICT + " " + mapping
         if line.startswith(DICTIONARY_LINE) else line

@@ -15,7 +15,8 @@ the record of what each one covers and what a useful report contains.
 
 Only the virtual harness (Test 1) and the example configurations (Test 3) have
 been checked. Unverified on a physical machine: hotend heating and PID with all
-eight tools, the shared 5 A / ~120 W heater budget and `_TCH_POWER_STATUS`, USB
+eight tools, the Hydra shared 5 A / ~120 W heater budget, the Micro 4 per-board
+fuses and 400 W all-pair copy, `_TCH_POWER_STATUS`, USB
 paths and UUID labelling, the Fly Tool-Lite's CAN discovery, dock alignment and
 `TEST_DOCK`, gear E-moves and
 nozzle offsets, tool-change timing and the JIT preheat, and probe homing / QGL /

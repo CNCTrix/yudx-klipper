@@ -67,6 +67,6 @@ Either way the slicer sends `M106`/`M107`. Socket count is the limit: a Tool-Lit
 ## ⚠️ Read before starting Klipper
 
 1. **Replace every `__PLACEHOLDER__`** with a real pin, CAN UUID, or USB path. They are invalid on purpose — Klipper refuses to boot until all are real.
-2. **All hotends on one Hydra share one 5A fuse** — two heat at a time, scheduler staggers the rest. Four Micro-4 boards each get their own 7.5A or 10A fuse. **Never bypass or replace a factory fuse.**
+2. **Heater fuses and scheduler** — One Hydra shares one 5A fuse (~120W) across all eight hotends, so the shipped copy limits ramps to two heaters at a time. Four Micro-4 boards each get their own 7.5A or 10A fuse, and the generated copy lets all four pairs heat together within the 400W heater budget. **Never bypass or replace a factory fuse.**
 3. **GPIO pins** (`gpio22` probe, `gpio13` part fan, `gpio14` hotend fan, `gpio24/23/29/25` stepper) are the same regardless of board — only *which board* they're on changes.
 4. **Hall sensors / dock switches are not implemented** — placeholders are commented out. The design prefers Omron D2F-01 switches for any future tool-presence detection.

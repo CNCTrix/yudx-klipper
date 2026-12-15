@@ -4,7 +4,7 @@ Two choices decide what you build:
 
 | Choice | Options | What it changes |
 |--------|---------|-----------------|
-| **Heater board** | Own outputs, one Hydra, or four Fly Micro 4 boards | Heater power distribution, fuse size |
+| **Heater board** | Own outputs, one Hydra, or four Fly Micro 4 boards | Board count, fuse size, heat-up scheduler defaults |
 | **Carriage board** | Nothing (direct wiring), or Fly Tool-Lite CAN | Wiring, CAN adapter |
 
 All six combinations and what each one changes are in the table on the front page:
@@ -12,8 +12,11 @@ All six combinations and what each one changes are in the table on the front pag
 
 Each heater way has one page:
 
-- [One Pulsar3D Hydra](../board-sets/pulsar3d-hydra/README.md) — one USB board for eight hotends, 5 A fuse.
-- [Four Mellow Fly Micro 4 boards](../board-sets/mellow-micro4-x4/README.md) — four USB boards, one 7.5 A or 10 A fuse each.
+All three ways use the same eight heater, thermistor and dock-fan connections;
+two go on each Micro 4 board instead of eight on the Hydra.
+
+- [One Pulsar3D Hydra](../board-sets/pulsar3d-hydra/README.md) — one USB board for eight hotends, 5 A fuse, at most two heat at a time.
+- [Four Mellow Fly Micro 4 boards](../board-sets/mellow-micro4-x4/README.md) — same eight connections, two per USB board, one 7.5 A or 10 A fuse each, all four pairs can heat together.
 - [Your own outputs](../mcu/README.md#your-own-heater-boards) — your JSON file names your boards and pins.
 
 The machine and these settings come from two projects; see

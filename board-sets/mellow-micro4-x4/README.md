@@ -3,11 +3,14 @@
 This folder is one of the **three ways** to heat the eight hotends; the others
 are your own heater outputs and one Pulsar3D Hydra. This set replaces the Hydra
 with four Mellow Fly Micro 4 V1.0 boards at the rear of the frame, two hotends
-each.
+each. The wiring is the same either way: each hotend has one heater, one
+thermistor and one dock fan, and the eight connections go to the board pins.
 
-Why choose it: one 7.5 A or 10 A heater fuse per board, about 96 W per pair, so a pair can
-heat together. Why not: four boards to build, flash and record a USB path for, 24 V
-dock fans, and four small brackets.
+Why choose it: all four pairs can heat together (one 7.5 A or 10 A heater fuse
+per board, about 96 W per pair), a failed board costs only one pair, and four
+small boards may fit your frame better. Each board needs its own USB path
+through one USB 2.0 hub, uses 24 V dock fans, has two chained dock LEDs and
+needs a small bracket.
 
 Each Micro 4 is a **USB board**. It talks to the host through its own
 `/dev/serial/by-id/` path, so four boards need one USB 2.0 hub and nothing else.
@@ -33,10 +36,13 @@ Sources: Mellow's [FLY-Micro4 docs](https://mellow.klipper.cn/en/docs/category/f
 | Item | Shipped build (Hydra) | This board set |
 |---|---|---|
 | Rear board | 1 × Pulsar3D Hydra, STM32F446 | 4 × Mellow Fly Micro 4 V1.0, RP2040 |
+| Heater, thermistor, dock fan wiring | the same eight connections | the same eight connections, 2 per board |
 | Heaters | 8 outputs on one board | 2 per board (`HE0` = `GPIO20`, `BED_HE` = `GPIO21`) |
 | Heater fuse | one 5 A fuse for all eight (~120 W) | one 7.5 A or 10 A fuse per board (~96 W) |
+| Concurrent heating | at most 2 heaters at once | all four pairs can heat together |
 | Thermistors | 8 on the Hydra | 2 per board (`TH0` = `GPIO28`, `TH1` = `GPIO29`) |
 | Dock fans | Hydra 5 V outputs | Micro 4 `FAN0`/`FAN1`, **24 V** fans |
+| Firmware | one Hydra image | one USB image for all four boards |
 | Dock LEDs | 8 outputs, one LED each | 4 outputs, 2 LEDs chained on each |
 | Board cooling | `[controller_fan hydra_fan]` on `Hydra:PB10` | none; Micro 4 has an always-on fan header |
 | Connection to the host | one USB path | four USB paths, through one USB 2.0 hub |
@@ -55,12 +61,13 @@ Sources: Mellow's [FLY-Micro4 docs](https://mellow.klipper.cn/en/docs/category/f
 | **Per Micro 4 board, with fans and LEDs** | **~110–120 W** | **~4.6–5.0 A** |
 | **Peak, all eight heaters at once** | **427.8–444.6 W** | **17.8–18.5 A** |
 
-One 5 A fuse holds two hotends at the heater level, but at 24 V two 48 W heaters
-draw 4.0 A — too close to a 5 A limit once fans and LEDs are added. Size each
-board's branch fuse at **7.5 A or 10 A**. `_TCH_HEAT_TICK` ramps at most two
-heaters at once (about 96 W), so the peak never happens in normal use. All eight
-at once would be 16 A: a settings change in `_TCH_HEAT_STATE` (`max_watts`,
-`hard_watts`, `max_ramping`) for its own revision.
+A 5 A fuse would be too close to the 4.0 A that two 48 W heaters draw once fans
+and LEDs are added. Size each board's branch fuse at **7.5 A or 10 A**. The
+generated Micro 4 copy sets `_TCH_HEAT_STATE` to `max_ramping: 8`,
+`max_watts: 400` and `hard_watts: 420`, so all four pairs (up to eight heaters,
+384 W) can heat together within the 400 W heater budget. The peak with fans and
+LEDs is 427.8–444.6 W across all four branches, so size the PSU for that peak
+when all eight heaters can run at once.
 
 For choosing a PSU — whether adding YUDX to an existing printer or sizing a new
 build — see [PSU sizing: retrofit vs new build](../../wiring/README.md#psu-sizing-retrofit-vs-new-build).

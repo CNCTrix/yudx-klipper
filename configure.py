@@ -1551,7 +1551,9 @@ def write_build_sheet(out, args, style, remaining, argv):
         add("  height: {}".format(args.dock_z))
     add("")
     add("Power and fusing")
-    hydra = getattr(args, "heater_board", "hydra") == "hydra"
+    board_choice = getattr(args, "heater_board", "hydra")
+    hydra = board_choice == "hydra"
+    micro4 = board_choice == "micro4"
     if hydra:
         add("  Board: Pulsar3D Hydra (STM32F446) - one board, all 8 heaters")
         add("  Fuse: 5A time-delay (factory, factory-installed) shared by all 8 heaters")
@@ -1569,13 +1571,15 @@ def write_build_sheet(out, args, style, remaining, argv):
             add("  Fuse: size each board's 24V branch fuse for your board and heaters (not set by this package)")
             add("  Max simultaneous heaters: 2 at once across ALL boards (scheduler-enforced)")
             add("  Max per board: check your board's heater output rating against its branch fuse")
+            add("  Max all-at-once: 8 heaters = ~384W (16A at 24V) - never run all 8 outside the scheduler")
+            add("  Heater budget: 100W soft / 115W hard across all heaters (_TCH_HEAT_TICK scheduler)")
         else:
             add("  Boards: {} Fly Micro-4 (RP2040), USB, one per pair of hotends".format(num_boards))
             add("  Fuse: 7.5A or 10A per board branch (one fuse per board, not shared)")
-            add("  Max simultaneous heaters: 2 at once across ALL boards (scheduler-enforced)")
+            add("  Max simultaneous heaters: all 8 - all four pairs can ramp together (scheduler max_ramping 8)")
             add("  Max per board: 2 heaters = ~96W (4A at 24V) - within 7.5A/10A fuse")
-        add("  Max all-at-once: 8 heaters = ~384W (16A at 24V) - never run all 8 outside the scheduler")
-        add("  Heater budget: 120W shared across all heaters (_TCH_HEAT_TICK scheduler)")
+            add("  Max all-at-once: 8 heaters = ~384W (16A at 24V) - ~4A per board, spread over four fuses")
+            add("  Heater budget: 400W soft / 420W hard for all heaters (_TCH_HEAT_TICK scheduler)")
         add("  USB: one path per board{}".format(
             ", one USB 2.0 hub recommended" if num_boards > 1 else ""))
         add("")
@@ -1589,7 +1593,11 @@ def write_build_sheet(out, args, style, remaining, argv):
         add("  Power source: UTOC-1 KF128 #1 or separate fused 24V branch")
         add("")
     add("Total heater power at nameplate (all 8 hotends at once): ~384W (16A at 24V)")
-    add("Typical concurrent draw (scheduler limits to 2 heaters ramping): ~96W (4A at 24V)")
+    if micro4:
+        add("Typical concurrent draw (all four pairs may heat together, max_ramping 8):")
+        add("  up to ~384W heater draw (16A at 24V) across four fuses; ~4A (96W) per board")
+    else:
+        add("Typical concurrent draw (scheduler limits to 2 heaters ramping): ~96W (4A at 24V)")
     add("Estimated total 24V draw (all boards, fans{}): ~427-445W".format(
         ", Tool-Lite" if board != "none" else ""))
     add("")

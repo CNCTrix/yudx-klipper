@@ -353,7 +353,7 @@ concurrent-draw profile:
 | Heater fuse topology | One fuse per board (per pair of heaters) | One 5 A fuse for all eight |
 | Heater fuse rating | 7.5 A or 10 A per board | 5 A time-delay, shared |
 | Heater budget per board | ~96–100 W per pair (2 × 48 W) | ~120 W shared (all 8) |
-| Concurrent ramping (scheduler) | Max 2 heaters across all boards | Max 2 heaters on the Hydra |
+| Concurrent ramping (scheduler) | All four pairs (up to 8 heaters, 400 W budget) | Max 2 heaters (100 W budget) |
 | Dock fans | 24 V, on board FAN0/FAN1 | 5 V or 24 V, board selector |
 | Dock LEDs | 2–4 SK6812 per board, on GPIO11 | 1 per output, PE0–PE7 |
 | Board logic draw | ~1.5 W each, ~6 W total | ~5–8 W total |
@@ -370,12 +370,16 @@ concurrent-draw profile:
 | Hydra board logic | ~5–8 W | ~0.2–0.3 A | Hydra only |
 | Tool-Lite CAN board | ~19–36 W | ~0.8–1.5 A | Only if carriage board fitted |
 | **YUDX nameplate total** | **~427–445 W** | **~17.8–18.5 A** | Both options, all heaters on |
-| **YUDX scheduler-limited concurrent** | **~96–120 W** | **~4–5 A** | Both options, scheduler limits 2 heaters ramping |
+| **YUDX scheduler-limited concurrent (Hydra copy)** | **~96–120 W** | **~4–5 A** | Scheduler allows at most 2 heaters ramping |
+| **YUDX scheduler-limited concurrent (Micro 4 copy)** | **up to ~384 W heaters; ~445 W with fans and Tool-Lite** | **up to ~16 A heaters; ~18.5 A total** | All four pairs can ramp together |
 
 **The scheduler (`_TCH_HEAT_TICK` in `toolchanger/02_setup.cfg`) allows at most two
-heaters ramping at once (~96 W). Size your PSU for the nameplate total if you
-might ever run all eight heaters together; size for the concurrent draw only if
-you trust the scheduler and want a smaller supply.**
+heaters ramping at once on the shipped Hydra copy (~96 W, 100 W soft / 115 W
+hard). The generated Micro 4 copy sets `max_ramping: 8`, `max_watts: 400` and
+`hard_watts: 420`, so all four pairs can ramp together (~384 W maximum heater
+draw, about 4 A per board). Size your PSU for the nameplate total if all eight
+heaters can run together; size for the concurrent draw only if you trust the
+scheduler and want a smaller supply.**
 
 ---
 
@@ -478,8 +482,9 @@ instead of four.
   measured total matches your PSU sizing assumptions. The scheduler estimates
   draw from PWM duty cycle; a clamp meter on the live feed gives the real number.
 - **The scheduler is a helper, not a fuse.** It limits concurrent ramps to stay
-  under `variable_max_watts` (default 100 W), but it does not replace physical
-  fusing. Size fuses and PSU for the nameplate, not the scheduler.
+  under `variable_max_watts` (100 W on Hydra and own, 400 W in the generated
+  Micro 4 copy), but it does not replace physical fusing. Size fuses and PSU for
+  the nameplate, not the scheduler.
 
 ---
 

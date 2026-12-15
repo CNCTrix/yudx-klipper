@@ -40,9 +40,11 @@ Then `SET_DOCK TOOL=n X=.. Y=..` for any dock that's slightly off.
 
 ## 3. Heater budget
 
-Each Micro-4 board runs two 48W heaters (96W total per board). Each board has its
-own 7.5A or 10A fuse — do not exceed it. The scheduler runs at most two heaters
-at once (`variable_max_ramping: 2`).
+Each Micro-4 board runs two 48W heaters (96W total per board, about 4A) on its
+own 7.5A or 10A fuse — do not exceed it. The generated Micro 4 copy sets
+`variable_max_ramping: 8`, `variable_max_watts: 400` and `variable_hard_watts: 420`,
+so all four pairs can heat together within the 400W heater budget. The shipped
+Hydra copy keeps `variable_max_ramping: 2` on its shared 5A / 120W fuse.
 
 Run `_TCH_POWER_STATUS` with all heaters on target and check the estimate against
 the budget; measure the real draw with a clamp meter as in [validation.md](validation.md)

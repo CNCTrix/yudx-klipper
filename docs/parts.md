@@ -15,7 +15,7 @@ and the fusing.
 | Way | Boards in the box | Connectors that matter | Fuses on the boards |
 |---|---|---|---|
 | **One Hydra** | 1 Pulsar3D Hydra | one USB socket | one 5 A heater fuse, fitted on the board |
-| **Four Micro 4** | 4 Mellow Fly Micro 4 | one USB socket per board, and a two-pin `L`/`H` CAN terminal each (unused here) | one 5 A heater fuse per board |
+| **Four Micro 4** | 4 Mellow Fly Micro 4 | one USB socket per board, and a two-pin `L`/`H` CAN terminal each (unused here) | one 7.5 A or 10 A heater fuse per board |
 | **Your own outputs** | none: your printer's own boards drive the heaters | their USB sockets | yours |
 | **Carriage board** | 1 Mellow Fly Tool-Lite CAN (the KF version is the same board) | XT30 CAN, or the KF terminals, plus USB-C for flashing | none |
 | **Adapter — only with a Tool-Lite** | 1 Mellow FLY-UTOC-1 or 1 BTT U2C | UTOC-1: two XH2.54-4P sockets and two KF128 terminals; U2C: one screw terminal pair | 1 A on the adapter's 24 V lead |
