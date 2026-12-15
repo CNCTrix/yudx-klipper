@@ -567,9 +567,8 @@ This section covers AC wall-outlet draw for every country's mains voltage. All f
 | New build: Hydra + DC bed heater (400W+) | ~918W | ~1080W | **9.0A** | **4.7A** | **4.5A** |
 | New build: Hydra + AC bed heater 750W (mains) | ~518W DC + 750W AC | ~1222W | **10.2A** | **5.3A** | **5.1A** |
 | New build: Hydra + AC bed heater 1000W (mains) | ~518W DC + 1000W AC | ~1472W | **12.3A** | **6.4A** | **6.1A** |
-| Absolute worst case: Micro-4 + DC bed heater 400W + AC bed heater 1000W* | ~1226W DC + 1000W AC | ~2442W | **20.4A** | **10.6A** | **10.2A** |
 
-*\*Both DC and AC bed heaters simultaneously — not typical, but shown for worst-case completeness.*
+*\*You run either a DC bed heater OR an AC bed heater — never both. They are mutually exclusive.*
 
 #### Circuit breaker headroom
 
@@ -579,15 +578,6 @@ This section covers AC wall-outlet draw for every country's mains voltage. All f
 | **15A** | **1800W** | **3450W** | **12.4A (83% of breaker)** | **6.4A (64% of breaker)** | ✅ **Yes** |
 | 16A | 1920W | 3680W | 12.4A (52% of breaker) | 6.4A (40% of breaker) | ✅ Yes |
 | 20A | 2400W | 4600W | 12.4A (41% of breaker) | 6.4A (32% of breaker) | ✅ Yes |
-
-#### Circuit breaker headroom
-
-| Circuit Rating | 120V AC Max | 230V AC Max | Worst-case build at 120V | Worst-case build at 230V | Safe? |
-|----------------|-------------|-------------|--------------------------|--------------------------|-------|
-| 10A | 1200W | 2300W | 9.0A (75% of breaker) | 4.7A (47% of breaker) | ✅ Yes |
-| **15A** | **1800W** | **3450W** | **9.0A (60% of breaker)** | **4.7A (47% of breaker)** | ✅ **Yes** |
-| 16A | 1920W | 3680W | 9.0A (56% of breaker) | 4.7A (29% of breaker) | ✅ Yes |
-| 20A | 2400W | 4600W | 9.0A (45% of breaker) | 4.7A (24% of breaker) | ✅ Yes |
 
 #### Key takeaways for worldwide builds
 
