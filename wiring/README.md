@@ -271,12 +271,43 @@ their traffic is small.
 
 ## PSU sizing: retrofit vs new build
 
-The YUDX tool-changer has two power faces: its **nameplate total** (all eight
-48 W heaters on at once) and its **scheduler-limited concurrent draw** (the
-`_TCH_HEAT_TICK` scheduler in `toolchanger/02_setup.cfg` allows at most two
-heaters ramping at once, about 96 W). Size your PSU for the nameplate total if
-you might ever run all eight heaters together; size for the concurrent draw if
-you trust the scheduler and want a smaller supply.
+### Heater board options and their power profiles
+
+Two heater board choices are supported. Each has a different fuse topology and
+concurrent-draw profile:
+
+| Item | Four Mellow Fly Micro 4 (USB) | One Pulsar3D Hydra (USB) |
+|---|---|---|
+| Boards | 4 × RP2040, RP2040 | 1 × STM32F446 |
+| Heater outputs | 2 per board (8 total) | 8 on one board |
+| Heater fuse topology | One fuse per board (per pair of heaters) | One 5 A fuse for all eight |
+| Heater fuse rating | 7.5 A or 10 A per board | 5 A time-delay, shared |
+| Heater budget per board | ~96–100 W per pair (2 × 48 W) | ~120 W shared (all 8) |
+| Concurrent ramping (scheduler) | Max 2 heaters across all boards | Max 2 heaters on the Hydra |
+| Dock fans | 24 V, on board FAN0/FAN1 | 5 V or 24 V, board selector |
+| Dock LEDs | 2–4 SK6812 per board, on GPIO11 | 1 per output, PE0–PE7 |
+| Board logic draw | ~1.5 W each, ~6 W total | ~5–8 W total |
+| USB paths | 4 paths, one hub | 1 path |
+
+### YUDX add-on loads (heater boards only, both options)
+
+| Load | Power | Current at 24 V | Notes |
+|---|---|---|---|
+| 8 hotend heaters, 48 W each (nameplate, all on) | 384 W | 16.0 A | Same for both options |
+| 8 dock axial fans (~0.08 A each) | ~15 W | ~0.6 A | Same for both options |
+| 2–8 SK6812 RGBW LEDs (board 5 V ports) | ~1–3 W | ~0.04–0.1 A | Same for both options |
+| 4 Micro 4 board logic | ~6 W | ~0.25 A | Micro 4 only |
+| Hydra board logic | ~5–8 W | ~0.2–0.3 A | Hydra only |
+| Tool-Lite CAN board | ~19–36 W | ~0.8–1.5 A | Only if carriage board fitted |
+| **YUDX nameplate total** | **~427–445 W** | **~17.8–18.5 A** | Both options, all heaters on |
+| **YUDX scheduler-limited concurrent** | **~96–120 W** | **~4–5 A** | Both options, scheduler limits 2 heaters ramping |
+
+**The scheduler (`_TCH_HEAT_TICK` in `toolchanger/02_setup.cfg`) allows at most two
+heaters ramping at once (~96 W). Size your PSU for the nameplate total if you
+might ever run all eight heaters together; size for the concurrent draw only if
+you trust the scheduler and want a smaller supply.**
+
+---
 
 ### Scenario 1: Existing printer (retrofit YUDX onto current machine)
 
@@ -284,34 +315,31 @@ Your printer already has a PSU for its bed, motors, and frame fans. The YUDX
 adds its own heater power on top. Measure your existing PSU's spare capacity
 before deciding.
 
-| YUDX add-on load | Power | Current at 24 V |
-|---|---|---|
-| 8 hotend heaters, 48 W each (nameplate, all on) | 384 W | 16.0 A |
-| 8 dock axial fans (~0.08 A each) | ~15 W | ~0.6 A |
-| 2–8 SK6812 RGBW LEDs (from board 5 V ports) | ~1–3 W | ~0.04–0.1 A |
-| 4 Micro 4 board logic | ~6 W | ~0.25 A |
-| Tool-Lite CAN board | ~19–36 W | ~0.8–1.5 A |
-| **YUDX nameplate total** | **~427–445 W** | **~17.8–18.5 A** |
-| **YUDX scheduler-limited concurrent** | **~96–120 W** | **~4–5 A** |
+**Per-board fuse draw (Micro 4 option):** each board with both heaters on draws
+~4.0–4.2 A at the heater level; with fans and LEDs ~4.6–5.0 A. Size each
+board's branch fuse at **7.5 A or 10 A**.
 
-**What this means:**
+**Hydra fuse draw:** all eight heaters share one 5 A fuse (~120 W total). Two
+48 W heaters at full power draw 96 W (4 A) — inside the limit. Three would draw
+144 W (6 A) and eventually open the fuse.
 
-- **If your existing PSU has spare 24 V capacity** of at least ~20 A, you can
-  feed the YUDX boards from it via their own fused branches. Add a second 24 V
-  supply only if your existing PSU is already at or near its limit.
-- **If your existing PSU is at capacity**, add a dedicated 24 V supply for the
-  YUDX heater boards. Bond the negatives at a single star point (see Grounding
-  above) — never parallel the positive outputs.
-- **Schedule-aware sizing:** because the scheduler ramps at most two heaters at
-  once, the *actual* concurrent draw during printing is ~96–120 W (4–5 A).
-  However, size for the nameplate (~445 W, ~18.5 A) so you are not limited if
-  you later disable the scheduler or run a manual `STAGGER_HEAT` with all tools
-  on.
+| Your situation | Recommended approach |
+|---|---|
+| Retrofit, existing PSU has spare 24 V capacity (~20 A+) | Feed YUDX boards from existing PSU on their own fused branches |
+| Retrofit, existing PSU is at capacity | Add dedicated 24 V supply for YUDX heater boards; bond negatives at one star point |
+| Retrofit, you will run all 8 heaters simultaneously | Size the dedicated supply at the nameplate (~445 W, ~18.5 A) |
+
+**Never parallel the positive outputs of two supplies.** Bond negatives at one
+point only.
+
+---
 
 ### Scenario 2: New printer build (complete system with YUDX)
 
 Size the PSU for the whole machine: YUDX heaters + bed + motors + fans +
-electronics + Tool-Lite. Typical 24 V CoreXY printer:
+electronics + Tool-Lite. Two heater board options:
+
+#### Option A: Four Micro 4 boards (recommended for new builds)
 
 | Load | Power | Current at 24 V |
 |---|---|---|
@@ -319,14 +347,27 @@ electronics + Tool-Lite. Typical 24 V CoreXY printer:
 | Bed heater (24 V, 200–300 W typical) | 200–300 W | 8.3–12.5 A |
 | Motors, frame fans, electronics | ~50–100 W | ~2–4 A |
 | Tool-Lite CAN board | ~19–36 W | ~0.8–1.5 A |
-| **Complete system total** | **~650–820 W** | **~27–34 A** |
+| Micro 4 board logic | ~6 W | ~0.25 A |
+| **Complete system total** | **~660–826 W** | **~27.5–34.4 A** |
 
-**Recommended PSU: 800 W–1000 W at 24 V (33–42 A).**
-
-This gives ~20–25% headroom above the nameplate total. If your bed heater is
+**Recommended PSU: 800 W–1000 W at 24 V (33–42 A).** If your bed heater is
 larger (e.g., 400 W), move up to 1000 W–1200 W.
 
-### How to choose
+#### Option B: One Pulsar3D Hydra
+
+| Load | Power | Current at 24 V |
+|---|---|---|
+| YUDX 8 hotend heaters (nameplate, shared 5 A fuse) | 384 W | 16.0 A |
+| Bed heater (24 V, 200–300 W typical) | 200–300 W | 8.3–12.5 A |
+| Motors, frame fans, electronics | ~50–100 W | ~2–4 A |
+| Tool-Lite CAN board | ~19–36 W | ~0.8–1.5 A |
+| Hydra board logic | ~5–8 W | ~0.2–0.3 A |
+| **Complete system total** | **~659–818 W** | **~27.4–34.1 A** |
+
+**Recommended PSU: 800 W–1000 W at 24 V (33–42 A).** Same as Micro 4 option;
+the Hydra shares the same heater load, just on one fuse instead of four.
+
+#### How to choose
 
 | Your situation | Recommended PSU |
 |---|---|
@@ -336,12 +377,15 @@ larger (e.g., 400 W), move up to 1000 W–1200 W.
 | New build, large bed (400 W+) | 1000 W–1200 W, 24 V |
 | New build, you will run all 8 heaters simultaneously | Size at the top of the range; do not rely on the scheduler alone |
 
+---
+
 ### Important rules
 
 - **Never parallel the positive outputs of two supplies.** Bond negatives at
   one point only.
 - **Every 24 V branch is fused** — one 25 A main before the busbar, one 7.5 A
-  or 10 A per Micro 4 board after it.
+  or 10 A per Micro 4 board after it, or one 5 A time-delay fuse for all eight
+  Hydra heaters.
 - **Measure before you trust.** After the first power-on, run
   `_TCH_POWER_STATUS` with all used tools at target temperature and confirm the
   measured total matches your PSU sizing assumptions. The scheduler estimates

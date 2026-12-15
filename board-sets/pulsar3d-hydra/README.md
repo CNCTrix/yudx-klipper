@@ -71,7 +71,10 @@ replace the factory fuse.
 Pulsar3D publishes 100 W per channel and a 20.5 A board input limit. Feed the
 board from its own fused 24 V branch, not from the branch that feeds the motion
 side. [Wiring and power](../../wiring/README.md#power-and-fusing) gives the
-branch, the ground rule and the two-supply case.
+branch, the ground rule and the two-supply case; [PSU
+sizing](../../wiring/README.md#psu-sizing-retrofit-vs-new-build) compares the
+Hydra's shared 5 A fuse topology against the Micro 4's per-board fuses and gives
+recommended PSU wattage for both retrofit and new builds.
 
 ## The CAN header stays empty
 

@@ -240,6 +240,18 @@ test with parts on hand.
 - `README.md`: comparison tables updated to 7.5 A or 10 A fuses for Micro 4 boards.
 - Hydra README verified USB-only, no CAN references — no changes needed.
 
+## R170 — PSU sizing for retrofit and new builds (this session)
+
+- `wiring/README.md`: expanded PSU sizing section with heater board option
+  comparison table (Micro 4 per-board 7.5 A/10 A fuses vs Hydra shared 5 A
+  fuse), per-option load tables, new build totals for both Micro 4 and Hydra
+  (~660–826 W / ~27.5–34.4 A), and how-to-choose table.
+- `board-sets/mellow-micro4-x4/README.md`: cross-reference to PSU sizing
+  section (already present from R169).
+- `board-sets/pulsar3d-hydra/README.md`: added PSU sizing cross-reference
+  and noted Hydra's shared 5 A fuse topology vs Micro 4's per-board fuses.
+- `docs/getting-started.md`: step 11 references PSU sizing section.
+
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
 `docs/getting-started.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).
