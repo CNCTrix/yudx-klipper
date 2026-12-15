@@ -404,6 +404,22 @@ class ConfigureTests(unittest.TestCase):
              "flying_gantry", "gantry", "400 x 400 mm"),
             ("sv08-max-500", "Sovol SV08 Max 500", "corexy",
              "AB (2 motors)", "flying_gantry", "gantry", "500 x 500 mm"),
+            ("k1-220", "Creality K1 220", "corexy", "AB (2 motors)",
+             "fixed_gantry", "fixed", "229 x 226 mm"),
+            ("k1-max-300", "Creality K1 Max 300", "corexy",
+             "AB (2 motors)", "fixed_gantry", "fixed", "306.5 x 306 mm"),
+            ("ad5m-220", "FlashForge Adventurer 5M / 5M Pro 220", "corexy",
+             "AB (2 motors)", "fixed_gantry", "fixed", "220 x 220 mm"),
+            ("qidi-plus-4-305", "Qidi Plus 4 305", "corexy",
+             "AB (2 motors)", "fixed_gantry", "fixed", "305 x 305 mm"),
+            ("ender3-ng-235", "Ender 3 NG 235", "corexy",
+             "AB (2 motors)", "fixed_gantry", "fixed", "235 x 235 mm"),
+            ("centauri-carbon-256", "Elegoo Centauri Carbon 256", "corexy",
+             "AB (2 motors)", "fixed_gantry", "fixed", "256 x 256 mm"),
+            ("bambu-x1-p1-256", "Bambu Lab X1C / P1S / P1P 256", "corexy",
+             "AB (2 motors)", "fixed_gantry", "fixed", "256 x 256 mm"),
+            ("prusa-xl-360", "Prusa XL 360", "corexy",
+             "AB (2 motors)", "fixed_gantry", "fixed", "360 x 360 mm"),
         )
         for (profile, label, kinematics, drive, mount, style,
              area) in cases:
@@ -447,6 +463,20 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("XY drive: AWD (4 motors)", sheet)
         self.assertIn("build area: 300 x 300 mm", sheet)
         self.assertIn("dock mount: flying_gantry", sheet)
+
+    def test_closed_source_profile_records_the_klipper_route(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "k1"
+            configure.main(["--out", str(out), "--profile", "k1-220",
+                            "--build", "b", "--hydra", HYDRA_ID,
+                            "--toolhead", TOOLHEAD_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("source type: Closed-source; vendor Klipper (root/SSH)",
+                      sheet)
+        self.assertIn("Klipper route: Stock Creality OS is Klipper-based",
+                      sheet)
+        self.assertIn("profile licence: Proprietary hardware and Creality OS",
+                      sheet)
 
     def test_an_unknown_profile_is_refused(self):
         with self.assertRaises(SystemExit) as caught:
@@ -964,7 +994,15 @@ class ConfigureTests(unittest.TestCase):
                         "mycorexy-400", "solidcore-350", "solidcore-400",
                         "sv08-max-500", "vn-corexy-300", "hevort-315",
                         "hevort-415", "hevort-515", "mercuryone-235",
-                        "mercuryone-370"):
+                        "mercuryone-370", "k1-220", "k1c-220",
+                        "k1-max-300", "k2-260", "k2-pro-300",
+                        "k2-plus-350", "qidi-q1-pro-245",
+                        "qidi-x-plus-3-280", "qidi-x-max-3-325",
+                        "qidi-plus-4-305", "ad5m-220",
+                        "centauri-carbon-256", "core-one-250",
+                        "prusa-xl-360", "snapmaker-u1-270",
+                        "x5sa-330", "sapphire-pro-235", "ender3-ng-235",
+                        "bambu-x1-p1-256", "kobra-s1-250"):
             self.assertIn(profile, printed)
         for phrase in ("VoronDesign", "Sovol3d/SV08",
                        "SnakeOilXY/SnakeOil-XY", "MirageC79/HevORT",
@@ -973,7 +1011,11 @@ class ConfigureTests(unittest.TestCase):
                        "Monolith3D/Monolith_Gantry", "Mercury One.1",
                        "Annex Engineering EULA", "User-reported",
                        "CR-10 NG", "no shape preset", "GPL-3.0",
-                       "CC-BY-NC-SA", "docs/printers.md"):
+                       "CC-BY-NC-SA", "docs/printers.md",
+                       "source type:", "Klipper:", "Closed-source",
+                       "Not ready", "vendor Klipper (root/SSH)",
+                       "Creality K1 Series", "Qidi Tech Klipper Series",
+                       "RH3D/E3NG"):
             self.assertIn(phrase, printed)
 
     def test_open_printer_catalogue_is_data_driven_and_complete(self):
@@ -983,7 +1025,7 @@ class ConfigureTests(unittest.TestCase):
         families = data["families"]
         ids = [family["id"] for family in families]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(families), 27)
+        self.assertEqual(len(families), 40)
         keys = []
         for family in families:
             for field in ("name", "repo", "license", "kinematics",
@@ -993,6 +1035,14 @@ class ConfigureTests(unittest.TestCase):
             if "fit_status" in family:
                 self.assertTrue(family["fit_status"],
                                 "{} has an empty fit_status".format(family["id"]))
+            if "openness" in family:
+                self.assertTrue(family.get("klipper_route"),
+                                "{} has openness but no klipper_route".format(
+                                    family["id"]))
+            if "klipper_route" in family:
+                self.assertTrue(family.get("openness"),
+                                "{} has klipper_route but no openness".format(
+                                    family["id"]))
             for entry in family["profiles"]:
                 keys.append(entry["key"])
                 profile = configure.PROFILES[entry["key"]]
@@ -1001,7 +1051,7 @@ class ConfigureTests(unittest.TestCase):
                 self.assertGreater(profile["travel_x"], 0)
                 self.assertGreater(profile["travel_y"], 0)
         self.assertEqual(len(keys), len(set(keys)))
-        self.assertEqual(len(keys), 53)
+        self.assertEqual(len(keys), 73)
         self.assertEqual(set(keys), set(configure.PROFILES))
         fitted = {family["id"]: family for family in families}
         self.assertEqual(fitted["annex-denali"]["fit_status"],
@@ -1009,6 +1059,24 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("User-reported unproven",
                       fitted["snakeoil-lfr"]["fit_status"])
         self.assertEqual(fitted["cr10-corexy"]["profiles"], [])
+        self.assertIn("vendor Klipper (root/SSH)",
+                      fitted["creality-k1"]["openness"])
+        self.assertIn("BLKC",
+                      fitted["bambu-lab-x1-p1"]["klipper_route"])
+        self.assertIn("GoKlipper",
+                      fitted["anycubic-kobra-s1"]["openness"])
+        self.assertIn("mainline Klipper reflash",
+                      fitted["tronxy-x5sa"]["openness"])
+        self.assertEqual(fitted["ender3-ng"]["profiles"][0]["key"],
+                         "ender3-ng-235")
+        self.assertEqual(configure.PROFILES["k1-220"]["travel_x"], 229.0)
+        self.assertEqual(configure.PROFILES["k1-max-300"]["travel_x"], 306.5)
+        self.assertEqual(configure.PROFILES["qidi-q1-pro-245"]["travel_x"], 245.0)
+        self.assertEqual(configure.PROFILES["sapphire-pro-235"]["travel_x"], 230.0)
+        self.assertIn("vendor Klipper",
+                      configure.PROFILES["qidi-plus-4-305"]["openness"])
+        self.assertIn("Root access",
+                      configure.PROFILES["snapmaker-u1-270"]["klipper_route"])
         self.assertEqual(configure.PROFILES["dynasty-300"]["travel_y"], 324.5)
         self.assertEqual(configure.PROFILES["hevort-315"]["travel_x"], 315.0)
         self.assertEqual(configure.PROFILES["mercuryone-370"]["travel_x"], 370.0)

@@ -140,17 +140,22 @@ boards, the Tool-Lite's CAN link, dock alignment, the latch, nozzle offsets,
 tool-change timing and the print flow. Those are tracked in
 [issues #4-#7](https://github.com/CNCTrix/yudx-klipper/issues).
 
-**Scope:** the changer fits any open CoreXY or Monolith gantry when the
-carriage and dock row fit. The [open-printer catalogue](docs/printers.md)
-covers 27 open families with 53 shape presets, including Annex Denali, BLV MGN
-Cube, CR-10 NG, HevORT, Monolith Gantry, MY-CoreXY, Rat Rig V-Core, SnakeOil XY,
-SolidCore CoreXY, Sovol SV08 and SV08 Max, VzBot and Voron. Voron is one family
-in the catalogue, not the default. Any other CoreXY/Monolith printer works with
-`--from-config` or the generic flags. The Klipper side runs a CoreXY with two
-XY motors (AB) or four (AWD); `--kinematics monolith` labels the Monolith
-Gantry family. Cartesian, CoreXZ, delta, cross-gantry, hybrid and IDEX configs
-are not adapted — the intake refuses one and says why; some Hybrid/IDEX kit
-frames fit the changer mechanically but need a single-carriage CoreXY config
+**Scope:** the changer fits any CoreXY or Monolith gantry when the carriage
+and dock row fit, open-source or closed-source. The [printer
+catalogue](docs/printers.md) covers 40 open-source and adapted families with 73
+shape presets. It includes open designs (Annex Denali, BLV MGN Cube, CR-10 NG,
+HevORT, Monolith Gantry, MY-CoreXY, Rat Rig V-Core, SnakeOil XY, SolidCore
+CoreXY, Sovol SV08/SV08 Max, VzBot, Voron and others) and closed-source
+printers with a Klipper path (Creality K1/K2, Qidi, FlashForge, Elegoo,
+Prusa CORE One/XL, Snapmaker U1 and others). The page also lists conversion
+bases such as Ender 3 NG and the Ender 5 CoreXY conversions. Voron is one
+family in the catalogue, not the default. Any other CoreXY/Monolith printer
+works with `--from-config` or the generic flags. The Klipper side runs a CoreXY
+with two XY motors (AB) or four (AWD); `--kinematics monolith` labels the
+Monolith Gantry family. Closed-source profiles apply only after standard
+Klipper is reached. Cartesian, CoreXZ, delta, cross-gantry, hybrid and IDEX
+configs are not adapted — the intake refuses one and says why; some Hybrid/IDEX
+kit frames fit the changer mechanically but need a single-carriage CoreXY config
 for this package.
 
 Klipper version: developed against Klipper master. The harness used commit

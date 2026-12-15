@@ -4,13 +4,17 @@ The YUDX tool-changer config is **printer-agnostic** — it ships no complete
 printer configurations of its own. You must add your own printer's
 configuration so the converter knows what hardware you have and what to replace.
 
-For a new build, an official Klipper config for your CoreXY or Monolith printer,
-mainboard and size can be that donor. [Open printers that fit YUDX](printers.md)
-lists open families, their official config links and licences; no single
-brand is the default. Download the config into
-`Printer Config Converter/my_printer/`, select the size and board, set the board
-serial, and follow this page. Then let `--profile NAME` set a verified shape
-(`--list-profiles` prints them) or use the generic flags or `--from-config`.
+For a new build, a Klipper config for your CoreXY or Monolith printer,
+mainboard and size can be that donor. [Printers that fit YUDX](printers.md)
+lists open-source families and closed-source printers with a Klipper conversion
+path, their config links and licences; no single brand is the default.
+Closed-source printers must first reach standard Klipper (vendor root or SSH,
+mainline reflash, community firmware or a new controller). Do not copy vendor
+configs into this repository; keep them in the backup folder. Download a donor
+config into `Printer Config Converter/my_printer/`, select the size and board,
+set the board serial, and follow this page. Then let `--profile NAME` set a
+verified shape (`--list-profiles` prints them and any closed-source Klipper
+route) or use the generic flags or `--from-config`.
 
 The converter writes a **converted copy**. It never rewrites the running
 printer's files. Your original files stay unchanged.

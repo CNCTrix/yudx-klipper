@@ -94,15 +94,16 @@ DOCK_STYLES = {
 # flying-gantry machine rather than a machine class, so it is not a catalogue cell.
 DOCK_MOUNTS = ("flying_gantry", "fixed_gantry", "frame_front_top")
 
-# Shape presets for open CoreXY and Monolith printers live in
-# machines/printers.json. A profile fills motion, XY drive, dock style and
+# Shape presets for open-source and adapted CoreXY and Monolith printers live
+# in machines/printers.json. A profile fills motion, XY drive, dock style and
 # build area only: mainboard, wiring, IDs and dock positions are still stated
-# by the builder.
+# by the builder. Closed-source entries also carry openness and klipper_route;
+# their profile applies only after standard Klipper is reached.
 PRINTERS_PATH = Path(__file__).resolve().parent / "machines" / "printers.json"
 
 
 def load_printers():
-    """Load the open-printer catalogue and the shape presets it defines."""
+    """Load the printer catalogue and the shape presets it defines."""
     try:
         data = json.loads(PRINTERS_PATH.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -166,6 +167,8 @@ def load_printers():
                 "family_name": family["name"],
                 "repo": family["repo"],
                 "license": family["license"],
+                "openness": family.get("openness", ""),
+                "klipper_route": family.get("klipper_route", ""),
             }
             profiles[key] = profile
             family_profiles.append(dict(profile, key=key))
@@ -196,7 +199,7 @@ def apply_profile(args, key):
 
 
 def print_profiles():
-    print("Open-printer shape presets in machines/printers.json")
+    print("Printer shape presets in machines/printers.json")
     print("Families are alphabetical; no single brand is the default.")
     print("")
     for family in PRINTER_FAMILIES:
@@ -206,6 +209,10 @@ def print_profiles():
             family["license"]))
         print("  repo:    {}".format(family["repo"]))
         print("  source:  {}".format(family["source"]))
+        if family.get("openness"):
+            print("  source type: {}".format(family["openness"]))
+        if family.get("klipper_route"):
+            print("  Klipper: {}".format(family["klipper_route"]))
         if family.get("fit_status"):
             print("  fit:     {}".format(family["fit_status"]))
         if family["profiles"]:
@@ -1227,6 +1234,10 @@ def write_build_sheet(out, args, style, remaining, argv):
         if profile.get("license"):
             add("  profile licence: {} ({})".format(
                 profile["license"], profile.get("repo", "")))
+        if profile.get("openness"):
+            add("  source type: {}".format(profile["openness"]))
+        if profile.get("klipper_route"):
+            add("  Klipper route: {}".format(profile["klipper_route"]))
     if getattr(args, "dock_direction", None):
         add("  dock direction: {}".format(args.dock_direction))
     add("  kinematics: {}   dock style: {}   dock mount: {}".format(

@@ -44,9 +44,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   label on the build sheet only when no profile is chosen; `--kinematics`/`--dock-style`/
   `--xy-drive` cover custom builds; every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`.
   All 34 flags match the README table.
-- R192-R194 make the package printer-agnostic across open CoreXY/Monolith families:
-  `machines/printers.json` is the one open-printer catalogue (now 27 families, 53 shape presets;
-  R192 started with 15 families, 32 presets:
+- R192-R195 make the package printer-agnostic across open and adapted CoreXY/Monolith families:
+  `machines/printers.json` is the one catalogue (now 40 families, 73 shape presets; R195 added
+  closed-source/adapted printers; R192 started with 15 families, 32 presets:
   Voron 2.4/Trident/0.2, Sovol SV08, SnakeOil XY, HevORT, Micron, Salad Fork, Rat Rig V-Core 3/4,
   VzBot Vz330/Vz235, RailCore II 300ZL, Monolith Gantry V2/VT, and Mercury One.1 with no fixed
   preset). `configure.py` loads `PROFILES` from it; `--list-profiles` prints family, shape,
@@ -75,6 +75,16 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   caveat. Non-commercial and unlicensed projects stay link-only; no printer
   configs copied. 221 tests pass. No toolchanger macro, setting, tag or zip
   changed.
+- R195 adds closed-source and adapted printers (2026-12-15): 13 new families and 20 profiles
+  bring the catalogue to 40 families/73 presets. Ender 3 NG (ender3-ng-235) is a CC-BY-NC-SA 4.0
+  conversion for Ender 3/Pro/V2. Twelve closed-source or partly open families have `openness`
+  and `klipper_route`: Anycubic Kobra S1, Bambu Lab X1/P1, Creality K1 and K2 Series, Elegoo
+  Centauri Carbon, FlashForge Adventurer 5M, Prusa CORE One and XL, Qidi Q1 Pro/X-Plus 3/
+  X-Max 3/Plus 4, Snapmaker U1, Tronxy X5SA and Two Trees Sapphire Pro. Profiles apply only after
+  standard Klipper is reached. `configure.py` prints/writes source type and Klipper route;
+  `docs/printers.md` adds the table, adaptation paths, conversion bases and not-direct-fit notes;
+  `docs/references.md` credits the projects. Vendor/non-commercial configs stay link-only; no
+  files copied. 223 tests pass. No toolchanger macro, setting, tag or zip changed.
 - `--folder NAME` works across `configure.py`, `convert_config.py`, `inspect_config.py` and
   `check_conflicts.py` (R135, R136). `--from-config` reads `machine.json`, fills donor pins and the
   values the config already set, and refuses out-of-scope machines (R140-R142).
@@ -107,6 +117,11 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `python configure.py --list-profiles` starts with Annex Denali and prints the
   reported fit status. CI run `49517543592` is green on `9ebeded`; frozen tags
   and zips are untouched.
+- Local result on R195: 223 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
+  -t "Virtual Testing/tests"`), including 40-family/73-preset counts, optional
+  `openness`/`klipper_route` schema guards, closed-source profile fills, list-profiles route
+  output, adaptation/not-direct-fit docs and credit guards. CI pending; record commit adds the run
+  and hash. Frozen tags and zips are untouched.
 - Local result on R192: 219 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the open-printer catalogue schema, non-Voron shape
   presets, `--list-profiles`, wizard list and docs/link guards. `configure.py --list-profiles`
@@ -241,9 +256,10 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main` (`49517543592` on `9ebeded`; R194 suite passes 221 tests).
-`CHANGELOG.md` now records R169-R194. No settings fault is open and no tag moved.
-R190-R194 changes are on `main` only and not in the frozen `v0.1.8-test` zip. This
+CI is green on `main` (`49517543592` on `9ebeded`; R195 adds closed-source/adapted printers,
+40 families/73 presets and 223 tests, CI pending).
+`CHANGELOG.md` now records R169-R195. No settings fault is open and no tag moved.
+R190-R195 changes are on `main` only and not in the frozen `v0.1.8-test` zip. This
 record commit changes only `PROGRESS.md` and `CHANGELOG.md`.
 1. The live-printer work still needs the machine: do the conversion branch (or fresh install),
    assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer

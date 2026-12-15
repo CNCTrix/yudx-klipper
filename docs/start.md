@@ -72,10 +72,12 @@ python configure.py --out ~/yudx-build --profile ratrig-vcore3-400 --build a \
   --hydra /dev/serial/by-id/usb-Klipper_...-if00
 ```
 
-The catalogue covers 27 open CoreXY and Monolith families and 53 shape
-presets, including Annex Denali, BLV MGN Cube, CR-10 NG, HevORT, Monolith
-Gantry, MY-CoreXY, Rat Rig V-Core, SolidCore CoreXY, Sovol SV08 and SV08 Max,
-VzBot and Voron. No single brand is the default.
+The catalogue covers 40 open-source and adapted CoreXY/Monolith families and 73
+shape presets. It includes Annex Denali, BLV MGN Cube, CR-10 NG, HevORT,
+Monolith Gantry, MY-CoreXY, Rat Rig V-Core, SolidCore CoreXY, Sovol SV08 and
+SV08 Max, VzBot and Voron, plus closed-source printers with a Klipper path
+(Creality K1/K2, Qidi, FlashForge, Elegoo, Prusa and others). No single brand
+is the default.
 `python configure.py --list-profiles` prints every key, source and licence;
 [Open printers that fit YUDX](printers.md) explains fit and lists them.
 For any other CoreXY/Monolith printer, use `--from-config` on its own config or

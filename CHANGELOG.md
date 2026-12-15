@@ -28,6 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R195 | 2026-12-15 | `this entry` | Cover closed-source and adapted CoreXY printers plus conversion bases: 40 families and 73 presets, optional `openness`/`klipper_route`, Ender 3 NG, adaptation paths, credits and guards; 223 tests |
 | R194 | 2026-12-15 | `9ebeded` | Add the user's 24-row open-printer list: 27 families and 53 presets, new families plus HevORT/Mercury profiles, user-reported `fit_status`, fit report table and Hybrid/IDEX caveat; 221 tests |
 | R193 | 2026-12-15 | `e3611fd` | Remove Voron-first framing: alphabetical open-printer catalogue (HevORT first), non-Voron primary examples and scope wording, reordered references; 220 tests |
 | R192 | 2026-12-15 | `26c3a35` | Generalize beyond Voron: open-printer catalogue (`machines/printers.json`, 15 families, 32 presets), `docs/printers.md` fit rules, profile source/licence on the build sheet, broadened scope and guides; 219 tests |
@@ -1459,3 +1460,50 @@ Tests: 221 pass locally (`test_scripts.py` schema/profile/list guards and
 `test_docs.py` catalogue, 24-row report and references guards). No toolchanger
 macro, hardware setting, frozen tag or zip changed. CI run `49517543592` is
 green on `9ebeded`; no physical validation.
+
+## R195 — Cover closed-source and adapted printers (`machines/printers.json`, `configure.py`, `docs/printers.md`, `docs/references.md`, `README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/bring-your-own-config.md`, `docs/upstream.md`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+Extends the catalogue to printers that can be modified to run this package,
+open-source or closed-source. `machines/printers.json` grows from 27
+families/53 presets to 40 families/73 presets with 13 new families and 20
+profiles. `Ender 3 NG` (ender3-ng-235, 235 x 235 x 245, CC-BY-NC-SA 4.0,
+link-only) is a conversion for Ender 3, Pro and V2. New optional family fields
+`openness` and `klipper_route` document 12 closed-source or partly open
+families: Anycubic Kobra S1 (kobra-s1-250, GoKlipper/Rinkhals is not vanilla;
+needs board swap or port), Bambu Lab X1/P1 (bambu-x1-p1-256, BLKC controller
+replacement beta; X1Plus is not Klipper), Creality K1 Series (k1-220,
+k1c-220, k1-max-300; vendor Klipper with root/SSH), Creality K2 Series
+(k2-260, k2-pro-300, k2-plus-350; vendor Klipper with root/SSH), Elegoo
+Centauri Carbon (centauri-carbon-256, COSMOS Klipper/Kalico over USB),
+FlashForge Adventurer 5M (ad5m-220, KlipperMod/ZMod), Prusa CORE One
+(core-one-250, experimental community port on stock xBuddy), Prusa XL
+(prusa-xl-360, KlipperXL; stock Dwarf toolchanger needs major rework), Qidi
+Tech Klipper Series (qidi-q1-pro-245, qidi-x-plus-3-280, qidi-x-max-3-325,
+qidi-plus-4-305; vendor Klipper SSH), Snapmaker U1 (snapmaker-u1-270, vendor
+Klipper root/SSH; stock SnapSwap toolchanger needs major rework), Tronxy X5SA
+(x5sa-330, mainline Klipper reflash via Chitu bootloader) and Two Trees
+Sapphire Pro (sapphire-pro-235, mainline Klipper over SD). Profiles remain
+shape-only and apply only after standard Klipper is reached; `fit_status`
+stays user-reported only.
+
+`configure.py` carries `openness` and `klipper_route` into the profile data,
+prints them in `--list-profiles` and writes `source type`/`Klipper route` to
+`BUILD_SHEET.txt`. `docs/printers.md` gains the closed-source/adapted table,
+adaptation paths (vendor Klipper with root/SSH, mainline reflash, community
+full firmware, controller replacement, existing toolchanger rework), mechanical
+conversion bases (Ender 3/Pro/V2 to Ender 3 NG; CR-10 to CR-10 NG; Ender 5/Pro/
+Plus to Mercury One.1; Ender 5 Plus to Capybara; Ender 5 S1 Printables
+conversion) and not-direct-fit notes (stock Cartesian bed-slingers such as
+Ender 3, CR-10, Ender 5, Kobra 3/Max, Neptune 4, A1, MK4/MK3S, SV06/SV07;
+delta, CoreXZ, cross-gantry, hybrid and IDEX; AD5X needs its own check).
+`docs/references.md` credits the projects. Non-commercial and vendor configs
+stay link-only; no files copied. README, Start here, getting-started,
+bring-your-own-config and upstream now state 40 families/73 presets and the
+closed-source caveat. REA MCP was still not connected and was not needed:
+official and community public configs supplied the facts.
+
+Tests: 223 pass locally (40/73 counts, optional `openness`/`klipper_route`
+schema, profile fills, list/build-sheet route output, adaptation table and
+credit guards). No toolchanger macro, hardware setting, frozen tag or zip
+changed. CI run pending; the record commit adds the run and hash. No physical
+validation.

@@ -243,7 +243,20 @@ class TheRelatedProjectsAreCredited(unittest.TestCase):
                      "Icarus3D/Dynasty-3D-Printer", "martinbudden/MaybeCube",
                      "my-machines.com/my-corexy-3d-printer",
                      "ShaneHooper/SolidCore-CoreXY", "Sovol3d/SV08MAX",
-                     "SnakeOilXY/SnakeOilXY-LFR", "majekw/vn-corexy"):
+                     "SnakeOilXY/SnakeOilXY-LFR", "majekw/vn-corexy",
+                     "CrealityOfficial/K1_Series_Klipper",
+                     "CrealityOfficial/K2_Series_Klipper",
+                     "QIDITECH/QIDI_Q1_Pro", "QIDITECH/QIDI_PLUS4",
+                     "FlashForge/AD5M_Series_Klipper",
+                     "xblax/flashforge_ad5m_klipper_mod", "ghzserg/zmod",
+                     "OpenCentauri/cosmos",
+                     "ChazLayyd/Bambu-Lab-Klipper-Conversion",
+                     "packerlschupfer/coreone-firmware",
+                     "racoutlaw/KlipperXL", "Snapmaker/u1-klipper",
+                     "ANYCUBIC-3D/Klipper-go", "rinkhals-community/Rinkhals",
+                     "RH3D/E3NG",
+                     "printer-tronxy-x5sa-v6-2019.cfg",
+                     "printer-twotrees-sapphire-pro-sp-3-2020.cfg"):
             self.assertIn(repo, page, "references.md lost " + repo)
         for phrase in ("UNLOAD_ALL", "TOGGLE_FILAMENT_SENSORS",
                        "CALIBRATE_TOOL_OFFSETS", "CALIBRATE_ALL_OFFSETS",
@@ -264,11 +277,11 @@ class TheOpenPrinterCatalogue(unittest.TestCase):
         data = json.loads(read("machines/printers.json"))
         self.assertIn("not tied to one brand", page)
         self.assertIn("not limited", read("docs/upstream.md"))
-        self.assertEqual(len(data["families"]), 27)
+        self.assertEqual(len(data["families"]), 40)
         self.assertEqual(sum(len(family["profiles"])
-                             for family in data["families"]), 53)
-        self.assertIn("27 open families", page)
-        self.assertIn("53 shape presets", page)
+                             for family in data["families"]), 73)
+        flat = " ".join(page.split())
+        self.assertIn("40 families and 73 shape presets", flat)
         self.assertIn("Mechanical-fit reports", page)
         fit = {family["id"]: family.get("fit_status", "")
                for family in data["families"]}
@@ -276,6 +289,8 @@ class TheOpenPrinterCatalogue(unittest.TestCase):
                          "User-reported proven (sold product)")
         self.assertIn("User-reported proven", fit["annex-denali"])
         self.assertIn("User-reported unproven", fit["snakeoil-lfr"])
+        self.assertIn("Candidate", fit["creality-k1"])
+        self.assertIn("electronics replacement only", fit["bambu-lab-x1-p1"])
         for family in data["families"]:
             self.assertIn(family["name"], page,
                           "printers.md lost family " + family["name"])
@@ -312,6 +327,44 @@ class TheOpenPrinterCatalogue(unittest.TestCase):
             self.assertIn(row, section, "mechanical-fit table lost " + row)
         self.assertIn("not tests run by this repository", section)
         self.assertIn("does not generate hybrid or IDEX", page)
+
+    def test_closed_source_and_adapted_printers_are_documented(self):
+        page = read("docs/printers.md")
+        data = json.loads(read("machines/printers.json"))
+        flat = " ".join(page.split())
+        section = page.split("## Closed-source and adapted printers", 1)[1]
+        section = section.split("\n## Mechanical-fit reports", 1)[0]
+        for phrase in ("Closed-source and adapted printers",
+                       "How to adapt a closed-source printer",
+                       "Vendor Klipper with root or SSH",
+                       "Mainline Klipper reflash",
+                       "Community full firmware",
+                       "Controller replacement",
+                       "Existing toolchanger rework",
+                       "Mechanical conversion bases for closed-source bed-slingers",
+                       "Not direct fits", "void warranty",
+                       "not a supported vendor upgrade",
+                       "do not copy vendor configs"):
+            self.assertIn(phrase, flat, "printers.md lost adaptation phrase " + phrase)
+        for name in ("Anycubic Kobra S1", "Bambu Lab X1 / P1",
+                     "Creality K1 Series", "Creality K2 Series",
+                     "Elegoo Centauri Carbon", "FlashForge Adventurer 5M",
+                     "Prusa CORE One", "Prusa XL",
+                     "Qidi Tech Klipper Series", "Snapmaker U1",
+                     "Tronxy X5SA", "Two Trees Sapphire Pro", "Ender 3 NG"):
+            self.assertIn(name, section, "closed-source section lost " + name)
+        for family in data["families"]:
+            if "openness" in family:
+                self.assertTrue(family.get("klipper_route"),
+                                family["id"] + " has no klipper_route")
+                for text in (family["name"], family["repo"]):
+                    self.assertIn(text, section,
+                                  "closed-source section lost " + text)
+                for profile in family["profiles"]:
+                    self.assertIn(profile["key"], section,
+                                  "closed-source section lost " + profile["key"])
+        self.assertIn("Not ready for YUDX", page)
+        self.assertIn("not vanilla Klipper", page)
 
     def test_pages_no_longer_call_voron_the_only_target(self):
         self.assertNotIn("shape preset for a Voron 2.4 or Trident",

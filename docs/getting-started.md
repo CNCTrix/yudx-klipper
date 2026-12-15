@@ -17,14 +17,16 @@ Nothing in this package has run on a physical printer yet. Your build is the fir
 
 ## Choose your path
 
-- **New build or kit:** follow the twelve steps below. On any open CoreXY or
-  Monolith printer, an official Klipper config for that model, mainboard and
-  size can be the donor in `Printer Config Converter/my_printer/`; see
-  [Open printers that fit YUDX](printers.md) for the catalogue and
-  [Premade printer configs](references.md#open-printer-designs-and-configs) for
-  upstream links and licences. No single brand is the default; the catalogue
-  is alphabetical and covers 27 open families. Select the size and board, set
-  the serial, then follow the conversion branch below.
+- **New build or kit:** follow the twelve steps below. On any open-source or
+  adapted CoreXY/Monolith printer, a Klipper config for that model, mainboard
+  and size can be the donor in `Printer Config Converter/my_printer/`; see
+  [Printers that fit YUDX](printers.md) for the open-source and closed-source
+  catalogue, and [Premade printer configs](references.md#open-printer-designs-and-configs)
+  for upstream links and licences. No single brand is the default; the
+  catalogue is alphabetical and covers 40 open-source and adapted families.
+  Closed-source printers need a standard Klipper conversion (root, reflash,
+  community firmware or board swap) before their profile applies. Select the
+  size and board, set the serial, then follow the conversion branch below.
 - **Existing Klipper printer:** do the conversion branch before step 5 and
   before you add the include line in step 6. Back up the original configs to a
   folder outside the repository, for example `~/Desktop/yudx-printer-backup` or

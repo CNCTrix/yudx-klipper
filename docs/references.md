@@ -70,13 +70,14 @@ difference is stated below.
 ### Open printer designs and configs
 
 These are the open designs in `machines/printers.json`. Earlier GPL-compatible
-sources were inspected with the intake; for the added R194 projects, public
-configs were read only for shape facts, and non-commercial or unlicensed sources
-are linked only. No printer config files from any source are copied into this
-repository. A profile records shape facts (motion, drive, dock style, travel),
-never a complete printer configuration. The mechanical-fit reports from the user
-(2026-12-15) are recorded in [Open printers that fit YUDX](printers.md); they are
-not validation by this repository.
+sources were inspected with the intake; later public configs were read only for
+shape facts, and non-commercial or unlicensed sources are linked only. No printer
+config files from any source are copied into this repository. A profile records
+shape facts (motion, drive, dock style, travel), never a complete printer
+configuration. The mechanical-fit reports from the user (2026-12-15) are
+recorded in [Printers that fit YUDX](printers.md); they are not validation by
+this repository. Closed-source and adapted projects are credited in the next
+section.
 
 - **Annex Engineering** — Denali, a moving-bed CoreXY platform. The Annex
   Engineering License Agreement is non-commercial; link only, no files copied.
@@ -181,6 +182,76 @@ not validation by this repository.
   build plate design size. https://github.com/majekw/vn-corexy
 - **Mellow** — Fly Tool-Lite CAN toolhead board, the only carriage board this
   package supports. https://github.com/Mellow-3D
+
+### Closed-source and adapted printer projects
+
+These projects give closed-source or partly open printers a Klipper path, or
+convert a closed-source bed-slinger to CoreXY. They are linked only: no vendor
+or community firmware, config or design files are copied into this repository.
+Closed-source profiles apply only after standard Klipper is reached. Check each
+project's licence, warranty warning, board revision support and recovery path
+before flashing. None of these machines has a YUDX build report.
+
+- **CrealityOfficial** — K1 Series and K2 Series Klipper forks (GPL-3.0);
+  official public configs were read for K1/K1C/K1 Max travel and K2 shape facts.
+  Some compiled vendor modules lack source; newer firmware may block root. No
+  Creality files copied. https://github.com/CrealityOfficial/K1_Series_Klipper
+  https://github.com/CrealityOfficial/K2_Series_Klipper
+- **QIDITECH / Qidi community** — Q1 Pro and Plus 4 official Klipper configs,
+  X-Plus 3/X-Max 3 source repositories and community configs. Qidi repos are
+  GPL-3.0/AGPL-3.0 per metadata; no files copied.
+  https://github.com/QIDITECH/QIDI_Q1_Pro
+  https://github.com/QIDITECH/QIDI_PLUS4
+  https://github.com/QIDITECH/QIDI_PLUS3
+  https://github.com/QIDITECH/QIDI_MAX3
+  https://github.com/qidi-community/config-xplus3
+  https://github.com/3dwork-io/3dwork-klipper-qidi
+- **FlashForge / community mods** — FlashForge AD5M Series Klipper source
+  (GPL-3.0), xblax KlipperMod and ghzserg ZMod (Apache-2.0). No files copied.
+  https://github.com/FlashForge/AD5M_Series_Klipper
+  https://github.com/xblax/flashforge_ad5m_klipper_mod
+  https://github.com/ghzserg/zmod
+- **OpenCentauri** — COSMOS community Klipper/Kalico firmware for the Elegoo
+  Centauri Carbon, GPL-3.0, flashed over USB on the stock mainboard. Read the
+  resource warnings and keep recovery. No files copied.
+  https://github.com/OpenCentauri/cosmos
+  https://docs.opencentauri.cc/klipper-conversion/cosmos/cosmos
+- **ChazLayyd / BLKC** — Bambu Lab Klipper Conversion, a beta open-hardware
+  electronics replacement for Bambu Lab X1/P1 running Kalico/Klipper. X1Plus is
+  not Klipper. AMS reuse needs OpenAMS. No files copied.
+  https://github.com/ChazLayyd/Bambu-Lab-Klipper-Conversion
+  https://openams.si-forge.com/
+- **Prusa / community Klipper ports** — Prusa CORE One community Klipper port
+  (coreone-firmware, GPL-3.0; experimental, not affiliated with Prusa) and
+  KlipperXL (GPL-3.0) for Prusa XL. Prusa firmware is GPL-3.0; CORE One CAD uses
+  the Prusa Open Community License, not an OSI open-source licence. No Prusa or
+  community files copied.
+  https://github.com/packerlschupfer/coreone-firmware
+  https://github.com/racoutlaw/KlipperXL
+- **Snapmaker U1** — vendor Klipper/Moonraker/Fluidd source (GPL-3.0), some
+  modules closed; stock firmware offers Root access/SSH and community PAXX
+  Extended Firmware. The stock 4-tool SnapSwap toolchanger is not YUDX. No files
+  copied. https://github.com/Snapmaker/u1-klipper
+- **Anycubic / Rinkhals** — Anycubic Klipper-go (GPL-3.0) and Rinkhals (MIT)
+  custom firmware for Kobra series. GoKlipper is not vanilla Klipper and is not
+  supported for this package's config tooling. No files copied.
+  https://github.com/ANYCUBIC-3D/Klipper-go
+  https://github.com/rinkhals-community/Rinkhals
+  https://github.com/Kobra-S1/klipper-kobra-s1
+- **RH3D / E3NG** — Ender 3 NG v1.2 CoreXY conversion for Ender 3/Pro/V2,
+  CC-BY-NC-SA 4.0 (link only, no files copied). Profile uses the RH3D published
+  235 x 235 x 245 mm build volume. https://github.com/RH3D/E3NG
+  https://rh3d.xyz/e3ng
+- **Ender 5 CoreXY conversions** — Mercury One.1 (already credited above),
+  Capybara conversion for Ender 5 Plus and the Ender 5 S1 conversion; link only,
+  no files copied. Stock Ender 5 is Cartesian and not a direct fit.
+  https://www.printables.com/model/1737476-creality-ender-5-plus-corexy-capybara-conversion
+  https://www.printables.com/model/979226-corexy-conversion-for-ender-5-s1-printer
+- **Klipper mainline configs** — Tronxy X5SA/X5SA Pro and Two Trees Sapphire Pro
+  configs are in Klipper3d/klipper (GPL-3.0) and were read for shape facts only.
+  No files copied.
+  https://github.com/Klipper3d/klipper/blob/master/config/printer-tronxy-x5sa-v6-2019.cfg
+  https://github.com/Klipper3d/klipper/blob/master/config/printer-twotrees-sapphire-pro-sp-3-2020.cfg
 
 ### Calibration tools and probes
 

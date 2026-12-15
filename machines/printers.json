@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "Open-source CoreXY and Monolith gantry families that can be considered for a YUDX conversion. Families are listed alphabetically; no brand is the default. A profile fills machine shape only: kinematics, XY drive, dock style and travel. Wiring, mainboard, IDs, dock origin/direction/pitch, offsets and wipes are still set by the builder. Entries marked 'link only' record public shape facts and link upstream; no files from those projects are copied. fit_status, where present, is the user's mechanical-fit report from 2026-12-15; it is not physical validation by this repository. Verify carriage, toolhead and dock-row clearance on your own machine before building.",
+  "note": "Open-source and closed-source CoreXY and Monolith gantry families that can be considered for a YUDX conversion. Families are listed alphabetically; no brand is the default. A profile fills machine shape only: kinematics, XY drive, dock style and travel. Wiring, mainboard, IDs, dock origin/direction/pitch, offsets and wipes are still set by the builder. Entries marked 'link only' record public shape facts and link upstream; no files from those projects are copied. fit_status, where present, is the user's mechanical-fit report from 2026-12-15; it is not physical validation by this repository. For closed-source families, openness and klipper_route record how standard Klipper is reached; a profile applies only after that conversion, not on stock vendor firmware. Verify carriage, toolhead and dock-row clearance on your own machine before building.",
   "families": [
     {
       "id": "annex-denali",
@@ -17,6 +17,42 @@
       "profiles": [
         {"key": "denali-250", "label": "Annex Denali 250", "travel_x": 250.0, "travel_y": 250.0},
         {"key": "denali-350", "label": "Annex Denali 350", "travel_x": 350.0, "travel_y": 350.0}
+      ]
+    },
+    {
+      "id": "anycubic-kobra-s1",
+      "name": "Anycubic Kobra S1",
+      "repo": "https://github.com/rinkhals-community/Rinkhals",
+      "license": "Proprietary hardware; Anycubic Klipper-go (GPL-3.0) and Rinkhals (MIT); no files copied",
+      "provenance": "closed-source; public docs and Rinkhals config read; no files copied",
+      "openness": "Closed-source; GoKlipper fork (Rinkhals)",
+      "klipper_route": "Rinkhals adds SSH and Mainsail/Fluidd to stock GoKlipper; it is not vanilla Klipper. A standard Klipper mainboard swap or a full port is needed before this package's config tooling can be trusted.",
+      "fit_status": "Not ready on stock GoKlipper; board swap or Klipper port needed",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Anycubic product and wiki specs and Rinkhals docs: Kobra S1 is a 250 x 250 x 250 mm enclosed CoreXY with a fixed gantry, moving bed and three Z leadscrews; stock firmware is Anycubic GoKlipper (Klipper-derived, not vanilla Klipper).",
+      "notes": "Candidate only. Stock GoKlipper does not support the same configuration changes as vanilla Klipper; plan a mainboard swap or a full port, then verify travel and dock mounting. Kobra 3 and Kobra 3 Max are bed-slingers (Cartesian), not CoreXY, so they are not direct fits. No Anycubic or Rinkhals files copied.",
+      "profiles": [
+        {"key": "kobra-s1-250", "label": "Anycubic Kobra S1 250", "travel_x": 250.0, "travel_y": 250.0}
+      ]
+    },
+    {
+      "id": "bambu-lab-x1-p1",
+      "name": "Bambu Lab X1 / P1",
+      "repo": "https://github.com/ChazLayyd/Bambu-Lab-Klipper-Conversion",
+      "license": "Proprietary Bambu firmware and hardware; BLKC community Klipper conversion (link only; no files copied)",
+      "provenance": "closed-source; public BLKC docs read; no files copied",
+      "openness": "Closed-source; no stock Klipper path",
+      "klipper_route": "Replace the mainboard and toolhead electronics with the BLKC beta open-hardware set (Kalico/Klipper); X1Plus is only an overlay and is not Klipper. Major electronics rework; two P1K builds reported.",
+      "fit_status": "Not ready; electronics replacement only (beta)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Bambu Lab specs and the BLKC conversion README: X1 Carbon, P1S and P1P are 256 x 256 x 256 mm CoreXY printers with a fixed gantry and moving bed; stock firmware is proprietary and not Klipper.",
+      "notes": "BLKC is beta and requires replacing the electronics (PCB-only or destructive path); no Klipper config exists for the stock board. Reuse the motion system, bed and motors only after the new board runs; check carbon-rod carriage mounting, dock clearance and belt path. AMS reuse needs OpenAMS. No Bambu or BLKC files copied.",
+      "profiles": [
+        {"key": "bambu-x1-p1-256", "label": "Bambu Lab X1C / P1S / P1P 256", "travel_x": 256.0, "travel_y": 256.0}
       ]
     },
     {
@@ -80,6 +116,100 @@
       "notes": "v1.2 is the current release; the beta is superseded. Community S4 and S5 remixes are reported at about 400 mm and 500 mm and are unproven, with no published shape presets. The listing uses a non-commercial licence and no config files are copied; this package does not include the RH3D config. Measure your build before saving dock positions.",
       "profiles": [
         {"key": "cr10ng-305", "label": "CR-10 NG v1.2", "travel_x": 305.0, "travel_y": 310.0}
+      ]
+    },
+    {
+      "id": "creality-k1",
+      "name": "Creality K1 Series",
+      "repo": "https://github.com/CrealityOfficial/K1_Series_Klipper",
+      "license": "Proprietary hardware and Creality OS; official Klipper fork GPL-3.0; no files copied",
+      "provenance": "closed-source; official public configs read for shape; no files copied",
+      "openness": "Closed-source; vendor Klipper (root/SSH)",
+      "klipper_route": "Stock Creality OS is Klipper-based. Enable root/SSH (Settings > Root Account Information on supported firmware), back up stock config and firmware, then install/convert with your own Klipper setup; no mainboard swap. Newer board or firmware revisions may block root; some vendor modules lack source.",
+      "fit_status": "Candidate; no YUDX build reported (closed-source adaptation)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "CrealityOfficial/K1_Series_Klipper official configs: K1 position_max 229 x 226 mm, K1C 229 x 227 mm, K1 Max 306.5 x 306 mm, all CoreXY with a fixed gantry and Z-moving bed (three leadscrews, one Z motor on K1/K1C); nominal builds 220 x 220 x 250 and 300 x 300 x 300 mm.",
+      "notes": "Profiles use the official config travel (K1 229 x 226, K1C 229 x 227, K1 Max 306.5 x 306). K1 and K1C travel is about 220 mm, so eight 40 mm docks will not fit; use fewer tools. K1 and K1C have one Z motor and three leadscrews; verify the Z drive matches your build. K1 SE uses the K1 family firmware; confirm its board revision. Creality OS includes vendor modules; plan to strip them from a copy and keep stock recovery. No Creality files copied.",
+      "profiles": [
+        {"key": "k1-220", "label": "Creality K1 220", "travel_x": 229.0, "travel_y": 226.0},
+        {"key": "k1c-220", "label": "Creality K1C 220", "travel_x": 229.0, "travel_y": 227.0},
+        {"key": "k1-max-300", "label": "Creality K1 Max 300", "travel_x": 306.5, "travel_y": 306.0}
+      ]
+    },
+    {
+      "id": "creality-k2",
+      "name": "Creality K2 Series",
+      "repo": "https://github.com/CrealityOfficial/K2_Series_Klipper",
+      "license": "Proprietary hardware and Creality OS; official Klipper fork GPL-3.0; no files copied",
+      "provenance": "closed-source; official public configs and docs read for shape; no files copied",
+      "openness": "Closed-source; vendor Klipper (root/SSH)",
+      "klipper_route": "Stock Creality OS is Klipper-based with Moonraker/Fluidd. Root/SSH helper scripts exist; back up the stock image, then use your own Klipper config. K2 Plus uses a different SoC and board family (T113) from K1; newer firmware may restrict root; some vendor extensions lack source.",
+      "fit_status": "Candidate; no YUDX build reported (closed-source adaptation)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Creality K2 product pages and CrealityOfficial/K2_Series_Klipper configs: CoreXY with fixed gantry and Z-moving bed; K2 260 mm cube, K2 Pro 300 mm cube, K2 Plus 350 mm cube (K2 Plus config header 350 x 350 x 350). Z layout varies by model; K2 Plus uses two Z motors.",
+      "notes": "Profiles use nominal build sizes (260, 300, 350 mm) because the stock configs contain extra Y travel for the nozzle/cut system; check the stock position_max and usable travel. K2 SE uses K1-family MIPS firmware and has a 220 x 215 x 245 mm class build; verify before using a K1 preset. K2, K2 Pro and K2 Plus need your own dock mounts and a stock config backup; some vendor modules are closed. No Creality files copied.",
+      "profiles": [
+        {"key": "k2-260", "label": "Creality K2 260", "travel_x": 260.0, "travel_y": 260.0},
+        {"key": "k2-pro-300", "label": "Creality K2 Pro 300", "travel_x": 300.0, "travel_y": 300.0},
+        {"key": "k2-plus-350", "label": "Creality K2 Plus 350", "travel_x": 350.0, "travel_y": 350.0}
+      ]
+    },
+    {
+      "id": "elegoo-centauri-carbon",
+      "name": "Elegoo Centauri Carbon",
+      "repo": "https://github.com/OpenCentauri/cosmos",
+      "license": "Proprietary hardware; OpenCentauri COSMOS GPL-3.0; no files copied",
+      "provenance": "closed-source; public COSMOS docs read for shape; no files copied",
+      "openness": "Closed-source; community Klipper/Kalico firmware (COSMOS)",
+      "klipper_route": "Stock Elegoo OS has no SSH/Klipper/Moonraker path. Flash OpenCentauri COSMOS (Klipper/Kalico) over USB on the stock mainboard; mainboard resources are very limited, so avoid extra plugins.",
+      "fit_status": "Candidate; no YUDX build reported (closed-source adaptation)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Elegoo Centauri Carbon specs and OpenCentauri COSMOS docs: enclosed CoreXY, fixed gantry, moving bed, 256 x 256 x 256 mm build volume; COSMOS runs Klipper/Kalico on the stock mainboard.",
+      "notes": "Nominal 256 mm profile; verify travel and bed mesh limits in COSMOS. Read the COSMOS resource warning before adding plugins or extra features. Stock Elegoo OS has no SSH or Klipper path; follow COSMOS install and recovery. No Elegoo or COSMOS files copied.",
+      "profiles": [
+        {"key": "centauri-carbon-256", "label": "Elegoo Centauri Carbon 256", "travel_x": 256.0, "travel_y": 256.0}
+      ]
+    },
+    {
+      "id": "ender3-ng",
+      "name": "Ender 3 NG",
+      "repo": "https://github.com/RH3D/E3NG",
+      "license": "CC-BY-NC-SA 4.0 (link only; no files copied)",
+      "provenance": "open-source conversion design; public specs read; no files copied",
+      "openness": "Open-source conversion for closed-source Ender 3 / Pro / V2",
+      "klipper_route": "Rebuild the Ender 3 as the E3NG CoreXY platform; follow the RH3D configurator, BOM and firmware folder (Klipper) and flash the stock board or a replacement board.",
+      "fit_status": "Candidate; no YUDX build reported (open conversion)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "RH3D E3NG specs (rh3d.xyz and RH3D/E3NG): CoreXY conversion for Ender 3 / Pro / V2, build volume 235 x 235 x 245 mm, three Z leadscrews and three linear rods moving the bed, fixed gantry; CC-BY-NC-SA 4.0.",
+      "notes": "The E3NG is a conversion of a closed-source bed-slinger, not a stock-printer profile. Reuses up to 78 percent of original parts per RH3D; check the configurator for extrusion lengths and your board. The user's CR-10 NG v1.2 is a related remix. Link only; no files copied.",
+      "profiles": [
+        {"key": "ender3-ng-235", "label": "Ender 3 NG 235", "travel_x": 235.0, "travel_y": 235.0}
+      ]
+    },
+    {
+      "id": "flashforge-ad5m",
+      "name": "FlashForge Adventurer 5M",
+      "repo": "https://github.com/FlashForge/AD5M_Series_Klipper",
+      "license": "Proprietary hardware; FlashForge Klipper source GPL-3.0; no files copied",
+      "provenance": "closed-source; public product docs and community mod docs read; no files copied",
+      "openness": "Closed-source; vendor Klipper-based FlashOS (community Klipper mod)",
+      "klipper_route": "Stock FlashOS is Klipper-based but locked. Use KlipperMod (xblax) or ZMod (ghzserg) to add Moonraker/Fluidd and SSH without a mainboard swap; back up the stock firmware and keep recovery. AD5M and 5M Pro share a 220 mm cube platform; AD5X uses similar community mods but needs its own travel check.",
+      "fit_status": "Candidate; no YUDX build reported (closed-source adaptation)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "FlashForge product/wiki pages and KlipperMod/ZMod docs: Adventurer 5M and 5M Pro are CoreXY printers with fixed gantry and moving bed, 220 x 220 x 220 mm build volume; stock FlashOS is Klipper-based but closed; FlashForge published AD5M Klipper source GPL-3.0.",
+      "notes": "Profile uses nominal 220 x 220 mm; eight 40 mm docks exceed the travel (280 mm row), so plan fewer tools or a different dock layout. Enclosure and stock toolhead limit carriage clearance; check dock depth inside the chamber. AD5X needs its own config check. No FlashForge files copied.",
+      "profiles": [
+        {"key": "ad5m-220", "label": "FlashForge Adventurer 5M / 5M Pro 220", "travel_x": 220.0, "travel_y": 220.0}
       ]
     },
     {
@@ -220,6 +350,63 @@
       ]
     },
     {
+      "id": "prusa-core-one",
+      "name": "Prusa CORE One",
+      "repo": "https://github.com/packerlschupfer/coreone-firmware",
+      "license": "Firmware GPL-3.0; hardware CAD under Prusa Open Community License (not OSI open); community Klipper port linked only; no files copied",
+      "provenance": "partly open; public project docs read; no files copied",
+      "openness": "Partly open; community Klipper port on stock xBuddy",
+      "klipper_route": "Community coreone-firmware runs Klipper on the stock xBuddy/xBuddy-extension without hardware changes; coreone-host supplies the host config. Experimental single-machine port; custom firmware may require breaking a board appendix and can void warranty; keep the Prusa bootloader and recovery.",
+      "fit_status": "Candidate; no YUDX build reported (community port)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Prusa CORE One specs and coreone-firmware README: CoreXY with fixed gantry and moving bed, 250 x 220 x 270 mm build volume; community Klipper port runs on stock STM32F427 xBuddy and STM32H503 extension.",
+      "notes": "Profile uses nominal 250 x 220 mm; eight 40 mm docks need 280 mm, so use fewer tools. The port is experimental and not affiliated with Prusa; the stock Nextruder/loadcell toolhead is replaced by YUDX, so check whether the port still needs loadcell or display modules. Core One+ shares the port; verify board revision. No Prusa or community files copied.",
+      "profiles": [
+        {"key": "core-one-250", "label": "Prusa CORE One 250", "travel_x": 250.0, "travel_y": 220.0}
+      ]
+    },
+    {
+      "id": "prusa-xl",
+      "name": "Prusa XL",
+      "repo": "https://github.com/racoutlaw/KlipperXL",
+      "license": "Proprietary hardware (partly open); firmware GPL-3.0; community KlipperXL GPL-3.0; no files copied",
+      "provenance": "partly open; public KlipperXL docs read; no files copied",
+      "openness": "Partly open; community Klipper port on stock XLBuddy",
+      "klipper_route": "KlipperXL runs Klipper on the stock XLBuddy and keeps Dwarf toolheads via MODBUS; no mainboard swap. It is a community port; confirm docking/toolhead support before planning YUDX.",
+      "fit_status": "Not ready for YUDX; existing 5-tool toolchanger needs major rework",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Prusa XL specs and KlipperXL README: CoreXY with fixed gantry and rising bed, 360 x 360 x 360 mm build volume; stock printer has 5 independent Dwarf toolheads on a toolchanger; KlipperXL is a community Klipper port.",
+      "notes": "Profile is shape only, for a build after removing the stock toolchanger and mounting YUDX carriage/docks; the stock Dwarf toolchanger is not YUDX. Major mechanical and firmware rework; 360 mm travel fits eight docks at 40 mm pitch. No Prusa or KlipperXL files copied.",
+      "profiles": [
+        {"key": "prusa-xl-360", "label": "Prusa XL 360", "travel_x": 360.0, "travel_y": 360.0}
+      ]
+    },
+    {
+      "id": "qidi",
+      "name": "Qidi Tech Klipper Series",
+      "repo": "https://github.com/QIDITECH/QIDI_Q1_Pro",
+      "license": "Proprietary hardware; vendor Klipper source published (GPL/AGPL); no files copied",
+      "provenance": "closed-source; official product specs and public Klipper files read; no files copied",
+      "openness": "Closed-source; vendor Klipper (SSH)",
+      "klipper_route": "Stock firmware is Klipper; SSH login (mks/makerbase) gives access without a mainboard swap. Back up stock config and firmware; remove vendor modules in a copy and use your own config. Plus 4 root password is not public but the mks account is sufficient; newer Qidi models (Q2, Max 4, Plus 5) use similar vendor Klipper and need their own travel checks.",
+      "fit_status": "Candidate; no YUDX build reported (closed-source adaptation)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Qidi product specs and QIDITECH Klipper configs: CoreXY fixed gantry with Z-moving bed; Q1 Pro 245 x 245 x 240 mm, X-Plus 3 280 x 280 x 270 mm, X-Max 3 325 x 325 x 315 mm, Plus 4 305 x 305 x 280 mm. Q1 Pro and Plus 4 configs use z_tilt; stock position_max includes extra travel in Y.",
+      "notes": "Profiles use nominal build sizes; verify stock position_max and usable travel (Q1 Pro config shows 246 x 258; Plus 4 shows 307 x 325). Eight 40 mm docks need 280 mm, so Q1 Pro 245 mm and X-Plus 3 280 mm need fewer tools or a check of exact travel. Qidi Klipper repos are GPL-3.0/AGPL-3.0 per metadata; no files copied.",
+      "profiles": [
+        {"key": "qidi-q1-pro-245", "label": "Qidi Q1 Pro 245", "travel_x": 245.0, "travel_y": 245.0},
+        {"key": "qidi-x-plus-3-280", "label": "Qidi X-Plus 3 280", "travel_x": 280.0, "travel_y": 280.0},
+        {"key": "qidi-x-max-3-325", "label": "Qidi X-Max 3 325", "travel_x": 325.0, "travel_y": 325.0},
+        {"key": "qidi-plus-4-305", "label": "Qidi Plus 4 305", "travel_x": 305.0, "travel_y": 305.0}
+      ]
+    },
+    {
       "id": "railcore2",
       "name": "RailCore II 300ZL",
       "repo": "https://github.com/railcore/configs",
@@ -319,6 +506,24 @@
       "profiles": []
     },
     {
+      "id": "snapmaker-u1",
+      "name": "Snapmaker U1",
+      "repo": "https://github.com/Snapmaker/u1-klipper",
+      "license": "Proprietary hardware; vendor Klipper mods GPL-3.0; some modules closed; no files copied",
+      "provenance": "partly open; public Snapmaker docs and Klipper repo read; no files copied",
+      "openness": "Partly open; vendor Klipper (root/SSH)",
+      "klipper_route": "Stock firmware is Klipper/Moonraker/Fluidd; enable Root access in Settings (firmware 1.2+) to get SSH, or use PAXX Extended Firmware. Vendor multi-toolhead modules are closed; no mainboard swap.",
+      "fit_status": "Not ready for YUDX; existing 4-tool SnapSwap toolchanger needs major rework",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Snapmaker U1 wiki and u1-klipper repo: CoreXY with fixed gantry and moving bed, 270 x 270 x 270 mm build volume; stock 4-tool SnapSwap toolchanger; stock firmware built on Klipper/Moonraker/Fluidd with root/SSH access.",
+      "notes": "Profile is shape only, for a build after removing the stock SnapSwap toolchanger and fitting YUDX carriage/docks. At 270 mm travel, eight 40 mm docks (280 mm row) do not fit; use seven tools or a custom dock row. Major mechanical rework; no Snapmaker files copied.",
+      "profiles": [
+        {"key": "snapmaker-u1-270", "label": "Snapmaker U1 270", "travel_x": 270.0, "travel_y": 270.0}
+      ]
+    },
+    {
       "id": "solidcore",
       "name": "SolidCore CoreXY",
       "repo": "https://github.com/ShaneHooper/SolidCore-CoreXY",
@@ -365,6 +570,42 @@
       "notes": "Flying gantry; the official repo has no licence file, so this entry records public shape facts and links upstream with no files copied. The profile uses the 500 mm nominal build size; check the official config 502/505 mm travel limits and the factory carriage board before conversion.",
       "profiles": [
         {"key": "sv08-max-500", "label": "Sovol SV08 Max 500", "travel_x": 500.0, "travel_y": 500.0}
+      ]
+    },
+    {
+      "id": "tronxy-x5sa",
+      "name": "Tronxy X5SA",
+      "repo": "https://github.com/Klipper3d/klipper/blob/master/config/printer-tronxy-x5sa-v6-2019.cfg",
+      "license": "Proprietary hardware (vendor Marlin firmware); mainline Klipper configs GPL-3.0; no files copied",
+      "provenance": "vendor firmware; mainline Klipper config read for shape; no files copied",
+      "openness": "Vendor firmware; mainline Klipper reflash",
+      "klipper_route": "Flash mainline Klipper to the stock Chitu CXY-V6 board through its bootloader (SD update.cbd); the stock touchscreen will not work. X5SA and X5SA Pro use the same mainline config; X5SA-500 is larger and needs its own config check.",
+      "fit_status": "Candidate; no YUDX build reported (mainline Klipper reflash)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Klipper mainline configs printer-tronxy-x5sa-v6-2019.cfg and printer-tronxy-x5sa-pro-2020.cfg: CoreXY, fixed gantry, moving bed, position_max 350 x 330 mm (X includes bed-mesh margin), Z 400 mm; product build volume 330 x 330 x 400 mm.",
+      "notes": "Profile uses nominal 330 x 330 mm; the mainline config lists X position_max 350 for bed mesh and Y 330, so confirm usable travel. X5SA-500 (500 x 500 x 600 mm) exists; check for a matching config before using a preset, or use generic flags. No Tronxy files copied.",
+      "profiles": [
+        {"key": "x5sa-330", "label": "Tronxy X5SA 330", "travel_x": 330.0, "travel_y": 330.0}
+      ]
+    },
+    {
+      "id": "two-trees-sapphire-pro",
+      "name": "Two Trees Sapphire Pro",
+      "repo": "https://github.com/Klipper3d/klipper/blob/master/config/printer-twotrees-sapphire-pro-sp-3-2020.cfg",
+      "license": "Proprietary hardware (vendor Marlin firmware); mainline Klipper config GPL-3.0; no files copied",
+      "provenance": "vendor firmware; mainline Klipper config read for shape; no files copied",
+      "openness": "Vendor firmware; mainline Klipper reflash",
+      "klipper_route": "Flash mainline Klipper to the stock MKS Robin Nano over SD; stock display is not supported. Community docs cover the SP-3 board revision; check your board before flashing.",
+      "fit_status": "Candidate; no YUDX build reported (mainline Klipper reflash)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Klipper mainline config printer-twotrees-sapphire-pro-sp-3-2020.cfg: CoreXY, fixed gantry, moving bed, position_max 230 x 230 mm, Z 230 mm; product build volume 235 x 235 x 235 mm.",
+      "notes": "Profile travel is 230 x 230 mm from the mainline config; eight 40 mm docks need 280 mm, so use fewer tools. Verify board revision (SP-3) and PSU/endstop wiring. No Two Trees files copied.",
+      "profiles": [
+        {"key": "sapphire-pro-235", "label": "Two Trees Sapphire Pro 235", "travel_x": 230.0, "travel_y": 230.0}
       ]
     },
     {
