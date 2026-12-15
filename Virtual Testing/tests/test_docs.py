@@ -228,7 +228,8 @@ class TheRelatedProjectsAreCredited(unittest.TestCase):
         for repo in ("viesturz/klipper-toolchanger",
                      "PrintStructor/klipper-toolchanger-extended",
                      "jwellman80/klipper-toolchanger-easy",
-                     "Contomo/klipper-toolchanger-hard", "TypQxQ/KTC"):
+                     "Contomo/klipper-toolchanger-hard", "TypQxQ/KTC",
+                     "VoronDesign/Voron-2", "VoronDesign/Voron-Trident"):
             self.assertIn(repo, page, "references.md lost " + repo)
         for phrase in ("UNLOAD_ALL", "TOGGLE_FILAMENT_SENSORS",
                        "CALIBRATE_TOOL_OFFSETS", "CALIBRATE_ALL_OFFSETS",

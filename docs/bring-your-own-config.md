@@ -1,8 +1,14 @@
 # Add Your Printer Config to the YUDX Changer
 
-The YUDX tool-changer config is **printer-agnostic** — it does not come with any
-prebuilt printer configurations. You must add your own printer's configuration
-so the converter knows what hardware you have and what to replace.
+The YUDX tool-changer config is **printer-agnostic** — it ships no printer
+configurations of its own. You must add your own printer's configuration so the
+converter knows what hardware you have and what to replace. For a new **Voron
+2.4** or **Voron Trident**, a copy of the official VoronDesign Klipper config
+for your mainboard and size can be that donor: download it from the links in
+[Premade printer configs](references.md#premade-printer-configs), uncomment the
+250/300/350 blocks, set your board serial, and follow this page. The official
+configs are GPL-3.0. Then let `--profile voron24-350` or `--profile trident-300`
+set the shape in `configure.py`.
 
 The converter writes a **converted copy**. It never rewrites the running
 printer's files. Your original files stay unchanged.
@@ -290,7 +296,9 @@ height, nozzle offsets, wiper points and park coordinates. Those are steps 8 and
 **The changer's own pins are filled for you, from two sources.** The pins your old
 toolhead used come from the sections the changer replaces, and the sheet lists
 them under **Filled for you**. `--mainboard <your board>` fills the rest from
-`machines/boards.json`; `--list-mainboards` prints every key, the pins it fills
+`machines/boards.json`; with a Fly Tool-Lite on the carriage (build B) its seven
+pins are filled from the built-in Tool-Lite table automatically.
+`--list-mainboards` prints every key, the pins it fills
 and the file they came from, and a board with no verified pins fills nothing and
 says so. An explicit `--pin` beats both, and with a board table and a converted
 config the two reach *No placeholders left* with nothing typed but the two board

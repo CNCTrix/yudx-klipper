@@ -442,12 +442,13 @@ probe_points: 100, 100, 20
 
    ```bash
    python configure.py --out ~/yudx-install --heater-board micro4 \
-       --toolhead-board tool-lite --mainboard <your board> \
-       --toolhead <the Tool-Lite UUID>
+       --toolhead-board tool-lite --toolhead <the Tool-Lite UUID>
    ```
 
-   With nothing on the carriage, pass `--toolhead-board none` instead and leave
-   `--toolhead` out.
+   Build B fills the Tool-Lite pins automatically. With nothing on the carriage,
+   pass `--toolhead-board none` instead and leave `--toolhead` out; add
+   `--mainboard <your board>` (for example `btt_octopus` or `spider_v2_2`) to
+   fill the seven mainboard pins from the table.
 
    The two `.example` files here are what that copy contains; the table below has
    the per-tool pins for a hand edit.

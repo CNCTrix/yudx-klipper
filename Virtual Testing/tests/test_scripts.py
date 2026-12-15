@@ -374,6 +374,82 @@ class ConfigureTests(unittest.TestCase):
         self.assertFalse(hasattr(configure, "MACHINES"))
         self.assertFalse(hasattr(configure, "PREBUILT"))
 
+    def test_profiles_fill_the_voron_shape(self):
+        for profile, label, mount, style in (
+                ("voron24-350", "Voron 2.4 350", "flying_gantry", "gantry"),
+                ("trident-300", "Voron Trident 300", "fixed_gantry", "fixed")):
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / profile
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    code = configure.main([
+                        "--out", str(out), "--profile", profile,
+                        "--build", "b", "--hydra", HYDRA_ID,
+                        "--toolhead", TOOLHEAD_ID])
+                sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+                config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            self.assertEqual(code, 0)
+            self.assertIn("profile: {}".format(profile), sheet)
+            self.assertIn("printer: " + label, sheet)
+            self.assertIn("dock mount: " + mount, sheet)
+            self.assertIn("dock style: " + style, sheet)
+            self.assertIn("XY drive: AB (2 motors)", sheet)
+            self.assertIn("build area: {} x {} mm".format(
+                profile[-3:], profile[-3:]), sheet)
+            self.assertIn("variable_dock_mount:              '{}'".format(mount),
+                          config)
+
+    def test_a_profile_is_a_default_and_explicit_flags_win(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "mine"
+            configure.main(["--out", str(out), "--profile", "voron24-350",
+                            "--kinematics", "monolith", "--xy-drive", "awd",
+                            "--size", "300x300", "--printer", "my frame",
+                            "--build", "b", "--hydra", HYDRA_ID,
+                            "--toolhead", TOOLHEAD_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("printer: my frame", sheet)
+        self.assertIn("profile: voron24-350", sheet)
+        self.assertIn("kinematics: monolith", sheet)
+        self.assertIn("XY drive: AWD (4 motors)", sheet)
+        self.assertIn("build area: 300 x 300 mm", sheet)
+        self.assertIn("dock mount: flying_gantry", sheet)
+
+    def test_an_unknown_profile_is_refused(self):
+        with self.assertRaises(SystemExit) as caught:
+            configure.main(["--out", "x", "--profile", "voron24-400"])
+        self.assertNotEqual(caught.exception.code, 0)
+
+    def test_dock_direction_flag_sets_the_config(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "direction"
+            configure.main(["--out", str(out), "--build", "b",
+                            "--hydra", HYDRA_ID, "--toolhead", TOOLHEAD_ID,
+                            "--dock-direction", "x-"])
+            config = (out / "00_config.cfg").read_text(encoding="utf-8")
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("variable_dock_direction:          'X-'", config)
+        self.assertIn("dock direction: X-", sheet)
+
+    def test_build_b_fills_the_tool_lite_pins_without_a_mainboard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "b"
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                code = configure.main(["--out", str(out), "--build", "b",
+                                       "--hydra", HYDRA_ID,
+                                       "--toolhead", TOOLHEAD_ID])
+            printed = buffer.getvalue()
+            texts = "".join(path.read_text(encoding="utf-8")
+                            for path in out.glob("*.cfg"))
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertEqual(code, 0)
+        self.assertIn("filled from tool_lite", printed)
+        self.assertIn("No placeholders left", printed)
+        self.assertIn("toolhead:gpio24", texts)
+        self.assertIn("toolhead:gpio22", texts)
+        self.assertIn("PROBE_PIN=gpio22", sheet)
+
     def test_a_custom_build_records_its_drive_and_size(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "mine"
@@ -483,8 +559,7 @@ class ConfigureTests(unittest.TestCase):
             out = Path(tmp) / "build"
             configure.main(["--out", str(out), "--printer", "custom",
                             "--kinematics", "corexy", "--dock-style", "gantry",
-                            "--toolhead-board", "tool-lite", "--hydra", HYDRA_ID,
-                            "--toolhead", TOOLHEAD_ID])
+                            "--toolhead-board", "none", "--hydra", HYDRA_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("kinematics: corexy", sheet)
         self.assertIn("dock mount: flying_gantry", sheet)
@@ -740,7 +815,7 @@ class ConfigureTests(unittest.TestCase):
         self.assertEqual(fake.lines, [])
 
     def test_wizard_asks_and_applies_the_answers(self):
-        answers = ["monolith", "awd", "350x350", "fixed", "leave blank",
+        answers = ["custom", "monolith", "awd", "350x350", "fixed", "leave blank",
                    "b", "/dev/serial/by-id/usb-Hydra-if00", TOOLHEAD_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         with tempfile.TemporaryDirectory() as tmp:
@@ -775,8 +850,8 @@ class ConfigureTests(unittest.TestCase):
 
     def test_the_wizard_fills_the_pins_from_your_mainboard(self):
         """A shape from flags and a board with a table: the pins come free."""
-        answers = ["corexy", "ab", "350x350", "gantry", "btt_octopus", "a",
-                   HYDRA_ID]
+        answers = ["custom", "corexy", "ab", "350x350", "gantry",
+                   "btt_octopus", "a", HYDRA_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         buffer = io.StringIO()
         with tempfile.TemporaryDirectory() as tmp:
@@ -806,6 +881,43 @@ class ConfigureTests(unittest.TestCase):
             self.assertIn(letter, printed)
         for letter in "CD":
             self.assertNotIn(letter + "   toolhead", printed)
+
+    def test_the_wizard_profile_skips_the_shape_questions(self):
+        answers = ["voron24-350", "btt_octopus", "a", HYDRA_ID]
+        fake = _FakeStdin([answer + chr(10) for answer in answers])
+        buffer = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "profile"
+            real = sys.stdin
+            sys.stdin = fake
+            try:
+                with contextlib.redirect_stdout(buffer):
+                    code = configure.main(["--wizard", "--out", str(out)])
+            finally:
+                sys.stdin = real
+            texts = "".join(path.read_text(encoding="utf-8")
+                            for path in out.glob("*.cfg"))
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        printed = buffer.getvalue()
+        self.assertEqual(code, 0)
+        self.assertIn("printer: Voron 2.4 350", sheet)
+        self.assertIn("profile: voron24-350", sheet)
+        self.assertIn("dock mount: flying_gantry", sheet)
+        self.assertIn("build area: 350 x 350 mm", sheet)
+        self.assertIn("enable_pin: !PD4", texts)
+        self.assertIn("filled from btt_octopus", printed)
+        self.assertIn("No placeholders left", printed)
+        self.assertEqual(fake.lines, [])
+
+    def test_list_profiles_prints_the_voron_shapes(self):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            self.assertEqual(configure.main(["--list-profiles"]), 0)
+        printed = buffer.getvalue()
+        for profile in ("voron24-250", "voron24-300", "voron24-350",
+                        "trident-250", "trident-300", "trident-350"):
+            self.assertIn(profile, printed)
+        self.assertIn("VoronDesign", printed)
 
     def test_one_mcu_block_per_board(self):
         base = """[mcu Hydra]
@@ -1869,6 +1981,51 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("enable_pin: !PD4", texts)
         self.assertIn("pin: PA8", texts)
 
+    def test_the_manta_tables_fill_the_changer_pins(self):
+        cases = (
+            ("btt_manta_m8p_v1_1", "PD8", "PD10", "PE6", "PE0", "PC0"),
+            ("btt_manta_m8p_v2_0", "PC7", "PC6", "PF7", "PF9", "PF1"),
+        )
+        for board, step, uart, part, hotend, probe in cases:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / board
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    code = configure.main(["--out", str(out),
+                                           "--mainboard", board,
+                                           "--toolhead-board", "none",
+                                           "--hydra", HYDRA_ID])
+                printed = buffer.getvalue()
+                texts = "".join(item.read_text(encoding="utf-8")
+                                for item in out.glob("*.cfg"))
+            self.assertEqual(code, 0)
+            self.assertIn("filled from " + board, printed)
+            self.assertIn("No placeholders left", printed)
+            self.assertIn("step_pin: " + step, texts)
+            self.assertIn("uart_pin: " + uart, texts)
+            self.assertIn("pin: " + part, texts)
+            self.assertIn("pin: " + hotend, texts)
+            self.assertIn("pin: ^" + probe, texts)
+
+    def test_the_spider_table_fills_all_seven_pins(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "spider"
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                code = configure.main(["--out", str(out),
+                                       "--mainboard", "spider_v2_2",
+                                       "--toolhead-board", "none",
+                                       "--hydra", HYDRA_ID])
+            printed = buffer.getvalue()
+            texts = "".join(item.read_text(encoding="utf-8")
+                            for item in out.glob("*.cfg"))
+        self.assertEqual(code, 0)
+        self.assertIn("filled from spider_v2_2", printed)
+        self.assertIn("No placeholders left", printed)
+        for line in ("step_pin: PD5", "uart_pin: PD7", "pin: PA14",
+                     "pin: PA13", "pin: ^PA3"):
+            self.assertIn(line, texts)
+
     def test_any_mainboard_name_is_accepted(self):
         # A board this repo has no table for must not be an argparse error: the
         # changer asks for the same seven pins on every board.
@@ -1877,14 +2034,14 @@ class FromConfigTests(unittest.TestCase):
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
                 code = configure.main(["--out", str(out),
-                                       "--mainboard", "btt_manta_m8p",
+                                       "--mainboard", "btt_manta_m8p_v3_0",
                                        "--hydra", HYDRA_ID])
             printed = err.getvalue()
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertEqual(code, 2)
-        self.assertIn("no table for 'btt_manta_m8p'", printed)
+        self.assertIn("no table for 'btt_manta_m8p_v3_0'", printed)
         self.assertIn("mainboard table", sheet)
-        self.assertIn("btt_manta_m8p", sheet)
+        self.assertIn("btt_manta_m8p_v3_0", sheet)
 
     def test_a_board_name_is_matched_however_it_is_written(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -34,9 +34,10 @@ works with either one.
 The seven changer pins on that board are `gpio22` (probe), `gpio13` (part fan),
 `gpio14` (hotend fan) and `gpio24`, `gpio23`, `gpio29`, `gpio25` (E stepper). On
 direct wiring they are mainboard pins of your own board. On the command line the
-board is `tool-lite`, Mellow's own name: `--toolhead-board tool-lite`, and
-`--mainboard tool-lite` reads its pin table. The older spellings `can`, `flylite`
-and `fly-lite` still work.
+board is `tool-lite`, Mellow's own name: `--toolhead-board tool-lite` fills those
+seven pins from its built-in table automatically; `--mainboard tool-lite` names
+the table explicitly. The older spellings `can`, `flylite` and `fly-lite` still
+work.
 
 ## Your own heater boards
 

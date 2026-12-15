@@ -52,8 +52,6 @@ difference is stated below.
   https://github.com/heartland-eng/toolchainer
   Its YUDX preset is a four-tool RepRapFirmware example, not Klipper macros;
   it is listed as a comparison only.
-- **Mellow** — Fly Tool-Lite CAN toolhead board, the worked example here; it is
-  the board that fits the YUDX rear access. https://github.com/Mellow-3D
 - **Klipper3D / OpenNept4une** — firmware, config reference and G-code
   definitions. GPL-3.0. https://www.klipper3d.org/ and
   https://github.com/Klipper3d/klipper
@@ -68,6 +66,21 @@ difference is stated below.
 - Upstream YUDX forks such as `wmac001/YUDX-tool-changer-reverse` and
   `Eisbaeeer/YUDX-tool-changer` change hardware or mounts and share the upstream
   Klipper macros; no separate macro package was found.
+
+### Premade printer configs
+
+- **VoronDesign** — official GPL-3.0 Klipper configurations for the Voron 2.4
+  and Voron Trident, and the mainboard pin sources used here. The Manta M8P
+  v1.1/v2.0, Spider v2.2 and Octopus entries in `machines/boards.json` take
+  their E, fan and probe pins from these files; their pin tables are the
+  source for the `voron24-*` and `trident-*` profiles in `configure.py`.
+  https://github.com/VoronDesign/Voron-2
+  https://github.com/VoronDesign/Voron-Trident
+  The package does not copy these configs. A new Voron build may use a copy as
+  its donor through the conversion branch (see
+  [Add Your Printer Config](bring-your-own-config.md)).
+- **Mellow** — Fly Tool-Lite CAN toolhead board, the only carriage board this
+  package supports. https://github.com/Mellow-3D
 
 ### Calibration tools and probes
 

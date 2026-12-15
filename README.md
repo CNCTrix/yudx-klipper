@@ -366,6 +366,8 @@ installer is optional: the package also works by hand.
 | `--toolhead-board` | from `--build` | `none` or `tool-lite`: what sits on the carriage. `tool-lite` is the only CAN board |
 | `--hydra ID` | placeholder | the Hydra's `/dev/serial/by-id/` path |
 | `--toolhead ID` | placeholder | the Fly Tool-Lite's CAN UUID |
+| `--profile NAME` | none | shape preset for a Voron 2.4 or Trident size: `voron24-250/300/350`, `trident-250/300/350`; sets motion, AB drive, dock style and build area. Explicit flags win |
+| `--list-profiles` | off | print the profile presets and what each one fills, then exit |
 | `--kinematics` | `corexy` | `corexy` or `monolith` |
 | `--xy-drive` | `ab` | `ab` (two XY motors) or `awd` (four) |
 | `--size XxY` | unset | build area in mm; checks the dock row fits |
@@ -377,13 +379,14 @@ installer is optional: the package also works by hand.
 | `--dock-z MM` | unset | dock height for the row; ignored for `flying_gantry`, required for the two frame mounts |
 | `--pitch MM` | 40 | dock spacing along X |
 | `--pitch-y MM` | 0 | dock spacing along Y |
+| `--dock-direction DIR` | from the copy (`Y+`) | dock row direction from T0: `X+`, `X-`, `Y+` or `Y-`; sets `variable_dock_direction` |
 | `--tools N` | 8 | tools, from 1 up to the eight shipped tool files |
 | `--part-fans` | `1` | `1` for two blowers on one output, `2` for two outputs driven together |
-| `--mainboard NAME` | none | fills the seven changer pins from `machines/boards.json` when the table knows that board |
+| `--mainboard NAME` | none | direct wiring: fills the seven changer pins from `machines/boards.json` when the table knows that board. Build B fills the Tool-Lite pins automatically |
 | `--list-mainboards` | off | print the board pin tables and where they come from, then exit |
 | `--from-config PATH` | none | read the machine facts from a conversion `machine.json` |
 | `--folder NAME` | `toolchanger` | the folder the copy is installed in, and the name in the include line |
-| `--printer NAME` | `custom` | a label for the sheet only; it selects nothing |
+| `--printer NAME` | `custom`, or profile label | a label for the sheet only; it selects nothing |
 | `--pin NAME=VALUE` | none | fill one `__NAME__`; repeatable, and what you re-run with |
 | `--set NAME=VALUE` | none | change one shipped setting, such as `max_temp` |
 | `--list-builds` | off | print the two builds and what each one needs, then exit |

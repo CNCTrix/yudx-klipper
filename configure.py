@@ -94,6 +94,102 @@ DOCK_STYLES = {
 # flying-gantry machine rather than a machine class, so it is not a catalogue cell.
 DOCK_MOUNTS = ("flying_gantry", "fixed_gantry", "frame_front_top")
 
+# Shape presets for the two machines this package is a conversion for. A
+# profile fills motion, XY drive, dock style and build area only: mainboard,
+# wiring, IDs and dock positions are still stated by the builder.
+PROFILES = {
+    "voron24-250": {
+        "label": "Voron 2.4 250",
+        "kinematics": "corexy",
+        "xy_drive": "ab",
+        "dock_style": "gantry",
+        "travel_x": 250.0,
+        "travel_y": 250.0,
+        "source": "VoronDesign VORON2 official config: CoreXY, AB, flying gantry, 250 mm build area",
+    },
+    "voron24-300": {
+        "label": "Voron 2.4 300",
+        "kinematics": "corexy",
+        "xy_drive": "ab",
+        "dock_style": "gantry",
+        "travel_x": 300.0,
+        "travel_y": 300.0,
+        "source": "VoronDesign VORON2 official config: CoreXY, AB, flying gantry, 300 mm build area",
+    },
+    "voron24-350": {
+        "label": "Voron 2.4 350",
+        "kinematics": "corexy",
+        "xy_drive": "ab",
+        "dock_style": "gantry",
+        "travel_x": 350.0,
+        "travel_y": 350.0,
+        "source": "VoronDesign VORON2 official config: CoreXY, AB, flying gantry, 350 mm build area",
+    },
+    "trident-250": {
+        "label": "Voron Trident 250",
+        "kinematics": "corexy",
+        "xy_drive": "ab",
+        "dock_style": "fixed",
+        "travel_x": 250.0,
+        "travel_y": 250.0,
+        "source": "VoronDesign Voron Trident official config: CoreXY, AB, fixed gantry with moving bed, 250 mm build area",
+    },
+    "trident-300": {
+        "label": "Voron Trident 300",
+        "kinematics": "corexy",
+        "xy_drive": "ab",
+        "dock_style": "fixed",
+        "travel_x": 300.0,
+        "travel_y": 300.0,
+        "source": "VoronDesign Voron Trident official config: CoreXY, AB, fixed gantry with moving bed, 300 mm build area",
+    },
+    "trident-350": {
+        "label": "Voron Trident 350",
+        "kinematics": "corexy",
+        "xy_drive": "ab",
+        "dock_style": "fixed",
+        "travel_x": 350.0,
+        "travel_y": 350.0,
+        "source": "VoronDesign Voron Trident official config: CoreXY, AB, fixed gantry with moving bed, 350 mm build area",
+    },
+}
+
+
+def profile_label(args):
+    return (PROFILES.get(getattr(args, "profile", None)) or {}).get("label")
+
+
+def apply_profile(args, key):
+    """Fill missing shape fields from a profile; explicit flags and intake win."""
+    profile = PROFILES.get(key)
+    if profile is None:
+        return False
+    for field in ("kinematics", "xy_drive", "dock_style"):
+        if not getattr(args, field, None):
+            setattr(args, field, profile[field])
+    for axis in ("x", "y"):
+        field = "travel_" + axis
+        if not getattr(args, field, None):
+            setattr(args, field, profile[field])
+    return True
+
+
+def print_profiles():
+    print("Printer profiles in configure.py")
+    print("")
+    for key in sorted(PROFILES):
+        profile = PROFILES[key]
+        print("  {:<12} {}".format(key, profile["label"]))
+        print("    sets: kinematics={}, xy_drive={}, dock_style={} (mount {}), "
+              "build area {} x {} mm".format(
+                  profile["kinematics"], profile["xy_drive"],
+                  profile["dock_style"], DOCK_STYLES[profile["dock_style"]],
+                  profile["travel_x"], profile["travel_y"]))
+        print("    source: {}".format(profile["source"]))
+    print("")
+    print("A profile fills only the machine shape. Wiring, mainboard, IDs and "
+          "the dock row are still your choices; explicit flags win.")
+
 
 # Mainboard pin tables live in machines/boards.json: the changer's own pins are
 # the same on every machine with that board, so they should not be looked up by
@@ -128,6 +224,9 @@ def board_key(name):
         "flylite": "tool_lite",
         "tool_lite_can": "tool_lite",
         "toollite": "tool_lite",
+        "octopus": "btt_octopus",
+        "manta_m8p_v1_1": "btt_manta_m8p_v1_1",
+        "manta_m8p_v2_0": "btt_manta_m8p_v2_0",
     }.get(key, key)
 
 
@@ -161,7 +260,7 @@ def print_boards():
 
 def board_menu():
     """The boards with a pin table, one line each, for the wizard to print."""
-    return "\n".join("  {:<14} {}".format(key, board.get("label", ""))
+    return "\n".join("  {:<20} {}".format(key, board.get("label", ""))
                      for key, board in BOARDS.items())
 
 
@@ -390,6 +489,15 @@ def apply_config(text, args):
         count=1,
         flags=re.MULTILINE,
     )
+    direction = getattr(args, "dock_direction", None)
+    if direction:
+        text = re.sub(
+            r"^variable_dock_direction:\s*'[^']*'",
+            "variable_dock_direction:          '{}'".format(direction),
+            text,
+            count=1,
+            flags=re.MULTILINE,
+        )
     dock_z = getattr(args, "dock_z", None)
     if dock_z is not None and mount != "flying_gantry":
         text = re.sub(
@@ -1076,6 +1184,10 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("")
     add("Machine")
     add("  printer: {}".format(getattr(args, "machine_name", args.printer) or "custom"))
+    if getattr(args, "profile", None):
+        add("  profile: {}".format(args.profile))
+    if getattr(args, "dock_direction", None):
+        add("  dock direction: {}".format(args.dock_direction))
     add("  kinematics: {}   dock style: {}   dock mount: {}".format(
         args.kinematics or "corexy", style or "not set", args.dock_mount))
     add("  XY drive: {} ({} motors)   build area: {}".format(
@@ -1247,11 +1359,12 @@ def write_build_sheet(out, args, style, remaining, argv):
             add("    these are the pins the stock toolhead used; the sections that "
                 "used them are the ones the changer replaces")
         if args.from_board:
-            add("  from the {} pin table (machines/boards.json)".format(
-                args.mainboard))
+            table = args.mainboard or (
+                "tool_lite" if args.board == "tool-lite" else args.board)
+            add("  from the {} pin table (machines/boards.json)".format(table))
             for name, value in sorted(args.from_board.items()):
                 add("    {}={}".format(name, value))
-            add("    {}".format((BOARDS.get(args.mainboard) or {}).get("source", "")))
+            add("    {}".format((BOARDS.get(table) or {}).get("source", "")))
         add("")
     add("Fill these in before starting Klipper")
     if missing:
@@ -1350,31 +1463,54 @@ def run_wizard(args):
 
     print("YUDX build wizard - a few answers, then one folder.")
     print("")
-    args.machine_name = args.printer or "custom"
-    # No machine is stored in the repository, so the shape is asked here with the
-    # flags as the defaults. Enter keeps whatever the command line already said.
-    if not args.kinematics:
-        motion = ask("motion: corexy or monolith", "corexy").lower()
-        if motion not in KINEMATICS:
-            raise SystemExit("Motion must be corexy or monolith, got {!r}"
-                             .format(motion))
-        args.kinematics = motion
-    drive = ask("XY motors: ab (two) or awd (four)",
-                args.xy_drive or "ab").lower()
-    if drive not in XY_DRIVES:
-        raise SystemExit("XY motors must be ab or awd, got {!r}".format(drive))
-    args.xy_drive = drive
-    if not (args.travel_x and args.travel_y):
-        args.travel_x, args.travel_y = parse_size(
-            ask("build area XxY in mm", "350x350"))
-    style = ask("docks: gantry (ride the Z gantry) or fixed (moving Z bed)",
-                args.dock_style or "gantry")
-    if style not in DOCK_STYLES:
-        raise SystemExit("Dock style must be gantry or fixed, got {!r}"
-                         .format(style))
-    args.dock_style = style
+    print("Printer profiles (shape only; Enter for custom):")
+    for key in sorted(PROFILES):
+        print("  {:<12} {}".format(key, PROFILES[key]["label"]))
+    choice = ask("printer profile (or custom)",
+                 args.profile or "custom").lower()
+    if choice in ("", "custom", "none", "no"):
+        args.profile = None
+    elif choice in PROFILES:
+        args.profile = choice
+        apply_profile(args, choice)
+    else:
+        raise SystemExit("Profile must be one of {} or custom, got {!r}"
+                         .format(", ".join(sorted(PROFILES)), choice))
+    args.machine_name = args.printer or profile_label(args) or "custom"
+    # No complete machine is stored in the repository, so a custom shape is
+    # asked here with the flags as the defaults. A profile fills that shape;
+    # Enter keeps whatever the command line already said.
+    if not args.profile:
+        if not args.kinematics:
+            motion = ask("motion: corexy or monolith", "corexy").lower()
+            if motion not in KINEMATICS:
+                raise SystemExit("Motion must be corexy or monolith, got {!r}"
+                                 .format(motion))
+            args.kinematics = motion
+        drive = ask("XY motors: ab (two) or awd (four)",
+                    args.xy_drive or "ab").lower()
+        if drive not in XY_DRIVES:
+            raise SystemExit("XY motors must be ab or awd, got {!r}".format(drive))
+        args.xy_drive = drive
+        if not (args.travel_x and args.travel_y):
+            args.travel_x, args.travel_y = parse_size(
+                ask("build area XxY in mm", "350x350"))
+        style = ask("docks: gantry (ride the Z gantry) or fixed (moving Z bed)",
+                    args.dock_style or "gantry").lower()
+        if style not in DOCK_STYLES:
+            raise SystemExit("Dock style must be gantry or fixed, got {!r}"
+                             .format(style))
+        args.dock_style = style
+    else:
+        print("  profile {}: {} kinematics, {} XY motors, dock mount {}, "
+              "build area {}".format(
+                  args.profile, args.kinematics or "corexy",
+                  args.xy_drive.upper(),
+                  DOCK_STYLES.get(args.dock_style) or "frame_front_top",
+                  size_label(args) or "not given"))
     print("")
-    print("Mainboards with a pin table (name one, or leave it blank for none):")
+    print("Mainboards with a pin table (for direct wiring; leave blank for none;")
+    print("build B fills the Tool-Lite pins automatically):")
     print(board_menu())
     board_name = ask("mainboard", args.mainboard or "leave blank")
     if board_name.lower() in ("", "none", "no", "blank", "leave blank", "-"):
@@ -1452,16 +1588,26 @@ def main(argv=None):
                         help="X of the T0 dock centre (default 10)")
     parser.add_argument("--dock-y", type=float, default=0.0,
                         help="Y of the T0 dock centre (default 0)")
-    parser.add_argument("--printer", default="custom", metavar="NAME",
+    parser.add_argument("--printer", default=None, metavar="NAME",
                         help="a name for your machine, written on the build sheet "
-                             "only (default 'custom'). It chooses nothing: motion, "
-                             "XY motors and build area come from --kinematics, "
-                             "--xy-drive, --size, --from-config or --wizard")
+                             "only (default: the profile label, or 'custom'). It "
+                             "chooses nothing: motion, XY motors and build area come "
+                             "from --kinematics, --xy-drive, --size, --profile, "
+                             "--from-config or --wizard")
+    parser.add_argument("--profile", metavar="NAME", choices=tuple(sorted(PROFILES)),
+                        help="machine shape preset for a Voron 2.4 or Trident size: "
+                             + ", ".join(sorted(PROFILES)) + ". Fills kinematics, "
+                             "AB drive, dock style and build area; wiring, mainboard, "
+                             "IDs and dock positions stay explicit. Explicit flags win")
+    parser.add_argument("--list-profiles", action="store_true",
+                        help="print the profile presets and what each one fills")
     parser.add_argument("--mainboard", metavar="NAME",
-                        help="the mainboard, to fill the changer's own pins from "
-                             "machines/boards.json instead of looking them up. "
-                             "Any name is accepted; one without a table fills "
-                             "nothing and says so. Tables: " + ", ".join(BOARDS))
+                        help="a mainboard with a pin table (BigTreeTech Octopus, "
+                             "Manta M8P v1.1/v2.0, Fysetc Spider v2.2) or tool-lite. "
+                             "On direct wiring it fills the seven changer pins; "
+                             "build B fills the Tool-Lite pins automatically. Any "
+                             "name is accepted; one without a table fills nothing "
+                             "and says so. Tables: " + ", ".join(BOARDS))
     parser.add_argument("--list-mainboards", action="store_true",
                         help="print the board pin tables and where they come from")
     parser.add_argument("--kinematics", choices=KINEMATICS,
@@ -1492,6 +1638,11 @@ def main(argv=None):
                         help="dock spacing along X (default 40; measure your row)")
     parser.add_argument("--pitch-y", type=float, default=0.0,
                         help="dock spacing along Y (default 0)")
+    parser.add_argument("--dock-direction", type=str.upper,
+                        choices=("X+", "X-", "Y+", "Y-"), default=None,
+                        help="direction the dock row runs from T0: X+, X-, Y+ "
+                             "or Y- (sets variable_dock_direction). Omitted: "
+                             "leaves the shipped Y+")
     parser.add_argument("--pin", action="append", metavar="NAME=VALUE",
                         help="fill __NAME__ with VALUE, e.g. --pin PROBE_PIN=PA3. "
                              "Give the pin without an MCU prefix: the wiring adds "
@@ -1575,7 +1726,14 @@ def main(argv=None):
     if args.list_mainboards:
         print_boards()
         return 0
+    if args.list_profiles:
+        print_profiles()
+        return 0
     args.mainboard = board_key(args.mainboard) or None
+    if args.size:
+        size = parse_size(args.size)
+        args.travel_x = args.travel_x or size[0]
+        args.travel_y = args.travel_y or size[1]
     if args.wizard:
         run_wizard(args)
     # After the wizard: --wizard sets the board itself, so whether the table has
@@ -1583,14 +1741,6 @@ def main(argv=None):
     args.board_unknown = bool(args.mainboard) and args.mainboard not in BOARDS
     if args.out is None:
         parser.error("--out is required")
-    # The name is a label for the build sheet. No machine is stored in the
-    # repository: motion, XY motors and build area come from the flags,
-    # --from-config or the wizard.
-    args.machine_name = args.printer or "custom"
-    if args.size:
-        size = parse_size(args.size)
-        args.travel_x = args.travel_x or size[0]
-        args.travel_y = args.travel_y or size[1]
 
     args.detected = None
     if args.from_config:
@@ -1629,13 +1779,18 @@ def main(argv=None):
                 args.toolhead_board = normalise_toolhead_board(
                     detection["toolhead_board"])
 
-    args.folder = args.folder or FOLDER_NAME
-
     # What sat on the carriage decides the build. A donor whose extruder, fans
     # and probe were wired straight to the mainboard is a direct-wiring machine:
     # there is no carriage board left to talk to.
-    args.xy_drive = (args.xy_drive or (args.detected or {}).get("xy_drive")
-                     or "ab")
+    args.xy_drive = (args.xy_drive or (args.detected or {}).get("xy_drive"))
+    if getattr(args, "profile", None) and not args.wizard:
+        apply_profile(args, args.profile)
+    args.xy_drive = args.xy_drive or "ab"
+    args.folder = args.folder or FOLDER_NAME
+    # The name is a label for the build sheet. No complete machine is stored in
+    # the repository: motion, XY motors and build area come from the flags, a
+    # profile, --from-config or the wizard.
+    args.machine_name = args.printer or profile_label(args) or "custom"
     args.wiring_note = None
     reasons = (args.detected or {}).get("removed_reasons") or {}
     board_wired = sorted({text for text in reasons.values()
@@ -1685,6 +1840,10 @@ def main(argv=None):
         args.build = "a" if selected.get("role") == "mainboard" else "b"
 
     board = resolve_wiring(args)
+    # Build B uses one known carriage board, so its seven pins come from the
+    # Tool-Lite table without also naming it as the mainboard.
+    if selected is None and not args.mainboard and board == "tool-lite":
+        selected = BOARDS.get("tool_lite")
     align_id_placeholders(args, board)
     args.board = board
 
@@ -1698,6 +1857,8 @@ def main(argv=None):
     print("machine: {} - {} XY motors, {} kinematics, dock mount {}".format(
         args.machine_name, args.xy_drive.upper(), args.kinematics or "corexy",
         args.dock_mount))
+    if getattr(args, "profile", None):
+        print("  profile: {}".format(args.profile))
     if size_label(args):
         print("  build area: {}".format(size_label(args)))
 
@@ -1846,9 +2007,12 @@ def main(argv=None):
             ", ".join("{}={}".format(name, value)
                       for name, value in sorted(args.reused.items()))))
     if args.from_board:
+        table = args.mainboard or (
+            "tool_lite" if args.board == "tool-lite" else args.board)
         print("  filled from {}: {}".format(
-            args.mainboard, ", ".join("{}={}".format(name, value)
-                                      for name, value in sorted(args.from_board.items()))))
+            table,
+            ", ".join("{}={}".format(name, value)
+                      for name, value in sorted(args.from_board.items()))))
     if args.fit:
         print("warning: {}".format(args.fit), file=sys.stderr)
     if (args.detected or {}).get("source"):

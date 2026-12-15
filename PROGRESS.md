@@ -25,7 +25,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 ## What works now
 
 - `README.md` opens with the two choices (heater board, carriage board), the six combinations,
-  what each choice changes, all 31 installer flags and the order of operations (R151, R152, R164).
+  what each choice changes, all 34 installer flags and the order of operations (R151, R152, R164).
   R152-R153 trimmed the pages; `CHANGELOG.md` keeps R140 onward, `CHANGELOG-archive.md` R1-R139.
 - R154-R168: the entry page (`docs/getting-started.md`, everyone's "Start here") carries the six
   combinations, the four boards' wiring, the USB hub and the rear ID flags; `docs/start.md` points
@@ -42,7 +42,14 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   pressure advance, per-tool dock LED colour (`SET_TOOL_LED ... SAVE=1`, `W=` where the copy is RGBW).
 - `configure.py` writes one `[mcu]` per board and reaches "No placeholders left"; `--printer` is a
   label on the build sheet only; `--kinematics`/`--dock-style`/`--xy-drive` cover custom builds;
-  every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`. All 31 flags match the README table.
+  every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`. All 34 flags match the README table.
+- R191 makes the common builds shorter: `--profile NAME` sets the Voron 2.4 or Trident shape
+  for 250/300/350 mm builds (`voron24-*`, `trident-*`; `--list-profiles` prints them),
+  `--dock-direction` sets the dock row direction, build B fills the Fly Tool-Lite's seven
+  pins automatically, and `--mainboard` fills direct wiring from `machines/boards.json`
+  tables for BigTreeTech Octopus, Manta M8P v1.1/v2.0, Fysetc Spider v2.2 and Tool-Lite.
+  Official VoronDesign GPL-3.0 configs are credited and documented as conversion donors
+  for new Voron builds. No toolchanger macro, setting, tag or zip changed.
 - `--folder NAME` works across `configure.py`, `convert_config.py`, `inspect_config.py` and
   `check_conflicts.py` (R135, R136). `--from-config` reads `machine.json`, fills donor pins and the
   values the config already set, and refuses out-of-scope machines (R140-R142).
@@ -62,6 +69,13 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `e8e32c5`, run `49499211881` on `f6c0b71`, run `49499602426` on `20add12` and run `49503146864`
   on `4fbef2c` are also green. The previous green before the repair was `49449040488` (R169);
   R170-R183 had failed 20 pushes at the Unit tests step.
+- Local result on R191: 216 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
+  -t "Virtual Testing/tests"`), including the new profile, automatic Tool-Lite pin fill,
+  dock-direction and Manta/Spider board-table guards. A premade official Voron 2.4 Manta M8P
+  v2.0 config ran inspect (`ready`) -> convert -> `configure.py --from-config --profile
+  voron24-350 --mainboard btt_manta_m8p_v2_0` and exited 0 with no placeholders. The REA CLI
+  (`npx -y rea-agents@6.10.1`, read-only; temp copy since removed) inventoried the PrintStructor
+  premade toolchanger archive while researching setup shortcuts. CI for R191 follows this push.
 - Local result on R190: 207 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the R189 conversion and report guards and the R190
   shared-macro guards. Changed macro bodies parse with Jinja's Klipper delimiters. Both included
@@ -86,8 +100,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   flow, R189's stock `[heater_fan]` / `[heater_fan hotend_fan]` handling in `convert_config.py`
   and `inspect_config.py`, and build-sheet step wording and success message in `configure.py`.
   R190 adds the `UNLOAD_ALL` macro in `toolchanger/06_maintenance.cfg`, its help line in
-  `toolchanger/02_setup.cfg`, and optional example helpers. These macro additions are on `main`;
-  the frozen tags and zips stay unchanged.
+  `toolchanger/02_setup.cfg`, and optional example helpers. R191 adds only `configure.py`
+  profiles, the automatic Tool-Lite pin fill, the `--dock-direction` flag and board-table/
+  documentation changes. These additions are on `main`; the frozen tags and zips stay unchanged.
 - Docs repair (2026-12-15, commits `e1bee48` and `51539ff`) fixed the 9 `test_docs.py` failures and
   20 broken links/anchors: `docs/getting-started.md` is the 12-step flow README lists, with Hydra
   and Micro 4 flashing and the Tool-Lite CAN build settings; `docs/start.md` points at the
@@ -120,12 +135,13 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   and optional sensors) and lets `optional/calibration.cfg.example` call compatible external
   calibration macro names. Projects that need a Python module, tool-presence sensor or Beacon/
   Nudge probe are credited and linked, not copied. 207 tests pass locally.
-- Revision record is current: `CHANGELOG.md` records R169-R190 in git order, including the grouped
+- Revision record is current: `CHANGELOG.md` records R169-R191 in git order, including the grouped
   duplicate labels (R170, R177, R179, R180), the mislabelled R178 simplification commits as R181,
   the unlabelled guide commit as R182, the review as R183, the docs repair as R184, the build-sheet
   fix as R185, the green-run record as R186, the post-R168 record as R187, the conversion branch
-  as R188, the example conversion verification as R189, and the related-macro review and additions
-  as R190. Do not move any frozen tag or rebuild any zip.
+  as R188, the example conversion verification as R189, the related-macro review and additions
+  as R190, and the Voron profiles, Tool-Lite pin fill, board tables and premade-config guidance
+  as R191. Do not move any frozen tag or rebuild any zip.
 - Issues: #5 closed as documented scope (2026-12-14); #4 needs a screen report; #6 and #7 wait for
   hardware reports. The four R162 settings faults shipped fixed in `v0.1.7-test`.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
@@ -172,9 +188,9 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main` (`49503146864` on `4fbef2c`; the R190 unit suite passes 207 tests).
-`CHANGELOG.md` now records R169-R190. No settings fault is open and no tag moved. The R190
-macros are on `main` only and are not in the frozen `v0.1.8-test` zip.
+R191 is pushed to `main` (216 unit tests pass locally; CI for this push follows).
+`CHANGELOG.md` now records R169-R191. No settings fault is open and no tag moved. The R190
+macros and R191 setup changes are on `main` only and are not in the frozen `v0.1.8-test` zip.
 1. The next action needs the machine: do the conversion branch (or fresh install), assemble,
    wire, flash, install and test as written in `docs/getting-started.md`. No live printer
    validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through

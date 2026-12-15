@@ -28,6 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R191 | 2026-12-15 | `this entry` | Add Voron 2.4/Trident shape profiles, automatic Tool-Lite pin fill, expanded Octopus/Manta/Spider board tables, dock-direction flag, and premade Voron donor guidance |
 | R190 | 2026-12-15 | `4fbef2c` | Review GPL-3.0 toolchanger macro projects; add `UNLOAD_ALL` and `TOGGLE_FILAMENT_SENSORS`, expand external calibration hooks, and credit related repositories |
 | R189 | 2026-12-15 | `f6c0b71` | Verify the conversion branch on both example configs; fix the build-sheet Start here anchor and step order; disable stock `[heater_fan]` / `[heater_fan hotend_fan]` and carry `HOTEND_FAN_PIN`; align docs and messages |
 | R188 | 2026-12-15 | `2851f11` | Add the existing-printer conversion branch to Start here; align backup folder, copy-only conversion, uncomment rules, eight-hotend defaults, macro variables and plugin handling across converter guides and tools |
@@ -1331,3 +1332,37 @@ link. No frozen tag or zip moved; these macro additions are on `main` only.
 Verified: 207 unit tests pass locally and the changed macro bodies parse with
 Jinja's Klipper delimiters. CI run `49503146864` is green on `4fbef2c`; frozen
 tags and zips are untouched. No physical printer validation.
+
+## R191 — Easier setup profiles, board tables and premade Voron donors (`configure.py`, `machines/boards.json`, `README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/bring-your-own-config.md`, `docs/references.md`, `wiring/README.md`, `mcu/README.md`, `board-sets/mellow-micro4-x4/README.md`, `Virtual Testing/tests/test_scripts.py`, `Virtual Testing/tests/test_docs.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+Researches premade Voron and toolchanger configs as permitted by the user. The
+REA CLI (`npx -y rea-agents@6.10.1`) was available while no REA MCP server was
+connected; it inspected a temp copy of the PrintStructor premade toolchanger
+archive, which was removed afterwards. The official VoronDesign GPL-3.0 configs
+for Voron 2.4 and Voron Trident supplied the verified board pins and donor path.
+
+Adds `--profile NAME` and `--list-profiles` to `configure.py` for six shape
+presets: `voron24-250`, `voron24-300`, `voron24-350`, `trident-250`,
+`trident-300` and `trident-350`. A profile fills motion, AB drive, dock style and
+build area; explicit flags and `--from-config` facts still win. Adds
+`--dock-direction X+|X-|Y+|Y-` to set `variable_dock_direction`, and build B now
+fills the Fly Tool-Lite's seven pins from the built-in `tool_lite` table without
+also naming it as `--mainboard`. Direct wiring uses expanded
+`machines/boards.json` tables for Manta M8P v1.1 and v2.0 and a complete Fysetc
+Spider v2.2 table (Voron's fan roles: FAN0 PA13 hotend, FAN1 PA14 part cooling);
+the Octopus source now also cites the official Voron configs. The wizard offers
+the profiles and skips the shape questions when one is chosen. All 34 flags
+match the README table.
+
+Credits VoronDesign's GPL-3.0 Voron-2 and Voron-Trident configs in
+`docs/references.md`, and documents using an official config as the donor for a
+new Voron build in `docs/getting-started.md` and `docs/bring-your-own-config.md`.
+Updates start-page examples, the build-sheet flag table and the Tool-Lite notes
+in `wiring/README.md`, `mcu/README.md` and the Micro 4 page. No toolchanger
+macro, hardware setting, frozen tag or zip changed.
+
+Verified: 216 unit tests pass locally; a premade official Voron 2.4 Manta M8P
+v2.0 config ran inspect (`ready`) -> convert -> `configure.py --from-config
+--profile voron24-350 --mainboard btt_manta_m8p_v2_0` and exited 0 with no
+placeholders. CI for this commit follows the push. No physical printer
+validation.

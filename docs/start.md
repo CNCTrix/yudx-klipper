@@ -61,14 +61,34 @@ python configure.py --out ~/yudx-build --heater-board own \
   --own-boards mcu/own-example.json --toolhead-board none
 ```
 
-Add `--kinematics monolith`, `--dock-style fixed`, `--dock-x 10 --dock-y 200 --pitch 40`
-and `--mainboard <your board>` as needed for your machine. With no `--out`, `--help`
-prints every flag; the same list is in [README.md](../README.md#every-choice-on-the-command-line).
+For a **Voron 2.4** or **Voron Trident**, add one profile flag to set the motion, AB
+drive, dock style and build area:
+
+```bash
+python configure.py --out ~/yudx-build --profile voron24-350 --build a \
+  --mainboard btt_manta_m8p_v2_0 --hydra /dev/serial/by-id/usb-Klipper_...-if00
+
+python configure.py --out ~/yudx-build --profile trident-300 --build b \
+  --hydra /dev/serial/by-id/usb-Klipper_...-if00 --toolhead 0123456789ab
+```
+
+The six profiles are `voron24-250`, `voron24-300`, `voron24-350`, `trident-250`,
+`trident-300` and `trident-350`; `python configure.py --list-profiles` prints them.
+On a **direct-wiring** build, pass `--mainboard` to fill the seven changer pins from
+our table: `btt_octopus`, `btt_manta_m8p_v1_1`, `btt_manta_m8p_v2_0` or
+`spider_v2_2` (`--list-mainboards` prints every pin and source). Build B fills the
+Fly Tool-Lite's own pins automatically.
+
+Add `--kinematics monolith`, `--dock-style fixed`, `--dock-direction Y+`,
+`--dock-x 10 --dock-y 200 --pitch 40` as needed for your machine. With no `--out`,
+`--help` prints every flag; the same list is in
+[README.md](../README.md#every-choice-on-the-command-line).
 
 ## The seven pins
 
 These seven signals live on the Tool-Lite when one is fitted, or on your mainboard with
-direct wiring:
+direct wiring. Build B fills the Tool-Lite column for you; a direct build fills the
+mainboard column from the board table, or with `--pin`:
 
 | Placeholder | Signal | Tool-Lite pin |
 |---|---|---|

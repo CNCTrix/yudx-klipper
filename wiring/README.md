@@ -148,8 +148,9 @@ with the mainboard's, it gives exactly two — do not add a third.
 Mellow writes it as **Fly Tool-Lite CAN**, **Fly Lite**, and **Fly Tool-Lite KF
 CAN** for the terminal version. It is one board: same pins, same 1 Mbps, same
 120 Ω cap, same 12–24 V feed. The command line calls it **`tool-lite`**
-(`--toolhead-board tool-lite`; `--mainboard tool-lite` reads its pin table).
-The older spellings `can`, `flylite` and `fly-lite` still work.
+(`--toolhead-board tool-lite`). Build B fills its seven pins from the built-in
+Tool-Lite table automatically; `--mainboard tool-lite` names that table
+explicitly. The older spellings `can`, `flylite` and `fly-lite` still work.
 
 When the toolhead wires go to the mainboard instead, give `--pin` the bare pin
 name (`PROBE_PIN=PA3`) and the copy writes it without an MCU prefix. Do not keep

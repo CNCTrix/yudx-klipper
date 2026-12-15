@@ -2,7 +2,7 @@
   "btt_octopus": {
     "label": "BigTreeTech Octopus v1.1 / v1.0 (mainboard, STM32F446)",
     "fans": 8,
-    "source": "The two tracked Octopus configs in Virtual Testing/examples: [extruder] and [tmc2209 extruder] give the E pins, [fan] is FAN0 on PA8, [heater_fan hotend_fan] is FAN1 on PE5, and [probe] names the PROBE input PB7 (its pin line ships commented until a port is chosen).",
+    "source": "The two tracked Octopus configs in Virtual Testing/examples, and the official VoronDesign Voron-2 / Voron-Trident Octopus configs (GPL-3.0), use the same pins: [extruder] and [tmc2209 extruder] give the E pins, [fan] is FAN0 on PA8, [heater_fan hotend_fan] is FAN1 on PE5, and [probe] names the PROBE input PB7 (its pin line ships commented until a port is chosen).",
     "pins": {
       "E_STEP_PIN": "PE2",
       "E_DIR_PIN": "PE3",
@@ -12,7 +12,39 @@
       "HOTEND_FAN_PIN": "PE5",
       "PROBE_PIN": "PB7"
     },
-    "notes": "E_DIR and E_ENABLE are written with '!' in the file already. PB7 is the PROBE header: fine for the Omron switch, and the same port the Voron config uses for its inductive probe.",
+    "notes": "E_DIR and E_ENABLE are written with '!' in the file already. PB7 is the PROBE header: fine for the Omron switch, and the same port the Voron config uses for its inductive probe. For an Octopus Pro, check the probe and driver headers against its own pinout: this table follows the Octopus v1.0/v1.1 configs.",
+    "role": "mainboard"
+  },
+  "btt_manta_m8p_v1_1": {
+    "label": "BigTreeTech Manta M8P v1.1 (mainboard, STM32G0B1)",
+    "fans": 7,
+    "source": "VoronDesign official Voron-2 and Voron-Trident Manta M8P v1.1 configs (both use the same pins; GPL-3.0): [extruder] and [tmc2209 extruder] give PD8 / PC6 / !PC7 and UART PD10; [fan] is FAN0 on PE6; [heater_fan hotend_fan] is FAN1 on PE0; [probe] is the M4-STOP input PC0.",
+    "pins": {
+      "E_STEP_PIN": "PD8",
+      "E_DIR_PIN": "PC6",
+      "E_ENABLE_PIN": "PC7",
+      "E_UART_PIN": "PD10",
+      "PART_FAN_PIN": "PE6",
+      "HOTEND_FAN_PIN": "PE0",
+      "PROBE_PIN": "PC0"
+    },
+    "notes": "The E pins are the stock extruder driver (MOTOR8 in the Voron config). The board has seven fan outputs (FAN0..FAN6): FAN0 is part cooling and FAN1 the hotend fan in the Voron config. PC0 is the probe input; the YUDX template adds the pull-up. Only the v1.1 (STM32G0B1) pins are covered; v1.0 and v2.0 differ.",
+    "role": "mainboard"
+  },
+  "btt_manta_m8p_v2_0": {
+    "label": "BigTreeTech Manta M8P v2.0 (mainboard, STM32H723)",
+    "fans": 7,
+    "source": "VoronDesign official Voron-2 and Voron-Trident Manta M8P v2.0 configs (both use the same pins; GPL-3.0): [extruder] and [tmc2209 extruder] give PC7 / PC8 / !PD2 and UART PC6; [fan] is FAN0 on PF7; [heater_fan hotend_fan] is FAN1 on PF9; [probe] is the M4-STOP input PF1.",
+    "pins": {
+      "E_STEP_PIN": "PC7",
+      "E_DIR_PIN": "PC8",
+      "E_ENABLE_PIN": "PD2",
+      "E_UART_PIN": "PC6",
+      "PART_FAN_PIN": "PF7",
+      "HOTEND_FAN_PIN": "PF9",
+      "PROBE_PIN": "PF1"
+    },
+    "notes": "The E pins are the stock extruder driver (MOTOR8 in the Voron config). The board has seven fan outputs (FAN0..FAN6): FAN0 is part cooling and FAN1 the hotend fan in the Voron config. PF1 is the M4-STOP probe input. Only the v2.0 (STM32H723) pins are covered; v1.x differs.",
     "role": "mainboard"
   },
   "tool_lite": {
@@ -28,18 +60,23 @@
       "HOTEND_FAN_PIN": "gpio14",
       "PROBE_PIN": "gpio22"
     },
-    "notes": "Only two controllable fans (FAN0 io13, FAN1 io14), so two part-cooling outputs are not possible on this board: use one output with the blowers in parallel.",
+    "notes": "Only two controllable fans (FAN0 io13, FAN1 io14), so two part-cooling outputs are not possible on this board: use one output with the blowers in parallel. Build B fills these pins automatically; pass --mainboard tool-lite only if you want to state the table explicitly.",
     "role": "carriage"
   },
   "spider_v2_2": {
     "label": "Fysetc Spider v2.2 (mainboard, STM32F446)",
     "fans": 3,
-    "source": "docs/interfaces.md and wiring/README.md: FAN0 is PA13 and FAN1 is PA14 on the v2.2 revision. The E driver, probe and UART pins are not documented in this repository.",
+    "source": "VoronDesign official Voron-2 Spider config (GPL-3.0): [extruder] and [tmc2209 extruder] give PD5 / PD6 / !PD4 and UART PD7; [probe] is ^PA3; the fan comments for the v2.2 revision name FAN0 PA13 (hotend fan) and FAN1 PA14 (part cooling).",
     "pins": {
-      "PART_FAN_PIN": "PA13",
-      "HOTEND_FAN_PIN": "PA14"
+      "E_STEP_PIN": "PD5",
+      "E_DIR_PIN": "PD6",
+      "E_ENABLE_PIN": "PD4",
+      "E_UART_PIN": "PD7",
+      "PART_FAN_PIN": "PA14",
+      "HOTEND_FAN_PIN": "PA13",
+      "PROBE_PIN": "PA3"
     },
-    "notes": "FAN2 and the 12/24 V RGB headers can serve as extra fans. The extruder and probe pins still have to be typed from the board: this repository has no verified pin names for them.",
+    "notes": "The E pins are the stock extruder driver. Voron labels FAN0 (PA13) for the hotend fan and FAN1 (PA14) for part cooling on v2.2; FAN2 is PB2. The probe is normally closed and the template adds the pull-up (^PA3). Do not use these pins on Spider v1.0/v1.1: their fan pins differ.",
     "role": "mainboard"
   }
 }
