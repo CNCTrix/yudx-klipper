@@ -66,16 +66,17 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   tests, both wiring extremes, board table, three dictionaries, shape matrix, yudx/ install, chain
   test, Micro 4 build and board set, and the Klippy smoke test. Run `49490565724` on `f129129`,
   run `49492012295` on `601c9c6`, run `49496785312` on `2851f11`, run `49497560946` on
-  `e8e32c5`, run `49499211881` on `f6c0b71`, run `49499602426` on `20add12` and run `49503146864`
-  on `4fbef2c` are also green. The previous green before the repair was `49449040488` (R169);
-  R170-R183 had failed 20 pushes at the Unit tests step.
+  `e8e32c5`, run `49499211881` on `f6c0b71`, run `49499602426` on `20add12`, run `49503146864`
+  on `4fbef2c` and run `49508016047` on `5d7e48d` are also green. The previous green before the
+  repair was `49449040488` (R169); R170-R183 had failed 20 pushes at the Unit tests step.
 - Local result on R191: 216 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the new profile, automatic Tool-Lite pin fill,
   dock-direction and Manta/Spider board-table guards. A premade official Voron 2.4 Manta M8P
   v2.0 config ran inspect (`ready`) -> convert -> `configure.py --from-config --profile
   voron24-350 --mainboard btt_manta_m8p_v2_0` and exited 0 with no placeholders. The REA CLI
   (`npx -y rea-agents@6.10.1`, read-only; temp copy since removed) inventoried the PrintStructor
-  premade toolchanger archive while researching setup shortcuts. CI for R191 follows this push.
+  premade toolchanger archive while researching setup shortcuts. CI run `49508016047` is green
+  on `5d7e48d`.
 - Local result on R190: 207 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the R189 conversion and report guards and the R190
   shared-macro guards. Changed macro bodies parse with Jinja's Klipper delimiters. Both included
@@ -188,7 +189,7 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-R191 is pushed to `main` (216 unit tests pass locally; CI for this push follows).
+CI is green on `main` (`49508016047` on `5d7e48d`; the R191 unit suite passes 216 tests).
 `CHANGELOG.md` now records R169-R191. No settings fault is open and no tag moved. The R190
 macros and R191 setup changes are on `main` only and are not in the frozen `v0.1.8-test` zip.
 1. The next action needs the machine: do the conversion branch (or fresh install), assemble,

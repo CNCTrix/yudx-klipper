@@ -28,7 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R191 | 2026-12-15 | `this entry` | Add Voron 2.4/Trident shape profiles, automatic Tool-Lite pin fill, expanded Octopus/Manta/Spider board tables, dock-direction flag, and premade Voron donor guidance |
+| R191 | 2026-12-15 | `5d7e48d` | Add Voron 2.4/Trident shape profiles, automatic Tool-Lite pin fill, expanded Octopus/Manta/Spider board tables, dock-direction flag, and premade Voron donor guidance |
 | R190 | 2026-12-15 | `4fbef2c` | Review GPL-3.0 toolchanger macro projects; add `UNLOAD_ALL` and `TOGGLE_FILAMENT_SENSORS`, expand external calibration hooks, and credit related repositories |
 | R189 | 2026-12-15 | `f6c0b71` | Verify the conversion branch on both example configs; fix the build-sheet Start here anchor and step order; disable stock `[heater_fan]` / `[heater_fan hotend_fan]` and carry `HOTEND_FAN_PIN`; align docs and messages |
 | R188 | 2026-12-15 | `2851f11` | Add the existing-printer conversion branch to Start here; align backup folder, copy-only conversion, uncomment rules, eight-hotend defaults, macro variables and plugin handling across converter guides and tools |
@@ -1333,7 +1333,7 @@ Verified: 207 unit tests pass locally and the changed macro bodies parse with
 Jinja's Klipper delimiters. CI run `49503146864` is green on `4fbef2c`; frozen
 tags and zips are untouched. No physical printer validation.
 
-## R191 — Easier setup profiles, board tables and premade Voron donors (`configure.py`, `machines/boards.json`, `README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/bring-your-own-config.md`, `docs/references.md`, `wiring/README.md`, `mcu/README.md`, `board-sets/mellow-micro4-x4/README.md`, `Virtual Testing/tests/test_scripts.py`, `Virtual Testing/tests/test_docs.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+## R191 — Easier setup profiles, board tables and premade Voron donors (`configure.py`, `machines/boards.json`, `README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/bring-your-own-config.md`, `docs/references.md`, `wiring/README.md`, `mcu/README.md`, `board-sets/mellow-micro4-x4/README.md`, `Virtual Testing/tests/test_scripts.py`, `Virtual Testing/tests/test_docs.py`, `CHANGELOG.md`, `PROGRESS.md`, `5d7e48d`, 2026-12-15)
 
 Researches premade Voron and toolchanger configs as permitted by the user. The
 REA CLI (`npx -y rea-agents@6.10.1`) was available while no REA MCP server was
@@ -1364,5 +1364,5 @@ macro, hardware setting, frozen tag or zip changed.
 Verified: 216 unit tests pass locally; a premade official Voron 2.4 Manta M8P
 v2.0 config ran inspect (`ready`) -> convert -> `configure.py --from-config
 --profile voron24-350 --mainboard btt_manta_m8p_v2_0` and exited 0 with no
-placeholders. CI for this commit follows the push. No physical printer
-validation.
+placeholders. CI run `49508016047` is green on `5d7e48d`; frozen tags and zips
+are untouched. No physical printer validation.
