@@ -252,6 +252,18 @@ test with parts on hand.
   and noted Hydra's shared 5 A fuse topology vs Micro 4's per-board fuses.
 - `docs/getting-started.md`: step 11 references PSU sizing section.
 
+## R171 — AC vs DC bed heater variable in PSU sizing (this session)
+
+- `wiring/README.md`: added bed heater type table (AC mains vs DC 24 V) with
+  per-option totals for both Micro 4 and Hydra builds. DC bed draws 8.3–12.5 A
+  from 24 V PSU; AC bed draws 0 A (mains-powered via relay/SSR). PSU
+  recommendations split accordingly: 800 W–1000 W for DC bed, 500 W–600 W for
+  AC bed. How-to-choose table updated with AC/DC bed rows.
+- `docs/getting-started.md`: step 11 (heating measurement) now mentions checking
+  bed heater type (AC vs DC) against PSU sizing calculation.
+- `docs/verify.md`: added bed heater type verification item — critical for PSU
+  sizing, cross-references wiring/README.md.
+
 The procedure is written for a build with parts on hand: assemble, wire, flash, install, test, in
 `docs/getting-started.md`. What no simulation covers, and what a tester must do: heat, motion, CAN and
 terminators, fuses, dock latching, LED colours, and the Mainsail/Fluidd page (Test 2, needs Docker).

@@ -341,7 +341,8 @@ error means. Print something small once it passes end to end.
 one thing from it, do the heating part: start all eight hotends, hold the clamp
 meter around the wire feeding them, and write down the highest number. Compare
 against your [PSU sizing](wiring/README.md#psu-sizing-retrofit-vs-new-build)
-calculation from step 2.
+calculation from step 2 — including whether your bed heater is AC mains-powered
+(0 A from 24 V PSU) or DC 24 V (8.3–12.5 A from 24 V PSU).
 
 That is the one-Hydra build, where eight heaters share one fuse. On the four-board
 set each board has its own 7.5 A or 10 A fuse for two heaters, so no fuse sees more

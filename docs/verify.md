@@ -65,6 +65,13 @@ Verify and edit these values for each machine:
   total before changing these. On the four Micro 4 build, each board's branch
   fuse (7.5 A or 10 A at 24 V) is the hard limit for its two heaters — confirm
   measured draw stays under it.
+- **Bed heater type — AC or DC.** Check whether your bed heater is AC mains-powered
+  (controlled by relay/SSR, draws **0 A** from the 24 V PSU) or DC 24 V (draws
+  **8.3–12.5 A** from the 24 V PSU for 200–300 W). This is critical for PSU
+  sizing: an AC bed heater removes the entire bed load from the 24 V calculation,
+  allowing a smaller PSU (500 W–600 W vs 800 W–1000 W for a DC bed). See
+  [PSU sizing](../../wiring/README.md#psu-sizing-retrofit-vs-new-build) for the
+  per-option totals.
 - **`variable_idle_temp`** in `_TOOLHEAD_CFG` (`00_config.cfg`) - 170 °C by default,
   used when a tool has no `variable_standby_temp` of its own. Set a per-tool value
   with `SET_STANDBY_TEMP TOOL=n TEMP=…` (`0` clears it). During a print a used tool

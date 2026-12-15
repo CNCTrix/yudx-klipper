@@ -336,36 +336,52 @@ point only.
 
 ### Scenario 2: New printer build (complete system with YUDX)
 
-Size the PSU for the whole machine: YUDX heaters + bed + motors + fans +
-electronics + Tool-Lite. Two heater board options:
+#### Bed heater type — AC vs DC (critical for PSU sizing)
+
+Your bed heater type changes the 24 V PSU load dramatically:
+
+| Bed heater type | Power source | Draws from 24 V PSU? | Typical power |
+|---|---|---|---|
+| **DC bed heater** (24 V PCB or silicone) | 24 V PSU | **Yes** | 200–300 W (8.3–12.5 A) |
+| **AC bed heater** (mains 110/220 V, relay/SSR) | Mains AC | **No** | 0 A from 24 V PSU |
+
+If your bed heater is AC mains-powered, subtract the entire bed heater load
+(8.3–12.5 A at 24 V equivalent) from the 24 V PSU sizing below. The bed is
+controlled by a relay or SSR on mains voltage, not by the 24 V system.
 
 #### Option A: Four Micro 4 boards (recommended for new builds)
 
-| Load | Power | Current at 24 V |
+| Load | DC bed heater | AC bed heater |
 |---|---|---|
-| YUDX 8 hotend heaters (nameplate) | 384 W | 16.0 A |
-| Bed heater (24 V, 200–300 W typical) | 200–300 W | 8.3–12.5 A |
-| Motors, frame fans, electronics | ~50–100 W | ~2–4 A |
-| Tool-Lite CAN board | ~19–36 W | ~0.8–1.5 A |
-| Micro 4 board logic | ~6 W | ~0.25 A |
-| **Complete system total** | **~660–826 W** | **~27.5–34.4 A** |
+| YUDX 8 hotend heaters (nameplate) | 384 W / 16.0 A | 384 W / 16.0 A |
+| Bed heater (200–300 W typical) | 200–300 W / 8.3–12.5 A | 0 W / 0 A (mains) |
+| Motors, frame fans, electronics | ~50–100 W / ~2–4 A | ~50–100 W / ~2–4 A |
+| Tool-Lite CAN board | ~19–36 W / ~0.8–1.5 A | ~19–36 W / ~0.8–1.5 A |
+| Micro 4 board logic | ~6 W / ~0.25 A | ~6 W / ~0.25 A |
+| **Complete system total** | **~660–826 W / ~27.5–34.4 A** | **~459–526 W / ~19.1–21.9 A** |
 
-**Recommended PSU: 800 W–1000 W at 24 V (33–42 A).** If your bed heater is
-larger (e.g., 400 W), move up to 1000 W–1200 W.
+**With DC bed heater:** Recommended PSU **800 W–1000 W at 24 V (33–42 A).**
+If your bed heater is larger (e.g., 400 W), move up to 1000 W–1200 W.
+
+**With AC bed heater:** Recommended PSU **500 W–600 W at 24 V (21–25 A).**
+The 24 V PSU only needs to cover YUDX heaters + motors + electronics, not the bed.
 
 #### Option B: One Pulsar3D Hydra
 
-| Load | Power | Current at 24 V |
+| Load | DC bed heater | AC bed heater |
 |---|---|---|
-| YUDX 8 hotend heaters (nameplate, shared 5 A fuse) | 384 W | 16.0 A |
-| Bed heater (24 V, 200–300 W typical) | 200–300 W | 8.3–12.5 A |
-| Motors, frame fans, electronics | ~50–100 W | ~2–4 A |
-| Tool-Lite CAN board | ~19–36 W | ~0.8–1.5 A |
-| Hydra board logic | ~5–8 W | ~0.2–0.3 A |
-| **Complete system total** | **~659–818 W** | **~27.4–34.1 A** |
+| YUDX 8 hotend heaters (nameplate, shared 5 A fuse) | 384 W / 16.0 A | 384 W / 16.0 A |
+| Bed heater (200–300 W typical) | 200–300 W / 8.3–12.5 A | 0 W / 0 A (mains) |
+| Motors, frame fans, electronics | ~50–100 W / ~2–4 A | ~50–100 W / ~2–4 A |
+| Tool-Lite CAN board | ~19–36 W / ~0.8–1.5 A | ~19–36 W / ~0.8–1.5 A |
+| Hydra board logic | ~5–8 W / ~0.2–0.3 A | ~5–8 W / ~0.2–0.3 A |
+| **Complete system total** | **~659–818 W / ~27.4–34.1 A** | **~458–518 W / ~19.1–21.6 A** |
 
-**Recommended PSU: 800 W–1000 W at 24 V (33–42 A).** Same as Micro 4 option;
-the Hydra shares the same heater load, just on one fuse instead of four.
+**With DC bed heater:** Recommended PSU **800 W–1000 W at 24 V (33–42 A).**
+Same as Micro 4 option; the Hydra shares the same heater load, just on one fuse
+instead of four.
+
+**With AC bed heater:** Recommended PSU **500 W–600 W at 24 V (21–25 A).**
 
 #### How to choose
 
@@ -373,8 +389,9 @@ the Hydra shares the same heater load, just on one fuse instead of four.
 |---|---|
 | Retrofit, existing PSU has spare 24 V capacity | Use existing PSU; add YUDX boards on fused branches |
 | Retrofit, existing PSU is at capacity | Add dedicated 24 V supply for YUDX boards; bond negatives |
-| New build, standard bed (200–300 W) | 800 W–1000 W, 24 V |
-| New build, large bed (400 W+) | 1000 W–1200 W, 24 V |
+| New build, DC bed heater (200–300 W) | 800 W–1000 W, 24 V |
+| New build, DC bed heater (400 W+) | 1000 W–1200 W, 24 V |
+| New build, AC bed heater (mains-powered) | 500 W–600 W, 24 V |
 | New build, you will run all 8 heaters simultaneously | Size at the top of the range; do not rely on the scheduler alone |
 
 ---
