@@ -41,16 +41,16 @@ jobs:
         run: |
           set -e
           PINS="--pin PROBE_PIN=PA3 --pin PART_FAN_PIN=PA4 --pin HOTEND_FAN_PIN=PA5 --pin E_STEP_PIN=PA6 --pin E_DIR_PIN=PA7 --pin E_ENABLE_PIN=PA8 --pin E_UART_PIN=PA9"
-          python3 configure.py --out /tmp/direct --build a --hydra 0123456789ab $PINS > /tmp/direct.log
+          python3 configure.py --out /tmp/direct --build a --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 $PINS > /tmp/direct.log
           if grep -rq "toolhead:" /tmp/direct --include=*.cfg; then
             echo "::error::a direct build must not name a toolhead MCU"; exit 1
           fi
           if grep -q "^\[mcu toolhead\]" /tmp/direct/00_config.cfg; then
             echo "::error::a direct build must not write a toolhead MCU block"; exit 1
           fi
-          python3 configure.py --out /tmp/board --build b --hydra 0123456789ab --toolhead 89abcdef0123 $PINS > /tmp/board.log
+          python3 configure.py --out /tmp/board --build b --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 --toolhead 89abcdef0123 $PINS > /tmp/board.log
           grep -q "toolhead:PA6" /tmp/board/tool_0.cfg || { echo "::error::a board build must name the toolhead MCU"; exit 1; }
-          python3 configure.py --out /tmp/twofans --build a --part-fans 2 --hydra 0123456789ab $PINS --pin PART_FAN2_PIN=PB1 > /tmp/twofans.log
+          python3 configure.py --out /tmp/twofans --build a --part-fans 2 --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 $PINS --pin PART_FAN2_PIN=PB1 > /tmp/twofans.log
           grep -q "^\[multi_pin part_fans\]" /tmp/twofans/00_config.cfg || { echo "::error::two part fans need a multi_pin block"; exit 1; }
           grep -q "^pin: multi_pin:part_fans" /tmp/twofans/00_config.cfg || { echo "::error::the fan must be driven through the multi_pin"; exit 1; }
           grep -q "^pins: PA4, PB1" /tmp/twofans/00_config.cfg || { echo "::error::both part fans must be on the mainboard in a direct build"; exit 1; }
@@ -62,7 +62,7 @@ jobs:
         run: |
           set -e
           python3 configure.py --out /tmp/table --mainboard btt_octopus \
-            --hydra 0123456789ab > /tmp/table.log
+            --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 > /tmp/table.log
           if ! grep -q "No placeholders left" /tmp/table.log; then
             echo "::error::a board table must fill every pin of the copy"
             cat /tmp/table.log
