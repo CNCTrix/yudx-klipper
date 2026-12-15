@@ -28,8 +28,8 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R203 | 2026-12-15 | `this entry` | State that one Hydra and four Micro 4 boards use the same eight wiring connections; remove "why not" wording; raise the generated Micro 4 scheduler to max_ramping 8 / 400 W soft / 420 W hard (Hydra stays 2 / 100 / 115); generated copies, build sheet, docs, heat.test and guards follow; 256 tests |
-| R202 | 2026-12-15 | `this entry` | Name the three open issues directly in README and docs (#4, #6 and #7) and note #5 is closed; add a docs guard; 253 tests |
+| R203 | 2026-12-15 | `ac9d46e`, this entry | State that one Hydra and four Micro 4 boards use the same eight wiring connections; remove "why not" wording; raise the generated Micro 4 scheduler to max_ramping 8 / 400 W soft / 420 W hard (Hydra stays 2 / 100 / 115); generated copies, build sheet, docs, heat.test and guards follow; 256 tests |
+| R202 | 2026-12-15 | `7db18c2` | Name the three open issues directly in README and docs (#4, #6 and #7) and note #5 is closed; add a docs guard; 253 tests |
 | R201 | 2026-12-15 | `a856bb7`, this entry | Write toolchanger variables (fan thresholds/poll, park X/Y/Z, ramp band) from configure.py flags, --set or optional profile presets; unset values keep shipped defaults; 252 tests |
 | R200 | 2026-12-15 | `fa7cc01`, this entry | Name the hard-coded hotend-fan thresholds/poll, park position and heat ramp band as toolchanger variables; validate CLEAR_TOOL_SPOOL and SET_TOOL_LED tool numbers; document every toolchanger setting in the glossary; 246 tests |
 | R199 | 2026-12-15 | `02fd939` | Clarify that the printer catalogue is examples, not an allow-list, in docs and tool output; point custom builds to corexy-klipper-config-gen through its bundle manifest; 240 tests |
@@ -1670,7 +1670,8 @@ The README linked "issues #4-#7", but the issue list shows only three open
 issues: #5 was closed on 2026-12-14. The README now links #4, #6 and #7
 directly and names #5 as closed. `docs/files.md`, `KNOWN_LIMITS_ISSUES.md` and
 `PROGRESS.md` use the same wording. A test guards the README links and the
-note. 253 tests pass. No settings, config, tag or zip changed.
+note. 253 tests pass. CI run `49636442317` is green on `ac9d46e` (with R203).
+No settings, config, tag or zip changed.
 
 ## R203 — Same wiring, all four pairs heat together (`layout_boards.py`, `configure.py`, `Virtual Testing/prepare_layouts.py`, `Virtual Testing/tests/test_heater_boards.py`, `Virtual Testing/tests/test_docs.py`, `README.md`, `board-sets/mellow-micro4-x4/README.md`, `board-sets/pulsar3d-hydra/README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/printing.md`, `docs/verify.md`, `docs/validation.md`, `docs/references.md`, `docs/glossary.md`, `docs/first-change.md`, `docs/interfaces.md`, `docs/parts.md`, `wiring/README.md`, `Virtual Testing/README.md`, `Virtual Testing/KNOWN_LIMITS_ISSUES.md`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
 
@@ -1688,4 +1689,5 @@ the tool comments, `_TCH_POWER_STATUS` and `BUILD_SHEET.txt`. The shipped Hydra
 template keeps `2 / 100 / 115`. `heat.test` now checks the Micro 4 all-pair
 start and keeps the Hydra wait on the Hydra copy. Tests guard the scheduler
 values, the generated wording, the build sheet and the docs. 256 tests pass.
-No physical validation, frozen tag or zip changed.
+CI run `49636442317` is green on `ac9d46e`; frozen tags and zips are untouched.
+No physical validation.

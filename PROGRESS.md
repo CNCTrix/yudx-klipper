@@ -131,9 +131,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   three MCU dictionaries, `prepare.py`, the shape matrix, the yudx/ install, the whole chain on a
   stock config, the Micro 4 board set, then `test_klippy.py`. Every action is pinned by SHA, and
   `test_workflows.py` fails if a remote `uses:` names a tag.
-- **CI is green.** Run `49632272501` on `a856bb7` (R201) passed every step:
+- **CI is green.** Run `49636442317` on `ac9d46e` (R203, includes R202) passed every step:
   unit tests, wiring extremes, board table, three dictionaries, shape matrix, yudx/ install,
   chain test, Micro 4 build and board set, and Klippy smoke test. Earlier green runs:
+  `49632272501` on `a856bb7` (R201), `49632970485` on `ffd8bdc` (R201 record),
   `49537875904` on `480a9d3` (R200 record), `49537445369` on `fa7cc01` (R200),
   `49534842730` on `d51d15f` (R199 record), `49534441418` on `02fd939` (R199),
   `49529694020` on `de17051` (R198, includes R197), `49523665199` on `5027bc3` (R196), `49521800821` on `b9764cc` (R195), `49517543592` on
@@ -206,7 +207,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   as R190, the Voron profiles, Tool-Lite pin fill, board tables and premade-config guidance
   as R191, the open-printer catalogue, profiles and docs as R192, the alphabetical open-printer
   ordering and non-Voron examples as R193, the 24-row user list as R194, closed-source/adapted
-  printers as R195, the sibling review   as R196, the audit fixes as R197, the pinned catalog snapshot as R198, the catalogue examples wording as R199, the toolchanger variable naming as R200 and the configure.py toolchanger values as R201. Do not move any frozen tag or rebuild any zip.
+  printers as R195, the sibling review as R196, the audit fixes as R197, the pinned catalog snapshot as R198, the catalogue examples wording as R199, the toolchanger variable naming as R200, the configure.py toolchanger values as R201, the open-issue wording as R202 and the Micro 4 wiring/scheduler correction as R203. Do not move any frozen tag or rebuild any zip.
 - Issues: #5 closed as documented scope (2026-12-14); #4 needs a screen report; #6 and #7 wait for
   hardware reports. The four R162 settings faults shipped fixed in `v0.1.7-test`.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
@@ -277,10 +278,10 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main`: run `49632272501` on `a856bb7` (R201). `CHANGELOG.md` now records
-R169-R201. No settings fault is open and no tag moved. R190-R201 changes are on `main` only and
-not in the frozen `v0.1.8-test` zip. This record commit changes only `PROGRESS.md` and
-`CHANGELOG.md`.
+CI is green on `main`: run `49636442317` on `ac9d46e` (R203, includes R202). `CHANGELOG.md`
+now records R169-R203. No settings fault is open and no tag moved. R190-R203 changes are on
+`main` only and not in the frozen `v0.1.8-test` zip. This record commit changes only
+`PROGRESS.md` and `CHANGELOG.md`.
 1. The live-printer work still needs the machine: do the conversion branch (or fresh install),
    assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer
    validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through
