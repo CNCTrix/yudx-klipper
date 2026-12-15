@@ -125,7 +125,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - Local result on R196: review only; no code, profile or other doc changed. A fresh
   corexy-klipper-config-gen bundle (flying gantry, 300 mm) passed YUDX inspect (`ready`) and
   convert (exit 0); configure --from-config wrote 17 files with 7 expected YUDX hardware
-  placeholders (exit 2). 223 tests pass. CI pending; record commit adds the run and hash.
+  placeholders (exit 2). 223 tests pass. CI run `49523665199` is green on `5027bc3`; frozen
+  tags and zips are untouched.
 - Local result on R192: 219 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the open-printer catalogue schema, non-Voron shape
   presets, `--list-profiles`, wizard list and docs/link guards. `configure.py --list-profiles`
@@ -283,10 +284,10 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI pending for R196 on `this entry`; the record commit adds the run and hash. R195 is green
-(`49521800821` on `b9764cc`). `CHANGELOG.md` now records R169-R196. No settings fault is
-open and no tag moved. R190-R196 changes are on `main` only and not in the frozen
-`v0.1.8-test` zip. The record commit adds the R196 CI run and hash; it changes only
+CI is green on `main` (`49523665199` on `5027bc3`; R196 records the sibling review).
+R195 is green (`49521800821` on `b9764cc`). `CHANGELOG.md` now records R169-R196. No
+settings fault is open and no tag moved. R190-R196 changes are on `main` only and not in the
+frozen `v0.1.8-test` zip. The record commit adds the R196 CI run and hash; it changes only
 `PROGRESS.md` and `CHANGELOG.md`.
 1. The live-printer work still needs the machine: do the conversion branch (or fresh install),
    assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer

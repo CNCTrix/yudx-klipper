@@ -28,7 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R196 | 2026-12-15 | `this entry` | Review sibling repositories: corexy-klipper-config-gen is already a working donor generator; klipper-machine-catalog is GPL-3.0 but unverified and early; no data copied |
+| R196 | 2026-12-15 | `5027bc3` | Review sibling repositories: corexy-klipper-config-gen is already a working donor generator; klipper-machine-catalog is GPL-3.0 but unverified and early; no data copied |
 | R195 | 2026-12-15 | `b9764cc` | Cover closed-source and adapted CoreXY printers plus conversion bases: 40 families and 73 presets, optional `openness`/`klipper_route`, Ender 3 NG, adaptation paths, credits and guards; 223 tests |
 | R194 | 2026-12-15 | `9ebeded` | Add the user's 24-row open-printer list: 27 families and 53 presets, new families plus HevORT/Mercury profiles, user-reported `fit_status`, fit report table and Hybrid/IDEX caveat; 221 tests |
 | R193 | 2026-12-15 | `e3611fd` | Remove Voron-first framing: alphabetical open-printer catalogue (HevORT first), non-Voron primary examples and scope wording, reordered references; 220 tests |
@@ -1509,7 +1509,7 @@ credit guards). No toolchanger macro, hardware setting, frozen tag or zip
 changed. CI run `49521800821` is green on `b9764cc`; frozen tags and zips are
 untouched. No physical validation.
 
-## R196 — Review sibling repositories (`PROGRESS.md`, `CHANGELOG.md`, `this entry`, 2026-12-15)
+## R196 — Review sibling repositories (`PROGRESS.md`, `CHANGELOG.md`, `5027bc3`, 2026-12-15)
 
 Reviews `CNCTrix/corexy-klipper-config-gen` and
 `CNCTrix/klipper-machine-catalog` at user request. Both are public, GPL-3.0
@@ -1543,5 +1543,5 @@ Sovol SV08, Tronxy X5SA V6/Pro and Two Trees Sapphire Pro SP-3); five other
 CoreXY records are not in YUDX (Sapphire Plus SP-5 x2, Ender 6, CR30 whose
 `position_max` Z is 20,000,000, and Tronxy X5S). Its own next step is to pin a
 snapshot into `yudx-klipper` with CI validation. No records copied; no profiles
-added. CI pending; the record commit adds the run and hash. No physical
-validation.
+added. CI run `49523665199` is green on `5027bc3`; frozen tags and zips are
+untouched. No physical validation.
