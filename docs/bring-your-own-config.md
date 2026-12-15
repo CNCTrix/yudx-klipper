@@ -122,7 +122,7 @@ instead of needing a second document:
 
 | Line it prints | What it tells you |
 |---|---|
-| `printer:` | the prebuilt record you chose, or `custom build` |
+| `printer:` | your printer name, or `custom build` |
 | `shape:`, `build area:`, `mainboard:` | what the bundle already designed |
 | `changer:` | the eight-hotend row, or that the bundle is single-toolhead |
 | `bundle covers:` / `package adds:` | the split: the generator never writes an extruder, probe, dock or tool macro |
@@ -344,9 +344,9 @@ Neither decides whether a machine can take the changer.
 
 [Files and installation](files.md) lists every file and where it goes.
 
-## The three ways in
+## The two ways in
 
-**A working prebuilt printer.** Steps 1-5. Nothing is assumed except CoreXY or
+**Your working printer.** Steps 1-5. Nothing is assumed except CoreXY or
 Monolith with a fixed or flying gantry; board, drivers and motors stay.
 
 **A new custom build.** Write a working `printer.cfg` first — mechanics from
@@ -354,10 +354,6 @@ Monolith with a fixed or flying gantry; board, drivers and motors stay.
 the machine side (board, drivers, AB or AWD, endstops, probe, bed) from your own
 config — then run steps 1-5. A generator bundle carries `manifest.json`, which
 `configure.py --from-config` reads directly.
-
-**A kit config you do not want to edit.** Load it unchanged where Klipper sees
-it, run step 2, then steps 3-5. The original is never touched; every change is
-listed in `CONVERSION_REPORT.txt`.
 
 ## When the intake stops, and why
 
