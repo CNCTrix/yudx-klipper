@@ -305,6 +305,7 @@ Harness case counts: all 90 layout scenarios load and pass (180 tests, 0 fail).
 - `wiring/README.md`: added **Universal AC Power Requirements — Worldwide** section with:
   - Per-scenario AC current draw table for 120V/60Hz (Americas, Japan) and 230V/240V/50Hz (rest of world)
   - Circuit breaker headroom table (10A, 15A, 16A, 20A) for both voltage regions
-  - Worst-case scenario: ~9.0A at 120V, ~4.7A at 230V — both well under 15A/10A breakers
-  - Confirmation: 15A AC circuit is sufficient for all builds worldwide, with AC or DC bed heater, Micro 4 or Hydra
+  - AC bed heater 750W–1000W scenarios added — worst case ~12.4A at 120V (83% of 15A breaker), ~6.4A at 230V
+  - Confirmation: 15A AC circuit is sufficient for all builds worldwide, but with 1000W AC bed heater you're at ~83% of 15A breaker — avoid other high-draw appliances on same circuit
   - Per-component AC draw breakdown included
+  - Retrofit and new build sections updated with AC bed heater current draw
