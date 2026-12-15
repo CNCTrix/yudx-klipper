@@ -28,6 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R197 | 2026-12-15 | `this entry` | Audit fixes: safe `--out` in converter and builder, strict manifest checks, accurate counts, scrubbed path; 233 tests |
 | R196 | 2026-12-15 | `5027bc3` | Review sibling repositories: corexy-klipper-config-gen is already a working donor generator; klipper-machine-catalog is GPL-3.0 but unverified and early; no data copied |
 | R195 | 2026-12-15 | `b9764cc` | Cover closed-source and adapted CoreXY printers plus conversion bases: 40 families and 73 presets, optional `openness`/`klipper_route`, Ender 3 NG, adaptation paths, credits and guards; 223 tests |
 | R194 | 2026-12-15 | `9ebeded` | Add the user's 24-row open-printer list: 27 families and 53 presets, new families plus HevORT/Mercury profiles, user-reported `fit_status`, fit report table and Hybrid/IDEX caveat; 221 tests |
@@ -1400,7 +1401,7 @@ builds), the catalogue, preset commands and how to add a family. README scope,
 the profile flag table, Start here, bring-your-own-config, upstream, references
 and files are rewritten so Voron is one family, not the default. REA Freebuff
 registration completed (`rea setup --client freebuff --yes`; doctor healthy at
-`C:\Users\rob15\.agents\mcp.json` with `.rea.backup`), and the REA CLI inspected
+`%USERPROFILE%\.agents\mcp.json` with `.rea.backup`), and the REA CLI inspected
 a temporary SnakeOil XY archive (removed). Tests updated to 219 pass locally,
 including catalogue schema, non-Voron profile output, wizard list and docs/link
 guards. No toolchanger macro, hardware setting, frozen tag or zip changed. CI
@@ -1469,8 +1470,8 @@ open-source or closed-source. `machines/printers.json` grows from 27
 families/53 presets to 40 families/73 presets with 13 new families and 20
 profiles. `Ender 3 NG` (ender3-ng-235, 235 x 235 x 245, CC-BY-NC-SA 4.0,
 link-only) is a conversion for Ender 3, Pro and V2. New optional family fields
-`openness` and `klipper_route` document 12 closed-source or partly open
-families: Anycubic Kobra S1 (kobra-s1-250, GoKlipper/Rinkhals is not vanilla;
+`openness` and `klipper_route` cover 13 entries: 12 closed-source or partly open
+families plus the Ender 3 NG open conversion: Anycubic Kobra S1 (kobra-s1-250, GoKlipper/Rinkhals is not vanilla;
 needs board swap or port), Bambu Lab X1/P1 (bambu-x1-p1-256, BLKC controller
 replacement beta; X1Plus is not Klipper), Creality K1 Series (k1-220,
 k1c-220, k1-max-300; vendor Klipper with root/SSH), Creality K2 Series
@@ -1545,3 +1546,35 @@ CoreXY records are not in YUDX (Sapphire Plus SP-5 x2, Ender 6, CR30 whose
 snapshot into `yudx-klipper` with CI validation. No records copied; no profiles
 added. CI run `49523665199` is green on `5027bc3`; frozen tags and zips are
 untouched. No physical validation.
+
+## R197 — Audit fixes: safe outputs, strict manifest checks, accurate docs (`Printer Config Converter/convert_config.py`, `configure.py`, `README.md`, `docs/printers.md`, `docs/bring-your-own-config.md`, `docs/getting-started.md`, `docs/start.md`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+A full audit of this repository against its own rules found two proven
+data-loss paths and several stale statements; all are fixed here.
+
+- `Printer Config Converter/convert_config.py`: `--out` is refused when it is,
+  or contains, the source file or folder, the repository root or the home
+  folder. Before, a single-file source with `--out` set to its own folder, or a
+  folder source with `--out` set to its parent, deleted the original folder
+  before writing the copy. The guard anchors on the script location, not a
+  patched module global.
+- `configure.py`: `--out` is refused when it is, or contains, the repository
+  root, `toolchanger/`, the working folder or the home folder, or sits inside
+  `toolchanger/`. `--force` now replaces only an empty folder or an earlier
+  build (one holding `BUILD_SHEET.txt`); it refuses any other folder and keeps
+  its files. Before, `--out . --force` could delete the whole project.
+- `configure.py --from-config`: a bundle manifest with no `schema_version` or a
+  different one is refused; `selection.xy_drive` must be `ab` or `awd`;
+  `selection.kinematics` must be `corexy` or `monolith`; a non-object
+  `build_area_mm` is refused. Unknown values used to build silently.
+- Docs: the `openness` count is corrected to 13 entries (12 closed-source or
+  partly open families plus Ender 3 NG); the `docs/printers.md` typo and
+  open-printer wording in README and the start/guide pages are fixed; the
+  personal Windows profile path in `PROGRESS.md` and `CHANGELOG.md` is replaced
+  with `%USERPROFILE%`.
+- Tests: 10 new guards (233 total at this commit): converter `--out` for the
+  file parent, folder parent, source and repo root; builder `--out` for the
+  repo, `toolchanger/` and its parent; `--force` on a non-build folder and on a
+  real earlier build; manifest missing schema, moved schema, unknown
+  `xy_drive`, non-CoreXY kinematics and accepted monolith kinematics.
+- No toolchanger macro, setting, frozen tag or zip changed.

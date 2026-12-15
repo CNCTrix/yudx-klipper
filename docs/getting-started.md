@@ -189,7 +189,7 @@ The zebra crossing is `python configure.py`. It writes a filled-in copy of
 | Four Micro 4 boards | nothing (direct) | `--heater-board micro4 --toolhead-board none` |
 | Four Micro 4 boards | Fly Tool-Lite CAN | `--heater-board micro4 --toolhead-board tool-lite` |
 
-Add `--profile` for a verified open-printer shape: for example `hevort-280`,
+Add `--profile` for a verified public printer shape: for example `hevort-280`,
 `sv08-350`, `snakeoil-250`, `ratrig-vcore3-400`, `monolith-v2-350` or
 `saladfork-160`. `--list-profiles` prints every key, source and licence, and
 [Open printers that fit YUDX](printers.md) explains which family fits your

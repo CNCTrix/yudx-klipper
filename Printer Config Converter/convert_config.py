@@ -478,12 +478,20 @@ def parse_arguments(argv):
     return source, out, dry, allow_motion, folder
 
 
-def main(argv=None):
-    global FOLDER
-    source, output, dry, allow_motion, FOLDER = parse_arguments(
-        sys.argv[1:] if argv is None else argv)
-    if not source.exists():
-        raise SystemExit("Not found: {}".format(source))
+def refuse_unsafe_output(output, source):
+    """Refuse an --out that would delete the source, the repo or home.
+
+    main() replaces an existing --out folder, so an output equal to the source,
+    its parent, the repository or an ancestor would remove the original files.
+    """
+    output = Path(output).resolve()
+    source = Path(source).resolve()
+    repo = HERE.resolve().parent
+    for guarded in (source, repo, Path.home().resolve()):
+        if output == guarded or output in guarded.parents:
+            raise SystemExit(
+                "--out {} is or contains {}. Choose an empty or new folder such "
+                "as ~/yudx-copy.".format(output, guarded))
     if source.is_dir():
         try:
             output.relative_to(source)
@@ -493,6 +501,15 @@ def main(argv=None):
             raise SystemExit("--out {} is inside {}. A converted copy in the source "
                              "folder would be converted again next run; write it "
                              "somewhere else.".format(output, source))
+
+
+def main(argv=None):
+    global FOLDER
+    source, output, dry, allow_motion, FOLDER = parse_arguments(
+        sys.argv[1:] if argv is None else argv)
+    if not source.exists():
+        raise SystemExit("Not found: {}".format(source))
+    refuse_unsafe_output(output, source)
 
     targets = our_section_names() | EXTRA_TARGETS | STOCK_TOOLHEAD_FANS
     files = sorted(source.rglob("*.cfg")) if source.is_dir() else [source]

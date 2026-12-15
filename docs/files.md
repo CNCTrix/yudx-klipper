@@ -126,7 +126,7 @@ python configure.py --out ~/yudx-install \
 
 It fills the `[mcu]` blocks and the dock row, replaces every `__...__` you give
 it with `--pin`, and lists the ones you left. No complete machine is stored in the
-repository: `machines/printers.json` holds open-printer shape presets only, and
+repository: `machines/printers.json` holds printer shape presets only, and
 `--kinematics`, `--dock-style` and `--dock-mount` describe a custom frame.
 `--printer "Name"` only labels the build sheet when you do not pick a profile. Every flag is in
 [README.md](../README.md#every-choice-on-the-command-line).

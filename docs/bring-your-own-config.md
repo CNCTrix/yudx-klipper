@@ -287,8 +287,9 @@ donor whose board comes off and is not replaced is build A.
 the same intake without writing `printer.cfg` first: `selection.wiring` decides
 the build (a direct bundle is build A), and its build area becomes the travel
 unless a flag states one. A manifest whose `schema_version` is not the one this
-copy reads is named in the sheet, so a moved field is not mistaken for a machine
-fact. Explicit flags still win.
+copy reads is refused, as are an unknown `selection.xy_drive` and an unsupported
+`selection.kinematics`; correct the manifest or regenerate the bundle. Explicit
+flags still win.
 
 A pin recovered from the donor keeps its `^`, `~` or `!` marker only when the copy
 writes the same one. When the two differ, the part itself changed — an inductive

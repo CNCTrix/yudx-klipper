@@ -77,14 +77,20 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   changed.
 - R195 adds closed-source and adapted printers (2026-12-15): 13 new families and 20 profiles
   bring the catalogue to 40 families/73 presets. Ender 3 NG (ender3-ng-235) is a CC-BY-NC-SA 4.0
-  conversion for Ender 3/Pro/V2. Twelve closed-source or partly open families have `openness`
-  and `klipper_route`: Anycubic Kobra S1, Bambu Lab X1/P1, Creality K1 and K2 Series, Elegoo
-  Centauri Carbon, FlashForge Adventurer 5M, Prusa CORE One and XL, Qidi Q1 Pro/X-Plus 3/
-  X-Max 3/Plus 4, Snapmaker U1, Tronxy X5SA and Two Trees Sapphire Pro. Profiles apply only after
-  standard Klipper is reached. `configure.py` prints/writes source type and Klipper route;
+  conversion for Ender 3/Pro/V2. Thirteen entries carry `openness` and `klipper_route`: twelve
+  closed-source or partly open families (Anycubic Kobra S1, Bambu Lab X1/P1, Creality K1 and K2
+  Series, Elegoo Centauri Carbon, FlashForge Adventurer 5M, Prusa CORE One and XL, Qidi Q1 Pro/
+  X-Plus 3/X-Max 3/Plus 4, Snapmaker U1, Tronxy X5SA, Two Trees Sapphire Pro) plus Ender 3 NG
+  (open conversion). Profiles apply only after standard Klipper is reached. `configure.py` prints/writes source type and Klipper route;
   `docs/printers.md` adds the table, adaptation paths, conversion bases and not-direct-fit notes;
   `docs/references.md` credits the projects. Vendor/non-commercial configs stay link-only; no
   files copied. 223 tests pass. No toolchanger macro, setting, tag or zip changed.
+- R197 audit (2026-12-15): converter `--out` and builder `--out` refuse paths that are or
+  contain the source, repository, home or working folder; builder `--force` only replaces an
+  empty folder or an earlier build (`BUILD_SHEET.txt`); `--from-config` refuses a manifest with
+  a missing or moved `schema_version`, unknown `xy_drive`, unsupported `kinematics` or
+  non-object `build_area_mm`; docs count 13 `openness` entries and drop a personal path.
+  233 tests pass at this commit. No toolchanger macro, setting, tag or zip changed.
 - `--folder NAME` works across `configure.py`, `convert_config.py`, `inspect_config.py` and
   `check_conflicts.py` (R135, R136). `--from-config` reads `machine.json`, fills donor pins and the
   values the config already set, and refuses out-of-scope machines (R140-R142).
@@ -97,62 +103,15 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   three MCU dictionaries, `prepare.py`, the shape matrix, the yudx/ install, the whole chain on a
   stock config, the Micro 4 board set, then `test_klippy.py`. Every action is pinned by SHA, and
   `test_workflows.py` fails if a remote `uses:` names a tag.
-- **CI is green again.** Run `49490161727` on `51539ff` (2026-12-15) passed every step: unit
-  tests, both wiring extremes, board table, three dictionaries, shape matrix, yudx/ install, chain
-  test, Micro 4 build and board set, and the Klippy smoke test. Run `49490565724` on `f129129`,
-  run `49492012295` on `601c9c6`, run `49496785312` on `2851f11`, run `49497560946` on
-  `e8e32c5`, run `49499211881` on `f6c0b71`, run `49499602426` on `20add12`, run `49503146864`
-  on `4fbef2c` and run `49508016047` on `5d7e48d` are also green. The previous green before the
-  repair was `49449040488` (R169); R170-R183 had failed 20 pushes at the Unit tests step.
-- Local result on R193: 220 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
-  -t "Virtual Testing/tests"`), including a new guard that Voron does not lead
-  the catalogue, profile list, README scope or main example commands.
-  `python configure.py --list-profiles` starts with HevORT and then Mercury
-  One.1, Micron, Monolith V2/VT, RailCore II, Rat Rig, Salad Fork, SnakeOil XY,
-  Sovol SV08, Voron 0.2/2.4/Trident and VzBot. CI run `49514677861` is green on
-  `e3611fd`.
-- Local result on R194: 221 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
-  -t "Virtual Testing/tests"`), including the 27-family/53-preset schema, new
-  profiles, 24-row user fit table and Hybrid/IDEX caveat guards.
-  `python configure.py --list-profiles` starts with Annex Denali and prints the
-  reported fit status. CI run `49517543592` is green on `9ebeded`; frozen tags
-  and zips are untouched.
-- Local result on R195: 223 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
-  -t "Virtual Testing/tests"`), including 40-family/73-preset counts, optional
-  `openness`/`klipper_route` schema guards, closed-source profile fills, list-profiles route
-  output, adaptation/not-direct-fit docs and credit guards. CI run `49521800821` is green on
-  `b9764cc`; frozen tags and zips are untouched.
-- Local result on R196: review only; no code, profile or other doc changed. A fresh
-  corexy-klipper-config-gen bundle (flying gantry, 300 mm) passed YUDX inspect (`ready`) and
-  convert (exit 0); configure --from-config wrote 17 files with 7 expected YUDX hardware
-  placeholders (exit 2). 223 tests pass. CI run `49523665199` is green on `5027bc3`; frozen
-  tags and zips are untouched.
-- Local result on R192: 219 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
-  -t "Virtual Testing/tests"`), including the open-printer catalogue schema, non-Voron shape
-  presets, `--list-profiles`, wizard list and docs/link guards. `configure.py --list-profiles`
-  prints 15 families and 32 profiles. REA Freebuff setup ran: `rea setup --client freebuff
-  --yes --json` updated `C:\Users\rob15\.agents\mcp.json` with backup `.rea.backup`, and
-  `rea doctor --client freebuff --json` reports the registration healthy. The running Freebuff
-  session still lists only `context7`; reconnect/restart Freebuff to load the REA MCP server.
-  The REA CLI (`npx -y rea-agents@6.10.1 inspect-artifact`) inspected a temporary SnakeOil XY
-  archive (1.2 GB, removed). CI run `49512955648` is green on `26c3a35`.
-- Local result on R191: 216 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
-  -t "Virtual Testing/tests"`), including the new profile, automatic Tool-Lite pin fill,
-  dock-direction and Manta/Spider board-table guards. A premade official Voron 2.4 Manta M8P
-  v2.0 config ran inspect (`ready`) -> convert -> `configure.py --from-config --profile
-  voron24-350 --mainboard btt_manta_m8p_v2_0` and exited 0 with no placeholders. The REA CLI
-  (`npx -y rea-agents@6.10.1`, read-only; temp copy since removed) inventoried the PrintStructor
-  premade toolchanger archive while researching setup shortcuts. CI run `49508016047` is green
-  on `5d7e48d`.
-- Local result on R190: 207 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
-  -t "Virtual Testing/tests"`), including the R189 conversion and report guards and the R190
-  shared-macro guards. Changed macro bodies parse with Jinja's Klipper delimiters. Both included
-  example configs were run through the documented branch: inspect `ready`, converter removes
-  `[heater_fan]` (8 sections prebuilt, 7 new), converted copy has no live stock sections,
-  `configure.py --from-config` fills every pin (including `HOTEND_FAN_PIN`) and exits 0 with 8
-  tool files, and `BUILD_SHEET.txt` matches Start here steps 8, 10, 11 and 12. All Markdown
-  relative links and anchors resolve; no file under `docs/`, `wiring/`, `board-sets/` or
-  `README.md` names the deleted duplicate guide or the wrong example filename.
+- **CI is green.** Latest green runs before R197: `49523665199` on `5027bc3` (R196 review)
+  and `49521800821` on `b9764cc` (R195); `49517543592` on `9ebeded` (R194), `49514677861` on
+  `e3611fd` (R193), `49512955648` on `26c3a35` (R192) and `49508016047` on `5d7e48d` (R191)
+  are also green. Earlier runs are in the revision entries.
+- Local results (command: `python -m unittest discover -s "Virtual Testing/tests" -t
+  "Virtual Testing/tests"`): R196 223 pass; R195 223 pass; R194 221 pass; R193 220 pass; R192
+  219 pass; R191 216 pass; R190 207 pass. Earlier local results are in the revision entries.
+  REA setup updated `%USERPROFILE%\.agents\mcp.json`; the Freebuff session still listed only
+  `context7`.
 - All tags v0.1.0-test through v0.1.8-test remain frozen with their own zips; no tag moved and no
   zip rebuilt.
 
@@ -172,8 +131,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   automatic Tool-Lite pin fill, `--dock-direction` and board tables. R192 adds
   `machines/printers.json`, `docs/printers.md`, profile loading and docs/tests only.
   R193 reorders the printer catalogue, rewrites scope/opening guides, changes
-  examples and adds one test; no config or macro changed. These additions are on
-  `main`; the frozen tags and zips stay unchanged.
+  examples and adds one test; R197 adds `--out` safety guards and strict manifest checks;
+  no config or macro changed. These additions are on `main`; the frozen tags and zips stay
+  unchanged.
 - Docs repair (2026-12-15, commits `e1bee48` and `51539ff`) fixed the 9 `test_docs.py` failures and
   20 broken links/anchors: `docs/getting-started.md` is the 12-step flow README lists, with Hydra
   and Micro 4 flashing and the Tool-Lite CAN build settings; `docs/start.md` points at the
@@ -212,9 +172,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   fix as R185, the green-run record as R186, the post-R168 record as R187, the conversion branch
   as R188, the example conversion verification as R189, the related-macro review and additions
   as R190, the Voron profiles, Tool-Lite pin fill, board tables and premade-config guidance
-  as R191, the open-printer catalogue, profiles and docs as R192, and the
-  alphabetical open-printer ordering and non-Voron examples as R193. Do not move
-  any frozen tag or rebuild any zip.
+  as R191, the open-printer catalogue, profiles and docs as R192, the alphabetical open-printer
+  ordering and non-Voron examples as R193, the 24-row user list as R194, closed-source/adapted
+  printers as R195, the sibling review as R196 and the audit fixes as R197. Do not move any
+  frozen tag or rebuild any zip.
 - Issues: #5 closed as documented scope (2026-12-14); #4 needs a screen report; #6 and #7 wait for
   hardware reports. The four R162 settings faults shipped fixed in `v0.1.7-test`.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
@@ -284,11 +245,9 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main` (`49523665199` on `5027bc3`; R196 records the sibling review).
-R195 is green (`49521800821` on `b9764cc`). `CHANGELOG.md` now records R169-R196. No
-settings fault is open and no tag moved. R190-R196 changes are on `main` only and not in the
-frozen `v0.1.8-test` zip. The record commit adds the R196 CI run and hash; it changes only
-`PROGRESS.md` and `CHANGELOG.md`.
+R197 (audit fixes) is committed on `main`; CI runs pending. `CHANGELOG.md` now records
+R169-R197. No settings fault is open and no tag moved. R190-R197 changes are on `main` only
+and not in the frozen `v0.1.8-test` zip.
 1. The live-printer work still needs the machine: do the conversion branch (or fresh install),
    assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer
    validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through

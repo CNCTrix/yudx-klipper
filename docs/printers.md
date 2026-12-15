@@ -232,7 +232,7 @@ before a profile applies: Ender 3/Pro/V2, CR-10, Ender 5/5 Pro/5 Plus/5 S1
 Neptune 4 series, Bambu Lab A1, Prusa MK4/MK3S and Sovol SV06/SV07 (bed-slingers),
 and delta, CoreXZ, cross-gantry or hybrid/IDEX machines. FlashForge AD5X uses
 similar community Klipper mods to AD5M; check its build volume and gantry before
-using a preset. Pretend nothing here has been physically validated by this
+using a preset. Assume nothing here has been physically validated by this
 repository: closed-source adaptation is a builder project, not a supported
 vendor upgrade.
 

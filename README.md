@@ -379,7 +379,7 @@ installer is optional: the package also works by hand.
 | `--hydra ID` | placeholder | the Hydra's `/dev/serial/by-id/` path |
 | `--toolhead ID` | placeholder | the Fly Tool-Lite's CAN UUID |
 | `--profile NAME` | none | shape preset for an open CoreXY/Monolith printer in `machines/printers.json` (see `--list-profiles`): for example `sv08-350`, `snakeoil-250`, `monolith-v2-350` or `ratrig-vcore4-400`; sets kinematics, XY drive, dock style, travel and sheet label. Explicit flags win |
-| `--list-profiles` | off | print every open-printer family, its shape presets, sources and licences, then exit |
+| `--list-profiles` | off | print every printer family, its shape presets, sources and licences, then exit |
 | `--kinematics` | `corexy` | `corexy` or `monolith` (Monolith Gantry family label; your own config keeps its Klipper kinematics) |
 | `--xy-drive` | `ab` | `ab` (two XY motors) or `awd` (four) |
 | `--size XxY` | unset | build area in mm; checks the dock row fits |
@@ -403,14 +403,14 @@ installer is optional: the package also works by hand.
 | `--set NAME=VALUE` | none | change one shipped setting, such as `max_temp` |
 | `--list-builds` | off | print the two builds and what each one needs, then exit |
 | `--wizard` | off | asks the same questions on the terminal, then writes the copy |
-| `--force` | off | replace `--out` if it already exists |
+| `--force` | off | replace `--out` only when it is empty or an earlier build (one with `BUILD_SHEET.txt`) |
 
 ## Reference guides
 
 **Start**
 
 - [Pick your build](docs/start.md) — the machine questions, the two build letters and every flag.
-- [Open printers that fit YUDX](docs/printers.md) — the open-printer catalogue: fit rules, verified shape presets, upstream configs and licences, and how to add your own family.
+- [Printers that fit YUDX](docs/printers.md) — the printer catalogue: fit rules, verified shape presets, upstream configs and licences, and how to add your own family.
 - [Where this package fits](docs/upstream.md) — the machine upstream and the Klipper side here, the two ways to get the hardware, the mechanism in five numbers, and the map from upstream's example names to these settings.
 - [Glossary of names](docs/glossary.md) — every board, section, file, command and setting this package names.
 

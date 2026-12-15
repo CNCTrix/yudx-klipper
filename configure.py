@@ -1060,6 +1060,42 @@ def folder_name(text):
     return text
 
 
+def check_output(out, force):
+    """Refuse an --out that would delete the repo, home or a non-build folder.
+
+    main() replaces --out with --force, so a path equal to the repository (or an
+    ancestor of it) would remove tracked files. --force only replaces a folder
+    that is empty or already holds a BUILD_SHEET.txt from an earlier build.
+    """
+    out = Path(out).expanduser().resolve()
+    repo = Path(__file__).resolve().parent
+    source = repo / "toolchanger"
+    for guarded in (source, repo, Path.cwd().resolve(),
+                    Path.home().resolve()):
+        if out == guarded or out in guarded.parents:
+            raise SystemExit(
+                "--out {} is or contains {}. Choose a new folder such as "
+                "~/yudx-build.".format(out, guarded))
+    try:
+        out.relative_to(source)
+    except ValueError:
+        pass
+    else:
+        raise SystemExit(
+            "--out {} is inside toolchanger/. Choose a new folder such as "
+            "~/yudx-build.".format(out))
+    if out.is_file():
+        raise SystemExit("{} is a file; --out needs a directory".format(out))
+    if out.exists() and force:
+        entries = list(out.iterdir())
+        if entries and not (out / SHEET_NAME).exists():
+            raise SystemExit(
+                "--force only replaces an empty folder or an earlier build "
+                "(one with {}): {} holds other files. Choose a new folder or "
+                "remove it yourself.".format(SHEET_NAME, out))
+    return out
+
+
 def load_detection(path):
     """The machine.json written by Printer Config Converter/inspect_config.py."""
     path = Path(path).expanduser()
@@ -1142,8 +1178,23 @@ def normalise_detection(data, path):
     """
     if "selection" not in data:
         return data
-    selection = data.get("selection") or {}
+    selection = data.get("selection")
+    if not isinstance(selection, dict):
+        raise SystemExit(
+            "manifest {} has no selection block. Regenerate the bundle.".format(path))
+    if data.get("generator_version"):
+        schema = data.get("schema_version")
+        if schema != MANIFEST_SCHEMA:
+            raise SystemExit(
+                "manifest schema_version {!r} is not the one this copy reads "
+                "({}). Regenerate the bundle or update this package; a moved "
+                "field must not be mistaken for a machine fact.".format(
+                    schema, MANIFEST_SCHEMA))
     area = selection.get("build_area_mm") or {}
+    if not isinstance(area, dict):
+        raise SystemExit(
+            "manifest {} has a selection.build_area_mm that is not an object. "
+            "Regenerate the bundle.".format(path))
 
     def number(value):
         try:
@@ -1151,28 +1202,31 @@ def normalise_detection(data, path):
         except (TypeError, ValueError):
             return None
 
-    drive = (selection.get("xy_drive") or "ab").lower()
+    raw_drive = selection.get("xy_drive")
+    drive = str(raw_drive or "ab").strip().lower()
+    if drive not in XY_DRIVES:
+        raise SystemExit(
+            "manifest {}: selection.xy_drive {!r} is not one of {}. Correct the "
+            "manifest or regenerate the bundle.".format(
+                path, raw_drive, ", ".join(XY_DRIVES)))
+    raw_kinematics = selection.get("kinematics")
+    kinematics = str(raw_kinematics or "corexy").strip().lower()
+    if kinematics not in KINEMATICS:
+        raise SystemExit(
+            "manifest {}: selection.kinematics {!r} is not supported. This "
+            "package adapts {} only; use a CoreXY or Monolith donor config."
+            .format(path, raw_kinematics, " and ".join(KINEMATICS)))
     board = wiring_from_manifest(data)
     style, mount = style_from_manifest(selection)
     notes = []
     if drive == "awd":
         notes.append("AWD: the changer removes the toolhead board, so keep both "
                      "extra X/Y motors on the mainboard")
-    if data.get("generator_version"):
-        schema = data.get("schema_version")
-        if schema is None:
-            notes.append("the manifest does not state schema_version, so its "
-                         "fields were read as they are today")
-        elif schema != MANIFEST_SCHEMA:
-            notes.append(
-                "manifest schema {} is not the one this copy reads ({}), so "
-                "check the machine facts on the sheet before you build".format(
-                    schema, MANIFEST_SCHEMA))
     return {
         "source": str(path),
         "files": [str(path)],
         "kind": "manifest",
-        "kinematics": "corexy",
+        "kinematics": kinematics,
         "dock_style": style,
         "dock_mount": mount,
         "toolhead_board": board,
@@ -1655,7 +1709,7 @@ def main(argv=None):
                              "wiring, mainboard, IDs and dock positions stay explicit. "
                              "Explicit flags win")
     parser.add_argument("--list-profiles", action="store_true",
-                        help="print every open-printer family, its shape presets, "
+                        help="print every printer family, its shape presets, "
                              "sources and licences, then exit")
     parser.add_argument("--mainboard", metavar="NAME",
                         help="a mainboard with a pin table (BigTreeTech Octopus, "
@@ -1978,9 +2032,7 @@ def main(argv=None):
         print("warning: the {} ID placeholder is still in the copy; fill it in "
               "before starting Klipper".format("/".join(stale)), file=sys.stderr)
 
-    out = args.out.expanduser().resolve()
-    if out.is_file():
-        raise SystemExit("{} is a file; --out needs a directory".format(out))
+    out = check_output(args.out, args.force)
     if out.exists():
         if not args.force:
             raise SystemExit("{} already exists; pass --force to replace it".format(out))

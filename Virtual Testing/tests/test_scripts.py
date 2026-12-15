@@ -253,6 +253,48 @@ step_pin: EBBCan:gpio9
                     convert.folder_name(bad)
                 self.assertIn("--folder", str(caught.exception))
 
+    def test_out_that_is_the_source_or_its_parent_is_refused(self):
+        original = "[printer]\nkinematics: corexy\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            source = base / "printer.cfg"
+            source.write_text(original, encoding="utf-8")
+            for out in (base, source, base.parent):
+                with self.subTest(out=out):
+                    with self.assertRaises(SystemExit):
+                        convert.main([str(source), "--out", str(out)])
+                    self.assertEqual(source.read_text(encoding="utf-8"), original)
+                    self.assertFalse((base / "CONVERSION_REPORT.txt").exists())
+
+    def test_out_that_contains_the_source_folder_or_repo_is_refused(self):
+        original = "[printer]\nkinematics: corexy\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            source_dir = Path(tmp) / "cfg"
+            source_dir.mkdir()
+            (source_dir / "printer.cfg").write_text(original, encoding="utf-8")
+            for out in (source_dir, Path(tmp), ROOT):
+                with self.subTest(out=out):
+                    with self.assertRaises(SystemExit):
+                        convert.main([str(source_dir), "--out", str(out)])
+                    self.assertEqual(
+                        (source_dir / "printer.cfg").read_text(encoding="utf-8"),
+                        original)
+
+    def test_a_fresh_output_folder_still_converts(self):
+        original = "[printer]\nkinematics: corexy\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            source_dir = Path(tmp) / "cfg"
+            source_dir.mkdir()
+            (source_dir / "printer.cfg").write_text(original, encoding="utf-8")
+            out = Path(tmp) / "converted"
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = convert.main([str(source_dir), "--out", str(out)])
+            self.assertEqual(code, 0)
+            self.assertEqual(
+                (source_dir / "printer.cfg").read_text(encoding="utf-8"),
+                original)
+            self.assertTrue((out / "printer.cfg").exists())
+
 
 class BundleHandoffTests(unittest.TestCase):
     """The intake reads a generator's manifest.json and says what is left."""
@@ -591,6 +633,40 @@ class ConfigureTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as caught:
             configure.main(["--printer", "my machine"])
         self.assertNotEqual(caught.exception.code, 0)
+
+    def test_out_that_is_the_repo_or_contains_it_is_refused(self):
+        for out in (ROOT, ROOT / "toolchanger", ROOT.parent):
+            with self.subTest(out=out):
+                with self.assertRaises(SystemExit):
+                    configure.main(["--out", str(out), "--force",
+                                    "--toolhead-board", "none",
+                                    "--hydra", HYDRA_ID])
+                self.assertTrue((ROOT / "configure.py").exists())
+                self.assertTrue((ROOT / "toolchanger" / "00_config.cfg").exists())
+
+    def test_force_refuses_a_folder_that_is_not_an_earlier_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "work"
+            out.mkdir()
+            keep = out / "my_notes.txt"
+            keep.write_text("do not delete", encoding="utf-8")
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(out), "--force",
+                                "--toolhead-board", "none", "--hydra", HYDRA_ID])
+            self.assertEqual(keep.read_text(encoding="utf-8"), "do not delete")
+        self.assertIn("BUILD_SHEET.txt", str(caught.exception))
+
+    def test_force_still_replaces_an_earlier_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "build"
+            configure.main(["--out", str(out), "--toolhead-board", "none",
+                            "--hydra", HYDRA_ID])
+            self.assertTrue((out / "BUILD_SHEET.txt").exists())
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = configure.main(["--out", str(out), "--force",
+                                       "--toolhead-board", "none",
+                                       "--hydra", HYDRA_ID])
+            self.assertEqual(code, 2)
 
     def test_dock_style_sets_the_dock_mount(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -2003,15 +2079,56 @@ class FromConfigTests(unittest.TestCase):
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("build area: 350 x 350 mm", sheet)
 
-    def test_a_manifest_schema_that_moved_is_named(self):
+    def test_a_manifest_schema_that_moved_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "copy"
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(out), "--from-config",
+                                str(self.generator_manifest(tmp,
+                                                            schema_version=2))])
+            self.assertFalse(out.exists())
+        self.assertIn("schema_version", str(caught.exception))
+        self.assertIn("2", str(caught.exception))
+
+    def test_a_manifest_with_no_schema_version_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.generator_manifest(tmp)
+            document = json.loads(path.read_text(encoding="utf-8"))
+            document.pop("schema_version")
+            path.write_text(json.dumps(document), encoding="utf-8")
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "copy"),
+                                "--from-config", str(path)])
+        self.assertIn("schema_version", str(caught.exception))
+
+    def test_a_manifest_with_an_unknown_xy_drive_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "copy"),
+                                "--from-config",
+                                str(self.generator_manifest(tmp,
+                                                            xy_drive="banana"))])
+        self.assertIn("xy_drive", str(caught.exception))
+        self.assertIn("banana", str(caught.exception))
+
+    def test_a_manifest_with_a_non_corexy_kinematics_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "copy"),
+                                "--from-config",
+                                str(self.generator_manifest(
+                                    tmp, kinematics="cartesian"))])
+        self.assertIn("kinematics", str(caught.exception))
+        self.assertIn("cartesian", str(caught.exception))
+
+    def test_a_monolith_manifest_kinematics_is_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "copy"
             configure.main(["--out", str(out), "--from-config",
                             str(self.generator_manifest(tmp,
-                                                        schema_version=2))])
+                                                        kinematics="monolith"))])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
-        self.assertIn("manifest schema 2", sheet)
-        self.assertIn("check the machine facts", sheet)
+        self.assertIn("kinematics: monolith", sheet)
 
     def test_an_explicit_interface_wins_over_the_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
