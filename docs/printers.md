@@ -279,19 +279,6 @@ where available.
 | SnakeOilXY-LFR | No size published | Unproven |
 | CR-10 CoreXY (Thingiverse) | 300 | Author's own build, videos |
 
-## Reference catalogue (read-only snapshot)
-
-`machines/catalog-snapshot/` holds a pinned read-only copy of the 11 CoreXY
-records from the sibling
-[klipper-machine-catalog](https://github.com/CNCTrix/klipper-machine-catalog)
-at commit `0f37197` (GPL-3.0; schema, licence and SHA-256 hashes in `PIN.json`).
-Every record has `verified_by: null`, so its own spec forbids using it to
-generate a config. YUDX keeps it for reference only: unverified records are
-never used to generate a profile, pin, travel value or config, and profiles
-stay in `machines/printers.json`. Some volumes are raw `position_max` values,
-for example CR30 `z: 20000000`, which is one more reason nothing here drives a
-build. See [the snapshot README](../machines/catalog-snapshot/README.md).
-
 ## Use a preset
 
 ```bash

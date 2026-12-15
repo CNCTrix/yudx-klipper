@@ -91,12 +91,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   a missing or moved `schema_version`, unknown `xy_drive`, unsupported `kinematics` or
   non-object `build_area_mm`; docs count 13 `openness` entries and drop a personal path.
   233 tests pass at this commit. No toolchanger macro, setting, tag or zip changed.
-- R198 pins the sibling klipper-machine-catalog as a read-only reference:
-  `machines/catalog-snapshot/` holds the 11 CoreXY records at commit
-  `0f3719713f0bf727a423604708b71f0d998b0c69`, the schema, GPL-3.0 licence and `PIN.json`
-  with SHA-256 hashes. All records have `verified_by: null`; `test_catalog.py` checks every
-  hash and proves `configure.py`, `inspect_config.py` and `machines/printers.json` never read
-  or list the snapshot. 238 tests pass. No toolchanger macro, setting, tag or zip changed.
+- R198 pinned the sibling klipper-machine-catalog as a read-only reference; the snapshot and
+  `test_catalog.py` were removed in R206 because configure.py never read them and they were
+  unverified records from another project. `machines/printers.json` remains the only profile
+  source.
 - R199 records the user's direction (2026-12-15): the 40-family/73-preset catalogue is examples,
   not an allow-list; the user kept the motion scope at CoreXY/Monolith (AB/AWD) and asked for the
   openness to be stated clearly. `--list-profiles`, `--profile` help, `machines/printers.json` and
@@ -271,10 +269,8 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
   records. 3 `open`, 98 `stock-board-capable`, no `needs-board-swap`/`locked`. Six CoreXY
   records match five YUDX families (Voron 2.4 350, Voron Trident 350, Sovol SV08, Tronxy
   X5SA V6/Pro, Two Trees Sapphire Pro SP-3); five other CoreXY records are not in YUDX
-  (Sapphire Plus SP-5 x2, Ender 6, CR30 with `position_max` Z 20,000,000, Tronxy X5S). R198
-  pins the 11 CoreXY records read-only in `machines/catalog-snapshot/` with schema, licence,
-  `PIN.json` SHA-256 hashes and the `test_catalog.py` guard; no records feed profiles or
-  generation and no profiles were added.
+  (Sapphire Plus SP-5 x2, Ender 6, CR30 with `position_max` Z 20,000,000, Tronxy X5S). The
+  klipper-machine-catalog snapshot was removed in R206.
 
 ## Exact next step
 
@@ -288,8 +284,7 @@ now records R169-R203. No settings fault is open and no tag moved. R190-R203 cha
    v0.1.8-test frozen.
 2. Reconnect Freebuff to load the registered REA MCP server.
 3. Sibling repos: keep corexy-klipper-config-gen as the single-toolhead donor generator; do
-   not use klipper-machine-catalog for generation until it has verified records. The read-only
-   CoreXY snapshot is pinned in `machines/catalog-snapshot/` with a CI test.
+   not use klipper-machine-catalog for generation until it has verified records.
 
 ## R204 — Axiscope removed; Omron + sexball calibration workflow (this session)
 
@@ -338,6 +333,18 @@ now records R169-R203. No settings fault is open and no tag moved. R190-R203 cha
   or the index page.
 - No settings changed, no tag moved, no zip rebuilt.
 
+## R206 — Remove klipper-machine-catalog snapshot (this session)
+
+- Deleted `machines/catalog-snapshot/` (17 files: 11 unverified CoreXY records, schema,
+  LICENSE, PIN.json, README.md) — a copy from the sibling klipper-machine-catalog project
+  that configure.py never read and that was never used to generate configs or fill pins.
+- Deleted `Virtual Testing/tests/test_catalog.py` — only tested the removed snapshot.
+- Updated `docs/printers.md` — removed "Reference catalogue (read-only snapshot)" section.
+- Updated `docs/files.md` — removed catalog-snapshot reference.
+- Updated `docs/references.md` — removed klipper-machine-catalog entry.
+- Updated `PROGRESS.md` — removed catalog-snapshot references from R198 and R205 entries.
+- No settings changed, no tag moved, no zip rebuilt.
+
 ## Exact next step
 
 CI is green on `main`: run `49636442317` on `ac9d46e` (R203, includes R202). `CHANGELOG.md`
@@ -350,5 +357,4 @@ now records R169-R203. No settings fault is open and no tag moved. R190-R203 cha
    v0.1.8-test frozen.
 2. Reconnect Freebuff to load the registered REA MCP server.
 3. Sibling repos: keep corexy-klipper-config-gen as the single-toolhead donor generator; do
-   not use klipper-machine-catalog for generation until it has verified records. The read-only
-   CoreXY snapshot is pinned in `machines/catalog-snapshot/` with a CI test.
+   not use klipper-machine-catalog for generation until it has verified records.
