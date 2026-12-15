@@ -115,10 +115,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   three MCU dictionaries, `prepare.py`, the shape matrix, the yudx/ install, the whole chain on a
   stock config, the Micro 4 board set, then `test_klippy.py`. Every action is pinned by SHA, and
   `test_workflows.py` fails if a remote `uses:` names a tag.
-- **CI is green.** Run `49529694020` on `de17051` (R198, includes R197) passed every step:
+- **CI is green.** Run `49534441418` on `02fd939` (R199) passed every step:
   unit tests, wiring extremes, board table, three dictionaries, shape matrix, yudx/ install,
   chain test, Micro 4 build and board set, and Klippy smoke test. Earlier green runs:
-  `49523665199` on `5027bc3` (R196), `49521800821` on `b9764cc` (R195), `49517543592` on
+  `49529694020` on `de17051` (R198, includes R197), `49523665199` on `5027bc3` (R196), `49521800821` on `b9764cc` (R195), `49517543592` on
   `9ebeded` (R194), `49514677861` on `e3611fd` (R193), `49512955648` on `26c3a35` (R192) and
   `49508016047` on `5d7e48d` (R191).
 - Local results (command: `python -m unittest discover -s "Virtual Testing/tests" -t
@@ -259,10 +259,10 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main`: run `49529694020` on `de17051` (R198, includes R197). `CHANGELOG.md`
-now records R169-R198. No settings fault is open and no tag moved. R190-R198 changes are on
-`main` only and not in the frozen `v0.1.8-test` zip. This record commit changes only
-`PROGRESS.md` and `CHANGELOG.md`.
+CI is green on `main`: run `49534441418` on `02fd939` (R199). `CHANGELOG.md` now records
+R169-R199. No settings fault is open and no tag moved. R190-R199 changes are on `main` only and
+not in the frozen `v0.1.8-test` zip. This record commit changes only `PROGRESS.md` and
+`CHANGELOG.md`.
 1. The live-printer work still needs the machine: do the conversion branch (or fresh install),
    assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer
    validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through

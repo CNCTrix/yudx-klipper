@@ -28,7 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R199 | 2026-12-15 | `this entry` | Clarify that the printer catalogue is examples, not an allow-list, in docs and tool output; point custom builds to corexy-klipper-config-gen through its bundle manifest; 240 tests |
+| R199 | 2026-12-15 | `02fd939` | Clarify that the printer catalogue is examples, not an allow-list, in docs and tool output; point custom builds to corexy-klipper-config-gen through its bundle manifest; 240 tests |
 | R198 | 2026-12-15 | `de17051` | Pin read-only klipper-machine-catalog snapshot: 11 unverified CoreXY records, schema, licence and SHA-256 hashes in `machines/catalog-snapshot/`, CI test and credits; 238 tests |
 | R197 | 2026-12-15 | `5883628` | Audit fixes: safe `--out` in converter and builder, strict manifest checks, accurate counts, scrubbed path; 233 tests |
 | R196 | 2026-12-15 | `5027bc3` | Review sibling repositories: corexy-klipper-config-gen is already a working donor generator; klipper-machine-catalog is GPL-3.0 but unverified and early; no data copied |
@@ -1608,7 +1608,7 @@ pins or config generation.
   on `de17051` (covers R197 and R198); frozen tags and zips are untouched. No physical
   validation.
 
-## R199 — The printer catalogue is examples, not an allow-list (`configure.py`, `README.md`, `machines/printers.json`, `docs/printers.md`, `docs/bring-your-own-config.md`, `docs/start.md`, `docs/getting-started.md`, `docs/upstream.md`, `docs/files.md`, `docs/references.md`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+## R199 — The printer catalogue is examples, not an allow-list (`configure.py`, `README.md`, `machines/printers.json`, `docs/printers.md`, `docs/bring-your-own-config.md`, `docs/start.md`, `docs/getting-started.md`, `docs/upstream.md`, `docs/files.md`, `docs/references.md`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `02fd939`, 2026-12-15)
 
 The user asked for a printer-agnostic package that accepts any loaded printer
 config, not only the catalogue examples. After review the user kept the motion
@@ -1633,4 +1633,5 @@ catalogue is examples, not a limit.
 - Tests: 2 new guards (240 total at this commit): every page and the JSON note
   say the catalogue is examples; `--list-profiles` and `--profile` help state
   it and name the generator manifest. No motion, board, pin, heater, toolchanger
-  macro, setting, frozen tag or zip changed. No physical validation.
+  macro, setting, frozen tag or zip changed. CI run `49534441418` is green on
+  `02fd939`; frozen tags and zips are untouched. No physical validation.
