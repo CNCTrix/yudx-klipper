@@ -30,6 +30,7 @@ yudx-klipper/
 │   ├── toolhead-can.cfg.example  Hydra on USB + the Fly Tool-Lite on CAN (shipped)
 │   └── direct.cfg.example        Hydra on USB, nothing on the carriage
 ├── machines/boards.json      mainboard pin tables, for --mainboard
+├── machines/printers.json    open CoreXY/Monolith printer catalogue and shape presets
 ├── board-sets/               ← one folder per heater way
 │   ├── pulsar3d-hydra/       the shipped example: one board for eight hotends
 │   │   └── README.md         pins, 5 A fuse, USB, firmware, checks
@@ -65,7 +66,7 @@ yudx-klipper/
 │   ├── printer.cfg, yudx.test, heat.test   the three test configs
 │   ├── tests/                unit tests for the Python tools (unittest)
 │   └── examples/             stock config snapshots and their sources
-├── docs/                     the pages: start, getting-started, glossary, validation and the rest
+├── docs/                     the pages: start, getting-started, printers, glossary, validation and the rest
 ├── integrations/README.md    optional KAMP / mesh / sensor features
 ├── maintainers/invite.md     the invite message (not part of the package)
 ├── optional/                 opt-in files, all `.example` except the script
@@ -124,9 +125,10 @@ python configure.py --out ~/yudx-install \
 ```
 
 It fills the `[mcu]` blocks and the dock row, replaces every `__...__` you give
-it with `--pin`, and lists the ones you left. No machine is stored in the
-repository: `--kinematics`, `--dock-style` and `--dock-mount` describe the frame,
-and `--printer "Name"` only labels the build sheet. Every flag is in
+it with `--pin`, and lists the ones you left. No complete machine is stored in the
+repository: `machines/printers.json` holds open-printer shape presets only, and
+`--kinematics`, `--dock-style` and `--dock-mount` describe a custom frame.
+`--printer "Name"` only labels the build sheet when you do not pick a profile. Every flag is in
 [README.md](../README.md#every-choice-on-the-command-line).
 
 Each run writes `BUILD_SHEET.txt` into `--out`: the machine, the dock row, the

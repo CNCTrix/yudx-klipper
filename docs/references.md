@@ -67,18 +67,54 @@ difference is stated below.
   `Eisbaeeer/YUDX-tool-changer` change hardware or mounts and share the upstream
   Klipper macros; no separate macro package was found.
 
-### Premade printer configs
+### Open printer designs and configs
 
-- **VoronDesign** — official GPL-3.0 Klipper configurations for the Voron 2.4
-  and Voron Trident, and the mainboard pin sources used here. The Manta M8P
-  v1.1/v2.0, Spider v2.2 and Octopus entries in `machines/boards.json` take
-  their E, fan and probe pins from these files; their pin tables are the
-  source for the `voron24-*` and `trident-*` profiles in `configure.py`.
+These are the open designs in `machines/printers.json`. GPL-compatible sources
+were inspected with the intake; non-commercial sources are linked only and no
+files from them are copied. A profile records shape facts (motion, drive, dock
+style, travel), never a complete printer configuration.
+
+- **VoronDesign** — official GPL-3.0 Klipper configurations for the Voron 2.4,
+  Voron Trident and Voron 0.2, and the mainboard pin sources used here. The
+  Manta M8P v1.1/v2.0, Spider v2.2 and Octopus entries in
+  `machines/boards.json` take their E, fan and probe pins from these files.
   https://github.com/VoronDesign/Voron-2
   https://github.com/VoronDesign/Voron-Trident
+  https://github.com/VoronDesign/Voron-0
   The package does not copy these configs. A new Voron build may use a copy as
   its donor through the conversion branch (see
   [Add Your Printer Config](bring-your-own-config.md)).
+- **Sovol3d** — SV08, GPL-3.0. Official flying-gantry CoreXY config; a snapshot
+  is in `Virtual Testing/examples/sv08/`. https://github.com/Sovol3d/SV08
+- **SnakeOilXY** — SnakeOil XY, GPL-3.0. Official sample Klipper config.
+  https://github.com/SnakeOilXY/SnakeOil-XY
+- **MirageC79** — HevORT, GPL-3.0. Sample Klipper configs, including the
+  Octopus Pro/TMC5160 280 mm sample. https://github.com/MirageC79/HevORT
+- **PrintersForAnts** — Micron and Salad Fork, GPL-3.0. Firmware configs and
+  sample Klipper configs for the small CoreXY platforms.
+  https://github.com/PrintersForAnts/Micron
+  https://github.com/PrintersForAnts/Salad_Fork
+- **Rat Rig / RatOS** — V-Core 3 and V-Core 4. Rat Rig wiki and design files
+  are CC-BY-NC-SA 4.0 (link only, no files copied); RatOS configuration was
+  read for shape facts. https://github.com/Rat-Rig/V-core-3
+  https://wiki.ratrig.com/products/v-core-4-1/files
+  https://github.com/Rat-OS/ratos-configuration
+- **VzBoT3D** — Vz330 and Vz235, CC-BY-NC-4.0 (link only, no files copied).
+  Official AWD configs and docs were read for shape facts.
+  https://github.com/VzBoT3D/VzBoT-Vz330
+  https://github.com/VzBoT3D/VzBoT-Vz235
+- **RailCore Labs** — RailCore II 300ZL. Klipper configs are MIT; the designs
+  are CC-BY-SA 4.0. https://github.com/railcore/configs
+  https://railcore.org/
+- **Monolith3D / LDO** — Monolith Gantry V2 and VT for Voron 2.4 and Trident
+  frames, 2WD/AWD, standard 250-350 mm beds. Design files are CC-BY-NC-SA 4.0
+  (link only, no files copied). Compatible toolheads and belt clamps:
+  https://github.com/Monolith3D/Monolith_Gantry
+  https://github.com/Monolith3D/LDO_Monolith_Gantry_Kits
+  https://github.com/Monolith3D/Toolheads_for_Monolith
+- **ZeroGDesign** — Mercury One.1, a CoreXY conversion for the Ender 5 family.
+  CC-BY-NC-SA 4.0 (link only, no files copied). No preset is stored because
+  sizes vary with the donor. https://github.com/ZeroGDesign/MercuryOne
 - **Mellow** — Fly Tool-Lite CAN toolhead board, the only carriage board this
   package supports. https://github.com/Mellow-3D
 

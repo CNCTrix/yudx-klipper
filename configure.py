@@ -94,65 +94,86 @@ DOCK_STYLES = {
 # flying-gantry machine rather than a machine class, so it is not a catalogue cell.
 DOCK_MOUNTS = ("flying_gantry", "fixed_gantry", "frame_front_top")
 
-# Shape presets for the two machines this package is a conversion for. A
-# profile fills motion, XY drive, dock style and build area only: mainboard,
-# wiring, IDs and dock positions are still stated by the builder.
-PROFILES = {
-    "voron24-250": {
-        "label": "Voron 2.4 250",
-        "kinematics": "corexy",
-        "xy_drive": "ab",
-        "dock_style": "gantry",
-        "travel_x": 250.0,
-        "travel_y": 250.0,
-        "source": "VoronDesign VORON2 official config: CoreXY, AB, flying gantry, 250 mm build area",
-    },
-    "voron24-300": {
-        "label": "Voron 2.4 300",
-        "kinematics": "corexy",
-        "xy_drive": "ab",
-        "dock_style": "gantry",
-        "travel_x": 300.0,
-        "travel_y": 300.0,
-        "source": "VoronDesign VORON2 official config: CoreXY, AB, flying gantry, 300 mm build area",
-    },
-    "voron24-350": {
-        "label": "Voron 2.4 350",
-        "kinematics": "corexy",
-        "xy_drive": "ab",
-        "dock_style": "gantry",
-        "travel_x": 350.0,
-        "travel_y": 350.0,
-        "source": "VoronDesign VORON2 official config: CoreXY, AB, flying gantry, 350 mm build area",
-    },
-    "trident-250": {
-        "label": "Voron Trident 250",
-        "kinematics": "corexy",
-        "xy_drive": "ab",
-        "dock_style": "fixed",
-        "travel_x": 250.0,
-        "travel_y": 250.0,
-        "source": "VoronDesign Voron Trident official config: CoreXY, AB, fixed gantry with moving bed, 250 mm build area",
-    },
-    "trident-300": {
-        "label": "Voron Trident 300",
-        "kinematics": "corexy",
-        "xy_drive": "ab",
-        "dock_style": "fixed",
-        "travel_x": 300.0,
-        "travel_y": 300.0,
-        "source": "VoronDesign Voron Trident official config: CoreXY, AB, fixed gantry with moving bed, 300 mm build area",
-    },
-    "trident-350": {
-        "label": "Voron Trident 350",
-        "kinematics": "corexy",
-        "xy_drive": "ab",
-        "dock_style": "fixed",
-        "travel_x": 350.0,
-        "travel_y": 350.0,
-        "source": "VoronDesign Voron Trident official config: CoreXY, AB, fixed gantry with moving bed, 350 mm build area",
-    },
-}
+# Shape presets for open CoreXY and Monolith printers live in
+# machines/printers.json. A profile fills motion, XY drive, dock style and
+# build area only: mainboard, wiring, IDs and dock positions are still stated
+# by the builder.
+PRINTERS_PATH = Path(__file__).resolve().parent / "machines" / "printers.json"
+
+
+def load_printers():
+    """Load the open-printer catalogue and the shape presets it defines."""
+    try:
+        data = json.loads(PRINTERS_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise SystemExit("Cannot find {}".format(PRINTERS_PATH))
+    except ValueError as error:
+        raise SystemExit("{} is not valid JSON: {}".format(PRINTERS_PATH, error))
+    families = data.get("families")
+    if not isinstance(families, list) or not families:
+        raise SystemExit("{} has no printer families".format(PRINTERS_PATH))
+    profiles = {}
+    loaded = []
+    for family in families:
+        for field in ("id", "name", "repo", "license", "kinematics",
+                      "xy_drive", "dock_style", "source"):
+            if not family.get(field):
+                raise SystemExit("{}: family {!r} has no {}".format(
+                    PRINTERS_PATH, family.get("id"), field))
+        if family["kinematics"] not in KINEMATICS:
+            raise SystemExit("{}: family {!r} has unknown kinematics {!r}".format(
+                PRINTERS_PATH, family["id"], family["kinematics"]))
+        if family["xy_drive"] not in XY_DRIVES:
+            raise SystemExit("{}: family {!r} has unknown xy_drive {!r}".format(
+                PRINTERS_PATH, family["id"], family["xy_drive"]))
+        if family["dock_style"] not in DOCK_STYLES:
+            raise SystemExit("{}: family {!r} has unknown dock_style {!r}".format(
+                PRINTERS_PATH, family["id"], family["dock_style"]))
+        family_profiles = []
+        for entry in family.get("profiles") or []:
+            key = entry.get("key")
+            if not key or key in profiles:
+                raise SystemExit("{}: missing or duplicate profile key {!r}".format(
+                    PRINTERS_PATH, key))
+            try:
+                travel_x = float(entry.get("travel_x"))
+                travel_y = float(entry.get("travel_y"))
+            except (TypeError, ValueError):
+                raise SystemExit(
+                    "{}: profile {!r} needs numeric travel_x and travel_y".format(
+                        PRINTERS_PATH, key))
+            if travel_x <= 0 or travel_y <= 0:
+                raise SystemExit(
+                    "{}: profile {!r} travel must be greater than 0".format(
+                        PRINTERS_PATH, key))
+            kinematics = entry.get("kinematics", family["kinematics"])
+            xy_drive = entry.get("xy_drive", family["xy_drive"])
+            dock_style = entry.get("dock_style", family["dock_style"])
+            if (kinematics not in KINEMATICS or xy_drive not in XY_DRIVES
+                    or dock_style not in DOCK_STYLES):
+                raise SystemExit(
+                    "{}: profile {!r} has an unknown shape value".format(
+                        PRINTERS_PATH, key))
+            profile = {
+                "label": entry.get("label") or family["name"],
+                "kinematics": kinematics,
+                "xy_drive": xy_drive,
+                "dock_style": dock_style,
+                "travel_x": travel_x,
+                "travel_y": travel_y,
+                "source": entry.get("source") or family["source"],
+                "family": family["id"],
+                "family_name": family["name"],
+                "repo": family["repo"],
+                "license": family["license"],
+            }
+            profiles[key] = profile
+            family_profiles.append(dict(profile, key=key))
+        loaded.append(dict(family, profiles=family_profiles))
+    return loaded, profiles
+
+
+PRINTER_FAMILIES, PROFILES = load_printers()
 
 
 def profile_label(args):
@@ -175,20 +196,31 @@ def apply_profile(args, key):
 
 
 def print_profiles():
-    print("Printer profiles in configure.py")
+    print("Open-printer shape presets in machines/printers.json")
     print("")
-    for key in sorted(PROFILES):
-        profile = PROFILES[key]
-        print("  {:<12} {}".format(key, profile["label"]))
-        print("    sets: kinematics={}, xy_drive={}, dock_style={} (mount {}), "
-              "build area {} x {} mm".format(
-                  profile["kinematics"], profile["xy_drive"],
-                  profile["dock_style"], DOCK_STYLES[profile["dock_style"]],
-                  profile["travel_x"], profile["travel_y"]))
-        print("    source: {}".format(profile["source"]))
-    print("")
+    for family in PRINTER_FAMILIES:
+        print("{} - {}, {} XY, dock style {} ({}), {}".format(
+            family["name"], family["kinematics"], family["xy_drive"].upper(),
+            family["dock_style"], DOCK_STYLES[family["dock_style"]],
+            family["license"]))
+        print("  repo:    {}".format(family["repo"]))
+        print("  source:  {}".format(family["source"]))
+        if family["profiles"]:
+            for profile in family["profiles"]:
+                print("  {:<18} {}: {} x {} mm".format(
+                    profile["key"], profile["label"],
+                    "%g" % profile["travel_x"], "%g" % profile["travel_y"]))
+                if profile["source"] != family["source"]:
+                    print("    source: {}".format(profile["source"]))
+        else:
+            print("  no shape preset: use --from-config or the generic flags")
+        if family.get("notes"):
+            print("  note:    {}".format(family["notes"]))
+        print("")
     print("A profile fills only the machine shape. Wiring, mainboard, IDs and "
           "the dock row are still your choices; explicit flags win.")
+    print("Any other CoreXY or Monolith printer can use --from-config or the "
+          "generic flags; see docs/printers.md.")
 
 
 # Mainboard pin tables live in machines/boards.json: the changer's own pins are
@@ -1186,6 +1218,12 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("  printer: {}".format(getattr(args, "machine_name", args.printer) or "custom"))
     if getattr(args, "profile", None):
         add("  profile: {}".format(args.profile))
+        profile = PROFILES.get(args.profile) or {}
+        if profile.get("source"):
+            add("  profile source: {}".format(profile["source"]))
+        if profile.get("license"):
+            add("  profile licence: {} ({})".format(
+                profile["license"], profile.get("repo", "")))
     if getattr(args, "dock_direction", None):
         add("  dock direction: {}".format(args.dock_direction))
     add("  kinematics: {}   dock style: {}   dock mount: {}".format(
@@ -1464,8 +1502,10 @@ def run_wizard(args):
     print("YUDX build wizard - a few answers, then one folder.")
     print("")
     print("Printer profiles (shape only; Enter for custom):")
-    for key in sorted(PROFILES):
-        print("  {:<12} {}".format(key, PROFILES[key]["label"]))
+    for family in PRINTER_FAMILIES:
+        keys = [profile["key"] for profile in family["profiles"]]
+        if keys:
+            print("  {}: {}".format(family["name"], ", ".join(keys)))
     choice = ask("printer profile (or custom)",
                  args.profile or "custom").lower()
     if choice in ("", "custom", "none", "no"):
@@ -1477,9 +1517,9 @@ def run_wizard(args):
         raise SystemExit("Profile must be one of {} or custom, got {!r}"
                          .format(", ".join(sorted(PROFILES)), choice))
     args.machine_name = args.printer or profile_label(args) or "custom"
-    # No complete machine is stored in the repository, so a custom shape is
-    # asked here with the flags as the defaults. A profile fills that shape;
-    # Enter keeps whatever the command line already said.
+    # The catalogue stores shape presets only, never a complete machine config,
+    # so a custom shape is asked here with the flags as the defaults. A profile
+    # fills that shape; Enter keeps whatever the command line already said.
     if not args.profile:
         if not args.kinematics:
             motion = ask("motion: corexy or monolith", "corexy").lower()
@@ -1595,12 +1635,14 @@ def main(argv=None):
                              "from --kinematics, --xy-drive, --size, --profile, "
                              "--from-config or --wizard")
     parser.add_argument("--profile", metavar="NAME", choices=tuple(sorted(PROFILES)),
-                        help="machine shape preset for a Voron 2.4 or Trident size: "
-                             + ", ".join(sorted(PROFILES)) + ". Fills kinematics, "
-                             "AB drive, dock style and build area; wiring, mainboard, "
-                             "IDs and dock positions stay explicit. Explicit flags win")
+                        help="shape preset for an open CoreXY/Monolith printer in "
+                             "machines/printers.json (see --list-profiles). Fills "
+                             "kinematics, XY drive, dock style, travel and sheet label; "
+                             "wiring, mainboard, IDs and dock positions stay explicit. "
+                             "Explicit flags win")
     parser.add_argument("--list-profiles", action="store_true",
-                        help="print the profile presets and what each one fills")
+                        help="print every open-printer family, its shape presets, "
+                             "sources and licences, then exit")
     parser.add_argument("--mainboard", metavar="NAME",
                         help="a mainboard with a pin table (BigTreeTech Octopus, "
                              "Manta M8P v1.1/v2.0, Fysetc Spider v2.2) or tool-lite. "
@@ -1612,7 +1654,9 @@ def main(argv=None):
                         help="print the board pin tables and where they come from")
     parser.add_argument("--kinematics", choices=KINEMATICS,
                         help="corexy (AB, two XY motors, or AWD, four) or "
-                             "monolith. Those are the motions this package adapts")
+                             "monolith (Monolith Gantry family; your own printer.cfg "
+                             "keeps its Klipper kinematics). Those are the motions "
+                             "this package adapts")
     parser.add_argument("--dock-style", choices=tuple(DOCK_STYLES),
                         help="gantry (docks ride the gantry that moves in Z) or "
                              "fixed (fixed gantry, bed moves in Z). --dock-mount "
@@ -1787,9 +1831,9 @@ def main(argv=None):
         apply_profile(args, args.profile)
     args.xy_drive = args.xy_drive or "ab"
     args.folder = args.folder or FOLDER_NAME
-    # The name is a label for the build sheet. No complete machine is stored in
-    # the repository: motion, XY motors and build area come from the flags, a
-    # profile, --from-config or the wizard.
+    # The name is a label for the build sheet. The catalogue holds shape presets
+    # only, never a complete machine config: motion, XY motors and build area
+    # come from the flags, a profile, --from-config or the wizard.
     args.machine_name = args.printer or profile_label(args) or "custom"
     args.wiring_note = None
     reasons = (args.detected or {}).get("removed_reasons") or {}

@@ -17,11 +17,13 @@ Nothing in this package has run on a physical printer yet. Your build is the fir
 
 ## Choose your path
 
-- **New build or kit:** follow the twelve steps below. A new Voron 2.4 or
-  Trident can start from a copy of the official VoronDesign Klipper config for
-  its mainboard and size as the donor in `Printer Config Converter/my_printer/`;
-  see [Premade printer configs](references.md#premade-printer-configs) for the
-  GPL-3.0 links. Uncomment the size blocks and set the board serial, then follow
+- **New build or kit:** follow the twelve steps below. On any open CoreXY or
+  Monolith printer, an official Klipper config for that model, mainboard and
+  size can be the donor in `Printer Config Converter/my_printer/`; see
+  [Open printers that fit YUDX](printers.md) for the catalogue and
+  [Premade printer configs](references.md#open-printer-designs-and-configs) for
+  upstream links and licences. Voron 2.4 and Trident are two families among
+  many, not the default. Select the size and board, set the serial, then follow
   the conversion branch below.
 - **Existing Klipper printer:** do the conversion branch before step 5 and
   before you add the include line in step 6. Back up the original configs to a
@@ -185,15 +187,19 @@ The zebra crossing is `python configure.py`. It writes a filled-in copy of
 | Four Micro 4 boards | nothing (direct) | `--heater-board micro4 --toolhead-board none` |
 | Four Micro 4 boards | Fly Tool-Lite CAN | `--heater-board micro4 --toolhead-board tool-lite` |
 
-For a Voron 2.4 or Trident, add `--profile voron24-350` or `--profile trident-300`
-(250/300/350 sizes; `--list-profiles` prints them). On direct wiring, add
+Add `--profile` for a verified open-printer shape: for example `voron24-350`,
+`trident-300`, `sv08-350`, `snakeoil-250`, `ratrig-vcore3-400` or
+`monolith-v2-350`. `--list-profiles` prints every key, source and licence, and
+[Open printers that fit YUDX](printers.md) explains which family fits your
+gantry. For any other CoreXY or Monolith printer use `--from-config` or the
+generic shape flags. On direct wiring, add
 `--mainboard` to fill the seven pins: `btt_octopus`, `btt_manta_m8p_v1_1`,
 `btt_manta_m8p_v2_0` or `spider_v2_2`. Build B fills the Fly Tool-Lite pins
 automatically. For `--heater-board own`, also pass `--own-boards FILE` naming your
 boards and pins (see [MCU options](../mcu/README.md#your-own-heater-boards)). Examples:
 
 ```bash
-# Hydra, direct wiring on a Voron 2.4 350 with a Manta M8P v2.0
+# Hydra, direct wiring: Voron 2.4 350 is one example from the catalogue
 python configure.py --out ~/yudx-install --build a \
     --profile voron24-350 --mainboard btt_manta_m8p_v2_0 \
     --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00

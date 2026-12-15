@@ -367,17 +367,34 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("printer: my own frame", sheet)
         self.assertIn("dock mount: frame_front_top", sheet)
 
-    def test_there_is_no_printer_menu(self):
-        # The repository stores no machine: the flag and the catalogue are gone.
+    def test_there_is_no_prebuilt_printer_menu(self):
+        # The old complete-machine catalogue is gone; machines/printers.json
+        # holds open-printer shape presets only.
         with self.assertRaises(SystemExit):
             configure.main(["--list-printers"])
         self.assertFalse(hasattr(configure, "MACHINES"))
         self.assertFalse(hasattr(configure, "PREBUILT"))
+        self.assertTrue(hasattr(configure, "PRINTER_FAMILIES"))
 
-    def test_profiles_fill_the_voron_shape(self):
-        for profile, label, mount, style in (
-                ("voron24-350", "Voron 2.4 350", "flying_gantry", "gantry"),
-                ("trident-300", "Voron Trident 300", "fixed_gantry", "fixed")):
+    def test_profiles_fill_open_printer_shapes(self):
+        cases = (
+            ("voron24-350", "Voron 2.4 350", "corexy", "AB (2 motors)",
+             "flying_gantry", "gantry", "350 x 350 mm"),
+            ("trident-300", "Voron Trident 300", "corexy", "AB (2 motors)",
+             "fixed_gantry", "fixed", "300 x 300 mm"),
+            ("sv08-350", "Sovol SV08 350", "corexy", "AB (2 motors)",
+             "flying_gantry", "gantry", "350 x 350 mm"),
+            ("ratrig-vcore3-400", "Rat Rig V-Core 3 400", "corexy",
+             "AB (2 motors)", "fixed_gantry", "fixed", "400 x 400 mm"),
+            ("vz330", "VzBot Vz330", "corexy", "AWD (4 motors)",
+             "fixed_gantry", "fixed", "330 x 330 mm"),
+            ("monolith-v2-350", "Monolith V2 350", "monolith",
+             "AB (2 motors)", "flying_gantry", "gantry", "350 x 350 mm"),
+            ("monolith-vt-300", "Monolith VT 300", "monolith",
+             "AB (2 motors)", "fixed_gantry", "fixed", "300 x 300 mm"),
+        )
+        for (profile, label, kinematics, drive, mount, style,
+             area) in cases:
             with tempfile.TemporaryDirectory() as tmp:
                 out = Path(tmp) / profile
                 buffer = io.StringIO()
@@ -388,14 +405,16 @@ class ConfigureTests(unittest.TestCase):
                         "--toolhead", TOOLHEAD_ID])
                 sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
                 config = (out / "00_config.cfg").read_text(encoding="utf-8")
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 0, profile)
             self.assertIn("profile: {}".format(profile), sheet)
             self.assertIn("printer: " + label, sheet)
+            self.assertIn("kinematics: " + kinematics, sheet)
             self.assertIn("dock mount: " + mount, sheet)
             self.assertIn("dock style: " + style, sheet)
-            self.assertIn("XY drive: AB (2 motors)", sheet)
-            self.assertIn("build area: {} x {} mm".format(
-                profile[-3:], profile[-3:]), sheet)
+            self.assertIn("XY drive: " + drive, sheet)
+            self.assertIn("build area: " + area, sheet)
+            self.assertIn("profile source:", sheet)
+            self.assertIn("profile licence:", sheet)
             self.assertIn("variable_dock_mount:              '{}'".format(mount),
                           config)
 
@@ -410,6 +429,8 @@ class ConfigureTests(unittest.TestCase):
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("printer: my frame", sheet)
         self.assertIn("profile: voron24-350", sheet)
+        self.assertIn("profile source: VoronDesign", sheet)
+        self.assertIn("profile licence: GPL-3.0", sheet)
         self.assertIn("kinematics: monolith", sheet)
         self.assertIn("XY drive: AWD (4 motors)", sheet)
         self.assertIn("build area: 300 x 300 mm", sheet)
@@ -909,15 +930,58 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("No placeholders left", printed)
         self.assertEqual(fake.lines, [])
 
-    def test_list_profiles_prints_the_voron_shapes(self):
+    def test_list_profiles_prints_open_printer_families_and_sources(self):
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
             self.assertEqual(configure.main(["--list-profiles"]), 0)
         printed = buffer.getvalue()
         for profile in ("voron24-250", "voron24-300", "voron24-350",
-                        "trident-250", "trident-300", "trident-350"):
+                        "trident-250", "trident-300", "trident-350",
+                        "sv08-350", "snakeoil-250", "hevort-280",
+                        "micron-180", "saladfork-160", "ratrig-vcore3-400",
+                        "ratrig-vcore4-500", "vz330", "vz235",
+                        "railcore2-300", "monolith-v2-350",
+                        "monolith-vt-300"):
             self.assertIn(profile, printed)
-        self.assertIn("VoronDesign", printed)
+        for phrase in ("VoronDesign", "Sovol3d/SV08",
+                       "SnakeOilXY/SnakeOil-XY", "MirageC79/HevORT",
+                       "PrintersForAnts/Micron", "Rat-Rig/V-core-3",
+                       "VzBoT3D/VzBoT-Vz330", "railcore/configs",
+                       "Monolith3D/Monolith_Gantry", "Mercury One.1",
+                       "no shape preset", "GPL-3.0", "CC-BY-NC-SA",
+                       "docs/printers.md"):
+            self.assertIn(phrase, printed)
+
+    def test_open_printer_catalogue_is_data_driven_and_complete(self):
+        data = json.loads(
+            (Path(configure.__file__).resolve().parent / "machines"
+             / "printers.json").read_text(encoding="utf-8"))
+        families = data["families"]
+        ids = [family["id"] for family in families]
+        self.assertEqual(len(ids), len(set(ids)))
+        keys = []
+        for family in families:
+            for field in ("name", "repo", "license", "kinematics",
+                          "xy_drive", "dock_style", "source", "provenance"):
+                self.assertTrue(family.get(field),
+                                "{} has no {}".format(family.get("id"), field))
+            for entry in family["profiles"]:
+                keys.append(entry["key"])
+                profile = configure.PROFILES[entry["key"]]
+                self.assertEqual(profile["family"], family["id"])
+                self.assertEqual(profile["kinematics"], family["kinematics"])
+                self.assertGreater(profile["travel_x"], 0)
+                self.assertGreater(profile["travel_y"], 0)
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(set(keys), set(configure.PROFILES))
+        self.assertIn("sv08-350", configure.PROFILES)
+        self.assertEqual(configure.PROFILES["sv08-350"]["license"], "GPL-3.0")
+        self.assertEqual(configure.PROFILES["monolith-v2-350"]["kinematics"],
+                         "monolith")
+        self.assertEqual(configure.PROFILES["vz330"]["xy_drive"], "awd")
+        self.assertEqual(configure.PROFILES["micron-120"]["travel_x"], 113.0)
+        self.assertEqual(configure.PROFILES["railcore2-300"]["travel_x"], 290.0)
+        self.assertEqual(configure.PROFILES["hevort-280"]["license"], "GPL-3.0")
 
     def test_one_mcu_block_per_board(self):
         base = """[mcu Hydra]

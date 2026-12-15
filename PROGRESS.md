@@ -41,15 +41,20 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - Eight-tool configs, 170 C idle staging, JIT preheat, Orca `TOOLS_ORDER`, Spoolman macros, per-tool
   pressure advance, per-tool dock LED colour (`SET_TOOL_LED ... SAVE=1`, `W=` where the copy is RGBW).
 - `configure.py` writes one `[mcu]` per board and reaches "No placeholders left"; `--printer` is a
-  label on the build sheet only; `--kinematics`/`--dock-style`/`--xy-drive` cover custom builds;
-  every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`. All 34 flags match the README table.
-- R191 makes the common builds shorter: `--profile NAME` sets the Voron 2.4 or Trident shape
-  for 250/300/350 mm builds (`voron24-*`, `trident-*`; `--list-profiles` prints them),
-  `--dock-direction` sets the dock row direction, build B fills the Fly Tool-Lite's seven
-  pins automatically, and `--mainboard` fills direct wiring from `machines/boards.json`
-  tables for BigTreeTech Octopus, Manta M8P v1.1/v2.0, Fysetc Spider v2.2 and Tool-Lite.
-  Official VoronDesign GPL-3.0 configs are credited and documented as conversion donors
-  for new Voron builds. No toolchanger macro, setting, tag or zip changed.
+  label on the build sheet only when no profile is chosen; `--kinematics`/`--dock-style`/
+  `--xy-drive` cover custom builds; every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`.
+  All 34 flags match the README table.
+- R192 makes the package printer-agnostic across open CoreXY/Monolith families:
+  `machines/printers.json` is the one open-printer catalogue (15 families, 32 shape presets:
+  Voron 2.4/Trident/0.2, Sovol SV08, SnakeOil XY, HevORT, Micron, Salad Fork, Rat Rig V-Core 3/4,
+  VzBot Vz330/Vz235, RailCore II 300ZL, Monolith Gantry V2/VT, and Mercury One.1 with no fixed
+  preset). `configure.py` loads `PROFILES` from it; `--list-profiles` prints family, shape,
+  source and licence; the wizard groups keys by family; `BUILD_SHEET.txt` records the profile
+  source and licence. GPL-3.0 configs were inspected; non-commercial families are link-only and
+  no files are copied. New page `docs/printers.md` explains fit rules and how to add a family;
+  README, Start here, bring-your-own-config, upstream, references and files no longer frame
+  Voron as the only target. R191's `--dock-direction`, automatic Tool-Lite pin fill and
+  Octopus/Manta M8P/Spider board tables remain. No toolchanger macro, setting, tag or zip changed.
 - `--folder NAME` works across `configure.py`, `convert_config.py`, `inspect_config.py` and
   `check_conflicts.py` (R135, R136). `--from-config` reads `machine.json`, fills donor pins and the
   values the config already set, and refuses out-of-scope machines (R140-R142).
@@ -69,6 +74,15 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `e8e32c5`, run `49499211881` on `f6c0b71`, run `49499602426` on `20add12`, run `49503146864`
   on `4fbef2c` and run `49508016047` on `5d7e48d` are also green. The previous green before the
   repair was `49449040488` (R169); R170-R183 had failed 20 pushes at the Unit tests step.
+- Local result on R192: 219 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
+  -t "Virtual Testing/tests"`), including the open-printer catalogue schema, non-Voron shape
+  presets, `--list-profiles`, wizard list and docs/link guards. `configure.py --list-profiles`
+  prints 15 families and 32 profiles. REA Freebuff setup ran: `rea setup --client freebuff
+  --yes --json` updated `C:\Users\rob15\.agents\mcp.json` with backup `.rea.backup`, and
+  `rea doctor --client freebuff --json` reports the registration healthy. The running Freebuff
+  session still lists only `context7`; reconnect/restart Freebuff to load the REA MCP server.
+  The REA CLI (`npx -y rea-agents@6.10.1 inspect-artifact`) inspected a temporary SnakeOil XY
+  archive (1.2 GB, removed). CI pending for R192.
 - Local result on R191: 216 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the new profile, automatic Tool-Lite pin fill,
   dock-direction and Manta/Spider board-table guards. A premade official Voron 2.4 Manta M8P
@@ -101,9 +115,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   flow, R189's stock `[heater_fan]` / `[heater_fan hotend_fan]` handling in `convert_config.py`
   and `inspect_config.py`, and build-sheet step wording and success message in `configure.py`.
   R190 adds the `UNLOAD_ALL` macro in `toolchanger/06_maintenance.cfg`, its help line in
-  `toolchanger/02_setup.cfg`, and optional example helpers. R191 adds only `configure.py`
-  profiles, the automatic Tool-Lite pin fill, the `--dock-direction` flag and board-table/
-  documentation changes. These additions are on `main`; the frozen tags and zips stay unchanged.
+  `toolchanger/02_setup.cfg`, and optional example helpers. R191 added `configure.py` profiles,
+  automatic Tool-Lite pin fill, `--dock-direction` and board tables. R192 adds
+  `machines/printers.json`, `docs/printers.md`, profile loading and docs/tests only. These
+  additions are on `main`; the frozen tags and zips stay unchanged.
 - Docs repair (2026-12-15, commits `e1bee48` and `51539ff`) fixed the 9 `test_docs.py` failures and
   20 broken links/anchors: `docs/getting-started.md` is the 12-step flow README lists, with Hydra
   and Micro 4 flashing and the Tool-Lite CAN build settings; `docs/start.md` points at the
@@ -142,7 +157,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   fix as R185, the green-run record as R186, the post-R168 record as R187, the conversion branch
   as R188, the example conversion verification as R189, the related-macro review and additions
   as R190, and the Voron profiles, Tool-Lite pin fill, board tables and premade-config guidance
-  as R191. Do not move any frozen tag or rebuild any zip.
+  as R191, and the open-printer catalogue, profiles and docs as R192 (recorded in the following
+commit). Do not move any frozen tag or rebuild any zip.
 - Issues: #5 closed as documented scope (2026-12-14); #4 needs a screen report; #6 and #7 wait for
   hardware reports. The four R162 settings faults shipped fixed in `v0.1.7-test`.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
@@ -189,10 +205,14 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main` (`49508016047` on `5d7e48d`; the R191 unit suite passes 216 tests).
-`CHANGELOG.md` now records R169-R191. No settings fault is open and no tag moved. The R190
-macros and R191 setup changes are on `main` only and are not in the frozen `v0.1.8-test` zip.
-1. The next action needs the machine: do the conversion branch (or fresh install), assemble,
-   wire, flash, install and test as written in `docs/getting-started.md`. No live printer
+R192's catalogue, profiles and docs are on `main` in the following commit; CI pending. Local
+R192 suite passes 219 tests. CI was green on R191 (`49508016047` on `5d7e48d`, 216 tests).
+`CHANGELOG.md` now records R169-R192. No settings fault is open and no tag moved. R190-R192
+changes are on `main` only and not in the frozen `v0.1.8-test` zip.
+1. The user offered a list of example open printers; add those families to
+   `machines/printers.json` and `docs/printers.md` when supplied, with licence and config
+   sources checked. Reconnect Freebuff to load the registered REA MCP server.
+2. The live-printer work still needs the machine: do the conversion branch (or fresh install),
+   assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer
    validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through
    v0.1.8-test frozen.

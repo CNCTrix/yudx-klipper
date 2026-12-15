@@ -6,6 +6,7 @@ when a page that picks a build stops naming one of the choices, when a link stop
 resolving, or when the front page and the installer disagree about a flag.
 """
 
+import json
 import re
 import subprocess
 import sys
@@ -229,7 +230,12 @@ class TheRelatedProjectsAreCredited(unittest.TestCase):
                      "PrintStructor/klipper-toolchanger-extended",
                      "jwellman80/klipper-toolchanger-easy",
                      "Contomo/klipper-toolchanger-hard", "TypQxQ/KTC",
-                     "VoronDesign/Voron-2", "VoronDesign/Voron-Trident"):
+                     "VoronDesign/Voron-2", "VoronDesign/Voron-Trident",
+                     "Sovol3d/SV08", "SnakeOilXY/SnakeOil-XY",
+                     "MirageC79/HevORT", "PrintersForAnts/Micron",
+                     "PrintersForAnts/Salad_Fork", "Rat-Rig/V-core-3",
+                     "VzBoT3D/VzBoT-Vz330", "railcore/configs",
+                     "Monolith3D/Monolith_Gantry", "ZeroGDesign/MercuryOne"):
             self.assertIn(repo, page, "references.md lost " + repo)
         for phrase in ("UNLOAD_ALL", "TOGGLE_FILAMENT_SENSORS",
                        "CALIBRATE_TOOL_OFFSETS", "CALIBRATE_ALL_OFFSETS",
@@ -242,6 +248,36 @@ class TheRelatedProjectsAreCredited(unittest.TestCase):
         for phrase in ("UNLOAD_ALL", "TOGGLE_FILAMENT_SENSORS",
                        "CALIBRATE_TOOL_OFFSETS", "BEACON_CALIBRATE_ALL_TOOLS_Z"):
             self.assertIn(phrase, page, "macros.md lost " + phrase)
+
+
+class TheOpenPrinterCatalogue(unittest.TestCase):
+    def test_catalogue_names_multiple_families_and_fit_rules(self):
+        page = read("docs/printers.md")
+        data = json.loads(read("machines/printers.json"))
+        self.assertIn("not tied to one brand", page)
+        self.assertIn("not limited", read("docs/upstream.md"))
+        for family in data["families"]:
+            self.assertIn(family["name"], page,
+                          "printers.md lost family " + family["name"])
+            self.assertIn(family["repo"], page,
+                          "printers.md lost repo " + family["repo"])
+            for profile in family["profiles"]:
+                self.assertIn(profile["key"], page,
+                              "printers.md lost profile " + profile["key"])
+        for page_name in ("README.md", "docs/start.md",
+                          "docs/getting-started.md",
+                          "docs/bring-your-own-config.md"):
+            self.assertIn("printers.md", read(page_name),
+                          page_name + " does not link the open-printer page")
+
+    def test_pages_no_longer_call_voron_the_only_target(self):
+        self.assertNotIn("shape preset for a Voron 2.4 or Trident",
+                         read("README.md"))
+        self.assertNotIn("The six profiles are", read("docs/start.md"))
+        self.assertNotIn("For a Voron 2.4 or Trident, add",
+                         read("docs/getting-started.md"))
+        self.assertNotIn("For a new **Voron",
+                         read("docs/bring-your-own-config.md"))
 
 
 class TheConversionBranchIsClear(unittest.TestCase):

@@ -140,11 +140,16 @@ boards, the Tool-Lite's CAN link, dock alignment, the latch, nozzle offsets,
 tool-change timing and the print flow. Those are tracked in
 [issues #4-#7](https://github.com/CNCTrix/yudx-klipper/issues).
 
-**Scope:** the changer is a conversion for a **Voron 2.4** and a **Voron
-Trident** (see [where this package fits](docs/upstream.md)). The Klipper side also
-runs a CoreXY with two XY motors (AB) or four (AWD), and Monolith is the CoreXY
-variant of the same job. Cartesian, CoreXZ and delta machines are not adapted —
-the intake refuses one and says why.
+**Scope:** the changer fits a CoreXY or Monolith gantry when the carriage and
+dock row fit. Upstream YUDX's first mounts target the **Voron 2.4** and **Voron
+Trident**, but they are only the first two families in the
+[open-printer catalogue](docs/printers.md): it covers Sovol SV08, SnakeOil XY,
+HevORT, Micron, Salad Fork, Rat Rig V-Core 3/4, VzBot, RailCore II 300ZL,
+Monolith Gantry and others, and accepts any other CoreXY/Monolith printer with
+`--from-config` or the generic flags. The Klipper side runs a CoreXY with two XY
+motors (AB) or four (AWD); `--kinematics monolith` labels the Monolith Gantry
+family. Cartesian, CoreXZ, delta, cross-gantry and IDEX machines are not adapted
+— the intake refuses one and says why.
 
 Klipper version: developed against Klipper master. The harness used commit
 `e6c3e65` (2026-11-27); CI pins that commit, and a weekly job runs the gate
@@ -366,9 +371,9 @@ installer is optional: the package also works by hand.
 | `--toolhead-board` | from `--build` | `none` or `tool-lite`: what sits on the carriage. `tool-lite` is the only CAN board |
 | `--hydra ID` | placeholder | the Hydra's `/dev/serial/by-id/` path |
 | `--toolhead ID` | placeholder | the Fly Tool-Lite's CAN UUID |
-| `--profile NAME` | none | shape preset for a Voron 2.4 or Trident size: `voron24-250/300/350`, `trident-250/300/350`; sets motion, AB drive, dock style and build area. Explicit flags win |
-| `--list-profiles` | off | print the profile presets and what each one fills, then exit |
-| `--kinematics` | `corexy` | `corexy` or `monolith` |
+| `--profile NAME` | none | shape preset for an open CoreXY/Monolith printer in `machines/printers.json` (see `--list-profiles`): for example `voron24-350`, `sv08-350`, `ratrig-vcore4-400` or `monolith-v2-350`; sets kinematics, XY drive, dock style, travel and sheet label. Explicit flags win |
+| `--list-profiles` | off | print every open-printer family, its shape presets, sources and licences, then exit |
+| `--kinematics` | `corexy` | `corexy` or `monolith` (Monolith Gantry family label; your own config keeps its Klipper kinematics) |
 | `--xy-drive` | `ab` | `ab` (two XY motors) or `awd` (four) |
 | `--size XxY` | unset | build area in mm; checks the dock row fits |
 | `--travel-x MM`, `--travel-y MM` | from the copy | travel to check the dock row against, when the config has no `position_max` |
@@ -398,6 +403,7 @@ installer is optional: the package also works by hand.
 **Start**
 
 - [Pick your build](docs/start.md) — the machine questions, the two build letters and every flag.
+- [Open printers that fit YUDX](docs/printers.md) — the open-printer catalogue: fit rules, verified shape presets, upstream configs and licences, and how to add your own family.
 - [Where this package fits](docs/upstream.md) — the machine upstream and the Klipper side here, the two ways to get the hardware, the mechanism in five numbers, and the map from upstream's example names to these settings.
 - [Glossary of names](docs/glossary.md) — every board, section, file, command and setting this package names.
 

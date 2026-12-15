@@ -1,14 +1,16 @@
 # Add Your Printer Config to the YUDX Changer
 
-The YUDX tool-changer config is **printer-agnostic** — it ships no printer
-configurations of its own. You must add your own printer's configuration so the
-converter knows what hardware you have and what to replace. For a new **Voron
-2.4** or **Voron Trident**, a copy of the official VoronDesign Klipper config
-for your mainboard and size can be that donor: download it from the links in
-[Premade printer configs](references.md#premade-printer-configs), uncomment the
-250/300/350 blocks, set your board serial, and follow this page. The official
-configs are GPL-3.0. Then let `--profile voron24-350` or `--profile trident-300`
-set the shape in `configure.py`.
+The YUDX tool-changer config is **printer-agnostic** — it ships no complete
+printer configurations of its own. You must add your own printer's
+configuration so the converter knows what hardware you have and what to replace.
+
+For a new build, an official Klipper config for your CoreXY or Monolith printer,
+mainboard and size can be that donor. [Open printers that fit YUDX](printers.md)
+lists open families, their official config links and licences; Voron 2.4 and
+Trident are only two of them. Download the config into
+`Printer Config Converter/my_printer/`, select the size and board, set the board
+serial, and follow this page. Then let `--profile NAME` set a verified shape
+(`--list-profiles` prints them) or use the generic flags or `--from-config`.
 
 The converter writes a **converted copy**. It never rewrites the running
 printer's files. Your original files stay unchanged.
@@ -403,8 +405,9 @@ tools or a shorter pitch is the fix.
 
 ## What "universal" does not mean
 
-- **Bed-slingers, CoreXZ and deltas** are out of scope by design; the inventory
-  says so instead of generating a config that cannot dock.
+- **Bed-slingers, CoreXZ, deltas, cross-gantry and IDEX/hybrid designs** are out
+  of scope by design; the inventory says so instead of generating a config that
+  cannot dock.
 - **Board pin names** are not guessed: `machines/boards.json` holds the boards
   this repository could verify, and any other board is accepted by name and asked
   pin by pin.

@@ -28,6 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R192 | 2026-12-15 | this entry | Generalize beyond Voron: open-printer catalogue (`machines/printers.json`, 15 families, 32 presets), `docs/printers.md` fit rules, profile source/licence on the build sheet, broadened scope and guides; 219 tests |
 | R191 | 2026-12-15 | `5d7e48d` | Add Voron 2.4/Trident shape profiles, automatic Tool-Lite pin fill, expanded Octopus/Manta/Spider board tables, dock-direction flag, and premade Voron donor guidance |
 | R190 | 2026-12-15 | `4fbef2c` | Review GPL-3.0 toolchanger macro projects; add `UNLOAD_ALL` and `TOGGLE_FILAMENT_SENSORS`, expand external calibration hooks, and credit related repositories |
 | R189 | 2026-12-15 | `f6c0b71` | Verify the conversion branch on both example configs; fix the build-sheet Start here anchor and step order; disable stock `[heater_fan]` / `[heater_fan hotend_fan]` and carry `HOTEND_FAN_PIN`; align docs and messages |
@@ -1366,3 +1367,37 @@ v2.0 config ran inspect (`ready`) -> convert -> `configure.py --from-config
 --profile voron24-350 --mainboard btt_manta_m8p_v2_0` and exited 0 with no
 placeholders. CI run `49508016047` is green on `5d7e48d`; frozen tags and zips
 are untouched. No physical printer validation.
+
+## R192 — Open CoreXY/Monolith printer catalogue beyond Voron (`configure.py`, `machines/printers.json`, `docs/printers.md`, `README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/bring-your-own-config.md`, `docs/upstream.md`, `docs/references.md`, `docs/files.md`, `Virtual Testing/tests/test_scripts.py`, `Virtual Testing/tests/test_docs.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+Generalizes the package beyond Voron as directed by the user. `machines/printers.json`
+is the one open-printer catalogue: 15 families and 32 shape presets covering Voron
+2.4, Trident and 0.2; Sovol SV08; SnakeOil XY; HevORT; Micron; Salad Fork; Rat Rig
+V-Core 3 and 4; VzBot Vz330/Vz235; RailCore II 300ZL; Monolith Gantry V2 and VT;
+and Mercury One.1 (no fixed preset). `configure.py` loads `PROFILES` and
+`PRINTER_FAMILIES` from the JSON; `--list-profiles` prints family, shape, source
+and licence; the wizard groups keys by family; `BUILD_SHEET.txt` records the
+profile source and licence. Profiles still fill shape only; wiring, mainboard,
+IDs and dock positions stay explicit.
+
+GPL-3.0 configs were inspected for Voron 2.4/Trident/0.2, SV08, SnakeOil XY,
+HevORT, Micron and Salad Fork, and the MIT RailCore configs for RailCore II
+300ZL. Non-commercial families (Rat Rig, VzBot, Monolith, Mercury One.1) are
+link-only: shape facts and links, no files copied. Micron and RailCore presets
+use verified config travel (113 x 130 and 173 x 190; 290 x 290); SnakeOil 250 is
+250 x 240; VzBot defaults to AWD; Monolith uses `--kinematics monolith` with
+2WD default and optional `--xy-drive awd`. Monolith Gantry is documented as a
+CoreXY platform; the printer's own config keeps its Klipper `[printer]`
+kinematics.
+
+New `docs/printers.md` explains fit rules (motion, dock mount, travel, carriage
+and toolhead; excludes Cartesian, CoreXZ, delta, cross-gantry, IDEX and hybrid
+builds), the catalogue, preset commands and how to add a family. README scope,
+the profile flag table, Start here, bring-your-own-config, upstream, references
+and files are rewritten so Voron is one family, not the default. REA Freebuff
+registration completed (`rea setup --client freebuff --yes`; doctor healthy at
+`C:\Users\rob15\.agents\mcp.json` with `.rea.backup`), and the REA CLI inspected
+a temporary SnakeOil XY archive (removed). Tests updated to 219 pass locally,
+including catalogue schema, non-Voron profile output, wizard list and docs/link
+guards. No toolchanger macro, hardware setting, frozen tag or zip changed. CI
+pending at commit time; not physically validated.

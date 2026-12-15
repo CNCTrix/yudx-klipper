@@ -61,23 +61,28 @@ python configure.py --out ~/yudx-build --heater-board own \
   --own-boards mcu/own-example.json --toolhead-board none
 ```
 
-For a **Voron 2.4** or **Voron Trident**, add one profile flag to set the motion, AB
-drive, dock style and build area:
+For an open-printer kit or design, add one profile flag to set the motion, XY
+drive, dock style, travel and sheet label:
 
 ```bash
-python configure.py --out ~/yudx-build --profile voron24-350 --build a \
-  --mainboard btt_manta_m8p_v2_0 --hydra /dev/serial/by-id/usb-Klipper_...-if00
-
-python configure.py --out ~/yudx-build --profile trident-300 --build b \
+python configure.py --out ~/yudx-build --profile sv08-350 --build b \
   --hydra /dev/serial/by-id/usb-Klipper_...-if00 --toolhead 0123456789ab
+
+python configure.py --out ~/yudx-build --profile ratrig-vcore3-400 --build a \
+  --hydra /dev/serial/by-id/usb-Klipper_...-if00
 ```
 
-The six profiles are `voron24-250`, `voron24-300`, `voron24-350`, `trident-250`,
-`trident-300` and `trident-350`; `python configure.py --list-profiles` prints them.
-On a **direct-wiring** build, pass `--mainboard` to fill the seven changer pins from
-our table: `btt_octopus`, `btt_manta_m8p_v1_1`, `btt_manta_m8p_v2_0` or
-`spider_v2_2` (`--list-mainboards` prints every pin and source). Build B fills the
-Fly Tool-Lite's own pins automatically.
+The presets cover open CoreXY and Monolith families, including Voron 2.4,
+Trident and 0.2, Sovol SV08, SnakeOil XY, HevORT, Micron, Salad Fork, Rat Rig
+V-Core 3 and 4, VzBot Vz330 and Vz235, RailCore II 300ZL and Monolith Gantry V2
+and VT. `python configure.py --list-profiles` prints every key, source and
+licence; [Open printers that fit YUDX](printers.md) explains fit and lists them.
+For any other CoreXY/Monolith printer, use `--from-config` on its own config or
+the generic shape flags. On a **direct-wiring** build, pass `--mainboard` to
+fill the seven changer pins from our table: `btt_octopus`,
+`btt_manta_m8p_v1_1`, `btt_manta_m8p_v2_0` or `spider_v2_2`
+(`--list-mainboards` prints every pin and source). Build B fills the Fly
+Tool-Lite's own pins automatically.
 
 Add `--kinematics monolith`, `--dock-style fixed`, `--dock-direction Y+`,
 `--dock-x 10 --dock-y 200 --pitch 40` as needed for your machine. With no `--out`,
