@@ -28,7 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R195 | 2026-12-15 | `this entry` | Cover closed-source and adapted CoreXY printers plus conversion bases: 40 families and 73 presets, optional `openness`/`klipper_route`, Ender 3 NG, adaptation paths, credits and guards; 223 tests |
+| R195 | 2026-12-15 | `b9764cc` | Cover closed-source and adapted CoreXY printers plus conversion bases: 40 families and 73 presets, optional `openness`/`klipper_route`, Ender 3 NG, adaptation paths, credits and guards; 223 tests |
 | R194 | 2026-12-15 | `9ebeded` | Add the user's 24-row open-printer list: 27 families and 53 presets, new families plus HevORT/Mercury profiles, user-reported `fit_status`, fit report table and Hybrid/IDEX caveat; 221 tests |
 | R193 | 2026-12-15 | `e3611fd` | Remove Voron-first framing: alphabetical open-printer catalogue (HevORT first), non-Voron primary examples and scope wording, reordered references; 220 tests |
 | R192 | 2026-12-15 | `26c3a35` | Generalize beyond Voron: open-printer catalogue (`machines/printers.json`, 15 families, 32 presets), `docs/printers.md` fit rules, profile source/licence on the build sheet, broadened scope and guides; 219 tests |
@@ -1461,7 +1461,7 @@ Tests: 221 pass locally (`test_scripts.py` schema/profile/list guards and
 macro, hardware setting, frozen tag or zip changed. CI run `49517543592` is
 green on `9ebeded`; no physical validation.
 
-## R195 — Cover closed-source and adapted printers (`machines/printers.json`, `configure.py`, `docs/printers.md`, `docs/references.md`, `README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/bring-your-own-config.md`, `docs/upstream.md`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+## R195 — Cover closed-source and adapted printers (`machines/printers.json`, `configure.py`, `docs/printers.md`, `docs/references.md`, `README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/bring-your-own-config.md`, `docs/upstream.md`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `b9764cc`, 2026-12-15)
 
 Extends the catalogue to printers that can be modified to run this package,
 open-source or closed-source. `machines/printers.json` grows from 27
@@ -1505,5 +1505,5 @@ official and community public configs supplied the facts.
 Tests: 223 pass locally (40/73 counts, optional `openness`/`klipper_route`
 schema, profile fills, list/build-sheet route output, adaptation table and
 credit guards). No toolchanger macro, hardware setting, frozen tag or zip
-changed. CI run pending; the record commit adds the run and hash. No physical
-validation.
+changed. CI run `49521800821` is green on `b9764cc`; frozen tags and zips are
+untouched. No physical validation.

@@ -120,8 +120,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - Local result on R195: 223 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including 40-family/73-preset counts, optional
   `openness`/`klipper_route` schema guards, closed-source profile fills, list-profiles route
-  output, adaptation/not-direct-fit docs and credit guards. CI pending; record commit adds the run
-  and hash. Frozen tags and zips are untouched.
+  output, adaptation/not-direct-fit docs and credit guards. CI run `49521800821` is green on
+  `b9764cc`; frozen tags and zips are untouched.
 - Local result on R192: 219 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the open-printer catalogue schema, non-Voron shape
   presets, `--list-profiles`, wizard list and docs/link guards. `configure.py --list-profiles`
@@ -256,11 +256,11 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main` (`49517543592` on `9ebeded`; R195 adds closed-source/adapted printers,
-40 families/73 presets and 223 tests, CI pending).
+CI is green on `main` (`49521800821` on `b9764cc`; R195 adds closed-source/adapted printers,
+40 families/73 presets and 223 tests).
 `CHANGELOG.md` now records R169-R195. No settings fault is open and no tag moved.
-R190-R195 changes are on `main` only and not in the frozen `v0.1.8-test` zip. This
-record commit changes only `PROGRESS.md` and `CHANGELOG.md`.
+R190-R195 changes are on `main` only and not in the frozen `v0.1.8-test` zip. The
+record commit adds the R195 CI run and hash; it changes only `PROGRESS.md` and `CHANGELOG.md`.
 1. The live-printer work still needs the machine: do the conversion branch (or fresh install),
    assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer
    validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through
