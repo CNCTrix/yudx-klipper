@@ -76,6 +76,52 @@ class TheToolheadHallSensorSectionIsShown(unittest.TestCase):
         self.assertIn("_TOOLHEAD_CFG", text)
 
 
+class TheToolchangerSettingsAreVariables(unittest.TestCase):
+    """New settings keep their defaults and are named, not hidden in bodies."""
+
+    def test_hotend_fan_watcher_uses_the_fan_variables(self):
+        text = read("toolchanger/00_config.cfg")
+        for name in ("hotend_fan_on_temp", "hotend_fan_off_temp",
+                     "hotend_fan_poll"):
+            self.assertIn("variable_{}:".format(name), text)
+        part = text.split("[delayed_gcode _TCH_HOTEND_FAN_TICK]", 1)[1].split("\n[", 1)[0]
+        self.assertIn("cfg.hotend_fan_on_temp|float", part)
+        self.assertIn("cfg.hotend_fan_off_temp|float", part)
+        self.assertIn("cfg.hotend_fan_poll|float", part)
+        self.assertNotIn("temp > 50.0", part)
+
+    def test_end_print_park_defaults_are_variables(self):
+        body = macro_body("toolchanger/03_print.cfg", "END_PRINT")
+        self.assertIn("params.X|default(cfg.park_x)", body)
+        self.assertIn("params.Y|default(cfg.park_y)", body)
+        self.assertIn("params.Z|default(cfg.park_z)", body)
+        text = read("toolchanger/00_config.cfg")
+        for name in ("park_x", "park_y", "park_z"):
+            self.assertIn("variable_{}:".format(name), text)
+
+    def test_heat_scheduler_ramp_band_is_a_variable(self):
+        text = read("toolchanger/02_setup.cfg")
+        self.assertIn("variable_ramp_band: 5", text)
+        tick = text.split("[delayed_gcode _TCH_HEAT_TICK]", 1)[1].split("\n[", 1)[0]
+        self.assertIn("s.ramp_band|float", tick)
+        self.assertNotIn("target - 5", tick)
+        status = macro_body("toolchanger/02_setup.cfg", "HEAT_STATUS")
+        self.assertIn("s.ramp_band|float", status)
+        self.assertNotIn("target - 5", status)
+
+    def test_clear_tool_spool_checks_the_tool_number(self):
+        body = macro_body("toolchanger/02_setup.cfg", "CLEAR_TOOL_SPOOL")
+        self.assertIn("cfg.tool_count", body)
+        self.assertIn("CLEAR_TOOL_SPOOL: TOOL must be 0..", body)
+        self.assertIn("SET_GCODE_VARIABLE MACRO=T{ t } VARIABLE=spool_id",
+                      body)
+
+    def test_set_tool_led_checks_the_tool_number(self):
+        body = macro_body("toolchanger/06_maintenance.cfg", "SET_TOOL_LED")
+        self.assertIn("t >= cfg.tool_count|int", body)
+        self.assertIn("SET_TOOL_LED: TOOL must be 0..", body)
+
+
 class TheSharedToolchangerMacrosFitYudx(unittest.TestCase):
     """New macros follow the YUDX tool count, shared extruder and safety rules."""
 

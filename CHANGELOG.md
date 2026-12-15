@@ -28,6 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R200 | 2026-12-15 | `this entry` | Name the hard-coded hotend-fan thresholds/poll, park position and heat ramp band as toolchanger variables; validate CLEAR_TOOL_SPOOL and SET_TOOL_LED tool numbers; document every toolchanger setting in the glossary; 246 tests |
 | R199 | 2026-12-15 | `02fd939` | Clarify that the printer catalogue is examples, not an allow-list, in docs and tool output; point custom builds to corexy-klipper-config-gen through its bundle manifest; 240 tests |
 | R198 | 2026-12-15 | `de17051` | Pin read-only klipper-machine-catalog snapshot: 11 unverified CoreXY records, schema, licence and SHA-256 hashes in `machines/catalog-snapshot/`, CI test and credits; 238 tests |
 | R197 | 2026-12-15 | `5883628` | Audit fixes: safe `--out` in converter and builder, strict manifest checks, accurate counts, scrubbed path; 233 tests |
@@ -1635,3 +1636,17 @@ catalogue is examples, not a limit.
   it and name the generator manifest. No motion, board, pin, heater, toolchanger
   macro, setting, frozen tag or zip changed. CI run `49534441418` is green on
   `02fd939`; frozen tags and zips are untouched. No physical validation.
+
+## R200 — Name the remaining toolchanger settings as variables (`toolchanger/00_config.cfg`, `toolchanger/02_setup.cfg`, `toolchanger/03_print.cfg`, `toolchanger/06_maintenance.cfg`, `docs/glossary.md`, `docs/hardware.md`, `docs/macros.md`, `docs/first-change.md`, `Virtual Testing/tests/test_config.py`, `Virtual Testing/tests/test_docs.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+A review of the shipped settings found hard-coded values in the hotend fan
+watcher, `END_PRINT` park defaults and the heating scheduler, and two tool
+commands without the range check the other tool commands have. The defaults are
+unchanged; each new setting is a variable so a builder edits one line instead
+of a macro body.
+
+- `_TOOLHEAD_CFG`: new `variable_hotend_fan_on_temp` (50), `variable_hotend_fan_off_temp` (45), `variable_hotend_fan_poll` (2 s), `variable_park_x` (0), `variable_park_y` (0) and `variable_park_z` (20). `_TCH_HOTEND_FAN_TICK` reads the fan thresholds and poll period; `END_PRINT` reads the park defaults, and explicit `X=`, `Y=`, `Z=` still win.
+- `_TCH_HEAT_STATE`: new `variable_ramp_band` (5 °C). `_TCH_HEAT_TICK` and `HEAT_STATUS` use it instead of the repeated literal `5`.
+- `06_maintenance.cfg` and `02_setup.cfg`: `CLEAR_TOOL_SPOOL` now rejects a missing or out-of-range `TOOL` like `SET_TOOL_SPOOL`; `SET_TOOL_LED` rejects `TOOL` above the tool count (and below -1).
+- Docs: `docs/glossary.md` section 6 now lists every editable variable in `_TOOLHEAD_CFG`, `_TCH_NOZZLE_CFG` and `_TCH_HEAT_STATE` (previously many were missing); `docs/hardware.md` fan table, `docs/macros.md` END_PRINT row and `docs/first-change.md` heat budget mention the new variables.
+- Tests: 6 new guards (246 total at this commit): fan watcher, END_PRINT park defaults, scheduler ramp band, CLEAR_TOOL_SPOOL/SET_TOOL_LED validation, and a doc test that every variable in those three macros is in the glossary. Macro bodies compile with Jinja2's single-brace environment (41 bodies checked locally). No board, pin, heater, motion, frozen tag or zip changed. No physical validation.

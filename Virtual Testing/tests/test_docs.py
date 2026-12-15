@@ -271,6 +271,27 @@ class TheRelatedProjectsAreCredited(unittest.TestCase):
             self.assertIn(phrase, page, "macros.md lost " + phrase)
 
 
+class EveryToolchangerSettingIsDocumented(unittest.TestCase):
+    def test_every_toolchanger_setting_is_in_the_glossary(self):
+        glossary = read("docs/glossary.md")
+        settings = glossary.split("## 6. Settings you can edit", 1)[1]
+        settings = settings.split("\n## ", 1)[0]
+        internal = {"queue", "targets", "active"}
+        for path, section in (
+                ("toolchanger/00_config.cfg", "_TOOLHEAD_CFG"),
+                ("toolchanger/04_nozzle.cfg", "_TCH_NOZZLE_CFG"),
+                ("toolchanger/02_setup.cfg", "_TCH_HEAT_STATE")):
+            part = read(path).split("[gcode_macro " + section + "]", 1)[1]
+            part = part.split("gcode:", 1)[0]
+            for name in re.findall(r"^variable_([a-z0-9_]+):", part,
+                                   re.MULTILINE):
+                if name in internal:
+                    continue
+                self.assertIn("variable_" + name, settings,
+                              "{} variable_{} is missing from the glossary"
+                              .format(path, name))
+
+
 class TheOpenPrinterCatalogue(unittest.TestCase):
     def test_catalogue_names_multiple_families_and_fit_rules(self):
         page = read("docs/printers.md")

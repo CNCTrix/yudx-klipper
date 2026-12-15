@@ -129,18 +129,32 @@ Every board, section, file, command and setting in this package has a fixed name
 | Name | What it is | What it does |
 |---|---|---|
 | `variable_tool_count` | The number of tools in `_TOOLHEAD_CFG`. | Sets how many `Tn`, `extruderN` and dock fans exist. |
+| `variable_cmd_before_docking`, `variable_cmd_after_docking` | Hooks in `_TOOLHEAD_CFG` run before and after a change. | The default after hook is `_APPLY_TOOL_SETTINGS`; use the first for moves such as `MOVE_DOCKS`. |
 | `variable_dock_mount` | Where the docks are bolted. | `flying_gantry`, `fixed_gantry` or `frame_front_top`. Only the first needs no dock height. |
 | `variable_dock_position_z` | The dock height, one value for the row. | Used by the two frame-mounted options. |
 | `variable_dock_origin`, `variable_dock_pitch` | The row's first point and the spacing. | Give every dock a place before you measure it. |
 | `variable_dock_direction` | Which way the row runs from T0. | `Y+`, `Y-`, `X+` or `X-`. |
+| `variable_dock_clearance`, `variable_push_distance` | Approach standoff and latch push in mm. | Stay clear of the docks on travel; push past the dock centre to latch. |
+| `variable_extruder_open_dist`, `variable_extruder_close_dist`, `variable_extruder_speed` | Gear latch distances in E mm and their speed. | Open and close the one-way bearing through the shared extruder. |
+| `variable_docking_speed`, `variable_travel_speed` | Speeds in mm/s. | Docking approach and travel between positions. |
+| `variable_z_hop_before_travel`, `variable_z_hop_dist` | Z hop before travel. | Raise before moving; the default is on with a 5 mm hop. |
+| `variable_retract_before_travel`, `variable_retract_dist` | Retract before travel. | Keep the retract shorter than the latch opening distance. |
+| `variable_wipe_on_pickup` | Wipe after each pickup. | Default `True`; it is skipped until the tool's wiper is saved. |
+| `variable_idle_temp` | Default standby temperature. | Used when a tool's own `standby_temp` is 0. |
+| `variable_led_layout` | How the dock LEDs are wired. | `per_dock`, `two_in_series` or `none`. |
+| `variable_led_white` | Whether the dock LEDs have a white chip. | `True` only in a copy whose LED sections use `color_order: GRBW` or `RGBW`; the Micro 4 board set sets it. |
+| `variable_hotend_fan_on_temp`, `variable_hotend_fan_off_temp`, `variable_hotend_fan_poll` | Heatsink fan on/off temperatures and poll period. | Defaults: on above 50 °C, off below 45 °C, checked every 2 s. |
+| `variable_park_x`, `variable_park_y`, `variable_park_z` | Default safe position for `END_PRINT`. | Explicit `X=`, `Y=`, `Z=` on `END_PRINT` win. |
 | `variable_dock_position` (per tool) | One dock's X/Y, in `_VARS_Tn`. | Overrides the row for a dock that is not regular. |
 | `variable_dock_set` (per tool) | "This dock is calibrated". | A tool change is refused until it is true. |
 | `variable_nozzle_offset_x/y/z` (per tool) | One nozzle's offset against T0. | Corrects the height and position of each tool. |
 | `variable_pa_tN` | One tool's pressure advance. | Applied after every pickup. |
 | `variable_standby_temp` (per tool) | One tool's waiting temperature. | `0` means use the shared idle temperature. |
 | `variable_led_r`, `_g`, `_b`, `_w` (per tool) | One tool's dock LED colour. | Set with `SET_TOOL_LED TOOL=n R=.. G=.. B=.. [W=..] SAVE=1`, kept in `variables.cfg`. `_w` is used only with an RGBW LED. |
-| `variable_led_white` | Whether the dock LEDs have a white chip. | `True` only in a copy whose LED sections use `color_order: GRBW` or `RGBW`; the Micro 4 board set sets it. |
 | `variable_wipe_x`, `variable_wipe_y`, `variable_wipe_dir`, `variable_wipe_set` | One tool's wiper point and direction. | The wipe is skipped until the point is saved. |
+| `variable_wipe_z`, `variable_wipe_dist`, `variable_wipe_times`, `variable_wipe_speed`, `variable_raise_z`, `variable_resume_purge` | Wipe settings in `_TCH_NOZZLE_CFG`. | Height, travel, passes, speed, raised Z and resume purge in mm/E. |
+| `variable_prime_x`, `variable_prime_y`, `variable_prime_z`, `variable_move_z`, `variable_prime_length`, `variable_prime_lines`, `variable_prime_amount`, `variable_prime_speed`, `variable_move_speed`, `variable_wipe_speed_prime`, `variable_prime_retract`, `variable_wipe_after` | Prime-line settings in `_TCH_NOZZLE_CFG`. | Start point, height, line shape, purge, speeds, retract and wipe-off. |
+| `variable_max_ramping`, `variable_max_watts`, `variable_hard_watts`, `variable_heater_watts`, `variable_poll`, `variable_ramp_band` | Heating scheduler settings in `_TCH_HEAT_STATE`. | Ramp cap, soft and hard watt budgets, heater watt estimate, poll period and the temperature band counted as ramping. |
 | `variable_spool_id`, `variable_color` | One tool's spool and fallback colour. | Spoolman's colour wins when a spool is set. |
 | `variable_has_hall_sensor` | Whether a dock sensor exists for that tool. | The startup check then requires the matching section. |
 | `current_tool_id` | The number of the mounted tool. | `-1` means none. Saved in `variables.cfg`. |

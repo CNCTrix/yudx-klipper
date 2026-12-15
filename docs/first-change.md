@@ -85,7 +85,8 @@ mounted tool's offset, so check them again after updating the package.
 
 With two tools at temperature, compare the estimate against what you expect.
 `variable_max_watts` is the soft budget for concurrent ramps and
-`variable_hard_watts` the ceiling one ramp may start under.
+`variable_hard_watts` the ceiling one ramp may start under. `variable_ramp_band`
+is the temperature margin below target that still counts as ramping.
 
 **11. Stress it.** `TOOLCHANGE_DEMO SAMPLES=20`
 

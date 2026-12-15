@@ -30,7 +30,7 @@ full travel, and a docked tool must clear the bed and the part at dock height.
 | Fan | What it cools | Trigger | Notes |
 |-----|-------------|---------|-------|
 | `dock_fan_t0`…`t7` | Parked hotend | heater > 50 °C | 24 V on Micro-4 boards |
-| `hotend_fan` | Mounted hotend heater | heater > 50 °C | Runs while tool is mounted |
+| `hotend_fan` | Mounted hotend heater | above `variable_hotend_fan_on_temp` (50 °C default), off below `variable_hotend_fan_off_temp` (45 °C default) | Runs while tool is mounted |
 | `heater_fan` (Hydra only) | Hydra board | any heater active | Hydra's own fan |
 
 Each Micro-4 board's dock fans are **24 V** — do not confuse with the Hydra's 5 V
