@@ -22,7 +22,7 @@ actually downloads. Since R52 the tag is frozen for the test window.
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R168 | 2026-12-15 | this entry | The `v0.1.8-test` build: `v0.1.7-test` was tagged before its pages named it, so its zip carried pages that sent the reader to `v0.1.6-test`; the pages name `v0.1.8-test` and its zip matches them |
+| R168 | 2026-12-15 | `8187832` | The `v0.1.8-test` build: `v0.1.7-test` was tagged before its pages named it, so its zip carried pages that sent the reader to `v0.1.6-test`; the pages name `v0.1.8-test` and its zip matches them |
 | R167 | 2026-12-15 | `63bc138` | The four settings faults fixed: the latch moves in relative E and restores the slicer's mode, `_TCH_POST_DOCK_COOL` follows the order cursor, the ninth-tool template adds its pressure-advance variable, the hall-sensor example shows the toolhead button; five tests guard them; tagged `v0.1.7-test` |
 | R166 | 2026-12-15 | `c4ddd0d` | The entry page is everyone's "Start here", not a tester page: `docs/testers.md` becomes `docs/getting-started.md`, the front page links it as Start here, the tester wording leaves the page and every link to it, and the same commit is tagged `v0.1.6-test` so the download is the USB-only build |
 | R165 | 2026-12-15 | `81fcc38` | The tester page said the `v0.1.5-test` download had every heater board on USB. It does not: that zip ships `[mcu Hydra]` with `canbus_uuid:`, one CAN chain for the four Micro 4 boards and the old interface flags. The page now lists what the zip contains, says the USB-only layout is on `main` and in the next test build, and marks the step-3 firmware difference |
@@ -1065,11 +1065,15 @@ than move a tag. So:
 - **The pages name `v0.1.8-test`:** the front page banner, order table and install
   step, the entry page's first paragraph and step 4, and the invite.
 - **`v0.1.8-test` is tagged on this commit**, after the bump, and its zip matches
-  its own pages.
+  its own pages: folder `yudx-klipper-0.1.8-test`, one pre-release asset of 454721
+  bytes, download 200 with that count. Inside the zip the entry page names
+  `v0.1.8-test` and links the `v0.1.8-test` zip, and `01_core.cfg` carries the
+  latch `M83` fix.
 - **`v0.1.7-test` and the seven older tags stay** as published, each with its own
   zip. No tag moved and no zip was rebuilt.
 
-Verified: 197 unit tests pass, including the link and anchor check. The tag,
-zip size and CI run are recorded in `PROGRESS.md`.
+Verified: 197 unit tests pass, including the link and anchor check. CI ran green
+on `8187832` (run 49442237059), one job `test-klippy`. `v0.1.6-test` (450552
+bytes) and `v0.1.7-test` (453993 bytes) still show their own single asset.
 
 Not verified: no printer and no hardware.

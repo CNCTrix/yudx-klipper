@@ -136,6 +136,8 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   `95f10ce` also ran green (run 49438815483).
 - The R167 push `63bc138` ran green on 2026-12-15 (run 49441211424), one job
   `test-klippy`; `v0.1.7-test` is tagged on that commit.
+- The R168 push `8187832` ran green on 2026-12-15 (run 49442237059), one job
+  `test-klippy`; `v0.1.8-test` is tagged on that commit.
 - The push of `57ba3a0` (R162) ran green on 2026-12-14 (run 49418697022), with 190
   tests at the time.
 
@@ -193,7 +195,9 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   before the pages named it, so its pages still say `v0.1.6-test`; the user chose to leave it
   as published and cut `v0.1.8-test` rather than move a tag.
 - `v0.1.8-test` (R168) is the newest build: the same settings as `v0.1.7-test`, with pages that
-  name `v0.1.8-test`. The eight older tags keep their releases and zips.
+  name `v0.1.8-test`. Tag on `8187832`, one zip of 454721 bytes, download 200 with that count;
+  inside it the entry page names `v0.1.8-test` and links the `v0.1.8-test` zip. The eight older
+  tags keep their releases and zips.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
