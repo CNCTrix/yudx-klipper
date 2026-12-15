@@ -87,7 +87,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   the catalogue, profile list, README scope or main example commands.
   `python configure.py --list-profiles` starts with HevORT and then Mercury
   One.1, Micron, Monolith V2/VT, RailCore II, Rat Rig, Salad Fork, SnakeOil XY,
-  Sovol SV08, Voron 0.2/2.4/Trident and VzBot. CI pending for R193.
+  Sovol SV08, Voron 0.2/2.4/Trident and VzBot. CI run `49514677861` is green on
+  `e3611fd`.
 - Local result on R192: 219 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the open-printer catalogue schema, non-Voron shape
   presets, `--list-profiles`, wizard list and docs/link guards. `configure.py --list-profiles`
@@ -222,11 +223,10 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-R193's alphabetical catalogue, non-Voron examples and scope rewrites are on `main`
-in the following commit; CI pending. Local R193 suite passes 220 tests. CI was green
-on R192 (`49512955648` on `26c3a35`; 219 tests). `CHANGELOG.md` now records R169-R193.
-No settings fault is open and no tag moved. R190-R193 changes are on `main` only and
-not in the frozen `v0.1.8-test` zip.
+CI is green on `main` (`49514677861` on `e3611fd`; R193 suite passes 220 tests).
+`CHANGELOG.md` now records R169-R193. No settings fault is open and no tag moved.
+R190-R193 changes are on `main` only and not in the frozen `v0.1.8-test` zip. This
+record commit changes only `PROGRESS.md` and `CHANGELOG.md`.
 1. The user offered a list of example open printers; add those families to
    `machines/printers.json` and `docs/printers.md` when supplied, with licence and config
    sources checked. Reconnect Freebuff to load the registered REA MCP server.

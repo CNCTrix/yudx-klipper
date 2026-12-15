@@ -28,7 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R193 | 2026-12-15 | this entry | Remove Voron-first framing: alphabetical open-printer catalogue (HevORT first), non-Voron primary examples and scope wording, reordered references; 220 tests |
+| R193 | 2026-12-15 | `e3611fd` | Remove Voron-first framing: alphabetical open-printer catalogue (HevORT first), non-Voron primary examples and scope wording, reordered references; 220 tests |
 | R192 | 2026-12-15 | `26c3a35` | Generalize beyond Voron: open-printer catalogue (`machines/printers.json`, 15 families, 32 presets), `docs/printers.md` fit rules, profile source/licence on the build sheet, broadened scope and guides; 219 tests |
 | R191 | 2026-12-15 | `5d7e48d` | Add Voron 2.4/Trident shape profiles, automatic Tool-Lite pin fill, expanded Octopus/Manta/Spider board tables, dock-direction flag, and premade Voron donor guidance |
 | R190 | 2026-12-15 | `4fbef2c` | Review GPL-3.0 toolchanger macro projects; add `UNLOAD_ALL` and `TOGGLE_FILAMENT_SENSORS`, expand external calibration hooks, and credit related repositories |
@@ -1403,7 +1403,7 @@ including catalogue schema, non-Voron profile output, wizard list and docs/link
 guards. No toolchanger macro, hardware setting, frozen tag or zip changed. CI
 run `49512955648` is green on `26c3a35`; not physically validated.
 
-## R193 — Remove the remaining Voron-first framing (`machines/printers.json`, `README.md`, `docs/printers.md`, `docs/start.md`, `docs/getting-started.md`, `docs/bring-your-own-config.md`, `docs/upstream.md`, `docs/references.md`, `configure.py`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+## R193 — Remove the remaining Voron-first framing (`machines/printers.json`, `README.md`, `docs/printers.md`, `docs/start.md`, `docs/getting-started.md`, `docs/bring-your-own-config.md`, `docs/upstream.md`, `docs/references.md`, `configure.py`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `e3611fd`, 2026-12-15)
 
 After the user repeated that the package must cover all open CoreXY and
 Monolith printers, not only Voron, the open-printer catalogue in
@@ -1420,5 +1420,5 @@ VoronDesign later in the open-printer list. The wizard test now selects
 `snakeoil-250`; the explicit-flags test uses `sv08-350`; a new docs test and
 profile-order check guard that Voron does not lead the catalogue, scope pages,
 example command or `--list-profiles` output. Local suite: 220 tests pass.
-No toolchanger macro, hardware setting, frozen tag or zip changed. CI pending
-at commit time; not physically validated.
+No toolchanger macro, hardware setting, frozen tag or zip changed. CI run
+`49514677861` is green on `e3611fd`; not physically validated.
