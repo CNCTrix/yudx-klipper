@@ -57,8 +57,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `test_workflows.py` fails if a remote `uses:` names a tag.
 - **CI is green again.** Run `49490161727` on `51539ff` (2026-12-15) passed every step: unit
   tests, both wiring extremes, board table, three dictionaries, shape matrix, yudx/ install, chain
-  test, Micro 4 build and board set, and the Klippy smoke test. The previous green before the
-  repair was `49449040488` (R169); R170-R180 had failed 19 pushes at the Unit tests step.
+  test, Micro 4 build and board set, and the Klippy smoke test. Run `49490565724` on `f129129` is
+  also green. The previous green before the repair was `49449040488` (R169); R170-R183 had failed
+  20 pushes at the Unit tests step.
 - Local result on `51539ff`: 198 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the new build-sheet layout guard. All Markdown relative
   links and anchors resolve; no file under `docs/`, `wiring/`, `board-sets/` or `README.md` names
@@ -86,9 +87,11 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   missing board images are removed; the duplicate `docs/adding-your-printer-config.md` is deleted
   and the README points at `docs/bring-your-own-config.md`; converter docs and example headers use
   the real example filename and path.
-- Revision record still needs a decision: `CHANGELOG.md` has no entries after R168; post-R168
-  commits use R178/R179/R180 inconsistently and `ab0ac91`, `e1bee48`, `51539ff` have no revision
-  entries. Do not move any frozen tag or rebuild any zip.
+- Revision record is current: `CHANGELOG.md` records R169-R187 in git order, including the grouped
+  duplicate labels (R170, R177, R179, R180), the mislabelled R178 simplification commits as R181,
+  the unlabelled guide commit as R182, the review as R183, the docs repair as R184, the build-sheet
+  fix as R185, the green-run record as R186, and this changelog update as R187. Do not move any
+  frozen tag or rebuild any zip.
 - Issues: #5 closed as documented scope (2026-12-14); #4 needs a screen report; #6 and #7 wait for
   hardware reports. The four R162 settings faults shipped fixed in `v0.1.7-test`.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
@@ -135,9 +138,8 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main` (`51539ff`, run `49490161727`). No settings fault is open and no tag moved.
-1. Decide and record the post-R168 revision entries in `CHANGELOG.md` (the R169-R180 numbering is
-   currently inconsistent with git history and PROGRESS).
-2. Then the machine path waits for parts: assemble, wire, flash, install and test as written in
+CI is green on `main` (latest verified run `49490565724` on `f129129`; 198 unit tests pass).
+`CHANGELOG.md` now records R169-R187. No settings fault is open and no tag moved.
+1. The next action needs the machine: assemble, wire, flash, install and test as written in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker
    host. Keep all tags v0.1.0-test through v0.1.8-test frozen.

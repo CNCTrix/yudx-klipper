@@ -18,11 +18,36 @@ R28-R51 name the `v0.1.0-test` release instead of their own commit: that tag
 carried the tester-facing changes, so the entry resolves to the docs a tester
 actually downloads. Since R52 the tag is frozen for the test window.
 
+Post-R168 revisions follow the commit order on `main`. Where two or more commits
+carry the same provisional number they are grouped under that revision, and the
+commits labelled R178 that landed after R180 are recorded as R181 by git order
+(the entry names their commit hashes). The unlabelled commits after them are
+R182-R187; every entry names its commit(s).
+
 ## Every revision
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R168 | 2026-12-15 | `8187832` | The `v0.1.8-test` build: `v0.1.7-test` was tagged before its pages named it, so its zip carried pages that sent the reader to `v0.1.6-test`; the pages name `v0.1.8-test` and its zip matches them |
+| R187 | 2026-12-15 | `this entry` | Record the post-R168 revisions in git order: R169-R187 rows and entries, grouped duplicate labels and the mislabelled R178 simplification as R181; close the PROGRESS revision note |
+| R186 | 2026-12-15 | `f129129` | Record the docs repair, build-sheet fix and green CI run in `PROGRESS.md` (143 lines) |
+| R185 | 2026-12-15 | `51539ff` | Fix the build-sheet power block for Hydra, four Micro 4, own boards and the optional Tool-Lite; add a layout guard test; 198 tests pass |
+| R184 | 2026-12-15 | `e1bee48` | Restore docs and links: rebuild the 12-step Start here and Pick your build, restore `wiring/README.md`, fix 20 broken links/anchors and 9 doc tests, delete the duplicate guide, fix example paths; CI run 49490161727 green with R185 |
+| R183 | 2026-12-15 | `ab0ac91` | Record the review of `75dfe3b`: CI red since R170, 9 doc-test failures, 20 broken links, build-sheet own mislabel; `PROGRESS.md` trimmed to 213 lines |
+| R182 | 2026-12-15 | `75dfe3b` | Re-add `docs/adding-your-printer-config.md` (the duplicate deleted in R180; removed again in R184); message also names start pages and examples, but the diff only adds that file |
+| R181 | 2026-12-15 | `298ce13` `1d44642` `53f4912` | Documentation simplification rewrite (commit messages label it R178, but it landed after R180): trimmed `wiring/README.md`, rewrote the docs pages and added `docs/offset-calibration.md`; broke 9 doc tests and 20 links, repaired in R184 |
+| R180 | 2026-12-15 | `de16b05` `dfded6f` | Link the user config guide from README and Start here; delete the duplicate guide and move the backup warning into `docs/bring-your-own-config.md` |
+| R179 | 2026-12-15 | `b7ba41d` `6b6aa2e` | Add converter example configs and `my_printer/README.md`; add the user config conversion guide (duplicate of `bring-your-own-config.md`, fixed and removed later) |
+| R178 | 2026-12-14 | `9c4acb1` `cafe8c9` | Add power/fusing prerequisite to Pick your build and a power/fusing block to `BUILD_SHEET.txt`; own-board wording fixed in R185 |
+| R177 | 2026-12-14 | `fd6133e` `1c8f722` `c371fab` | Add LED/chamber/scrubber loads and rewrite universal AC requirements for all voltage/plug types; remove impossible DC+AC bed scenario |
+| R176 | 2026-12-14 | `64fabc2` | Add 750 W-1000 W AC bed heater scenarios to the universal AC power table |
+| R175 | 2026-12-14 | `052f3e8` | Add worldwide AC current and breaker-headroom tables (120 V/60 Hz and 230-240 V/50 Hz) |
+| R174 | 2026-12-14 | `2e27b39` | Add single 15 A AC circuit section with per-component loads, USB hub jack warning and U2C/UTOC-1 notes |
+| R173 | 2026-12-14 | `984992a` | Correct wire gauge table (PSU feed 10 AWG, Hydra branch 16 AWG, Tool-Lite 18 AWG) and add voltage-drop rule |
+| R172 | 2026-12-14 | `bed2ed9` | Add bus bar, grounding, per-component fuse/wire and wiring diagrams to `wiring/README.md`; replace duplicated Micro 4 sections with cross-references |
+| R171 | 2026-12-14 | `9e35230` | Add AC vs DC bed heater variable to PSU sizing and cross-references |
+| R170 | 2026-12-14 | `d1f8f13` `5a02f8e` | Add PSU sizing for retrofit and new builds and Hydra/Micro 4 option tables |
+| R169 | 2026-12-14 | `37b3379` | Micro 4 fuses raised to 7.5 A or 10 A per board; add fuse block, bus bar, USB hub and USB-only flashing guide |
+| R168 | 2026-12-15 | `8187832`, `7bc15e7` | The `v0.1.8-test` build: `v0.1.7-test` was tagged before its pages named it, so its zip carried pages that sent the reader to `v0.1.6-test`; the pages name `v0.1.8-test` and its zip matches them |
 | R167 | 2026-12-15 | `63bc138` | The four settings faults fixed: the latch moves in relative E and restores the slicer's mode, `_TCH_POST_DOCK_COOL` follows the order cursor, the ninth-tool template adds its pressure-advance variable, the hall-sensor example shows the toolhead button; five tests guard them; tagged `v0.1.7-test` |
 | R166 | 2026-12-15 | `c4ddd0d` | The entry page is everyone's "Start here", not a tester page: `docs/testers.md` becomes `docs/getting-started.md`, the front page links it as Start here, the tester wording leaves the page and every link to it, and the same commit is tagged `v0.1.6-test` so the download is the USB-only build |
 | R165 | 2026-12-15 | `81fcc38` | The tester page said the `v0.1.5-test` download had every heater board on USB. It does not: that zip ships `[mcu Hydra]` with `canbus_uuid:`, one CAN chain for the four Micro 4 boards and the old interface flags. The page now lists what the zip contains, says the USB-only layout is on `main` and in the next test build, and marks the step-3 firmware difference |
@@ -1075,5 +1100,156 @@ than move a tag. So:
 Verified: 197 unit tests pass, including the link and anchor check. CI ran green
 on `8187832` (run 49442237059), one job `test-klippy`. `v0.1.6-test` (450552
 bytes) and `v0.1.7-test` (453993 bytes) still show their own single asset.
+`7bc15e7` records this tag and run in `CHANGELOG.md` and `PROGRESS.md`.
 
 Not verified: no printer and no hardware.
+
+## R169 — Micro 4 fuses, bus bar, USB hub and USB-only flashing (`board-sets/mellow-micro4-x4/README.md`, `wiring/README.md`, `docs/`, `README.md`, `PROGRESS.md`, `37b3379`, 2026-12-14)
+
+Raises the Micro 4 branch fuse from 5 A to **7.5 A or 10 A per board** at 24 V and
+adds the 4-channel automotive fuse block, V+/V- bus bar wiring, the retrofit
+ground jumper, USB hub guidance and a USB-only flashing guide (a Micro 4 never
+flashes over CAN). Updates the Micro 4 power budget, `docs/interfaces.md`,
+`docs/verify.md`, `docs/getting-started.md` and the README comparison tables;
+Hydra was already USB-only. No settings changed and no tag moved.
+
+Verified: CI run `49449040488` is green on this commit; it is the last green run
+before the red gate in R170-R183.
+
+## R170 — PSU sizing for retrofit and new builds (`wiring/README.md`, `board-sets/`, `docs/`, `PROGRESS.md`, `d1f8f13` `5a02f8e`, 2026-12-14)
+
+Adds PSU sizing for adding YUDX to an existing printer (nameplate vs
+scheduler-limited draw, spare-capacity check, add a dedicated supply if needed)
+and for a new build (800 W-1000 W at 24 V), with Hydra vs four Micro 4 option
+tables and cross-references from both board-set pages and the start page. Both
+commits carry the R170 label and are one revision.
+
+No settings changed and no tag moved. CI failed at the Unit tests step on this
+push and stayed red through R183 (see R184 for the repair and green run).
+
+## R171 — AC vs DC bed heater in PSU sizing (`wiring/README.md`, `docs/getting-started.md`, `docs/verify.md`, `PROGRESS.md`, `9e35230`, 2026-12-14)
+
+Adds the bed heater type as a PSU variable: AC mains bed draws 0 A from the 24 V
+PSU; DC 24 V bed draws 8.3-12.5 A for 200-300 W. Splits recommendations to
+800 W-1000 W for a DC bed and 500 W-600 W for an AC bed, and updates the
+how-to-choose table and verification notes. No settings changed; CI red.
+
+## R172 — Bus bar, grounding and per-component wiring (`wiring/README.md`, `board-sets/mellow-micro4-x4/README.md`, `PROGRESS.md`, `bed2ed9`, 2026-12-14)
+
+Expands `wiring/README.md` with bus bar sizing and slots, per-component fuse and
+wire tables for Hydra, four Micro 4, the Fly Tool-Lite, U2C/UTOC-1 adapters and
+the USB hub, single-ground-reference rules, component wiring diagrams and the
+power-on sequence. The duplicated Micro 4 fusing/bus bar/USB hub sections become
+cross-references. No settings changed; CI red.
+
+## R173 — Wire gauge correction (`wiring/README.md`, `PROGRESS.md`, `984992a`, 2026-12-14)
+
+Corrects the oversized wire gauge table: PSU feed 10 AWG, Hydra branch 16 AWG,
+Tool-Lite 18 AWG, U2C 22 AWG, USB hub 18 AWG. Adds the note that voltage drop,
+not ampacity, governs 24 V runs over about 2 m. No settings changed; CI red.
+
+## R174 — Single 15 A AC circuit and per-component power (`wiring/README.md`, `PROGRESS.md`, `2e27b39`, 2026-12-14)
+
+Adds the single-15 A AC circuit section: per-component live draw, retrofit vs
+new build scenarios, the powered USB hub jack warning (do not wire 24 V into a
+5 V/12 V hub jack), U2C pass-through vs UTOC-1 power distribution, and the note
+that branch fuses and PSU capacity limit the build before the wall circuit does.
+No settings changed; CI red.
+
+## R175 — Universal AC power requirements (`wiring/README.md`, `PROGRESS.md`, `052f3e8`, 2026-12-14)
+
+Adds AC current tables for 120 V/60 Hz and 230-240 V/50 Hz, circuit breaker
+headroom for 10 A, 15 A, 16 A and 20 A, and retrofit/new-build sections with AC
+bed draw. No settings changed; CI red.
+
+## R176 — AC bed heater scenarios (`wiring/README.md`, `PROGRESS.md`, `64fabc2`, 2026-12-14)
+
+Adds 750 W and 1000 W AC bed heater rows for Micro 4 and Hydra to the universal
+AC table (up to about 12.4 A at 120 V) and updates breaker headroom. No settings
+changed; CI red.
+
+## R177 — Additional AC loads and all voltage/plug types (`wiring/README.md`, `PROGRESS.md`, `fd6133e` `1c8f722` `c371fab`, 2026-12-14)
+
+Removes the impossible DC+AC bed heater row, adds LED lighting, chamber heater,
+air scrubber, host PC and monitor loads with complete system scenarios, and
+rewrites the universal AC section for 120 V/60 Hz, 240 V/60 Hz, 230 V/50 Hz and
+240 V/50 Hz, including the worst case (~17.7 A at 120 V, requiring 20 A). The
+three commits carry the R177 label and are one revision. No settings changed;
+CI red.
+
+## R178 — Power prerequisites and build-sheet power block (`docs/start.md`, `configure.py`, `9c4acb1` `cafe8c9`, 2026-12-14)
+
+Adds the fuse and PSU prerequisite section to Pick your build, and adds the
+`Power and fusing` block to `BUILD_SHEET.txt` (board, fuse, heater budget,
+carriage block, PSU sizing). The block mislabelled own boards as Micro 4 and
+kept a stale 5 A line; R185 fixes it. No settings changed; CI red.
+
+## R179 — Example configs and user config guide (`Printer Config Converter/examples/`, `Printer Config Converter/my_printer/README.md`, `docs/adding-your-printer-config.md`, `Printer Config Converter/README.md`, `b7ba41d` `6b6aa2e`, 2026-12-15)
+
+Adds `example_prebuilt_printer.cfg` and `example_new_build.cfg`, the `my_printer/`
+README and the user config guide. The guide duplicates
+`docs/bring-your-own-config.md`; its wrong example filename and command path are
+fixed in R184, and the duplicate is removed there. Both commits carry the R179
+label. No settings changed; CI red.
+
+## R180 — Guide links, then consolidation (`README.md`, `docs/getting-started.md`, `docs/adding-your-printer-config.md`, `docs/bring-your-own-config.md`, `Printer Config Converter/README.md`, `de16b05` `dfded6f`, 2026-12-15)
+
+Links the user config guide from README and Start here, then deletes the
+duplicate guide and merges the backup warning into `docs/bring-your-own-config.md`.
+The guide is re-added in R182 and removed again in R184. Both commits carry the
+R180 label. No settings changed; CI red.
+
+## R181 — Documentation simplification rewrite (`docs/`, `wiring/README.md`, `board-sets/`, `docs/offset-calibration.md`, `PROGRESS.md`, `298ce13` `1d44642` `53f4912`, 2026-12-15)
+
+Commit messages label these commits R178, but they landed after R180; by git
+order they are R181. Rewrites the start, hardware, interfaces, printing,
+validation and verify pages, trims `wiring/README.md` from 806 to 118 lines
+(dropping R169-R177 safety detail and headings), adds `docs/offset-calibration.md`
+and changes the board-set pages. Nine `test_docs.py` tests and 20 links/anchors
+break; CI stays red at Unit tests until R184 repairs them. No settings changed;
+no tag moved.
+
+## R182 — Re-add the user config guide (`docs/adding-your-printer-config.md`, `75dfe3b`, 2026-12-15)
+
+Adds back the 321-line guide deleted in R180. The commit message says it also
+updates the start pages and examples, but the diff only adds that file. CI red
+(9 doc-test failures on `75dfe3b`); R184 removes the duplicate again.
+
+## R183 — Review record (`PROGRESS.md`, `ab0ac91`, 2026-12-15)
+
+Records the review of `75dfe3b`: CI red since R170, 9 doc-test failures, 20
+broken links/anchors, the duplicate guide, and the build-sheet own mislabel;
+`PROGRESS.md` trimmed from 346 to 213 lines. No docs or settings changed; CI red.
+
+## R184 — Restore docs and links, fix doc tests and duplicate guide (`README.md`, `docs/`, `wiring/README.md`, `board-sets/`, `Printer Config Converter/`, `e1bee48`, 2026-12-15)
+
+Rebuilds `docs/getting-started.md` as the 12-step flow with Hydra and Micro 4
+flashing and the Tool-Lite CAN build settings, rebuilds `docs/start.md` around
+the front-page table and board pages, restores the detailed `wiring/README.md`
+without its duplicate sections, fixes 20 broken links/anchors and both missing
+board images, corrects printing spool, hardware offset, interface firmware,
+validation fuse/tool-state and verify wording, deletes the duplicate guide and
+fixes the example filename/path. With R185, 198 unit tests pass and CI run
+`49490161727` is green on `51539ff`. No tag moved and no zip rebuilt.
+
+## R185 — Build-sheet power block for each variant (`configure.py`, `Virtual Testing/tests/test_heater_boards.py`, `51539ff`, 2026-12-15)
+
+Fixes the R178 build-sheet block: own boards no longer say Fly Micro-4 or carry
+the Micro-4 fuse text; Micro 4 no longer claims 16 A exceeds a 5 A per-board
+fuse; the USB note matches the board count; and mains guidance covers 120 V and
+230 V. Adds a unit test covering Hydra, Micro 4, own and Tool-Lite blocks. 198
+tests pass; CI run `49490161727` is green with R184.
+
+## R186 — Record the repair and green CI (`PROGRESS.md`, `f129129`, 2026-12-15)
+
+Records the docs repair, build-sheet fix and CI run `49490161727` in
+`PROGRESS.md` (143 lines). CI run `49490565724` is green on `f129129`. No
+settings changed; no tag moved.
+
+## R187 — Record the post-R168 revisions (`CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+Adds the R169-R187 table rows and entries in git order, groups commits that
+shared a provisional label, records the R178-labelled simplification commits as
+R181, and closes the revision-record item in `PROGRESS.md`. Frozen tags and zips
+are untouched. Verified: 198 unit tests pass locally; CI follows this docs-only
+push.
