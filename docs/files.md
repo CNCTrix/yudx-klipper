@@ -71,10 +71,10 @@ yudx-klipper/
 ├── optional/                 opt-in files, all `.example` except the script
 │   ├── pause_resume.cfg.example        basic PAUSE/RESUME (alternative to 07_recovery)
 │   ├── hall_sensors.cfg.example        dock/toolhead sensor stubs
-│   ├── filament_motion.cfg.example     one inline motion sensor per tool
+│   ├── filament_motion.cfg.example     one inline motion sensor per tool; TOGGLE_FILAMENT_SENSORS
 │   ├── tool_X.cfg.example              template for a 9th tool
 │   ├── spoolman_moonraker.conf.example [spoolman] section for moonraker.conf
-│   ├── calibration.cfg.example         Tier 3: external alignment hooks
+│   ├── calibration.cfg.example         Tier 3: hooks for external calibration macros
 │   ├── m104_m109_override.cfg.example  Tier 3: M104/M109 T overrides
 │   └── orca_tools_order.py             Orca post-processor: writes TOOLS_ORDER
 └── .github/                  CI workflows and the hardware validation issue form

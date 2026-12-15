@@ -1,17 +1,73 @@
 # References and acknowledgements
 
 This package is a synthesis of other projects. Their licences stay with them.
+All Klipper toolchanger macro projects listed here are GPL-3.0 unless stated
+otherwise. Where a macro from one of them is redefined for the YUDX design, the
+difference is stated below.
 
 ### Core toolchanger and macros
 
-- **dumplinglab** — YUDX tool changer, the Klipper macros `01_core.cfg` derives from, and the whole mechanical build: STLs, bill of materials, CAD, CNC parts and the assembly PDF. GPL-3.0. https://github.com/dumplinglab/YUDX-tool-changer
-- **Mellow** — Fly Tool-Lite CAN toolhead board, the worked example here; it is the board that fits the YUDX rear access. https://github.com/Mellow-3D
-- **Irbis3D** — MedusaHC layout, the model for the setup, calibration and per-tool variable macros. GPL-3.0. https://github.com/Irbis3D/MedusaHC
-- **viesturz** — klipper-toolchanger (`tool_probe`, rounded paths), a reference for toolchanger concepts. GPL-3.0. https://github.com/viesturz/klipper-toolchanger
-- **DraftShift / StealthChanger** — calibration-tool notes and macro patterns (clean, prime, alignment, crash recovery). https://stealthchanger.com/ and https://github.com/DraftShift/klipper-toolchanger
-- **PrintStructor** — klipper-toolchanger-extended safety and recovery ideas. GPL-3.0. https://github.com/PrintStructor/klipper-toolchanger-extended
-- **TypQxQ** — Klipper_ToolChanger macro ecosystem. https://github.com/TypQxQ/Klipper_ToolChanger
-- **Klipper3D / OpenNept4une** — firmware, config reference and G-code definitions. GPL-3.0. https://www.klipper3d.org/ and https://github.com/Klipper3d/klipper
+- **dumplinglab** — YUDX tool changer, the Klipper macros `01_core.cfg` derives
+  from, and the whole mechanical build: STLs, bill of materials, CAD, CNC parts
+  and the assembly PDF. GPL-3.0.
+  https://github.com/dumplinglab/YUDX-tool-changer
+- **Irbis3D** — MedusaHC layout, the model for the setup, calibration and
+  per-tool variable macros. GPL-3.0. https://github.com/Irbis3D/MedusaHC
+- **viesturz** — klipper-toolchanger (`tool_probe`, rounded paths and contact
+  XY calibration). GPL-3.0. https://github.com/viesturz/klipper-toolchanger
+  Its `CALIBRATE_TOOL_OFFSETS` macro is called by
+  `optional/calibration.cfg.example` when that project is installed. The active
+  YUDX macros send plain `G0`, so rounded dock paths are not used.
+- **PrintStructor** — klipper-toolchanger-extended: safety checks, two-stage
+  pickup, tool-loss detection, Nudge and Beacon batch calibration, LED effects,
+  purge and filament-load watch. GPL-3.0.
+  https://github.com/PrintStructor/klipper-toolchanger-extended
+  `UNLOAD_ALL` and `TOGGLE_FILAMENT_SENSORS` here are redefined for the YUDX
+  eight-tool row, shared extruder and optional per-tool sensors. The calibration
+  hook calls `NUDGE_CALIBRATE_ALL_TOOLS_XY` / `NUDGE_CALIBRATE_RING_XY` and
+  `BEACON_CALIBRATE_ALL_TOOLS_Z` when installed. Its Python `[tool]` modules and
+  detection sensors are not installed: the YUDX hardware has no tool-presence
+  sensor, and this package stays a standalone Klipper config.
+- **jwellman80** — klipper-toolchanger-easy, a fork of viesturz with example
+  configs and `CALIBRATE_ALL_OFFSETS`. GPL-3.0.
+  https://github.com/jwellman80/klipper-toolchanger-easy
+  The calibration hook calls `CALIBRATE_ALL_OFFSETS` when installed.
+- **Contomo** — klipper-toolchanger-hard: heater power distributor, tool-drop
+  detection, sensorless tuning, auto purge, interruptable heatsoak and per-tool
+  shaper helpers. GPL-3.0.
+  https://github.com/Contomo/klipper-toolchanger-hard
+  The built-in `_TCH_HEAT_STATE` scheduler already limits the Hydra and Micro 4
+  heater draw. The drop-detection and shaper modules need extra hardware or a
+  Klipper Python module, so they are not copied.
+- **TypQxQ** — KTC universal Klipper toolchanger logic: per-tool heaters and
+  standby temperatures, multiple fans, tool remapping, and optional
+  RepRapFirmware-compatible `G10`, `M116` and `M568` macros. GPL-3.0.
+  https://github.com/TypQxQ/KTC
+  This package keeps its own YUDX variables and Klipper-native print flow, so
+  those compatibility macros are not copied.
+- **DraftShift / StealthChanger** — toolchanger configuration and calibration
+  patterns built on viesturz. GPL-3.0.
+  https://github.com/DraftShift/StealthChanger
+- **heartland-eng/toolchainer** — G-code post-processor with a YUDX preset. MIT.
+  https://github.com/heartland-eng/toolchainer
+  Its YUDX preset is a four-tool RepRapFirmware example, not Klipper macros;
+  it is listed as a comparison only.
+- **Mellow** — Fly Tool-Lite CAN toolhead board, the worked example here; it is
+  the board that fits the YUDX rear access. https://github.com/Mellow-3D
+- **Klipper3D / OpenNept4une** — firmware, config reference and G-code
+  definitions. GPL-3.0. https://www.klipper3d.org/ and
+  https://github.com/Klipper3d/klipper
+
+### Reviewed but not used
+
+- **minimal3dp/yudx-m3dp** — no licence visible and no macros published at the
+  time of review; not copied. https://github.com/minimal3dp/yudx-m3dp
+- **TMcTrain-TechLab/Relux-TC** — GPL-3.0, but its Klipper folder was empty at
+  the time of review; not copied.
+  https://github.com/TMcTrain-TechLab/Relux-TC
+- Upstream YUDX forks such as `wmac001/YUDX-tool-changer-reverse` and
+  `Eisbaeeer/YUDX-tool-changer` change hardware or mounts and share the upstream
+  Klipper macros; no separate macro package was found.
 
 ### Calibration tools and probes
 
@@ -31,6 +87,6 @@ This package is a synthesis of other projects. Their licences stay with them.
 - **Moonraker** — host API and Spoolman bridge. https://moonraker.readthedocs.io/
 - **corexy-klipper-config-gen** — a single-toolhead config generator, usable as a donor through the converter. GPL-3.0, same author. https://github.com/CNCTrix/corexy-klipper-config-gen
 
-**License:** `01_core.cfg` derives from dumplinglab's GPL-3.0 YUDX macros, so this package is **GPL-3.0** — see `LICENSE`.
+**License:** `01_core.cfg` derives from dumplinglab's GPL-3.0 YUDX macros, so this package is **GPL-3.0** — see `LICENSE`. The macro adaptations credited above stay GPL-3.0.
 
 **Work in progress — test at low speed and supervise initial tool changes.**

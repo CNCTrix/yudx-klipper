@@ -112,7 +112,8 @@ Every board, section, file, command and setting in this package has a fixed name
 | `HEAT_STATUS` | A report command. | Shows the heating queue and its state. |
 | `STAGGER_HEAT`, `COOL_ALL` | Bulk heat and cool. | Heat every tool with a delay, or turn every heater off. |
 | `OPEN_GEARS`, `CLOSE_GEARS` | The gear commands. | Open or close the extruder gears. They work on a cold tool. |
-| `LOAD_FILAMENT`, `UNLOAD_FILAMENT`, `FILAMENT_REMOVE` | The filament commands. | Load, unload, or pull filament fully out of one tool. |
+| `LOAD_FILAMENT`, `UNLOAD_FILAMENT`, `FILAMENT_REMOVE`, `UNLOAD_ALL` | The filament commands. | Load, unload, or pull filament fully out of one tool; `UNLOAD_ALL` unloads every selected tool, switches the heaters off and parks the last tool. |
+| `TOGGLE_FILAMENT_SENSORS` | An optional sensor command from the filament sensor file. | Turns all per-tool filament sensors on or off. |
 | `RESET_TOOL_STATE` | A state command. | Says "no tool mounted" after you removed one by hand. |
 | `TOOLCHANGER_STATUS` | A report command. | Shows the tool count, dock positions, offsets and current tool. |
 | `QUERY_DOCK_SENSORS` | A report command from the optional sensor file. | Says that dock sensors can be read in the web interface. It does not detect tools. |

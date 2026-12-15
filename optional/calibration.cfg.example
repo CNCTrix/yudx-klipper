@@ -3,17 +3,31 @@
 # Copy it into your install folder (`toolchanger/` by default) as a .cfg file so
 # the wildcard includes it, or add one explicit [include ...] line - not both.
 #
-#   XY offset calibration : Nudge or Sexball contact probe, or Axiscope camera
-#   Z zero / bed mesh      : Omron D2F-01 nozzle-contact bed switch (see README)
-#   Rounded dock paths    : rounded_path.py (StealthChanger / toolchanger-extended)
+# The hooks recognise macro names from compatible GPL-3.0 toolchanger projects:
+#   XY: viesturz/klipper-toolchanger (CALIBRATE_TOOL_OFFSETS),
+#       jwellman80/klipper-toolchanger-easy (CALIBRATE_ALL_OFFSETS),
+#       PrintStructor/klipper-toolchanger-extended
+#       (NUDGE_CALIBRATE_ALL_TOOLS_XY / NUDGE_CALIBRATE_RING_XY)
+#   Z : PrintStructor/klipper-toolchanger-extended
+#       (BEACON_CALIBRATE_ALL_TOOLS_Z), or a custom TOOL_Z_CALIBRATE
+#   Rounded dock paths: rounded_path.py from the viesturz toolchanger projects
 #
 # The core macros need none of these: without them use SAVE_TOOL_OFFSET,
 # SET_TOOL_Z_ADJUST and TOOL_ALIGN_* from the active files.
+# See docs/references.md for the licences and credits.
 
 [gcode_macro _TCH_CALIBRATE_XY]
 description: Hook for an external XY tool-offset calibration system.
 gcode:
-  {% if 'gcode_macro TOOLS_CALIBRATE' in printer %}
+  {% if 'gcode_macro CALIBRATE_TOOL_OFFSETS' in printer %}
+    CALIBRATE_TOOL_OFFSETS
+  {% elif 'gcode_macro CALIBRATE_ALL_OFFSETS' in printer %}
+    CALIBRATE_ALL_OFFSETS
+  {% elif 'gcode_macro NUDGE_CALIBRATE_ALL_TOOLS_XY' in printer %}
+    NUDGE_CALIBRATE_ALL_TOOLS_XY
+  {% elif 'gcode_macro NUDGE_CALIBRATE_RING_XY' in printer %}
+    NUDGE_CALIBRATE_RING_XY
+  {% elif 'gcode_macro TOOLS_CALIBRATE' in printer %}
     TOOLS_CALIBRATE
   {% elif 'gcode_macro NUDGE_CALIBRATE' in printer %}
     NUDGE_CALIBRATE
@@ -24,7 +38,9 @@ gcode:
 [gcode_macro _TCH_CALIBRATE_Z]
 description: Z zero, leveling and bed mesh use the Omron D2F-01 bed switch.
 gcode:
-  {% if 'gcode_macro TOOL_Z_CALIBRATE' in printer %}
+  {% if 'gcode_macro BEACON_CALIBRATE_ALL_TOOLS_Z' in printer %}
+    BEACON_CALIBRATE_ALL_TOOLS_Z
+  {% elif 'gcode_macro TOOL_Z_CALIBRATE' in printer %}
     TOOL_Z_CALIBRATE
   {% else %}
     {action_respond_info("Z zero, QGL/Z_TILT and bed mesh use the Omron D2F-01 bed switch. Use SAVE_TOOL_OFFSET / SET_TOOL_Z_ADJUST for per-tool offsets.")}

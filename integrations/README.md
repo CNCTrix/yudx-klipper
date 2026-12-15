@@ -54,7 +54,8 @@ hotend cannot tell which tool ran out.
 
 The example defines eight `[filament_motion_sensor]` sections, enables only the
 mounted tool's after a change, disables the other seven so a parked spool cannot
-pause a print, and gives `_TCH_FILAMENT_RUNOUT` as a hook to override. Copy it
+pause a print, provides `TOGGLE_FILAMENT_SENSORS ENABLE=1|0` to switch every
+sensor at once, and gives `_TCH_FILAMENT_RUNOUT` as a hook to override. Copy it
 into your install folder (`toolchanger/` by default) as a `.cfg` file so the
 wildcard includes it - one `[include ...]` line instead also works, not both -
 and replace

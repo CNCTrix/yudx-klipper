@@ -76,10 +76,27 @@ runout_gcode:
 [gcode_macro _TCH_SET_FILAMENT_SENSOR]
 description: Enable only the filament sensor for the mounted tool.
 gcode:
+  {% set count = printer['gcode_macro _TOOLHEAD_CFG'].tool_count|int %}
   {% set t = params.TOOL|default(-1)|int %}
-  {% for i in range(8) %}
-    SET_FILAMENT_SENSOR SENSOR=filament_t{i} ENABLE={1 if i == t else 0}
+  {% for i in range(count) %}
+    {% if ('filament_motion_sensor filament_t' ~ i) in printer %}
+      SET_FILAMENT_SENSOR SENSOR=filament_t{ i } ENABLE={1 if i == t else 0}
+    {% endif %}
   {% endfor %}
+
+# Adapted from PrintStructor/klipper-toolchanger-extended (GPL-3.0) for the
+# YUDX tool count and optional per-tool sensors.
+[gcode_macro TOGGLE_FILAMENT_SENSORS]
+description: Enable or disable every per-tool filament sensor. Usage: TOGGLE_FILAMENT_SENSORS ENABLE=1
+gcode:
+  {% set count = printer['gcode_macro _TOOLHEAD_CFG'].tool_count|int %}
+  {% set enable = params.ENABLE|default(1)|int %}
+  {% for i in range(count) %}
+    {% if ('filament_motion_sensor filament_t' ~ i) in printer %}
+      SET_FILAMENT_SENSOR SENSOR=filament_t{ i } ENABLE={1 if enable == 1 else 0}
+    {% endif %}
+  {% endfor %}
+  RESPOND MSG="YUDX: filament sensors {'enabled' if enable == 1 else 'disabled'}"
 
 [gcode_macro _TCH_FILAMENT_RUNOUT]
 description: Runout/clog hook for one tool. Override this if you have a custom action.

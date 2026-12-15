@@ -76,5 +76,39 @@ class TheToolheadHallSensorSectionIsShown(unittest.TestCase):
         self.assertIn("_TOOLHEAD_CFG", text)
 
 
+class TheSharedToolchangerMacrosFitYudx(unittest.TestCase):
+    """New macros follow the YUDX tool count, shared extruder and safety rules."""
+
+    def test_unload_all_checks_state_and_homing_and_uses_the_tool_count(self):
+        body = macro_body("toolchanger/06_maintenance.cfg", "UNLOAD_ALL")
+        self.assertIn("printer.print_stats.state", body)
+        self.assertIn("printing", body)
+        self.assertIn("paused", body)
+        self.assertIn("homed_axes", body)
+        self.assertIn("params.TOOLS", body)
+        self.assertIn("range(count)", body)
+        self.assertIn("UNLOAD_FILAMENT TOOL=", body)
+        self.assertIn("COOL_ALL", body)
+        self.assertIn("PARK_TOOL", body)
+
+    def test_toggle_filament_sensors_covers_every_configured_tool(self):
+        body = macro_body("optional/filament_motion.cfg.example",
+                          "TOGGLE_FILAMENT_SENSORS")
+        self.assertIn("tool_count", body)
+        self.assertIn("params.ENABLE", body)
+        self.assertIn("SET_FILAMENT_SENSOR", body)
+        self.assertIn("range(count)", body)
+
+    def test_calibration_hooks_name_the_compatible_project_macros(self):
+        xy = macro_body("optional/calibration.cfg.example", "_TCH_CALIBRATE_XY")
+        for name in ("CALIBRATE_TOOL_OFFSETS", "CALIBRATE_ALL_OFFSETS",
+                     "NUDGE_CALIBRATE_ALL_TOOLS_XY", "NUDGE_CALIBRATE_RING_XY",
+                     "TOOLS_CALIBRATE", "NUDGE_CALIBRATE"):
+            self.assertIn(name, xy)
+        z = macro_body("optional/calibration.cfg.example", "_TCH_CALIBRATE_Z")
+        for name in ("BEACON_CALIBRATE_ALL_TOOLS_Z", "TOOL_Z_CALIBRATE"):
+            self.assertIn(name, z)
+
+
 if __name__ == "__main__":
     unittest.main()

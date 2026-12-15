@@ -86,6 +86,7 @@ over the part. All coordinates need printer-specific values.
 | `SET_TOOL_LED TOOL=n [R=0.2] [G=0.8] [B=0.2] [W=0.0] [SAVE=1]` | Light only the active tool's dock LED. Without R, G and B it uses that tool's saved colour; `SAVE=1` stores the colour in `_VARS_Tn` and `variables.cfg`, so it survives a restart. The copy sets `led_layout` for the LED wiring: `per_dock` (one LED on its own output for each dock), `two_in_series` (two LEDs in series on one board output), or `none`. `W` sets the white chip and is sent only when `led_white` is `True`; the Micro 4 set turns that on because its LEDs are RGBW, and a GRB LED ignores `W` with a message. |
 | `LOAD_FILAMENT [TOOL=n] [TEMP=220] [AMOUNT=50]` | Heat and load filament. If TOOL=n is not mounted, a real tool change is performed first. |
 | `UNLOAD_FILAMENT [TOOL=n] [TEMP=220] [DISTANCE=50] [STAGED=1]` | Heat and unload filament; 40-59 mm. Staged retract (default) keeps the gear clamp engaged; `STAGED=0` does one continuous pull. |
+| `UNLOAD_ALL [TOOLS=0,2] [TEMP=220] [DISTANCE=50] [STAGED=1] [PARK=1]` | Unload each selected tool in turn, then turn every tool heater off and park the last tool. With no `TOOLS=` it does every tool. It refuses to run while a print is printing or paused, or before the axes are homed. Adapted from PrintStructor's toolchanger macro set for the YUDX row. |
 | `FILAMENT_REMOVE [TOOL=n] [TEMP=220] [DISTANCE=150] [STAGED=1]` | Explicit full-filament removal for spool replacement/hotend service - a different operation from a normal unload. |
 
 `variable_cmd_after_docking` calls `_APPLY_TOOL_SETTINGS`, which applies the
@@ -101,7 +102,16 @@ Per-tool pressure advance above is built in.
 ### Tier 3 — hardware-dependent (optional examples)
 
 `optional/calibration.cfg.example` has guarded hooks for external tool-offset
-systems; they report "not installed" unless the matching macro exists.
+systems; they report "not installed" unless the matching macro exists. They
+recognise `CALIBRATE_TOOL_OFFSETS` (viesturz), `CALIBRATE_ALL_OFFSETS`
+(jwellman80), `NUDGE_CALIBRATE_ALL_TOOLS_XY` / `NUDGE_CALIBRATE_RING_XY` and
+`BEACON_CALIBRATE_ALL_TOOLS_Z` (PrintStructor), plus custom `TOOLS_CALIBRATE`,
+`NUDGE_CALIBRATE` and `TOOL_Z_CALIBRATE` hooks. The projects and licences are in
+[References and acknowledgements](references.md).
 `optional/m104_m109_override.cfg.example` adds `M104/M109 T=<tool>` wrappers —
-only if your slicer needs them. Rounded dock paths (from the toolchanger
-projects) are not used here: the active macros send plain `G0`.
+only if your slicer needs them.
+`optional/filament_motion.cfg.example` adds `TOGGLE_FILAMENT_SENSORS ENABLE=1|0`
+to switch every per-tool filament sensor on or off, and enables only the
+mounted tool's sensor after each change.
+Rounded dock paths (from the toolchanger projects) are not used here: the
+active macros send plain `G0`.

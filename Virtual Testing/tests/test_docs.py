@@ -222,6 +222,27 @@ class TheScreenChoiceIsStated(unittest.TestCase):
                              path + " still names GuppyScreen")
 
 
+class TheRelatedProjectsAreCredited(unittest.TestCase):
+    def test_the_references_page_lists_the_matching_toolchanger_projects(self):
+        page = read("docs/references.md")
+        for repo in ("viesturz/klipper-toolchanger",
+                     "PrintStructor/klipper-toolchanger-extended",
+                     "jwellman80/klipper-toolchanger-easy",
+                     "Contomo/klipper-toolchanger-hard", "TypQxQ/KTC"):
+            self.assertIn(repo, page, "references.md lost " + repo)
+        for phrase in ("UNLOAD_ALL", "TOGGLE_FILAMENT_SENSORS",
+                       "CALIBRATE_TOOL_OFFSETS", "CALIBRATE_ALL_OFFSETS",
+                       "NUDGE_CALIBRATE_ALL_TOOLS_XY",
+                       "BEACON_CALIBRATE_ALL_TOOLS_Z"):
+            self.assertIn(phrase, page, "references.md lost the credit for " + phrase)
+
+    def test_the_macro_reference_names_the_new_commands_and_sources(self):
+        page = read("docs/macros.md")
+        for phrase in ("UNLOAD_ALL", "TOGGLE_FILAMENT_SENSORS",
+                       "CALIBRATE_TOOL_OFFSETS", "BEACON_CALIBRATE_ALL_TOOLS_Z"):
+            self.assertIn(phrase, page, "macros.md lost " + phrase)
+
+
 class TheConversionBranchIsClear(unittest.TestCase):
     def test_the_start_page_has_the_existing_printer_branch_before_the_steps(self):
         text = read("docs/getting-started.md")

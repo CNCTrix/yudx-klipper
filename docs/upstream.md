@@ -130,7 +130,8 @@ not carry over; custom macros that do not clash keep their own variables.
 New in this package, and not upstream: the heating scheduler, `PAUSE`/`RESUME`
 with state capture, per-tool pressure advance and dock LED colour, the shared
 `[save_variables]` block, the converter for an existing `printer.cfg`, and the
-tester pages.
+tester pages. The GPL-3.0 toolchanger projects reviewed for compatible macros
+are listed with their credits in [References and acknowledgements](references.md).
 
 ## The hall sensor
 
