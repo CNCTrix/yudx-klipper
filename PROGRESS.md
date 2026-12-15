@@ -44,8 +44,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   label on the build sheet only when no profile is chosen; `--kinematics`/`--dock-style`/
   `--xy-drive` cover custom builds; every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`.
   All 34 flags match the README table.
-- R192 makes the package printer-agnostic across open CoreXY/Monolith families:
-  `machines/printers.json` is the one open-printer catalogue (15 families, 32 shape presets:
+- R192-R194 make the package printer-agnostic across open CoreXY/Monolith families:
+  `machines/printers.json` is the one open-printer catalogue (now 27 families, 53 shape presets;
+  R192 started with 15 families, 32 presets:
   Voron 2.4/Trident/0.2, Sovol SV08, SnakeOil XY, HevORT, Micron, Salad Fork, Rat Rig V-Core 3/4,
   VzBot Vz330/Vz235, RailCore II 300ZL, Monolith Gantry V2/VT, and Mercury One.1 with no fixed
   preset). `configure.py` loads `PROFILES` from it; `--list-profiles` prints family, shape,
@@ -63,6 +64,17 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   profile examples use SnakeOil XY 250, Sovol SV08, HevORT, Rat Rig and
   Monolith, and `docs/references.md` lists Voron later. No toolchanger macro,
   setting, tag or zip changed.
+- R194 adds the user's 24-row printer list (2026-12-15) to the catalogue: 27 open
+  families and 53 shape presets. New families are Annex Denali, BLV MGN Cube,
+  ChaosCompiler, CR-10 CoreXY (Thingiverse), CR-10 NG, Icarus3D Dynasty,
+  MaybeCube, MY-CoreXY, SolidCore CoreXY, Sovol SV08 Max, vn-corexy and
+  SnakeOilXY-LFR; HevORT gains 315/415/515 and Mercury One.1 gains 235/370.
+  Optional `fit_status` records the user's reported status and prints in
+  `--list-profiles`; `docs/printers.md` carries the full user report table with
+  a "not tests run by this repository" disclaimer and the Hybrid/IDEX intake
+  caveat. Non-commercial and unlicensed projects stay link-only; no printer
+  configs copied. 221 tests pass. No toolchanger macro, setting, tag or zip
+  changed.
 - `--folder NAME` works across `configure.py`, `convert_config.py`, `inspect_config.py` and
   `check_conflicts.py` (R135, R136). `--from-config` reads `machine.json`, fills donor pins and the
   values the config already set, and refuses out-of-scope machines (R140-R142).
@@ -89,6 +101,12 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   One.1, Micron, Monolith V2/VT, RailCore II, Rat Rig, Salad Fork, SnakeOil XY,
   Sovol SV08, Voron 0.2/2.4/Trident and VzBot. CI run `49514677861` is green on
   `e3611fd`.
+- Local result on R194: 221 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
+  -t "Virtual Testing/tests"`), including the 27-family/53-preset schema, new
+  profiles, 24-row user fit table and Hybrid/IDEX caveat guards.
+  `python configure.py --list-profiles` starts with Annex Denali and prints the
+  reported fit status. CI is pending on the R194 push; frozen tags and zips are
+  untouched.
 - Local result on R192: 219 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
   -t "Virtual Testing/tests"`), including the open-printer catalogue schema, non-Voron shape
   presets, `--list-profiles`, wizard list and docs/link guards. `configure.py --list-profiles`
@@ -223,13 +241,12 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main` (`49514677861` on `e3611fd`; R193 suite passes 220 tests).
-`CHANGELOG.md` now records R169-R193. No settings fault is open and no tag moved.
-R190-R193 changes are on `main` only and not in the frozen `v0.1.8-test` zip. This
-record commit changes only `PROGRESS.md` and `CHANGELOG.md`.
-1. The user offered a list of example open printers; add those families to
-   `machines/printers.json` and `docs/printers.md` when supplied, with licence and config
-   sources checked. Reconnect Freebuff to load the registered REA MCP server.
+R194 is pushed; local suite passes 221 tests. `CHANGELOG.md` now records
+R169-R194. No settings fault is open and no tag moved. R190-R194 changes are on
+`main` only and not in the frozen `v0.1.8-test` zip.
+1. Watch CI for the R194 push and record the green run and commit in
+   `CHANGELOG.md`, `PROGRESS.md` and the R194 table row. Reconnect Freebuff to load
+   the registered REA MCP server.
 2. The live-printer work still needs the machine: do the conversion branch (or fresh install),
    assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer
    validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through

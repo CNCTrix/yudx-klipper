@@ -28,6 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R194 | 2026-12-15 | `this entry` | Add the user's 24-row open-printer list: 27 families and 53 presets, new families plus HevORT/Mercury profiles, user-reported `fit_status`, fit report table and Hybrid/IDEX caveat; 221 tests |
 | R193 | 2026-12-15 | `e3611fd` | Remove Voron-first framing: alphabetical open-printer catalogue (HevORT first), non-Voron primary examples and scope wording, reordered references; 220 tests |
 | R192 | 2026-12-15 | `26c3a35` | Generalize beyond Voron: open-printer catalogue (`machines/printers.json`, 15 families, 32 presets), `docs/printers.md` fit rules, profile source/licence on the build sheet, broadened scope and guides; 219 tests |
 | R191 | 2026-12-15 | `5d7e48d` | Add Voron 2.4/Trident shape profiles, automatic Tool-Lite pin fill, expanded Octopus/Manta/Spider board tables, dock-direction flag, and premade Voron donor guidance |
@@ -1422,3 +1423,39 @@ profile-order check guard that Voron does not lead the catalogue, scope pages,
 example command or `--list-profiles` output. Local suite: 220 tests pass.
 No toolchanger macro, hardware setting, frozen tag or zip changed. CI run
 `49514677861` is green on `e3611fd`; not physically validated.
+
+## R194 — Add the user's open-printer list and mechanical-fit reports (`machines/printers.json`, `docs/printers.md`, `docs/references.md`, `README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/upstream.md`, `configure.py`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+Adds the user-supplied list of 24 printers and variants (2026-12-15) to the
+open-printer catalogue. `machines/printers.json` grows from 15 families/32
+presets to 27 families/53 presets. New families: Annex Denali (denali-250,
+denali-350), BLV MGN Cube (blv-mgn-300, blv-mgn-350), ChaosCompiler
+(chaoscompiler-310), CR-10 CoreXY (Thingiverse, no preset), CR-10 NG
+(cr10ng-305), Icarus3D Dynasty (dynasty-300, config travel 325 x 324.5),
+MaybeCube (maybecube-mc400, maybecube-mc450), MY-CoreXY (mycorexy-250/300/400,
+flying gantry with fixed bed), SolidCore CoreXY (solidcore-350/400), Sovol SV08
+Max (sv08-max-500, flying gantry), vn-corexy (vn-corexy-300), and SnakeOilXY-LFR
+(no size published, unproven, no preset). HevORT gains hevort-315/415/515 and
+Mercury One.1 gains mercuryone-235/370; Voron 2.4 notes record the user-reported
+scaled 500/600 builds, and Rat Rig V-Core 3/4 notes list the user-reported
+Hybrid/IDEX kit variants.
+
+Adds optional `fit_status` (user-reported mechanical fit, not validation by
+this repository) and prints it in `--list-profiles`. `docs/printers.md` now has
+the full 24-row mechanical-fit report table with the user's statuses, a clear
+"not tests run by this repository" disclaimer, the new families and notes, and
+the caveat that Hybrid/IDEX frames fit mechanically but the Klipper intake only
+accepts single-carriage CoreXY AB/AWD or Monolith configs. Non-commercial and
+unlicensed projects stay link-only with no files copied (Annex EULA, BLV
+CC-BY-NC-SA 3.0, Dynasty/MaybeCube/Mercury/MY-CoreXY/CR-10 NG/Rat Rig
+CC-BY-NC-SA 4.0, SV08 Max no licence, Thingiverse licence unconfirmed);
+ChaosCompiler (MIT), SolidCore (GPL-3.0), SnakeOilXY-LFR (GPL-3.0) and
+vn-corexy (CC-BY-SA 4.0) were read only for shape facts, with no configs
+copied. `docs/references.md` credits every new project and records the link-only
+boundary. README, Start here, getting-started and upstream counts now say 27
+families/53 presets.
+
+Tests: 221 pass locally (`test_scripts.py` schema/profile/list guards and
+`test_docs.py` catalogue, 24-row report and references guards). No toolchanger
+macro, hardware setting, frozen tag or zip changed. CI result is recorded after
+the push; no physical validation.

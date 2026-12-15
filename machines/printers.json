@@ -1,20 +1,137 @@
 {
   "schema": 1,
-  "note": "Open-source CoreXY and Monolith gantry families that can be considered for a YUDX conversion. Families are listed alphabetically; no brand is the default. A profile fills machine shape only: kinematics, XY drive, dock style and travel. Wiring, mainboard, IDs, dock origin/direction/pitch, offsets and wipes are still set by the builder. Entries marked 'link only' record public shape facts and link upstream; no files from those projects are copied. Verify carriage, toolhead and dock-row clearance on your own machine before building.",
+  "note": "Open-source CoreXY and Monolith gantry families that can be considered for a YUDX conversion. Families are listed alphabetically; no brand is the default. A profile fills machine shape only: kinematics, XY drive, dock style and travel. Wiring, mainboard, IDs, dock origin/direction/pitch, offsets and wipes are still set by the builder. Entries marked 'link only' record public shape facts and link upstream; no files from those projects are copied. fit_status, where present, is the user's mechanical-fit report from 2026-12-15; it is not physical validation by this repository. Verify carriage, toolhead and dock-row clearance on your own machine before building.",
   "families": [
+    {
+      "id": "annex-denali",
+      "name": "Annex Denali",
+      "repo": "https://github.com/Annex-Engineering/Denali",
+      "license": "Annex Engineering EULA (non-commercial; link only)",
+      "provenance": "link only (non-commercial licence); config read for shape",
+      "fit_status": "User-reported proven",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Annex-Engineering/Denali README and Klipper_Config (250 mm Fysetc S6 config: CoreXY AB, moving bed with three Z motors and z_tilt, position_max 250 x 250 mm; README supports builds about 200 to 350 mm).",
+      "notes": "Moving bed, fixed gantry. The published official config covers the 250 mm build; the 350 mm profile records the user-reported size in the README range and needs your own travel and dock measurements. The Annex EULA is non-commercial; this entry records shape facts and links upstream, with no Denali files copied.",
+      "profiles": [
+        {"key": "denali-250", "label": "Annex Denali 250", "travel_x": 250.0, "travel_y": 250.0},
+        {"key": "denali-350", "label": "Annex Denali 350", "travel_x": 350.0, "travel_y": 350.0}
+      ]
+    },
+    {
+      "id": "blv-mgn-cube",
+      "name": "BLV MGN Cube",
+      "repo": "https://github.com/BenBlv/blvprojects",
+      "license": "CC-BY-NC-SA 3.0 (link only)",
+      "provenance": "link only (non-commercial licence); public specs read",
+      "fit_status": "User-reported proven",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "BLV Projects official site (blvprojects.com/mgn-cube) and GitHub project files: open-front CoreXY, MGN12 rails, triple-Z bed leveling with the bed moving in Z, fixed gantry; 300 x 300 mm bed, 350 x 350 custom; build height 365 to 665 mm.",
+      "notes": "Official design files are CC-BY-NC-SA 3.0; this entry links upstream and copies no BLV files. No single official Klipper config is shipped in the project repository; community Klipper configs exist. The 350 profile records the custom bed size reported by the user; verify travel and dock mount.",
+      "profiles": [
+        {"key": "blv-mgn-300", "label": "BLV MGN Cube 300", "travel_x": 300.0, "travel_y": 300.0},
+        {"key": "blv-mgn-350", "label": "BLV MGN Cube 350", "travel_x": 350.0, "travel_y": 350.0}
+      ]
+    },
+    {
+      "id": "chaoscompiler",
+      "name": "ChaosCompiler",
+      "repo": "https://github.com/souptik-samanta/ChaosCompiler",
+      "license": "MIT",
+      "provenance": "MIT repo; README and build notes read; no Klipper config published",
+      "fit_status": "User-reported proven (author's build)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "souptik-samanta/ChaosCompiler README and notes: custom CoreXY AB, 310 x 310 x 380 mm build volume, Z axis on 8 mm rods and lead screw moving the bed (fixed gantry); no Klipper config is published in the repository; MIT licence.",
+      "notes": "Author-built custom machine. The repository has CAD, BOM and build notes but no printer.cfg; build the shape from the author's dimensions and verify the Z layout before using the preset. MIT licence; no files copied.",
+      "profiles": [
+        {"key": "chaoscompiler-310", "label": "ChaosCompiler 310", "travel_x": 310.0, "travel_y": 310.0}
+      ]
+    },
+    {
+      "id": "cr10-corexy",
+      "name": "CR-10 CoreXY (Thingiverse)",
+      "repo": "https://www.thingiverse.com/thing:6246205",
+      "license": "Thingiverse listing; licence not confirmed (link only)",
+      "provenance": "link only; author build; no config or licence detail verified",
+      "fit_status": "User-reported author build, videos",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Thingiverse thing 6246205 (CR10 CoreXY Conversion by Justus1234), reported by the user as a 300 mm CoreXY conversion with author videos; no Klipper config or gantry detail was published on the listing at review.",
+      "notes": "No shape preset is stored because the listing gives no Klipper config, travel figures or gantry detail. Check your own build and use --from-config or the generic flags. No files copied; check the Thingiverse licence before reuse.",
+      "profiles": []
+    },
+    {
+      "id": "cr10ng",
+      "name": "CR-10 NG",
+      "repo": "https://www.printables.com/model/1662747-cr-10s-ng-v12-corexy-conversion",
+      "license": "CC-BY-NC-SA (Printables listing; link only)",
+      "provenance": "link only (non-commercial licence); public listing read",
+      "fit_status": "User-reported: v1.2 proven; beta superseded; S4/S5 remixes unproven",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "CR-10(S) NG v1.2 by Pewpy (Printables; remix of Ender 3 NG v1.2 by RH3D): CoreXY conversion of CR-10/CR-10S with three Z leadscrews moving the bed and a fixed gantry; build volume 305 x 310 x 345 mm (user-reported and beta listing).",
+      "notes": "v1.2 is the current release; the beta is superseded. Community S4 and S5 remixes are reported at about 400 mm and 500 mm and are unproven, with no published shape presets. The listing uses a non-commercial licence and no config files are copied; this package does not include the RH3D config. Measure your build before saving dock positions.",
+      "profiles": [
+        {"key": "cr10ng-305", "label": "CR-10 NG v1.2", "travel_x": 305.0, "travel_y": 310.0}
+      ]
+    },
     {
       "id": "hevort",
       "name": "HevORT",
       "repo": "https://github.com/MirageC79/HevORT",
       "license": "GPL-3.0",
       "provenance": "GPL-3.0 config inspected",
+      "fit_status": "User-reported proven",
       "kinematics": "corexy",
       "xy_drive": "ab",
       "dock_style": "fixed",
-      "source": "MirageC79/HevORT GPL-3.0 sample Klipper config (firmware/klipper/OctopusProTMC5160_printer.cfg): CoreXY AB, fixed gantry with z_tilt and 3 Z motors, 280 x 280 mm travel.",
-      "notes": "HevORT is a scalable platform; this preset records the official 280 mm sample config. For another HevORT size, use --from-config or pass --kinematics corexy --dock-style fixed --size WxH.",
+      "source": "MirageC79/HevORT GPL-3.0 sample Klipper config (firmware/klipper/OctopusProTMC5160_printer.cfg): CoreXY AB, fixed gantry with z_tilt and 3 Z motors, 280 x 280 mm travel; official printer-size page designs 315 to 615 mm cubic.",
+      "notes": "HevORT is a scalable platform. hevort-280 records the official 280 mm sample config; hevort-315, hevort-415 and hevort-515 record the user-reported 315/415/515 mm sizes. For another size, use --from-config or pass --kinematics corexy --dock-style fixed --size WxH.",
       "profiles": [
-        {"key": "hevort-280", "label": "HevORT sample 280", "travel_x": 280.0, "travel_y": 280.0}
+        {"key": "hevort-280", "label": "HevORT sample 280", "travel_x": 280.0, "travel_y": 280.0},
+        {"key": "hevort-315", "label": "HevORT 315", "travel_x": 315.0, "travel_y": 315.0},
+        {"key": "hevort-415", "label": "HevORT 415", "travel_x": 415.0, "travel_y": 415.0},
+        {"key": "hevort-515", "label": "HevORT 515", "travel_x": 515.0, "travel_y": 515.0}
+      ]
+    },
+    {
+      "id": "dynasty",
+      "name": "Icarus3D Dynasty",
+      "repo": "https://github.com/Icarus3D/Dynasty-3D-Printer",
+      "license": "CC-BY-NC-SA 4.0 (README; link only)",
+      "provenance": "link only (non-commercial licence); config read for shape",
+      "fit_status": "User-reported proven (author's build)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Icarus3D/Dynasty-3D-Printer README and Firmware/printer.cfg: CoreXY AB, 300 mm class bed, config travel position_max 325 x 324.5 mm, Z 360 mm, three Z motors with z_tilt (moving bed, fixed gantry).",
+      "notes": "Profile key uses the 300 mm class name; travel is the official config position_max 325 x 324.5 mm. README declares CC-BY-NC-SA 4.0 (the repo has no root LICENSE file); no files copied.",
+      "profiles": [
+        {"key": "dynasty-300", "label": "Icarus3D Dynasty 300", "travel_x": 325.0, "travel_y": 324.5}
+      ]
+    },
+    {
+      "id": "maybecube",
+      "name": "MaybeCube",
+      "repo": "https://github.com/martinbudden/MaybeCube",
+      "license": "CC-BY-NC-SA 4.0 (link only)",
+      "provenance": "link only (non-commercial licence); README and config read for shape",
+      "fit_status": "User-reported proven (MC300 built; MC400/450 not built)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "martinbudden/MaybeCube README variant table and Klipper files: CoreXY AB, moving bed on Z with fixed gantry; official table lists MC400 build volume 276 x 260 mm and MC450 326 x 310 mm (MC300 185 x 185, MC350 226 x 210).",
+      "notes": "The README states the MC300 and MC350 use a cantilevered bed; larger variants can use a 3-point kinematic bed. Profiles use MC400 276 x 260 and MC450 326 x 310 from the README table. The user reports MC300 built and MC400/MC450 not built. Non-commercial licence; no files copied.",
+      "profiles": [
+        {"key": "maybecube-mc400", "label": "MaybeCube MC400", "travel_x": 276.0, "travel_y": 260.0},
+        {"key": "maybecube-mc450", "label": "MaybeCube MC450", "travel_x": 326.0, "travel_y": 310.0}
       ]
     },
     {
@@ -22,13 +139,17 @@
       "name": "Mercury One.1",
       "repo": "https://github.com/ZeroGDesign/MercuryOne",
       "license": "CC-BY-NC-SA 4.0 (design files; link only)",
-      "provenance": "link only (non-commercial licence)",
+      "provenance": "link only (non-commercial licence); official docs read for shape",
+      "fit_status": "User-reported proven",
       "kinematics": "corexy",
       "xy_drive": "ab",
       "dock_style": "fixed",
-      "source": "ZeroGDesign/MercuryOne MercuryOne.1 branch: CoreXY conversion for the Ender 5 family, fixed gantry with the bed moving in Z. No official Klipper config was present in the repository at review.",
-      "notes": "Design files are non-commercial; no files copied. Sizes and Z drive vary with the donor Ender 5, so no shape preset is stored: use your own printer.cfg with --from-config, or pass --kinematics corexy --dock-style fixed --size WxH.",
-      "profiles": []
+      "source": "ZeroGDesign/MercuryOne MercuryOne.1 branch and docs.zerog.one: CoreXY conversion for the Ender 5 family, fixed gantry with the bed moving in Z; official assembly sizes 235 (Ender 5/Pro) and 370 (Ender 5 Plus). The docs state no Klipper configuration is published.",
+      "notes": "Profiles use the ZeroG kit-size labels 235 and 370; actual travel depends on the Ender 5 donor, so measure it and use --from-config or --travel-x/--travel-y. Design files are non-commercial; no files copied.",
+      "profiles": [
+        {"key": "mercuryone-235", "label": "Mercury One.1 235", "travel_x": 235.0, "travel_y": 235.0},
+        {"key": "mercuryone-370", "label": "Mercury One.1 370", "travel_x": 370.0, "travel_y": 370.0}
+      ]
     },
     {
       "id": "micron",
@@ -81,6 +202,24 @@
       ]
     },
     {
+      "id": "mycorexy",
+      "name": "MY-CoreXY",
+      "repo": "https://my-machines.com/my-corexy-3d-printer",
+      "license": "CC-BY-NC-SA 4.0 (project listing; link only)",
+      "provenance": "link only (non-commercial licence); official specs and docs read",
+      "fit_status": "User-reported proven (author's build)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "gantry",
+      "source": "My Machines official project page and docs (docs.my-machines.com/3d-printers/my-corexy/): CoreXY AB, 250/300/400 mm cube options, fixed bed with a moving, leveled gantry; EVA toolhead; Klipper documentation available.",
+      "notes": "The project page describes a fixed bed with gantry leveling, so the preset uses dock mount gantry. Confirm the Z layout and travel on your build. Official Klipper firmware docs exist in the documentation hub; non-commercial licence, no files copied. The original EdgarMata GitHub repository returned 404 at review, so the project page is linked.",
+      "profiles": [
+        {"key": "mycorexy-250", "label": "MY-CoreXY 250", "travel_x": 250.0, "travel_y": 250.0},
+        {"key": "mycorexy-300", "label": "MY-CoreXY 300", "travel_x": 300.0, "travel_y": 300.0},
+        {"key": "mycorexy-400", "label": "MY-CoreXY 400", "travel_x": 400.0, "travel_y": 400.0}
+      ]
+    },
+    {
       "id": "railcore2",
       "name": "RailCore II 300ZL",
       "repo": "https://github.com/railcore/configs",
@@ -100,12 +239,13 @@
       "name": "Rat Rig V-Core 3",
       "repo": "https://github.com/Rat-Rig/V-core-3",
       "license": "CC-BY-NC-SA 4.0 (design files; link only)",
-      "provenance": "link only (non-commercial licence)",
+      "provenance": "link only (non-commercial licence); official docs and RatOS templates read",
+      "fit_status": "User-reported proven (kit)",
       "kinematics": "corexy",
       "xy_drive": "ab",
       "dock_style": "fixed",
-      "source": "Rat Rig V-Core 3 official product documentation and Rat-OS/RatOS-configuration Klipper templates (3 Z motors with z_tilt): CoreXY AB, 3-point kinematic bed on a fixed gantry; standard sizes 200, 300, 400 and 500 mm.",
-      "notes": "Design files are non-commercial; this preset records public shape facts and links upstream, with no Rat Rig files copied. Covers the standard CoreXY AB build; the 3.2H hybrid and IDEX variants are not covered.",
+      "source": "Rat Rig V-Core 3 official documentation, Rat Rig Lab (V-Core 3.1 IDEX and IDEX Wide Boy) and Rat-OS/RatOS-configuration Klipper templates: CoreXY AB, 3-point kinematic bed on a fixed gantry with moving bed; standard sizes 200, 300, 400 and 500 mm; variants V-Core 3.0, 3.1, 3.2H, 3.1 IDEX and 3.1 IDEX Wide Boy.",
+      "notes": "Design files are non-commercial; no Rat Rig files copied. Profiles cover the standard CoreXY AB shapes. The user reports the 3.2H and 3.1 IDEX/Wide Boy kits fit YUDX mechanically; this package's Klipper intake accepts only single-carriage CoreXY forms, so use a single-carriage config or adapt manually. Hybrid and IDEX kinematics are not generated.",
       "profiles": [
         {"key": "ratrig-vcore3-200", "label": "Rat Rig V-Core 3 200", "travel_x": 200.0, "travel_y": 200.0},
         {"key": "ratrig-vcore3-300", "label": "Rat Rig V-Core 3 300", "travel_x": 300.0, "travel_y": 300.0},
@@ -118,12 +258,13 @@
       "name": "Rat Rig V-Core 4",
       "repo": "https://wiki.ratrig.com/products/v-core-4-1/files",
       "license": "CC-BY-NC-SA 4.0 (wiki design files; link only)",
-      "provenance": "link only (non-commercial licence)",
+      "provenance": "link only (non-commercial licence); official docs and wiki read",
+      "fit_status": "User-reported proven (kit)",
       "kinematics": "corexy",
       "xy_drive": "ab",
       "dock_style": "fixed",
-      "source": "Rat Rig V-Core 4 official docs and wiki: Standard mode is CoreXY AB with the Z motors moving the bed on a fixed gantry; sizes 300, 400 and 500 mm.",
-      "notes": "Design files are non-commercial; this preset records public shape facts and links upstream, with no Rat Rig files copied. Covers Standard CoreXY only. Hybrid adds two Y motors and IDEX has two independent toolheads; neither is covered by this preset.",
+      "source": "Rat Rig V-Core 4 official docs and wiki (V-Core 4.0 and 4.1): Standard mode is CoreXY AB with Z motors moving the bed on a fixed gantry; Hybrid adds two Y motors; IDEX has two independent toolheads; sizes 300, 400 and 500 mm.",
+      "notes": "Design files are non-commercial; no Rat Rig files copied. Profiles cover the Standard CoreXY AB shapes. The user reports the 4.0/4.1 Standard, Hybrid and IDEX kits fit YUDX mechanically; this package's Klipper intake accepts only single-carriage CoreXY AB/AWD forms, so use a single-carriage config or adapt manually. Hybrid and IDEX kinematics are not generated.",
       "profiles": [
         {"key": "ratrig-vcore4-300", "label": "Rat Rig V-Core 4 300", "travel_x": 300.0, "travel_y": 300.0},
         {"key": "ratrig-vcore4-400", "label": "Rat Rig V-Core 4 400", "travel_x": 400.0, "travel_y": 400.0},
@@ -164,11 +305,43 @@
       ]
     },
     {
+      "id": "snakeoil-lfr",
+      "name": "SnakeOilXY-LFR",
+      "repo": "https://github.com/SnakeOilXY/SnakeOilXY-LFR",
+      "license": "GPL-3.0",
+      "provenance": "GPL-3.0 repo; README read; no build published",
+      "fit_status": "User-reported unproven",
+      "kinematics": "corexy",
+      "xy_drive": "awd",
+      "dock_style": "gantry",
+      "source": "SnakeOilXY/SnakeOilXY-LFR GPL-3.0 README: in-progress large-format CoreXY with four XY motors (AWD), 9 mm XY belts and 12 mm Z belts, Voron 2.x-inspired layout; no build volume published.",
+      "notes": "Unproven per the user and still in progress; the README publishes no build volume or Klipper config, so no shape preset is stored. The family uses AWD and a gantry layout (Voron 2.x-style flying gantry) as design notes only; verify when built and use --from-config or generic flags.",
+      "profiles": []
+    },
+    {
+      "id": "solidcore",
+      "name": "SolidCore CoreXY",
+      "repo": "https://github.com/ShaneHooper/SolidCore-CoreXY",
+      "license": "GPL-3.0",
+      "provenance": "GPL-3.0 repo; public project docs read",
+      "fit_status": "User-reported proven",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "ShaneHooper/SolidCore-CoreXY GPL-3.0 repo and 3ddistributed.com project docs: all-metal modular CoreXY AB with linear rails, triple-Z kinematic bed (moving bed, fixed gantry); prototype about 350 x 350 x 350 mm, scalable to 400 x 400 mm; user reports 350 and 400 proven.",
+      "notes": "The GitHub repository holds CAD/STL files and no printer.cfg; the website hosts the build documentation and BOM. Profiles use the user-reported 350 and 400 mm sizes; measure your build. GPL-3.0; no files copied.",
+      "profiles": [
+        {"key": "solidcore-350", "label": "SolidCore CoreXY 350", "travel_x": 350.0, "travel_y": 350.0},
+        {"key": "solidcore-400", "label": "SolidCore CoreXY 400", "travel_x": 400.0, "travel_y": 400.0}
+      ]
+    },
+    {
       "id": "sv08",
       "name": "Sovol SV08",
       "repo": "https://github.com/Sovol3d/SV08",
       "license": "GPL-3.0",
       "provenance": "GPL-3.0 config inspected",
+      "fit_status": "User-reported proven",
       "kinematics": "corexy",
       "xy_drive": "ab",
       "dock_style": "gantry",
@@ -176,6 +349,38 @@
       "notes": "The stock config carries a factory carriage board; the converter removes it for the YUDX toolhead. Check whether the factory gantry and toolhead mount fit the YUDX carriage and dock hardware.",
       "profiles": [
         {"key": "sv08-350", "label": "Sovol SV08 350", "travel_x": 350.0, "travel_y": 350.0}
+      ]
+    },
+    {
+      "id": "sv08-max",
+      "name": "Sovol SV08 Max",
+      "repo": "https://github.com/Sovol3d/SV08MAX",
+      "license": "No licence file in repo (link only)",
+      "provenance": "link only (no licence); public config and product specs read",
+      "fit_status": "User-reported proven (sold product)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "gantry",
+      "source": "Sovol3d/SV08MAX official repo and Sovol product specs: CoreXY AB, flying gantry with quad_gantry_level and four Z motors, 500 x 500 x 500 mm build volume (500 x 500 x 450 mm with enclosure kit); official printer.cfg shows position_max 502/505 mm.",
+      "notes": "Flying gantry; the official repo has no licence file, so this entry records public shape facts and links upstream with no files copied. The profile uses the 500 mm nominal build size; check the official config 502/505 mm travel limits and the factory carriage board before conversion.",
+      "profiles": [
+        {"key": "sv08-max-500", "label": "Sovol SV08 Max 500", "travel_x": 500.0, "travel_y": 500.0}
+      ]
+    },
+    {
+      "id": "vn-corexy",
+      "name": "vn-corexy",
+      "repo": "https://github.com/majekw/vn-corexy",
+      "license": "CC-BY-SA 4.0 (link only)",
+      "provenance": "link only (CC-BY-SA); README read for shape",
+      "fit_status": "User-reported proven (parametric, author's build)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "majekw/vn-corexy README: parametric OpenSCAD CoreXY designed around a 300 x 300 mm build plate with v-slot wheel bed stabilization; project is work in progress and has no Klipper config in the repo.",
+      "notes": "Parametric OpenSCAD design; author-built 300 mm machine reported proven by the user. Bed support is a moving-bed layout (fixed gantry assumed). No printer.cfg is published; use the generic flags or --from-config once you have a config. CC-BY-SA 4.0; no files copied.",
+      "profiles": [
+        {"key": "vn-corexy-300", "label": "vn-corexy 300", "travel_x": 300.0, "travel_y": 300.0}
       ]
     },
     {
@@ -199,11 +404,12 @@
       "repo": "https://github.com/VoronDesign/Voron-2",
       "license": "GPL-3.0",
       "provenance": "GPL-3.0 config inspected",
+      "fit_status": "User-reported proven; 250/300/350 official, scaled 500/600 reported",
       "kinematics": "corexy",
       "xy_drive": "ab",
       "dock_style": "gantry",
       "source": "VoronDesign official Voron-2 GPL-3.0 Klipper configs (flying gantry with quad_gantry_level and 4 Z motors; 250, 300 and 350 mm build areas).",
-      "notes": "One open family in this catalogue, not the default. Flying gantry with CoreXY AB.",
+      "notes": "One open family in this catalogue, not the default. Official presets cover 250, 300 and 350 mm; the user reports community-scaled 500 and 600 mm bed builds as proven, but no official scaled config or preset is stored. For a scaled build, use --from-config or generic flags and measure travel.",
       "profiles": [
         {"key": "voron24-250", "label": "Voron 2.4 250", "travel_x": 250.0, "travel_y": 250.0},
         {"key": "voron24-300", "label": "Voron 2.4 300", "travel_x": 300.0, "travel_y": 300.0},
@@ -216,6 +422,7 @@
       "repo": "https://github.com/VoronDesign/Voron-Trident",
       "license": "GPL-3.0",
       "provenance": "GPL-3.0 config inspected",
+      "fit_status": "User-reported proven",
       "kinematics": "corexy",
       "xy_drive": "ab",
       "dock_style": "fixed",

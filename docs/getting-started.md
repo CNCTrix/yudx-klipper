@@ -23,7 +23,7 @@ Nothing in this package has run on a physical printer yet. Your build is the fir
   [Open printers that fit YUDX](printers.md) for the catalogue and
   [Premade printer configs](references.md#open-printer-designs-and-configs) for
   upstream links and licences. No single brand is the default; the catalogue
-  is alphabetical and covers 15 open families. Select the size and board, set
+  is alphabetical and covers 27 open families. Select the size and board, set
   the serial, then follow the conversion branch below.
 - **Existing Klipper printer:** do the conversion branch before step 5 and
   before you add the include line in step 6. Back up the original configs to a

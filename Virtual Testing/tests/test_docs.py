@@ -235,7 +235,15 @@ class TheRelatedProjectsAreCredited(unittest.TestCase):
                      "MirageC79/HevORT", "PrintersForAnts/Micron",
                      "PrintersForAnts/Salad_Fork", "Rat-Rig/V-core-3",
                      "VzBoT3D/VzBoT-Vz330", "railcore/configs",
-                     "Monolith3D/Monolith_Gantry", "ZeroGDesign/MercuryOne"):
+                     "Monolith3D/Monolith_Gantry", "ZeroGDesign/MercuryOne",
+                     "Annex-Engineering/Denali", "BenBlv/blvprojects",
+                     "souptik-samanta/ChaosCompiler",
+                     "printables.com/model/1662747-cr-10s-ng-v12-corexy-conversion",
+                     "thingiverse.com/thing:6246205",
+                     "Icarus3D/Dynasty-3D-Printer", "martinbudden/MaybeCube",
+                     "my-machines.com/my-corexy-3d-printer",
+                     "ShaneHooper/SolidCore-CoreXY", "Sovol3d/SV08MAX",
+                     "SnakeOilXY/SnakeOilXY-LFR", "majekw/vn-corexy"):
             self.assertIn(repo, page, "references.md lost " + repo)
         for phrase in ("UNLOAD_ALL", "TOGGLE_FILAMENT_SENSORS",
                        "CALIBRATE_TOOL_OFFSETS", "CALIBRATE_ALL_OFFSETS",
@@ -256,6 +264,18 @@ class TheOpenPrinterCatalogue(unittest.TestCase):
         data = json.loads(read("machines/printers.json"))
         self.assertIn("not tied to one brand", page)
         self.assertIn("not limited", read("docs/upstream.md"))
+        self.assertEqual(len(data["families"]), 27)
+        self.assertEqual(sum(len(family["profiles"])
+                             for family in data["families"]), 53)
+        self.assertIn("27 open families", page)
+        self.assertIn("53 shape presets", page)
+        self.assertIn("Mechanical-fit reports", page)
+        fit = {family["id"]: family.get("fit_status", "")
+               for family in data["families"]}
+        self.assertEqual(fit["sv08-max"],
+                         "User-reported proven (sold product)")
+        self.assertIn("User-reported proven", fit["annex-denali"])
+        self.assertIn("User-reported unproven", fit["snakeoil-lfr"])
         for family in data["families"]:
             self.assertIn(family["name"], page,
                           "printers.md lost family " + family["name"])
@@ -269,6 +289,29 @@ class TheOpenPrinterCatalogue(unittest.TestCase):
                           "docs/bring-your-own-config.md"):
             self.assertIn("printers.md", read(page_name),
                           page_name + " does not link the open-printer page")
+
+    def test_user_supplied_mechanical_fit_reports_are_kept(self):
+        page = read("docs/printers.md")
+        section = page.split("## Mechanical-fit reports", 1)[1].split("\n## ", 1)[0]
+        rows = [line for line in section.splitlines()
+                if line.startswith("| ") and not line.startswith("| Printer")
+                and "---" not in line]
+        self.assertEqual(len(rows), 24, "the user fit table is not 24 rows")
+        for row in (
+            "| Voron 2.4 | 250 / 300 / 350 (scaled 500, 600) | Proven |",
+            "| Sovol SV08 Max | 500 / 450 enclosed | Proven (sold product) |",
+            "| Rat Rig V-Core 3.1 IDEX / Wide Boy | 300 / 400 / 500 | Proven (kit) |",
+            "| MaybeCube | 275 (MC400) / 326×310 (MC450) | Proven (MC300 built; MC400/450 not) |",
+            "| VzBot Vz330 | 330 | Proven |",
+            "| CR-10 NG beta | 305×310×345 | Superseded by v1.2 |",
+            "| CR-10 NG S4 remix | about 400 | Unproven |",
+            "| CR-10 NG S5 remix | about 500 | Unproven |",
+            "| SnakeOilXY-LFR | No size published | Unproven |",
+            "| CR-10 CoreXY (Thingiverse) | 300 | Author's own build, videos |",
+        ):
+            self.assertIn(row, section, "mechanical-fit table lost " + row)
+        self.assertIn("not tests run by this repository", section)
+        self.assertIn("does not generate hybrid or IDEX", page)
 
     def test_pages_no_longer_call_voron_the_only_target(self):
         self.assertNotIn("shape preset for a Voron 2.4 or Trident",

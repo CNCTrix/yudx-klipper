@@ -206,6 +206,8 @@ def print_profiles():
             family["license"]))
         print("  repo:    {}".format(family["repo"]))
         print("  source:  {}".format(family["source"]))
+        if family.get("fit_status"):
+            print("  fit:     {}".format(family["fit_status"]))
         if family["profiles"]:
             for profile in family["profiles"]:
                 print("  {:<18} {}: {} x {} mm".format(

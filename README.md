@@ -142,15 +142,16 @@ tool-change timing and the print flow. Those are tracked in
 
 **Scope:** the changer fits any open CoreXY or Monolith gantry when the
 carriage and dock row fit. The [open-printer catalogue](docs/printers.md)
-covers 15 open families with 32 shape presets: HevORT, Mercury One.1, Micron,
-Monolith Gantry V2/VT, RailCore II 300ZL, Rat Rig V-Core 3/4, Salad Fork,
-SnakeOil XY, Sovol SV08, VzBot Vz330/Vz235 and Voron 0.2/2.4/Trident.
-Voron is one family in the catalogue, not the default. Any other
-CoreXY/Monolith printer works with `--from-config` or the generic flags. The
-Klipper side runs a CoreXY with two XY motors (AB) or four (AWD);
-`--kinematics monolith` labels the Monolith Gantry family. Cartesian, CoreXZ,
-delta, cross-gantry and IDEX machines are not adapted — the intake refuses one
-and says why.
+covers 27 open families with 53 shape presets, including Annex Denali, BLV MGN
+Cube, CR-10 NG, HevORT, Monolith Gantry, MY-CoreXY, Rat Rig V-Core, SnakeOil XY,
+SolidCore CoreXY, Sovol SV08 and SV08 Max, VzBot and Voron. Voron is one family
+in the catalogue, not the default. Any other CoreXY/Monolith printer works with
+`--from-config` or the generic flags. The Klipper side runs a CoreXY with two
+XY motors (AB) or four (AWD); `--kinematics monolith` labels the Monolith
+Gantry family. Cartesian, CoreXZ, delta, cross-gantry, hybrid and IDEX configs
+are not adapted — the intake refuses one and says why; some Hybrid/IDEX kit
+frames fit the changer mechanically but need a single-carriage CoreXY config
+for this package.
 
 Klipper version: developed against Klipper master. The harness used commit
 `e6c3e65` (2026-11-27); CI pins that commit, and a weekly job runs the gate

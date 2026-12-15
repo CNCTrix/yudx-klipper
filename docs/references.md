@@ -69,24 +69,81 @@ difference is stated below.
 
 ### Open printer designs and configs
 
-These are the open designs in `machines/printers.json`. GPL-compatible sources
-were inspected with the intake; non-commercial sources are linked only and no
-files from them are copied. A profile records shape facts (motion, drive, dock
-style, travel), never a complete printer configuration.
+These are the open designs in `machines/printers.json`. Earlier GPL-compatible
+sources were inspected with the intake; for the added R194 projects, public
+configs were read only for shape facts, and non-commercial or unlicensed sources
+are linked only. No printer config files from any source are copied into this
+repository. A profile records shape facts (motion, drive, dock style, travel),
+never a complete printer configuration. The mechanical-fit reports from the user
+(2026-12-15) are recorded in [Open printers that fit YUDX](printers.md); they are
+not validation by this repository.
 
+- **Annex Engineering** — Denali, a moving-bed CoreXY platform. The Annex
+  Engineering License Agreement is non-commercial; link only, no files copied.
+  The official 250 mm config was read for shape facts; the 350 mm profile is a
+  user-reported size within the README range.
+  https://github.com/Annex-Engineering/Denali
+  https://github.com/Annex-Engineering/ANNEX-Engineering-License-Agreement
+- **BLV / Ben Levi** — BLV MGN Cube, an open-front CoreXY with triple-Z bed
+  leveling. Design files are CC-BY-NC-SA 3.0; link only, no files copied. Public
+  specs were read for shape facts; no official Klipper config is in the repo.
+  https://github.com/BenBlv/blvprojects
+  https://www.blvprojects.com/mgn-cube
+- **ChaosCompiler** — souptik-samanta's custom 310 mm CoreXY, MIT. CAD, BOM and
+  build notes only; no Klipper config published, no files copied.
+  https://github.com/souptik-samanta/ChaosCompiler
+- **RH3D / Pewpy** — CR-10 NG (CR-10(S) NG v1.2 is a remix of Ender 3 NG v1.2
+  by RH3D). Printables listing, CC-BY-NC-SA; link only, no files copied. The
+  beta listing was superseded by v1.2; community S4 and S5 remixes are
+  unproven and have no preset.
+  https://www.printables.com/model/1662747-cr-10s-ng-v12-corexy-conversion
+  https://www.printables.com/model/1096584-cr-10-ng-corexy-beta
+- **Justus1234** — CR-10 CoreXY Conversion (Thingiverse thing 6246205), author's
+  build with videos. Licence not confirmed on the listing; link only, no preset
+  because no config or gantry detail is published.
+  https://www.thingiverse.com/thing:6246205
+- **Icarus3D** — Dynasty, CC-BY-NC-SA 4.0 (declared in the README; link only, no
+  files copied). The official config was read for shape facts (travel
+  325 x 324.5 mm, three Z motors).
+  https://github.com/Icarus3D/Dynasty-3D-Printer
+- **Martin Budden** — MaybeCube, CC-BY-NC-SA 4.0 (link only, no files copied).
+  README variant table and Klipper files were read for shape facts; MC400 and
+  MC450 profiles use the published build volumes.
+  https://github.com/martinbudden/MaybeCube
+- **My Machines / Edgar Mata** — MY-CoreXY, CC-BY-NC-SA 4.0 (link only, no files
+  copied). Official project page and documentation hub were read for shape
+  facts; the original GitHub repository was not available at review.
+  https://my-machines.com/my-corexy-3d-printer
+  https://docs.my-machines.com/3d-printers/my-corexy/
+- **Shane Hooper / 3D Distributed** — SolidCore CoreXY, GPL-3.0. Modular
+  all-metal CoreXY with a triple-Z kinematic bed; CAD/STL files, no Klipper
+  config copied. Project docs were read for shape facts.
+  https://github.com/ShaneHooper/SolidCore-CoreXY
+  https://3ddistributed.com/corexy-3d-printer/
 - **Sovol3d** — SV08, GPL-3.0. Official flying-gantry CoreXY config; a snapshot
-  is in `Virtual Testing/examples/sv08/`. https://github.com/Sovol3d/SV08
+  is in `Virtual Testing/examples/sv08/`. SV08 Max is also listed; its official
+  repository has no licence file, so it is link only and no files are copied.
+  https://github.com/Sovol3d/SV08
+  https://github.com/Sovol3d/SV08MAX
 - **SnakeOilXY** — SnakeOil XY, GPL-3.0. Official sample Klipper config.
+  SnakeOilXY-LFR is an in-progress large-format design with no published size
+  or config; the user reports it unproven, so no preset is stored.
   https://github.com/SnakeOilXY/SnakeOil-XY
+  https://github.com/SnakeOilXY/SnakeOilXY-LFR
 - **MirageC79** — HevORT, GPL-3.0. Sample Klipper configs, including the
-  Octopus Pro/TMC5160 280 mm sample. https://github.com/MirageC79/HevORT
+  Octopus Pro/TMC5160 280 mm sample; the official printer-size page designs
+  315-615 mm cubes, and the 315/415/515 profiles record user-reported sizes.
+  https://github.com/MirageC79/HevORT
 - **PrintersForAnts** — Micron and Salad Fork, GPL-3.0. Firmware configs and
   sample Klipper configs for the small CoreXY platforms.
   https://github.com/PrintersForAnts/Micron
   https://github.com/PrintersForAnts/Salad_Fork
 - **Rat Rig / RatOS** — V-Core 3 and V-Core 4. Rat Rig wiki and design files
   are CC-BY-NC-SA 4.0 (link only, no files copied); RatOS configuration was
-  read for shape facts. https://github.com/Rat-Rig/V-core-3
+  read for shape facts. Rat Rig Lab documents the V-Core 3.1 IDEX and wide-boy
+  variants. Profiles cover the standard CoreXY AB shapes; the user reports the
+  Hybrid and IDEX kits fit YUDX mechanically, but this package does not
+  generate their kinematics. https://github.com/Rat-Rig/V-core-3
   https://wiki.ratrig.com/products/v-core-4-1/files
   https://github.com/Rat-OS/ratos-configuration
 - **VzBoT3D** — Vz330 and Vz235, CC-BY-NC-4.0 (link only, no files copied).
@@ -113,8 +170,15 @@ style, travel), never a complete printer configuration.
   its donor through the conversion branch (see
   [Add Your Printer Config](bring-your-own-config.md)).
 - **ZeroGDesign** — Mercury One.1, a CoreXY conversion for the Ender 5 family.
-  CC-BY-NC-SA 4.0 (link only, no files copied). No preset is stored because
-  sizes vary with the donor. https://github.com/ZeroGDesign/MercuryOne
+  CC-BY-NC-SA 4.0 (link only, no files copied). Official docs give assembly
+  sizes 235 (Ender 5/Pro) and 370 (Ender 5 Plus) and state no Klipper config is
+  published; the 235 and 370 profiles are kit-size defaults only, so measure
+  your donor. https://github.com/ZeroGDesign/MercuryOne
+  https://docs.zerog.one/
+- **vn-corexy** — majekw's parametric OpenSCAD CoreXY, CC-BY-SA 4.0 (link only,
+  no files copied). README was read for shape facts; the project is work in
+  progress and publishes no Klipper config. Profile uses the author's 300 mm
+  build plate design size. https://github.com/majekw/vn-corexy
 - **Mellow** — Fly Tool-Lite CAN toolhead board, the only carriage board this
   package supports. https://github.com/Mellow-3D
 

@@ -392,6 +392,18 @@ class ConfigureTests(unittest.TestCase):
              "AB (2 motors)", "flying_gantry", "gantry", "350 x 350 mm"),
             ("monolith-vt-300", "Monolith VT 300", "monolith",
              "AB (2 motors)", "fixed_gantry", "fixed", "300 x 300 mm"),
+            ("denali-250", "Annex Denali 250", "corexy", "AB (2 motors)",
+             "fixed_gantry", "fixed", "250 x 250 mm"),
+            ("blv-mgn-350", "BLV MGN Cube 350", "corexy", "AB (2 motors)",
+             "fixed_gantry", "fixed", "350 x 350 mm"),
+            ("cr10ng-305", "CR-10 NG v1.2", "corexy", "AB (2 motors)",
+             "fixed_gantry", "fixed", "305 x 310 mm"),
+            ("mercuryone-370", "Mercury One.1 370", "corexy",
+             "AB (2 motors)", "fixed_gantry", "fixed", "370 x 370 mm"),
+            ("mycorexy-400", "MY-CoreXY 400", "corexy", "AB (2 motors)",
+             "flying_gantry", "gantry", "400 x 400 mm"),
+            ("sv08-max-500", "Sovol SV08 Max 500", "corexy",
+             "AB (2 motors)", "flying_gantry", "gantry", "500 x 500 mm"),
         )
         for (profile, label, kinematics, drive, mount, style,
              area) in cases:
@@ -945,15 +957,23 @@ class ConfigureTests(unittest.TestCase):
                         "micron-180", "saladfork-160", "ratrig-vcore3-400",
                         "ratrig-vcore4-500", "vz330", "vz235",
                         "railcore2-300", "monolith-v2-350",
-                        "monolith-vt-300"):
+                        "monolith-vt-300", "denali-250", "denali-350",
+                        "blv-mgn-300", "blv-mgn-350", "chaoscompiler-310",
+                        "cr10ng-305", "dynasty-300", "maybecube-mc400",
+                        "maybecube-mc450", "mycorexy-250", "mycorexy-300",
+                        "mycorexy-400", "solidcore-350", "solidcore-400",
+                        "sv08-max-500", "vn-corexy-300", "hevort-315",
+                        "hevort-415", "hevort-515", "mercuryone-235",
+                        "mercuryone-370"):
             self.assertIn(profile, printed)
         for phrase in ("VoronDesign", "Sovol3d/SV08",
                        "SnakeOilXY/SnakeOil-XY", "MirageC79/HevORT",
                        "PrintersForAnts/Micron", "Rat-Rig/V-core-3",
                        "VzBoT3D/VzBoT-Vz330", "railcore/configs",
                        "Monolith3D/Monolith_Gantry", "Mercury One.1",
-                       "no shape preset", "GPL-3.0", "CC-BY-NC-SA",
-                       "docs/printers.md"):
+                       "Annex Engineering EULA", "User-reported",
+                       "CR-10 NG", "no shape preset", "GPL-3.0",
+                       "CC-BY-NC-SA", "docs/printers.md"):
             self.assertIn(phrase, printed)
 
     def test_open_printer_catalogue_is_data_driven_and_complete(self):
@@ -963,12 +983,16 @@ class ConfigureTests(unittest.TestCase):
         families = data["families"]
         ids = [family["id"] for family in families]
         self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(families), 27)
         keys = []
         for family in families:
             for field in ("name", "repo", "license", "kinematics",
                           "xy_drive", "dock_style", "source", "provenance"):
                 self.assertTrue(family.get(field),
                                 "{} has no {}".format(family.get("id"), field))
+            if "fit_status" in family:
+                self.assertTrue(family["fit_status"],
+                                "{} has an empty fit_status".format(family["id"]))
             for entry in family["profiles"]:
                 keys.append(entry["key"])
                 profile = configure.PROFILES[entry["key"]]
@@ -977,7 +1001,20 @@ class ConfigureTests(unittest.TestCase):
                 self.assertGreater(profile["travel_x"], 0)
                 self.assertGreater(profile["travel_y"], 0)
         self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(len(keys), 53)
         self.assertEqual(set(keys), set(configure.PROFILES))
+        fitted = {family["id"]: family for family in families}
+        self.assertEqual(fitted["annex-denali"]["fit_status"],
+                         "User-reported proven")
+        self.assertIn("User-reported unproven",
+                      fitted["snakeoil-lfr"]["fit_status"])
+        self.assertEqual(fitted["cr10-corexy"]["profiles"], [])
+        self.assertEqual(configure.PROFILES["dynasty-300"]["travel_y"], 324.5)
+        self.assertEqual(configure.PROFILES["hevort-315"]["travel_x"], 315.0)
+        self.assertEqual(configure.PROFILES["mercuryone-370"]["travel_x"], 370.0)
+        self.assertEqual(configure.PROFILES["mycorexy-400"]["dock_style"], "gantry")
+        self.assertEqual(configure.PROFILES["cr10ng-305"]["travel_y"], 310.0)
+        self.assertEqual(configure.PROFILES["maybecube-mc400"]["travel_x"], 276.0)
         self.assertIn("sv08-350", configure.PROFILES)
         self.assertEqual(configure.PROFILES["sv08-350"]["license"], "GPL-3.0")
         self.assertEqual(configure.PROFILES["monolith-v2-350"]["kinematics"],

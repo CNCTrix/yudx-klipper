@@ -72,10 +72,10 @@ python configure.py --out ~/yudx-build --profile ratrig-vcore3-400 --build a \
   --hydra /dev/serial/by-id/usb-Klipper_...-if00
 ```
 
-The catalogue covers 15 open CoreXY and Monolith families: HevORT, Mercury
-One.1, Micron, Monolith Gantry V2 and VT, RailCore II 300ZL, Rat Rig V-Core 3
-and 4, Salad Fork, SnakeOil XY, Sovol SV08, Voron 0.2, 2.4 and Trident, and
-VzBot Vz330 and Vz235. No single brand is the default.
+The catalogue covers 27 open CoreXY and Monolith families and 53 shape
+presets, including Annex Denali, BLV MGN Cube, CR-10 NG, HevORT, Monolith
+Gantry, MY-CoreXY, Rat Rig V-Core, SolidCore CoreXY, Sovol SV08 and SV08 Max,
+VzBot and Voron. No single brand is the default.
 `python configure.py --list-profiles` prints every key, source and licence;
 [Open printers that fit YUDX](printers.md) explains fit and lists them.
 For any other CoreXY/Monolith printer, use `--from-config` on its own config or
