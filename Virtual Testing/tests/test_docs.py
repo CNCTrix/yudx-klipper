@@ -279,6 +279,21 @@ class TheOpenPrinterCatalogue(unittest.TestCase):
         self.assertNotIn("For a new **Voron",
                          read("docs/bring-your-own-config.md"))
 
+    def test_voron_is_one_family_not_the_lead(self):
+        data = json.loads(read("machines/printers.json"))
+        self.assertNotIn("voron", data["families"][0]["id"].lower(),
+                         "Voron still leads the printer catalogue")
+        readme = read("README.md")
+        self.assertIn("not the default", readme)
+        self.assertNotIn("Upstream YUDX's first mounts target", readme)
+        page = read("docs/printers.md")
+        self.assertIn("not the default", page)
+        self.assertNotIn("published mounts are for", page)
+        self.assertNotIn("published mounts are for", read("docs/upstream.md"))
+        start = read("docs/getting-started.md")
+        self.assertIn("--profile snakeoil-250", start)
+        self.assertNotIn("--profile voron24-350", start)
+
 
 class TheConversionBranchIsClear(unittest.TestCase):
     def test_the_start_page_has_the_existing_printer_branch_before_the_steps(self):

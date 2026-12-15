@@ -197,6 +197,7 @@ def apply_profile(args, key):
 
 def print_profiles():
     print("Open-printer shape presets in machines/printers.json")
+    print("Families are alphabetical; no single brand is the default.")
     print("")
     for family in PRINTER_FAMILIES:
         print("{} - {}, {} XY, dock style {} ({}), {}".format(

@@ -5,10 +5,10 @@ The machine is one project, and the settings are another.
 - **The machine:** [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer)
   has the CAD, the STLs, the CNC parts, the bill of materials and the assembly
   PDF.   It also has the G-code for RepRapFirmware, and an early Klipper example.
-  Its first published mounts are for a **Voron 2.4** or a **Voron Trident**;
-  the mechanism is not limited to those frames. [Open printers that fit YUDX](printers.md)
-  covers other open CoreXY and Monolith families, and this package's Klipper
-  side is printer-agnostic.
+  Upstream has published mounts for frames such as the **Voron 2.4** and
+  **Voron Trident**; the mechanism is not limited to those frames.
+  [Open printers that fit YUDX](printers.md) covers 15 open CoreXY and Monolith
+  families, and this package's Klipper side is printer-agnostic.
 - **The settings:** this package is the Klipper side for the same machine. It
   ships eight tools, the macros, the docks, the safety checks and the wiring
   pages. It does not own the hardware, and it does not repeat the build steps.

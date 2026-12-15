@@ -421,15 +421,15 @@ class ConfigureTests(unittest.TestCase):
     def test_a_profile_is_a_default_and_explicit_flags_win(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "mine"
-            configure.main(["--out", str(out), "--profile", "voron24-350",
+            configure.main(["--out", str(out), "--profile", "sv08-350",
                             "--kinematics", "monolith", "--xy-drive", "awd",
                             "--size", "300x300", "--printer", "my frame",
                             "--build", "b", "--hydra", HYDRA_ID,
                             "--toolhead", TOOLHEAD_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("printer: my frame", sheet)
-        self.assertIn("profile: voron24-350", sheet)
-        self.assertIn("profile source: VoronDesign", sheet)
+        self.assertIn("profile: sv08-350", sheet)
+        self.assertIn("profile source: Sovol3d/SV08", sheet)
         self.assertIn("profile licence: GPL-3.0", sheet)
         self.assertIn("kinematics: monolith", sheet)
         self.assertIn("XY drive: AWD (4 motors)", sheet)
@@ -438,7 +438,7 @@ class ConfigureTests(unittest.TestCase):
 
     def test_an_unknown_profile_is_refused(self):
         with self.assertRaises(SystemExit) as caught:
-            configure.main(["--out", "x", "--profile", "voron24-400"])
+            configure.main(["--out", "x", "--profile", "sv08-400"])
         self.assertNotEqual(caught.exception.code, 0)
 
     def test_dock_direction_flag_sets_the_config(self):
@@ -904,7 +904,7 @@ class ConfigureTests(unittest.TestCase):
             self.assertNotIn(letter + "   toolhead", printed)
 
     def test_the_wizard_profile_skips_the_shape_questions(self):
-        answers = ["voron24-350", "btt_octopus", "a", HYDRA_ID]
+        answers = ["snakeoil-250", "btt_octopus", "a", HYDRA_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         buffer = io.StringIO()
         with tempfile.TemporaryDirectory() as tmp:
@@ -921,10 +921,10 @@ class ConfigureTests(unittest.TestCase):
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         printed = buffer.getvalue()
         self.assertEqual(code, 0)
-        self.assertIn("printer: Voron 2.4 350", sheet)
-        self.assertIn("profile: voron24-350", sheet)
-        self.assertIn("dock mount: flying_gantry", sheet)
-        self.assertIn("build area: 350 x 350 mm", sheet)
+        self.assertIn("printer: SnakeOil XY 250", sheet)
+        self.assertIn("profile: snakeoil-250", sheet)
+        self.assertIn("dock mount: fixed_gantry", sheet)
+        self.assertIn("build area: 250 x 240 mm", sheet)
         self.assertIn("enable_pin: !PD4", texts)
         self.assertIn("filled from btt_octopus", printed)
         self.assertIn("No placeholders left", printed)
@@ -935,6 +935,10 @@ class ConfigureTests(unittest.TestCase):
         with contextlib.redirect_stdout(buffer):
             self.assertEqual(configure.main(["--list-profiles"]), 0)
         printed = buffer.getvalue()
+        self.assertNotIn("voron", configure.PRINTER_FAMILIES[0]["id"].lower(),
+                         "Voron still leads the family list")
+        self.assertLess(printed.index("HevORT"), printed.index("Voron 2.4"),
+                        "the family list should not lead with Voron")
         for profile in ("voron24-250", "voron24-300", "voron24-350",
                         "trident-250", "trident-300", "trident-350",
                         "sv08-350", "snakeoil-250", "hevort-280",

@@ -1,87 +1,7 @@
 {
   "schema": 1,
-  "note": "Open-source CoreXY and Monolith gantry families that can be considered for a YUDX conversion. A profile fills machine shape only: kinematics, XY drive, dock style and travel. Wiring, mainboard, IDs, dock origin/direction/pitch, offsets and wipes are still set by the builder. Entries marked 'link only' record public shape facts and link upstream; no files from those projects are copied. Verify carriage, toolhead and dock-row clearance on your own machine before building.",
+  "note": "Open-source CoreXY and Monolith gantry families that can be considered for a YUDX conversion. Families are listed alphabetically; no brand is the default. A profile fills machine shape only: kinematics, XY drive, dock style and travel. Wiring, mainboard, IDs, dock origin/direction/pitch, offsets and wipes are still set by the builder. Entries marked 'link only' record public shape facts and link upstream; no files from those projects are copied. Verify carriage, toolhead and dock-row clearance on your own machine before building.",
   "families": [
-    {
-      "id": "voron24",
-      "name": "Voron 2.4",
-      "repo": "https://github.com/VoronDesign/Voron-2",
-      "license": "GPL-3.0",
-      "provenance": "GPL-3.0 config inspected",
-      "kinematics": "corexy",
-      "xy_drive": "ab",
-      "dock_style": "gantry",
-      "source": "VoronDesign official Voron-2 GPL-3.0 Klipper configs (flying gantry with quad_gantry_level and 4 Z motors; 250, 300 and 350 mm build areas).",
-      "notes": "One open family in this catalogue and one of upstream YUDX's first conversion mounts. It is not the package's only target.",
-      "profiles": [
-        {"key": "voron24-250", "label": "Voron 2.4 250", "travel_x": 250.0, "travel_y": 250.0},
-        {"key": "voron24-300", "label": "Voron 2.4 300", "travel_x": 300.0, "travel_y": 300.0},
-        {"key": "voron24-350", "label": "Voron 2.4 350", "travel_x": 350.0, "travel_y": 350.0}
-      ]
-    },
-    {
-      "id": "trident",
-      "name": "Voron Trident",
-      "repo": "https://github.com/VoronDesign/Voron-Trident",
-      "license": "GPL-3.0",
-      "provenance": "GPL-3.0 config inspected",
-      "kinematics": "corexy",
-      "xy_drive": "ab",
-      "dock_style": "fixed",
-      "source": "VoronDesign official Voron-Trident GPL-3.0 Klipper configs (fixed gantry with z_tilt and moving bed, 3 Z motors; 250, 300 and 350 mm build areas).",
-      "notes": "Upstream YUDX's other first conversion mount. The GitHub licence API does not classify the repo, but its LICENSE file is GPL-3.0.",
-      "profiles": [
-        {"key": "trident-250", "label": "Voron Trident 250", "travel_x": 250.0, "travel_y": 250.0},
-        {"key": "trident-300", "label": "Voron Trident 300", "travel_x": 300.0, "travel_y": 300.0},
-        {"key": "trident-350", "label": "Voron Trident 350", "travel_x": 350.0, "travel_y": 350.0}
-      ]
-    },
-    {
-      "id": "voron0",
-      "name": "Voron 0.2",
-      "repo": "https://github.com/VoronDesign/Voron-0",
-      "license": "GPL-3.0",
-      "provenance": "GPL-3.0 config inspected",
-      "kinematics": "corexy",
-      "xy_drive": "ab",
-      "dock_style": "fixed",
-      "source": "VoronDesign official Voron-0 V0.2r1 GPL-3.0 Klipper config (bigtreetech-skr-mini-e3-v3.0.cfg): CoreXY AB, fixed gantry, moving bed with one Z motor, 120 mm build area.",
-      "notes": "Small build: eight docks at 40 mm pitch need 280 mm, so use --tools for a shorter row or another --dock-direction / --pitch. Check carriage and dock clearance on the compact frame.",
-      "profiles": [
-        {"key": "voron0-120", "label": "Voron 0.2 120", "travel_x": 120.0, "travel_y": 120.0}
-      ]
-    },
-    {
-      "id": "sv08",
-      "name": "Sovol SV08",
-      "repo": "https://github.com/Sovol3d/SV08",
-      "license": "GPL-3.0",
-      "provenance": "GPL-3.0 config inspected",
-      "kinematics": "corexy",
-      "xy_drive": "ab",
-      "dock_style": "gantry",
-      "source": "Sovol3d/SV08 official GPL-3.0 Klipper config (tracked in Virtual Testing/examples/sv08): CoreXY AB, flying gantry with quad_gantry_level and 4 independent Z motors, 350 x 350 mm build area.",
-      "notes": "The stock config carries a factory carriage board; the converter removes it for the YUDX toolhead. Check whether the factory gantry and toolhead mount fit the YUDX carriage and dock hardware.",
-      "profiles": [
-        {"key": "sv08-350", "label": "Sovol SV08 350", "travel_x": 350.0, "travel_y": 350.0}
-      ]
-    },
-    {
-      "id": "snakeoil",
-      "name": "SnakeOil XY",
-      "repo": "https://github.com/SnakeOilXY/SnakeOil-XY",
-      "license": "GPL-3.0",
-      "provenance": "GPL-3.0 config inspected",
-      "kinematics": "corexy",
-      "xy_drive": "ab",
-      "dock_style": "fixed",
-      "source": "SnakeOilXY GPL-3.0 official sample Klipper config (Firmware/sample-configs/Klipper/BTT_octopus_pro_Chip/printer.cfg): CoreXY AB, fixed gantry with z_tilt and 3 Z motors; project README build volumes 180 x 180 x 180 mm and 250 x 240 x 230 mm.",
-      "notes": "Standard CoreXY AB only. The 4PR extended-kinematics and IDEX variants need their own kinematics and are not in this preset.",
-      "profiles": [
-        {"key": "snakeoil-180", "label": "SnakeOil XY 180", "travel_x": 180.0, "travel_y": 180.0},
-        {"key": "snakeoil-250", "label": "SnakeOil XY 250", "travel_x": 250.0, "travel_y": 240.0}
-      ]
-    },
     {
       "id": "hevort",
       "name": "HevORT",
@@ -96,6 +16,19 @@
       "profiles": [
         {"key": "hevort-280", "label": "HevORT sample 280", "travel_x": 280.0, "travel_y": 280.0}
       ]
+    },
+    {
+      "id": "mercuryone",
+      "name": "Mercury One.1",
+      "repo": "https://github.com/ZeroGDesign/MercuryOne",
+      "license": "CC-BY-NC-SA 4.0 (design files; link only)",
+      "provenance": "link only (non-commercial licence)",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "ZeroGDesign/MercuryOne MercuryOne.1 branch: CoreXY conversion for the Ender 5 family, fixed gantry with the bed moving in Z. No official Klipper config was present in the repository at review.",
+      "notes": "Design files are non-commercial; no files copied. Sizes and Z drive vary with the donor Ender 5, so no shape preset is stored: use your own printer.cfg with --from-config, or pass --kinematics corexy --dock-style fixed --size WxH.",
+      "profiles": []
     },
     {
       "id": "micron",
@@ -114,20 +47,52 @@
       ]
     },
     {
-      "id": "saladfork",
-      "name": "Salad Fork",
-      "repo": "https://github.com/PrintersForAnts/Salad_Fork",
-      "license": "GPL-3.0",
-      "provenance": "GPL-3.0 config inspected",
+      "id": "monolith-v2",
+      "name": "Monolith Gantry V2",
+      "repo": "https://github.com/Monolith3D/Monolith_Gantry",
+      "license": "CC-BY-NC-SA 4.0 (design files; link only)",
+      "provenance": "link only (non-commercial licence)",
+      "kinematics": "monolith",
+      "xy_drive": "ab",
+      "dock_style": "gantry",
+      "source": "Monolith3D Monolith Gantry and LDO Monolith Gantry Kits for Voron 2.4 (V2): CoreXY gantry platform, 2WD or AWD, standard 250, 300 and 350 mm bed sizes; docks ride the flying gantry.",
+      "notes": "Monolith Gantry is a CoreXY gantry platform: your own printer.cfg keeps its Klipper kinematics (corexy for 2WD, or the four-motor layout for AWD). --kinematics monolith labels the Monolith family. Pass --xy-drive awd for four motors. The YUDX carriage must fit your Monolith XY joint and belt path; see Toolheads for Monolith (https://github.com/Monolith3D/Toolheads_for_Monolith). Design files are non-commercial; no files copied.",
+      "profiles": [
+        {"key": "monolith-v2-250", "label": "Monolith V2 250", "travel_x": 250.0, "travel_y": 250.0},
+        {"key": "monolith-v2-300", "label": "Monolith V2 300", "travel_x": 300.0, "travel_y": 300.0},
+        {"key": "monolith-v2-350", "label": "Monolith V2 350", "travel_x": 350.0, "travel_y": 350.0}
+      ]
+    },
+    {
+      "id": "monolith-vt",
+      "name": "Monolith Gantry VT",
+      "repo": "https://github.com/Monolith3D/Monolith_Gantry",
+      "license": "CC-BY-NC-SA 4.0 (design files; link only)",
+      "provenance": "link only (non-commercial licence)",
+      "kinematics": "monolith",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "Monolith3D Monolith Gantry and LDO Monolith Gantry Kits for Voron Trident (VT): CoreXY gantry platform, 2WD or AWD, standard 250, 300 and 350 mm bed sizes; fixed gantry with the bed moving in Z.",
+      "notes": "Monolith Gantry is a CoreXY gantry platform: your own printer.cfg keeps its Klipper kinematics (corexy for 2WD, or the four-motor layout for AWD). --kinematics monolith labels the Monolith family. Pass --xy-drive awd for four motors. The YUDX carriage must fit your Monolith XY joint and belt path; see Toolheads for Monolith (https://github.com/Monolith3D/Toolheads_for_Monolith). Design files are non-commercial; no files copied.",
+      "profiles": [
+        {"key": "monolith-vt-250", "label": "Monolith VT 250", "travel_x": 250.0, "travel_y": 250.0},
+        {"key": "monolith-vt-300", "label": "Monolith VT 300", "travel_x": 300.0, "travel_y": 300.0},
+        {"key": "monolith-vt-350", "label": "Monolith VT 350", "travel_x": 350.0, "travel_y": 350.0}
+      ]
+    },
+    {
+      "id": "railcore2",
+      "name": "RailCore II 300ZL",
+      "repo": "https://github.com/railcore/configs",
+      "license": "MIT (configs); CC-BY-SA 4.0 (designs)",
+      "provenance": "MIT config inspected",
       "kinematics": "corexy",
       "xy_drive": "ab",
       "dock_style": "fixed",
-      "source": "PrintersForAnts/Salad_Fork GPL-3.0 sample Klipper config (config/printer.cfg-m8p_with_ebb36_sample.cfg): CoreXY AB, fixed gantry with z_tilt and 3 Z motors; README build volumes 120, 160 and 180 mm.",
-      "notes": "The sample config ships position_max: -1000 until you set the 0,0 point; the preset uses the README build volume. Small builds fit fewer tools at 40 mm pitch unless the row is short or turned.",
+      "source": "railcore/configs MIT Klipper config (klipper/300ZL-Duet2-Duex5/printer.cfg): CoreXY AB, fixed gantry with z_tilt and 3 Z motors; verified position_max 290 x 290 mm for the 300ZL kit.",
+      "notes": "The kit is named 300ZL; the current config marks X/Y travel as 290 mm and asks you to measure your own. Measure the bed and dock row before saving positions.",
       "profiles": [
-        {"key": "saladfork-120", "label": "Salad Fork 120", "travel_x": 120.0, "travel_y": 120.0},
-        {"key": "saladfork-160", "label": "Salad Fork 160", "travel_x": 160.0, "travel_y": 160.0},
-        {"key": "saladfork-180", "label": "Salad Fork 180", "travel_x": 180.0, "travel_y": 180.0}
+        {"key": "railcore2-300", "label": "RailCore II 300ZL", "travel_x": 290.0, "travel_y": 290.0}
       ]
     },
     {
@@ -166,6 +131,103 @@
       ]
     },
     {
+      "id": "saladfork",
+      "name": "Salad Fork",
+      "repo": "https://github.com/PrintersForAnts/Salad_Fork",
+      "license": "GPL-3.0",
+      "provenance": "GPL-3.0 config inspected",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "PrintersForAnts/Salad_Fork GPL-3.0 sample Klipper config (config/printer.cfg-m8p_with_ebb36_sample.cfg): CoreXY AB, fixed gantry with z_tilt and 3 Z motors; README build volumes 120, 160 and 180 mm.",
+      "notes": "The sample config ships position_max: -1000 until you set the 0,0 point; the preset uses the README build volume. Small builds fit fewer tools at 40 mm pitch unless the row is short or turned.",
+      "profiles": [
+        {"key": "saladfork-120", "label": "Salad Fork 120", "travel_x": 120.0, "travel_y": 120.0},
+        {"key": "saladfork-160", "label": "Salad Fork 160", "travel_x": 160.0, "travel_y": 160.0},
+        {"key": "saladfork-180", "label": "Salad Fork 180", "travel_x": 180.0, "travel_y": 180.0}
+      ]
+    },
+    {
+      "id": "snakeoil",
+      "name": "SnakeOil XY",
+      "repo": "https://github.com/SnakeOilXY/SnakeOil-XY",
+      "license": "GPL-3.0",
+      "provenance": "GPL-3.0 config inspected",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "SnakeOilXY GPL-3.0 official sample Klipper config (Firmware/sample-configs/Klipper/BTT_octopus_pro_Chip/printer.cfg): CoreXY AB, fixed gantry with z_tilt and 3 Z motors; project README build volumes 180 x 180 x 180 mm and 250 x 240 x 230 mm.",
+      "notes": "Standard CoreXY AB only. The 4PR extended-kinematics and IDEX variants need their own kinematics and are not in this preset.",
+      "profiles": [
+        {"key": "snakeoil-180", "label": "SnakeOil XY 180", "travel_x": 180.0, "travel_y": 180.0},
+        {"key": "snakeoil-250", "label": "SnakeOil XY 250", "travel_x": 250.0, "travel_y": 240.0}
+      ]
+    },
+    {
+      "id": "sv08",
+      "name": "Sovol SV08",
+      "repo": "https://github.com/Sovol3d/SV08",
+      "license": "GPL-3.0",
+      "provenance": "GPL-3.0 config inspected",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "gantry",
+      "source": "Sovol3d/SV08 official GPL-3.0 Klipper config (tracked in Virtual Testing/examples/sv08): CoreXY AB, flying gantry with quad_gantry_level and 4 independent Z motors, 350 x 350 mm build area.",
+      "notes": "The stock config carries a factory carriage board; the converter removes it for the YUDX toolhead. Check whether the factory gantry and toolhead mount fit the YUDX carriage and dock hardware.",
+      "profiles": [
+        {"key": "sv08-350", "label": "Sovol SV08 350", "travel_x": 350.0, "travel_y": 350.0}
+      ]
+    },
+    {
+      "id": "voron0",
+      "name": "Voron 0.2",
+      "repo": "https://github.com/VoronDesign/Voron-0",
+      "license": "GPL-3.0",
+      "provenance": "GPL-3.0 config inspected",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "VoronDesign official Voron-0 V0.2r1 GPL-3.0 Klipper config (bigtreetech-skr-mini-e3-v3.0.cfg): CoreXY AB, fixed gantry, moving bed with one Z motor, 120 mm build area.",
+      "notes": "One open family in this catalogue, not the default. Small build: eight docks at 40 mm pitch need 280 mm, so use --tools for a shorter row or another --dock-direction / --pitch. Check carriage and dock clearance on the compact frame.",
+      "profiles": [
+        {"key": "voron0-120", "label": "Voron 0.2 120", "travel_x": 120.0, "travel_y": 120.0}
+      ]
+    },
+    {
+      "id": "voron24",
+      "name": "Voron 2.4",
+      "repo": "https://github.com/VoronDesign/Voron-2",
+      "license": "GPL-3.0",
+      "provenance": "GPL-3.0 config inspected",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "gantry",
+      "source": "VoronDesign official Voron-2 GPL-3.0 Klipper configs (flying gantry with quad_gantry_level and 4 Z motors; 250, 300 and 350 mm build areas).",
+      "notes": "One open family in this catalogue, not the default. Flying gantry with CoreXY AB.",
+      "profiles": [
+        {"key": "voron24-250", "label": "Voron 2.4 250", "travel_x": 250.0, "travel_y": 250.0},
+        {"key": "voron24-300", "label": "Voron 2.4 300", "travel_x": 300.0, "travel_y": 300.0},
+        {"key": "voron24-350", "label": "Voron 2.4 350", "travel_x": 350.0, "travel_y": 350.0}
+      ]
+    },
+    {
+      "id": "trident",
+      "name": "Voron Trident",
+      "repo": "https://github.com/VoronDesign/Voron-Trident",
+      "license": "GPL-3.0",
+      "provenance": "GPL-3.0 config inspected",
+      "kinematics": "corexy",
+      "xy_drive": "ab",
+      "dock_style": "fixed",
+      "source": "VoronDesign official Voron-Trident GPL-3.0 Klipper configs (fixed gantry with z_tilt and moving bed, 3 Z motors; 250, 300 and 350 mm build areas).",
+      "notes": "One open family in this catalogue, not the default. Fixed gantry with CoreXY AB. The GitHub licence API does not classify the repo, but its LICENSE file is GPL-3.0.",
+      "profiles": [
+        {"key": "trident-250", "label": "Voron Trident 250", "travel_x": 250.0, "travel_y": 250.0},
+        {"key": "trident-300", "label": "Voron Trident 300", "travel_x": 300.0, "travel_y": 300.0},
+        {"key": "trident-350", "label": "Voron Trident 350", "travel_x": 350.0, "travel_y": 350.0}
+      ]
+    },
+    {
       "id": "vzbot",
       "name": "VzBot Vz330 / Vz235",
       "repo": "https://github.com/VzBoT3D/VzBoT-Vz330",
@@ -180,68 +242,6 @@
         {"key": "vz330", "label": "VzBot Vz330", "travel_x": 330.0, "travel_y": 330.0},
         {"key": "vz235", "label": "VzBot Vz235", "travel_x": 235.0, "travel_y": 235.0}
       ]
-    },
-    {
-      "id": "railcore2",
-      "name": "RailCore II 300ZL",
-      "repo": "https://github.com/railcore/configs",
-      "license": "MIT (configs); CC-BY-SA 4.0 (designs)",
-      "provenance": "MIT config inspected",
-      "kinematics": "corexy",
-      "xy_drive": "ab",
-      "dock_style": "fixed",
-      "source": "railcore/configs MIT Klipper config (klipper/300ZL-Duet2-Duex5/printer.cfg): CoreXY AB, fixed gantry with z_tilt and 3 Z motors; verified position_max 290 x 290 mm for the 300ZL kit.",
-      "notes": "The kit is named 300ZL; the current config marks X/Y travel as 290 mm and asks you to measure your own. Measure the bed and dock row before saving positions.",
-      "profiles": [
-        {"key": "railcore2-300", "label": "RailCore II 300ZL", "travel_x": 290.0, "travel_y": 290.0}
-      ]
-    },
-    {
-      "id": "monolith-v2",
-      "name": "Monolith Gantry V2",
-      "repo": "https://github.com/Monolith3D/Monolith_Gantry",
-      "license": "CC-BY-NC-SA 4.0 (design files; link only)",
-      "provenance": "link only (non-commercial licence)",
-      "kinematics": "monolith",
-      "xy_drive": "ab",
-      "dock_style": "gantry",
-      "source": "Monolith3D Monolith Gantry and LDO Monolith Gantry Kits for Voron 2.4 (V2): CoreXY gantry platform, 2WD or AWD, standard 250, 300 and 350 mm bed sizes; docks ride the flying gantry.",
-      "notes": "Monolith Gantry is a CoreXY gantry platform: your own printer.cfg keeps its Klipper kinematics (corexy for 2WD, or the four-motor layout for AWD). --kinematics monolith labels the Monolith family. Pass --xy-drive awd for four motors. The YUDX carriage must fit your Monolith XY joint and belt path; see Toolheads for Monolith (https://github.com/Monolith3D/Toolheads_for_Monolith). Design files are non-commercial; no files copied.",
-      "profiles": [
-        {"key": "monolith-v2-250", "label": "Monolith V2 250", "travel_x": 250.0, "travel_y": 250.0},
-        {"key": "monolith-v2-300", "label": "Monolith V2 300", "travel_x": 300.0, "travel_y": 300.0},
-        {"key": "monolith-v2-350", "label": "Monolith V2 350", "travel_x": 350.0, "travel_y": 350.0}
-      ]
-    },
-    {
-      "id": "monolith-vt",
-      "name": "Monolith Gantry VT",
-      "repo": "https://github.com/Monolith3D/Monolith_Gantry",
-      "license": "CC-BY-NC-SA 4.0 (design files; link only)",
-      "provenance": "link only (non-commercial licence)",
-      "kinematics": "monolith",
-      "xy_drive": "ab",
-      "dock_style": "fixed",
-      "source": "Monolith3D Monolith Gantry and LDO Monolith Gantry Kits for Voron Trident (VT): CoreXY gantry platform, 2WD or AWD, standard 250, 300 and 350 mm bed sizes; fixed gantry with the bed moving in Z.",
-      "notes": "Monolith Gantry is a CoreXY gantry platform: your own printer.cfg keeps its Klipper kinematics (corexy for 2WD, or the four-motor layout for AWD). --kinematics monolith labels the Monolith family. Pass --xy-drive awd for four motors. The YUDX carriage must fit your Monolith XY joint and belt path; see Toolheads for Monolith (https://github.com/Monolith3D/Toolheads_for_Monolith). Design files are non-commercial; no files copied.",
-      "profiles": [
-        {"key": "monolith-vt-250", "label": "Monolith VT 250", "travel_x": 250.0, "travel_y": 250.0},
-        {"key": "monolith-vt-300", "label": "Monolith VT 300", "travel_x": 300.0, "travel_y": 300.0},
-        {"key": "monolith-vt-350", "label": "Monolith VT 350", "travel_x": 350.0, "travel_y": 350.0}
-      ]
-    },
-    {
-      "id": "mercuryone",
-      "name": "Mercury One.1",
-      "repo": "https://github.com/ZeroGDesign/MercuryOne",
-      "license": "CC-BY-NC-SA 4.0 (design files; link only)",
-      "provenance": "link only (non-commercial licence)",
-      "kinematics": "corexy",
-      "xy_drive": "ab",
-      "dock_style": "fixed",
-      "source": "ZeroGDesign/MercuryOne MercuryOne.1 branch: CoreXY conversion for the Ender 5 family, fixed gantry with the bed moving in Z. No official Klipper config was present in the repository at review.",
-      "notes": "Design files are non-commercial; no files copied. Sizes and Z drive vary with the donor Ender 5, so no shape preset is stored: use your own printer.cfg with --from-config, or pass --kinematics corexy --dock-style fixed --size WxH.",
-      "profiles": []
     }
   ]
 }

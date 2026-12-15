@@ -6,8 +6,8 @@ configuration so the converter knows what hardware you have and what to replace.
 
 For a new build, an official Klipper config for your CoreXY or Monolith printer,
 mainboard and size can be that donor. [Open printers that fit YUDX](printers.md)
-lists open families, their official config links and licences; Voron 2.4 and
-Trident are only two of them. Download the config into
+lists open families, their official config links and licences; no single
+brand is the default. Download the config into
 `Printer Config Converter/my_printer/`, select the size and board, set the board
 serial, and follow this page. Then let `--profile NAME` set a verified shape
 (`--list-profiles` prints them) or use the generic flags or `--from-config`.

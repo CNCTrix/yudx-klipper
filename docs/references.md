@@ -74,16 +74,6 @@ were inspected with the intake; non-commercial sources are linked only and no
 files from them are copied. A profile records shape facts (motion, drive, dock
 style, travel), never a complete printer configuration.
 
-- **VoronDesign** — official GPL-3.0 Klipper configurations for the Voron 2.4,
-  Voron Trident and Voron 0.2, and the mainboard pin sources used here. The
-  Manta M8P v1.1/v2.0, Spider v2.2 and Octopus entries in
-  `machines/boards.json` take their E, fan and probe pins from these files.
-  https://github.com/VoronDesign/Voron-2
-  https://github.com/VoronDesign/Voron-Trident
-  https://github.com/VoronDesign/Voron-0
-  The package does not copy these configs. A new Voron build may use a copy as
-  its donor through the conversion branch (see
-  [Add Your Printer Config](bring-your-own-config.md)).
 - **Sovol3d** — SV08, GPL-3.0. Official flying-gantry CoreXY config; a snapshot
   is in `Virtual Testing/examples/sv08/`. https://github.com/Sovol3d/SV08
 - **SnakeOilXY** — SnakeOil XY, GPL-3.0. Official sample Klipper config.
@@ -112,6 +102,16 @@ style, travel), never a complete printer configuration.
   https://github.com/Monolith3D/Monolith_Gantry
   https://github.com/Monolith3D/LDO_Monolith_Gantry_Kits
   https://github.com/Monolith3D/Toolheads_for_Monolith
+- **VoronDesign** — official GPL-3.0 Klipper configurations for the Voron 0.2,
+  2.4 and Trident, and the mainboard pin sources used here. The Manta M8P
+  v1.1/v2.0, Spider v2.2 and Octopus entries in `machines/boards.json` take
+  their E, fan and probe pins from these files.
+  https://github.com/VoronDesign/Voron-0
+  https://github.com/VoronDesign/Voron-2
+  https://github.com/VoronDesign/Voron-Trident
+  The package does not copy these configs. A new Voron build may use a copy as
+  its donor through the conversion branch (see
+  [Add Your Printer Config](bring-your-own-config.md)).
 - **ZeroGDesign** — Mercury One.1, a CoreXY conversion for the Ender 5 family.
   CC-BY-NC-SA 4.0 (link only, no files copied). No preset is stored because
   sizes vary with the donor. https://github.com/ZeroGDesign/MercuryOne

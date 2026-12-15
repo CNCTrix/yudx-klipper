@@ -72,11 +72,12 @@ python configure.py --out ~/yudx-build --profile ratrig-vcore3-400 --build a \
   --hydra /dev/serial/by-id/usb-Klipper_...-if00
 ```
 
-The presets cover open CoreXY and Monolith families, including Voron 2.4,
-Trident and 0.2, Sovol SV08, SnakeOil XY, HevORT, Micron, Salad Fork, Rat Rig
-V-Core 3 and 4, VzBot Vz330 and Vz235, RailCore II 300ZL and Monolith Gantry V2
-and VT. `python configure.py --list-profiles` prints every key, source and
-licence; [Open printers that fit YUDX](printers.md) explains fit and lists them.
+The catalogue covers 15 open CoreXY and Monolith families: HevORT, Mercury
+One.1, Micron, Monolith Gantry V2 and VT, RailCore II 300ZL, Rat Rig V-Core 3
+and 4, Salad Fork, SnakeOil XY, Sovol SV08, Voron 0.2, 2.4 and Trident, and
+VzBot Vz330 and Vz235. No single brand is the default.
+`python configure.py --list-profiles` prints every key, source and licence;
+[Open printers that fit YUDX](printers.md) explains fit and lists them.
 For any other CoreXY/Monolith printer, use `--from-config` on its own config or
 the generic shape flags. On a **direct-wiring** build, pass `--mainboard` to
 fill the seven changer pins from our table: `btt_octopus`,

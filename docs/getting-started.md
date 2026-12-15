@@ -22,9 +22,9 @@ Nothing in this package has run on a physical printer yet. Your build is the fir
   size can be the donor in `Printer Config Converter/my_printer/`; see
   [Open printers that fit YUDX](printers.md) for the catalogue and
   [Premade printer configs](references.md#open-printer-designs-and-configs) for
-  upstream links and licences. Voron 2.4 and Trident are two families among
-  many, not the default. Select the size and board, set the serial, then follow
-  the conversion branch below.
+  upstream links and licences. No single brand is the default; the catalogue
+  is alphabetical and covers 15 open families. Select the size and board, set
+  the serial, then follow the conversion branch below.
 - **Existing Klipper printer:** do the conversion branch before step 5 and
   before you add the include line in step 6. Back up the original configs to a
   folder outside the repository, for example `~/Desktop/yudx-printer-backup` or
@@ -187,9 +187,9 @@ The zebra crossing is `python configure.py`. It writes a filled-in copy of
 | Four Micro 4 boards | nothing (direct) | `--heater-board micro4 --toolhead-board none` |
 | Four Micro 4 boards | Fly Tool-Lite CAN | `--heater-board micro4 --toolhead-board tool-lite` |
 
-Add `--profile` for a verified open-printer shape: for example `voron24-350`,
-`trident-300`, `sv08-350`, `snakeoil-250`, `ratrig-vcore3-400` or
-`monolith-v2-350`. `--list-profiles` prints every key, source and licence, and
+Add `--profile` for a verified open-printer shape: for example `hevort-280`,
+`sv08-350`, `snakeoil-250`, `ratrig-vcore3-400`, `monolith-v2-350` or
+`saladfork-160`. `--list-profiles` prints every key, source and licence, and
 [Open printers that fit YUDX](printers.md) explains which family fits your
 gantry. For any other CoreXY or Monolith printer use `--from-config` or the
 generic shape flags. On direct wiring, add
@@ -199,9 +199,9 @@ automatically. For `--heater-board own`, also pass `--own-boards FILE` naming yo
 boards and pins (see [MCU options](../mcu/README.md#your-own-heater-boards)). Examples:
 
 ```bash
-# Hydra, direct wiring: Voron 2.4 350 is one example from the catalogue
+# Hydra, direct wiring: SnakeOil XY 250 is one example from the catalogue
 python configure.py --out ~/yudx-install --build a \
-    --profile voron24-350 --mainboard btt_manta_m8p_v2_0 \
+    --profile snakeoil-250 --mainboard btt_octopus \
     --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00
 
 # Four Micro 4 boards, one USB path each

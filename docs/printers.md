@@ -1,10 +1,11 @@
 # Open printers that fit YUDX
 
-The YUDX tool changer is a gantry tool changer. The mechanical kit's first
-published mounts are for the **Voron 2.4** and **Voron Trident**, because those
-are the frames its designer started with. The mechanism is not tied to one brand:
-this package's Klipper side is printer-agnostic and covers any CoreXY or Monolith
-gantry that fits the carriage and dock hardware.
+The YUDX tool changer is a gantry tool changer for open CoreXY and Monolith
+printers. This package's Klipper side is printer-agnostic and covers any CoreXY
+or Monolith gantry that fits the carriage and dock hardware. The mechanism is
+not tied to one brand: the catalogue has 15 open families, from HevORT, Micron,
+Monolith Gantry, RailCore II, Rat Rig V-Core, Salad Fork, SnakeOil XY, Sovol
+SV08 and VzBot to Voron. Voron is one family here, not the default.
 
 ## What "fits" means
 
@@ -45,26 +46,27 @@ pitch, offsets or wipe points. Explicit flags still win.
 
 | Family | Gantry and XY | Sizes (mm) | Dock mount | Profile keys | Upstream and licence |
 |---|---|---|---|---|---|
-| **Voron 2.4** | Flying gantry, CoreXY AB | 250, 300, 350 | `gantry` | `voron24-250`, `voron24-300`, `voron24-350` | [VoronDesign/Voron-2](https://github.com/VoronDesign/Voron-2), GPL-3.0 |
-| **Voron Trident** | Fixed gantry, CoreXY AB | 250, 300, 350 | `fixed` | `trident-250`, `trident-300`, `trident-350` | [VoronDesign/Voron-Trident](https://github.com/VoronDesign/Voron-Trident), GPL-3.0 |
-| **Voron 0.2** | Fixed gantry, CoreXY AB | 120 | `fixed` | `voron0-120` | [VoronDesign/Voron-0](https://github.com/VoronDesign/Voron-0), GPL-3.0 |
-| **Sovol SV08** | Flying gantry, CoreXY AB, 4 Z | 350 | `gantry` | `sv08-350` | [Sovol3d/SV08](https://github.com/Sovol3d/SV08), GPL-3.0 |
-| **SnakeOil XY** | Fixed gantry, CoreXY AB | 180; 250 × 240 | `fixed` | `snakeoil-180`, `snakeoil-250` | [SnakeOilXY/SnakeOil-XY](https://github.com/SnakeOilXY/SnakeOil-XY), GPL-3.0 |
 | **HevORT** | Fixed gantry, CoreXY AB | 280 mm sample; scalable | `fixed` | `hevort-280` | [MirageC79/HevORT](https://github.com/MirageC79/HevORT), GPL-3.0 |
+| **Mercury One.1** | Fixed gantry, CoreXY conversion for Ender 5 family | Depends on donor | `fixed` | no preset; use `--from-config` or flags | [ZeroGDesign/MercuryOne](https://github.com/ZeroGDesign/MercuryOne), CC-BY-NC-SA 4.0 (link only) |
 | **Micron** | Flying gantry, CoreXY AB | 120 kit (travel 113 × 130); 180 kit (travel 173 × 190) | `gantry` | `micron-120`, `micron-180` | [PrintersForAnts/Micron](https://github.com/PrintersForAnts/Micron), GPL-3.0 |
-| **Salad Fork** | Fixed gantry, CoreXY AB | 120, 160, 180 | `fixed` | `saladfork-120`, `saladfork-160`, `saladfork-180` | [PrintersForAnts/Salad_Fork](https://github.com/PrintersForAnts/Salad_Fork), GPL-3.0 |
-| **Rat Rig V-Core 3** | Fixed gantry, CoreXY AB | 200, 300, 400, 500 | `fixed` | `ratrig-vcore3-200`, `ratrig-vcore3-300`, `ratrig-vcore3-400`, `ratrig-vcore3-500` | [Rat-Rig/V-core-3](https://github.com/Rat-Rig/V-core-3), design files CC-BY-NC-SA 4.0 (link only) |
-| **Rat Rig V-Core 4** | Fixed gantry, CoreXY AB | 300, 400, 500 | `fixed` | `ratrig-vcore4-300`, `ratrig-vcore4-400`, `ratrig-vcore4-500` | [Rat Rig V-Core 4 files](https://wiki.ratrig.com/products/v-core-4-1/files), design files CC-BY-NC-SA 4.0 (link only) |
-| **VzBot Vz330 / Vz235** | Fixed gantry, CoreXY AWD (2WD variants exist) | 330; 235 | `fixed` | `vz330`, `vz235` | [VzBoT3D/VzBoT-Vz330](https://github.com/VzBoT3D/VzBoT-Vz330), [VzBoT-Vz235](https://github.com/VzBoT3D/VzBoT-Vz235), CC-BY-NC-4.0 (link only) |
-| **RailCore II 300ZL** | Fixed gantry, CoreXY AB | 300 kit (config travel 290 × 290) | `fixed` | `railcore2-300` | [railcore/configs](https://github.com/railcore/configs), configs MIT, designs CC-BY-SA 4.0 |
 | **Monolith Gantry V2** | Flying gantry, Monolith family, 2WD or AWD | 250, 300, 350 | `gantry` | `monolith-v2-250`, `monolith-v2-300`, `monolith-v2-350` | [Monolith3D/Monolith_Gantry](https://github.com/Monolith3D/Monolith_Gantry), CC-BY-NC-SA 4.0 (link only) |
 | **Monolith Gantry VT** | Fixed gantry, Monolith family, 2WD or AWD | 250, 300, 350 | `fixed` | `monolith-vt-250`, `monolith-vt-300`, `monolith-vt-350` | [Monolith3D/Monolith_Gantry](https://github.com/Monolith3D/Monolith_Gantry), CC-BY-NC-SA 4.0 (link only) |
-| **Mercury One.1** | Fixed gantry, CoreXY conversion for Ender 5 family | Depends on donor | `fixed` | no preset; use `--from-config` or flags | [ZeroGDesign/MercuryOne](https://github.com/ZeroGDesign/MercuryOne), CC-BY-NC-SA 4.0 (link only) |
+| **RailCore II 300ZL** | Fixed gantry, CoreXY AB | 300 kit (config travel 290 × 290) | `fixed` | `railcore2-300` | [railcore/configs](https://github.com/railcore/configs), configs MIT, designs CC-BY-SA 4.0 |
+| **Rat Rig V-Core 3** | Fixed gantry, CoreXY AB | 200, 300, 400, 500 | `fixed` | `ratrig-vcore3-200`, `ratrig-vcore3-300`, `ratrig-vcore3-400`, `ratrig-vcore3-500` | [Rat-Rig/V-core-3](https://github.com/Rat-Rig/V-core-3), design files CC-BY-NC-SA 4.0 (link only) |
+| **Rat Rig V-Core 4** | Fixed gantry, CoreXY AB | 300, 400, 500 | `fixed` | `ratrig-vcore4-300`, `ratrig-vcore4-400`, `ratrig-vcore4-500` | [Rat Rig V-Core 4 files](https://wiki.ratrig.com/products/v-core-4-1/files), design files CC-BY-NC-SA 4.0 (link only) |
+| **Salad Fork** | Fixed gantry, CoreXY AB | 120, 160, 180 | `fixed` | `saladfork-120`, `saladfork-160`, `saladfork-180` | [PrintersForAnts/Salad_Fork](https://github.com/PrintersForAnts/Salad_Fork), GPL-3.0 |
+| **SnakeOil XY** | Fixed gantry, CoreXY AB | 180; 250 × 240 | `fixed` | `snakeoil-180`, `snakeoil-250` | [SnakeOilXY/SnakeOil-XY](https://github.com/SnakeOilXY/SnakeOil-XY), GPL-3.0 |
+| **Sovol SV08** | Flying gantry, CoreXY AB, 4 Z | 350 | `gantry` | `sv08-350` | [Sovol3d/SV08](https://github.com/Sovol3d/SV08), GPL-3.0 |
+| **Voron 0.2** | Fixed gantry, CoreXY AB | 120 | `fixed` | `voron0-120` | [VoronDesign/Voron-0](https://github.com/VoronDesign/Voron-0), GPL-3.0 |
+| **Voron 2.4** | Flying gantry, CoreXY AB | 250, 300, 350 | `gantry` | `voron24-250`, `voron24-300`, `voron24-350` | [VoronDesign/Voron-2](https://github.com/VoronDesign/Voron-2), GPL-3.0 |
+| **Voron Trident** | Fixed gantry, CoreXY AB | 250, 300, 350 | `fixed` | `trident-250`, `trident-300`, `trident-350` | [VoronDesign/Voron-Trident](https://github.com/VoronDesign/Voron-Trident), GPL-3.0 |
+| **VzBot Vz330 / Vz235** | Fixed gantry, CoreXY AWD (2WD variants exist) | 330; 235 | `fixed` | `vz330`, `vz235` | [VzBoT3D/VzBoT-Vz330](https://github.com/VzBoT3D/VzBoT-Vz330), [VzBoT-Vz235](https://github.com/VzBoT3D/VzBoT-Vz235), CC-BY-NC-4.0 (link only) |
 
 Notes on the values:
 
-- **GPL-3.0 configs were inspected** with the local intake: Voron 2.4, Trident,
-  Voron 0.2, SV08, SnakeOil XY, HevORT, Micron, Salad Fork and RailCore II.
+- **Compatible official configs were inspected** with the local intake: HevORT,
+  Micron, RailCore II (configs MIT), Salad Fork, SnakeOil XY, Sovol SV08 and
+  the Voron 0.2, 2.4 and Trident configs (GPL-3.0).
 - **Link-only entries** (Rat Rig, VzBot, Monolith, Mercury One.1) record public
   shape facts and link upstream. No files from those non-commercial projects are
   copied into this GPL-3.0 repository.
