@@ -114,6 +114,8 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
   still gave `--hydra` a CAN UUID. `1fdd24a` fixed that and ran green on
   2026-12-15 (run 49434056493), one job `test-klippy`, including the Micro 4 USB
   build, the board-set check and the documents gate.
+- The R165 push `81fcc38` ran green on 2026-12-15 (run 49436439195), one job
+  `test-klippy`.
 - The push of `57ba3a0` (R162) ran green on 2026-12-14 (run 49418697022), with 190
   tests at the time.
 
