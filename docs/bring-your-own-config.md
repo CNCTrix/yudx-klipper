@@ -14,9 +14,9 @@ Closed-source printers must first reach standard Klipper (vendor root or SSH,
 mainline reflash, community firmware or a new controller). Do not copy vendor
 configs into this repository; keep them in the backup folder. Download a donor
 config into `Printer Config Converter/my_printer/`, select the size and board,
-set the board serial, and follow this page. Then let `--profile NAME` set a
-verified shape (`--list-profiles` prints them and any closed-source Klipper
-route) or use the generic flags or `--from-config`.
+set the board serial, and follow this page. Then set the shape with the generic
+flags (`--kinematics`, `--xy-drive`, `--size`, `--dock-style`, `--dock-mount`)
+or use `--from-config`.
 
 The converter writes a **converted copy**. It never rewrites the running
 printer's files. Your original files stay unchanged.

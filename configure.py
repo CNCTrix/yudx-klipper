@@ -99,12 +99,11 @@ DOCK_STYLES = {
 # flying-gantry machine rather than a machine class, so it is not a catalogue cell.
 DOCK_MOUNTS = ("flying_gantry", "fixed_gantry", "frame_front_top")
 
-# Shape presets for open-source and adapted CoreXY and Monolith printers live
-# in machines/printers.json. A profile fills motion, XY drive, dock style and
-# build area only: mainboard, wiring, IDs and dock positions are still stated
-# by the builder. Closed-source entries also carry openness and klipper_route;
-# their profile applies only after standard Klipper is reached.
-PRINTERS_PATH = Path(__file__).resolve().parent / "machines" / "printers.json"
+# Shape presets for open-source and adapted CoreXY and Monolith printers used
+# to live in machines/printers.json; the catalogue was removed in R207. Users
+# now set shape with --kinematics, --xy-drive, --size, --dock-style, --dock-mount
+# or --from-config. Mainboard, wiring, IDs and dock positions are still stated
+# by the builder.
 
 # Toolchanger variables the installer can write. Each entry is (variable name,
 # config file, shipped default, flag, help). A value not supplied stays at the
@@ -131,180 +130,6 @@ TOOLCHANGER_FLAGS = {
     name: flag for name, _, _, flag, _ in TOOLCHANGER_SETTINGS}
 
 
-def read_toolchanger_preset(source, where):
-    """Read optional numeric toolchanger presets from one profile scope."""
-    if source is None:
-        return {}
-    if not isinstance(source, dict):
-        raise SystemExit("{}: {} toolchanger preset must be an object".format(
-            PRINTERS_PATH, where))
-    values = {}
-    for name, raw in source.items():
-        if name not in TOOLCHANGER_DEFAULTS:
-            raise SystemExit(
-                "{}: {} toolchanger preset has unknown setting {!r}".format(
-                    PRINTERS_PATH, where, name))
-        if raw is None or isinstance(raw, bool):
-            raise SystemExit(
-                "{}: {} toolchanger preset {!r} must be a number".format(
-                    PRINTERS_PATH, where, name))
-        try:
-            number = float(raw)
-        except (TypeError, ValueError):
-            raise SystemExit(
-                "{}: {} toolchanger preset {!r} must be a number".format(
-                    PRINTERS_PATH, where, name))
-        if not math.isfinite(number):
-            raise SystemExit(
-                "{}: {} toolchanger preset {!r} must be a finite number".format(
-                    PRINTERS_PATH, where, name))
-        values[name] = number
-    return values
-
-
-def load_printers():
-    """Load the printer catalogue and the shape presets it defines."""
-    try:
-        data = json.loads(PRINTERS_PATH.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        raise SystemExit("Cannot find {}".format(PRINTERS_PATH))
-    except ValueError as error:
-        raise SystemExit("{} is not valid JSON: {}".format(PRINTERS_PATH, error))
-    families = data.get("families")
-    if not isinstance(families, list) or not families:
-        raise SystemExit("{} has no printer families".format(PRINTERS_PATH))
-    profiles = {}
-    loaded = []
-    for family in families:
-        for field in ("id", "name", "repo", "license", "kinematics",
-                      "xy_drive", "dock_style", "source"):
-            if not family.get(field):
-                raise SystemExit("{}: family {!r} has no {}".format(
-                    PRINTERS_PATH, family.get("id"), field))
-        if family["kinematics"] not in KINEMATICS:
-            raise SystemExit("{}: family {!r} has unknown kinematics {!r}".format(
-                PRINTERS_PATH, family["id"], family["kinematics"]))
-        if family["xy_drive"] not in XY_DRIVES:
-            raise SystemExit("{}: family {!r} has unknown xy_drive {!r}".format(
-                PRINTERS_PATH, family["id"], family["xy_drive"]))
-        if family["dock_style"] not in DOCK_STYLES:
-            raise SystemExit("{}: family {!r} has unknown dock_style {!r}".format(
-                PRINTERS_PATH, family["id"], family["dock_style"]))
-        family_profiles = []
-        for entry in family.get("profiles") or []:
-            key = entry.get("key")
-            if not key or key in profiles:
-                raise SystemExit("{}: missing or duplicate profile key {!r}".format(
-                    PRINTERS_PATH, key))
-            try:
-                travel_x = float(entry.get("travel_x"))
-                travel_y = float(entry.get("travel_y"))
-            except (TypeError, ValueError):
-                raise SystemExit(
-                    "{}: profile {!r} needs numeric travel_x and travel_y".format(
-                        PRINTERS_PATH, key))
-            if travel_x <= 0 or travel_y <= 0:
-                raise SystemExit(
-                    "{}: profile {!r} travel must be greater than 0".format(
-                        PRINTERS_PATH, key))
-            kinematics = entry.get("kinematics", family["kinematics"])
-            xy_drive = entry.get("xy_drive", family["xy_drive"])
-            dock_style = entry.get("dock_style", family["dock_style"])
-            if (kinematics not in KINEMATICS or xy_drive not in XY_DRIVES
-                    or dock_style not in DOCK_STYLES):
-                raise SystemExit(
-                    "{}: profile {!r} has an unknown shape value".format(
-                        PRINTERS_PATH, key))
-            toolchanger = read_toolchanger_preset(
-                family.get("toolchanger"),
-                "family {!r}".format(family["id"]))
-            toolchanger.update(read_toolchanger_preset(
-                entry.get("toolchanger"), "profile {!r}".format(key)))
-            profile = {
-                "label": entry.get("label") or family["name"],
-                "kinematics": kinematics,
-                "xy_drive": xy_drive,
-                "dock_style": dock_style,
-                "travel_x": travel_x,
-                "travel_y": travel_y,
-                "source": entry.get("source") or family["source"],
-                "family": family["id"],
-                "family_name": family["name"],
-                "repo": family["repo"],
-                "license": family["license"],
-                "openness": family.get("openness", ""),
-                "klipper_route": family.get("klipper_route", ""),
-                "toolchanger": toolchanger,
-            }
-            profiles[key] = profile
-            family_profiles.append(dict(profile, key=key))
-        loaded.append(dict(family, profiles=family_profiles))
-    return loaded, profiles
-
-
-PRINTER_FAMILIES, PROFILES = load_printers()
-
-
-def profile_label(args):
-    return (PROFILES.get(getattr(args, "profile", None)) or {}).get("label")
-
-
-def apply_profile(args, key):
-    """Fill missing shape fields from a profile; explicit flags and intake win."""
-    profile = PROFILES.get(key)
-    if profile is None:
-        return False
-    for field in ("kinematics", "xy_drive", "dock_style"):
-        if not getattr(args, field, None):
-            setattr(args, field, profile[field])
-    for axis in ("x", "y"):
-        field = "travel_" + axis
-        if not getattr(args, field, None):
-            setattr(args, field, profile[field])
-    return True
-
-
-def print_profiles():
-    print("Printer shape presets in machines/printers.json")
-    print("Families are alphabetical; no single brand is the default.")
-    print("")
-    for family in PRINTER_FAMILIES:
-        print("{} - {}, {} XY, dock style {} ({}), {}".format(
-            family["name"], family["kinematics"], family["xy_drive"].upper(),
-            family["dock_style"], DOCK_STYLES[family["dock_style"]],
-            family["license"]))
-        print("  repo:    {}".format(family["repo"]))
-        print("  source:  {}".format(family["source"]))
-        if family.get("openness"):
-            print("  source type: {}".format(family["openness"]))
-        if family.get("klipper_route"):
-            print("  Klipper: {}".format(family["klipper_route"]))
-        if family.get("fit_status"):
-            print("  fit:     {}".format(family["fit_status"]))
-        if family["profiles"]:
-            for profile in family["profiles"]:
-                print("  {:<18} {}: {} x {} mm".format(
-                    profile["key"], profile["label"],
-                    "%g" % profile["travel_x"], "%g" % profile["travel_y"]))
-                if profile["source"] != family["source"]:
-                    print("    source: {}".format(profile["source"]))
-                if profile.get("toolchanger"):
-                    print("    toolchanger preset: {}".format(
-                        ", ".join("{} {}".format(name, value)
-                                  for name, value in sorted(
-                                      profile["toolchanger"].items()))))
-        else:
-            print("  no shape preset: use --from-config or the generic flags")
-        if family.get("notes"):
-            print("  note:    {}".format(family["notes"]))
-        print("")
-    print("A profile fills only the machine shape. Wiring, mainboard, IDs and "
-          "the dock row are still your choices; explicit flags win.")
-    print("This catalogue is examples, not an allow-list: any other CoreXY or "
-          "Monolith printer config works with --from-config or the generic "
-          "flags. See docs/printers.md.")
-    print("For a custom CoreXY build, the corexy-klipper-config-gen bundle "
-          "manifest.json works with --from-config too.")
 
 
 # Mainboard pin tables live in machines/boards.json: the changer's own pins are
@@ -988,9 +813,8 @@ def parse_settings(values):
 
 
 def toolchanger_values(args, overrides=None):
-    """Toolchanger values for this run: flag, then --set, then profile."""
-    profile = PROFILES.get(getattr(args, "profile", None)) or {}
-    values = dict(profile.get("toolchanger") or {})
+    """Toolchanger values for this run: flag, then --set, then shipped default."""
+    values = {}
     for name in TOOLCHANGER_DEFAULTS:
         if overrides and name in overrides:
             values[name] = float(overrides[name])
@@ -1421,18 +1245,6 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("")
     add("Machine")
     add("  printer: {}".format(getattr(args, "machine_name", args.printer) or "custom"))
-    if getattr(args, "profile", None):
-        add("  profile: {}".format(args.profile))
-        profile = PROFILES.get(args.profile) or {}
-        if profile.get("source"):
-            add("  profile source: {}".format(profile["source"]))
-        if profile.get("license"):
-            add("  profile licence: {} ({})".format(
-                profile["license"], profile.get("repo", "")))
-        if profile.get("openness"):
-            add("  source type: {}".format(profile["openness"]))
-        if profile.get("klipper_route"):
-            add("  Klipper route: {}".format(profile["klipper_route"]))
     if getattr(args, "dock_direction", None):
         add("  dock direction: {}".format(args.dock_direction))
     toolchanger = getattr(args, "toolchanger", None) or {}
@@ -1723,53 +1535,27 @@ def run_wizard(args):
 
     print("YUDX build wizard - a few answers, then one folder.")
     print("")
-    print("Printer profiles (shape only; Enter for custom):")
-    for family in PRINTER_FAMILIES:
-        keys = [profile["key"] for profile in family["profiles"]]
-        if keys:
-            print("  {}: {}".format(family["name"], ", ".join(keys)))
-    choice = ask("printer profile (or custom)",
-                 args.profile or "custom").lower()
-    if choice in ("", "custom", "none", "no"):
-        args.profile = None
-    elif choice in PROFILES:
-        args.profile = choice
-        apply_profile(args, choice)
-    else:
-        raise SystemExit("Profile must be one of {} or custom, got {!r}"
-                         .format(", ".join(sorted(PROFILES)), choice))
-    args.machine_name = args.printer or profile_label(args) or "custom"
-    # The catalogue stores shape presets only, never a complete machine config,
-    # so a custom shape is asked here with the flags as the defaults. A profile
-    # fills that shape; Enter keeps whatever the command line already said.
-    if not args.profile:
-        if not args.kinematics:
-            motion = ask("motion: corexy or monolith", "corexy").lower()
-            if motion not in KINEMATICS:
-                raise SystemExit("Motion must be corexy or monolith, got {!r}"
-                                 .format(motion))
-            args.kinematics = motion
-        drive = ask("XY motors: ab (two) or awd (four)",
-                    args.xy_drive or "ab").lower()
-        if drive not in XY_DRIVES:
-            raise SystemExit("XY motors must be ab or awd, got {!r}".format(drive))
-        args.xy_drive = drive
-        if not (args.travel_x and args.travel_y):
-            args.travel_x, args.travel_y = parse_size(
-                ask("build area XxY in mm", "350x350"))
-        style = ask("docks: gantry (ride the Z gantry) or fixed (moving Z bed)",
-                    args.dock_style or "gantry").lower()
-        if style not in DOCK_STYLES:
-            raise SystemExit("Dock style must be gantry or fixed, got {!r}"
-                             .format(style))
-        args.dock_style = style
-    else:
-        print("  profile {}: {} kinematics, {} XY motors, dock mount {}, "
-              "build area {}".format(
-                  args.profile, args.kinematics or "corexy",
-                  args.xy_drive.upper(),
-                  DOCK_STYLES.get(args.dock_style) or "frame_front_top",
-                  size_label(args) or "not given"))
+    args.machine_name = args.printer or "custom"
+    if not args.kinematics:
+        motion = ask("motion: corexy or monolith", "corexy").lower()
+        if motion not in KINEMATICS:
+            raise SystemExit("Motion must be corexy or monolith, got {!r}"
+                             .format(motion))
+        args.kinematics = motion
+    drive = ask("XY motors: ab (two) or awd (four)",
+                args.xy_drive or "ab").lower()
+    if drive not in XY_DRIVES:
+        raise SystemExit("XY motors must be ab or awd, got {!r}".format(drive))
+    args.xy_drive = drive
+    if not (args.travel_x and args.travel_y):
+        args.travel_x, args.travel_y = parse_size(
+            ask("build area XxY in mm", "350x350"))
+    style = ask("docks: gantry (ride the Z gantry) or fixed (moving Z bed)",
+                args.dock_style or "gantry").lower()
+    if style not in DOCK_STYLES:
+        raise SystemExit("Dock style must be gantry or fixed, got {!r}"
+                         .format(style))
+    args.dock_style = style
     print("")
     print("Mainboards with a pin table (for direct wiring; leave blank for none;")
     print("build B fills the Tool-Lite pins automatically):")
@@ -1779,37 +1565,37 @@ def run_wizard(args):
         args.mainboard = None
     else:
         args.mainboard = board_key(board_name)
-    args.board_unknown = bool(args.mainboard) and args.mainboard not in BOARDS
-    # The board decides what the default answer to the wiring question is: the
-    # changer's own pins sit on a mainboard (build A) or on the carriage board
-    # (build B), so Enter twice on a listed shape and a table board is a
-    # finished copy.
-    default_build = args.build or (
-        "a" if (BOARDS.get(args.mainboard) or {}).get("role") == "mainboard"
-        else "b")
-    build = ask("wiring: A direct (nothing on the carriage), B Fly Tool-Lite "
-                "CAN on the carriage", default_build).lower()
-    if build not in BUILDS:
-        raise SystemExit("Build must be one of {}, got {!r}".format(
-            ", ".join(letter.upper() for letter in BUILDS), build))
-    args.build = build
-    board = BUILDS[build][0]
-    wanted = [("Hydra", "USB path (ls /dev/serial/by-id/)")]
-    if board != "none":
-        wanted.append(("toolhead board", "CAN UUID (canbus_query.py can0)"))
-    for name, description in wanted:
-        current = args.hydra if name == "Hydra" else args.toolhead
-        value = ask("{} {}".format(name, description),
-                    "leave blank" if str(current).startswith("__") else current)
-        if value != "leave blank":
-            if name == "Hydra":
-                args.hydra = value
-            else:
-                args.toolhead = value
-    if args.out is None:
-        args.out = Path(ask("output folder", "~/yudx-build")).expanduser()
-    print("")
-    return args
+        args.board_unknown = bool(args.mainboard) and args.mainboard not in BOARDS
+        # The board decides what the default answer to the wiring question is: the
+        # changer's own pins sit on a mainboard (build A) or on the carriage board
+        # (build B), so Enter twice on a listed shape and a table board is a
+        # finished copy.
+        default_build = args.build or (
+            "a" if (BOARDS.get(args.mainboard) or {}).get("role") == "mainboard"
+            else "b")
+        build = ask("wiring: A direct (nothing on the carriage), B Fly Tool-Lite "
+                    "CAN on the carriage", default_build).lower()
+        if build not in BUILDS:
+            raise SystemExit("Build must be one of {}, got {!r}".format(
+                ", ".join(letter.upper() for letter in BUILDS), build))
+        args.build = build
+        board = BUILDS[build][0]
+        wanted = [("Hydra", "USB path (ls /dev/serial/by-id/)")]
+        if board != "none":
+            wanted.append(("toolhead board", "CAN UUID (canbus_query.py can0)"))
+        for name, description in wanted:
+            current = args.hydra if name == "Hydra" else args.toolhead
+            value = ask("{} {}".format(name, description),
+                        "leave blank" if str(current).startswith("__") else current)
+            if value != "leave blank":
+                if name == "Hydra":
+                    args.hydra = value
+                else:
+                    args.toolhead = value
+        if args.out is None:
+            args.out = Path(ask("output folder", "~/yudx-build")).expanduser()
+        print("")
+        return args
 
 
 def main(argv=None):
@@ -1852,22 +1638,10 @@ def main(argv=None):
                         help="Y of the T0 dock centre (default 0)")
     parser.add_argument("--printer", default=None, metavar="NAME",
                         help="a name for your machine, written on the build sheet "
-                             "only (default: the profile label, or 'custom'). It "
+                             "only (default: 'custom'). It "
                              "chooses nothing: motion, XY motors and build area come "
-                             "from --kinematics, --xy-drive, --size, --profile, "
+                             "from --kinematics, --xy-drive, --size, "
                              "--from-config or --wizard")
-    parser.add_argument("--profile", metavar="NAME", choices=tuple(sorted(PROFILES)),
-                        help="optional shape shortcut for an open CoreXY/Monolith "
-                             "printer in machines/printers.json (see "
-                             "--list-profiles). The catalogue is examples, not an "
-                             "allow-list: for any other printer use --from-config "
-                             "or the generic flags. Fills kinematics, XY drive, dock "
-                             "style, travel, sheet label and any optional toolchanger "
-                             "preset; wiring, mainboard, IDs and dock positions "
-                             "stay explicit. Explicit flags win")
-    parser.add_argument("--list-profiles", action="store_true",
-                        help="print every printer family, its shape presets, "
-                             "sources and licences, then exit")
     parser.add_argument("--mainboard", metavar="NAME",
                         help="a mainboard with a pin table (BigTreeTech Octopus, "
                              "Manta M8P v1.1/v2.0, Fysetc Spider v2.2) or tool-lite. "
@@ -2003,9 +1777,6 @@ def main(argv=None):
     if args.list_mainboards:
         print_boards()
         return 0
-    if args.list_profiles:
-        print_profiles()
-        return 0
     args.mainboard = board_key(args.mainboard) or None
     if args.size:
         size = parse_size(args.size)
@@ -2060,14 +1831,12 @@ def main(argv=None):
     # and probe were wired straight to the mainboard is a direct-wiring machine:
     # there is no carriage board left to talk to.
     args.xy_drive = (args.xy_drive or (args.detected or {}).get("xy_drive"))
-    if getattr(args, "profile", None) and not args.wizard:
-        apply_profile(args, args.profile)
     args.xy_drive = args.xy_drive or "ab"
     args.folder = args.folder or FOLDER_NAME
     # The name is a label for the build sheet. The catalogue holds shape presets
     # only, never a complete machine config: motion, XY motors and build area
     # come from the flags, a profile, --from-config or the wizard.
-    args.machine_name = args.printer or profile_label(args) or "custom"
+    args.machine_name = args.printer or "custom"
     args.wiring_note = None
     reasons = (args.detected or {}).get("removed_reasons") or {}
     board_wired = sorted({text for text in reasons.values()
@@ -2134,8 +1903,6 @@ def main(argv=None):
     print("machine: {} - {} XY motors, {} kinematics, dock mount {}".format(
         args.machine_name, args.xy_drive.upper(), args.kinematics or "corexy",
         args.dock_mount))
-    if getattr(args, "profile", None):
-        print("  profile: {}".format(args.profile))
     if size_label(args):
         print("  build area: {}".format(size_label(args)))
 

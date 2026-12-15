@@ -12,9 +12,8 @@ The zebra crossing is `python configure.py`. It writes a filled-in copy of
 | Four Micro 4 boards | nothing (direct) | `--heater-board micro4 --toolhead-board none` |
 | Four Micro 4 boards | Fly Tool-Lite CAN | `--heater-board micro4 --toolhead-board tool-lite` |
 
-Add `--profile` for a verified public printer shape: for example `hevort-280`,
-`sv08-350`, `snakeoil-250`, `ratrig-vcore3-400`, `monolith-v2-350` or
-`saladfork-160`. `--list-profiles` prints every key, source and licence, and
+Set the shape with the generic flags (`--kinematics`, `--xy-drive`, `--size`,
+`--dock-style`, `--dock-mount`) or use `--from-config`.
 [Open printers that fit YUDX](printers.md) explains which family fits your
 gantry. For any other CoreXY or Monolith printer use `--from-config` or the
 generic shape flags. On direct wiring, add
@@ -26,7 +25,8 @@ boards and pins (see [MCU options](../mcu/README.md#your-own-heater-boards)). Ex
 ```bash
 # Hydra, direct wiring: SnakeOil XY 250 is one example from the catalogue
 python configure.py --out ~/yudx-install --build a \
-    --profile snakeoil-250 --mainboard btt_octopus \
+    --kinematics corexy --xy-drive ab --size 250x250 --dock-style gantry \
+    --dock-mount frame_front_top --mainboard btt_octopus \
     --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00
 
 # Four Micro 4 boards, one USB path each

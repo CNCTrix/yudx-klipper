@@ -1,4 +1,4 @@
-﻿# Files and installation
+# Files and installation
 
 ## Files
 
@@ -30,7 +30,6 @@ yudx-klipper/
 â”‚   â”œâ”€â”€ toolhead-can.cfg.example  Hydra on USB + the Fly Tool-Lite on CAN (shipped)
 â”‚   â””â”€â”€ direct.cfg.example        Hydra on USB, nothing on the carriage
 â”œâ”€â”€ machines/boards.json      mainboard pin tables, for --mainboard
-â”œâ”€â”€ machines/printers.json    example CoreXY/Monolith printer catalogue and optional shape presets
 â”œâ”€â”€ board-sets/               â† one folder per heater way
 â”‚   â”œâ”€â”€ pulsar3d-hydra/       the shipped example: one board for eight hotends
 â”‚   â”‚   â””â”€â”€ README.md         pins, 5 A fuse, USB, firmware, checks
@@ -126,9 +125,9 @@ python configure.py --out ~/yudx-install \
 
 It fills the `[mcu]` blocks and the dock row, replaces every `__...__` you give
 it with `--pin`, and lists the ones you left. No complete machine is stored in the
-repository: `machines/printers.json` holds printer shape presets and optional toolchanger presets only.
-`--kinematics`, `--dock-style` and `--dock-mount` describe a custom frame.
-`--printer "Name"` only labels the build sheet when you do not pick a profile. Every flag is in
+repository: no printer catalogue is stored. `--kinematics`, `--dock-style` and
+`--dock-mount` describe a custom frame. `--printer "Name"` only labels the build
+sheet. Every flag is in
 [README.md](../README.md#every-choice-on-the-command-line).
 
 Each run writes `BUILD_SHEET.txt` into `--out`: the machine, the dock row, the

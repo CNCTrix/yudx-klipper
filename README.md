@@ -391,8 +391,6 @@ installer is optional: the package also works by hand.
 | `--toolhead-board` | from `--build` | `none` or `tool-lite`: what sits on the carriage. `tool-lite` is the only CAN board |
 | `--hydra ID` | placeholder | the Hydra's `/dev/serial/by-id/` path |
 | `--toolhead ID` | placeholder | the Fly Tool-Lite's CAN UUID |
-| `--profile NAME` | none | shape preset for an open CoreXY/Monolith printer in `machines/printers.json` (see `--list-profiles`): for example `sv08-350`, `snakeoil-250`, `monolith-v2-350` or `ratrig-vcore4-400`; sets kinematics, XY drive, dock style, travel, sheet label and any optional toolchanger preset. Explicit flags win |
-| `--list-profiles` | off | print every printer family, its shape presets, sources and licences, then exit |
 | `--kinematics` | `corexy` | `corexy` or `monolith` (Monolith Gantry family label; your own config keeps its Klipper kinematics) |
 | `--xy-drive` | `ab` | `ab` (two XY motors) or `awd` (four) |
 | `--size XxY` | unset | build area in mm; checks the dock row fits |

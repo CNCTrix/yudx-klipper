@@ -68,23 +68,15 @@ For an open-source printer kit or design, add one profile flag to set the motion
 drive, dock style, travel and sheet label:
 
 ```bash
-python configure.py --out ~/yudx-build --profile sv08-350 --build b \
-  --hydra /dev/serial/by-id/usb-Klipper_...-if00 --toolhead 0123456789ab
-
-python configure.py --out ~/yudx-build --profile ratrig-vcore3-400 --build a \
-  --hydra /dev/serial/by-id/usb-Klipper_...-if00
+python configure.py --out ~/yudx-build --kinematics corexy --xy-drive ab \
+    --size 350x350 --dock-style gantry --dock-mount frame_front_top \
+    --build b --hydra /dev/serial/by-id/... --toolhead <UUID>
 ```
 
-The catalogue covers 40 open-source and adapted CoreXY/Monolith families and 73
-shape presets. It includes Annex Denali, BLV MGN Cube, CR-10 NG, HevORT,
-Monolith Gantry, MY-CoreXY, Rat Rig V-Core, SolidCore CoreXY, Sovol SV08 and
-SV08 Max, VzBot and Voron, plus closed-source printers with a Klipper path
-(Creality K1/K2, Qidi, FlashForge, Elegoo, Prusa and others). No single brand
-is the default. The catalogue is examples, not an allow-list.
-`python configure.py --list-profiles` prints every key, source and licence;
-[Open printers that fit YUDX](printers.md) explains fit and lists them.
-For any other CoreXY/Monolith printer, use `--from-config` on its own config or
-the generic shape flags. On a **direct-wiring** build, pass `--mainboard` to
+Any CoreXY or Monolith printer can be adapted. Use `--from-config` with your own
+converted printer config, or set the generic shape flags. No single brand is the
+default; explicit flags win. For any other CoreXY/Monolith printer, use
+`--from-config` on its own config or the generic flags. On a **direct-wiring** build, pass `--mainboard` to
 fill the seven changer pins from our table: `btt_octopus`,
 `btt_manta_m8p_v1_1`, `btt_manta_m8p_v2_0` or `spider_v2_2`
 (`--list-mainboards` prints every pin and source). Build B fills the Fly

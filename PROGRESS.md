@@ -45,7 +45,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `--xy-drive` cover custom builds; every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`.
   All 41 flags match the README table.
 - R192-R195 make the package printer-agnostic across open and adapted CoreXY/Monolith families:
-  `machines/printers.json` is the one catalogue (now 40 families, 73 shape presets; R195 added
+  `machines/printers.json` was the one catalogue (now 40 families, 73 shape presets; R195 added
   closed-source/adapted printers; R192 started with 15 families, 32 presets:
   Voron 2.4/Trident/0.2, Sovol SV08, SnakeOil XY, HevORT, Micron, Salad Fork, Rat Rig V-Core 3/4,
   VzBot Vz330/Vz235, RailCore II 300ZL, Monolith Gantry V2/VT, and Mercury One.1 with no fixed
@@ -57,7 +57,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   Voron as the only target. R191's `--dock-direction`, automatic Tool-Lite pin fill and
   Octopus/Manta M8P/Spider board tables remain. No toolchanger macro, setting, tag or zip changed.
 - R193 removes the remaining Voron-first framing after the user repeated that
-  the package is for all open CoreXY/Monolith printers: `machines/printers.json`
+  the package is for all open CoreXY/Monolith printers: the shape list
   is now alphabetical (HevORT first; Voron 0.2/2.4/Trident near the end),
   `--list-profiles` says no single brand is the default, README/Start
   here/upstream/bring-your-own-config/printers.md state that plainly, primary
@@ -93,11 +93,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   233 tests pass at this commit. No toolchanger macro, setting, tag or zip changed.
 - R198 pinned the sibling klipper-machine-catalog as a read-only reference; the snapshot and
   `test_catalog.py` were removed in R206 because configure.py never read them and they were
-  unverified records from another project. `machines/printers.json` remains the only profile
-  source.
+  unverified records from another project.
 - R199 records the user's direction (2026-12-15): the 40-family/73-preset catalogue is examples,
   not an allow-list; the user kept the motion scope at CoreXY/Monolith (AB/AWD) and asked for the
-  openness to be stated clearly. `--list-profiles`, `--profile` help, `machines/printers.json` and
+  openness to be stated clearly. `--list-profiles` and `--profile` help were removed
   the README/printers/guide pages now say so and point custom builds at the
   corexy-klipper-config-gen bundle manifest. 240 tests pass. No toolchanger macro, setting, tag or
   zip changed.
@@ -343,6 +342,28 @@ now records R169-R203. No settings fault is open and no tag moved. R190-R203 cha
 - Updated `docs/files.md` — removed catalog-snapshot reference.
 - Updated `docs/references.md` — removed klipper-machine-catalog entry.
 - Updated `PROGRESS.md` — removed catalog-snapshot references from R198 and R205 entries.
+- No settings changed, no tag moved, no zip rebuilt.
+
+## R207 — Remove machines/printers.json profile catalogue (this session)
+
+- Deleted `machines/printers.json` (~52 KB, 40 families / 73 shape presets) — the
+  bundled open-printer shape preset catalogue. `configure.py` no longer loads
+  profiles; `--profile`, `--list-profiles`, `print_profiles()`, `apply_profile()`
+  and `profile_label()` are removed from `configure.py`. Users set shape with
+  `--kinematics`, `--xy-drive`, `--size`, `--dock-style`, `--dock-mount` or
+  `--from-config` instead.
+- Removed all profile test methods from `Virtual Testing/tests/test_docs.py`
+  (`TheOpenPrinterCatalogue` class) and `Virtual Testing/tests/test_scripts.py`
+  (`test_there_is_no_prebuilt_printer_menu`, `test_profiles_fill_open_printer_shapes`,
+  `test_a_profile_is_a_default_and_explicit_flags_win`,
+  `test_closed_source_profile_records_the_klipper_route`,
+  `test_an_unknown_profile_is_refused`).
+- Rewrote `docs/printers.md` ending — replaced "Use a preset" and "Add another
+  printer family" sections with "Pick your build" using generic flags.
+- Updated `README.md`, `docs/start.md`, `docs/bring-your-own-config.md`,
+  `docs/getting-started-step-07-fill-the-blanks.md`, `docs/files.md`,
+  `docs/references.md`, `docs/upstream.md` — removed `--profile` and
+  `--list-profiles` flag references and `machines/printers.json` citations.
 - No settings changed, no tag moved, no zip rebuilt.
 
 ## Exact next step

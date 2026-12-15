@@ -70,11 +70,11 @@ difference is stated below.
 
 ### Open printer designs and configs
 
-These are the open designs in `machines/printers.json`. Earlier GPL-compatible
+These are the open designs credited here. Earlier GPL-compatible
 sources were inspected with the intake; later public configs were read only for
 shape facts, and non-commercial or unlicensed sources are linked only. No printer
-config files from any source are copied into this repository. A profile records
-shape facts (motion, drive, dock style, travel), never a complete printer
+config files from any source are copied into this repository. Shape facts
+(motion, drive, dock style, travel) are recorded, never a complete printer
 configuration. The mechanical-fit reports from the user (2026-12-15) are
 recorded in [Printers that fit YUDX](printers.md); they are not validation by
 this repository. Closed-source and adapted projects are credited in the next

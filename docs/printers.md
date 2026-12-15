@@ -229,7 +229,7 @@ carriage. Read the route and notes before choosing a closed-source printer.
 4. **Mount the YUDX hardware.** Fit the YUDX carriage and dock mounts, check
    dock depth inside an enclosure, check toolhead/wiring clearance, and verify
    the bed does not hit docks. No closed-source profile claims this is done.
-5. **Install and test.** Run `configure.py --from-config --profile KEY`, review
+5. **Install and test.** Run `configure.py --from-config`, review
    `BUILD_SHEET.txt` for the source type and Klipper route, then test motion with
    heaters off and do the first tool change cold at low speed.
 
@@ -278,47 +278,22 @@ where available.
 | CR-10 NG S5 remix | about 500 | Unproven |
 | SnakeOilXY-LFR | No size published | Unproven |
 | CR-10 CoreXY (Thingiverse) | 300 | Author's own build, videos |
+## Pick your build
 
-## Use a preset
+Any CoreXY or Monolith printer can be adapted. Use --from-config with your own
+converted printer config, or set the generic flags:
 
-```bash
-python configure.py --out ~/yudx-build --profile sv08-350 --build b \
-  --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 \
-  --toolhead 0123456789ab
+`ash
+python configure.py --out ~/yudx-build --kinematics corexy --xy-drive ab \
+    --size 350x350 --dock-style gantry --dock-mount frame_front_top \
+    --build b --hydra /dev/serial/by-id/... --toolhead <UUID>
+`
 
-python configure.py --out ~/yudx-build --profile sv08-max-500 --build a \
-  --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00
+See [Pick your build](start.md) for all flags and the six heater-and-carriage
+combinations. For an existing printer, follow
+[Add Your Printer Config](bring-your-own-config.md) instead.
 
-python configure.py --out ~/yudx-build --profile monolith-v2-350 --build a \
-  --xy-drive awd --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00
-```
-
-`python configure.py --list-profiles` prints every family, key, source, licence,
-source type, Klipper route (for closed-source entries), reported fit status and
-shape. `BUILD_SHEET.txt` repeats the source type and Klipper route when a profile
-has them. A profile only fills defaults; explicit flags win. For the rest of the
-build, follow [Start here](getting-started.md) or, for an existing printer,
-[Add Your Printer Config](bring-your-own-config.md).
-
-## Add another printer family
-
-`machines/printers.json` is the one list. Add a family with its repository,
-licence, kinematics, XY drive, dock style, source note and profile sizes. For a
-closed-source or partly open printer, also add `openness` and `klipper_route`;
-state that a profile applies only after standard Klipper is reached. Add
-`fit_status` when a user or builder reports mechanical fit, and state that it is
-not this repository's validation. Each profile needs a unique key, a label and
-positive `travel_x` / `travel_y`; a family can have no profiles when its size is
-unpublished or no config exists (see SnakeOilXY-LFR and CR-10 CoreXY). A family
-or profile may also carry an optional `toolchanger` object with numeric values
-for `hotend_fan_on_temp`, `hotend_fan_off_temp`, `hotend_fan_poll`, `park_x`,
-`park_y`, `park_z` or `ramp_band`; profile values win over family values and
-explicit flags win over both. Keep
-entries to shape facts and links. Do not copy configs from a project whose
-licence is not compatible with GPL-3.0; link it and credit it in
-[References and acknowledgements](references.md#open-printer-designs-and-configs).
-
-A catalogue entry is a convenience only. Any CoreXY or Monolith printer can use
-`--from-config` or the generic flags without one. If your printer is missing,
-open an issue with its repository, licence, gantry style, XY drive, build area
-and official Klipper config link.
+The printer fit table above is community-reported mechanical fit, not validation
+by this repository. If your printer is missing, open an issue with its
+repository, licence, gantry style, XY drive, build area and official Klipper
+config link.
