@@ -123,7 +123,8 @@ direct wiring or a Fly Tool-Lite CAN board. Each heater way
 - The R165 push `81fcc38` ran green on 2026-12-15 (run 49436439195), one job
   `test-klippy`.
 - The R166 push `c4ddd0d` ran green on 2026-12-15 (run 49438335038), one job
-  `test-klippy`; `v0.1.6-test` is tagged on that commit.
+  `test-klippy`; `v0.1.6-test` is tagged on that commit, and the record commit
+  `95f10ce` also ran green (run 49438815483).
 - The push of `57ba3a0` (R162) ran green on 2026-12-14 (run 49418697022), with 190
   tests at the time.
 
