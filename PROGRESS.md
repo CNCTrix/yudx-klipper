@@ -319,3 +319,17 @@ Harness case counts: all 90 layout scenarios load and pass (180 tests, 0 fail).
   - Worst case: Micro-4 + AC bed heater 1000W + chamber heater 600W = 15.2A at 120V (exceeds 15A, requires 20A)
   - Quick reference table: when 15A is enough vs when 20A is required
   - Note: 230V/240V 50Hz circuits handle all combinations easily
+
+## R177 — Universal AC power for ALL voltages and plug types (this session)
+
+- `wiring/README.md`: rewrote **Universal AC Power Requirements — Worldwide** section to cover ALL voltage/frequency combinations:
+  - 120V / 60Hz (Americas, Japan) — 15A and 20A circuits
+  - 240V / 60Hz (North America split-phase) — 15A and 20A circuits
+  - 230V / 50Hz (EU, UK, AU, most of world)
+  - 240V / 50Hz (UK, AU, NZ, some EU)
+  - Per-component power draw table for every component (Micro-4 ×4, Hydra, DC/AC bed heaters, Tool-Lite, adapters, hub, LED, chamber heater, scrubber, PC, fans)
+  - Complete system scenario table: 8 base scenarios + 11 with additional loads (LED, chamber heater 300W/600W, air scrubber, desktop PC)
+  - Worst case: Micro-4 ×4 + AC bed heater 1000W + chamber heater 600W + desktop PC = 17.7A at 120V (requires 20A)
+  - Circuit breaker headroom table: 10A/15A/16A/20A at 120V/240V/230V
+  - Quick reference: when 15A is enough vs when 20A is required at every voltage
+  - Confirmed: 230V/240V circuits handle all combinations easily (worst case ~9.2A)
