@@ -28,7 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
-| R190 | 2026-12-15 | `this entry` | Review GPL-3.0 toolchanger macro projects; add `UNLOAD_ALL` and `TOGGLE_FILAMENT_SENSORS`, expand external calibration hooks, and credit related repositories |
+| R190 | 2026-12-15 | `4fbef2c` | Review GPL-3.0 toolchanger macro projects; add `UNLOAD_ALL` and `TOGGLE_FILAMENT_SENSORS`, expand external calibration hooks, and credit related repositories |
 | R189 | 2026-12-15 | `f6c0b71` | Verify the conversion branch on both example configs; fix the build-sheet Start here anchor and step order; disable stock `[heater_fan]` / `[heater_fan hotend_fan]` and carry `HOTEND_FAN_PIN`; align docs and messages |
 | R188 | 2026-12-15 | `2851f11` | Add the existing-printer conversion branch to Start here; align backup folder, copy-only conversion, uncomment rules, eight-hotend defaults, macro variables and plugin handling across converter guides and tools |
 | R187 | 2026-12-15 | `this entry` | Record the post-R168 revisions in git order: R169-R187 rows and entries, grouped duplicate labels and the mislabelled R178 simplification as R181; close the PROGRESS revision note |
@@ -1304,7 +1304,7 @@ through inspect, convert, `configure.py --from-config` and build-sheet review on
 this computer with no physical printer. CI run `49499211881` is green on
 `f6c0b71`; frozen tags and zips are untouched.
 
-## R190 — Related toolchanger macro review and additions (`toolchanger/06_maintenance.cfg`, `toolchanger/02_setup.cfg`, `optional/filament_motion.cfg.example`, `optional/calibration.cfg.example`, `docs/macros.md`, `docs/glossary.md`, `docs/files.md`, `docs/upstream.md`, `docs/references.md`, `integrations/README.md`, `Virtual Testing/tests/test_config.py`, `Virtual Testing/tests/test_docs.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+## R190 — Related toolchanger macro review and additions (`toolchanger/06_maintenance.cfg`, `toolchanger/02_setup.cfg`, `optional/filament_motion.cfg.example`, `optional/calibration.cfg.example`, `docs/macros.md`, `docs/glossary.md`, `docs/files.md`, `docs/upstream.md`, `docs/references.md`, `integrations/README.md`, `Virtual Testing/tests/test_config.py`, `Virtual Testing/tests/test_docs.py`, `CHANGELOG.md`, `PROGRESS.md`, `4fbef2c`, 2026-12-15)
 
 Reviews the compatible GPL-3.0 Klipper toolchanger macro repositories and
 records them with their licences and usable ideas in `docs/references.md`:
@@ -1329,5 +1329,5 @@ help line, macro reference, glossary, file map, integration notes and upstream
 link. No frozen tag or zip moved; these macro additions are on `main` only.
 
 Verified: 207 unit tests pass locally and the changed macro bodies parse with
-Jinja's Klipper delimiters. CI run `49499602426` is green on `20add12`; CI for
-this commit follows the push. No physical printer validation.
+Jinja's Klipper delimiters. CI run `49503146864` is green on `4fbef2c`; frozen
+tags and zips are untouched. No physical printer validation.
