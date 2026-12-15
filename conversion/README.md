@@ -29,8 +29,8 @@ section and no pin reference to it may stay in the final config.
 `convert_config.py` disables, on every config:
 
 - `[extruder]` and any `[tmc... extruder]` — the package supplies both;
-- `[fan]`, `[heater_fan hotend_fan]`, `[probe]` and every section the package
-  defines (the same list `check_conflicts.py` prints);
+- `[fan]`, stock `[heater_fan]` / `[heater_fan hotend_fan]`, `[probe]` and every
+  section the package defines (`check_conflicts.py` lists the shared names);
 - every `[mcu NAME]` that is not the mainboard, and every section whose pins
   name it, so the stock toolhead board and everything it carried;
 - what only existed for those: a `[resonance_tester]` whose `accel_chip` went

@@ -37,6 +37,13 @@ EXTRA_TARGETS = {
     "gcode_macro PRINT_END",
 }
 
+# Stock hotend fans are replaced by [fan_generic hotend_fan] in the package.
+# Both common stock section names must go with the stock toolhead.
+STOCK_TOOLHEAD_FANS = {
+    "heater_fan",
+    "heater_fan hotend_fan",
+}
+
 # The YUDX defines its own [extruder], so the donor's extruder driver block
 # goes with it. That block often sits on the mainboard, where no pin names the
 # removed board, so it used to survive: an early conversion kept a
@@ -260,7 +267,9 @@ def convert_text(text, dest, targets, stock, report, add_include=False, reasons=
         if disable:
             disabled.append(name)
             reason = []
-            if name in targets:
+            if name in STOCK_TOOLHEAD_FANS:
+                reason.append("stock hotend fan; replaced by [fan_generic hotend_fan]")
+            elif name in targets:
                 reason.append("defined by YUDX")
             elif is_extruder_driver:
                 reason.append("driver block for the stock extruder; the "
@@ -485,7 +494,7 @@ def main(argv=None):
                              "folder would be converted again next run; write it "
                              "somewhere else.".format(output, source))
 
-    targets = our_section_names() | EXTRA_TARGETS
+    targets = our_section_names() | EXTRA_TARGETS | STOCK_TOOLHEAD_FANS
     files = sorted(source.rglob("*.cfg")) if source.is_dir() else [source]
     if not files:
         raise SystemExit("No .cfg files found in {}".format(source))

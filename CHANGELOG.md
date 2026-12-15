@@ -28,6 +28,7 @@ R182 onward; every entry names its commit(s).
 
 | Rev | Date | Commit | Title |
 |---|---|---|---|
+| R189 | 2026-12-15 | `this entry` | Verify the conversion branch on both example configs; fix the build-sheet Start here anchor and step order; disable stock `[heater_fan]` / `[heater_fan hotend_fan]` and carry `HOTEND_FAN_PIN`; align docs and messages |
 | R188 | 2026-12-15 | `2851f11` | Add the existing-printer conversion branch to Start here; align backup folder, copy-only conversion, uncomment rules, eight-hotend defaults, macro variables and plugin handling across converter guides and tools |
 | R187 | 2026-12-15 | `this entry` | Record the post-R168 revisions in git order: R169-R187 rows and entries, grouped duplicate labels and the mislabelled R178 simplification as R181; close the PROGRESS revision note |
 | R186 | 2026-12-15 | `f129129` | Record the docs repair, build-sheet fix and green CI run in `PROGRESS.md` (143 lines) |
@@ -1277,6 +1278,27 @@ upstream macro variable and notes the new variables. Plugin sections such as
 `gcode_shell_command`, `probe_pressure` and `z_offset_calibration` stay in the
 converted copy when they do not use a removed board. No frozen tag or zip moved.
 
-Verified: 201 unit tests pass locally, including new guards for the conversion
-branch and report text. CI run `49496785312` is green on `2851f11`; frozen tags
-and zips are untouched.
+Verified: 201 unit tests pass locally, including new guards for the conversion branch and report text. CI run `49496785312` is green on `2851f11`; frozen tags and zips are untouched.
+
+## R189 — Example conversion verification and repairs (`configure.py`, `Printer Config Converter/convert_config.py`, `Printer Config Converter/inspect_config.py`, `Printer Config Converter/README.md`, `Printer Config Converter/my_printer/README.md`, `docs/bring-your-own-config.md`, `docs/verify.md`, `conversion/README.md`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+Runs the documented conversion branch on both included example configs
+(`example_prebuilt_printer.cfg` and `example_new_build.cfg`) and repairs the
+mismatches it found. Both examples inspect as `ready`; the converter now
+disables stock `[heater_fan]` and `[heater_fan hotend_fan]` sections as replaced
+by `[fan_generic hotend_fan]` (the prebuilt example removes 8 sections, the new
+build 7). `inspect_config.py` lists both stock fan names as removed and suggests
+`HOTEND_FAN_PIN` from either section's `pin`, so both examples fill every pin
+and exit 0 with all eight tool files `tool_0.cfg`-`tool_7.cfg`. `BUILD_SHEET.txt`
+now links the real Start here step 8 anchor `#8-find-where-the-docks-are` (the
+old `#step-by-step` anchor did not exist), makes `Z=` optional for
+`flying_gantry`, says the converted copy already has the include line, and
+matches Start here steps 8, 10, 11 and 12. Docs and the configure success message
+use the same fan names and include wording. The build-sheet guard test now
+checks the real anchor and step lines, and a new test covers both stock fan
+names. No settings file, tag or zip changed.
+
+Verified: 202 unit tests pass locally; both example configs were run end to end
+through inspect, convert, `configure.py --from-config` and build-sheet review on
+this computer with no physical printer. CI run `49497560946` is green on
+`e8e32c5`; CI for this commit follows the push.

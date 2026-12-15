@@ -1298,6 +1298,24 @@ class ConverterGuardTests(unittest.TestCase):
             self.assertIn("Motion sections disabled on request",
                           (out / "CONVERSION_REPORT.txt").read_text(encoding="utf-8"))
 
+    def test_stock_heater_fans_are_disabled_in_the_copy(self):
+        for section in ("heater_fan", "heater_fan hotend_fan"):
+            with self.subTest(section=section), tempfile.TemporaryDirectory() as tmp:
+                src = Path(tmp) / "in"
+                src.mkdir()
+                (src / "printer.cfg").write_text(
+                    "[printer]\nkinematics: corexy\n\n[{}]\npin: PB1\n".format(section),
+                    encoding="utf-8")
+                out = Path(tmp) / "copy"
+                code = convert.main([str(src), "--out", str(out)])
+                copy = (out / "printer.cfg").read_text(encoding="utf-8")
+                report = (out / "CONVERSION_REPORT.txt").read_text(encoding="utf-8")
+            self.assertEqual(code, 0)
+            self.assertNotIn("\n[{}]\n".format(section), copy)
+            self.assertIn("# [{}]".format(section), copy)
+            self.assertIn("[{}] disabled".format(section), report)
+            self.assertIn("fan_generic hotend_fan", report)
+
     def test_report_points_to_the_shared_conversion_flow(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "in"
@@ -1765,7 +1783,10 @@ class FromConfigTests(unittest.TestCase):
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn(
             "https://github.com/CNCTrix/yudx-klipper/blob/main/docs/getting-started.md"
-            "#step-by-step", sheet)
+            "#8-find-where-the-docks-are", sheet)
+        self.assertNotIn("#step-by-step", sheet)
+        self.assertIn("Start here step 8", sheet)
+        self.assertIn("Start here step 10", sheet)
 
     def test_a_mainboard_wired_donor_builds_direct_without_being_told(self):
         # The generic case: nothing on a carriage board, so the wires go to the

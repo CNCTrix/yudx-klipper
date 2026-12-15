@@ -93,7 +93,7 @@ python configure.py --from-config "Printer Config Converter/inspection/machine.j
 **Automatically comments out in the copy:**
 
 - your old `[extruder]` section and its TMC block
-- `[fan]`, `[fan_generic hotend_fan]` / `[heater_fan hotend_fan]` and `[probe]`
+- `[fan]`, `[fan_generic hotend_fan]`, stock `[heater_fan]` / `[heater_fan hotend_fan]` and `[probe]`
 - existing `START_PRINT`, `END_PRINT`, `T0`-`T7` and other clashing macros
 - `PAUSE`, `RESUME`, `CANCEL_PRINT` if they clash with the package
 - the stock toolhead MCU board and every section whose pins used it

@@ -141,7 +141,8 @@ printer. It writes the converted folder (`~/yudx-converted` above, or
 In the converted copy it:
 
 - comments out sections and macros the package also defines: `[extruder]`,
-  its TMC block, `[fan]`, `[heater_fan hotend_fan]`, `[probe]`, `[save_variables]`,
+  its TMC block, `[fan]`, `[heater_fan]` / `[heater_fan hotend_fan]`, `[probe]`,
+  `[save_variables]`,
   `T0`-`T7`, `PRINT_START`/`PRINT_END` and the other clashing macro names;
 - comments out the stock toolhead MCU — whatever it is called, `extra_mcu`,
   `EBBCan`, `SB2209` — and every section whose live pins name it, so the stock

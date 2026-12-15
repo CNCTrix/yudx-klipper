@@ -58,13 +58,18 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - **CI is green again.** Run `49490161727` on `51539ff` (2026-12-15) passed every step: unit
   tests, both wiring extremes, board table, three dictionaries, shape matrix, yudx/ install, chain
   test, Micro 4 build and board set, and the Klippy smoke test. Run `49490565724` on `f129129`,
-  run `49492012295` on `601c9c6` and run `49496785312` on `2851f11` are also green. The previous
-  green before the repair was `49449040488` (R169); R170-R183 had failed 20 pushes at the Unit
-  tests step.
-- Local result on `2851f11`: 201 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
-  -t "Virtual Testing/tests"`), including the conversion branch and converter report guards. All
-  Markdown relative links and anchors resolve; no file under `docs/`, `wiring/`, `board-sets/` or
-  `README.md` names the deleted duplicate guide or the wrong example filename.
+  run `49492012295` on `601c9c6`, run `49496785312` on `2851f11` and run `49497560946` on
+  `e8e32c5` are also green. The previous green before the repair was `49449040488` (R169);
+  R170-R183 had failed 20 pushes at the Unit tests step.
+- Local result on R189: 202 tests pass (`python -m unittest discover -s "Virtual Testing/tests"
+  -t "Virtual Testing/tests"`), including the conversion branch, converter report guards and the
+  stock hotend-fan checks. Both included example configs were run through the documented branch:
+  inspect `ready`, converter removes `[heater_fan]` (8 sections prebuilt, 7 new), converted copy
+  has no live stock sections, `configure.py --from-config` fills every pin (including
+  `HOTEND_FAN_PIN`) and exits 0 with 8 tool files, and `BUILD_SHEET.txt` matches Start here step
+  8 (`#8-find-where-the-docks-are`), step 10, step 11 and step 12. All Markdown relative links
+  and anchors resolve; no file under `docs/`, `wiring/`, `board-sets/` or `README.md` names the
+  deleted duplicate guide or the wrong example filename.
 - All tags v0.1.0-test through v0.1.8-test remain frozen with their own zips; no tag moved and no
   zip rebuilt.
 
@@ -76,8 +81,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   smoke test - nothing about heat, motion, CAN or fuses. KAMP is opt-in and untested.
 - No settings file changed between `v0.1.8-test` and `main`. Python changes since that tag are
   the build-sheet power block in `configure.py` (own, Micro 4 and Hydra variants plus worldwide
-  mains guidance) and message-only changes in `convert_config.py`, `check_conflicts.py` and
-  `inspect_config.py` for the R188 conversion flow.
+  mains guidance), message changes for the R188 conversion flow, and R189's stock `[heater_fan]`
+  / `[heater_fan hotend_fan]` handling in `convert_config.py` and `inspect_config.py` plus
+  build-sheet step wording and the success message in `configure.py`.
 - Docs repair (2026-12-15, commits `e1bee48` and `51539ff`) fixed the 9 `test_docs.py` failures and
   20 broken links/anchors: `docs/getting-started.md` is the 12-step flow README lists, with Hydra
   and Micro 4 flashing and the Tool-Lite CAN build settings; `docs/start.md` points at the
@@ -97,13 +103,17 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   The report says the original is untouched, how to uncomment a needed block (remove `# ` from
   every line), not to restore the stock toolhead MCU/extruder/probe/fans, that plugins stay, and
   that configure writes all eight hotend files `tool_0.cfg`-`tool_7.cfg` with their macro
-  variables. `docs/upstream.md` maps every compatible upstream variable. Tests: 201 pass;
-  CI run `49496785312` is green on `2851f11`.
-- Revision record is current: `CHANGELOG.md` records R169-R188 in git order, including the grouped
+  variables. `docs/upstream.md` maps every compatible upstream variable. R189 verified the branch
+  on both included example configs, fixed the build sheet link to the real Start here step 8
+  anchor `#8-find-where-the-docks-are`, aligned its steps with Start here, disabled stock
+  `[heater_fan]` / `[heater_fan hotend_fan]` blocks, and filled `HOTEND_FAN_PIN` from them. Tests:
+  202 pass; CI runs `49496785312` on `2851f11` and `49497560946` on `e8e32c5` are green.
+- Revision record is current: `CHANGELOG.md` records R169-R189 in git order, including the grouped
   duplicate labels (R170, R177, R179, R180), the mislabelled R178 simplification commits as R181,
   the unlabelled guide commit as R182, the review as R183, the docs repair as R184, the build-sheet
-  fix as R185, the green-run record as R186, the post-R168 record as R187, and the conversion
-  branch as R188. Do not move any frozen tag or rebuild any zip.
+  fix as R185, the green-run record as R186, the post-R168 record as R187, the conversion branch
+  as R188, and the example conversion verification as R189. Do not move any frozen tag or rebuild
+  any zip.
 - Issues: #5 closed as documented scope (2026-12-14); #4 needs a screen report; #6 and #7 wait for
   hardware reports. The four R162 settings faults shipped fixed in `v0.1.7-test`.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
@@ -150,9 +160,8 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main` (latest verified run `49496785312` on `2851f11`; the R188 unit suite
-passes 201 tests). `CHANGELOG.md` now records R169-R188. No settings fault is open and no tag
-moved.
+CI is green on `main` (`49497560946` on `e8e32c5`; the R189 unit suite passes 202 tests).
+`CHANGELOG.md` now records R169-R189. No settings fault is open and no tag moved.
 1. The next action needs the machine: do the conversion branch (or fresh install), assemble,
    wire, flash, install and test as written in `docs/getting-started.md`. No live printer
    validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through

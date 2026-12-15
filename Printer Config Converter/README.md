@@ -119,9 +119,10 @@ The converted copy gets these changes:
   `SB2209` — and every section whose live pins name it are commented out,
   whichever file those sections are in; the mainboard's own `[mcu]` is left
   alone, and commented-out pins are ignored;
-- the stock extruder, its TMC block, stock probe, part fan, hotend fan and
-  clashing print macros are commented out. The YUDX design replaces the stock
-  toolhead with its own sections in `toolchanger/`;
+- the stock extruder, its TMC block, stock probe, part fan, stock hotend fan
+  (`[heater_fan]` or `[heater_fan hotend_fan]`) and clashing print macros are
+  commented out. The YUDX design replaces the stock toolhead with its own
+  sections in `toolchanger/`;
 - any `[include …toolchanger…]` or `[include …generated…]` line is commented
   out, and `[include toolchanger/*.cfg]` is added to the file that holds
   `[printer]` unless that exact line is already there and live; `--folder NAME`

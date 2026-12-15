@@ -1290,15 +1290,21 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("")
     add("Then, in this order")
     add("  1. Copy this folder to ~/printer_data/config/{}/ on the host.".format(folder))
-    add("  2. Add [include {}/*.cfg] to printer.cfg.".format(folder))
+    add("  2. In the converted copy (or your printer.cfg for a new build) keep")
+    add("     [include {}/*.cfg]. convert_config.py already adds it to a converted".format(folder))
+    add("     copy; add it by hand only for a new build.")
     add("  3. FIRMWARE_RESTART. Fix every 'Toolchanger: Error:' line before going on.")
-    add("  4. Measure and save the row: SET_DOCK_ROW X=.. Y=.. Z=.. PITCH=..")
-    add("     (step 8 of https://github.com/CNCTrix/yudx-klipper/blob/main/"
-        "docs/getting-started.md#step-by-step")
+    add("  4. Measure and save the row: SET_DOCK_ROW X=.. Y=.. PITCH=..")
+    add("     (add Z=.. for frame-mounted docks; skip it for flying_gantry)")
+    add("     (Start here step 8: https://github.com/CNCTrix/yudx-klipper/blob/main/"
+        "docs/getting-started.md#8-find-where-the-docks-are)")
     add("      - the numbers come off your machine, not this file)")
-    add("  5. TEST_DOCK TOOL=0 DRY=1, then CHANGE_TOOL TOOL=1 with cold hotends.")
-    add("  6. Calibrate nozzle offsets and the wiper (step 9), then the heating check")
-    add("     (step 11) and report with the hardware validation form (step 12).")
+    add("  5. TEST_DOCK TOOL=0 DRY=1, then CHANGE_TOOL TOOL=1 with cold hotends")
+    add("     (Start here step 10).")
+    add("  6. Calibrate nozzle offsets and wipers (Start here step 8 and")
+    add("     docs/offset-calibration.md), verify the values (step 9), then the")
+    add("     heating check (step 11) and report with the hardware validation form")
+    add("     (step 12).")
     add("")
     # Echo the run that wrote the sheet, with the carriage board under the one
     # name this package offers, so the sheet never shows a second spelling.
@@ -1884,8 +1890,9 @@ def main(argv=None):
               "--toolhead <uuid>.")
         return 2
     print("\nNo placeholders left. Copy this folder to "
-          "~/printer_data/config/{0}/ and add "
-          "[include {0}/*.cfg] to printer.cfg.".format(args.folder))
+          "~/printer_data/config/{0}/. A converted copy already has "
+          "[include {0}/*.cfg]; add it to printer.cfg only for a new "
+          "build.".format(args.folder))
     return 0
 
 

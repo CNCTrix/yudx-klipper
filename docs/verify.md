@@ -1,7 +1,7 @@
 # Per-printer verification
 
-The YUDX toolchanger provides `[extruderN]`, `[fan]`, `[heater_fan]`, `[probe]`
-and the heater-board and carriage-board `[mcu]` blocks. Your own `printer.cfg`
+The YUDX toolchanger provides `[extruderN]`, `[fan]`, `[fan_generic hotend_fan]`,
+`[probe]` and the heater-board and carriage-board `[mcu]` blocks. Your own `printer.cfg`
 keeps the mainboard `[mcu]`, motors, endstops, bed heater and leveling.
 
 Before the first tool change, verify these on your machine:
@@ -58,7 +58,7 @@ rewrite your running `printer.cfg`. In the copy it **comments out** these
 sections:
 
 - `[extruder]` and its TMC block — replaced by the YUDX shared extruder
-- `[fan]`, `[heater_fan hotend_fan]` and `[probe]` — replaced by the YUDX toolhead sections
+- `[fan]`, stock `[heater_fan]` / `[heater_fan hotend_fan]` and `[probe]` — replaced by the YUDX toolhead sections
 - `T0`-`T7` and clashing print macros — replaced by the YUDX macros
 - the stock toolhead MCU and every section whose live pins name it
 - `[save_variables]` — keep only one copy; the package block uses `~/printer_data/config/variables.cfg`

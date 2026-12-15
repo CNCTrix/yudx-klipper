@@ -192,6 +192,7 @@ PIN_ROLES = (
     ("tmc2209 extruder", "uart_pin", "E_UART_PIN"),
     ("fan", "pin", "PART_FAN_PIN"),
     ("heater_fan hotend_fan", "pin", "HOTEND_FAN_PIN"),
+    ("heater_fan", "pin", "HOTEND_FAN_PIN"),
     ("probe", "pin", "PROBE_PIN"),
 )
 
@@ -403,12 +404,16 @@ def analyse(source):
         for name, body in sections.items():
             if name in ("mcu " + mcu,) or pattern.search(body):
                 reasons.setdefault(name, "on the stock toolhead board")
-    ours = cc.our_section_names() | cc.EXTRA_TARGETS
+    ours = cc.our_section_names() | cc.EXTRA_TARGETS | cc.STOCK_TOOLHEAD_FANS
     clashes = sorted(name for name in sections if name in ours)
     for name in clashes:
         # The converter replaces these whatever MCU they use, so the inventory
         # has to say so: a mainboard wired hotend is still replaced.
-        reasons.setdefault(name, "the changer defines it")
+        if name in cc.STOCK_TOOLHEAD_FANS:
+            reasons.setdefault(
+                name, "stock hotend fan; replaced by [fan_generic hotend_fan]")
+        else:
+            reasons.setdefault(name, "the changer defines it")
     # A motion section is only at risk when the removed board carried its driver.
     # Some kits keep step/dir/enable on the mainboard and put only the X
     # endstop on the EBB, and deleting [stepper_x] there would drop a live axis.
