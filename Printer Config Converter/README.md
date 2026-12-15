@@ -11,7 +11,7 @@ converter changes only the converted copy; the original backup is your way back
 to the old configuration.
 
 Full guide: [docs/bring-your-own-config.md](../docs/bring-your-own-config.md).
-The same steps are in [Start here](../docs/getting-started.md#choose-your-path).
+The same steps are in [Start here](../docs/getting-started.md).
 
 | File | Purpose |
 |------|---------|

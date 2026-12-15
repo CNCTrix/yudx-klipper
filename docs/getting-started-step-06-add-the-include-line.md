@@ -1,0 +1,17 @@
+# Step 6 — Add the include line to `printer.cfg`
+
+For a new build, edit your own `printer.cfg` and add this line at the bottom:
+
+```ini
+[include toolchanger/*.cfg]
+```
+
+For an existing printer, the converter already added this line to the converted
+copy's file that holds `[printer]`; do not add it to the original running file.
+Keep exactly one `[save_variables]`: for a converted copy, check that the
+package block points at your `variables.cfg`. `printer_snippet.cfg` in the zip
+shows the include and the `[stepper_z]` probe line.
+
+---
+
+**Continue to next step:** [Step 7 — Fill the blanks](getting-started-step-07-fill-the-blanks.md)

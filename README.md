@@ -20,7 +20,7 @@ package, so CAN appears once: on the moving carriage.
 > **Have a printer already? [Add Your Printer Config](docs/bring-your-own-config.md)** —
 > step-by-step guide to converting a copy of your existing printer config,
 > what files to copy, what the converter comments out, and what you need to fill
-> in yourself. Start with the [conversion branch](docs/getting-started.md#choose-your-path),
+> in yourself. Start with the [conversion branch](docs/getting-started.md),
 > back up the originals to a folder outside the repo, keep your plugins, and let
 > `configure.py` build all eight hotend files.
 >
@@ -184,7 +184,7 @@ the same twelve steps as [Start here](docs/getting-started.md), which writes eac
 with what to type and what to expect.
 
 If you already have a working Klipper printer, do the
-[conversion branch](docs/getting-started.md#choose-your-path) before step 5.
+[conversion branch](docs/getting-started.md) before step 5.
 The converter writes a separate converted copy; it never rewrites the running
 config. It comments out the stock toolhead, extruder, probe, fans and clashing
 macros in the copy, keeps plugin sections, and points to the new YUDX toolhead
@@ -210,7 +210,7 @@ Before step 1, three things:
 | 5 | Upload the `toolchanger` folder to the printer | [below](#install) |
 | 6 | Add the include line to your own `printer.cfg` | [below](#install) |
 | 7 | Fill the blanks, or let `configure.py` fill them | [Pick your build](docs/start.md), [your own config](docs/bring-your-own-config.md) |
-| 8 | Measure the dock row and save it | [step 8](docs/getting-started.md#8-find-where-the-docks-are) |
+| 8 | Measure the dock row and save it | [step 8](getting-started-step-08-find-where-the-docks-are.md) |
 | 9 | Check the values that differ between machines | [Per-printer verification](docs/verify.md) |
 | 10 | First tool change, cold | [First tool change](docs/first-change.md) |
 | 11 | Heating measurement with a clamp meter | [Validation runbook](docs/validation.md) |
@@ -252,7 +252,7 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
 - **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then do steps 9-12.
 - **Existing working printer** → back up the originals to a folder you choose
   outside the repo, then run the
-  [conversion branch](docs/getting-started.md#choose-your-path): copy the config
+  [conversion branch](docs/getting-started.md): copy the config
   and every included `.cfg` file to `Printer Config Converter/my_printer/`, run
   `inspect_config.py`, `convert_config.py --out ~/yudx-converted`, and
   `configure.py --from-config`. Review `CONVERSION_REPORT.txt`; remove `# ` from

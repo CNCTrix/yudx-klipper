@@ -311,6 +311,33 @@ now records R169-R203. No settings fault is open and no tag moved. R190-R203 cha
 - `docs/offset-calibration.md`, `docs/hardware.md`, `docs/glossary.md`, `docs/getting-started.md`,
   `docs/references.md` updated. No settings changed, no tag moved, no zip rebuilt.
 
+## R205 — Split Start here into per-step pages (this session)
+
+- `docs/getting-started.md`: rebuilt as an index page — twelve-step table with links to
+  individual step pages, "Choose your path", "Back up first", "New build, or a printer you
+  already have" and "Host and firmware" sections retained. Added "Next:" link to Step 1.
+- Created 12 per-step pages:
+  - `docs/getting-started-step-01-build-and-fit.md`
+  - `docs/getting-started-step-02-wire-the-boards.md`
+  - `docs/getting-started-step-03-flash-the-boards.md`
+  - `docs/getting-started-step-04-download-the-release-zip.md`
+  - `docs/getting-started-step-05-upload-the-toolchanger-folder.md`
+  - `docs/getting-started-step-06-add-the-include-line.md`
+  - `docs/getting-started-step-07-fill-the-blanks.md`
+  - `docs/getting-started-step-08-find-where-the-docks-are.md`
+  - `docs/getting-started-step-09-check-the-values.md`
+  - `docs/getting-started-step-10-first-tool-change.md`
+  - `docs/getting-started-step-11-heating-measurement.md`
+  - `docs/getting-started-step-12-report-what-happened.md`
+- Each step page ends with "Continue to next step:" linking to the following step; Step 12
+  links to optional next steps (Integrations, Virtual Testing).
+- Updated all cross-links from `docs/upstream.md`, `docs/start.md`, `README.md`,
+  `Printer Config Converter/README.md`, and `configure.py` that pointed to section anchors
+  in the old single-page `getting-started.md` (e.g. `#1-build-and-fit-the-changer`,
+  `#choose-your-path`, `#8-find-where-the-docks-are`) to point to the new per-step pages
+  or the index page.
+- No settings changed, no tag moved, no zip rebuilt.
+
 ## Exact next step
 
 CI is green on `main`: run `49636442317` on `ac9d46e` (R203, includes R202). `CHANGELOG.md`

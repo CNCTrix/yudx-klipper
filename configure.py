@@ -1670,7 +1670,7 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("  4. Measure and save the row: SET_DOCK_ROW X=.. Y=.. PITCH=..")
     add("     (add Z=.. for frame-mounted docks; skip it for flying_gantry)")
     add("     (Start here step 8: https://github.com/CNCTrix/yudx-klipper/blob/main/"
-        "docs/getting-started.md#8-find-where-the-docks-are)")
+        "docs/getting-started-step-08-find-where-the-docks-are.md)")
     add("      - the numbers come off your machine, not this file)")
     add("  5. TEST_DOCK TOOL=0 DRY=1, then CHANGE_TOOL TOOL=1 with cold hotends")
     add("     (Start here step 10).")
