@@ -227,12 +227,16 @@ test with parts on hand.
   per board at 24 V; power budget table updated with per-board currents (~4.6–5.0 A with
   fans and LEDs); new sections: 4-channel automotive fuse block, bus bar wiring (V+/V-),
   ground jumper for retrofits, enhanced USB hub for four Micro 4 boards, and a prominent
-  USB-only flashing guide (no CAN for Micro 4 boards).
-- `wiring/README.md`: added 4-channel fuse block, bus bar wiring, ground jumper, and USB
-  hub subsections under Power and fusing.
+  USB-only flashing guide (no CAN for Micro 4 boards); added cross-reference to PSU
+  sizing section.
+- `wiring/README.md`: added 4-channel fuse block, bus bar wiring, ground jumper, USB hub,
+  and new **PSU sizing: retrofit vs new build** section (nameplate vs scheduler-limited
+  draw, spare-capacity checks for existing printers, 800 W–1000 W recommendation for new
+  builds).
 - `docs/interfaces.md`: fuse sizing note updated to 7.5 A or 10 A for Micro 4 boards.
 - `docs/verify.md`: heater budget note updated to reference per-board branch fuse.
-- `docs/getting-started.md`: step 2 and step 11 updated for Micro 4 fuse sizing.
+- `docs/getting-started.md`: step 2 and step 11 updated for Micro 4 fuse sizing and PSU
+  sizing cross-reference.
 - `README.md`: comparison tables updated to 7.5 A or 10 A fuses for Micro 4 boards.
 - Hydra README verified USB-only, no CAN references — no changes needed.
 

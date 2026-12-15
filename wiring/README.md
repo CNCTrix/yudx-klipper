@@ -269,6 +269,87 @@ USB 2.0 sets 5 m as the limit for one cable. Four 1 m cables plus one short
 cable to the host stay far inside it. Klipper talks to all four at once, and
 their traffic is small.
 
+## PSU sizing: retrofit vs new build
+
+The YUDX tool-changer has two power faces: its **nameplate total** (all eight
+48 W heaters on at once) and its **scheduler-limited concurrent draw** (the
+`_TCH_HEAT_TICK` scheduler in `toolchanger/02_setup.cfg` allows at most two
+heaters ramping at once, about 96 W). Size your PSU for the nameplate total if
+you might ever run all eight heaters together; size for the concurrent draw if
+you trust the scheduler and want a smaller supply.
+
+### Scenario 1: Existing printer (retrofit YUDX onto current machine)
+
+Your printer already has a PSU for its bed, motors, and frame fans. The YUDX
+adds its own heater power on top. Measure your existing PSU's spare capacity
+before deciding.
+
+| YUDX add-on load | Power | Current at 24 V |
+|---|---|---|
+| 8 hotend heaters, 48 W each (nameplate, all on) | 384 W | 16.0 A |
+| 8 dock axial fans (~0.08 A each) | ~15 W | ~0.6 A |
+| 2–8 SK6812 RGBW LEDs (from board 5 V ports) | ~1–3 W | ~0.04–0.1 A |
+| 4 Micro 4 board logic | ~6 W | ~0.25 A |
+| Tool-Lite CAN board | ~19–36 W | ~0.8–1.5 A |
+| **YUDX nameplate total** | **~427–445 W** | **~17.8–18.5 A** |
+| **YUDX scheduler-limited concurrent** | **~96–120 W** | **~4–5 A** |
+
+**What this means:**
+
+- **If your existing PSU has spare 24 V capacity** of at least ~20 A, you can
+  feed the YUDX boards from it via their own fused branches. Add a second 24 V
+  supply only if your existing PSU is already at or near its limit.
+- **If your existing PSU is at capacity**, add a dedicated 24 V supply for the
+  YUDX heater boards. Bond the negatives at a single star point (see Grounding
+  above) — never parallel the positive outputs.
+- **Schedule-aware sizing:** because the scheduler ramps at most two heaters at
+  once, the *actual* concurrent draw during printing is ~96–120 W (4–5 A).
+  However, size for the nameplate (~445 W, ~18.5 A) so you are not limited if
+  you later disable the scheduler or run a manual `STAGGER_HEAT` with all tools
+  on.
+
+### Scenario 2: New printer build (complete system with YUDX)
+
+Size the PSU for the whole machine: YUDX heaters + bed + motors + fans +
+electronics + Tool-Lite. Typical 24 V CoreXY printer:
+
+| Load | Power | Current at 24 V |
+|---|---|---|
+| YUDX 8 hotend heaters (nameplate) | 384 W | 16.0 A |
+| Bed heater (24 V, 200–300 W typical) | 200–300 W | 8.3–12.5 A |
+| Motors, frame fans, electronics | ~50–100 W | ~2–4 A |
+| Tool-Lite CAN board | ~19–36 W | ~0.8–1.5 A |
+| **Complete system total** | **~650–820 W** | **~27–34 A** |
+
+**Recommended PSU: 800 W–1000 W at 24 V (33–42 A).**
+
+This gives ~20–25% headroom above the nameplate total. If your bed heater is
+larger (e.g., 400 W), move up to 1000 W–1200 W.
+
+### How to choose
+
+| Your situation | Recommended PSU |
+|---|---|
+| Retrofit, existing PSU has spare 24 V capacity | Use existing PSU; add YUDX boards on fused branches |
+| Retrofit, existing PSU is at capacity | Add dedicated 24 V supply for YUDX boards; bond negatives |
+| New build, standard bed (200–300 W) | 800 W–1000 W, 24 V |
+| New build, large bed (400 W+) | 1000 W–1200 W, 24 V |
+| New build, you will run all 8 heaters simultaneously | Size at the top of the range; do not rely on the scheduler alone |
+
+### Important rules
+
+- **Never parallel the positive outputs of two supplies.** Bond negatives at
+  one point only.
+- **Every 24 V branch is fused** — one 25 A main before the busbar, one 7.5 A
+  or 10 A per Micro 4 board after it.
+- **Measure before you trust.** After the first power-on, run
+  `_TCH_POWER_STATUS` with all used tools at target temperature and confirm the
+  measured total matches your PSU sizing assumptions. The scheduler estimates
+  draw from PWM duty cycle; a clamp meter on the live feed gives the real number.
+- **The scheduler is a helper, not a fuse.** It limits concurrent ramps to stay
+  under `variable_max_watts` (default 100 W), but it does not replace physical
+  fusing. Size fuses and PSU for the nameplate, not the scheduler.
+
 ## Grounding and termination
 
 ### Grounding — pick one reference

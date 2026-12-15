@@ -60,8 +60,15 @@ draw 4.0 A — too close to a 5 A limit once fans and LEDs are added. Size each
 board's branch fuse at **7.5 A or 10 A**. `_TCH_HEAT_TICK` ramps at most two
 heaters at once (about 96 W), so the peak never happens in normal use. All eight
 at once would be 16 A: a settings change in `_TCH_HEAT_STATE` (`max_watts`,
-`hard_watts`, `max_ramping`) for its own revision. A 500 W PSU is comfortable,
-but 445 W is 89 % of it: use **600 W (25 A)**.
+`hard_watts`, `max_ramping`) for its own revision.
+
+For choosing a PSU — whether adding YUDX to an existing printer or sizing a new
+build — see [PSU sizing: retrofit vs new build](../../wiring/README.md#psu-sizing-retrofit-vs-new-build).
+It covers nameplate vs scheduler-limited concurrent draw, retrofit spare-capacity
+checks, and recommended PSU wattage for new builds.
+
+A 500 W PSU is comfortable for YUDX alone, but 445 W is 89 % of it: for a new
+build with bed heater, motors and electronics, use **800 W–1000 W (25 A)**.
 
 ## Fusing and cable
 
