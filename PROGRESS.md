@@ -245,8 +245,8 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Sibling repository review — 2026-12-15
 
-- **corexy-klipper-config-gen** (public, GPL-3.0): already incorporated as a
-  single-toolhead donor generator. `docs/references.md` lists it; `inspect_config.py` reads
+- **corexy-klipper-config-gen** (public, GPL-3.0): single-toolhead donor generator.
+  `docs/references.md` lists it.
   its bundle `manifest.json`; `configure.py --from-config` accepts it. A fresh flying-gantry
   300 mm bundle (local code at `8699f0f`; remote `8dcfaca` differs only in `docs/HARDWARE.md`
   and `tools/source_status.json`) reports `Verdict: ready`; convert exits 0 and disables 6
@@ -280,101 +280,26 @@ cross-repo links (`corexy-klipper-config-gen`).
 3. Sibling repos: keep corexy-klipper-config-gen as the single-toolhead donor generator; do
    not use klipper-machine-catalog for generation until it has verified records.
 
-## R204 — Axiscope removed; Omron + sexball calibration workflow (this session)
+## Revision record (R154–R211)
 
-- `docs/offset-calibration.md`: rewritten as an ordered 4-step sequence: (1) machine
-  reference with Omron and no hotend loaded (XYZ zero, QGL/Z_TILT, BED_MESH), (2) probe
-  z_offset measured once with T0 loaded (Omron-to-nozzle distance), (3) sexball offsets for
-  T1–T7 relative to T0, (4) SAVE_CONFIG. Removed Method 1 (Axiscope) entirely. Corrected
-  Method 2 (Omron): the switch button touches the bed directly, not the nozzle; Z homing
-  cannot be done with a hotend loaded because the nozzle extends below the Omron button.
-- `docs/hardware.md`: Z probe section rewritten — Omron mounted on bottom of toolhead, button
-  faces bed, triggers at same height regardless of nozzle; homing/leveling/mesh done with no
-  hotend loaded.
-- `docs/glossary.md`: Omron D2F-01 entry corrected — button touches bed directly, no hotend
-  needed for Z homing.
-- `docs/getting-started.md`: step 8 reference updated — removed "Axiscope camera," from the
-  list of calibration methods.
-- `docs/references.md`: removed Axiscope entry from calibration tools and probes section.
-- `CHANGELOG-archive.md`: left untouched (historical record of past releases).
-- `docs/offset-calibration.md`, `docs/hardware.md`, `docs/glossary.md`, `docs/getting-started.md`,
-  `docs/references.md` updated. No settings changed, no tag moved, no zip rebuilt.
+All revisions R154–R211 are recorded in `CHANGELOG.md` with commit hashes,
+files changed, and test counts. Key changes since R168 (`v0.1.8-test`):
 
-## R205 — Split Start here into per-step pages (this session)
+- R204: Omron + sexball calibration workflow (corrected Omron description,
+  removed Axiscope method)
+- R205: Split Start here into 12 per-step pages with "Continue to next step" links
+- R206: Removed klipper-machine-catalog snapshot (17 unverified records)
+- R207: Removed `machines/printers.json` profile catalogue (40 families / 73 presets)
+- R208: Removed `docs/printers.md` and all `corexy-klipper-config-gen` links
+- R209: Removed premade printer config references from Start here
+- R210: Issue explanations (#4 HelixScreen, #6 KAMP, #7 hardware validation),
+  KAMP + Omron docs; cut tag `v0.1.9-test`
+- R211: Fix stale `v0.1.8-test` → `v0.1.9-test` references across docs
 
-- `docs/getting-started.md`: rebuilt as an index page — twelve-step table with links to
-  individual step pages, "Choose your path", "Back up first", "New build, or a printer you
-  already have" and "Host and firmware" sections retained. Added "Next:" link to Step 1.
-- Created 12 per-step pages:
-  - `docs/getting-started-step-01-build-and-fit.md`
-  - `docs/getting-started-step-02-wire-the-boards.md`
-  - `docs/getting-started-step-03-flash-the-boards.md`
-  - `docs/getting-started-step-04-download-the-release-zip.md`
-  - `docs/getting-started-step-05-upload-the-toolchanger-folder.md`
-  - `docs/getting-started-step-06-add-the-include-line.md`
-  - `docs/getting-started-step-07-fill-the-blanks.md`
-  - `docs/getting-started-step-08-find-where-the-docks-are.md`
-  - `docs/getting-started-step-09-check-the-values.md`
-  - `docs/getting-started-step-10-first-tool-change.md`
-  - `docs/getting-started-step-11-heating-measurement.md`
-  - `docs/getting-started-step-12-report-what-happened.md`
-- Each step page ends with "Continue to next step:" linking to the following step; Step 12
-  links to optional next steps (Integrations, Virtual Testing).
-- Updated all cross-links from `docs/upstream.md`, `docs/start.md`, `README.md`,
-  `Printer Config Converter/README.md`, and `configure.py` that pointed to section anchors
-  in the old single-page `getting-started.md` (e.g. `#1-build-and-fit-the-changer`,
-  `#choose-your-path`, `#8-find-where-the-docks-are`) to point to the new per-step pages
-  or the index page.
-- No settings changed, no tag moved, no zip rebuilt.
+No settings changed since `v0.1.9-test`. No tag moved since `v0.1.9-test`.
+No zip rebuilt since `v0.1.9-test`.
 
-## R206 — Remove klipper-machine-catalog snapshot (this session)
 
-- Deleted `machines/catalog-snapshot/` (17 files: 11 unverified CoreXY records, schema,
-  LICENSE, PIN.json, README.md) — a copy from the sibling klipper-machine-catalog project
-  that configure.py never read and that was never used to generate configs or fill pins.
-- Deleted `Virtual Testing/tests/test_catalog.py` — only tested the removed snapshot.
-- Updated `docs/printers.md` — removed "Reference catalogue (read-only snapshot)" section.
-- Updated `docs/files.md` — removed catalog-snapshot reference.
-- Updated `docs/references.md` — removed klipper-machine-catalog entry.
-- Updated `PROGRESS.md` — removed catalog-snapshot references from R198 and R205 entries.
-- No settings changed, no tag moved, no zip rebuilt.
-
-## R207 — Remove machines/printers.json profile catalogue (this session)
-
-- Deleted `machines/printers.json` (~52 KB, 40 families / 73 shape presets) — the
-  bundled open-printer shape preset catalogue. `configure.py` no longer loads
-  profiles; `--profile`, `--list-profiles`, `print_profiles()`, `apply_profile()`
-  and `profile_label()` are removed from `configure.py`. Users set shape with
-  `--kinematics`, `--xy-drive`, `--size`, `--dock-style`, `--dock-mount` or
-  `--from-config` instead.
-- Removed all profile test methods from `Virtual Testing/tests/test_docs.py`
-  (`TheOpenPrinterCatalogue` class) and `Virtual Testing/tests/test_scripts.py`
-  (`test_there_is_no_prebuilt_printer_menu`, `test_profiles_fill_open_printer_shapes`,
-  `test_a_profile_is_a_default_and_explicit_flags_win`,
-  `test_closed_source_profile_records_the_klipper_route`,
-  `test_an_unknown_profile_is_refused`).
-- Rewrote `docs/printers.md` ending — replaced "Use a preset" and "Add another
-  printer family" sections with "Pick your build" using generic flags.
-- Updated `README.md`, `docs/start.md`, `docs/bring-your-own-config.md`,
-  `docs/getting-started-step-07-fill-the-blanks.md`, `docs/files.md`,
-  `docs/references.md`, `docs/upstream.md` — removed `--profile` and
-  `--list-profiles` flag references and `machines/printers.json` citations.
-- No settings changed, no tag moved, no zip rebuilt.
-
-## R210 — Issue explanations and KAMP/HelixScreen docs (this session)
-
-- `integrations/README.md`: KAMP section now explains why the Omron D2F-01 works
-  as the probe (touches bed directly at fixed height regardless of nozzle) and
-  how KAMP gets a consistent bed reference.
-- `docs/printing.md`: HelixScreen per-tool filament section expanded with exact
-  SET_TOOL_SPOOL/SET_ACTIVE_SPOOL workflow, Moonraker [spoolman] config
-  example, and why klipper-toolchanger must NOT be installed.
-- `Virtual Testing/KNOWN_LIMITS_ISSUES.md`: issues #4 (HelixScreen), #6 (KAMP +
-  filament sensors), #7 (hardware validation) rewritten with "why it's an
-  issue", "the solution", and specific "what to report" sections; Omron probe
-  homing constraint (no hotend loaded) added to issue #7.
-- Tag `v0.1.9-test` cut on commit `ea494c0` with zip `yudx-klipper-0.1.9-test.zip`
-  attached to the release. `v0.1.0-test` through `v0.1.8-test` remain frozen.
 
 ## Exact next step
 
