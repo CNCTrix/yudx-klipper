@@ -136,7 +136,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   223 pass; R194 221 pass; R193 220 pass; R192 219 pass; R191 216 pass; R190 207 pass. Earlier
   local results are in the revision entries. REA setup updated `%USERPROFILE%\.agents\mcp.json`;
   the Freebuff session still listed only `context7`.
-- All tags v0.1.0-test through v0.1.8-test remain frozen with their own zips; no tag moved and no
+- All tags v0.1.0-test through v0.1.9-test remain frozen with their own zips; no tag moved and no
   zip rebuilt.
 
 ## Known limits / bugs
@@ -145,7 +145,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   timing tests. CI covers the unit suite, both wiring extremes, dictionaries, `prepare.py`, the
   shape matrix, the named-folder install, the chain on a stock config, the Micro 4 set and the
   smoke test - nothing about heat, motion, CAN or fuses. KAMP is opt-in and untested.
-- No board, pin, heater, motion or bed setting changed between `v0.1.8-test` and `main`.
+- No board, pin, heater, motion or bed setting changed between `v0.1.9-test` and `main`.
   Python changes since that tag are the build-sheet power block in `configure.py` (own, Micro 4
   and Hydra variants plus worldwide mains guidance), message changes for the R188 conversion
   flow, R189's stock `[heater_fan]` / `[heater_fan hotend_fan]` handling in `convert_config.py`

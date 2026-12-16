@@ -35,7 +35,7 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
 - Update `PROGRESS.md` in place with any new verified facts, decisions, bugs,
   or next steps. Keep it under 300 lines (user direction, 2026-12-13; it was
   200).
-- The released build tags (`v0.1.8-test`; `v0.1.7-test`, `v0.1.6-test`,
+- The released build tags (`v0.1.9-test`; `v0.1.8-test`, `v0.1.7-test`, `v0.1.6-test`,
   `v0.1.5-test`, `v0.1.4-test`, `v0.1.3-test`, `v0.1.2-test`, `v0.1.1-test` and
   `v0.1.0-test` before it) are
   frozen while the pre-release group is testing:

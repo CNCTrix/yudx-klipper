@@ -64,7 +64,7 @@ python configure.py --out ~/yudx-build --heater-board own \
   --own-boards mcu/own-example.json --toolhead-board none
 ```
 
-For an open-source printer kit or design, add one profile flag to set the motion, XY
+For an open-source printer kit or design, add shape flags to set the motion, XY
 drive, dock style, travel and sheet label:
 
 ```bash
