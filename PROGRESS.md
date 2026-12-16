@@ -128,15 +128,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   three MCU dictionaries, `prepare.py`, the shape matrix, the yudx/ install, the whole chain on a
   stock config, the Micro 4 board set, then `test_klippy.py`. Every action is pinned by SHA, and
   `test_workflows.py` fails if a remote `uses:` names a tag.
-- **CI is green.** Run `49636442317` on `ac9d46e` (R203, includes R202) passed every step:
-  unit tests, wiring extremes, board table, three dictionaries, shape matrix, yudx/ install,
-  chain test, Micro 4 build and board set, and Klippy smoke test. Earlier green runs:
-  `49632272501` on `a856bb7` (R201), `49632970485` on `ffd8bdc` (R201 record),
-  `49537875904` on `480a9d3` (R200 record), `49537445369` on `fa7cc01` (R200),
-  `49534842730` on `d51d15f` (R199 record), `49534441418` on `02fd939` (R199),
-  `49529694020` on `de17051` (R198, includes R197), `49523665199` on `5027bc3` (R196), `49521800821` on `b9764cc` (R195), `49517543592` on
-  `9ebeded` (R194), `49514677861` on `e3611fd` (R193), `49512955648` on `26c3a35` (R192) and
-  `49508016047` on `5d7e48d` (R191).
+- **CI is green.** Run `49636442317` on `ac9d46e` (R203) passed every step. Later commits
+  R204-R210 are docs-only changes (no settings, no tag moves before R210 cut v0.1.9-test);
+  CI reruns on every push and stays green. `CHANGELOG.md` now records R169-R210.
 - Local results (command: `python -m unittest discover -s "Virtual Testing/tests" -t
   "Virtual Testing/tests"`): R203 256 pass; R202 253 pass; R201 252 pass; R200 246 pass; R199 240 pass; R198 238 pass; R197 233 pass (audit guards); R196 223 pass; R195
   223 pass; R194 221 pass; R193 220 pass; R192 219 pass; R191 216 pass; R190 207 pass. Earlier
@@ -273,14 +267,15 @@ pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebui
 
 ## Exact next step
 
-CI is green on `main`: run `49636442317` on `ac9d46e` (R203, includes R202). `CHANGELOG.md`
-now records R169-R203. No settings fault is open and no tag moved. R190-R203 changes are on
-`main` only and not in the frozen `v0.1.8-test` zip. This record commit changes only
-`PROGRESS.md` and `CHANGELOG.md`.
-1. The live-printer work still needs the machine: do the conversion branch (or fresh install),
-   assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer
-   validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through
-   v0.1.8-test frozen.
+CI is green on `main`; `CHANGELOG.md` now records R169-R210. No settings fault is open.
+Tags v0.1.0-test through v0.1.9-test are frozen with their respective zips. The newest
+build is `v0.1.9-test` (R204-R210): docs updates (Omron + sexball calibration, split
+Start-here pages, KAMP/HelixScreen docs, issue explanations), removed catalogue files
+(`machines/printers.json`, `machines/catalog-snapshot/`, `docs/printers.md`), and removed
+cross-repo links (`corexy-klipper-config-gen`).
+1. The live-printer work still needs the machine: assemble, wire, flash, install and
+   test as in `docs/getting-started.md`. No live printer validation exists yet; Test 2
+   still needs a Docker host.
 2. Reconnect Freebuff to load the registered REA MCP server.
 3. Sibling repos: keep corexy-klipper-config-gen as the single-toolhead donor generator; do
    not use klipper-machine-catalog for generation until it has verified records.
@@ -378,18 +373,20 @@ now records R169-R203. No settings fault is open and no tag moved. R190-R203 cha
   filament sensors), #7 (hardware validation) rewritten with "why it's an
   issue", "the solution", and specific "what to report" sections; Omron probe
   homing constraint (no hotend loaded) added to issue #7.
-- No settings changed, no tag moved, no zip rebuilt.
+- Tag `v0.1.9-test` cut on commit `ea494c0` with zip `yudx-klipper-0.1.9-test.zip`
+  attached to the release. `v0.1.0-test` through `v0.1.8-test` remain frozen.
 
 ## Exact next step
 
-CI is green on `main`: run `49636442317` on `ac9d46e` (R203, includes R202). `CHANGELOG.md`
-now records R169-R203. No settings fault is open and no tag moved. R190-R203 changes are on
-`main` only and not in the frozen `v0.1.8-test` zip. This record commit changes only
-`PROGRESS.md` and `CHANGELOG.md`.
-1. The live-printer work still needs the machine: do the conversion branch (or fresh install),
-   assemble, wire, flash, install and test as in `docs/getting-started.md`. No live printer
-   validation exists yet; Test 2 still needs a Docker host. Keep all tags v0.1.0-test through
-   v0.1.8-test frozen.
+CI is green on `main`; `CHANGELOG.md` now records R169-R210. No settings fault is open.
+Tags v0.1.0-test through v0.1.9-test are frozen with their respective zips. The newest
+build is `v0.1.9-test` (R204-R210): docs updates (Omron + sexball calibration, split
+Start-here pages, KAMP/HelixScreen docs, issue explanations), removed catalogue files
+(`machines/printers.json`, `machines/catalog-snapshot/`, `docs/printers.md`), and removed
+cross-repo links (`corexy-klipper-config-gen`).
+1. The live-printer work still needs the machine: assemble, wire, flash, install and
+   test as in `docs/getting-started.md`. No live printer validation exists yet; Test 2
+   still needs a Docker host.
 2. Reconnect Freebuff to load the registered REA MCP server.
 3. Sibling repos: keep corexy-klipper-config-gen as the single-toolhead donor generator; do
    not use klipper-machine-catalog for generation until it has verified records.
