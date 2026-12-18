@@ -44,6 +44,7 @@ R182 onward; every entry names its commit(s).
 | R216 | 2026-12-18 | `this entry` | Record sibling repository fixes in PROGRESS: yudx-config-gen notes present, retired layout/bridge/testers links fixed and GitHub repo re-created; CNCTrix-profile README wording fixed; 234 tests |
 | R217 | 2026-12-18 | `this entry` | Add the ownership and outside-repositories rule to AGENTS.md; 234 tests |
 | R218 | 2026-12-18 | `this entry` | Cut the honest `v0.1.10-test` reboot build: update build references in README, Start here step 4, invite, AGENTS and PROGRESS; normalize CHANGELOG line endings; settings unchanged from `v0.1.9-test`; 234 tests |
+| R219 | 2026-12-18 | `this entry` | Record the green CI run `50249315329` for the `v0.1.10-test` commit `a479aed`; 234 tests |
 | R202 | 2026-12-15 | `7db18c2` | Name the three open issues directly in README and docs (#4, #6 and #7) and note #5 is closed; add a docs guard; 253 tests |
 | R201 | 2026-12-15 | `a856bb7`, this entry | Write toolchanger variables (fan thresholds/poll, park X/Y/Z, ramp band) from configure.py flags, --set or optional profile presets; unset values keep shipped defaults; 252 tests |
 | R200 | 2026-12-15 | `fa7cc01`, this entry | Name the hard-coded hotend-fan thresholds/poll, park position and heat ramp band as toolchanger variables; validate CLEAR_TOOL_SPOOL and SET_TOOL_LED tool numbers; document every toolchanger setting in the glossary; 246 tests |
@@ -1839,3 +1840,10 @@ What is new in the build:
   `v0.1.10-test`.
 
 Tags `v0.1.0-test` through `v0.1.9-test` stay frozen with their zips.
+
+## R219 — Record green CI for `v0.1.10-test` (`CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-18)
+
+CI run `50249315329` on `a479aed` (R218) passed every step. The tag
+`v0.1.10-test` stays on `a479aed` with its zip `yudx-klipper-0.1.10-test.zip`
+(505078 bytes, sha256 `a9a13e20e57fee71f1d5483de3007ac62dba39573308d7f2f2dec96a4c5a402e`).
+Docs only; settings unchanged from `v0.1.9-test`.

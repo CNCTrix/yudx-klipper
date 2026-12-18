@@ -77,8 +77,9 @@ repositories' `AGENTS.md`.
   R214, which is why the red CI was not caught.
 - All tags v0.1.0-test through v0.1.10-test remain frozen with their own zips; no tag moved and no
   zip rebuilt.
-- Review before `v0.1.10-test` (2026-12-18): local suite 234 pass; CI run `50244060694` on
-  `744faa7` (R217) green; the only functional code change since `v0.1.9-test` is the
+- Build review and release (2026-12-18): local suite 234 pass; CI run `50244060694` on
+  `744faa7` (R217) green and run `50249315329` on `a479aed` (R218, the `v0.1.10-test` commit)
+  green; the only functional code change since `v0.1.9-test` is the
   `configure.py` wizard indentation fix (R214); no config or macro changed. Fixed during
   release prep: 88 `\r\r\n` line endings in `CHANGELOG.md` and the README banner wording
   "`v0.1.7-test` and older" (now `v0.1.9-test` and older).
