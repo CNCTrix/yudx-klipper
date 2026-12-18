@@ -125,11 +125,14 @@ none is a package fault.
   CoreXY base configs only, not printer families or a toolchanger. Keep it as the donor generator.
 - **klipper-machine-catalog** (public, GPL-3.0): compatible in licence and intent but not ready to
   consume (records unverified). Do not use it for generation until it has verified records.
-- **yudx-config-gen** (private sibling, Klipper integration notes): follow-up note for that repo —
-  add notes for `[pause_resume]`, `[virtual_sdcard]`, `[display_status]`, `[respond]`, and do not add
-  `mainsail.cfg` beside them. Not edited from this workspace.
-- **CNCTrix-profile** README still says "Hydra and a generic toolhead board. CAN or USB"; that
-  wording is stale (follow-up outside this repo).
+- **yudx-config-gen** (sibling, Klipper integration notes): the generator already writes
+  `[pause_resume]`, `[virtual_sdcard]`, `[display_status]` and `[respond]` with the changer, and
+  `HOST_SETUP.md` says not to add `mainsail.cfg` beside them. On 2026-12-18 its GitHub repository
+  was missing; it was re-created and pushed, and the retired `tool-lite-x9` layout, the `bridge`
+  CAN source and every `docs/testers.md` link were removed to match this package.
+- **CNCTrix-profile** README: fixed on 2026-12-18 to name one Pulsar3D Hydra or four Mellow Fly
+  Micro 4 heater boards on USB, and a Mellow Fly Tool-Lite CAN board or direct wiring on the
+  carriage. Both sibling fixes are pushed to `origin`.
 
 ## Exact next step
 
@@ -139,9 +142,8 @@ settings fault is open. Tags v0.1.0-test through v0.1.9-test are frozen with the
 1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
 2. Reconnect Freebuff to load the registered REA MCP server.
-3. Follow-ups in sibling repos only when directed: yudx-config-gen Klipper notes
-   (`[pause_resume]`, `[virtual_sdcard]`, `[display_status]`, `[respond]`, and do not add
-   `mainsail.cfg` beside them); CNCTrix-profile README wording.
+3. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
+   links fixed, repository re-created on GitHub) and CNCTrix-profile README wording.
 
 ## Revision record (R154–R214)
 
