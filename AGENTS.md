@@ -35,14 +35,14 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
 - Update `PROGRESS.md` in place with any new verified facts, decisions, bugs,
   or next steps. Keep it under 300 lines (user direction, 2026-12-13; it was
   200).
-- The released build tags (`v0.1.9-test`; `v0.1.8-test`, `v0.1.7-test`, `v0.1.6-test`,
-  `v0.1.5-test`, `v0.1.4-test`, `v0.1.3-test`, `v0.1.2-test`, `v0.1.1-test` and
-  `v0.1.0-test` before it) are
+- The released build tags (`v0.1.10-test`; `v0.1.9-test`, `v0.1.8-test`, `v0.1.7-test`,
+  `v0.1.6-test`, `v0.1.5-test`, `v0.1.4-test`, `v0.1.3-test`, `v0.1.2-test`,
+  `v0.1.1-test` and `v0.1.0-test` before it) are
   frozen while the pre-release group is testing:
   it stays on one commit, so every report compares against the same download. Do
   not move it for a docs fix, and never replace the zip: two files behind one
   link are two builds nobody can tell apart. If a change truly cannot wait, cut
-  the next tag (`v0.1.9-test`) with its own release notes, say which build
+  the next tag (`v0.1.10-test`) with its own release notes, say which build
   testers are on, and leave the pinned ones in place. Keep the notes short.
 - The zip attached to the release is frozen with the tag: do not rebuild or
   re-upload it during the window. Documentation fixes go to the page on `main`.

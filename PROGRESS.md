@@ -75,8 +75,13 @@ repositories' `AGENTS.md`.
   "Virtual Testing/tests"`): 234 tests pass. One dead profile wizard test was removed. Earlier
   local results: R203 256 pass (visible in history); R204-R213 were not re-run locally before
   R214, which is why the red CI was not caught.
-- All tags v0.1.0-test through v0.1.9-test remain frozen with their own zips; no tag moved and no
+- All tags v0.1.0-test through v0.1.10-test remain frozen with their own zips; no tag moved and no
   zip rebuilt.
+- Review before `v0.1.10-test` (2026-12-18): local suite 234 pass; CI run `50244060694` on
+  `744faa7` (R217) green; the only functional code change since `v0.1.9-test` is the
+  `configure.py` wizard indentation fix (R214); no config or macro changed. Fixed during
+  release prep: 88 `\r\r\n` line endings in `CHANGELOG.md` and the README banner wording
+  "`v0.1.7-test` and older" (now `v0.1.9-test` and older).
 
 ## Known limits / bugs
 
@@ -84,9 +89,9 @@ repositories' `AGENTS.md`.
   timing tests. CI covers the unit suite, both wiring extremes, dictionaries, `prepare.py`, the
   shape matrix, the named-folder install, the chain on a stock config, the Micro 4 set and the
   smoke test - nothing about heat, motion, CAN or fuses. KAMP is opt-in and untested.
-- No board, pin, heater, motion or bed setting changed since `v0.1.9-test` (R210). R211-R214 are
-  docs, tests, PROGRESS, `.gitignore` and one wizard control-flow fix in `configure.py`; no
-  config or macro changed.
+- No board, pin, heater, motion or bed setting changed since `v0.1.9-test` (R210), including
+  the `v0.1.10-test` build. R211-R218 are docs, tests, PROGRESS, `AGENTS.md`, `.gitignore`
+  and the wizard control-flow fix in `configure.py`; no config or macro changed.
 - Issues: #5 closed as documented scope (2026-12-14); #4 needs a screen report; #6 and #7 wait for
   hardware reports. The four R162 settings faults shipped fixed in `v0.1.7-test`.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
@@ -115,6 +120,9 @@ repositories' `AGENTS.md`.
 - `v0.1.9-test` (R210) is frozen on `ea494c0`, zip `yudx-klipper-0.1.9-test.zip`: docs updates
   (Omron + sexball calibration, split Start here pages, KAMP/HelixScreen docs, issue
   explanations), removed catalogue files and cross-repo links. Same settings as `v0.1.8-test`.
+- `v0.1.10-test` (R218) is frozen on its R218 commit, zip `yudx-klipper-0.1.10-test.zip`: reboot
+  build with **the same settings as `v0.1.9-test`**. Includes the R214 wizard early-exit fix,
+  the trimmed and corrected docs and tests, the sibling records and the ownership rule.
   This is the newest build.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
@@ -144,8 +152,8 @@ none is a package fault.
 
 ## Exact next step
 
-CI is green on `main` (run `50216804423` on `3db2dc7`); `CHANGELOG.md` records R140-R215. No
-settings fault is open. Tags v0.1.0-test through v0.1.9-test are frozen with their respective zips.
+CI is green on `main` (run `50244060694` on `744faa7`); `CHANGELOG.md` records R140-R218. No
+settings fault is open. Tags v0.1.0-test through v0.1.10-test are frozen with their respective zips.
 
 1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
@@ -153,7 +161,7 @@ settings fault is open. Tags v0.1.0-test through v0.1.9-test are frozen with the
 3. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
    links fixed, repository re-created on GitHub) and CNCTrix-profile README wording.
 
-## Revision record (R154–R214)
+## Revision record (R154–R218)
 
 All revisions R154–R214 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
 counts. Key changes since R168 (`v0.1.8-test`):
@@ -171,6 +179,9 @@ counts. Key changes since R168 (`v0.1.8-test`):
   spool wording, build-sheet link, CHANGELOG entries R204-R214, PROGRESS under 300 lines,
   `.gitignore`); CI run `50216804423` green on `3db2dc7`
 - R215: Recorded the R214 green CI run in CHANGELOG and PROGRESS
+- R216: Recorded the sibling repository fixes (yudx-config-gen and CNCTrix-profile)
+- R217: Added the ownership and outside-repositories rule to `AGENTS.md`
+- R218: Cut the honest `v0.1.10-test` reboot build; settings unchanged from `v0.1.9-test`
 
-No settings changed since `v0.1.9-test`. No tag moved since `v0.1.9-test`. No zip rebuilt since
-`v0.1.9-test`.
+No settings changed since `v0.1.9-test`, including the `v0.1.10-test` build. No frozen tag or
+older zip was moved or rebuilt.

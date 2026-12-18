@@ -12,9 +12,9 @@ package, so CAN appears once: on the moving carriage.
 
 > **New here? [Start here](docs/getting-started.md)** — the twelve steps from a
 > built machine to a first tool change. The newest build is
-> [`v0.1.9-test`](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.9-test);
+> [`v0.1.10-test`](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.10-test);
 > install that zip rather than this branch, and nothing in it has run on a printer
-> yet. `v0.1.7-test` and older stay as they are, for anyone who already built from
+> yet. `v0.1.9-test` and older stay as they are, for anyone who already built from
 > them.
 >
 > **Have a printer already? [Add Your Printer Config](docs/bring-your-own-config.md)** —
@@ -196,7 +196,7 @@ Before step 1, three things:
 | 1 | Build and fit the changer: print it from the upstream files, or buy the all-inclusive kit | [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer), [kit](https://a.aliexpress.com/_mOCdVkR) |
 | 2 | Wire it with the power off: fuses, one ground, USB paths | [Wiring and power](wiring/README.md) |
 | 3 | Flash the boards and write down their IDs | [Host setup](docs/host-setup.md), [MCU options](mcu/README.md), [Firmware reminder](docs/interfaces.md#firmware-reminder) |
-| 4 | Download the release zip | [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.9-test) |
+| 4 | Download the release zip | [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.10-test) |
 | 5 | Upload the `toolchanger` folder to the printer | [below](#install) |
 | 6 | Add the include line to your own `printer.cfg` | [below](#install) |
 | 7 | Fill the blanks, or let `configure.py` fill them | [Pick your build](docs/start.md), [your own config](docs/bring-your-own-config.md) |
@@ -273,8 +273,8 @@ per-board settings.
 
 Steps 4 to 8 of the twelve, with the exact files and commands.
 
-1. **Get the files.** Download `yudx-klipper-0.1.9-test.zip` from the
-   [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.9-test).
+1. **Get the files.** Download `yudx-klipper-0.1.10-test.zip` from the
+   [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.10-test).
    To try the settings ahead of it, use
    `https://github.com/CNCTrix/yudx-klipper` (**Code → Download ZIP**; the GitHub
    app does not show that button) and read the banner at the top. The folder you
