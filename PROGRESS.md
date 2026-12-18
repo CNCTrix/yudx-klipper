@@ -59,13 +59,13 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   three MCU dictionaries, `prepare.py`, the shape matrix, the yudx/ install, the whole chain on a
   stock config, the Micro 4 board set, then `test_klippy.py`. Every action is pinned by SHA, and
   `test_workflows.py` fails if a remote `uses:` names a tag.
-- **CI is red on `main` since R204.** The last failing run is `49684758359` on `72a47ec` (R213):
-  the "Unit tests" step fails. The local suite at `72a47ec` had 235 tests, 9 failures, 3 errors.
-  R214 fixes the causes (wizard early exit, stale wizard answers, docs tests for the split Start
-  here, README step 8 link, spool wording, build-sheet link test). The run for R214 is pending.
+- **CI is green again.** Run `50216804423` on `3db2dc7` (R214) passed every step. CI had been
+  red since R204: the last failing run was `49684758359` on `72a47ec` (R213), failing at "Unit
+  tests". R214 fixes the causes (wizard early exit, stale wizard answers, docs tests for the split
+  Start here, README step 8 link, spool wording, build-sheet link test).
 - Local suite after R214 (command: `python -m unittest discover -s "Virtual Testing/tests" -t
   "Virtual Testing/tests"`): 234 tests pass. One dead profile wizard test was removed. Earlier
-  local results: R203 256 pass (visible in history); R204-R213 were never locally re-run before
+  local results: R203 256 pass (visible in history); R204-R213 were not re-run locally before
   R214, which is why the red CI was not caught.
 - All tags v0.1.0-test through v0.1.9-test remain frozen with their own zips; no tag moved and no
   zip rebuilt.
@@ -133,16 +133,15 @@ none is a package fault.
 
 ## Exact next step
 
-CI is red on `main`; R214 is ready to push and fixes it. No settings fault is open.
-Tags v0.1.0-test through v0.1.9-test are frozen with their respective zips.
+CI is green on `main` (run `50216804423` on `3db2dc7`); `CHANGELOG.md` records R140-R215. No
+settings fault is open. Tags v0.1.0-test through v0.1.9-test are frozen with their respective zips.
 
-1. Push R214, wait for the `Virtual config test` run, and record the green run here (R215).
-2. If the run fails, read the failing step and fix the cause before anything else.
-3. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
+1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
-4. Reconnect Freebuff to load the registered REA MCP server.
-5. Follow-ups in sibling repos only when directed: yudx-config-gen Klipper notes; CNCTrix-profile
-   README wording.
+2. Reconnect Freebuff to load the registered REA MCP server.
+3. Follow-ups in sibling repos only when directed: yudx-config-gen Klipper notes
+   (`[pause_resume]`, `[virtual_sdcard]`, `[display_status]`, `[respond]`, and do not add
+   `mainsail.cfg` beside them); CNCTrix-profile README wording.
 
 ## Revision record (R154–R214)
 
@@ -160,7 +159,8 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R212, R213: PROGRESS trim attempt and CHANGELOG table row
 - R214: Fixed red CI and stale records (wizard early exit, wizard tests, docs tests, README link,
   spool wording, build-sheet link, CHANGELOG entries R204-R214, PROGRESS under 300 lines,
-  `.gitignore`)
+  `.gitignore`); CI run `50216804423` green on `3db2dc7`
+- R215: Recorded the R214 green CI run in CHANGELOG and PROGRESS
 
 No settings changed since `v0.1.9-test`. No tag moved since `v0.1.9-test`. No zip rebuilt since
 `v0.1.9-test`.
