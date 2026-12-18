@@ -61,6 +61,13 @@ no other person may change it without the user's approval, including the owner o
 The same rule is in `AGENTS-TEMPLATE.md`, `AGENTS-WORKSPACE.md` and the sibling
 repositories' `AGENTS.md`.
 
+## Repository visibility (2026-12-18)
+
+At the user's request, `CNCTrix/yudx-klipper` and `CNCTrix/yudx-config-gen` were changed
+from public to private to protect the work from the upstream project owner. Both had 0
+forks at the time of the change. Public links now require a collaborator login; the
+released zips and tags are unchanged. Other CNCTrix repositories stay public for now.
+
 ## CI
 
 - `.github/workflows/virtual-test.yml` runs Test 1 on Ubuntu for push, PR and manual dispatch:
@@ -99,7 +106,8 @@ repositories' `AGENTS.md`.
   that would remove a motion section, and disables third-party macro packs such as Demon rather than
   merging them (R75).
 - `CHANGELOG.md` holds R140 onward (R1-R139 in `CHANGELOG-archive.md`); old entries keep old names.
-  All CNCTrix repositories are PUBLIC until this work is done, then go back to private.
+  `CNCTrix/yudx-klipper` and `CNCTrix/yudx-config-gen` are private since 2026-12-18; other
+  CNCTrix repositories remain public.
 - This PC has Python 3.15 and WSL2 Ubuntu 24.04 (`~/klipper`, `~/klippy-env`), so Test 1 runs here;
   no Docker, so Test 2 needs a host. Use `python` (`python3` is the Store stub). `gh` works.
 
