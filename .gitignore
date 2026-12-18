@@ -3,6 +3,8 @@
 Thumbs.db
 *.swp
 .vscode/
+.cloud-attachments/
+.freebuff/
 
 # Python bytecode (helper scripts and the unit tests)
 __pycache__/

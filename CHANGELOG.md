@@ -37,6 +37,9 @@ R182 onward; every entry names its commit(s).
 | R209 | 2026-12-15 | `8844599` | Remove premade/prebuilt printer config references from Start here — update `docs/getting-started.md` ("your own Klipper config" instead of premade catalogue); update `docs/bring-your-own-config.md` ("two ways in" instead of three; "your working printer" instead of "prebuilt printer"); update build sheet table language |
 | R210 | 2026-12-15 | `ea494c0` | Issue explanations and KAMP/HelixScreen docs — expand `integrations/README.md` KAMP section (Omron probe works as fixed bed reference); expand `docs/printing.md` HelixScreen per-tool filament section (exact `SET_TOOL_SPOOL`/`SET_ACTIVE_SPOOL` workflow, Moonraker `[spoolman]` config); rewrite `KNOWN_LIMITS_ISSUES.md` issues #4, #6, #7 with "why it's an issue", "the solution", "what to report"; cut tag `v0.1.9-test` with zip `yudx-klipper-0.1.9-test.zip` |
 | R211 | 2026-12-15 | `ef08cc5` | Fix stale references — update all `v0.1.8-test` to `v0.1.9-test` in AGENTS.md, `maintainers/invite.md`, `PROGRESS.md`, `README.md`, `docs/getting-started-step-04-download-the-release-zip.md`; add R204-R210 entries to CHANGELOG table; fix `docs/start.md` wording ("profile flag" → "shape flags"); no settings changed, no tag moved, no zip rebuilt |
+| R212 | 2026-12-16 | `22cb4c3` | Trim PROGRESS.md — remove old revision history; the file stayed at 317 lines (fixed in R214) |
+| R213 | 2026-12-16 | `72a47ec` | Add the R211 row to the CHANGELOG table |
+| R214 | 2026-12-16 | `this entry` | Fix red CI after the Start here split and profile removal — repair the wizard early return when the mainboard answer is blank, point the docs tests at the per-step pages, fix the README step 8 link, plain spool wording in `docs/printing.md`, add R204-R214 entries, trim PROGRESS.md under 300 lines, ignore `.cloud-attachments/` and `.freebuff/` |
 | R202 | 2026-12-15 | `7db18c2` | Name the three open issues directly in README and docs (#4, #6 and #7) and note #5 is closed; add a docs guard; 253 tests |
 | R201 | 2026-12-15 | `a856bb7`, this entry | Write toolchanger variables (fan thresholds/poll, park X/Y/Z, ramp band) from configure.py flags, --set or optional profile presets; unset values keep shipped defaults; 252 tests |
 | R200 | 2026-12-15 | `fa7cc01`, this entry | Name the hard-coded hotend-fan thresholds/poll, park position and heat ramp band as toolchanger variables; validate CLEAR_TOOL_SPOOL and SET_TOOL_LED tool numbers; document every toolchanger setting in the glossary; 246 tests |
@@ -1698,4 +1701,93 @@ template keeps `2 / 100 / 115`. `heat.test` now checks the Micro 4 all-pair
 start and keeps the Hydra wait on the Hydra copy. Tests guard the scheduler
 values, the generated wording, the build sheet and the docs. 256 tests pass.
 CI run `49636442317` is green on `ac9d46e`; frozen tags and zips are untouched.
-No physical validation.
+No physical validation.
+## R204 — Remove Axiscope; Omron + sexball calibration workflow (`docs/offset-calibration.md`, `docs/hardware.md`, `docs/glossary.md`, `docs/getting-started.md`, `docs/references.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+`docs/offset-calibration.md` is now an ordered four-step sequence: machine
+reference with the Omron probe and no hotend loaded; probe `z_offset` with T0;
+sexball offsets for T1-T7 against T0; `SAVE_CONFIG`. The Omron description now
+says its button touches the bed directly, not the nozzle, and that Z homing
+cannot be done with a hotend loaded. The Axiscope method and its entries are
+removed from `hardware.md`, `glossary.md` and `references.md`. Docs only; no
+settings, tag or zip changed.
+## R205 — Split Start here into per-step pages (`docs/getting-started.md`, `docs/getting-started-step-01`..`step-12`, `docs/start.md`, `docs/upstream.md`, `README.md`, `Printer Config Converter/README.md`, `configure.py`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+`docs/getting-started.md` is now an index page with a 12-step table. Each step
+lives in its own `docs/getting-started-step-NN-*.md` page and ends with a
+"Continue to next step" link. Cross-links in `upstream.md`, `start.md`,
+`README.md`, the converter README and the build-sheet URL follow the split.
+Docs and build-sheet URL only; no settings, tag or zip changed. The docs tests
+were not updated here; R214 repairs them.
+## R206 — Remove klipper-machine-catalog snapshot (`machines/catalog-snapshot/`, `Virtual Testing/tests/test_catalog.py`, `docs/files.md`, `docs/printers.md`, `docs/references.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+Deleted the read-only snapshot of 17 unverified CoreXY records and its test.
+`configure.py` never read the snapshot. `docs/files.md`, `docs/printers.md`
+and `docs/references.md` no longer list it. Docs and files only; no settings,
+tag or zip changed.
+## R207 — Remove machines/printers.json profile catalogue (`machines/printers.json`, `configure.py`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `README.md`, `docs/bring-your-own-config.md`, `docs/files.md`, `docs/getting-started-step-07-fill-the-blanks.md`, `docs/printers.md`, `docs/references.md`, `docs/start.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+Removed the ~52 KB profile catalogue (40 families, 73 presets), the `--profile`
+and `--list-profiles` flags, and `load_printers()`, `PRINTER_FAMILIES`,
+`PROFILES`, `apply_profile()`, `profile_label()`, `print_profiles()` and
+`read_toolchanger_preset()`. Profile test methods were removed from `test_docs.py`
+and `test_scripts.py`, but one wizard profile test and the wizard answer
+sequences stayed stale and broke CI; R214 fixes them. Shape now comes from
+`--kinematics`, `--xy-drive`, `--size`, `--dock-style`, `--from-config` or
+`--wizard`. No settings, tag or zip changed.
+## R208 — Remove docs/printers.md and all cross-repository links (`docs/printers.md`, `README.md`, `docs/start.md`, `docs/getting-started.md`, `docs/getting-started-step-07-fill-the-blanks.md`, `docs/bring-your-own-config.md`, `docs/upstream.md`, `docs/references.md`, `Virtual Testing/tests/test_scripts.py`, `Virtual Testing/tests/test_workflows.py`, `this entry`, 2026-12-15)
+
+Deleted `docs/printers.md` and removed its links and the
+`corexy-klipper-config-gen` references from the docs. The remaining profile
+tests were removed from `test_scripts.py`. Docs and tests only; no settings,
+tag or zip changed.
+## R209 — Remove premade printer config references (`docs/getting-started.md`, `docs/bring-your-own-config.md`, `this entry`, 2026-12-15)
+
+Start here and the bring-your-own-config page describe "your own Klipper config"
+and "your working printer" instead of a premade catalogue. Docs only; no
+settings, tag or zip changed.
+## R210 — Issue explanations and KAMP/HelixScreen docs (`Virtual Testing/KNOWN_LIMITS_ISSUES.md`, `docs/printing.md`, `integrations/README.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+Expanded the KAMP section in `integrations/README.md` (the Omron probe works as
+a fixed bed reference), the HelixScreen per-tool filament section in
+`docs/printing.md` (`SET_TOOL_SPOOL` / `SET_ACTIVE_SPOOL` workflow and Moonraker
+`[spoolman]` config), and issues #4, #6 and #7 in `KNOWN_LIMITS_ISSUES.md` with
+"why it's an issue", "the solution" and "what to report". The tag
+`v0.1.9-test` and its zip `yudx-klipper-0.1.9-test.zip` were cut here. No
+settings changed since R203.
+## R211 — Fix stale references (`README.md`, `docs/start.md`, `docs/getting-started-step-04-download-the-release-zip.md`, `maintainers/invite.md`, `AGENTS.md`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-15)
+
+Replaced `v0.1.8-test` with `v0.1.9-test` across the docs, invite and PROGRESS,
+fixed the `docs/start.md` wording ("profile flag" to "shape flags"), and added
+the R204-R210 table rows. The R212 and R213 rows were added later. No settings
+changed, no tag moved, no zip rebuilt.
+## R212 — Trim PROGRESS.md (`PROGRESS.md`, `this entry`, 2026-12-16)
+
+Removed old revision history from `PROGRESS.md`. The file was still 317 lines
+after this commit, over the 300-line limit; R214 trims it fully.
+## R213 — Add R211 entry to CHANGELOG table (`CHANGELOG.md`, `this entry`, 2026-12-16)
+
+Added the missing R211 row to the revision table. Docs only.
+## R214 — Fix red CI and stale records (`configure.py`, `README.md`, `docs/printing.md`, `Virtual Testing/tests/test_docs.py`, `Virtual Testing/tests/test_scripts.py`, `CHANGELOG.md`, `PROGRESS.md`, `.gitignore`, `this entry`, 2026-12-16)
+
+CI had failed on every run since R204. Causes and fixes:
+
+- `configure.py` `run_wizard` returned early when the mainboard answer was
+  blank, so the wizard skipped the wiring, board ID and output questions. The
+  code after the mainboard question now runs for both answers.
+- Three wizard tests still answered the removed profile and printer-name
+  questions. Their answers now match the current wizard. The dead profile
+  wizard test is removed.
+- The docs tests still checked the old single-page Start here. The build-choice
+  checks now read the step 2 and step 7 pages, and the step numbering check
+  reads the step table on the index page.
+- The README step 8 link missed the `docs/` folder.
+- `docs/printing.md` now says "does not switch the active spool" in plain text.
+- The build-sheet link test now expects the step 8 page URL.
+- Added CHANGELOG entries R204-R214 and rows R212-R214.
+- Trimmed `PROGRESS.md` under 300 lines, removed the duplicate "Exact next
+  step" section, and wrote the true CI status.
+- Added `.cloud-attachments/` and `.freebuff/` to `.gitignore`.
+
+Local suite: 234 tests pass. No settings, macro, board, pin, heater, tag or
+zip changed.

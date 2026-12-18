@@ -1565,37 +1565,37 @@ def run_wizard(args):
         args.mainboard = None
     else:
         args.mainboard = board_key(board_name)
-        args.board_unknown = bool(args.mainboard) and args.mainboard not in BOARDS
-        # The board decides what the default answer to the wiring question is: the
-        # changer's own pins sit on a mainboard (build A) or on the carriage board
-        # (build B), so Enter twice on a listed shape and a table board is a
-        # finished copy.
-        default_build = args.build or (
-            "a" if (BOARDS.get(args.mainboard) or {}).get("role") == "mainboard"
-            else "b")
-        build = ask("wiring: A direct (nothing on the carriage), B Fly Tool-Lite "
-                    "CAN on the carriage", default_build).lower()
-        if build not in BUILDS:
-            raise SystemExit("Build must be one of {}, got {!r}".format(
-                ", ".join(letter.upper() for letter in BUILDS), build))
-        args.build = build
-        board = BUILDS[build][0]
-        wanted = [("Hydra", "USB path (ls /dev/serial/by-id/)")]
-        if board != "none":
-            wanted.append(("toolhead board", "CAN UUID (canbus_query.py can0)"))
-        for name, description in wanted:
-            current = args.hydra if name == "Hydra" else args.toolhead
-            value = ask("{} {}".format(name, description),
-                        "leave blank" if str(current).startswith("__") else current)
-            if value != "leave blank":
-                if name == "Hydra":
-                    args.hydra = value
-                else:
-                    args.toolhead = value
-        if args.out is None:
-            args.out = Path(ask("output folder", "~/yudx-build")).expanduser()
-        print("")
-        return args
+    args.board_unknown = bool(args.mainboard) and args.mainboard not in BOARDS
+    # The board decides what the default answer to the wiring question is: the
+    # changer's own pins sit on a mainboard (build A) or on the carriage board
+    # (build B), so Enter twice on a listed shape and a table board is a
+    # finished copy.
+    default_build = args.build or (
+        "a" if (BOARDS.get(args.mainboard) or {}).get("role") == "mainboard"
+        else "b")
+    build = ask("wiring: A direct (nothing on the carriage), B Fly Tool-Lite "
+                "CAN on the carriage", default_build).lower()
+    if build not in BUILDS:
+        raise SystemExit("Build must be one of {}, got {!r}".format(
+            ", ".join(letter.upper() for letter in BUILDS), build))
+    args.build = build
+    board = BUILDS[build][0]
+    wanted = [("Hydra", "USB path (ls /dev/serial/by-id/)")]
+    if board != "none":
+        wanted.append(("toolhead board", "CAN UUID (canbus_query.py can0)"))
+    for name, description in wanted:
+        current = args.hydra if name == "Hydra" else args.toolhead
+        value = ask("{} {}".format(name, description),
+                    "leave blank" if str(current).startswith("__") else current)
+        if value != "leave blank":
+            if name == "Hydra":
+                args.hydra = value
+            else:
+                args.toolhead = value
+    if args.out is None:
+        args.out = Path(ask("output folder", "~/yudx-build")).expanduser()
+    print("")
+    return args
 
 
 def main(argv=None):

@@ -53,7 +53,7 @@ Mainsail/Fluidd read `variable_spool_id` on each `Tn` macro. The ID is saved as
 ### HelixScreen per-tool filament
 
 HelixScreen and KlipperScreen each have one active spool for the whole printer.
-HelixScreen does **not** switch the active spool by itself — it reads
+HelixScreen does not switch the active spool by itself — it reads
 `SET_ACTIVE_SPOOL` in each `Tn` macro and leaves the active spool to the macros.
 This means:
 

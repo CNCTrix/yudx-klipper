@@ -200,7 +200,7 @@ Before step 1, three things:
 | 5 | Upload the `toolchanger` folder to the printer | [below](#install) |
 | 6 | Add the include line to your own `printer.cfg` | [below](#install) |
 | 7 | Fill the blanks, or let `configure.py` fill them | [Pick your build](docs/start.md), [your own config](docs/bring-your-own-config.md) |
-| 8 | Measure the dock row and save it | [step 8](getting-started-step-08-find-where-the-docks-are.md) |
+| 8 | Measure the dock row and save it | [step 8](docs/getting-started-step-08-find-where-the-docks-are.md) |
 | 9 | Check the values that differ between machines | [Per-printer verification](docs/verify.md) |
 | 10 | First tool change, cold | [First tool change](docs/first-change.md) |
 | 11 | Heating measurement with a clamp meter | [Validation runbook](docs/validation.md) |

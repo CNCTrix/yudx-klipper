@@ -819,7 +819,7 @@ class ConfigureTests(unittest.TestCase):
 
     def test_the_wizard_keeps_the_flags_as_defaults(self):
         """Enter at every question keeps the shape the command line already gave."""
-        answers = ["", "", "", "leave blank", "a", HYDRA_ID]
+        answers = ["", "", "leave blank", "a", HYDRA_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "kept"
@@ -839,7 +839,7 @@ class ConfigureTests(unittest.TestCase):
         self.assertEqual(fake.lines, [])
 
     def test_wizard_asks_and_applies_the_answers(self):
-        answers = ["custom", "monolith", "awd", "350x350", "fixed", "leave blank",
+        answers = ["monolith", "awd", "350x350", "fixed", "leave blank",
                    "b", "/dev/serial/by-id/usb-Hydra-if00", TOOLHEAD_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         with tempfile.TemporaryDirectory() as tmp:
@@ -874,7 +874,7 @@ class ConfigureTests(unittest.TestCase):
 
     def test_the_wizard_fills_the_pins_from_your_mainboard(self):
         """A shape from flags and a board with a table: the pins come free."""
-        answers = ["custom", "corexy", "ab", "350x350", "gantry",
+        answers = ["corexy", "ab", "350x350", "gantry",
                    "btt_octopus", "a", HYDRA_ID]
         fake = _FakeStdin([answer + chr(10) for answer in answers])
         buffer = io.StringIO()
@@ -905,41 +905,6 @@ class ConfigureTests(unittest.TestCase):
             self.assertIn(letter, printed)
         for letter in "CD":
             self.assertNotIn(letter + "   toolhead", printed)
-
-    def test_the_wizard_profile_skips_the_shape_questions(self):
-        answers = ["snakeoil-250", "btt_octopus", "a", HYDRA_ID]
-        fake = _FakeStdin([answer + chr(10) for answer in answers])
-        buffer = io.StringIO()
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "profile"
-            real = sys.stdin
-            sys.stdin = fake
-            try:
-                with contextlib.redirect_stdout(buffer):
-                    code = configure.main(["--wizard", "--out", str(out)])
-            finally:
-                sys.stdin = real
-            texts = "".join(path.read_text(encoding="utf-8")
-                            for path in out.glob("*.cfg"))
-            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
-        printed = buffer.getvalue()
-        self.assertEqual(code, 0)
-        self.assertIn("printer: SnakeOil XY 250", sheet)
-        self.assertIn("profile: snakeoil-250", sheet)
-        self.assertIn("dock mount: fixed_gantry", sheet)
-        self.assertIn("build area: 250 x 240 mm", sheet)
-        self.assertIn("enable_pin: !PD4", texts)
-        self.assertIn("filled from btt_octopus", printed)
-        self.assertIn("No placeholders left", printed)
-        self.assertEqual(fake.lines, [])
-
-        help_buffer = io.StringIO()
-        with contextlib.redirect_stdout(help_buffer):
-            with self.assertRaises(SystemExit):
-                configure.main(["--help"])
-        help_text = " ".join(help_buffer.getvalue().split())
-        self.assertIn("examples, not an allow-list",
-                      help_text.replace("allow- list", "allow-list"))
 
     def test_one_mcu_block_per_board(self):
         base = """[mcu Hydra]
@@ -1957,8 +1922,8 @@ class FromConfigTests(unittest.TestCase):
                             "--toolhead", TOOLHEAD_ID])
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn(
-            "https://github.com/CNCTrix/yudx-klipper/blob/main/docs/getting-started.md"
-            "#8-find-where-the-docks-are", sheet)
+            "https://github.com/CNCTrix/yudx-klipper/blob/main/docs/"
+            "getting-started-step-08-find-where-the-docks-are.md", sheet)
         self.assertNotIn("#step-by-step", sheet)
         self.assertIn("Start here step 8", sheet)
         self.assertIn("Start here step 10", sheet)

@@ -25,102 +25,33 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 ## What works now
 
 - `README.md` opens with the two choices (heater board, carriage board), the six combinations,
-  what each choice changes, all 41 installer flags and the order of operations (R151, R152, R164, R201).
-  R152-R153 trimmed the pages; `CHANGELOG.md` keeps R140 onward, `CHANGELOG-archive.md` R1-R139.
-- R154-R168: the entry page (`docs/getting-started.md`, everyone's "Start here") carries the six
-  combinations, the four boards' wiring, the USB hub and the rear ID flags; `docs/start.md` points
-  at the front-page table; two tests keep the steps identical on both pages. KlipperScreen and
-  HelixScreen are the two display choices (R160, R161). `v0.1.6-test` (R166) made USB the only
-  heater-board form; `v0.1.7-test` (R167) fixed the four settings faults (latch E in relative E
-  and restores slicer mode, `_TCH_POST_DOCK_COOL` follows `order_pos`, ninth-tool PA line,
-  toolhead hall button) and added five guards in `Virtual Testing/tests/test_config.py`;
-  `v0.1.8-test` (R168) is the newest tag, tagged after the pages named it.
+  what each choice changes, all 41 installer flags and the order of operations.
+- `docs/getting-started.md` ("Start here") is the entry page: a 12-step table linking one page per
+  step (`docs/getting-started-step-01`..`step-12`), the path choice for new builds and existing
+  Klipper printers, the backup block and the host/firmware table. `docs/start.md` points at the
+  front-page combination table; tests keep the steps identical on both pages.
+- `configure.py` writes one `[mcu]` per board and reaches "No placeholders left"; `--printer` is a
+  label on the build sheet only. Shape comes from `--kinematics`/`--xy-drive`/`--size`/
+  `--dock-style`/`--dock-mount`, from `--from-config`, or from `--wizard`. Every run writes
+  `BUILD_SHEET.txt` and `printer_snippet.txt`. All 41 flags match the README table.
+- The profile catalogue (`machines/printers.json`, `--profile`, `--list-profiles`) and
+  `docs/printers.md` were removed in R207-R208; the package targets any CoreXY/Monolith printer
+  through shape flags or a donor config. The klipper-machine-catalog snapshot was removed in R206.
 - Layout: `Printer Config Converter/`, `Virtual Testing/`, `conversion/`, `integrations/`,
   `board-sets/` (`pulsar3d-hydra/`, `mellow-micro4-x4/`), `wiring/`, `mcu/`, `optional/`,
   `toolchanger/`; `README.md` has the order table.
 - Eight-tool configs, 170 C idle staging, JIT preheat, Orca `TOOLS_ORDER`, Spoolman macros, per-tool
   pressure advance, per-tool dock LED colour (`SET_TOOL_LED ... SAVE=1`, `W=` where the copy is RGBW).
-- `configure.py` writes one `[mcu]` per board and reaches "No placeholders left"; `--printer` is a
-  label on the build sheet only when no profile is chosen; `--kinematics`/`--dock-style`/
-  `--xy-drive` cover custom builds; every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`.
-  All 41 flags match the README table.
-- R192-R195 make the package printer-agnostic across open and adapted CoreXY/Monolith families:
-  `machines/printers.json` was the one catalogue (now 40 families, 73 shape presets; R195 added
-  closed-source/adapted printers; R192 started with 15 families, 32 presets:
-  Voron 2.4/Trident/0.2, Sovol SV08, SnakeOil XY, HevORT, Micron, Salad Fork, Rat Rig V-Core 3/4,
-  VzBot Vz330/Vz235, RailCore II 300ZL, Monolith Gantry V2/VT, and Mercury One.1 with no fixed
-  preset). `configure.py` loads `PROFILES` from it; `--list-profiles` prints family, shape,
-  source and licence; the wizard groups keys by family; `BUILD_SHEET.txt` records the profile
-  source and licence. GPL-3.0 configs were inspected; non-commercial families are link-only and
-  no files are copied. New page `docs/printers.md` explains fit rules and how to add a family;
-  README, Start here, bring-your-own-config, upstream, references and files no longer frame
-  Voron as the only target. R191's `--dock-direction`, automatic Tool-Lite pin fill and
-  Octopus/Manta M8P/Spider board tables remain. No toolchanger macro, setting, tag or zip changed.
-- R193 removes the remaining Voron-first framing after the user repeated that
-  the package is for all open CoreXY/Monolith printers: the shape list
-  is now alphabetical (HevORT first; Voron 0.2/2.4/Trident near the end),
-  `--list-profiles` says no single brand is the default, README/Start
-  here/upstream/bring-your-own-config/printers.md state that plainly, primary
-  profile examples use SnakeOil XY 250, Sovol SV08, HevORT, Rat Rig and
-  Monolith, and `docs/references.md` lists Voron later. No toolchanger macro,
-  setting, tag or zip changed.
-- R194 adds the user's 24-row printer list (2026-12-15) to the catalogue: 27 open
-  families and 53 shape presets. New families are Annex Denali, BLV MGN Cube,
-  ChaosCompiler, CR-10 CoreXY (Thingiverse), CR-10 NG, Icarus3D Dynasty,
-  MaybeCube, MY-CoreXY, SolidCore CoreXY, Sovol SV08 Max, vn-corexy and
-  SnakeOilXY-LFR; HevORT gains 315/415/515 and Mercury One.1 gains 235/370.
-  Optional `fit_status` records the user's reported status and prints in
-  `--list-profiles`; `docs/printers.md` carries the full user report table with
-  a "not tests run by this repository" disclaimer and the Hybrid/IDEX intake
-  caveat. Non-commercial and unlicensed projects stay link-only; no printer
-  configs copied. 221 tests pass. No toolchanger macro, setting, tag or zip
-  changed.
-- R195 adds closed-source and adapted printers (2026-12-15): 13 new families and 20 profiles
-  bring the catalogue to 40 families/73 presets. Ender 3 NG (ender3-ng-235) is a CC-BY-NC-SA 4.0
-  conversion for Ender 3/Pro/V2. Thirteen entries carry `openness` and `klipper_route`: twelve
-  closed-source or partly open families (Anycubic Kobra S1, Bambu Lab X1/P1, Creality K1 and K2
-  Series, Elegoo Centauri Carbon, FlashForge Adventurer 5M, Prusa CORE One and XL, Qidi Q1 Pro/
-  X-Plus 3/X-Max 3/Plus 4, Snapmaker U1, Tronxy X5SA, Two Trees Sapphire Pro) plus Ender 3 NG
-  (open conversion). Profiles apply only after standard Klipper is reached. `configure.py` prints/writes source type and Klipper route;
-  `docs/printers.md` adds the table, adaptation paths, conversion bases and not-direct-fit notes;
-  `docs/references.md` credits the projects. Vendor/non-commercial configs stay link-only; no
-  files copied. 223 tests pass. No toolchanger macro, setting, tag or zip changed.
-- R197 audit (2026-12-15): converter `--out` and builder `--out` refuse paths that are or
-  contain the source, repository, home or working folder; builder `--force` only replaces an
-  empty folder or an earlier build (`BUILD_SHEET.txt`); `--from-config` refuses a manifest with
-  a missing or moved `schema_version`, unknown `xy_drive`, unsupported `kinematics` or
-  non-object `build_area_mm`; docs count 13 `openness` entries and drop a personal path.
-  233 tests pass at this commit. No toolchanger macro, setting, tag or zip changed.
-- R198 pinned the sibling klipper-machine-catalog as a read-only reference; the snapshot and
-  `test_catalog.py` were removed in R206 because configure.py never read them and they were
-  unverified records from another project.
-- R199 records the user's direction (2026-12-15): the 40-family/73-preset catalogue is examples,
-  not an allow-list; the user kept the motion scope at CoreXY/Monolith (AB/AWD) and asked for the
-  openness to be stated clearly. `--list-profiles` and `--profile` help were removed
-  the README/printers/guide pages now say so and point custom builds at the
-  corexy-klipper-config-gen bundle manifest. 240 tests pass. No toolchanger macro, setting, tag or
-  zip changed.
-- R200 names the remaining hard-coded toolchanger settings as variables (hotend_fan thresholds
-  and poll, END_PRINT park X/Y/Z, heat scheduler ramp band), validates CLEAR_TOOL_SPOOL and
-  SET_TOOL_LED tool numbers, and lists every editable variable in docs/glossary.md. 246 tests
-  pass; macro bodies compile with Jinja2. CI run `49537445369` is green on `fa7cc01`. No
-  motion, board, pin, heater, tag or zip changed.
-- R201 makes configure.py write the R200 toolchanger variables (hotend fan thresholds and poll,
-  park position, ramp band) when flags, --set or a profile's optional toolchanger preset supply
-  them; unset values keep the shipped defaults. 252 tests pass; CI run `49632272501` is green on
-  `a856bb7`. No toolchanger .cfg, board, pin, heater, tag or zip changed.
+- One Hydra and four Micro 4 boards use the same eight heater, thermistor and dock-fan connections.
+  Generated Micro 4 copies use `max_ramping 8` / `400 W` soft / `420 W` hard; the shipped Hydra copy
+  keeps `2 / 100 / 115` (R203).
 - `--folder NAME` works across `configure.py`, `convert_config.py`, `inspect_config.py` and
-  `check_conflicts.py` (R135, R136). `--from-config` reads `machine.json`, fills donor pins and the
-  values the config already set, and refuses out-of-scope machines (R140-R142).
+  `check_conflicts.py`. `--from-config` reads `machine.json`, fills donor pins and the values the
+  config already set, and refuses out-of-scope machines.
 - Macros use Klipper's `{ ... }` delimiters. `Virtual Testing/KNOWN_LIMITS_ISSUES.md` is the source
-  for issues #4, #5, #6 and #7 (three open, #5 closed).
-- R202 names the open issues directly (#4, #6 and #7; #5 closed) in README and docs instead of
-  "issues #4-#7", with a docs guard. 253 tests pass. No settings, config, tag or zip changed.
-- R203 states that one Hydra and four Micro 4 boards use the same eight wiring connections,
-  removes the "why not" wording, and raises the generated Micro 4 scheduler to max_ramping 8 /
-  400 W soft / 420 W hard (the shipped Hydra stays 2 / 100 / 115); generated copies, build
-  sheet, docs, heat.test and guards follow. 256 tests pass. No physical validation, tag or zip
-  changed.
+  for issues #4, #5, #6 and #7 (three open, #5 closed). README and docs name #4, #6 and #7 directly.
+- Calibration uses the Omron probe and the YUDX sexball (`docs/offset-calibration.md`, R204);
+  Axiscope is removed.
 
 ## CI
 
@@ -128,14 +59,14 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   three MCU dictionaries, `prepare.py`, the shape matrix, the yudx/ install, the whole chain on a
   stock config, the Micro 4 board set, then `test_klippy.py`. Every action is pinned by SHA, and
   `test_workflows.py` fails if a remote `uses:` names a tag.
-- **CI is green.** Run `49636442317` on `ac9d46e` (R203) passed every step. Later commits
-  R204-R210 are docs-only changes (no settings, no tag moves before R210 cut v0.1.9-test);
-  CI reruns on every push and stays green. `CHANGELOG.md` now records R169-R210.
-- Local results (command: `python -m unittest discover -s "Virtual Testing/tests" -t
-  "Virtual Testing/tests"`): R203 256 pass; R202 253 pass; R201 252 pass; R200 246 pass; R199 240 pass; R198 238 pass; R197 233 pass (audit guards); R196 223 pass; R195
-  223 pass; R194 221 pass; R193 220 pass; R192 219 pass; R191 216 pass; R190 207 pass. Earlier
-  local results are in the revision entries. REA setup updated `%USERPROFILE%\.agents\mcp.json`;
-  the Freebuff session still listed only `context7`.
+- **CI is red on `main` since R204.** The last failing run is `49684758359` on `72a47ec` (R213):
+  the "Unit tests" step fails. The local suite at `72a47ec` had 235 tests, 9 failures, 3 errors.
+  R214 fixes the causes (wizard early exit, stale wizard answers, docs tests for the split Start
+  here, README step 8 link, spool wording, build-sheet link test). The run for R214 is pending.
+- Local suite after R214 (command: `python -m unittest discover -s "Virtual Testing/tests" -t
+  "Virtual Testing/tests"`): 234 tests pass. One dead profile wizard test was removed. Earlier
+  local results: R203 256 pass (visible in history); R204-R213 were never locally re-run before
+  R214, which is why the red CI was not caught.
 - All tags v0.1.0-test through v0.1.9-test remain frozen with their own zips; no tag moved and no
   zip rebuilt.
 
@@ -145,66 +76,15 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   timing tests. CI covers the unit suite, both wiring extremes, dictionaries, `prepare.py`, the
   shape matrix, the named-folder install, the chain on a stock config, the Micro 4 set and the
   smoke test - nothing about heat, motion, CAN or fuses. KAMP is opt-in and untested.
-- No board, pin, heater, motion or bed setting changed between `v0.1.9-test` and `main`.
-  Python changes since that tag are the build-sheet power block in `configure.py` (own, Micro 4
-  and Hydra variants plus worldwide mains guidance), message changes for the R188 conversion
-  flow, R189's stock `[heater_fan]` / `[heater_fan hotend_fan]` handling in `convert_config.py`
-  and `inspect_config.py`, and build-sheet step wording and success message in `configure.py`.
-  R190 adds the `UNLOAD_ALL` macro in `toolchanger/06_maintenance.cfg`, its help line in
-  `toolchanger/02_setup.cfg`, and optional example helpers. R191 added `configure.py` profiles,
-  automatic Tool-Lite pin fill, `--dock-direction` and board tables. R192 adds
-  `machines/printers.json`, `docs/printers.md`, profile loading and docs/tests only.
-  R193 reorders the printer catalogue, rewrites scope/opening guides, changes
-  examples and adds one test; R197 adds `--out` safety guards and strict manifest checks;
-  R198 adds the read-only catalog snapshot and its test; no config or macro changed. These
-  additions are on `main`; the frozen tags and zips stay unchanged.
-- Docs repair (2026-12-15, commits `e1bee48` and `51539ff`) fixed the 9 `test_docs.py` failures and
-  20 broken links/anchors: `docs/getting-started.md` is the 12-step flow README lists, with Hydra
-  and Micro 4 flashing and the Tool-Lite CAN build settings; `docs/start.md` points at the
-  front-page combination table and both board pages plus `upstream.md`; the detailed
-  `wiring/README.md` (R169-R177 safety detail and headings) is restored without the duplicate
-  power-on/grounding sections; `docs/printing.md`, `hardware.md`, `interfaces.md`, `validation.md`
-  and `verify.md` carry the corrected spool, offset, firmware, fuse and tool-state wording; both
-  missing board images are removed; the duplicate `docs/adding-your-printer-config.md` is deleted
-  and the README points at `docs/bring-your-own-config.md`; converter docs and example headers use
-  the real example filename and path.
-- Conversion branch (R188): `docs/getting-started.md` has `Choose your path` with an
-  existing-printer conversion before steps 5-6. Start here, `docs/bring-your-own-config.md`,
-  README, `conversion/README.md`, `docs/verify.md`, both converter READMEs and example headers
-  share one flow: back up originals to a folder outside the repo (for example
-  `~/Desktop/yudx-printer-backup` or any chosen folder), copy all included `.cfg` files to
-  `my_printer/`, inspect, convert a separate copy, run `configure.py --from-config`, then install.
-  The report says the original is untouched, how to uncomment a needed block (remove `# ` from
-  every line), not to restore the stock toolhead MCU/extruder/probe/fans, that plugins stay, and
-  that configure writes all eight hotend files `tool_0.cfg`-`tool_7.cfg` with their macro
-  variables. `docs/upstream.md` maps every compatible upstream variable. R189 verified the branch
-  on both included example configs, fixed the build sheet link to the real Start here step 8
-  anchor `#8-find-where-the-docks-are`, aligned its steps with Start here, disabled stock
-  `[heater_fan]` / `[heater_fan hotend_fan]` blocks, and filled `HOTEND_FAN_PIN` from them. Tests:
-  202 pass; CI runs `49496785312` on `2851f11`, `49497560946` on `e8e32c5` and `49499211881`
-  on `f6c0b71` are green.
-- Related projects (R190): `docs/references.md` lists the compatible GPL-3.0 Klipper toolchanger
-  projects reviewed (viesturz, PrintStructor, jwellman80, Contomo, TypQxQ/KTC, DraftShift) with
-  licences and usable ideas, plus the MIT `heartland-eng/toolchainer` comparison. R190 adds
-  `UNLOAD_ALL` and `TOGGLE_FILAMENT_SENSORS` (redefined for the YUDX tool count, shared extruder
-  and optional sensors) and lets `optional/calibration.cfg.example` call compatible external
-  calibration macro names. Projects that need a Python module, tool-presence sensor or Beacon/
-  Nudge probe are credited and linked, not copied. 207 tests pass locally.
-- Revision record is current: `CHANGELOG.md` records R169-R191 in git order, including the grouped
-  duplicate labels (R170, R177, R179, R180), the mislabelled R178 simplification commits as R181,
-  the unlabelled guide commit as R182, the review as R183, the docs repair as R184, the build-sheet
-  fix as R185, the green-run record as R186, the post-R168 record as R187, the conversion branch
-  as R188, the example conversion verification as R189, the related-macro review and additions
-  as R190, the Voron profiles, Tool-Lite pin fill, board tables and premade-config guidance
-  as R191, the open-printer catalogue, profiles and docs as R192, the alphabetical open-printer
-  ordering and non-Voron examples as R193, the 24-row user list as R194, closed-source/adapted
-  printers as R195, the sibling review as R196, the audit fixes as R197, the pinned catalog snapshot as R198, the catalogue examples wording as R199, the toolchanger variable naming as R200, the configure.py toolchanger values as R201, the open-issue wording as R202 and the Micro 4 wiring/scheduler correction as R203. Do not move any frozen tag or rebuild any zip.
+- No board, pin, heater, motion or bed setting changed since `v0.1.9-test` (R210). R211-R214 are
+  docs, tests, PROGRESS, `.gitignore` and one wizard control-flow fix in `configure.py`; no
+  config or macro changed.
 - Issues: #5 closed as documented scope (2026-12-14); #4 needs a screen report; #6 and #7 wait for
   hardware reports. The four R162 settings faults shipped fixed in `v0.1.7-test`.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a conversion
   that would remove a motion section, and disables third-party macro packs such as Demon rather than
   merging them (R75).
-- `CHANGELOG.md` holds R23 onward (R1-R22 in `CHANGELOG-archive.md`); old entries keep old names.
+- `CHANGELOG.md` holds R140 onward (R1-R139 in `CHANGELOG-archive.md`); old entries keep old names.
   All CNCTrix repositories are PUBLIC until this work is done, then go back to private.
 - This PC has Python 3.15 and WSL2 Ubuntu 24.04 (`~/klipper`, `~/klippy-env`), so Test 1 runs here;
   no Docker, so Test 2 needs a host. Use `python` (`python3` is the Store stub). `gh` works.
@@ -223,95 +103,64 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `docs/getting-started.md` and no `docs/testers.md`; Hydra block is `serial: __HYDRA_USB_ID__`.
 - `v0.1.7-test` (R167) is frozen on `63bc138`, zip 453993 bytes: four settings faults fixed; pages
   still say `v0.1.6-test` (tagged before the bump; the user chose to cut the next tag, not move it).
-- `v0.1.8-test` (R168) is the newest build: tag on `8187832`, zip 454721 bytes, download 200;
-  inside, the entry page names `v0.1.8-test` and links its zip, and `01_core.cfg` has the latch
-  `M83` fix. Same settings as `v0.1.7-test`.
+- `v0.1.8-test` (R168) is frozen on `8187832`, zip 454721 bytes; same settings as `v0.1.7-test`.
+- `v0.1.9-test` (R210) is frozen on `ea494c0`, zip `yudx-klipper-0.1.9-test.zip`: docs updates
+  (Omron + sexball calibration, split Start here pages, KAMP/HelixScreen docs, issue
+  explanations), removed catalogue files and cross-repo links. Same settings as `v0.1.8-test`.
+  This is the newest build.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
 
 `Virtual Testing/prepare_chain_test.py` runs one real stock config (`examples/sv08`) through
 inspect (`ready`) -> convert -> `configure.py --from-config` -> install; both test files pass.
-CI runs it on every push (R142). It found two real faults, both fixed (R140, R141). The run drops
+CI runs it on every push. It found two real faults, both fixed (R140, R141). The run drops
 three donor Moonraker plugin sections, comments the start-up mesh load and removes `get_ip.cfg`;
 none is a package fault.
 
-## Repair — 2026-12-15 (commits e1bee48, 51539ff)
+## Sibling repositories (review 2026-12-15)
 
-Fixed the 9 `test_docs.py` failures, 20 broken links/anchors, missing board images, the duplicated
-start-page pastes, the removed wiring detail and headings, the duplicate converter guide, the
-example filenames/commands, and the build-sheet variant text. Verified with the unit suite (198
-pass) and CI run `49490161727` green on `51539ff`. No tag moved and no zip rebuilt.
-
-## Sibling repository review — 2026-12-15
-
-- **corexy-klipper-config-gen** (public, GPL-3.0): single-toolhead donor generator.
-  `docs/references.md` lists it.
-  its bundle `manifest.json`; `configure.py --from-config` accepts it. A fresh flying-gantry
-  300 mm bundle (local code at `8699f0f`; remote `8dcfaca` differs only in `docs/HARDWARE.md`
-  and `tools/source_status.json`) reports `Verdict: ready`; convert exits 0 and disables 6
-  clashing sections; configure writes 17 files and exits 2 with 7 expected YUDX hardware
-  placeholders. It generates generic single-toolhead CoreXY base configs only (2 layouts,
-  250/300/350 or custom; 18 boards, 24 toolhead boards, 46 designs), not printer families or
-  a toolchanger. At `8699f0f` Python matrix legs pass, one macOS leg was cancelled, and the
-  `playwright` job fails at `npm run test:browser`; `8dcfaca` (docs/status only) has green
-  drift/build/live-smoke checks.
-- **klipper-machine-catalog** (public, GPL-3.0): compatible in licence and intent but not
-  ready to consume. 101 records (90 cartesian, 11 corexy), all
-  `provenance.verified_by: null`; its spec forbids generating configs from unverified
-  records. 3 `open`, 98 `stock-board-capable`, no `needs-board-swap`/`locked`. Six CoreXY
-  records match five YUDX families (Voron 2.4 350, Voron Trident 350, Sovol SV08, Tronxy
-  X5SA V6/Pro, Two Trees Sapphire Pro SP-3); five other CoreXY records are not in YUDX
-  (Sapphire Plus SP-5 x2, Ender 6, CR30 with `position_max` Z 20,000,000, Tronxy X5S). The
-  klipper-machine-catalog snapshot was removed in R206.
+- **corexy-klipper-config-gen** (public, GPL-3.0): single-toolhead donor generator. Its bundle
+  `manifest.json` is accepted by `configure.py --from-config`. It generates generic single-toolhead
+  CoreXY base configs only, not printer families or a toolchanger. Keep it as the donor generator.
+- **klipper-machine-catalog** (public, GPL-3.0): compatible in licence and intent but not ready to
+  consume (records unverified). Do not use it for generation until it has verified records.
+- **yudx-config-gen** (private sibling, Klipper integration notes): follow-up note for that repo —
+  add notes for `[pause_resume]`, `[virtual_sdcard]`, `[display_status]`, `[respond]`, and do not add
+  `mainsail.cfg` beside them. Not edited from this workspace.
+- **CNCTrix-profile** README still says "Hydra and a generic toolhead board. CAN or USB"; that
+  wording is stale (follow-up outside this repo).
 
 ## Exact next step
 
-CI is green on `main`; `CHANGELOG.md` now records R169-R210. No settings fault is open.
-Tags v0.1.0-test through v0.1.9-test are frozen with their respective zips. The newest
-build is `v0.1.9-test` (R204-R210): docs updates (Omron + sexball calibration, split
-Start-here pages, KAMP/HelixScreen docs, issue explanations), removed catalogue files
-(`machines/printers.json`, `machines/catalog-snapshot/`, `docs/printers.md`), and removed
-cross-repo links (`corexy-klipper-config-gen`).
-1. The live-printer work still needs the machine: assemble, wire, flash, install and
-   test as in `docs/getting-started.md`. No live printer validation exists yet; Test 2
-   still needs a Docker host.
-2. Reconnect Freebuff to load the registered REA MCP server.
-3. Sibling repos: keep corexy-klipper-config-gen as the single-toolhead donor generator; do
-   not use klipper-machine-catalog for generation until it has verified records.
+CI is red on `main`; R214 is ready to push and fixes it. No settings fault is open.
+Tags v0.1.0-test through v0.1.9-test are frozen with their respective zips.
 
-## Revision record (R154–R211)
+1. Push R214, wait for the `Virtual config test` run, and record the green run here (R215).
+2. If the run fails, read the failing step and fix the cause before anything else.
+3. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
+   `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
+4. Reconnect Freebuff to load the registered REA MCP server.
+5. Follow-ups in sibling repos only when directed: yudx-config-gen Klipper notes; CNCTrix-profile
+   README wording.
 
-All revisions R154–R211 are recorded in `CHANGELOG.md` with commit hashes,
-files changed, and test counts. Key changes since R168 (`v0.1.8-test`):
+## Revision record (R154–R214)
 
-- R204: Omron + sexball calibration workflow (corrected Omron description,
-  removed Axiscope method)
-- R205: Split Start here into 12 per-step pages with "Continue to next step" links
-- R206: Removed klipper-machine-catalog snapshot (17 unverified records)
-- R207: Removed `machines/printers.json` profile catalogue (40 families / 73 presets)
-- R208: Removed `docs/printers.md` and all `corexy-klipper-config-gen` links
+All revisions R154–R214 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
+counts. Key changes since R168 (`v0.1.8-test`):
+
+- R204: Omron + sexball calibration workflow (removed Axiscope)
+- R205: Split Start here into 12 per-step pages
+- R206: Removed klipper-machine-catalog snapshot
+- R207: Removed `machines/printers.json` profile catalogue (`--profile`, `--list-profiles`)
+- R208: Removed `docs/printers.md` and cross-repository links
 - R209: Removed premade printer config references from Start here
-- R210: Issue explanations (#4 HelixScreen, #6 KAMP, #7 hardware validation),
-  KAMP + Omron docs; cut tag `v0.1.9-test`
-- R211: Fix stale `v0.1.8-test` → `v0.1.9-test` references across docs
+- R210: Issue explanations, KAMP/HelixScreen docs; cut tag `v0.1.9-test`
+- R211: Fixed stale `v0.1.8-test` → `v0.1.9-test` references
+- R212, R213: PROGRESS trim attempt and CHANGELOG table row
+- R214: Fixed red CI and stale records (wizard early exit, wizard tests, docs tests, README link,
+  spool wording, build-sheet link, CHANGELOG entries R204-R214, PROGRESS under 300 lines,
+  `.gitignore`)
 
-No settings changed since `v0.1.9-test`. No tag moved since `v0.1.9-test`.
-No zip rebuilt since `v0.1.9-test`.
-
-
-
-## Exact next step
-
-CI is green on `main`; `CHANGELOG.md` now records R169-R210. No settings fault is open.
-Tags v0.1.0-test through v0.1.9-test are frozen with their respective zips. The newest
-build is `v0.1.9-test` (R204-R210): docs updates (Omron + sexball calibration, split
-Start-here pages, KAMP/HelixScreen docs, issue explanations), removed catalogue files
-(`machines/printers.json`, `machines/catalog-snapshot/`, `docs/printers.md`), and removed
-cross-repo links (`corexy-klipper-config-gen`).
-1. The live-printer work still needs the machine: assemble, wire, flash, install and
-   test as in `docs/getting-started.md`. No live printer validation exists yet; Test 2
-   still needs a Docker host.
-2. Reconnect Freebuff to load the registered REA MCP server.
-3. Sibling repos: keep corexy-klipper-config-gen as the single-toolhead donor generator; do
-   not use klipper-machine-catalog for generation until it has verified records.
+No settings changed since `v0.1.9-test`. No tag moved since `v0.1.9-test`. No zip rebuilt since
+`v0.1.9-test`.
