@@ -63,10 +63,10 @@ repositories' `AGENTS.md`.
 
 ## Repository visibility (2026-12-18)
 
-At the user's request, `CNCTrix/yudx-klipper` and `CNCTrix/yudx-config-gen` were changed
-from public to private to protect the work from the upstream project owner. Both had 0
-forks at the time of the change. Public links now require a collaborator login; the
-released zips and tags are unchanged. Other CNCTrix repositories stay public for now.
+`CNCTrix/yudx-klipper` and `CNCTrix/yudx-config-gen` were changed to private at the
+user's request, then back to public the same day. Both are public now. Neither had
+forks at any point. Tags and zips are unchanged. Other CNCTrix repositories remain
+public for now.
 
 ## CI
 
@@ -106,8 +106,7 @@ released zips and tags are unchanged. Other CNCTrix repositories stay public for
   that would remove a motion section, and disables third-party macro packs such as Demon rather than
   merging them (R75).
 - `CHANGELOG.md` holds R140 onward (R1-R139 in `CHANGELOG-archive.md`); old entries keep old names.
-  `CNCTrix/yudx-klipper` and `CNCTrix/yudx-config-gen` are private since 2026-12-18; other
-  CNCTrix repositories remain public.
+  `CNCTrix/yudx-klipper` and `CNCTrix/yudx-config-gen` are public again since 2026-12-18.
 - This PC has Python 3.15 and WSL2 Ubuntu 24.04 (`~/klipper`, `~/klippy-env`), so Test 1 runs here;
   no Docker, so Test 2 needs a host. Use `python` (`python3` is the Store stub). `gh` works.
 
