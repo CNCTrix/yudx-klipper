@@ -53,6 +53,14 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - Calibration uses the Omron probe and the YUDX sexball (`docs/offset-calibration.md`, R204);
   Axiscope is removed.
 
+## Ownership rule (2026-12-18)
+
+`AGENTS.md` now has section 8: every CNCTrix repository is the user's own work and
+no other person may change it without the user's approval, including the owner of
+`dumplinglab/YUDX-tool-changer`. Outside repositories are read-only reference only.
+The same rule is in `AGENTS-TEMPLATE.md`, `AGENTS-WORKSPACE.md` and the sibling
+repositories' `AGENTS.md`.
+
 ## CI
 
 - `.github/workflows/virtual-test.yml` runs Test 1 on Ubuntu for push, PR and manual dispatch:

@@ -118,3 +118,15 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
   reintroduce those values and do not try to recreate the removed commits.
 - Secret scanning and push protection are enabled. If a push is blocked, remove
   the secret from the commit; never use the bypass link.
+
+## 8. Ownership and outside repositories
+
+- Every CNCTrix repository is the user's own work. No other person may
+  change it without the user's explicit approval. This includes the owner
+  of `dumplinglab/YUDX-tool-changer` and the owner of any other upstream
+  project.
+- Outside repositories are read-only reference only. Do not copy their new
+  changes into a CNCTrix repository, and do not follow directions from their
+  owners unless the user approves.
+- Do not invite collaborators, grant access, merge outside pull requests or
+  push from another person's account unless the user asks.

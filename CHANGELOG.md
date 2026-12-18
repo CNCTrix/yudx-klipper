@@ -42,6 +42,7 @@ R182 onward; every entry names its commit(s).
 | R214 | 2026-12-16 | `3db2dc7` | Fix red CI after the Start here split and profile removal — repair the wizard early return when the mainboard answer is blank, point the docs tests at the per-step pages, fix the README step 8 link, plain spool wording in `docs/printing.md`, add R204-R214 entries, trim PROGRESS.md under 300 lines, ignore `.cloud-attachments/` and `.freebuff/`; CI run `50216804423` green |
 | R215 | 2026-12-16 | `this entry` | Record the R214 green CI run and current state in CHANGELOG and PROGRESS; 234 tests |
 | R216 | 2026-12-18 | `this entry` | Record sibling repository fixes in PROGRESS: yudx-config-gen notes present, retired layout/bridge/testers links fixed and GitHub repo re-created; CNCTrix-profile README wording fixed; 234 tests |
+| R217 | 2026-12-18 | `this entry` | Add the ownership and outside-repositories rule to AGENTS.md; 234 tests |
 | R202 | 2026-12-15 | `7db18c2` | Name the three open issues directly in README and docs (#4, #6 and #7) and note #5 is closed; add a docs guard; 253 tests |
 | R201 | 2026-12-15 | `a856bb7`, this entry | Write toolchanger variables (fan thresholds/poll, park X/Y/Z, ramp band) from configure.py flags, --set or optional profile presets; unset values keep shipped defaults; 252 tests |
 | R200 | 2026-12-15 | `fa7cc01`, this entry | Name the hard-coded hotend-fan thresholds/poll, park position and heat ramp band as toolchanger variables; validate CLEAR_TOOL_SPOOL and SET_TOOL_LED tool numbers; document every toolchanger setting in the glossary; 246 tests |
@@ -1809,3 +1810,12 @@ so it was re-created and pushed, and the retired `tool-lite-x9` layout, the
 `bridge` CAN source and every `docs/testers.md` link were removed. The
 `CNCTrix-profile` README now describes the current hardware. Docs and
 PROGRESS only; no settings, tag or zip changed.
+
+## R217 — Ownership and outside-repositories rule (`AGENTS.md`, `PROGRESS.md`, `this entry`, 2026-12-18)
+
+`AGENTS.md` now states that every CNCTrix repository is the user's own
+work and no other person may change it without the user's explicit
+approval, including the owner of `dumplinglab/YUDX-tool-changer`. Outside
+repositories are read-only reference only. The shared template, workspace
+copy and sibling repositories carry the same rule. Docs only; no settings,
+tag or zip changed.
