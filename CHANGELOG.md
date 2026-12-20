@@ -45,6 +45,7 @@ R182 onward; every entry names its commit(s).
 | R217 | 2026-12-18 | `this entry` | Add the ownership and outside-repositories rule to AGENTS.md; 234 tests |
 | R218 | 2026-12-18 | `this entry` | Cut the honest `v0.1.10-test` reboot build: update build references in README, Start here step 4, invite, AGENTS and PROGRESS; normalize CHANGELOG line endings; settings unchanged from `v0.1.9-test`; 234 tests |
 | R219 | 2026-12-18 | `this entry` | Record the green CI run `50249315329` for the `v0.1.10-test` commit `a479aed`; 234 tests |
+| R222 | 2026-12-20 | `this entry` | The start page names where a starting printer config comes from (mainboard maker sample or a Klipper example config, changed only for size and pins); `CNCTrix/yudx-config-gen` is archived; the `v0.1.10-test` zip is rebuilt from `main`; docs only |
 | R202 | 2026-12-15 | `7db18c2` | Name the three open issues directly in README and docs (#4, #6 and #7) and note #5 is closed; add a docs guard; 253 tests |
 | R201 | 2026-12-15 | `a856bb7`, this entry | Write toolchanger variables (fan thresholds/poll, park X/Y/Z, ramp band) from configure.py flags, --set or optional profile presets; unset values keep shipped defaults; 252 tests |
 | R200 | 2026-12-15 | `fa7cc01`, this entry | Name the hard-coded hotend-fan thresholds/poll, park position and heat ramp band as toolchanger variables; validate CLEAR_TOOL_SPOOL and SET_TOOL_LED tool numbers; document every toolchanger setting in the glossary; 246 tests |
@@ -1847,3 +1848,19 @@ CI run `50249315329` on `a479aed` (R218) passed every step. The tag
 `v0.1.10-test` stays on `a479aed` with its zip `yudx-klipper-0.1.10-test.zip`
 (505078 bytes, sha256 `a9a13e20e57fee71f1d5483de3007ac62dba39573308d7f2f2dec96a4c5a402e`).
 Docs only; settings unchanged from `v0.1.9-test`.
+
+## R222 — The start page names where a starting printer config comes from (`docs/start.md`, `CHANGELOG.md`, `PROGRESS.md`, `this entry`, 2026-12-20)
+
+`docs/start.md` now carries the paragraph "You need a starting printer config":
+the package ships none, so a new build takes a donor config - the sample config
+from your mainboard maker, or a Klipper example config for your CoreXY or
+Monolith printer - puts it in `Printer Config Converter/my_printer/`, and runs
+`configure.py --from-config`. Only the size and the pins change.
+
+`CNCTrix/yudx-config-gen` is archived and read-only. This package adapts a
+user's own `printer.cfg`; it does not generate one.
+
+- Docs only. No config, macro, pin or board setting changed.
+- `yudx-klipper-0.1.10-test.zip` is rebuilt from `main` and replaced on the
+  release (503675 bytes, 146 entries); the tag `v0.1.10-test` is unchanged.
+- Nothing ran on hardware.

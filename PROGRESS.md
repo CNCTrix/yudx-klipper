@@ -53,6 +53,18 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - Calibration uses the Omron probe and the YUDX sexball (`docs/offset-calibration.md`, R204);
   Axiscope is removed.
 
+## Release zip rebuild (2026-12-20)
+
+- `docs/start.md` now has "You need a starting printer config": a new build takes a donor
+  config (the mainboard maker's sample, or a Klipper example config for the CoreXY or
+  Monolith printer), changed only for the size and the pins, and runs
+  `configure.py --from-config`. `CNCTrix/yudx-config-gen` is archived and read-only; the
+  package adapts a user's own `printer.cfg` and never writes one. Docs only - no config,
+  macro, pin or board setting changed. The `v0.1.10-test` zip is rebuilt from `main` and
+  replaced on the release (503675 bytes, sha256
+  `fd1ec0e6a479ebb4771bcf8348a2c4916e1ef65bee7797c04ac9d04013fc0035`, 146 entries, asset
+  id `908969784`); the tag did not move. Nothing ran on hardware.
+
 ## Ownership rule (2026-12-18)
 
 `AGENTS.md` now has section 8: every CNCTrix repository is the user's own work and
