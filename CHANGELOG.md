@@ -256,6 +256,7 @@ R182 onward; every entry names its commit(s).
 | R230 | 2026-12-20 | `this entry` | Cut `v0.1.11-test` with the R228 calibration safety fixes and `START_PRINT` guard; update build references in README, step 4, invite, AGENTS and PROGRESS; `v0.1.10-test` and older stay frozen |
 | R231 | 2026-12-20 | `this entry` | Publish release `v0.1.11-test` (id `489858434`) with `yudx-klipper-0.1.11-test.zip` from tag on `5abeb7b`; record green CI runs `50605272092` and `50605276161` |
 | R232 | 2026-12-20 | `this entry` | Move `SAVE_CONFIG` after the probe offset measurement; add release zip verifier and `test_release.py`; broaden prose guards; green CI run `50606992596`; 255 tests |
+| R233 | 2026-12-20 | `this entry` | Cut `v0.1.12-test` with the R232 calibration doc fix, release zip verifier and guards; point README, step 4, invite and AGENTS at the new build; `v0.1.11-test` and older stay frozen |
 | R232 | 2026-12-20 | `this entry` | Move `SAVE_CONFIG` after the probe offset measurement; add `maintainers/verify_release_zip.py` and `test_release.py` for file-by-file release zip checks; broaden prose guards for invalid G-code and step references; note old docs on `v0.1.10-test` release; 255 tests |
 
 ---
@@ -2086,3 +2087,20 @@ its zip predates this docs-only follow-up:
 CI run `50606992596` on commit `1b224d1` is green; local suite: 255 tests pass.
 Docs, tool and tests only. No board, pin, heater or motion setting changed.
 Nothing ran on hardware.
+
+## R233 — Cut the `v0.1.12-test` build (2026-12-20)
+
+`v0.1.11-test` was built before R232, so its frozen zip does not carry the
+final calibration save-order fix or the release zip verifier. Testers following
+step 4 download the named zip, so this build brings the zip up to date without
+moving or replacing `v0.1.11-test` or any older tag/zip.
+
+- `v0.1.12-test` is tagged on this commit and carries
+  `yudx-klipper-0.1.12-test.zip`, built from the tag with
+  `core.autocrlf=false`. It adds R232 to `v0.1.11-test`: the bed mesh is saved
+  only after the Omron `[probe] z_offset` is measured, the release zip verifier
+  and its tests are included, and the prose guards are stronger.
+- `README.md`, step 4, `maintainers/invite.md`, `maintainers/next-build-notes.md`
+  and `AGENTS.md` name `v0.1.12-test`; `v0.1.11-test` and older stay pinned.
+- Local suite: 255 tests pass. No board, pin, heater or motion setting changed.
+  Nothing ran on hardware.

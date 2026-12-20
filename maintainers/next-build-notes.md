@@ -5,36 +5,36 @@ a physical printer.
 
 ## Current build
 
-- Release `v0.1.11-test`, id `489858434`, carries `yudx-klipper-0.1.11-test.zip`
-  built from the `v0.1.11-test` tag on commit `5abeb7b`. The zip includes the
-  R228 calibration fixes, the no-hotend warnings and the `START_PRINT`
-  mounted-tool guard, and has 145 entries (121 files and 24 folders).
-- `v0.1.10-test` and older stay frozen with their own tags and zips. Do not move
+- Release `v0.1.12-test` carries `yudx-klipper-0.1.12-test.zip`, built from the
+  `v0.1.12-test` tag. It adds the R232 fixes on top of `v0.1.11-test`: the bed
+  mesh is saved only after the Omron `[probe] z_offset` is measured, the
+  release zip verifier is included, and the prose guards are stronger. It has
+  147 entries (123 files and 24 folders).
+- `v0.1.11-test` and older stay frozen with their own tags and zips. Do not move
   a tag or replace an older zip.
 - The tag stays on one commit. Documentation fixes after the tag go to the page
-  on `main`, not into the zip. R232 (saving the mesh only after measuring
-  `z_offset`, plus the release zip verifier) is on `main`, not in this frozen zip.
+  on `main`, not into the zip.
 
-## What changed in v0.1.11-test since v0.1.10-test
+## What changed in v0.1.12-test since v0.1.11-test
 
-- `docs/offset-calibration.md` separates the Omron machine reference (negative
-  `[probe] z_offset`, T0 paper method, `[stepper_z] position_min: -5`) from
-  sexball per-hotend T1–T7 offsets relative to T0 (`SAVE_TOOL_OFFSET` into
-  `variables.cfg`). `PROBE_CALIBRATE`, `SET_GCODE_OFFSET TOOL=...` and
-  `G0 X10 Y=200 Z=200` guidance is removed.
-- Warnings that Z homing, QGL/Z tilt and bed mesh need no hotend mounted are on
-  the entry, step, conversion and validation pages, in `printer_snippet.cfg`
-  and `toolchanger/00_config.cfg`.
-- `START_PRINT` refuses before heating or motion while a tool is mounted and
-  names `PARK_TOOL` and `RESET_TOOL_STATE`.
-- `README.md`, step 4, the invite and `AGENTS.md` name `v0.1.11-test`.
+- `docs/offset-calibration.md`: Step 1 no longer saves the bed mesh before
+  `[probe] z_offset` is measured; Step 3 rebuilds the mesh and saves it once
+  the negative offset is final. `SAVE_CONFIG` stays distinct from
+  `SAVE_TOOL_OFFSET` and `variables.cfg`.
+- `maintainers/verify_release_zip.py` and `Virtual Testing/tests/test_release.py`
+  check a local or uploaded release zip against its tag entry for entry and byte
+  for byte.
+- `Virtual Testing/tests/test_docs.py` guards invalid `SET_GCODE_OFFSET ...
+  TOOL` arguments, equals signs in motion G-code parameters, step references
+  outside 1–12, and the twelve-step Start here wording.
+- `README.md`, step 4, the invite and `AGENTS.md` name `v0.1.12-test`.
 
 ## Checking the zip
 
 Use Python's `zipfile` if needed (`zip` is not installed in Git Bash on this PC):
 
 ```bash
-git -c core.autocrlf=false archive --format=tar v0.1.11-test | tar -x -C <empty folder>
+git -c core.autocrlf=false archive --format=tar v0.1.12-test | tar -x -C <empty folder>
 ```
 
 Then walk that folder with `zipfile.ZipFile(..., "w", zipfile.ZIP_DEFLATED)`, add
@@ -46,19 +46,19 @@ Before publishing, and again against the uploaded asset, compare the zip with
 the tag entry for entry and byte for byte:
 
 ```bash
-python maintainers/verify_release_zip.py yudx-klipper-0.1.11-test.zip v0.1.11-test
-python maintainers/verify_release_zip.py https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.11-test/yudx-klipper-0.1.11-test.zip v0.1.11-test
+python maintainers/verify_release_zip.py yudx-klipper-0.1.12-test.zip v0.1.12-test
+python maintainers/verify_release_zip.py https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.12-test/yudx-klipper-0.1.12-test.zip v0.1.12-test
 ```
 
-Both must print `OK: ... matches v0.1.11-test (121 files, 24 folders)`. The check
+Both must print `OK: ... matches v0.1.12-test (123 files, 24 folders)`. The check
 also catches CRLF/LF changes, missing or extra entries, and wrong entry types.
 
 Spot-check the content as well:
 
 ```bash
-unzip -p yudx-klipper-0.1.11-test.zip CHANGELOG.md | grep -c R230
-unzip -p yudx-klipper-0.1.11-test.zip docs/getting-started-step-04-download-the-release-zip.md | grep -c "v0.1.11-test"
-unzip -p yudx-klipper-0.1.11-test.zip toolchanger/03_print.cfg | grep -c "START_PRINT: T"
+unzip -p yudx-klipper-0.1.12-test.zip CHANGELOG.md | grep -c R233
+unzip -p yudx-klipper-0.1.12-test.zip docs/getting-started-step-04-download-the-release-zip.md | grep -c "v0.1.12-test"
+unzip -p yudx-klipper-0.1.12-test.zip toolchanger/03_print.cfg | grep -c "START_PRINT: T"
 ```
 
 They must print `2`, `1` and `1`.

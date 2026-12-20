@@ -1,7 +1,7 @@
 # Step 4 — Download the release zip
 
-Download `yudx-klipper-0.1.11-test.zip` from the
-[v0.1.11-test release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.11-test).
+Download `yudx-klipper-0.1.12-test.zip` from the
+[v0.1.12-test release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.12-test).
 To try later settings first, use **Code → Download ZIP** on the repository; check the
 banner at the top of [README.md](../README.md) for the build that applies.
 
