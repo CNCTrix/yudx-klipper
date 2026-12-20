@@ -8,7 +8,7 @@ printer.
 - `docs/start.md`: one new paragraph, "You need a starting printer config". It
   names the donor for a new build: the sample config from your mainboard maker,
   or a Klipper example config for your CoreXY or Monolith printer, changed only
-  for the size and the pins. Commit `ecd1b1b`.
+  for the size and the pins.
 - `CNCTrix/yudx-config-gen` is archived (read-only). This package is a converter,
   not a printer-config generator. A user brings their own `printer.cfg`.
 - No config, macro, pin or board setting changed. The version stays
@@ -19,7 +19,7 @@ printer.
 - Release `v0.1.10-test`, id `487538597`. The text no longer says the build is
   frozen. It says the zip is rebuilt from `main` while nobody holds a copy, and
   that it freezes again when a tester does.
-- Tag `v0.1.10-test` points at `ecd1b1b`.
+- Tag `v0.1.10-test` points at the tip of `main`, the commit this note is in.
 - **The attached asset is still the 18 December zip** (505,078 bytes, sha256
   `a9a13e20e57fee71f1d5483de3007ac62dba39573308d7f2f2dec96a4c5a402e`). It
   carries the old `docs/start.md` and has no donor paragraph.
@@ -35,7 +35,10 @@ printer.
    zip -qr ../yudx-klipper-0.1.10-test.zip .
    ```
 
-   The 20 December build is 508,091 bytes with 145 entries.
+   The 20 December build is about 508 KB with 145 entries. A copy of that exact
+   zip was built and checked by the chat that made this change. It is not in the
+   repository: binaries do not go through the chat's file API. Rebuilding takes
+   one command, above.
 
 2. Check the new page is inside the zip:
 
