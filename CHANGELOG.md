@@ -258,6 +258,7 @@ R182 onward; every entry names its commit(s).
 | R232 | 2026-12-20 | `this entry` | Move `SAVE_CONFIG` after the probe offset measurement; add release zip verifier and `test_release.py`; broaden prose guards; green CI run `50606992596`; 255 tests |
 | R233 | 2026-12-20 | `this entry` | Cut `v0.1.12-test` with the R232 calibration doc fix, release zip verifier and guards; point README, step 4, invite and AGENTS at the new build; `v0.1.11-test` and older stay frozen |
 | R234 | 2026-12-20 | `this entry` | Publish release `v0.1.12-test` (id `489878062`) with `yudx-klipper-0.1.12-test.zip` from tag on `d878a3a`; verify uploaded asset matches tag (123 files, 24 folders); record green CI runs `50608128840` and `50608128999` |
+| R235 | 2026-12-20 | `this entry` | Micro 4 page records the Mellow vendor ratings (10 A heater, 1 A fan at 24 V) and the factory Katapult with the reset double-press LED check; docs only |
 | R232 | 2026-12-20 | `this entry` | Move `SAVE_CONFIG` after the probe offset measurement; add `maintainers/verify_release_zip.py` and `test_release.py` for file-by-file release zip checks; broaden prose guards for invalid G-code and step references; note old docs on `v0.1.10-test` release; 255 tests |
 
 ---
@@ -2119,3 +2120,12 @@ The `v0.1.11-test` release page now notes its zip predates R232 and points to
 CI runs `50608128840` on `main` and `50608128999` on the tag are green.
 Docs and release record only; no board, pin, heater or motion setting changed.
 Nothing ran on hardware.
+
+## R235 — Micro 4 vendor ratings and factory Katapult (2026-12-20)
+
+`board-sets/mellow-micro4-x4/README.md` now records three facts from Mellow's
+FLY-Micro4 pages: each heater output is rated 10 A at 24 V, each fan output 1 A
+at 24 V, and the board ships with Katapult pre-flashed over USB (press reset
+twice and look for a blinking LED to confirm). The fusing section and the USB
+flashing guide say where each applies. Docs only; no config, pin, heater or
+motion setting changed. Nothing ran on hardware.

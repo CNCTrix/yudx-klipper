@@ -62,7 +62,9 @@ Sources: Mellow's [FLY-Micro4 docs](https://mellow.klipper.cn/en/docs/category/f
 | **Peak, all eight heaters at once** | **427.8–444.6 W** | **17.8–18.5 A** |
 
 A 5 A fuse would be too close to the 4.0 A that two 48 W heaters draw once fans
-and LEDs are added. Size each board's branch fuse at **7.5 A or 10 A**. The
+and LEDs are added. Size each board's branch fuse at **7.5 A or 10 A**. Mellow
+rates each heater output at 10 A at 24 V and each fan output at 1 A at 24 V, so a
+10 A fuse is the top of the board's own heater rating. The
 generated Micro 4 copy sets `_TCH_HEAT_STATE` to `max_ramping: 8`,
 `max_watts: 400` and `hard_watts: 420`, so all four pairs (up to eight heaters,
 384 W) can heat together within the 400 W heater budget. The peak with fans and
@@ -133,6 +135,11 @@ four boards; only the serial path differs.
 
 Mellow's only Katapult file for the Micro 4 is the USB one
 (`Mico_Katapult_USB.uf2`). A Micro 4 never answers as Katapult on a CAN bus.
+
+The board ships with Katapult pre-flashed from the factory, over USB. To check
+that Katapult is still active, press the reset button twice and look for a
+blinking LED on the board. Flash Katapult again only to recover a board that
+lost it.
 
 ```bash
 sudo systemctl stop klipper
