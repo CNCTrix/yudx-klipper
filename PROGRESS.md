@@ -64,6 +64,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   replaced on the release (503675 bytes, sha256
   `fd1ec0e6a479ebb4771bcf8348a2c4916e1ef65bee7797c04ac9d04013fc0035`, 146 entries, asset
   id `908969784`); the tag did not move. Nothing ran on hardware.
+- Every `virtual-test.yml` step also ran locally in WSL2 Ubuntu 24.04 against the pinned
+  Klipper `e6c3e65`: 234 unit tests pass, both wiring extremes pass, the board table fills every
+  pin, all 8 shape variants pass, `yudx/` folder copy (2), chain (2), Micro 4 (2), Micro 4 board
+  set (2) and the smoke test all pass. CI run `50579797899` on `17351d2` is green.
 
 ## Ownership rule (2026-12-18)
 
