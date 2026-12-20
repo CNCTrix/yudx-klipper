@@ -53,30 +53,27 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - Calibration uses the Omron probe and the YUDX sexball (`docs/offset-calibration.md`, R204);
   Axiscope is removed.
 
-## Release zip rebuild (2026-12-20)
+## Release zip rebuild and review (2026-12-20)
 
 - `docs/start.md` now has "You need a starting printer config": a new build takes a donor
   config (the mainboard maker's sample, or a Klipper example config for the CoreXY or
   Monolith printer), changed only for the size and the pins, and runs
   `configure.py --from-config`. `CNCTrix/yudx-config-gen` is archived and read-only; the
   package adapts a user's own `printer.cfg` and never writes one. Docs only - no config,
-  macro, pin or board setting changed. The `v0.1.10-test` zip is rebuilt from `main` and
-  replaced on the release under the same filename: files at the top level, no wrapper
-  folder, 146 entries. The tag did not move. Nothing ran on hardware.
-- The size, sha256 and asset id of the current zip are on the release page and in the
-  chat report. They are not written into tracked files any more: a zip cannot carry its
-  own checksum, so every record update made the copy inside the zip one step stale. That
-  is why the 20 December zip was rebuilt more than once.
-- Every `virtual-test.yml` step also ran locally in WSL2 Ubuntu 24.04 against the pinned
-  Klipper `e6c3e65`: 234 unit tests pass, both wiring extremes pass, the board table fills every
-  pin, all 8 shape variants pass, `yudx/` folder copy (2), chain (2), Micro 4 (2), Micro 4 board
-  set (2) and the smoke test all pass. CI runs `50579797899` on `17351d2` and
-  `50580024821` on `e9f63d3` are green, and so are `50582923382` on `158ad5f`,
-  `50582969646` on `7646170`, `50583027031` on `54b9bd3`, `50586297227` on `190cc69` and
-  `50587611018` on `dac3ed5` after the audit repairs, the guard tests and the
-  `--dock-direction` wording, and `50588553731` on `088b98e` after the
-  `docs/files.md` tree repair, and `50589361172` on `88a9219` after the encoding scan record. 234 unit
-  tests pass and a link and anchor check over all 53 Markdown files finds none broken.
+  macro, pin or board setting changed. Nothing ran on hardware.
+- Release asset `v0.1.10-test` (`yudx-klipper-0.1.10-test.zip`, 505,684 bytes, 146 entries,
+  SHA-256 `1ec3fe12763bedec0fd6524f76cc936c85a125291ee4b46f01f0a6282b2b5763`) matches
+  commit `7646170` (121/121 files); tag `v0.1.10-test` stays on `c8fecb4`. Earlier claims
+  here that the zip matches `main` are wrong: `main` at `8849687` differs in 16 files, all
+  docs/help/description text plus one test; no heater, pin, macro-body or board setting changed.
+- Local review on `8849687`: 241 unit tests pass; WSL2 Ubuntu 24.04 with pinned Klipper
+  `e6c3e65` passes `heat.test` and `yudx.test`. Latest CI run `50593258175` on `8849687`
+  is green. Five `docs/start.md` configure examples and both step 7 examples behave as
+  documented (exit 0 when all pins fill, exit 2 with named placeholders otherwise).
+- Review doc issues, not changed: `README.md` and `docs/getting-started.md` say new hardware
+  does "steps 9-12" (skips 1-8); step 7 repeats "add wiring, add"; `docs/offset-calibration.md`
+  conflicts with `docs/hardware.md` (`PROBE_CALIBRATE` vs hand-editing `z_offset`) and uses
+  `SET_GCODE_OFFSET TOOL=1` and `G0 X10 Y=200 Z=200`. The release zip predates these doc fixes.
 
 ## Ownership rule (2026-12-18)
 
@@ -247,13 +244,16 @@ removed in R226.
 
 ## Exact next step
 
-CI is green on `main` (run `50593039642` on `124f51e`); `CHANGELOG.md` records R140-R227. No
-settings fault is open. Tags v0.1.0-test through v0.1.10-test are frozen with their respective zips.
+CI is green on `main` (run `50593258175` on `8849687`); `CHANGELOG.md` records R140-R227. No
+settings fault is open. Tags v0.1.0-test through v0.1.10-test are frozen; the `v0.1.10-test` asset
+was replaced and predates `main` (see above).
 
-1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
+1. Fix the four review doc issues recorded under "Release zip rebuild and review" and decide
+   whether the release asset should stay frozen or be replaced.
+2. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
-2. Reconnect Freebuff to load the registered REA MCP server.
-3. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
+3. Reconnect Freebuff to load the registered REA MCP server.
+4. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
    links fixed, repository re-created on GitHub) and CNCTrix-profile README wording.
 
 ## Revision record (R154–R226)
