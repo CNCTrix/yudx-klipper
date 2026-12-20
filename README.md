@@ -24,6 +24,11 @@ package, so CAN appears once: on the moving carriage.
 > back up the originals to a folder outside the repo, keep your plugins, and let
 > `configure.py` build all eight hotend files.
 >
+> **Using an AI assistant?** See [docs/ai-implementation.md](docs/ai-implementation.md)
+> for a step-by-step AI setup guide, or run
+> `Printer Config Converter/preflight_check.py` on your config before converting
+> to catch common mistakes early.
+>
 > Two example configs live in `Printer Config Converter/examples/`.
 
 ## The two choices
