@@ -250,6 +250,7 @@ R182 onward; every entry names its commit(s).
 | R224 | 2026-12-20 | `this entry` | Describe `--dock-direction` as the direction the toolhead moves to enter a dock, not as the row direction, in the front page, the glossary, `--help` and the cfg comment; three guard tests; 241 tests |
 | R225 | 2026-12-20 | `this entry` | Repair the double-encoded box-drawing characters in the `docs/files.md` file tree and prose (79 lines), so the branch marks, arrows and em dashes read correctly |
 | R226 | 2026-12-20 | `this entry` | Remove the unused `trident_octopus` example snapshot and its `SOURCES.md` row; `sv08` stays as the one example printer config the chain and board-set checks load, and `voron2_octopus` and `spider_ab_350` stay for their tests |
+| R227 | 2026-12-20 | `this entry` | The four fullwidth colons (U+FF1A) in the comments of `Virtual Testing/examples/sv08/printer.cfg` become plain colons; that example file is now plain ASCII |
 
 ---
 
@@ -1966,3 +1967,14 @@ board-set check load, and the tests that read it need it.
 
 Fixtures and docs only. No macro or setting changed, and nothing ran on
 hardware. 241 tests pass. CI run `50592186179` is green on `2ece4ed`.
+
+## R227 — the SV08 example has plain colons in its comments (2026-12-20)
+
+The imported SV08 snapshot carried four fullwidth colons (U+FF1A) in comment
+lines such as `[stepper_z] #motherboard：Z3`. Klipper read them as comments, so
+no printer behaved differently, but they came from the vendor keyboard and not
+from the config, and a search for odd characters kept finding them. All four
+are plain `:` now, and the file holds no non-ASCII character.
+
+Example fixture only. No macro or setting changed, and nothing ran on
+hardware. 241 tests pass.

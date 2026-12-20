@@ -144,9 +144,9 @@ A scan of all 123 tracked files for the same fault found no other double-encoded
 is valid UTF-8. The non-ASCII characters are the intended ones — em and en dashes, ellipses,
 arrows, `×`, `÷`, `Ω`, `°`, `±`, `≥`, `≈`, minus, the box drawing in `docs/files.md`, and the
 warning/check marks in `wiring/README.md` and two step pages. Every non-ASCII character in the
-`.cfg` files sits in a comment, after `#`. One imported donor sample,
-`Virtual Testing/examples/sv08/printer.cfg`, has four fullwidth colons (U+FF1A) inside comments;
-Klipper reads those lines as comments, and the file is an example, not a generated config.
+`.cfg` files sits in a comment, after `#`. The four fullwidth colons (U+FF1A) in the comments of
+`Virtual Testing/examples/sv08/printer.cfg` became plain colons in R227; that file now holds no
+non-ASCII character.
 
 ## CI
 
