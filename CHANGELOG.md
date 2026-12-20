@@ -255,6 +255,7 @@ R182 onward; every entry names its commit(s).
 | R229 | 2026-12-20 | `this entry` | Record the green CI run `50604323684` on `2fd2759` (R228); 246 tests |
 | R230 | 2026-12-20 | `this entry` | Cut `v0.1.11-test` with the R228 calibration safety fixes and `START_PRINT` guard; update build references in README, step 4, invite, AGENTS and PROGRESS; `v0.1.10-test` and older stay frozen |
 | R231 | 2026-12-20 | `this entry` | Publish release `v0.1.11-test` (id `489858434`) with `yudx-klipper-0.1.11-test.zip` from tag on `5abeb7b`; record green CI runs `50605272092` and `50605276161` |
+| R232 | 2026-12-20 | `this entry` | Move `SAVE_CONFIG` after the probe offset measurement; add release zip verifier and `test_release.py`; broaden prose guards; green CI run `50606992596`; 255 tests |
 | R232 | 2026-12-20 | `this entry` | Move `SAVE_CONFIG` after the probe offset measurement; add `maintainers/verify_release_zip.py` and `test_release.py` for file-by-file release zip checks; broaden prose guards for invalid G-code and step references; note old docs on `v0.1.10-test` release; 255 tests |
 
 ---
@@ -2082,5 +2083,6 @@ its zip predates this docs-only follow-up:
   `v0.1.10-test` release page now notes that its docs predate R228/R232 while
   its tag and zip stay frozen.
 
+CI run `50606992596` on commit `1b224d1` is green; local suite: 255 tests pass.
 Docs, tool and tests only. No board, pin, heater or motion setting changed.
 Nothing ran on hardware.

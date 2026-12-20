@@ -75,8 +75,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   Release `v0.1.11-test` (id `489858434`) is published with `yudx-klipper-0.1.11-test.zip`
   from tag on `5abeb7b`; it is frozen too and predates R232. Neither old tag/zip was replaced.
 - `maintainers/verify_release_zip.py` matches the actual `v0.1.11-test` asset to tag
-  `v0.1.11-test` (121 files, 24 folders). CI runs `50605272092` on `main` and `50605276161`
-  on the tag (R230) are green; R232's commit needs its own CI check.
+  `v0.1.11-test` (121 files, 24 folders). CI runs `50605272092` (main, R230), `50605276161`
+  (tag, R230) and `50606992596` (main, R232) are green.
 
 ## Ownership rule (2026-12-18)
 
@@ -252,8 +252,8 @@ removed in R226.
 `v0.1.11-test` is published from `5abeb7b` with the R228 calibration fixes and `START_PRINT`
 guard; `v0.1.10-test` and older remain frozen. R232 is on `main` with the remaining doc fix,
 release zip verifier and guards; local 255 tests and WSL virtual `heat.test` / `yudx.test`
-pass; CI runs `50605272092` (main) and `50605276161` (tag) are green for R230, R232 CI pending.
-`CHANGELOG.md` records R140-R232.
+pass; CI runs `50605272092` (main, R230), `50605276161` (tag, R230) and `50606992596` (R232)
+are green. `CHANGELOG.md` records R140-R232.
 
 1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
