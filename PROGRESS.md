@@ -110,6 +110,10 @@ no config, macro, pin or board setting changed:
 - The invite's "three ways to wire it" is correct and was left alone: own outputs, one Hydra, or
   four Micro 4 boards.
 
+After the repairs the `v0.1.10-test` zip was rebuilt from the repair commit and replaced on the
+release again (same filename, files at the top level, 146 entries), so the download now matches
+`main`. The tag did not move.
+
 ## CI
 
 - `.github/workflows/virtual-test.yml` runs Test 1 on Ubuntu for push, PR and manual dispatch:
