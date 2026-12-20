@@ -222,6 +222,13 @@ CI runs it on every push. It found two real faults, both fixed (R140, R141). The
 three donor Moonraker plugin sections, comments the start-up mesh load and removes `get_ip.cfg`;
 none is a package fault.
 
+## Example snapshots (2026-12-20)
+
+`Virtual Testing/examples/` keeps only the snapshots something reads: `sv08/` (chain check,
+board-set check, two tests), `voron2_octopus/` (one converter test) and the
+`spider_ab_350/manifest.json` bundle (three tests). `trident_octopus/` had no reader and was
+removed in R226.
+
 ## Sibling repositories (review 2026-12-15)
 
 - **corexy-klipper-config-gen** (public, GPL-3.0): single-toolhead donor generator. Its bundle
@@ -249,7 +256,7 @@ settings fault is open. Tags v0.1.0-test through v0.1.10-test are frozen with th
 3. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
    links fixed, repository re-created on GitHub) and CNCTrix-profile README wording.
 
-## Revision record (R154–R222)
+## Revision record (R154–R226)
 
 All revisions R154–R222 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
 counts. Key changes since R168 (`v0.1.8-test`):
@@ -273,6 +280,9 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R219: Recorded the green CI run for the `v0.1.10-test` commit
 - R220, R221: Recorded the private switch and the switch back to public, same day
 - R222: The start page names where a starting printer config comes from; the zip is rebuilt
+- R223-R225: Audit fixes, the `--dock-direction` wording, and the `docs/files.md` tree repair
+- R226: Removed the unused `trident_octopus` example snapshot; `sv08` is the example printer
+  config the checks load
 
 No settings changed since `v0.1.9-test`, including the `v0.1.10-test` build. No frozen tag was
 moved. Older zips are unchanged; the `v0.1.10-test` zip was replaced on 20 December 2026 at the

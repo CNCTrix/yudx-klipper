@@ -2,7 +2,7 @@
   "btt_octopus": {
     "label": "BigTreeTech Octopus v1.1 / v1.0 (mainboard, STM32F446)",
     "fans": 8,
-    "source": "The two tracked Octopus configs in Virtual Testing/examples, and the official VoronDesign Voron-2 / Voron-Trident Octopus configs (GPL-3.0), use the same pins: [extruder] and [tmc2209 extruder] give the E pins, [fan] is FAN0 on PA8, [heater_fan hotend_fan] is FAN1 on PE5, and [probe] names the PROBE input PB7 (its pin line ships commented until a port is chosen).",
+    "source": "The tracked Octopus config in Virtual Testing/examples, and the official VoronDesign Voron-2 / Voron-Trident Octopus configs (GPL-3.0), use the same pins: [extruder] and [tmc2209 extruder] give the E pins, [fan] is FAN0 on PA8, [heater_fan hotend_fan] is FAN1 on PE5, and [probe] names the PROBE input PB7 (its pin line ships commented until a port is chosen).",
     "pins": {
       "E_STEP_PIN": "PE2",
       "E_DIR_PIN": "PE3",

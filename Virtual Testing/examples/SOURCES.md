@@ -8,15 +8,14 @@ printer.
 snapshots, so they may be older than the current upstream versions. If you want
 the newest version, visit the source page and download the file again.
 
-All three upstream projects are GPL-3.0. The original authors keep their
-licence rights.
+The Voron and SV08 files come from GPL-3.0 projects; the original authors keep
+their licence rights.
 
 ## What is in each folder
 
 | Folder | Where it came from | Files |
 |---|---|---|
 | `voron2_octopus/` | [VoronDesign/Voron-2](https://github.com/VoronDesign/Voron-2), branch `Voron2.4`, file `firmware/klipper_configurations/Octopus/Voron2_Octopus_Config.cfg` | `printer.cfg` |
-| `trident_octopus/` | [VoronDesign/Voron-Trident](https://github.com/VoronDesign/Voron-Trident), branch `main`, file `Firmware/Octopus/Trident_Octopus_Config.cfg` | `printer.cfg` |
 | `sv08/` | [Sovol3d/SV08](https://github.com/Sovol3d/SV08), branch `main`, folder `home/sovol/kiauh-backups/configs/240312-0858/printer_data/config/` | `printer.cfg`, `Macro.cfg`, `get_ip.cfg`, `timelapse.cfg` |
 | `spider_ab_350/` | cnctrix.github.io review-and-download page, screenshots taken 2026-12-07, transcribed by hand | `manifest.json` |
 
@@ -24,8 +23,8 @@ Downloaded on 2026-12-02.
 
 ## Important details
 
-- The two Voron files are single files. They use a BigTreeTech Octopus board
-  (STM32F446). For Test 3 they can use `stm32f446.dict`.
+- The Voron file is a single file. It uses a BigTreeTech Octopus board
+  (STM32F446). For Test 3 it can use `stm32f446.dict`.
 - The SV08 snapshot shows the **stock** printer. It still has its factory
   toolhead board (`[mcu extra_mcu]`). That is correct — it is the "before"
   picture. The conversion guide explains how to remove it.

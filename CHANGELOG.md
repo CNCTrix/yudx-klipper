@@ -249,6 +249,7 @@ R182 onward; every entry names its commit(s).
 | R223 | 2026-12-20 | `this entry` | Fix the nine audit mismatches (two `{ID}` macro descriptions, `--dock-direction` default, three `docs/files.md` lines, `run.test` wording, the 41-flag count) and add a test that guards macro descriptions, documented argument defaults and front-page flag defaults; 237 tests |
 | R224 | 2026-12-20 | `this entry` | Describe `--dock-direction` as the direction the toolhead moves to enter a dock, not as the row direction, in the front page, the glossary, `--help` and the cfg comment; three guard tests; 241 tests |
 | R225 | 2026-12-20 | `this entry` | Repair the double-encoded box-drawing characters in the `docs/files.md` file tree and prose (79 lines), so the branch marks, arrows and em dashes read correctly |
+| R226 | 2026-12-20 | `this entry` | Remove the unused `trident_octopus` example snapshot and its `SOURCES.md` row; `sv08` stays as the one example printer config the chain and board-set checks load, and `voron2_octopus` and `spider_ab_350` stay for their tests |
 
 ---
 
@@ -1948,3 +1949,20 @@ prose now read as intended.
 
 Docs only. No macro, setting or test changed, and nothing ran on hardware.
 241 tests pass.
+
+## R226 — the unused Trident snapshot leaves the example folder (2026-12-20)
+
+The folder held four snapshots. Three had a reader: `sv08/` is the default
+sample for `Virtual Testing/prepare_chain_test.py` and
+`board-sets/mellow-micro4-x4/prebuilt_check.py` and the subject of two tests,
+`voron2_octopus/` backs the kit-config converter test, and
+`spider_ab_350/manifest.json` backs the three bundle builds. Nothing opened
+`trident_octopus/`, so it and its row in `examples/SOURCES.md` are removed. The
+page also said "all three upstream projects" and "the two Voron files"; both
+sentences now match what is left.
+
+`sv08/` stays: it is the one real stock `printer.cfg` the chain check and the
+board-set check load, and the tests that read it need it.
+
+Fixtures and docs only. No macro or setting changed, and nothing ran on
+hardware. 241 tests pass.
