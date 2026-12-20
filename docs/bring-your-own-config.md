@@ -135,6 +135,13 @@ same facts. A bundle that already has the include needs no step 3.
 
 ## Step 3 — convert a separate copy, with a guard
 
+> **⚠️ Macro packages:** If your existing printer uses a macro package (Demon
+> Klipper Essentials, jschuh/klipper-macros, Ellis Print Tuning Guide, etc.), check
+> [the macro compatibility notes](#macro-packages-from-other-printers) before
+> converting. YUDX defines its own `START_PRINT`, `END_PRINT`, `PARK_TOOL`, `T0`–`T7`,
+> `CHANGE_TOOL`, `LOAD_FILAMENT` and `UNLOAD_FILAMENT`. Macros with the same names
+> in your config will be commented out by the converter.
+
 ```bash
 python "Printer Config Converter/convert_config.py" "Printer Config Converter/my_printer" \
     --out ~/yudx-converted

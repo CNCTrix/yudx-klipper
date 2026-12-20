@@ -66,6 +66,14 @@ Steps 2 and 3 (wiring and flashing) take most of a day the first time.
   keep the backup. Full commands and the eight-hotend rules are in
   [Add Your Printer Config](bring-your-own-config.md).
 
+> **⚠️ Macro packages:** If your existing printer uses a macro package (Demon
+> Klipper Essentials, jschuh/klipper-macros, Ellis Print Tuning Guide, etc.),
+> check [the macro compatibility notes](bring-your-own-config.md#macro-packages-from-other-printers)
+> before converting. YUDX defines its own `START_PRINT`, `END_PRINT`, `PARK_TOOL`,
+> `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT` and `UNLOAD_FILAMENT`. Macros with the
+> same names in your config will be commented out by the converter — you may not
+> want them back.
+
 ## Back up first
 
 Do this while the printer is idle, before editing anything:
