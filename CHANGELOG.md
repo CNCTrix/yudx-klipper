@@ -1850,7 +1850,7 @@ CI run `50249315329` on `a479aed` (R218) passed every step. The tag
 `v0.1.10-test` stays on `a479aed` with its zip `yudx-klipper-0.1.10-test.zip`
 (505078 bytes, sha256 `a9a13e20e57fee71f1d5483de3007ac62dba39573308d7f2f2dec96a4c5a402e`).
 Docs only; settings unchanged from `v0.1.9-test`. That file was replaced on the
-release on 2026-12-20 (R222); this entry records the 18 December zip.
+release on 2026-12-20; this entry records the 18 December zip.
 
 ## R220 — Record the private switch (`PROGRESS.md`, `this entry`, 2026-12-18)
 
