@@ -82,6 +82,14 @@ fill the seven changer pins from our table: `btt_octopus`,
 (`--list-mainboards` prints every pin and source). Build B fills the Fly
 Tool-Lite's own pins automatically.
 
+**You need a starting printer config.** This package ships none: it adapts your
+machine, it does not design it. For a new build, take a donor config — the
+sample config from your mainboard maker, or a Klipper example config for your
+CoreXY or Monolith printer — put it in `Printer Config Converter/my_printer/`,
+then run `configure.py --from-config`. Change only the size and the pins.
+[Add Your Printer Config](bring-your-own-config.md) lists what the converter
+comments out and what the package adds.
+
 Add `--kinematics monolith`, `--dock-style fixed`, `--dock-direction Y+`,
 `--dock-x 10 --dock-y 200 --pitch 40` as needed for your machine. With no `--out`,
 `--help` prints every flag; the same list is in
