@@ -75,7 +75,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `50582969646` on `7646170`, `50583027031` on `54b9bd3`, `50586297227` on `190cc69` and
   `50587611018` on `dac3ed5` after the audit repairs, the guard tests and the
   `--dock-direction` wording, and `50588553731` on `088b98e` after the
-  `docs/files.md` tree repair. 234 unit
+  `docs/files.md` tree repair, and `50589361172` on `88a9219` after the encoding scan record. 234 unit
   tests pass and a link and anchor check over all 53 Markdown files finds none broken.
 
 ## Ownership rule (2026-12-18)
