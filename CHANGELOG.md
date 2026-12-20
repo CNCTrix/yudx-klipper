@@ -1965,4 +1965,4 @@ sentences now match what is left.
 board-set check load, and the tests that read it need it.
 
 Fixtures and docs only. No macro or setting changed, and nothing ran on
-hardware. 241 tests pass.
+hardware. 241 tests pass. CI run `50592186179` is green on `2ece4ed`.
