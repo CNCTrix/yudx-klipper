@@ -100,6 +100,35 @@ Add `--kinematics monolith`, `--dock-style fixed`, `--dock-direction Y+`,
 `--help` prints every flag; the same list is in
 [README.md](../README.md#every-choice-on-the-command-line).
 
+### Advanced: stock toolhead board carries motion sections
+
+Some printer configs (for example certain SKR 1.3 / SKR 1.4 builds) wire Z
+motors, endstops or other motion sections to the stock toolhead board. The
+converter refuses to remove that board because doing so would disable axes the
+printer still needs.
+
+To use that board with the YUDX changer, rewire the motion sections to the
+mainboard (so `[stepper_z]`, `[stepper_z1]`, `[stepper_z2]` stay on the SKR
+mainboard MCU, for example), keep the shared extruder, hotend fan, part fan and
+Omron probe on the Fly Tool-Lite CAN board, then run the converter with
+`--allow-motion-removal` after you have checked the converted copy yourself:
+
+```bash
+python "Printer Config Converter/convert_config.py" "Printer Config Converter/my_printer" \
+    --out ~/yudx-converted --allow-motion-removal
+```
+
+This is an advanced override. You are responsible for verifying your
+`printer.cfg` before you import it — the converter skips the safety check but
+does not move pins, fix endstops, or add missing sections. Read
+`CONVERSION_REPORT.txt` line by line and run `check_conflicts.py` before
+installing.
+
+See [Add Your Printer Config](bring-your-own-config.md#step-3--convert-a-separate-copy-with-a-guard)
+for the full explanation, and the SKR examples in
+`Virtual Testing/examples/voron2_skr13/` (refused) and
+`Virtual Testing/examples/trident_skr14_expmot/` (converts cleanly).
+
 ## The seven pins
 
 These seven signals live on the Tool-Lite when one is fitted, or on your mainboard with

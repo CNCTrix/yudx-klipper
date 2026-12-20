@@ -175,8 +175,41 @@ The conversion is **refused** when removing the stock toolhead board would also
 remove a stepper, a carriage or its TMC block. On an AWD machine whose second X
 and Y motors sat on the toolhead board, commenting those sections out would
 leave a printer that drives half its axes. Move those motors to the mainboard
-and run it again, or pass `--allow-motion-removal` once you have checked the
-copy yourself.
+and run it again.
+
+Or pass `--allow-motion-removal` once you have checked the converted copy
+yourself. This is an **advanced override** — you take responsibility for making
+sure your `printer.cfg` is correct before you import it:
+
+- Every section the converter removes was read from your config. If a Z motor,
+  endstop, heater or fan lived on the stock toolhead board and nothing else
+  drives it, the converted config cannot move that axis. Rewire it to the
+  mainboard or the Tool-Lite first.
+- `--allow-motion-removal` skips the safety check but changes nothing else. It
+  does not move pins, fix endstops, or add missing sections. You must verify
+  the converted copy with `check_conflicts.py` and read every line of
+  `CONVERSION_REPORT.txt` before installing.
+
+**Example — SKR 1.3 / SKR 1.4 with Fly Tool-Lite CAN.** Some SKR builds wire
+the three Z motors to the stock toolhead board and the shared extruder to a
+separate driver. For the YUDX changer, move the Z motors to the SKR mainboard
+(so `[stepper_z]`, `[stepper_z1]` and `[stepper_z2]` stay on the mainboard
+MCU), keep the shared extruder stepper, hotend fan, part fan and Omron probe
+on the Fly Tool-Lite CAN board, then run:
+
+```bash
+python "Printer Config Converter/convert_config.py" "Printer Config Converter/my_printer" \
+    --out ~/yudx-converted --allow-motion-removal
+```
+
+The converter removes the stock toolhead MCU (which no longer carries motion
+sections after your rewire) and writes the YUDX toolchanger files with the
+extruder, fans and probe on `toolhead:` pins through the Tool-Lite CAN. Wire
+and pin assignments are yours to get right — this package does not guess them.
+
+See [the SKR examples](https://github.com/CNCTrix/yudx-klipper/tree/main/Virtual%20Testing/examples/voron2_skr13/)
+for a stock config that triggers this refusal, and [the SKR14_EXPMOT example](https://github.com/CNCTrix/yudx-klipper/tree/main/Virtual%20Testing/examples/trident_skr14_expmot/)
+for one that converts cleanly with an expander board.
 
 ### Read the report and decide what to uncomment
 
