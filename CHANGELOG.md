@@ -253,6 +253,7 @@ R182 onward; every entry names its commit(s).
 | R227 | 2026-12-20 | `this entry` | The four fullwidth colons (U+FF1A) in the comments of `Virtual Testing/examples/sv08/printer.cfg` become plain colons; that example file is now plain ASCII |
 | R228 | 2026-12-20 | `this entry` | Fix the calibration instructions (negative Omron `z_offset`, T0 paper method, `position_min`, separate sexball per-hotend offsets, no `PROBE_CALIBRATE` with a hotend, valid commands), add no-hotend warnings across docs and examples, and make `START_PRINT` refuse while a tool is mounted; 246 tests |
 | R229 | 2026-12-20 | `this entry` | Record the green CI run `50604323684` on `2fd2759` (R228); 246 tests |
+| R230 | 2026-12-20 | `this entry` | Cut `v0.1.11-test` with the R228 calibration safety fixes and `START_PRINT` guard; update build references in README, step 4, invite, AGENTS and PROGRESS; `v0.1.10-test` and older stay frozen |
 
 ---
 
@@ -2021,3 +2022,24 @@ CI run `50604323684` on `2fd2759` (R228) passed every step, including the unit
 tests, the virtual test matrix, the folder and chain installs, the Micro 4
 build and the Klippy config smoke test. Local suite: 246 tests pass. Docs and
 record only; no settings, tag or zip changed.
+
+## R230 — Cut the `v0.1.11-test` build (2026-12-20)
+
+The `v0.1.10-test` zip carries the old calibration instructions and has no
+`START_PRINT` guard. Its tag and zip stay frozen; the fixes go into the next
+build instead. `v0.1.11-test` is tagged on this commit and carries
+`yudx-klipper-0.1.11-test.zip`.
+
+What is new since `v0.1.10-test`:
+
+- R223-R227: audit mismatches, `--dock-direction` wording, `docs/files.md` tree
+  repair, unused Trident example removed, SV08 comments made ASCII.
+- R228: Omron/sexball calibration separation (negative `z_offset`, T0 paper
+  method, `position_min: -5`, valid commands), no-hotend warnings across docs
+  and examples, and the `START_PRINT` mounted-tool refusal.
+- R229: green CI record for R228.
+
+`README.md`, step 4 of Start here, `maintainers/invite.md` and `AGENTS.md` now
+name `v0.1.11-test`; `v0.1.10-test` and older stay pinned. No board, pin, heater
+or motion setting changed; the `START_PRINT` macro gained the safety guard.
+Frozen tags and older zips are untouched. Nothing ran on hardware.

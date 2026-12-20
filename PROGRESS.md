@@ -69,8 +69,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   with Jinja2 single-brace delimiters; WSL virtual Klipper `heat.test` and `yudx.test` pass.
 - No board, pin, heater or motion setting changed. No physical printer exists, so none of
   this proves real probe, heat or motion behavior.
-- Release asset `v0.1.10-test` remains frozen with tag `c8fecb4` and the zip matching
-  `7646170`; it predates these fixes. Rebuild or new tag is not done without a direction.
+- `v0.1.10-test` remains frozen and predates these fixes. `v0.1.11-test` is tagged on the
+  R230 commit with `yudx-klipper-0.1.11-test.zip`; the old tag and zip were not moved.
 - CI run `50604323684` on `2fd2759` (R228) is green on every step; local 246 tests pass.
 
 ## Ownership rule (2026-12-18)
@@ -204,9 +204,10 @@ non-ASCII character.
   (Omron + sexball calibration, split Start here pages, KAMP/HelixScreen docs, issue
   explanations), removed catalogue files and cross-repo links. Same settings as `v0.1.8-test`.
 - `v0.1.10-test` (R218) is frozen on its R218 commit, zip `yudx-klipper-0.1.10-test.zip`: reboot
-  build with **the same settings as `v0.1.9-test`**. Includes the R214 wizard early-exit fix,
-  the trimmed and corrected docs and tests, the sibling records and the ownership rule.
-  This is the newest build.
+  build with the same settings as `v0.1.9-test`; the R214 wizard early-exit fix, corrected docs
+  and tests, sibling records and ownership rule.
+- `v0.1.11-test` (R230) is frozen on the R230 commit, zip `yudx-klipper-0.1.11-test.zip`: the
+  R228 calibration fixes, no-hotend warnings and `START_PRINT` guard. This is the newest build.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
@@ -242,19 +243,18 @@ removed in R226.
 
 ## Exact next step
 
-R228 fixes the calibration docs/warnings and adds the `START_PRINT` mounted-tool guard; local
-246 tests and WSL virtual `heat.test` / `yudx.test` pass; CI run `50604323684` on `2fd2759`
-is green. `CHANGELOG.md` records R140-R229. Tags v0.1.0-test through v0.1.10-test stay frozen;
-the `v0.1.10-test` asset predates R228.
+`v0.1.11-test` is tagged on the R230 commit with the R228 calibration fixes and `START_PRINT`
+guard; `v0.1.10-test` and older remain frozen. Local 246 tests and WSL virtual `heat.test` /
+`yudx.test` pass; CI run `50604323684` on `2fd2759` (R228) is green. `CHANGELOG.md` records
+R140-R230.
 
-1. Decide later whether a new tag or rebuild is wanted for R228; frozen tags stay put.
-2. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
+1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
 3. Reconnect Freebuff to load the registered REA MCP server.
 4. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
    links fixed, repository re-created on GitHub) and CNCTrix-profile README wording.
 
-## Revision record (R154–R229)
+## Revision record (R154–R230)
 
 All revisions R154–R222 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
 counts. Key changes since R168 (`v0.1.8-test`):
@@ -284,7 +284,8 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R227: Replaced the four fullwidth colons in the SV08 example comments with plain colons
 - R228: Fixed Omron/sexball calibration docs, no-hotend warnings and the `START_PRINT` guard
 - R229: Recorded the green CI run `50604323684` on `2fd2759` (R228)
+- R230: Cut `v0.1.11-test` with the R228 calibration fixes and `START_PRINT` guard
 
-No settings changed since `v0.1.9-test`, including the `v0.1.10-test` build. No frozen tag was
-moved. Older zips are unchanged; the `v0.1.10-test` zip was replaced on 20 December 2026 at the
-user's request (R222).
+`v0.1.11-test` is the only build with the `START_PRINT` guard; board, pin, heater and motion
+settings are unchanged from `v0.1.9-test`. No frozen tag was moved. Older zips are unchanged;
+the `v0.1.10-test` zip was replaced on 20 December 2026 at the user's request (R222).

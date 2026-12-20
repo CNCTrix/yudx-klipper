@@ -1,59 +1,54 @@
 # Next build notes — 20 December 2026
 
-Handoff for whoever rebuilds the release zip. Nothing here has run on a physical
-printer.
+Handoff for whoever checks or rebuilds the release zip. Nothing here has run on
+a physical printer.
 
-## What changed on `main`
+## Current build
 
-- `docs/start.md`: one new paragraph, "You need a starting printer config". It
-  names the donor for a new build: the sample config from your mainboard maker,
-  or a Klipper example config for your CoreXY or Monolith printer, changed only
-  for the size and the pins.
-- `CNCTrix/yudx-config-gen` is archived (read-only). This package is a converter,
-  not a printer-config generator. A user brings their own `printer.cfg`.
-- No config, macro, pin or board setting changed. The version stays
-  `v0.1.10-test`, so every page that names the build is still correct.
+- Release `v0.1.11-test` carries `yudx-klipper-0.1.11-test.zip`, built from the
+  `v0.1.11-test` tag. The zip includes the R228 calibration fixes, the no-hotend
+  warnings and the `START_PRINT` mounted-tool guard.
+- `v0.1.10-test` and older stay frozen with their own tags and zips. Do not move
+  a tag or replace an older zip.
+- The tag stays on one commit. Documentation fixes after the tag go to the page
+  on `main`, not into the zip.
 
-## Release state
+## What changed in v0.1.11-test since v0.1.10-test
 
-- Release `v0.1.10-test`, id `487538597`. The text says the tag does not move, as
-  `AGENTS.md` requires, and that the zip matches `main` while nobody holds a copy.
-- Tag `v0.1.10-test` is on `a479aed`. It is not moved by a zip rebuild.
-- The attached asset matches the 20 December `main` and carries the donor
-  paragraph. The size, sha256 and asset id of the current file are on the
-  release page; they are not copied into tracked files, because a zip cannot
-  carry its own checksum.
+- `docs/offset-calibration.md` separates the Omron machine reference (negative
+  `[probe] z_offset`, T0 paper method, `[stepper_z] position_min: -5`) from
+  sexball per-hotend T1–T7 offsets relative to T0 (`SAVE_TOOL_OFFSET` into
+  `variables.cfg`). `PROBE_CALIBRATE`, `SET_GCODE_OFFSET TOOL=...` and
+  `G0 X10 Y=200 Z=200` guidance is removed.
+- Warnings that Z homing, QGL/Z tilt and bed mesh need no hotend mounted are on
+  the entry, step, conversion and validation pages, in `printer_snippet.cfg`
+  and `toolchanger/00_config.cfg`.
+- `START_PRINT` refuses before heating or motion while a tool is mounted and
+  names `PARK_TOOL` and `RESET_TOOL_STATE`.
+- `README.md`, step 4, the invite and `AGENTS.md` name `v0.1.11-test`.
 
-## What to do
+## Checking the zip
 
-1. Rebuild the zip from `main`, files at the top level and no wrapper folder.
-   `zip` is not installed in Git Bash on this PC, so use Python's `zipfile`:
+Use Python's `zipfile` if needed (`zip` is not installed in Git Bash on this PC):
 
-   ```bash
-   git archive --format=tar HEAD | tar -x -C <empty folder>
-   ```
+```bash
+git -c core.autocrlf=false archive --format=tar v0.1.11-test | tar -x -C <empty folder>
+```
 
-   Then walk that folder with `zipfile.ZipFile(..., "w", zipfile.ZIP_DEFLATED)`,
-   add one entry for each folder (`name + "/"`, stored), and add each file at its
-   relative path. Use `git -c core.autocrlf=false archive` so the files keep
-   their repository line endings; the plain working tree gives CRLF files.
+Then walk that folder with `zipfile.ZipFile(..., "w", zipfile.ZIP_DEFLATED)`, add
+one stored entry for each folder (`name + "/"`), and add each file at its
+relative path with no wrapper folder. Use `core.autocrlf=false` so the files
+keep their repository line endings.
 
-   The 20 December build is 146 entries (121 files and 25 folders) at the top
-   level.
+Check before uploading:
 
-2. Check before upload:
+```bash
+unzip -p yudx-klipper-0.1.11-test.zip CHANGELOG.md | grep -c R230
+unzip -p yudx-klipper-0.1.11-test.zip docs/getting-started-step-04-download-the-release-zip.md | grep -c "v0.1.11-test"
+unzip -p yudx-klipper-0.1.11-test.zip toolchanger/03_print.cfg | grep -c "START_PRINT: T"
+```
 
-   ```bash
-   unzip -p yudx-klipper-0.1.10-test.zip CHANGELOG.md | grep -c R222
-   unzip -p yudx-klipper-0.1.10-test.zip docs/start.md | grep -c "You need a starting printer config"
-   ```
-
-   They must print `2` and `1`.
-
-3. Replace the asset on release `487538597`: delete
-   `yudx-klipper-0.1.10-test.zip`, then upload the rebuilt one under the same
-   filename. Download it again and check the sha256 and both greps, so the file
-   you checked is the file testers get.
+They must print `2`, `1` and `1`.
 
 ## Rules that still hold
 
