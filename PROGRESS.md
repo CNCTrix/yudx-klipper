@@ -71,8 +71,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   this proves real probe, heat or motion behavior.
 - Release asset `v0.1.10-test` remains frozen with tag `c8fecb4` and the zip matching
   `7646170`; it predates these fixes. Rebuild or new tag is not done without a direction.
-- Latest green CI before this commit: run `50593258175` on `8849687`. CI on the R228 commit
-  is pending until pushed.
+- CI run `50604323684` on `2fd2759` (R228) is green on every step; local 246 tests pass.
 
 ## Ownership rule (2026-12-18)
 
@@ -244,19 +243,18 @@ removed in R226.
 ## Exact next step
 
 R228 fixes the calibration docs/warnings and adds the `START_PRINT` mounted-tool guard; local
-246 tests and WSL virtual `heat.test` / `yudx.test` pass. Latest green CI before it was run
-`50593258175` on `8849687`; check the R228 push run. `CHANGELOG.md` records R140-R228. Tags
-v0.1.0-test through v0.1.10-test stay frozen; the `v0.1.10-test` asset predates R228.
+246 tests and WSL virtual `heat.test` / `yudx.test` pass; CI run `50604323684` on `2fd2759`
+is green. `CHANGELOG.md` records R140-R229. Tags v0.1.0-test through v0.1.10-test stay frozen;
+the `v0.1.10-test` asset predates R228.
 
-1. Watch CI on the R228 commit (the `virtual-test` workflow); fix any failure before calling it
-   verified. Decide later whether a new tag or rebuild is wanted; frozen tags stay put.
+1. Decide later whether a new tag or rebuild is wanted for R228; frozen tags stay put.
 2. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
 3. Reconnect Freebuff to load the registered REA MCP server.
 4. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
    links fixed, repository re-created on GitHub) and CNCTrix-profile README wording.
 
-## Revision record (R154–R228)
+## Revision record (R154–R229)
 
 All revisions R154–R222 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
 counts. Key changes since R168 (`v0.1.8-test`):
@@ -285,6 +283,7 @@ counts. Key changes since R168 (`v0.1.8-test`):
   config the checks load
 - R227: Replaced the four fullwidth colons in the SV08 example comments with plain colons
 - R228: Fixed Omron/sexball calibration docs, no-hotend warnings and the `START_PRINT` guard
+- R229: Recorded the green CI run `50604323684` on `2fd2759` (R228)
 
 No settings changed since `v0.1.9-test`, including the `v0.1.10-test` build. No frozen tag was
 moved. Older zips are unchanged; the `v0.1.10-test` zip was replaced on 20 December 2026 at the

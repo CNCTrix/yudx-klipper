@@ -252,6 +252,7 @@ R182 onward; every entry names its commit(s).
 | R226 | 2026-12-20 | `this entry` | Remove the unused `trident_octopus` example snapshot and its `SOURCES.md` row; `sv08` stays as the one example printer config the chain and board-set checks load, and `voron2_octopus` and `spider_ab_350` stay for their tests |
 | R227 | 2026-12-20 | `this entry` | The four fullwidth colons (U+FF1A) in the comments of `Virtual Testing/examples/sv08/printer.cfg` become plain colons; that example file is now plain ASCII |
 | R228 | 2026-12-20 | `this entry` | Fix the calibration instructions (negative Omron `z_offset`, T0 paper method, `position_min`, separate sexball per-hotend offsets, no `PROBE_CALIBRATE` with a hotend, valid commands), add no-hotend warnings across docs and examples, and make `START_PRINT` refuse while a tool is mounted; 246 tests |
+| R229 | 2026-12-20 | `this entry` | Record the green CI run `50604323684` on `2fd2759` (R228); 246 tests |
 
 ---
 
@@ -2013,3 +2014,10 @@ macro bodies passes. WSL2 Ubuntu 24.04 virtual Klipper tests `heat.test` and
 `yudx.test` each report one test case passed. No physical printer exists, so
 nothing here proves real probe, heat or motion behavior. No board, pin, heater
 or motion setting changed; frozen tags and zips are untouched.
+
+## R229 — Record the green CI run for R228 (2026-12-20)
+
+CI run `50604323684` on `2fd2759` (R228) passed every step, including the unit
+tests, the virtual test matrix, the folder and chain installs, the Micro 4
+build and the Klippy config smoke test. Local suite: 246 tests pass. Docs and
+record only; no settings, tag or zip changed.
