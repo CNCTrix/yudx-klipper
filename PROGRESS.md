@@ -238,11 +238,11 @@ removed in R226.
   CoreXY base configs only, not printer families or a toolchanger. Keep it as the donor generator.
 - **klipper-machine-catalog** (public, GPL-3.0): compatible in licence and intent but not ready to
   consume (records unverified). Do not use it for generation until it has verified records.
-- **yudx-config-gen** (sibling, Klipper integration notes): the generator already writes
+- **yudx-config-gen** (separate public repo, archived read-only at R222; last push 2026-12-18):
+  it is its own generator with its own code/docs; yudx-klipper has no active code or doc link to
+  it (only historical CHANGELOG/PROGRESS mentions and `HOST_SETUP` notes). It writes
   `[pause_resume]`, `[virtual_sdcard]`, `[display_status]` and `[respond]` with the changer, and
-  `HOST_SETUP.md` says not to add `mainsail.cfg` beside them. On 2026-12-18 its GitHub repository
-  was missing; it was re-created and pushed, and the retired `tool-lite-x9` layout, the `bridge`
-  CAN source and every `docs/testers.md` link were removed to match this package.
+  says not to add `mainsail.cfg`; the 2026-12-18 re-creation removed the retired `tool-lite-x9`, `bridge` and `docs/testers.md`.
 - **CNCTrix-profile** README: fixed on 2026-12-18 to name one Pulsar3D Hydra or four Mellow Fly
   Micro 4 heater boards on USB, and a Mellow Fly Tool-Lite CAN board or direct wiring on the
   carriage. Both sibling fixes are pushed to `origin`.
