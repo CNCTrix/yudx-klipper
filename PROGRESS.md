@@ -140,6 +140,14 @@ it for the stand-off and push points of one dock, so the front page, the glossar
 `--dock-x`/`--dock-y`/`--pitch`/`--pitch-y` for the row. Three tests guard the phrase. The shipped
 value is still `Y+` and no macro logic changed.
 
+A scan of all 123 tracked files for the same fault found no other double-encoded text: every file
+is valid UTF-8. The non-ASCII characters are the intended ones — em and en dashes, ellipses,
+arrows, `×`, `÷`, `Ω`, `°`, `±`, `≥`, `≈`, minus, the box drawing in `docs/files.md`, and the
+warning/check marks in `wiring/README.md` and two step pages. Every non-ASCII character in the
+`.cfg` files sits in a comment, after `#`. One imported donor sample,
+`Virtual Testing/examples/sv08/printer.cfg`, has four fullwidth colons (U+FF1A) inside comments;
+Klipper reads those lines as comments, and the file is an example, not a generated config.
+
 ## CI
 
 - `.github/workflows/virtual-test.yml` runs Test 1 on Ubuntu for push, PR and manual dispatch:
