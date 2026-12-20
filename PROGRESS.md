@@ -71,12 +71,12 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   the probe offset measurement on `main`.
 - No board, pin, heater or motion setting changed. No physical printer exists, so none of
   this proves real probe, heat or motion behavior.
-- `v0.1.10-test` remains frozen and predates these fixes; its release page now says so.
-  Release `v0.1.11-test` (id `489858434`) is published with `yudx-klipper-0.1.11-test.zip`
-  from tag on `5abeb7b`; it is frozen too and predates R232. Neither old tag/zip was replaced.
-- `maintainers/verify_release_zip.py` matches the actual `v0.1.11-test` asset to tag
-  `v0.1.11-test` (121 files, 24 folders). CI runs `50605272092` (main, R230), `50605276161`
-  (tag, R230) and `50606992596` (main, R232) are green.
+- `v0.1.10-test` remains frozen and predates these fixes; its release page says so.
+  `v0.1.11-test` (id `489858434`) and `v0.1.12-test` (id `489878062`) are published and
+  frozen; `v0.1.12-test` carries the R232 fixes. No old tag/zip was replaced.
+- `maintainers/verify_release_zip.py` matches the uploaded `v0.1.12-test` asset to tag
+  `v0.1.12-test` (123 files, 24 folders); it also matched `v0.1.11-test` (121 files, 24
+  folders). CI green: `50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999`.
 
 ## Ownership rule (2026-12-18)
 
@@ -213,7 +213,7 @@ non-ASCII character.
   and tests, sibling records and ownership rule.
 - `v0.1.11-test` (R230) is frozen on `5abeb7b`, release id `489858434`, zip
   `yudx-klipper-0.1.11-test.zip`: R228 fixes; predates R232.
-- `v0.1.12-test` (R233) adds R232 (mesh save order, zip verifier, guards); newest build.
+- `v0.1.12-test` (R233/R234) release `489878062`, tag `d878a3a`, zip `yudx-klipper-0.1.12-test.zip`: newest build.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
@@ -249,10 +249,10 @@ removed in R226.
 
 ## Exact next step
 
-`v0.1.12-test` is cut from the R232 `main` with updated calibration docs, zip verifier and
-guards; `v0.1.11-test` (R230, `5abeb7b`) and older remain frozen. Local 255 tests and WSL
-virtual `heat.test` / `yudx.test` pass; CI runs `50605272092`, `50605276161` and `50606992596`
-are green. `CHANGELOG.md` records R140-R233.
+`v0.1.12-test` (id `489878062`) is published from tag `d878a3a` with the R232 docs, zip
+verifier and guards; `v0.1.11-test` (R230, `5abeb7b`) and older remain frozen. Local 255 tests
+and WSL virtual `heat.test` / `yudx.test` pass; CI runs `50605272092`, `50605276161`,
+`50606992596`, `50608128840` (main) and `50608128999` (tag) are green; R140-R234 recorded.
 
 1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
@@ -260,7 +260,7 @@ are green. `CHANGELOG.md` records R140-R233.
 3. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
    links fixed, repository re-created on GitHub) and CNCTrix-profile README wording.
 
-## Revision record (R154–R233)
+## Revision record (R154–R234)
 
 All revisions R154–R222 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
 counts. Key changes since R168 (`v0.1.8-test`):
@@ -290,10 +290,10 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R227: Replaced the four fullwidth colons in the SV08 example comments with plain colons
 - R228: Fixed Omron/sexball calibration docs, no-hotend warnings and the `START_PRINT` guard
 - R229: Recorded the green CI run `50604323684` on `2fd2759` (R228)
-- R230-R232: Cut/published `v0.1.11-test`; R232 moved `SAVE_CONFIG` after probe measurement,
-  added release zip verifier and guards; R233 cut `v0.1.12-test` with those changes
+- R230-R234: Cut/published `v0.1.11-test`; R232 fixed probe save order and added zip verifier
+  and guards; R233-R234 cut/published `v0.1.12-test` with them
 
-`v0.1.12-test` is the newest build (R232/R233) and only one with the verifier and final save
+`v0.1.12-test` is the newest build (R232/R233) and only one with verifier and final save
 order; board, pin, heater and motion settings are unchanged from `v0.1.9-test`. No frozen tag
 was moved. Older zips are unchanged; the `v0.1.10-test` zip was replaced on 20 December 2026
 at the user's request (R222).

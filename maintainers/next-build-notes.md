@@ -5,8 +5,9 @@ a physical printer.
 
 ## Current build
 
-- Release `v0.1.12-test` carries `yudx-klipper-0.1.12-test.zip`, built from the
-  `v0.1.12-test` tag. It adds the R232 fixes on top of `v0.1.11-test`: the bed
+- Release `v0.1.12-test`, id `489878062`, carries `yudx-klipper-0.1.12-test.zip`
+  built from the `v0.1.12-test` tag on commit `d878a3a`. It adds the R232 fixes
+  on top of `v0.1.11-test`: the bed
   mesh is saved only after the Omron `[probe] z_offset` is measured, the
   release zip verifier is included, and the prose guards are stronger. It has
   147 entries (123 files and 24 folders).

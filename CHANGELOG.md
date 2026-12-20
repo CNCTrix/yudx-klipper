@@ -257,6 +257,7 @@ R182 onward; every entry names its commit(s).
 | R231 | 2026-12-20 | `this entry` | Publish release `v0.1.11-test` (id `489858434`) with `yudx-klipper-0.1.11-test.zip` from tag on `5abeb7b`; record green CI runs `50605272092` and `50605276161` |
 | R232 | 2026-12-20 | `this entry` | Move `SAVE_CONFIG` after the probe offset measurement; add release zip verifier and `test_release.py`; broaden prose guards; green CI run `50606992596`; 255 tests |
 | R233 | 2026-12-20 | `this entry` | Cut `v0.1.12-test` with the R232 calibration doc fix, release zip verifier and guards; point README, step 4, invite and AGENTS at the new build; `v0.1.11-test` and older stay frozen |
+| R234 | 2026-12-20 | `this entry` | Publish release `v0.1.12-test` (id `489878062`) with `yudx-klipper-0.1.12-test.zip` from tag on `d878a3a`; verify uploaded asset matches tag (123 files, 24 folders); record green CI runs `50608128840` and `50608128999` |
 | R232 | 2026-12-20 | `this entry` | Move `SAVE_CONFIG` after the probe offset measurement; add `maintainers/verify_release_zip.py` and `test_release.py` for file-by-file release zip checks; broaden prose guards for invalid G-code and step references; note old docs on `v0.1.10-test` release; 255 tests |
 
 ---
@@ -2104,3 +2105,17 @@ moving or replacing `v0.1.11-test` or any older tag/zip.
   and `AGENTS.md` name `v0.1.12-test`; `v0.1.11-test` and older stay pinned.
 - Local suite: 255 tests pass. No board, pin, heater or motion setting changed.
   Nothing ran on hardware.
+
+## R234 — Publish the `v0.1.12-test` release (2026-12-20)
+
+Release `v0.1.12-test` (id `489878062`) is published with
+`yudx-klipper-0.1.12-test.zip`, built from tag `v0.1.12-test` on commit
+`d878a3a`. The uploaded asset was downloaded and checked: SHA-256
+`d4780ba18f276f883f8c9154612107ce66df7fb97f5e1984228b1e52c41663ca`, 147 entries
+(123 files and 24 folders), matching the tag entry for entry and byte for byte.
+The `v0.1.11-test` release page now notes its zip predates R232 and points to
+`v0.1.12-test`; neither its tag/zip nor older tags/zips were changed.
+
+CI runs `50608128840` on `main` and `50608128999` on the tag are green.
+Docs and release record only; no board, pin, heater or motion setting changed.
+Nothing ran on hardware.
