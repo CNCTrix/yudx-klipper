@@ -39,6 +39,11 @@ motors and fans. Size your PSU for the whole machine — see
 [PSU sizing: retrofit vs new build](../wiring/README.md#psu-sizing-retrofit-vs-new-build)
 for full power calculations, including AC vs DC bed heater and worldwide mains voltages.
 
+Power note: the Hydra shares one 5 A fuse across all eight heaters, so the scheduler
+runs at most two heaters at a time. Four Micro 4 boards give each pair its own fuse,
+so all eight can heat at once. With your own outputs, size your supply and fusing to
+feed all eight heaters plus the shared extruder simultaneously.
+
 ## One command
 
 ```bash

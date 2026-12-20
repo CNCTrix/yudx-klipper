@@ -79,6 +79,22 @@ checks, and recommended PSU wattage for new builds.
 A 500 W PSU is comfortable for YUDX alone, but 445 W is 89 % of it: for a new
 build with bed heater, motors and electronics, use **800 W–1000 W (25 A)**.
 
+### Why four boards matter for tool changes
+
+With one Hydra, the shared 5 A fuse means the heater scheduler runs at most two
+heaters at a time. If you change tools faster than two hotends can heat in
+succession, later swaps wait for an earlier heater to drop back to idle before
+ramping to print temperature — you'll see brief pauses between tool changes.
+
+With four Micro 4 boards, every pair has its own fuse and all eight heaters can
+run at full power at the same time. There is no shared power ceiling forcing the
+scheduler to queue heaters, so each nozzle is at print temperature the moment it
+is picked up. Rapid tool changes flow without power-related waiting.
+
+With your own outputs, this is your responsibility: size the supply and fuses so
+all eight heaters plus the shared extruder can run together, or you will see the
+same Hydra-style scheduling delays.
+
 ## Fusing and wiring — see wiring/README.md
 
 All fuse, bus bar, wire gauge, grounding, and USB hub details for the four

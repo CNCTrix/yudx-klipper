@@ -53,6 +53,23 @@ The eight heater, thermistor and dock-fan connections are the same for one
 Hydra and four Micro 4 boards. Only the board pin changes: eight connections on
 the Hydra, or two on each Micro 4 board.
 
+## Power and heater scheduling
+
+The heater choice changes how much power is available at once, not whether the
+tool changer works:
+
+- **One Hydra:** one shared 5 A fuse feeds all eight heaters (~120 W at 24 V).
+  The heater scheduler limits heat-ups to **two hotends at a time**, so rapid
+  tool changes can wait for an earlier heater to drop back to idle before the
+  next one ramps to print temperature.
+- **Four Micro 4 boards:** each pair of heaters has its own 7.5 A or 10 A fuse
+  (~96 W per pair). All four pairs can heat at full power simultaneously, so
+  rapid tool changes have no power-related waiting.
+- **Your own outputs:** you supply the boards, fuses and wiring. You are
+  responsible for making sure the supply can feed all eight heaters and the
+  shared extruder at the same time; if it cannot, you will see the same
+  scheduling delays as the Hydra.
+
 The macros ask for `[extruderN]` and `[dock_fan_tN]`, never for a board, so
 nothing else depends on this choice. On the command line it is
 `--heater-board hydra` (the default), `micro4`, or `own` with

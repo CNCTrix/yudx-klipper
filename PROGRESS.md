@@ -95,49 +95,20 @@ public for now.
 
 ## Audit repairs (2026-12-20)
 
-A whole-repository audit found eight record and text faults. All were fixed in the source, and
-no config, macro, pin or board setting changed:
+A whole-repository audit found record and text faults. All fixed in source; no config, macro,
+pin or board setting changed:
 
-- `CHANGELOG.md`: the revision table was in three different orders; it is now R1 to R222
-  ascending. R220 (private switch, `8d96e86`) and R221 (public again, `19551f5`) had no row and
-  no entry; both are added. R219 now says its zip was replaced on 20 December.
-- The size, sha256 and asset id left the tracked files: a zip cannot carry its own checksum, so
-  each record update made the copy inside the zip stale. Those facts live on the release page.
-- `maintainers/next-build-notes.md` said the asset was still the 18 December zip (505,078 bytes,
-  145 entries). It now describes the current build, 146 entries, and the line-ending setting a
-  rebuild needs.
-- `AGENTS.md` named `v0.1.10-test` as the next tag; it now names `v0.1.11-test`.
-- The release page said the tag moves with the zip. It now says the tag stays on one commit.
-- `README.md` gave the `--printer` default as "custom, or profile label"; profiles were removed
-  in R207. It is now `custom`.
-- `docs/start.md` had "Each heater way has one page:" above a paragraph instead of the links.
-- The invite's "three ways to wire it" is correct and was left alone: own outputs, one Hydra, or
-  four Micro 4 boards.
+- `CHANGELOG.md` revision table was in three orders; now R1–R222 ascending. R220/R221 rows added.
+- `maintainers/next-build-notes.md` described a stale zip; now describes the current build.
+- `AGENTS.md` named `v0.1.10-test` as next tag; now names `v0.1.11-test`.
+- `README.md` `--printer` default said "custom, or profile label"; profiles removed in R207; now `custom`.
+- `docs/start.md` had "Each heater way has one page:" above a paragraph instead of links.
+- A second audit fixed nine macro/argument/default mismatches across docs and `toolchanger/`.
+  `docs/files.md` box characters were double-encoded and decoded back. `--dock-direction` wording
+  corrected in four places. `Virtual Testing/tests/test_contract.py` guards defaults and descriptions.
 
 After the repairs the `v0.1.10-test` zip was rebuilt from the repair commit and replaced on the
-release again (same filename, files at the top level, 146 entries), so the download now matches
-`main`. The tag did not move.
-
-A second audit compared every macro name, argument and default in the pages with `toolchanger/`,
-`optional/` and `configure.py --help`. Nine mismatches were fixed: `CHANGE_TOOL` and
-`SET_CURRENT_TOOL` described an `{ID}` argument they do not read, the `--dock-direction` row
-claimed its default came from the donor config, `docs/files.md` named a removed `printers` page,
-missed the eight `variant_*.test` files and skipped `CANCEL_PRINT`, `Virtual Testing/README.md`
-called the shipped macro script `run.test` (that name is written by `prepare_layouts.py`),
-`docs/macros.md` had no `QUERY_DOCK_SENSORS`, and `PROGRESS.md` said 41 flags instead of 39.
-Three documented defaults were also wrong in both the page and the cfg usage text: `TEST_DOCK`
-`DRY`, `SCHEDULE_HEAT` `PRIORITY` and `SET_TOOL_LED` `SAVE` shipped as `0`, not `1`. The new
-`Virtual Testing/tests/test_contract.py` guards description arguments, documented defaults and the
-front-page flag defaults; 237 tests pass. No heater, pin, scheduler or motion setting changed.
-`docs/files.md` drew its file tree with double-encoded box characters, so the branch marks showed
-as garbled letters. All
-79 affected lines were decoded back to `├──`, `│`, `←`, `→`, `…` and the em dashes, so the tree
-and the prose read correctly again.
-
-`--dock-direction` was described in four places as "the direction the dock row runs". The macros use
-it for the stand-off and push points of one dock, so the front page, the glossary, `--help` and the
-`00_config.cfg` comment now say "the direction the toolhead moves to enter a dock" and point at
-`--dock-x`/`--dock-y`/`--pitch`/`--pitch-y` for the row. Three tests guard the phrase. The shipped
+release again; the tag did not move.
 value is still `Y+` and no macro logic changed.
 
 A scan of all 123 tracked files for the same fault found no other double-encoded text: every file
@@ -251,8 +222,9 @@ removed in R226.
 
 `v0.1.12-test` (id `489878062`, tag `d878a3a`) is published with R232 docs/verifier/guards;
 `v0.1.11-test` and older stay frozen. 255 tests and WSL `heat.test`/`yudx.test` pass; CI
-`50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999`, `50668203283` (R235) are green; R140-R235.
+`50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999`, `50668203283` (R235) are green; R140-R236.
 R235 (docs only) adds Mellow's Micro 4 vendor ratings (10 A heater, 1 A fan at 24 V) and the factory Katapult reset double-press check to the Micro 4 page.
+R236 (docs only) adds power and heater scheduling explanations to README, docs/start.md, board-sets/mellow-micro4-x4/README.md and mcu/README.md.
 
 1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
@@ -260,7 +232,7 @@ R235 (docs only) adds Mellow's Micro 4 vendor ratings (10 A heater, 1 A fan at 2
 3. Docs flow review (2026-12-20): structure is coherent; main avoidable repetition is the
    conversion/backup text in README and two path sections in getting-started (also "below" -> "above").
 
-## Revision record (R154–R234)
+## Revision record (R154–R236)
 
 All revisions R154–R222 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
 counts. Key changes since R168 (`v0.1.8-test`):
@@ -292,6 +264,9 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R229: Recorded the green CI run `50604323684` on `2fd2759` (R228)
 - R230-R234: Cut/published `v0.1.11-test`; R232 fixed probe save order and added zip verifier
   and guards; R233-R234 cut/published `v0.1.12-test` with them
+- R235: Micro 4 vendor ratings and factory Katapult on the Micro 4 board page; docs only
+- R236: Power and heater scheduling explanations for Hydra vs four Micro 4 vs your own
+  outputs; docs only
 
 `v0.1.12-test` is the newest build (R232/R233) and only one with verifier and final save
 order; board, pin, heater and motion settings are unchanged from `v0.1.9-test`. No frozen tag

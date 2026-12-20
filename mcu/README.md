@@ -74,6 +74,11 @@ them, add one `[neopixel dock_led_tN]` per dock on a free output, as
 then set `variable_led_layout` to `per_dock`, or `two_in_series` when the strip
 puts two LEDs on one output.
 
+Power sizing: with your own boards you are responsible for making sure the
+supply, fuses and wiring can feed all eight heaters and the shared extruder
+stepper at full power at the same time. If they cannot, rapid tool changes will
+wait on the heater scheduler just like a Hydra build.
+
 ## Finding your values
 
 ### USB heater boards

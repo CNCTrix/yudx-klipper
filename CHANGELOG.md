@@ -259,6 +259,7 @@ R182 onward; every entry names its commit(s).
 | R233 | 2026-12-20 | `this entry` | Cut `v0.1.12-test` with the R232 calibration doc fix, release zip verifier and guards; point README, step 4, invite and AGENTS at the new build; `v0.1.11-test` and older stay frozen |
 | R234 | 2026-12-20 | `this entry` | Publish release `v0.1.12-test` (id `489878062`) with `yudx-klipper-0.1.12-test.zip` from tag on `d878a3a`; verify uploaded asset matches tag (123 files, 24 folders); record green CI runs `50608128840` and `50608128999` |
 | R235 | 2026-12-20 | `this entry` | Micro 4 page records the Mellow vendor ratings (10 A heater, 1 A fan at 24 V) and the factory Katapult with the reset double-press LED check; docs only |
+| R236 | 2026-12-20 | `this entry` | Power and heater scheduling explanations: Hydra shared 5 A fuse limits two heaters at a time, four Micro 4 boards fuse each pair separately for simultaneous heating, your own outputs put power sizing on the user; added to README, docs/start.md, board-sets/mellow-micro4-x4/README.md and mcu/README.md; docs only |
 | R232 | 2026-12-20 | `this entry` | Move `SAVE_CONFIG` after the probe offset measurement; add `maintainers/verify_release_zip.py` and `test_release.py` for file-by-file release zip checks; broaden prose guards for invalid G-code and step references; note old docs on `v0.1.10-test` release; 255 tests |
 
 ---
@@ -2130,3 +2131,14 @@ twice and look for a blinking LED to confirm). The fusing section and the USB
 flashing guide say where each applies. Docs only; no config, pin, heater or
 motion setting changed. Nothing ran on hardware. CI run `50668203283` on
 `f89c009` is green.
+
+## R236 — Power and heater scheduling explanations (2026-12-20)
+
+Added power and heater scheduling explanations for the three heater choices:
+
+- `README.md` — new section after the "What heats the eight hotends" table: Hydra shares one 5 A fuse across all eight heaters (~120 W), limiting heat-ups to two at a time; four Micro 4 boards fuse each pair separately (~96 W per pair), so all eight can heat simultaneously; your own outputs put power sizing on the user.
+- `docs/start.md` — power note after the fuse/PSU table in "Before you run configure.py".
+- `board-sets/mellow-micro4-x4/README.md` — "Why four boards matter for tool changes": the Hydra's two-heater scheduler limit vs four Micro 4 boards running all eight heaters at once; your own outputs must size supply and fuses for simultaneous heating.
+- `mcu/README.md` — power sizing note under "Your own heater boards".
+
+Docs only; no config, macro, pin, board, heater or motion setting changed. Nothing ran on hardware.
