@@ -72,7 +72,8 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   pin, all 8 shape variants pass, `yudx/` folder copy (2), chain (2), Micro 4 (2), Micro 4 board
   set (2) and the smoke test all pass. CI runs `50579797899` on `17351d2` and
   `50580024821` on `e9f63d3` are green, and so are `50582923382` on `158ad5f`,
-  `50582969646` on `7646170` and `50583027031` on `54b9bd3` after the audit repairs. 234 unit
+  `50582969646` on `7646170`, `50583027031` on `54b9bd3` and `50586297227` on `190cc69` after the
+  audit repairs and the new guard tests. 234 unit
   tests pass and a link and anchor check over all 53 Markdown files finds none broken.
 
 ## Ownership rule (2026-12-18)
