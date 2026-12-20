@@ -128,8 +128,10 @@ Three documented defaults were also wrong in both the page and the cfg usage tex
 `DRY`, `SCHEDULE_HEAT` `PRIORITY` and `SET_TOOL_LED` `SAVE` shipped as `0`, not `1`. The new
 `Virtual Testing/tests/test_contract.py` guards description arguments, documented defaults and the
 front-page flag defaults; 237 tests pass. No heater, pin, scheduler or motion setting changed.
-`docs/files.md` still draws its file tree with double-encoded box characters (it shows `â”œâ”€â”€`);
-that was left alone.
+`docs/files.md` drew its file tree with double-encoded box characters, so the branch marks showed
+as garbled letters. All
+79 affected lines were decoded back to `├──`, `│`, `←`, `→`, `…` and the em dashes, so the tree
+and the prose read correctly again.
 
 `--dock-direction` was described in four places as "the direction the dock row runs". The macros use
 it for the stand-off and push points of one dock, so the front page, the glossary, `--help` and the

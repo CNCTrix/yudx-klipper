@@ -248,6 +248,7 @@ R182 onward; every entry names its commit(s).
 | R222 | 2026-12-20 | `this entry` | The start page names where a starting printer config comes from (mainboard maker sample or a Klipper example config, changed only for size and pins); `CNCTrix/yudx-config-gen` is archived; the `v0.1.10-test` zip is rebuilt from `main`; docs only |
 | R223 | 2026-12-20 | `this entry` | Fix the nine audit mismatches (two `{ID}` macro descriptions, `--dock-direction` default, three `docs/files.md` lines, `run.test` wording, the 41-flag count) and add a test that guards macro descriptions, documented argument defaults and front-page flag defaults; 237 tests |
 | R224 | 2026-12-20 | `this entry` | Describe `--dock-direction` as the direction the toolhead moves to enter a dock, not as the row direction, in the front page, the glossary, `--help` and the cfg comment; three guard tests; 241 tests |
+| R225 | 2026-12-20 | `this entry` | Repair the double-encoded box-drawing characters in the `docs/files.md` file tree and prose (79 lines), so the branch marks, arrows and em dashes read correctly |
 
 ---
 
@@ -1935,3 +1936,15 @@ front page, the help text and the glossary, and fail if "row runs" comes back.
 The shipped value is still `Y+`; no macro logic changed, and no heater, pin,
 scheduler, motion or board setting changed. 241 tests pass. Nothing ran on
 hardware.
+
+## R225 — the file tree in `docs/files.md` reads again (2026-12-20)
+
+The tree was saved with double-encoded box characters: the UTF-8 bytes of `├──`
+and `│` had been read as windows-1252 and written back as UTF-8, so the page
+showed garbled letters in place of the branch marks. The same fault hit the
+arrows and the em dashes in that page.
+All 79 affected lines were decoded back to the real characters; the tree and the
+prose now read as intended.
+
+Docs only. No macro, setting or test changed, and nothing ran on hardware.
+241 tests pass.
