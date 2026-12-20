@@ -247,7 +247,7 @@ removed in R226.
 
 ## Exact next step
 
-CI is green on `main` (run `50592186179` on `2ece4ed`); `CHANGELOG.md` records R140-R226. No
+CI is green on `main` (run `50593039642` on `124f51e`); `CHANGELOG.md` records R140-R227. No
 settings fault is open. Tags v0.1.0-test through v0.1.10-test are frozen with their respective zips.
 
 1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in

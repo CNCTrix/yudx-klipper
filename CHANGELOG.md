@@ -1977,4 +1977,4 @@ from the config, and a search for odd characters kept finding them. All four
 are plain `:` now, and the file holds no non-ASCII character.
 
 Example fixture only. No macro or setting changed, and nothing ran on
-hardware. 241 tests pass.
+hardware. 241 tests pass. CI run `50593039642` is green on `124f51e`.
