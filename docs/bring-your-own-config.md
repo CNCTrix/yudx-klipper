@@ -452,3 +452,57 @@ tools or a shorter pitch is the fix.
   board at a time: a machine with several boards powered at once can swap two IDs
   silently.
 - **A machine that already has a toolchanger** stops at step 2; never convert twice.
+
+## Macro packages from other printers
+
+Your existing printer may use a macro package (for example Demon Klipper Essentials, jschuh/klipper-macros, or Ellis Print Tuning Guide macros). These define macros like `PRINT_START`, `PRINT_END`, `PARK`, `LOAD_FILAMENT`, `UNLOAD_FILAMENT` — names that YUDX also uses. Pulling them in unchanged will cause conflicts.
+
+### What the converter does
+
+The converter comments out macros that clash with YUDX definitions:
+
+| YUDX macro | What it does | Conflicts with |
+|---|---|---|
+| `START_PRINT` | Starts a print — homes, levels, meshes, heats, mounts initial tool | `PRINT_START` (Demon), `print_start` (jschuh) |
+| `END_PRINT` | Parks tool, turns off heaters, moves to safe spot | `PRINT_END` (Demon), `print_end` (jschuh) |
+| `PARK_TOOL` | Docks mounted tool | `PARK` (jschuh), `Parking` (Ellis) |
+| `T0`–`T7` | Mount tool 0–7 | — |
+| `CHANGE_TOOL TOOL=n` | Dock mounted tool, mount Tn | — |
+| `LOAD_FILAMENT [TOOL=n]` | Heat and load filament | `LOAD_FILAMENT` (jschuh) |
+| `UNLOAD_FILAMENT [TOOL=n]` | Heat and unload filament | `UNLOAD_FILAMENT` (jschuh) |
+
+The converter comments out any macro in your config that has the same name as a YUDX macro. The commented-out macro stays in your converted copy — it is **not deleted**. You can restore it later by removing the `# ` from every line, but only if you are sure it does not clash with YUDX.
+
+### What to do about conflicts
+
+**Do not pull in macro packages that define T0–T7, PRINT_START/PRINT_END, CHANGE_TOOL, PARK_TOOL, LOAD_FILAMENT, or UNLOAD_FILAMENT.** YUDX provides its own versions of these. Having two definitions causes a Klipper config error.
+
+**Do keep** custom macros that don't clash — homing macros, custom print-start routines, filament macros, LCD macros, etc. Those can stay in the converted copy.
+
+### Known macro packages
+
+| Package | Conflict with YUDX | What to do |
+|---|---|---|
+| **3DPrintDemon/Demon_Klipper_Essentials_Unified** | Defines `PRINT_START` and `START_PRINT` as error-raising macros that tell you to use `DEMON_START` instead. Also defines many internal `_` macros (mostly safe). | Do not use Demon's `PRINT_START`/`START_PRINT` with YUDX. Use YUDX's `START_PRINT` instead. The Demon macros that don't clash (bed fans, chamber heater, pressure advance test, etc.) can stay if they don't reference removed boards. |
+| **jschuh/klipper-macros** | Defines `LOAD_FILAMENT` and `UNLOAD_FILAMENT` — same names as YUDX. Also defines `print_start`/`print_end` (lowercase, no clash), `park` (no clash with `PARK_TOOL`). | Remove `LOAD_FILAMENT` and `UNLOAD_FILAMENT` from your copy before installing. Use YUDX's versions instead. |
+| **AndrewEllis93/Print-Tuning-Guide** / **ellis3dp.com** | Defines `Parking`, `Pause/Resume`, `TEST_SPEED`, etc. `Parking` doesn't clash with `PARK_TOOL`. `Pause/Resume` may clash with YUDX's `PAUSE`/`RESUME` depending on exact names. | Check `CONVERSION_REPORT.txt` for clashes. Remove any macro that names a removed board or clashes with a YUDX macro. |
+
+### How to find conflicts
+
+After step 3 (convert), read `CONVERSION_REPORT.txt`. Every disabled block is marked with `# YUDX converter: disabled [...]`. Look for:
+
+- Macros you expected to see that are now commented out
+- Macros naming a board that was removed (stock toolhead, stock extruder, stock probe)
+- Macros naming a YUDX macro that was also commented out
+
+Then run:
+
+```bash
+python "Printer Config Converter/check_conflicts.py" "~/yudx-converted"
+```
+
+Any remaining clashes will be listed there. Fix them before installing.
+
+### The rule
+
+**YUDX's macros win.** If your config and YUDX define the same macro name, YUDX's version is the one that runs. Your old version is commented out, not deleted — you can restore it later if you decide you don't need YUDX's version, but only after checking it does not clash.
