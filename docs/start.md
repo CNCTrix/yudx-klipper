@@ -10,10 +10,10 @@ Two choices decide what you build:
 All six combinations and what each one changes are in the table on the front page:
 [README.md — The six combinations](../README.md#the-six-combinations).
 
-Each heater way has one page:
-
 All three ways use the same eight heater, thermistor and dock-fan connections;
 two go on each Micro 4 board instead of eight on the Hydra.
+
+Each heater way has one page:
 
 - [One Pulsar3D Hydra](../board-sets/pulsar3d-hydra/README.md) — one USB board for eight hotends, 5 A fuse, at most two heat at a time.
 - [Four Mellow Fly Micro 4 boards](../board-sets/mellow-micro4-x4/README.md) — same eight connections, two per USB board, one 7.5 A or 10 A fuse each, all four pairs can heat together.

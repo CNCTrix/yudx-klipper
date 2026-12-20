@@ -16,46 +16,44 @@ printer.
 
 ## Release state
 
-- Release `v0.1.10-test`, id `487538597`. The text no longer says the build is
-  frozen. It says the zip is rebuilt from `main` while nobody holds a copy, and
-  that it freezes again when a tester does.
-- Tag `v0.1.10-test` points at the tip of `main`, the commit this note is in.
-- **The attached asset is still the 18 December zip** (505,078 bytes, sha256
-  `a9a13e20e57fee71f1d5483de3007ac62dba39573308d7f2f2dec96a4c5a402e`). It
-  carries the old `docs/start.md` and has no donor paragraph.
+- Release `v0.1.10-test`, id `487538597`. The text says the tag does not move, as
+  `AGENTS.md` requires, and that the zip matches `main` while nobody holds a copy.
+- Tag `v0.1.10-test` is on `a479aed`. It is not moved by a zip rebuild.
+- The attached asset matches the 20 December `main` and carries the donor
+  paragraph. The size, sha256 and asset id of the current file are on the
+  release page; they are not copied into tracked files, because a zip cannot
+  carry its own checksum.
 
 ## What to do
 
-1. Rebuild the zip from `main`, files at the top level and no wrapper folder:
+1. Rebuild the zip from `main`, files at the top level and no wrapper folder.
+   `zip` is not installed in Git Bash on this PC, so use Python's `zipfile`:
 
    ```bash
-   curl -sL -o main.zip https://github.com/CNCTrix/yudx-klipper/archive/refs/heads/main.zip
-   unzip -q main.zip
-   cd yudx-klipper-main
-   zip -qr ../yudx-klipper-0.1.10-test.zip .
+   git archive --format=tar HEAD | tar -x -C <empty folder>
    ```
 
-   The 20 December build is about 508 KB with 145 entries. A copy of that exact
-   zip was built and checked by the chat that made this change. It is not in the
-   repository: binaries do not go through the chat's file API. Rebuilding takes
-   one command, above.
+   Then walk that folder with `zipfile.ZipFile(..., "w", zipfile.ZIP_DEFLATED)`,
+   add one entry for each folder (`name + "/"`, stored), and add each file at its
+   relative path. Use `git -c core.autocrlf=false archive` so the files keep
+   their repository line endings; the plain working tree gives CRLF files.
 
-2. Check the new page is inside the zip:
+   The 20 December build is 146 entries (121 files and 25 folders) at the top
+   level.
+
+2. Check before upload:
 
    ```bash
+   unzip -p yudx-klipper-0.1.10-test.zip CHANGELOG.md | grep -c R222
    unzip -p yudx-klipper-0.1.10-test.zip docs/start.md | grep -c "You need a starting printer config"
    ```
 
-   It must print `1`.
+   They must print `2` and `1`.
 
 3. Replace the asset on release `487538597`: delete
-   `yudx-klipper-0.1.10-test.zip`, upload the rebuilt one, then update the
-   release. Until this is done, the download button gives the old zip.
-
-4. Add one line at the top of `CHANGELOG.md` and one in `PROGRESS.md`: the start
-   page now names where a starting printer config comes from, and
-   `yudx-config-gen` is archived. Both files were too large to edit safely in the
-   chat that made the change.
+   `yudx-klipper-0.1.10-test.zip`, then upload the rebuilt one under the same
+   filename. Download it again and check the sha256 and both greps, so the file
+   you checked is the file testers get.
 
 ## Rules that still hold
 
@@ -65,3 +63,5 @@ printer.
   writes `[printer]`, `[stepper_*]`, `[bed_mesh]`, `[quad_gantry_level]` or
   `[z_tilt]`.
 - Do not put a vendor config in this repository. Keep backups outside it.
+- Do not move a tag for a docs fix. Only a change to the settings earns a new
+  tag and a new file.

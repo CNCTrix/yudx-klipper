@@ -42,7 +42,7 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
   it stays on one commit, so every report compares against the same download. Do
   not move it for a docs fix, and never replace the zip: two files behind one
   link are two builds nobody can tell apart. If a change truly cannot wait, cut
-  the next tag (`v0.1.10-test`) with its own release notes, say which build
+  the next tag (`v0.1.11-test`) with its own release notes, say which build
   testers are on, and leave the pinned ones in place. Keep the notes short.
 - The zip attached to the release is frozen with the tag: do not rebuild or
   re-upload it during the window. Documentation fixes go to the page on `main`.

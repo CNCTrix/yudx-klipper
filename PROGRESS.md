@@ -60,19 +60,19 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   Monolith printer), changed only for the size and the pins, and runs
   `configure.py --from-config`. `CNCTrix/yudx-config-gen` is archived and read-only; the
   package adapts a user's own `printer.cfg` and never writes one. Docs only - no config,
-  macro, pin or board setting changed. The `v0.1.10-test` zip is rebuilt twice from `main`
-  and replaced on the release under the same filename: first 503675 bytes (asset id
-  `908969784`), then again so the zip carries its own R222 lines - 504456 bytes, sha256
-  `cb9fc416771597246e1c2fb394482e2232b9736870f9d985c0e70a09d0586536`, 146 entries, asset
-  id `909040913`, uploaded 2026-12-20T04:32:35Z. The only files that differ from the first
-  rebuild are `CHANGELOG.md` and `PROGRESS.md`; the tag did not move. Nothing ran on
-  hardware.
+  macro, pin or board setting changed. The `v0.1.10-test` zip is rebuilt from `main` and
+  replaced on the release under the same filename: files at the top level, no wrapper
+  folder, 146 entries. The tag did not move. Nothing ran on hardware.
+- The size, sha256 and asset id of the current zip are on the release page and in the
+  chat report. They are not written into tracked files any more: a zip cannot carry its
+  own checksum, so every record update made the copy inside the zip one step stale. That
+  is why the 20 December zip was rebuilt more than once.
 - Every `virtual-test.yml` step also ran locally in WSL2 Ubuntu 24.04 against the pinned
   Klipper `e6c3e65`: 234 unit tests pass, both wiring extremes pass, the board table fills every
   pin, all 8 shape variants pass, `yudx/` folder copy (2), chain (2), Micro 4 (2), Micro 4 board
   set (2) and the smoke test all pass. CI runs `50579797899` on `17351d2` and
-  `50580024821` on `e9f63d3` are green. The 20 December records were corrected after the
-  second zip swap; the docs tests were not re-run for that edit (markdown only).
+  `50580024821` on `e9f63d3` are green. 234 unit tests pass and a link and anchor check
+  over all 53 Markdown files finds none broken.
 
 ## Ownership rule (2026-12-18)
 
@@ -88,6 +88,27 @@ repositories' `AGENTS.md`.
 user's request, then back to public the same day. Both are public now. Neither had
 forks at any point. Tags and zips are unchanged. Other CNCTrix repositories remain
 public for now.
+
+## Audit repairs (2026-12-20)
+
+A whole-repository audit found eight record and text faults. All were fixed in the source, and
+no config, macro, pin or board setting changed:
+
+- `CHANGELOG.md`: the revision table was in three different orders; it is now R1 to R222
+  ascending. R220 (private switch, `8d96e86`) and R221 (public again, `19551f5`) had no row and
+  no entry; both are added. R219 now says its zip was replaced on 20 December.
+- The size, sha256 and asset id left the tracked files: a zip cannot carry its own checksum, so
+  each record update made the copy inside the zip stale. Those facts live on the release page.
+- `maintainers/next-build-notes.md` said the asset was still the 18 December zip (505,078 bytes,
+  145 entries). It now describes the current build, 146 entries, and the line-ending setting a
+  rebuild needs.
+- `AGENTS.md` named `v0.1.10-test` as the next tag; it now names `v0.1.11-test`.
+- The release page said the tag moves with the zip. It now says the tag stays on one commit.
+- `README.md` gave the `--printer` default as "custom, or profile label"; profiles were removed
+  in R207. It is now `custom`.
+- `docs/start.md` had "Each heater way has one page:" above a paragraph instead of the links.
+- The invite's "three ways to wire it" is correct and was left alone: own outputs, one Hydra, or
+  four Micro 4 boards.
 
 ## CI
 
@@ -190,9 +211,9 @@ settings fault is open. Tags v0.1.0-test through v0.1.10-test are frozen with th
 3. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
    links fixed, repository re-created on GitHub) and CNCTrix-profile README wording.
 
-## Revision record (R154–R218)
+## Revision record (R154–R222)
 
-All revisions R154–R214 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
+All revisions R154–R222 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
 counts. Key changes since R168 (`v0.1.8-test`):
 
 - R204: Omron + sexball calibration workflow (removed Axiscope)
@@ -211,6 +232,10 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R216: Recorded the sibling repository fixes (yudx-config-gen and CNCTrix-profile)
 - R217: Added the ownership and outside-repositories rule to `AGENTS.md`
 - R218: Cut the honest `v0.1.10-test` reboot build; settings unchanged from `v0.1.9-test`
+- R219: Recorded the green CI run for the `v0.1.10-test` commit
+- R220, R221: Recorded the private switch and the switch back to public, same day
+- R222: The start page names where a starting printer config comes from; the zip is rebuilt
 
-No settings changed since `v0.1.9-test`, including the `v0.1.10-test` build. No frozen tag or
-older zip was moved or rebuilt.
+No settings changed since `v0.1.9-test`, including the `v0.1.10-test` build. No frozen tag was
+moved. Older zips are unchanged; the `v0.1.10-test` zip was replaced on 20 December 2026 at the
+user's request (R222).

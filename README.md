@@ -404,7 +404,7 @@ installer is optional: the package also works by hand.
 | `--list-mainboards` | off | print the board pin tables and where they come from, then exit |
 | `--from-config PATH` | none | read the machine facts from a conversion `machine.json` |
 | `--folder NAME` | `toolchanger` | the folder the copy is installed in, and the name in the include line |
-| `--printer NAME` | `custom`, or profile label | a label for the sheet only; it selects nothing |
+| `--printer NAME` | `custom` | a label for the sheet only; it selects nothing |
 | `--pin NAME=VALUE` | none | fill one `__NAME__`; repeatable, and what you re-run with |
 | `--set NAME=VALUE` | none | change one shipped setting, such as `max_temp`, or a toolchanger variable such as `hotend_fan_on_temp` |
 | `--list-builds` | off | print the two builds and what each one needs, then exit |
