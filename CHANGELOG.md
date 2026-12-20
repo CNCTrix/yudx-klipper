@@ -255,6 +255,7 @@ R182 onward; every entry names its commit(s).
 | R229 | 2026-12-20 | `this entry` | Record the green CI run `50604323684` on `2fd2759` (R228); 246 tests |
 | R230 | 2026-12-20 | `this entry` | Cut `v0.1.11-test` with the R228 calibration safety fixes and `START_PRINT` guard; update build references in README, step 4, invite, AGENTS and PROGRESS; `v0.1.10-test` and older stay frozen |
 | R231 | 2026-12-20 | `this entry` | Publish release `v0.1.11-test` (id `489858434`) with `yudx-klipper-0.1.11-test.zip` from tag on `5abeb7b`; record green CI runs `50605272092` and `50605276161` |
+| R232 | 2026-12-20 | `this entry` | Move `SAVE_CONFIG` after the probe offset measurement; add `maintainers/verify_release_zip.py` and `test_release.py` for file-by-file release zip checks; broaden prose guards for invalid G-code and step references; note old docs on `v0.1.10-test` release; 255 tests |
 
 ---
 
@@ -2057,3 +2058,29 @@ tag and zip were not moved or replaced.
 CI run `50605272092` on `main` and `50605276161` on the tag are both green;
 local suite: 246 tests pass. Docs and release record only; no board, pin, heater
 or motion setting changed. Nothing ran on hardware.
+
+## R232 — Finish the calibration and release guards (2026-12-20)
+
+The remaining review items are fixed on `main`; `v0.1.11-test` stays frozen, so
+its zip predates this docs-only follow-up:
+
+- `docs/offset-calibration.md`: Step 1 no longer saves the mesh before
+  `[probe] z_offset` is measured. The mesh is saved after Step 3, once the
+  negative offset is final; `SAVE_CONFIG` stays distinct from `SAVE_TOOL_OFFSET`
+  and `variables.cfg`.
+- `maintainers/verify_release_zip.py` compares a local or uploaded release zip
+  with a git tag or commit entry for entry and byte for byte, catching missing
+  or extra entries, wrong entry types, line-ending changes and content drift.
+  Checked against the actual `v0.1.11-test` URL it prints
+  `OK: ... matches v0.1.11-test (121 files, 24 folders)`.
+- `Virtual Testing/tests/test_release.py` adds five tests for the verifier
+  using a temporary repository; `test_docs.py` now guards invalid
+  `SET_GCODE_OFFSET ... TOOL` arguments, equals signs in motion G-code
+  parameters, step references outside 1-12, and the twelve-step Start here
+  wording. Local suite: 255 tests pass.
+- `maintainers/next-build-notes.md` documents the verifier commands; the
+  `v0.1.10-test` release page now notes that its docs predate R228/R232 while
+  its tag and zip stay frozen.
+
+Docs, tool and tests only. No board, pin, heater or motion setting changed.
+Nothing ran on hardware.

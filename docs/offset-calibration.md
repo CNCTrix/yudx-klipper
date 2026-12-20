@@ -69,11 +69,10 @@ With **no hotend in the toolhead** (`TOOLCHANGER_STATUS` shows `current=T-1`):
 3. Level: `QUAD_GANTRY_LEVEL` (flying gantry) or `Z_TILT_ADJUST` (fixed gantry
    / moving bed). These run again at the start of every print.
 4. Build the bed mesh: `BED_MESH_CALIBRATE`.
-5. If you use a saved mesh, run `BED_MESH_PROFILE SAVE=default` (if your
-   printer needs it) and `SAVE_CONFIG` to keep it in Klipper's config.
-   `SAVE_CONFIG` writes pending Klipper config changes (such as the mesh); it
-   does not write `variables.cfg` and does not save a hand edit to
-   `[probe] z_offset`.
+
+Do not save the mesh with `SAVE_CONFIG` yet. Measure `[probe] z_offset` in
+Step 3 first, then rebuild the mesh and save it so the saved mesh belongs to
+the final offset.
 
 The machine now knows where the bed is relative to the Omron button, but it
 does not yet know where the T0 nozzle tip is.
@@ -132,7 +131,10 @@ pick up T0.
    `new_z_offset = old_z_offset - Z_touch` instead (ignoring paper thickness).
 7. Save the file and run `FIRMWARE_RESTART`. With no tool mounted, home (`G28`)
    and run the Step 1 leveling and mesh once so the saved mesh uses the new
-   `z_offset`.
+   `z_offset`. If you use a saved mesh, run `BED_MESH_PROFILE SAVE=default`
+   (if your printer needs it) and `SAVE_CONFIG` now. `SAVE_CONFIG` writes
+   pending Klipper config changes (such as the mesh); it does not write
+   `variables.cfg` and does not save a hand edit to `[probe] z_offset`.
 
 The paper adds about 0.1 mm. Fine-tune the first layer with your slicer's Z
 offset, or trim one nozzle's saved Z offset with

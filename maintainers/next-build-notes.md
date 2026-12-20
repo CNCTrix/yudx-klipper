@@ -12,7 +12,8 @@ a physical printer.
 - `v0.1.10-test` and older stay frozen with their own tags and zips. Do not move
   a tag or replace an older zip.
 - The tag stays on one commit. Documentation fixes after the tag go to the page
-  on `main`, not into the zip.
+  on `main`, not into the zip. R232 (saving the mesh only after measuring
+  `z_offset`, plus the release zip verifier) is on `main`, not in this frozen zip.
 
 ## What changed in v0.1.11-test since v0.1.10-test
 
@@ -41,7 +42,18 @@ one stored entry for each folder (`name + "/"`), and add each file at its
 relative path with no wrapper folder. Use `core.autocrlf=false` so the files
 keep their repository line endings.
 
-Check before uploading:
+Before publishing, and again against the uploaded asset, compare the zip with
+the tag entry for entry and byte for byte:
+
+```bash
+python maintainers/verify_release_zip.py yudx-klipper-0.1.11-test.zip v0.1.11-test
+python maintainers/verify_release_zip.py https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.11-test/yudx-klipper-0.1.11-test.zip v0.1.11-test
+```
+
+Both must print `OK: ... matches v0.1.11-test (121 files, 24 folders)`. The check
+also catches CRLF/LF changes, missing or extra entries, and wrong entry types.
+
+Spot-check the content as well:
 
 ```bash
 unzip -p yudx-klipper-0.1.11-test.zip CHANGELOG.md | grep -c R230

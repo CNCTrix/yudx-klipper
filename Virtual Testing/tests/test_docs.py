@@ -372,6 +372,62 @@ class TheOmronCalibrationAndWarningsStayConsistent(unittest.TestCase):
             self.assertIn("negative", text.lower(), rel + " lost the negative z_offset warning")
 
 
+class ProseCommandsAndStepReferencesStayValid(unittest.TestCase):
+    def _pages(self):
+        paths = [ROOT / "README.md", ROOT / "printer_snippet.cfg"]
+        paths += sorted((ROOT / "docs").glob("*.md"))
+        paths += sorted((ROOT / "conversion").glob("*.md"))
+        paths += sorted((ROOT / "toolchanger").glob("*.cfg"))
+        return paths
+
+    def test_set_gcode_offset_never_documents_a_tool_argument(self):
+        bad = re.compile(r"\bSET_GCODE_OFFSET[ \t]+[^\n`]*\bTOOL\b")
+        for path in self._pages():
+            text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+            rel = path.relative_to(ROOT).as_posix()
+            for i, line in enumerate(text.splitlines(), 1):
+                self.assertIsNone(
+                    bad.search(line),
+                    "{}:{} documents an invalid SET_GCODE_OFFSET TOOL argument: {}".format(
+                        rel, i, line.strip()),
+                )
+
+    def test_motion_gcode_examples_do_not_use_equals_parameters(self):
+        bad = re.compile(r"\bG(?:0|1|2|3|28|29|30|90|91|92)\b[^\n`]*\b[A-Za-z]=")
+        for path in self._pages():
+            text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+            rel = path.relative_to(ROOT).as_posix()
+            for i, line in enumerate(text.splitlines(), 1):
+                self.assertIsNone(
+                    bad.search(line),
+                    "{}:{} has a malformed G-code parameter (use spaces, not =): {}".format(
+                        rel, i, line.strip()),
+                )
+
+    def test_step_references_stay_within_the_twelve_steps(self):
+        ref = re.compile(r"\bsteps?\s+(\d+)(?:\s*(?:-|\u2013|to)\s*(\d+))?",
+                         re.IGNORECASE)
+        pages = [ROOT / "README.md"] + sorted((ROOT / "docs").glob("*.md"))
+        for path in pages:
+            text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+            rel = path.relative_to(ROOT).as_posix()
+            for match in ref.finditer(text):
+                numbers = [int(n) for n in match.groups() if n is not None]
+                for number in numbers:
+                    self.assertIn(
+                        number, range(1, 13),
+                        "{} refers to step {} outside 1-12: {}".format(
+                            rel, number, match.group(0)),
+                    )
+
+    def test_new_hardware_points_at_all_twelve_steps(self):
+        for rel in ("README.md", "docs/getting-started.md"):
+            text = read(rel)
+            self.assertIn("follow the twelve steps starting at step 1", text,
+                          rel + " does not point new hardware at step 1")
+            self.assertNotIn("steps 9-12", text)
+
+
 class TheConversionBranchIsClear(unittest.TestCase):
     def test_the_start_page_has_the_existing_printer_branch_before_the_steps(self):
         text = read("docs/getting-started.md")

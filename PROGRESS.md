@@ -65,15 +65,18 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `SET_GCODE_OFFSET TOOL=...` and `G0 X10 Y=200 Z=200` are removed.
 - `START_PRINT` (`toolchanger/03_print.cfg`) raises an error before heating or motion when
   `current_tool_id >= 0`, naming `PARK_TOOL` and `RESET_TOOL_STATE`. New unit guards in
-  `test_config.py` and `test_docs.py`; local suite 246 tests pass; all 97 macro bodies parse
-  with Jinja2 single-brace delimiters; WSL virtual Klipper `heat.test` and `yudx.test` pass.
+  `test_config.py` and `test_docs.py`; latest local suite 255 tests pass; all 97 macro bodies
+  parse with Jinja2 single-brace delimiters; WSL virtual Klipper `heat.test` and `yudx.test`
+  pass. R232 adds the release zip verifier, broader prose guards and moves `SAVE_CONFIG` after
+  the probe offset measurement on `main`.
 - No board, pin, heater or motion setting changed. No physical printer exists, so none of
   this proves real probe, heat or motion behavior.
-- `v0.1.10-test` remains frozen and predates these fixes. Release `v0.1.11-test` (id
-  `489858434`) is published with `yudx-klipper-0.1.11-test.zip` from tag on `5abeb7b`;
-  `v0.1.10-test` was not moved or replaced.
-- CI run `50605272092` on `main` and `50605276161` on the tag (R230) are green; local 246
-  tests pass; R228's run `50604323684` was also green.
+- `v0.1.10-test` remains frozen and predates these fixes; its release page now says so.
+  Release `v0.1.11-test` (id `489858434`) is published with `yudx-klipper-0.1.11-test.zip`
+  from tag on `5abeb7b`; it is frozen too and predates R232. Neither old tag/zip was replaced.
+- `maintainers/verify_release_zip.py` matches the actual `v0.1.11-test` asset to tag
+  `v0.1.11-test` (121 files, 24 folders). CI runs `50605272092` on `main` and `50605276161`
+  on the tag (R230) are green; R232's commit needs its own CI check.
 
 ## Ownership rule (2026-12-18)
 
@@ -209,7 +212,7 @@ non-ASCII character.
   build with the same settings as `v0.1.9-test`; the R214 wizard early-exit fix, corrected docs
   and tests, sibling records and ownership rule.
 - `v0.1.11-test` (R230) is frozen on `5abeb7b`, release id `489858434`, zip
-  `yudx-klipper-0.1.11-test.zip`: R228 calibration fixes, warnings and `START_PRINT` guard.
+  `yudx-klipper-0.1.11-test.zip`: R228 fixes, warnings and `START_PRINT` guard; predates R232.
   This is the newest build.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
@@ -247,17 +250,18 @@ removed in R226.
 ## Exact next step
 
 `v0.1.11-test` is published from `5abeb7b` with the R228 calibration fixes and `START_PRINT`
-guard; `v0.1.10-test` and older remain frozen. Local 246 tests and WSL virtual `heat.test` /
-`yudx.test` pass; CI runs `50605272092` (main) and `50605276161` (tag) are green.
-`CHANGELOG.md` records R140-R231.
+guard; `v0.1.10-test` and older remain frozen. R232 is on `main` with the remaining doc fix,
+release zip verifier and guards; local 255 tests and WSL virtual `heat.test` / `yudx.test`
+pass; CI runs `50605272092` (main) and `50605276161` (tag) are green for R230, R232 CI pending.
+`CHANGELOG.md` records R140-R232.
 
 1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
-3. Reconnect Freebuff to load the registered REA MCP server.
-4. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
+2. Reconnect Freebuff to load the registered REA MCP server.
+3. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
    links fixed, repository re-created on GitHub) and CNCTrix-profile README wording.
 
-## Revision record (R154–R231)
+## Revision record (R154–R232)
 
 All revisions R154–R222 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
 counts. Key changes since R168 (`v0.1.8-test`):
@@ -287,8 +291,8 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R227: Replaced the four fullwidth colons in the SV08 example comments with plain colons
 - R228: Fixed Omron/sexball calibration docs, no-hotend warnings and the `START_PRINT` guard
 - R229: Recorded the green CI run `50604323684` on `2fd2759` (R228)
-- R230: Cut `v0.1.11-test` with the R228 calibration fixes and `START_PRINT` guard
-- R231: Published release `v0.1.11-test` and its zip; recorded green CI on main and tag
+- R230-R232: Cut and published `v0.1.11-test`; moved `SAVE_CONFIG` after probe measurement,
+  added release zip verifier and stronger guards on `main`
 
 `v0.1.11-test` is the only build with the `START_PRINT` guard; board, pin, heater and motion
 settings are unchanged from `v0.1.9-test`. No frozen tag was moved. Older zips are unchanged;
