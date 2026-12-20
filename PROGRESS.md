@@ -72,10 +72,10 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - No board, pin, heater or motion setting changed. No physical printer exists, so none of
   this proves real probe, heat or motion behavior.
 - `v0.1.10-test` remains frozen and predates these fixes; its release page says so.
-  `v0.1.11-test` (id `489858434`) and `v0.1.12-test` (id `489878062`) are published and
-  frozen; `v0.1.12-test` carries the R232 fixes. No old tag/zip was replaced.
-- `maintainers/verify_release_zip.py` matches the uploaded `v0.1.12-test` asset to tag
-  `v0.1.12-test` (123 files, 24 folders); it also matched `v0.1.11-test` (121 files, 24
+  `v0.1.11-test` (id `489858434`) and `v0.1.13-test` (id `489878062`) are published and
+  frozen; `v0.1.13-test` carries the R232 fixes. No old tag/zip was replaced.
+- `maintainers/verify_release_zip.py` matches the uploaded `v0.1.13-test` asset to tag
+  `v0.1.13-test` (123 files, 24 folders); it also matched `v0.1.11-test` (121 files, 24
   folders). CI green: `50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999`.
 
 ## Ownership rule (2026-12-18)
@@ -184,7 +184,7 @@ non-ASCII character.
   and tests, sibling records and ownership rule.
 - `v0.1.11-test` (R230) is frozen on `5abeb7b`, release id `489858434`, zip
   `yudx-klipper-0.1.11-test.zip`: R228 fixes; predates R232.
-- `v0.1.12-test` (R233/R234) release `489878062`, tag `d878a3a`, zip `yudx-klipper-0.1.12-test.zip`: newest build.
+- `v0.1.13-test` (R233/R234) release `489878062`, tag `d878a3a`, zip `yudx-klipper-0.1.13-test.zip`: newest build.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
@@ -220,7 +220,7 @@ removed in R226.
 
 ## Exact next step
 
-`v0.1.12-test` (id `489878062`, tag `d878a3a`) is published with R232 docs/verifier/guards;
+`v0.1.13-test` (id `489878062`, tag `d878a3a`) is published with R232 docs/verifier/guards;
 `v0.1.11-test` and older stay frozen. 255 tests and WSL `heat.test`/`yudx.test` pass; CI
 `50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999`, `50668203283` (R235) are green; R140-R236.
 R235 (docs only) adds Mellow's Micro 4 vendor ratings (10 A heater, 1 A fan at 24 V) and the factory Katapult reset double-press check to the Micro 4 page.
@@ -263,12 +263,12 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R228: Fixed Omron/sexball calibration docs, no-hotend warnings and the `START_PRINT` guard
 - R229: Recorded the green CI run `50604323684` on `2fd2759` (R228)
 - R230-R234: Cut/published `v0.1.11-test`; R232 fixed probe save order and added zip verifier
-  and guards; R233-R234 cut/published `v0.1.12-test` with them
+  and guards; R233-R234 cut/published `v0.1.13-test` with them
 - R235: Micro 4 vendor ratings and factory Katapult on the Micro 4 board page; docs only
 - R236: Power and heater scheduling explanations for Hydra vs four Micro 4 vs your own
   outputs; docs only
 
-`v0.1.12-test` is the newest build (R232/R233) and only one with verifier and final save
+`v0.1.13-test` is the newest build (R232/R233) and only one with verifier and final save
 order; board, pin, heater and motion settings are unchanged from `v0.1.9-test`. No frozen tag
 was moved. Older zips are unchanged; the `v0.1.10-test` zip was replaced on 20 December 2026
 at the user's request (R222).

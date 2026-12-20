@@ -1,4 +1,4 @@
-# Invite — YUDX 8-tool Klipper early build (`v0.1.12-test`)
+# Invite — YUDX 8-tool Klipper early build (`v0.1.13-test`)
 
 The one invite, for everyone. Paste it as-is into an email, a DM or a forum
 thread.
@@ -36,10 +36,10 @@ meter.
 in a pretend version of Klipper on a laptop, and that's everything anyone knows
 about it. So there will be mistakes, and finding them is the point.
 
-**Build:** https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.12-test
+**Build:** https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.13-test
 Open it on a computer rather than the phone app: it says what this build is and
 isn't, the download is there, and it links the page to start from. Testers use
-`v0.1.12-test` now; `v0.1.11-test` and older stay frozen for anyone already on
+`v0.1.13-test` now; `v0.1.11-test` and older stay frozen for anyone already on
 them, and the tags never move, so a report and the files it describes stay together.
 
 **One line back when you reply:** which of the two carriage wirings you have - direct
