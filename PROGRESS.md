@@ -249,16 +249,15 @@ removed in R226.
 
 ## Exact next step
 
-`v0.1.12-test` (id `489878062`) is published from tag `d878a3a` with the R232 docs, zip
-verifier and guards; `v0.1.11-test` (R230, `5abeb7b`) and older remain frozen. Local 255 tests
-and WSL virtual `heat.test` / `yudx.test` pass; CI runs `50605272092`, `50605276161`,
-`50606992596`, `50608128840` (main) and `50608128999` (tag) are green; R140-R234 recorded.
+`v0.1.12-test` (id `489878062`, tag `d878a3a`) is published with R232 docs/verifier/guards;
+`v0.1.11-test` and older stay frozen. 255 tests and WSL `heat.test`/`yudx.test` pass; CI
+`50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999` are green; R140-R234.
 
 1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
-2. Reconnect Freebuff to load the registered REA MCP server.
-3. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
-   links fixed, repository re-created on GitHub) and CNCTrix-profile README wording.
+2. Reconnect Freebuff for the REA MCP server; sibling repos are in step as of 2026-12-18.
+3. Docs flow review (2026-12-20): structure is coherent; main avoidable repetition is the
+   conversion/backup text in README and two path sections in getting-started (also "below" -> "above").
 
 ## Revision record (R154–R234)
 
