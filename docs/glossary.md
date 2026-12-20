@@ -133,7 +133,7 @@ Every board, section, file, command and setting in this package has a fixed name
 | `variable_dock_mount` | Where the docks are bolted. | `flying_gantry`, `fixed_gantry` or `frame_front_top`. Only the first needs no dock height. |
 | `variable_dock_position_z` | The dock height, one value for the row. | Used by the two frame-mounted options. |
 | `variable_dock_origin`, `variable_dock_pitch` | The row's first point and the spacing. | Give every dock a place before you measure it. |
-| `variable_dock_direction` | Which way the row runs from T0. | `Y+`, `Y-`, `X+` or `X-`. |
+| `variable_dock_direction` | The direction the toolhead moves to enter a dock. | `Y+`, `Y-`, `X+` or `X-`. It is the push into the dock, not the way the docks are laid out. |
 | `variable_dock_clearance`, `variable_push_distance` | Approach standoff and latch push in mm. | Stay clear of the docks on travel; push past the dock centre to latch. |
 | `variable_extruder_open_dist`, `variable_extruder_close_dist`, `variable_extruder_speed` | Gear latch distances in E mm and their speed. | Open and close the one-way bearing through the shared extruder. |
 | `variable_docking_speed`, `variable_travel_speed` | Speeds in mm/s. | Docking approach and travel between positions. |

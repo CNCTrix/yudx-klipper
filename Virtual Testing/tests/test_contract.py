@@ -237,5 +237,34 @@ class FrontPageDefaultsMatchHelp(unittest.TestCase):
         self.assertEqual(bad, [], "the front-page flag table and --help disagree")
 
 
+class TheDirectionFlagSaysWhatItDoes(unittest.TestCase):
+    """`--dock-direction` is the push into a dock, not the way the docks sit.
+
+    Read as a row direction it tells a builder to set X+ for a left-to-right
+    row along the front, when the head may enter every dock from the front.
+    """
+
+    PHRASE = "toolhead moves to enter a dock"
+
+    def test_the_front_page_row_says_the_toolhead_push(self):
+        rows = [line for line in read("README.md").split("\n")
+                if line.startswith("| `--dock-direction")]
+        self.assertEqual(len(rows), 1, "the front page has no --dock-direction row")
+        self.assertIn(self.PHRASE, rows[0])
+        self.assertNotIn("row runs", rows[0])
+
+    def test_help_says_the_toolhead_push(self):
+        block = help_blocks().get("--dock-direction", "")
+        self.assertIn(self.PHRASE, block)
+        self.assertNotIn("row runs", block)
+
+    def test_the_glossary_says_the_toolhead_push(self):
+        lines = [line for line in read("docs/glossary.md").split("\n")
+                 if line.startswith("| `variable_dock_direction`")]
+        self.assertEqual(len(lines), 1, "the glossary has no variable_dock_direction row")
+        self.assertIn(self.PHRASE, lines[0])
+        self.assertNotIn("row runs", lines[0])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1683,9 +1683,11 @@ def main(argv=None):
                         help="dock spacing along Y (default 0)")
     parser.add_argument("--dock-direction", type=str.upper,
                         choices=("X+", "X-", "Y+", "Y-"), default=None,
-                        help="direction the dock row runs from T0: X+, X-, Y+ "
-                             "or Y- (sets variable_dock_direction). Omitted: "
-                             "leaves the shipped Y+")
+                        help="the direction the toolhead moves to enter a dock: "
+                             "X+, X-, Y+ or Y- (sets variable_dock_direction). It "
+                             "is the push into the dock, not the way the docks "
+                             "are laid out: set the row with --dock-x, --dock-y, "
+                             "--pitch and --pitch-y. Omitted: leaves the shipped Y+")
     for name, _, _, flag, help_text in TOOLCHANGER_SETTINGS:
         parser.add_argument(
             flag, dest=name, type=float, default=None, metavar="VALUE",

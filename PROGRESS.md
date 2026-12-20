@@ -130,6 +130,12 @@ front-page flag defaults; 237 tests pass. No heater, pin, scheduler or motion se
 `docs/files.md` still draws its file tree with double-encoded box characters (it shows `â”œâ”€â”€`);
 that was left alone.
 
+`--dock-direction` was described in four places as "the direction the dock row runs". The macros use
+it for the stand-off and push points of one dock, so the front page, the glossary, `--help` and the
+`00_config.cfg` comment now say "the direction the toolhead moves to enter a dock" and point at
+`--dock-x`/`--dock-y`/`--pitch`/`--pitch-y` for the row. Three tests guard the phrase. The shipped
+value is still `Y+` and no macro logic changed.
+
 ## CI
 
 - `.github/workflows/virtual-test.yml` runs Test 1 on Ubuntu for push, PR and manual dispatch:

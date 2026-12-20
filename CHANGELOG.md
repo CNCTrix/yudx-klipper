@@ -245,8 +245,9 @@ R182 onward; every entry names its commit(s).
 | R219 | 2026-12-18 | `this entry` | Record the green CI run `50249315329` for the `v0.1.10-test` commit `a479aed`; 234 tests |
 | R220 | 2026-12-18 | `8d96e86` | Record the switch of `CNCTrix/yudx-klipper` and `CNCTrix/yudx-config-gen` to private; tags and zips unchanged |
 | R221 | 2026-12-18 | `19551f5` | Record the switch of both repositories back to public the same day; neither had forks; tags and zips unchanged |
-| R223 | 2026-12-20 | `this entry` | Fix the nine audit mismatches (two `{ID}` macro descriptions, `--dock-direction` default, three `docs/files.md` lines, `run.test` wording, the 41-flag count) and add a test that guards macro descriptions, documented argument defaults and front-page flag defaults; 237 tests |
 | R222 | 2026-12-20 | `this entry` | The start page names where a starting printer config comes from (mainboard maker sample or a Klipper example config, changed only for size and pins); `CNCTrix/yudx-config-gen` is archived; the `v0.1.10-test` zip is rebuilt from `main`; docs only |
+| R223 | 2026-12-20 | `this entry` | Fix the nine audit mismatches (two `{ID}` macro descriptions, `--dock-direction` default, three `docs/files.md` lines, `run.test` wording, the 41-flag count) and add a test that guards macro descriptions, documented argument defaults and front-page flag defaults; 237 tests |
+| R224 | 2026-12-20 | `this entry` | Describe `--dock-direction` as the direction the toolhead moves to enter a dock, not as the row direction, in the front page, the glossary, `--help` and the cfg comment; three guard tests; 241 tests |
 
 ---
 
@@ -1918,3 +1919,19 @@ A second audit compared every macro name, argument, default and file path in
 
 Docs and test only. No heater, pin, scheduler, motion or board setting changed;
 nothing ran on hardware. 237 tests pass.
+
+## R224 — `--dock-direction` says what it does (2026-12-20)
+
+The front page, the glossary, `--help` and the comment in `00_config.cfg` called
+this value "the direction the dock row runs". The macros use it to place the
+stand-off and push points of one dock (`01_core.cfg`), so a builder with a
+left-to-right row along the front could read it as `X+` when the carriage enters
+every dock from the front. All four places now say "the direction the toolhead
+moves to enter a dock", and the flag help and the front page point at
+`--dock-x`, `--dock-y`, `--pitch` and `--pitch-y` for the row itself.
+
+Three tests in `Virtual Testing/tests/test_contract.py` keep that phrase in the
+front page, the help text and the glossary, and fail if "row runs" comes back.
+The shipped value is still `Y+`; no macro logic changed, and no heater, pin,
+scheduler, motion or board setting changed. 241 tests pass. Nothing ran on
+hardware.
