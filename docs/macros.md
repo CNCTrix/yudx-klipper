@@ -9,9 +9,9 @@
 | `SET_DOCK_ROW X=… Y=… [Z=…] [PITCH=…] [PITCH_Y=…] [TOOLS=…]` | Set/save the dock row from T0's centre, the dock height and the measured spacing. `Z`, `PITCH` and `PITCH_Y` each fall back to the value already saved, so a frame-mounted row needs the height the first time only; `TOOLS=0,2` limits which docks are reset to the row. |
 | `SET_DOCK TOOL=n X=… Y=… [Z=…]` | Set/save one tool's dock, overriding the row; `Z` also saves the shared dock height |
 | `SAVE_TOOL_OFFSET TOOL=n [X=0] [Y=0] [Z=0]` | Save nozzle offsets after calibration; an axis you leave out is saved as 0 |
-| `TEST_DOCK TOOL=n [DRY=1]` | Exercise a single dock move |
+| `TEST_DOCK TOOL=n [DRY=0]` | Exercise a single dock move; `DRY=1` is the dry run |
 | `OPEN_GEARS` / `CLOSE_GEARS` | Manually open/close the extruder gears |
-| `SCHEDULE_HEAT TOOLS=1,2 [TARGETS=…\|TEMP=180] [PRIORITY=1]` | Queue tools for power-aware heating; `PRIORITY=1` puts them at the front (used by JIT preheat) |
+| `SCHEDULE_HEAT TOOLS=1,2 [TARGETS=…\|TEMP=180] [PRIORITY=0]` | Queue tools for power-aware heating; `PRIORITY=1` puts them at the front (used by JIT preheat) |
 | `START_STANDBY TOOLS=1,2 [TARGETS=…\|TEMP=180]` | Queue tools for heating; the scheduler enforces the watt budget |
 | `STOP_STANDBY` | Cancel the heating queue (started heaters keep their targets) |
 | `HEAT_STATUS` | Show estimated watts, ramping/holding/queued heaters and scheduler state |
@@ -83,7 +83,7 @@ over the part. All coordinates need printer-specific values.
 |---|---|
 | `SET_TOOL_Z_ADJUST TOOL=n DELTA=0.05` | Add a Z trim to one tool and persist it. |
 | `SET_TOOL_PA TOOL=n ADVANCE=0.04` | Set per-tool pressure advance; applied after every tool change. |
-| `SET_TOOL_LED TOOL=n [R=0.2] [G=0.8] [B=0.2] [W=0.0] [SAVE=1]` | Light only the active tool's dock LED. Without R, G and B it uses that tool's saved colour; `SAVE=1` stores the colour in `_VARS_Tn` and `variables.cfg`, so it survives a restart. The copy sets `led_layout` for the LED wiring: `per_dock` (one LED on its own output for each dock), `two_in_series` (two LEDs in series on one board output), or `none`. `W` sets the white chip and is sent only when `led_white` is `True`; the Micro 4 set turns that on because its LEDs are RGBW, and a GRB LED ignores `W` with a message. |
+| `SET_TOOL_LED TOOL=n [R=0.2] [G=0.8] [B=0.2] [W=0.0] [SAVE=0]` | Light only the active tool's dock LED. Without R, G and B it uses that tool's saved colour; `SAVE=1` stores the colour in `_VARS_Tn` and `variables.cfg`, so it survives a restart. The copy sets `led_layout` for the LED wiring: `per_dock` (one LED on its own output for each dock), `two_in_series` (two LEDs in series on one board output), or `none`. `W` sets the white chip and is sent only when `led_white` is `True`; the Micro 4 set turns that on because its LEDs are RGBW, and a GRB LED ignores `W` with a message. |
 | `LOAD_FILAMENT [TOOL=n] [TEMP=220] [AMOUNT=50]` | Heat and load filament. If TOOL=n is not mounted, a real tool change is performed first. |
 | `UNLOAD_FILAMENT [TOOL=n] [TEMP=220] [DISTANCE=50] [STAGED=1]` | Heat and unload filament; 40-59 mm. Staged retract (default) keeps the gear clamp engaged; `STAGED=0` does one continuous pull. |
 | `UNLOAD_ALL [TOOLS=0,2] [TEMP=220] [DISTANCE=50] [STAGED=1] [PARK=1]` | Unload each selected tool in turn, then turn every tool heater off and park the last tool. With no `TOOLS=` it does every tool. It refuses to run while a print is printing or paused, or before the axes are homed. Adapted from PrintStructor's toolchanger macro set for the YUDX row. |
@@ -113,5 +113,7 @@ only if your slicer needs them.
 `optional/filament_motion.cfg.example` adds `TOGGLE_FILAMENT_SENSORS ENABLE=1|0`
 to switch every per-tool filament sensor on or off, and enables only the
 mounted tool's sensor after each change.
+`optional/hall_sensors.cfg.example` adds `QUERY_DOCK_SENSORS`, which prints the
+state of every dock sensor you configured; no macro reads it for tool detection.
 Rounded dock paths (from the toolchanger projects) are not used here: the
 active macros send plain `G0`.

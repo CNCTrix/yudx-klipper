@@ -392,7 +392,7 @@ installer is optional: the package also works by hand.
 | `--dock-z MM` | unset | dock height for the row; ignored for `flying_gantry`, required for the two frame mounts |
 | `--pitch MM` | 40 | dock spacing along X |
 | `--pitch-y MM` | 0 | dock spacing along Y |
-| `--dock-direction DIR` | from the copy (`Y+`) | dock row direction from T0: `X+`, `X-`, `Y+` or `Y-`; sets `variable_dock_direction` |
+| `--dock-direction DIR` | `Y+` | dock row direction from T0: `X+`, `X-`, `Y+` or `Y-`; sets `variable_dock_direction` |
 | `--hotend-fan-on-temp C` | `50` | deg C: `hotend_fan` starts above this; sets `variable_hotend_fan_on_temp` |
 | `--hotend-fan-off-temp C` | `45` | deg C: `hotend_fan` stops below this; sets `variable_hotend_fan_off_temp` |
 | `--hotend-fan-poll S` | `2` | seconds between hotend fan checks; sets `variable_hotend_fan_poll` |

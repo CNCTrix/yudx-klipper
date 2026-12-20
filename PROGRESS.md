@@ -25,7 +25,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 ## What works now
 
 - `README.md` opens with the two choices (heater board, carriage board), the six combinations,
-  what each choice changes, all 41 installer flags and the order of operations.
+  what each choice changes, all 39 installer flags and the order of operations.
 - `docs/getting-started.md` ("Start here") is the entry page: a 12-step table linking one page per
   step (`docs/getting-started-step-01`..`step-12`), the path choice for new builds and existing
   Klipper printers, the backup block and the host/firmware table. `docs/start.md` points at the
@@ -33,7 +33,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - `configure.py` writes one `[mcu]` per board and reaches "No placeholders left"; `--printer` is a
   label on the build sheet only. Shape comes from `--kinematics`/`--xy-drive`/`--size`/
   `--dock-style`/`--dock-mount`, from `--from-config`, or from `--wizard`. Every run writes
-  `BUILD_SHEET.txt` and `printer_snippet.txt`. All 41 flags match the README table.
+  `BUILD_SHEET.txt` and `printer_snippet.txt`. All 39 flags match the README table.
 - The profile catalogue (`machines/printers.json`, `--profile`, `--list-profiles`) and
   `docs/printers.md` were removed in R207-R208; the package targets any CoreXY/Monolith printer
   through shape flags or a donor config. The klipper-machine-catalog snapshot was removed in R206.
@@ -114,6 +114,20 @@ no config, macro, pin or board setting changed:
 After the repairs the `v0.1.10-test` zip was rebuilt from the repair commit and replaced on the
 release again (same filename, files at the top level, 146 entries), so the download now matches
 `main`. The tag did not move.
+
+A second audit compared every macro name, argument and default in the pages with `toolchanger/`,
+`optional/` and `configure.py --help`. Nine mismatches were fixed: `CHANGE_TOOL` and
+`SET_CURRENT_TOOL` described an `{ID}` argument they do not read, the `--dock-direction` row
+claimed its default came from the donor config, `docs/files.md` named a removed `printers` page,
+missed the eight `variant_*.test` files and skipped `CANCEL_PRINT`, `Virtual Testing/README.md`
+called the shipped macro script `run.test` (that name is written by `prepare_layouts.py`),
+`docs/macros.md` had no `QUERY_DOCK_SENSORS`, and `PROGRESS.md` said 41 flags instead of 39.
+Three documented defaults were also wrong in both the page and the cfg usage text: `TEST_DOCK`
+`DRY`, `SCHEDULE_HEAT` `PRIORITY` and `SET_TOOL_LED` `SAVE` shipped as `0`, not `1`. The new
+`Virtual Testing/tests/test_contract.py` guards description arguments, documented defaults and the
+front-page flag defaults; 237 tests pass. No heater, pin, scheduler or motion setting changed.
+`docs/files.md` still draws its file tree with double-encoded box characters (it shows `â”œâ”€â”€`);
+that was left alone.
 
 ## CI
 

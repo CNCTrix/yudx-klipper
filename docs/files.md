@@ -20,7 +20,7 @@ yudx-klipper/
 â”‚   â”œâ”€â”€ 04_nozzle.cfg         wiper strips, PRIME_LINES, print state
 â”‚   â”œâ”€â”€ 05_test.cfg           test/demo macros, dock alignment, TOOL_ALIGN_*
 â”‚   â”œâ”€â”€ 06_maintenance.cfg    per-tool PA / Z trim / LEDs / filament handling
-â”‚   â”œâ”€â”€ 07_recovery.cfg       PAUSE / RESUME / CLEAR_PAUSE with state capture
+â”‚   â”œâ”€â”€ 07_recovery.cfg       PAUSE / RESUME / CLEAR_PAUSE / CANCEL_PRINT with state capture
 â”‚   â”œâ”€â”€ 08_compat.cfg         PRINT_START / PRINT_END aliases for stock configs
 â”‚   â”œâ”€â”€ tool_0.cfg            T0 + [extruder] (owns the shared toolhead stepper)
 â”‚   â””â”€â”€ tool_1.cfg â€¦ tool_7.cfg   (only up to --tools n are copied)
@@ -62,10 +62,10 @@ yudx-klipper/
 â”‚   â”œâ”€â”€ prepare_chain_test.py   stock config through inspect, convert, build, load
 â”‚   â”œâ”€â”€ scenarios.py          every answer configure.py reads (40 cases)
 â”‚   â”œâ”€â”€ variants.py           eight machine shapes, from printer.cfg
-â”‚   â”œâ”€â”€ printer.cfg, yudx.test, heat.test   the three test configs
+â”‚   â”œâ”€â”€ printer.cfg, yudx.test, heat.test   the test configs, plus variant_*.test
 â”‚   â”œâ”€â”€ tests/                unit tests for the Python tools (unittest)
 â”‚   â””â”€â”€ examples/             stock config snapshots and their sources
-â”œâ”€â”€ docs/                     the pages: start, getting-started, printers, glossary, validation and the rest
+â”œâ”€â”€ docs/                     the pages: start, getting-started, glossary, validation and the rest
 â”œâ”€â”€ integrations/README.md    optional KAMP / mesh / sensor features
 â”œâ”€â”€ maintainers/invite.md     the invite message (not part of the package)
 â”œâ”€â”€ optional/                 opt-in files, all `.example` except the script

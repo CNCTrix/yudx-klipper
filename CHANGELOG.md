@@ -245,6 +245,7 @@ R182 onward; every entry names its commit(s).
 | R219 | 2026-12-18 | `this entry` | Record the green CI run `50249315329` for the `v0.1.10-test` commit `a479aed`; 234 tests |
 | R220 | 2026-12-18 | `8d96e86` | Record the switch of `CNCTrix/yudx-klipper` and `CNCTrix/yudx-config-gen` to private; tags and zips unchanged |
 | R221 | 2026-12-18 | `19551f5` | Record the switch of both repositories back to public the same day; neither had forks; tags and zips unchanged |
+| R223 | 2026-12-20 | `this entry` | Fix the nine audit mismatches (two `{ID}` macro descriptions, `--dock-direction` default, three `docs/files.md` lines, `run.test` wording, the 41-flag count) and add a test that guards macro descriptions, documented argument defaults and front-page flag defaults; 237 tests |
 | R222 | 2026-12-20 | `this entry` | The start page names where a starting printer config comes from (mainboard maker sample or a Klipper example config, changed only for size and pins); `CNCTrix/yudx-config-gen` is archived; the `v0.1.10-test` zip is rebuilt from `main`; docs only |
 
 ---
@@ -1882,3 +1883,38 @@ user's own `printer.cfg`; it does not generate one.
   tracked files any more: a zip cannot carry its own checksum, so every record
   update made the copy inside the zip one step stale.
 - Nothing ran on hardware.
+
+## R223 — The audit mismatches are fixed and a test now guards them (2026-12-20)
+
+A second audit compared every macro name, argument, default and file path in
+`README.md` and the pages with `toolchanger/*.cfg`, `optional/` and
+`configure.py --help`. Nine mismatches were found and fixed:
+
+- `CHANGE_TOOL` and `SET_CURRENT_TOOL` described an `{ID}` argument; both read
+  `TOOL`. Klipper prints that text in the macro list.
+- The `--dock-direction` row said its default came from the donor config; the
+  default is the shipped `Y+`.
+- `docs/files.md` named a `docs/printers` page that was removed in R208, left the
+  eight `variant_*.test` files out of the test list, and skipped `CANCEL_PRINT`
+  on the `07_recovery.cfg` line.
+- `Virtual Testing/README.md` called the shipped macro script `run.test`; that
+  name is written by `prepare_layouts.py` into a case folder, and the shipped
+  script is `yudx.test`.
+- `docs/macros.md` did not name `QUERY_DOCK_SENSORS` from
+  `optional/hall_sensors.cfg.example`.
+- `PROGRESS.md` said 41 installer flags; `--help` has 39 and the front page
+  lists those 39.
+- Three documented defaults were wrong in the page and in the cfg usage text:
+  `TEST_DOCK DRY`, `SCHEDULE_HEAT PRIORITY` and `SET_TOOL_LED SAVE` default to
+  `0`; the pages said `1`.
+
+`Virtual Testing/tests/test_contract.py` is new. Four tests read the cfg files and
+`--help` and fail when:
+
+- a macro `description:` names an `{ARG}` the macro does not read,
+- a `[ARG=value]` default in `docs/macros.md` is not the shipped one,
+- a `[ARG=value]` default in a cfg usage line is not the shipped one,
+- a default in the front-page flag table is not the one `--help` prints.
+
+Docs and test only. No heater, pin, scheduler, motion or board setting changed;
+nothing ran on hardware. 237 tests pass.
