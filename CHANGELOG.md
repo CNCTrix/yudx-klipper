@@ -2128,4 +2128,5 @@ FLY-Micro4 pages: each heater output is rated 10 A at 24 V, each fan output 1 A
 at 24 V, and the board ships with Katapult pre-flashed over USB (press reset
 twice and look for a blinking LED to confirm). The fusing section and the USB
 flashing guide say where each applies. Docs only; no config, pin, heater or
-motion setting changed. Nothing ran on hardware.
+motion setting changed. Nothing ran on hardware. CI run `50668203283` on
+`f89c009` is green.

@@ -251,7 +251,7 @@ removed in R226.
 
 `v0.1.12-test` (id `489878062`, tag `d878a3a`) is published with R232 docs/verifier/guards;
 `v0.1.11-test` and older stay frozen. 255 tests and WSL `heat.test`/`yudx.test` pass; CI
-`50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999` are green; R140-R235.
+`50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999`, `50668203283` (R235) are green; R140-R235.
 R235 (docs only) adds Mellow's Micro 4 vendor ratings (10 A heater, 1 A fan at 24 V) and the factory Katapult reset double-press check to the Micro 4 page.
 
 1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
