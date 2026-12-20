@@ -321,6 +321,57 @@ class EveryToolchangerSettingIsDocumented(unittest.TestCase):
 
 
 
+class TheOmronCalibrationAndWarningsStayConsistent(unittest.TestCase):
+    def test_the_old_unsafe_instructions_are_gone(self):
+        paths = [ROOT / "README.md", ROOT / "printer_snippet.cfg"]
+        paths += sorted((ROOT / "docs").glob("*.md"))
+        paths += sorted((ROOT / "conversion").glob("*.md"))
+        paths += sorted((ROOT / "toolchanger").glob("*.cfg"))
+        for path in paths:
+            text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+            rel = path.relative_to(ROOT).as_posix()
+            for phrase in ("SET_GCODE_OFFSET TOOL=", "G0 X10 Y=200 Z=200",
+                           "steps 9-12", "add wiring, add"):
+                self.assertNotIn(phrase, text, rel + " still says " + phrase)
+
+    def test_the_calibration_page_keeps_the_two_layers_apart(self):
+        text = read("docs/offset-calibration.md")
+        for phrase in ("Machine Z reference", "Per-hotend offsets",
+                       "**negative**", "position_min: -5",
+                       "new_z_offset = old_z_offset - Z_touch",
+                       "SAVE_TOOL_OFFSET", "SAVE_CONFIG", "SET_GCODE_OFFSET",
+                       "variables.cfg"):
+            self.assertIn(phrase, text,
+                          "offset-calibration.md lost " + phrase)
+        self.assertNotIn("SET_GCODE_OFFSET TOOL", text)
+        self.assertNotIn("G0 X10 Y=200 Z=200", text)
+
+    def test_every_entry_page_and_config_carries_the_no_hotend_warning(self):
+        pages = ("README.md", "docs/getting-started.md", "docs/hardware.md",
+                 "docs/offset-calibration.md", "docs/validation.md",
+                 "docs/printing.md", "docs/first-change.md",
+                 "docs/macros.md")
+        for page in pages:
+            text = read(page)
+            self.assertIn("START_PRINT", text,
+                          page + " does not mention the START_PRINT guard")
+            self.assertIn("PARK_TOOL", text,
+                          page + " does not tell the reader to park the tool")
+        for rel in ("printer_snippet.cfg", "toolchanger/00_config.cfg"):
+            text = read(rel)
+            self.assertIn("position_min", text, rel + " lost position_min guidance")
+            self.assertIn("PARK_TOOL", text, rel + " lost PARK_TOOL")
+            self.assertIn("negative", text.lower(), rel + " lost the negative z_offset warning")
+        self.assertIn("position_min: -5", read("printer_snippet.cfg"))
+        for rel in ("conversion/prebuilt-printer.md",
+                    "conversion/single-board-printer.md",
+                    "conversion/README.md"):
+            text = read(rel)
+            self.assertIn("position_min", text, rel + " lost position_min")
+            self.assertIn("PARK_TOOL", text, rel + " lost PARK_TOOL")
+            self.assertIn("negative", text.lower(), rel + " lost the negative z_offset warning")
+
+
 class TheConversionBranchIsClear(unittest.TestCase):
     def test_the_start_page_has_the_existing_printer_branch_before_the_steps(self):
         text = read("docs/getting-started.md")

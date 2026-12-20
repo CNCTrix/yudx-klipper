@@ -50,30 +50,29 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   config already set, and refuses out-of-scope machines.
 - Macros use Klipper's `{ ... }` delimiters. `Virtual Testing/KNOWN_LIMITS_ISSUES.md` is the source
   for issues #4, #5, #6 and #7 (three open, #5 closed). README and docs name #4, #6 and #7 directly.
-- Calibration uses the Omron probe and the YUDX sexball (`docs/offset-calibration.md`, R204);
-  Axiscope is removed.
+- Calibration uses the Omron probe and the YUDX sexball (`docs/offset-calibration.md`, R204,
+  clarified in R228: negative `z_offset`, T0 paper method, `position_min: -5`, no hotend while
+  probing; Axiscope removed). `START_PRINT` refuses while a tool is mounted.
 
-## Release zip rebuild and review (2026-12-20)
+## Calibration review and safety fixes (2026-12-20, R228)
 
-- `docs/start.md` now has "You need a starting printer config": a new build takes a donor
-  config (the mainboard maker's sample, or a Klipper example config for the CoreXY or
-  Monolith printer), changed only for the size and the pins, and runs
-  `configure.py --from-config`. `CNCTrix/yudx-config-gen` is archived and read-only; the
-  package adapts a user's own `printer.cfg` and never writes one. Docs only - no config,
-  macro, pin or board setting changed. Nothing ran on hardware.
-- Release asset `v0.1.10-test` (`yudx-klipper-0.1.10-test.zip`, 505,684 bytes, 146 entries,
-  SHA-256 `1ec3fe12763bedec0fd6524f76cc936c85a125291ee4b46f01f0a6282b2b5763`) matches
-  commit `7646170` (121/121 files); tag `v0.1.10-test` stays on `c8fecb4`. Earlier claims
-  here that the zip matches `main` are wrong: `main` at `8849687` differs in 16 files, all
-  docs/help/description text plus one test; no heater, pin, macro-body or board setting changed.
-- Local review on `8849687`: 241 unit tests pass; WSL2 Ubuntu 24.04 with pinned Klipper
-  `e6c3e65` passes `heat.test` and `yudx.test`. Latest CI run `50593258175` on `8849687`
-  is green. Five `docs/start.md` configure examples and both step 7 examples behave as
-  documented (exit 0 when all pins fill, exit 2 with named placeholders otherwise).
-- Review doc issues, not changed: `README.md` and `docs/getting-started.md` say new hardware
-  does "steps 9-12" (skips 1-8); step 7 repeats "add wiring, add"; `docs/offset-calibration.md`
-  conflicts with `docs/hardware.md` (`PROBE_CALIBRATE` vs hand-editing `z_offset`) and uses
-  `SET_GCODE_OFFSET TOOL=1` and `G0 X10 Y=200 Z=200`. The release zip predates these doc fixes.
+- `docs/offset-calibration.md` now separates the Omron machine reference (`[probe] z_offset`,
+  negative, T0 paper method, `[stepper_z] position_min: -5`) from sexball per-hotend
+  T1–T7 offsets relative to T0 (`SAVE_TOOL_OFFSET` into `variables.cfg`).
+- Warnings that Z homing, `QUAD_GANTRY_LEVEL` / `Z_TILT_ADJUST` and `BED_MESH_CALIBRATE`
+  need no hotend mounted are on the entry, step, conversion, validation and hardware pages,
+  in `printer_snippet.cfg` and `toolchanger/00_config.cfg`. Old `PROBE_CALIBRATE` guidance,
+  `SET_GCODE_OFFSET TOOL=...` and `G0 X10 Y=200 Z=200` are removed.
+- `START_PRINT` (`toolchanger/03_print.cfg`) raises an error before heating or motion when
+  `current_tool_id >= 0`, naming `PARK_TOOL` and `RESET_TOOL_STATE`. New unit guards in
+  `test_config.py` and `test_docs.py`; local suite 246 tests pass; all 97 macro bodies parse
+  with Jinja2 single-brace delimiters; WSL virtual Klipper `heat.test` and `yudx.test` pass.
+- No board, pin, heater or motion setting changed. No physical printer exists, so none of
+  this proves real probe, heat or motion behavior.
+- Release asset `v0.1.10-test` remains frozen with tag `c8fecb4` and the zip matching
+  `7646170`; it predates these fixes. Rebuild or new tag is not done without a direction.
+- Latest green CI before this commit: run `50593258175` on `8849687`. CI on the R228 commit
+  is pending until pushed.
 
 ## Ownership rule (2026-12-18)
 
@@ -244,19 +243,20 @@ removed in R226.
 
 ## Exact next step
 
-CI is green on `main` (run `50593258175` on `8849687`); `CHANGELOG.md` records R140-R227. No
-settings fault is open. Tags v0.1.0-test through v0.1.10-test are frozen; the `v0.1.10-test` asset
-was replaced and predates `main` (see above).
+R228 fixes the calibration docs/warnings and adds the `START_PRINT` mounted-tool guard; local
+246 tests and WSL virtual `heat.test` / `yudx.test` pass. Latest green CI before it was run
+`50593258175` on `8849687`; check the R228 push run. `CHANGELOG.md` records R140-R228. Tags
+v0.1.0-test through v0.1.10-test stay frozen; the `v0.1.10-test` asset predates R228.
 
-1. Fix the four review doc issues recorded under "Release zip rebuild and review" and decide
-   whether the release asset should stay frozen or be replaced.
+1. Watch CI on the R228 commit (the `virtual-test` workflow); fix any failure before calling it
+   verified. Decide later whether a new tag or rebuild is wanted; frozen tags stay put.
 2. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
 3. Reconnect Freebuff to load the registered REA MCP server.
 4. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
    links fixed, repository re-created on GitHub) and CNCTrix-profile README wording.
 
-## Revision record (R154–R226)
+## Revision record (R154–R228)
 
 All revisions R154–R222 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
 counts. Key changes since R168 (`v0.1.8-test`):
@@ -283,6 +283,8 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R223-R225: Audit fixes, the `--dock-direction` wording, and the `docs/files.md` tree repair
 - R226: Removed the unused `trident_octopus` example snapshot; `sv08` is the example printer
   config the checks load
+- R227: Replaced the four fullwidth colons in the SV08 example comments with plain colons
+- R228: Fixed Omron/sexball calibration docs, no-hotend warnings and the `START_PRINT` guard
 
 No settings changed since `v0.1.9-test`, including the `v0.1.10-test` build. No frozen tag was
 moved. Older zips are unchanged; the `v0.1.10-test` zip was replaced on 20 December 2026 at the

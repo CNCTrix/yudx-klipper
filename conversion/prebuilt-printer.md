@@ -53,9 +53,16 @@ In the printer's own `[stepper_z]`, replace the stock endstop with:
 
 ```ini
 endstop_pin: probe:z_virtual_endstop
+position_min: -5
 ```
 
-The package's `[probe]` then supplies Z homing, QGL and bed mesh.
+The package's `[probe]` then supplies Z homing, QGL and bed mesh. The Omron
+button sits above the nozzle, so `[probe] z_offset` is negative and
+`position_min` must be at least as negative as `z_offset` (for example `-5`).
+Do **not** run `PROBE_CALIBRATE` with a hotend loaded; measure the offset with
+the T0 paper method in [offset calibration](../docs/offset-calibration.md).
+Never home Z, level or mesh with a tool mounted: run `PARK_TOOL` and check
+`TOOLCHANGER_STATUS` shows `current=T-1` first.
 
 ## 3. Remove stock macros that collide
 
@@ -63,9 +70,13 @@ From the copied `Macro.cfg`, delete `START_PRINT`, `END_PRINT`, `CANCEL_PRINT`,
 `PAUSE`, `RESUME`, `CLEAN_NOZZLE`, `LOAD_FILAMENT` and `UNLOAD_FILAMENT` — the
 package supplies each one.
 
-Keep `QUAD_GANTRY_LEVEL`, `PROBE_CALIBRATE`, `BED_MESH_CALIBRATE`, `G34`, `BEEP`,
+Keep `QUAD_GANTRY_LEVEL`, `BED_MESH_CALIBRATE`, `G34`, `BEEP`,
 the LED helpers, `_plr_temperature_wait` and the M109/M190 wrappers, unless you
-enable `optional/m104_m109_override.cfg.example` instead.
+enable `optional/m104_m109_override.cfg.example` instead. If your stock macro
+file defines a `PROBE_CALIBRATE` wrapper, do not use it for the YUDX Omron; the
+nozzle extends below the button and would hit the bed first. Set `[probe]`
+`z_offset` with the T0 paper method in [offset calibration](../docs/offset-calibration.md)
+instead.
 
 Run `python "Printer Config Converter/check_conflicts.py" <your-copy>` again: it
 should report no clashes.

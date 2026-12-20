@@ -5,6 +5,13 @@ Record a reading at every step. A step is **PASS** only when the expected readin
 is met — "looked fine" is not a result. If a step fails, stop there; later steps
 assume earlier ones work.
 
+> **Omron safety rule:** never home Z, run `QUAD_GANTRY_LEVEL` /
+> `Z_TILT_ADJUST`, or run `BED_MESH_CALIBRATE` with a hotend mounted. The Omron
+> button sits above the nozzle tip, so a loaded nozzle would hit the bed first.
+> Run `PARK_TOOL` first (or remove the tool by hand and run `RESET_TOOL_STATE`)
+> and check `TOOLCHANGER_STATUS` shows `current=T-1`. `START_PRINT` enforces
+> this and refuses to start while a tool is mounted.
+
 ## Stage 0 — Before power (power off)
 
 | Check | Expected |
@@ -104,14 +111,24 @@ Expected: three passes at Z 2.5 mm, finishing away from the dock and never cross
 
 ## Step 4 — Geometry
 
-**4.1 Probe repeatability.**
+**4.1 Probe repeatability and Z offset.** With **no hotend mounted**, home
+(`G28`), then:
 ```bash
 PROBE_ACCURACY
 ```
-Expected: `range` under 0.05 mm. Then `PROBE_CALIBRATE` and `SAVE_CONFIG`, record the `z_offset`.
+Expected: `range` under 0.05 mm. Do **not** run `PROBE_CALIBRATE` with a hotend
+loaded; the nozzle would hit the bed before the Omron triggers. Instead measure
+`[probe] z_offset` with the T0 paper method in [offset calibration](offset-calibration.md),
+set it to the negative value in your installed `toolchanger/00_config.cfg`,
+restart Klipper, and record the value. Confirm `position_min` in `[stepper_z]`
+is at least as negative as `z_offset` (for example `-5`) so probing can reach
+the trigger.
 
-**4.2 Leveling.** `QUAD_GANTRY_LEVEL` (or `Z_TILT_ADJUST`), then `BED_MESH_CALIBRATE` if present.
-Expected: both complete using the Omron switch, no separate probe. Record mesh range; a large number points at a gantry problem, not this package.
+**4.2 Leveling.** After the restart, still with **no hotend mounted**, home
+(`G28`), then run `QUAD_GANTRY_LEVEL` (or `Z_TILT_ADJUST`), then
+`BED_MESH_CALIBRATE` if present. Expected: all complete using the Omron switch,
+no separate probe. Record mesh range; a large number points at a gantry
+problem, not this package.
 
 **4.3 Nozzle offsets survive a change.** Set a visible offset on one tool:
 ```bash
@@ -129,9 +146,9 @@ SAVE_TOOL_OFFSET TOOL=1 X=0 Y=0 Z=0
 
 ## Step 5 — The print path
 
-**5.1 Start.** `START_PRINT` from your slicer (with `TOOLS_ORDER=` from the post-processor).
+**5.1 Start.** With no tool mounted, run `START_PRINT` from your slicer (with `TOOLS_ORDER=` from the post-processor).
 
-Expected: the initial tool is queued through the scheduler, machine waits for it, each later tool is promoted one change ahead.
+Expected: the initial tool is queued through the scheduler, machine waits for it, each later tool is promoted one change ahead. If a tool is mounted, `START_PRINT` stops with an error naming it instead of homing or leveling.
 
 **5.2 Pause and resume.** `PAUSE` mid-print, wait a minute, `RESUME`.
 Expected: the mounted tool is docked (ooze lands on its blocker), other used tools drop to standby temperature; `RESUME` picks the tool up, purges 10 mm at its wiper, returns to paused position.

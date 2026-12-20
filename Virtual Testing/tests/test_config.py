@@ -156,5 +156,27 @@ class TheSharedToolchangerMacrosFitYudx(unittest.TestCase):
             self.assertIn(name, z)
 
 
+class StartPrintNeedsAnEmptyToolhead(unittest.TestCase):
+    """Z homing, QGL/Z tilt and mesh use the Omron, which sits above the nozzle."""
+
+    def setUp(self):
+        self.body = macro_body("toolchanger/03_print.cfg", "START_PRINT")
+
+    def test_the_mounted_tool_check_comes_before_heat_and_motion(self):
+        guard = self.body.index("current_tool_id")
+        self.assertIn("mounted >= 0", self.body)
+        for command in ("M140", "G28", "QUAD_GANTRY_LEVEL", "Z_TILT_ADJUST",
+                        "BED_MESH_CALIBRATE", "BED_CALIBRATION",
+                        "SCHEDULE_HEAT"):
+            self.assertLess(guard, self.body.index(command),
+                            "START_PRINT must refuse a mounted tool before " + command)
+
+    def test_the_error_names_the_ways_to_clear_it(self):
+        guard = self.body[self.body.index("current_tool_id"):]
+        for phrase in ("is mounted", "no hotend loaded", "PARK_TOOL",
+                       "RESET_TOOL_STATE"):
+            self.assertIn(phrase, guard)
+
+
 if __name__ == "__main__":
     unittest.main()

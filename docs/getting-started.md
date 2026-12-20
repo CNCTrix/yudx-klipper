@@ -8,6 +8,12 @@ and assembly guide live upstream in
 
 Nothing in this package has run on a physical printer yet. Your build is the first real test.
 
+**Omron warning:** never home Z, run QGL / Z tilt, or run bed mesh with a hotend
+mounted. The Omron button sits above the nozzle tip, so a loaded nozzle would
+hit the bed first. Park the tool with `PARK_TOOL` and confirm
+`TOOLCHANGER_STATUS` shows no tool (`current=T-1`) before Z homing or probing;
+`START_PRINT` refuses to start if a tool is mounted.
+
 ## What you need
 
 - The YUDX changer built and moving freely by hand
@@ -85,7 +91,7 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
 
 ## New build, or a printer you already have
 
-- **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then do steps 9-12.
+- **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then follow the twelve steps starting at step 1.
 - **Existing working printer** → back up the originals to a folder you choose
   outside the repo, then run the
   [conversion branch](#choose-your-path): copy the config

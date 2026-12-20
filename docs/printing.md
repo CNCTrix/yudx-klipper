@@ -1,5 +1,11 @@
 # Print flow and tool changes
 
+> **Before a print starts there is no hotend mounted.** `START_PRINT` homes Z,
+> runs QGL / Z tilt and builds the bed mesh using the Omron button, which sits
+> above the nozzle tip. A mounted tool would hit the bed first. Park the tool
+> with `PARK_TOOL` (or remove it and run `RESET_TOOL_STATE`) before calling
+> `START_PRINT`; it refuses to run while a tool is mounted.
+
 ## How tool changes work
 
 When you run `T1` (or any tool change):

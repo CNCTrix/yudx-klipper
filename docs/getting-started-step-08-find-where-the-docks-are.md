@@ -1,7 +1,9 @@
 # Step 8 — Find where the docks are
 
-Home the printer (`G28`). Fit tool T0 into dock 1 by hand. Use the **Move** panel in
-Mainsail/Fluidd to move X, Y, Z until the tool sits exactly in the dock.
+With **no hotend mounted** (`TOOLCHANGER_STATUS` shows `current=T-1`), home the
+printer (`G28`). Never home Z or run leveling/mesh with a tool mounted. Fit tool T0
+into dock 1 by hand. Use the **Move** panel in Mainsail/Fluidd to move X, Y, Z until
+the tool sits exactly in the dock.
 
 Type in the console:
 
@@ -14,9 +16,10 @@ is the dock height; skip it if your docks ride the gantry (`flying_gantry`). `PI
 the distance from dock 1 to dock 2. You will get eight lines back, one per tool. Run
 `SET_DOCK TOOL=n X=.. Y=..` for any dock that is slightly off.
 
-Once the docks are set, calibrate each nozzle's offset relative to tool 0. See
-[offset calibration](offset-calibration.md) for the full procedure using the Omron
-probe and YUDX sexball.
+Once the docks are set, calibrate the Omron-to-T0 `[probe] z_offset` with the paper
+method and each nozzle's offsets relative to tool 0 on the YUDX sexball. See
+[offset calibration](offset-calibration.md) for the full procedure and the
+never-probe-with-a-hotend-mounted warning.
 
 ---
 

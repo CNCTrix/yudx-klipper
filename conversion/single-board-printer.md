@@ -20,16 +20,21 @@ toolhead.
 
 ## 2. Change Z homing to the YUD probe
 
-The bundled snapshots use physical Z endstops. YUDX uses a single nozzle-contact
-Omron switch as the Z probe. Change the `[stepper_z]` endstop to:
+The bundled snapshots use physical Z endstops. YUDX uses a single Omron D2F-01
+switch as the Z probe; its button touches the bed and the nozzle extends below
+it. Change the `[stepper_z]` endstop to:
 
 ```ini
 endstop_pin: probe:z_virtual_endstop
+position_min: -5
 ```
 
 Keep `[quad_gantry_level]` on a flying-gantry machine or `[z_tilt]` on a fixed
 gantry, `[bed_mesh]` if present, and `[safe_z_home]` — they will use the YUDX
-probe.
+probe. Never home Z, level or mesh with a hotend mounted: run `PARK_TOOL` and
+check `TOOLCHANGER_STATUS` shows `current=T-1` first. The T0 paper method sets
+the negative `[probe] z_offset`, and `position_min` must be at least as negative
+as `z_offset` ([offset calibration](../docs/offset-calibration.md)).
 
 ## 3. Remove or replace stock print macros
 

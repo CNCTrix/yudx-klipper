@@ -120,8 +120,12 @@ Set, then check on the machine:
 - Wipers: `SET_WIPE_POS TOOL=n X=… Y=…`, the wiper Z in `04_nozzle.cfg`, and the
   prime-tower coordinates
 - Safe park coordinates for `END_PRINT`, `PAUSE` and `CANCEL_PRINT`
-- The Omron probe pin and its `PROBE_CALIBRATE` Z offset; set
-  `endstop_pin: probe:z_virtual_endstop` in the printer's own `[stepper_z]`
+- The Omron probe pin and its negative `[probe] z_offset` from the T0 paper
+  method (not `PROBE_CALIBRATE`; see [offset calibration](../docs/offset-calibration.md));
+  set `endstop_pin: probe:z_virtual_endstop` and a negative `position_min` at
+  least as low as `z_offset` in the printer's own `[stepper_z]`
+- Before Z homing, leveling or bed mesh, run `PARK_TOOL` and confirm
+  `TOOLCHANGER_STATUS` shows `current=T-1`; never probe with a hotend mounted
 - Extruder `rotation_distance`, and PID per hotend
 
 ## Step 4 — Power, wiring, flashing

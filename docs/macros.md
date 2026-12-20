@@ -45,8 +45,9 @@ persisted in `save_variables` and restored automatically on startup.
 `TOOLS_ORDER=''`, `ADAPTIVE_MESH=0`, `PRIME=0`, `STANDBY_ALL=0`,
 `STANDBY_TEMP=180` and the per-tool temperatures. When none of those is above 0
 it falls back to `TOOLS=1`, then `FILAMENTS=` and `COLORS=`, and clamps the count
-to the number of tools. [`printing.md`](printing.md) says what it does with each
-tool.
+to the number of tools. It refuses to start while a tool is mounted, because Z
+homing, QGL / Z tilt and bed mesh use the Omron and must run with no hotend
+loaded. [`printing.md`](printing.md) says what it does with each tool.
 
 Every macro whose name starts with `_` is internal: the macros above call them,
 and you should not run them by hand. The two exceptions, meant to be typed, are

@@ -13,7 +13,7 @@ Every board, section, file, command and setting in this package has a fixed name
 | `Mellow FLY-UTOC-1` | A box that turns USB from the host into CAN, and can pass 24 V to the toolhead board. | Gives the Tool-Lite its CAN link, and its power over the harness. |
 | `BTT U2C` | A USB-to-CAN adapter from another maker. | Same job as the UTOC-1 for the Tool-Lite, without the 24 V feed. |
 | `Katapult` | A small bootloader that runs before Klipper on the boards. | Lets you flash Klipper over USB or CAN without a probe clip. |
-| `Omron D2F-01` | A small microswitch on the bottom of the toolhead, button facing the bed. | It is the Z probe. It gives Z homing, bed leveling and bed mesh. The button touches the bed directly — no hotend needs to be loaded. |
+| `Omron D2F-01` | A small microswitch on the bottom of the toolhead, button facing the bed. | It is the Z probe: Z homing, bed leveling and bed mesh, with no hotend loaded. The button touches the bed; the nozzle sits below it, so never probe with a tool mounted. |
 | `dock fan` (`dock_fan_tN`) | One 5 V two-wire fan at each dock. | Cools a parked hotend so it does not ooze. It starts when that tool's heater is above 50 °C. |
 | `hotend fan` (`hotend_fan`) | One 24 V fan on the toolhead. | Cools the heatsink of the tool that is mounted now. |
 | `part fan` (`[fan]`) | The print-cooling blower or blowers. | Cools the plastic as it is laid down. Two blowers can share one output. |
@@ -55,7 +55,7 @@ Every board, section, file, command and setting in this package has a fixed name
 | `[controller_fan hydra_fan]` | The Hydra board's own cooling fan. | Runs while any heater is active. |
 | `[filament_motion_sensor filament_tN]` | An optional runout sensor for tool N. | Stops a print when the filament stops moving. Not enabled by default. |
 | `[gcode_button dock_hall_sensor_tN]` | An optional sensor for dock N. | Reports as a button. The macros do not use it for tool detection. |
-| `[probe]` | The Omron switch. | Provides Z homing, leveling and mesh. |
+| `[probe]` | The Omron switch. | Provides Z homing, leveling and mesh with no hotend loaded. Its `z_offset` is negative because the Omron sits above the T0 nozzle tip. |
 | `[save_variables]` | The block that keeps values across restarts. | Only one may exist in a config. |
 | `[delayed_gcode _TOOLCHANGER_CONFIG_CHECK]` | The startup check. | Runs 2 s after a restart and reports every missing section. |
 | `[verify_heater extruderN]` | Klipper's heater safety check for one tool. | Stops the machine when a heater does not respond. |

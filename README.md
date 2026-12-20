@@ -239,7 +239,7 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
 
 ### New build, or a printer you already have
 
-- **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then do steps 9-12.
+- **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then follow the twelve steps starting at step 1.
 - **Existing working printer** → back up the originals to a folder you choose
   outside the repo, then run the
   [conversion branch](docs/getting-started.md): copy the config
@@ -342,13 +342,19 @@ Steps 4 to 8 of the twelve, with the exact files and commands.
    then save the dock row once with `SET_DOCK_ROW X=… Y=… [Z=…] [PITCH=…]`.
    Docks on the flying gantry need no Z (`variable_dock_mount: 'flying_gantry'`);
    frame-mounted docks do — see [where the docks can
-   go](docs/hardware.md#where-the-docks-can-go). Then set nozzle offsets per tool
-   with `SAVE_TOOL_OFFSET`, tune PID, calibrate the shared extruder's
-   `rotation_distance`
+   go](docs/hardware.md#where-the-docks-can-go). Then calibrate the
+   Omron-to-T0 `[probe] z_offset` with the paper method (the value is negative)
+   and set nozzle offsets per tool with `SAVE_TOOL_OFFSET`
+   ([procedure](docs/offset-calibration.md)), tune PID, calibrate the shared
+   extruder's `rotation_distance`
    ([procedure](docs/hardware.md#extruder-calibration--rotation_distance)), and
    set wipers with `SET_WIPE_POS TOOL=n X=… Y=…`. In the printer's own
-   `[stepper_z]`, set `endstop_pin: probe:z_virtual_endstop` (see
-   `printer_snippet.cfg`).
+   `[stepper_z]`, set `endstop_pin: probe:z_virtual_endstop` and a negative
+   `position_min` at least as low as `z_offset` (see `printer_snippet.cfg`).
+
+   **Never home Z, run QGL / Z tilt, or run bed mesh with a hotend mounted.**
+   The Omron button sits above the nozzle tip; park the tool with `PARK_TOOL`
+   first and confirm `TOOLCHANGER_STATUS` shows no tool (`current=T-1`).
 
 8. **Configure OrcaSlicer**: the post-processing script and `START_PRINT` line
    from [docs/printing.md](docs/printing.md#orcaslicer-automatic-tools_order).

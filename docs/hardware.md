@@ -49,20 +49,33 @@ the bed** — not the nozzle. The nozzle extends below the Omron button, so:
   are done **with no hotend loaded** in the toolhead.
 - The Omron triggers at the same Z height regardless of which nozzle is
   loaded (or if no nozzle is loaded at all).
-- Each nozzle's height relative to the Omron reference is measured once with
-  the sexball method and saved with `SAVE_TOOL_OFFSET`.
+- Each nozzle's offsets relative to T0 are measured once with the sexball
+  method and saved with `SAVE_TOOL_OFFSET`.
+
+> **Never home Z, run `QUAD_GANTRY_LEVEL` / `Z_TILT_ADJUST`, or run
+> `BED_MESH_CALIBRATE` with a hotend mounted.** The nozzle would hit the bed
+> before the Omron button triggers. Run `PARK_TOOL` (or remove the tool by hand
+> and run `RESET_TOOL_STATE`) and check `TOOLCHANGER_STATUS` shows
+> `current=T-1` first. `START_PRINT` refuses to start with a tool mounted.
 
 `[probe]` in `00_config.cfg` uses `^toolhead:gpio22` (Tool-Lite) or a bare mainboard
 pin (direct wiring). The printer's `[stepper_z]` needs:
 
 ```ini
+[stepper_z]
 endstop_pin: probe:z_virtual_endstop
+position_min: -5
 ```
 
-Calibrate with `PROBE_CALIBRATE`. Then measure the probe z_offset (distance from
-the Omron trigger to T0's nozzle tip) once, and save per-tool offsets with
-`SAVE_TOOL_OFFSET`. See [offset calibration](offset-calibration.md) for the full
-sequence.
+Because the Omron button is above the nozzle tip, `[probe] z_offset` is
+**negative** (the trigger point is below the Z=0 nozzle reference). Do **not**
+use `PROBE_CALIBRATE` with a hotend loaded: it cannot work with this geometry
+because the nozzle reaches the bed first. Measure the Omron-to-T0 offset once
+with the T0 paper method in [offset calibration](offset-calibration.md) and set
+the negative value in `[probe] z_offset`. Set `position_min` at least as
+negative as `z_offset` (for example `-5`) so QGL, Z tilt and bed mesh can
+descend to the trigger. Then measure the per-tool offsets on the sexball and
+save them with `SAVE_TOOL_OFFSET`.
 
 ---
 
@@ -92,13 +105,16 @@ reference (offsets normally stay 0); each tool keeps its own
 
 Calibrate and save with:
 
-```bash
+```gcode
 SAVE_TOOL_OFFSET TOOL=n X=.. Y=.. Z=..
 ```
 
-See [offset calibration](offset-calibration.md) for the full procedure. Only one
-offset system may be active at a time; keep the built-in `SAVE_TOOL_OFFSET` unless
-you deliberately replace it.
+The offsets are measured as the difference between each tool's toolhead
+coordinates and T0's when both nozzles touch the same sexball point; they are
+applied with `SET_GCODE_OFFSET` on every tool change and persisted in
+`variables.cfg` (no `SAVE_CONFIG` needed). See [offset calibration](offset-calibration.md)
+for the full procedure. Only one offset system may be active at a time; keep
+the built-in `SAVE_TOOL_OFFSET` unless you deliberately replace it.
 
 ---
 

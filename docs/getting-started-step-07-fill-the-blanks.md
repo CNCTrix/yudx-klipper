@@ -15,7 +15,7 @@ The zebra crossing is `python configure.py`. It writes a filled-in copy of
 Set the shape with the generic flags (`--kinematics`, `--xy-drive`, `--size`,
 `--dock-style`, `--dock-mount`) or use `--from-config`. For any other CoreXY or
 Monolith printer use `--from-config` or the generic shape flags. On direct
-wiring, add wiring, add
+wiring, add
 `--mainboard` to fill the seven pins: `btt_octopus`, `btt_manta_m8p_v1_1`,
 `btt_manta_m8p_v2_0` or `spider_v2_2`. Build B fills the Fly Tool-Lite pins
 automatically. For `--heater-board own`, also pass `--own-boards FILE` naming your

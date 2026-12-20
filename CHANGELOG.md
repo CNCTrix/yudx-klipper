@@ -251,6 +251,7 @@ R182 onward; every entry names its commit(s).
 | R225 | 2026-12-20 | `this entry` | Repair the double-encoded box-drawing characters in the `docs/files.md` file tree and prose (79 lines), so the branch marks, arrows and em dashes read correctly |
 | R226 | 2026-12-20 | `this entry` | Remove the unused `trident_octopus` example snapshot and its `SOURCES.md` row; `sv08` stays as the one example printer config the chain and board-set checks load, and `voron2_octopus` and `spider_ab_350` stay for their tests |
 | R227 | 2026-12-20 | `this entry` | The four fullwidth colons (U+FF1A) in the comments of `Virtual Testing/examples/sv08/printer.cfg` become plain colons; that example file is now plain ASCII |
+| R228 | 2026-12-20 | `this entry` | Fix the calibration instructions (negative Omron `z_offset`, T0 paper method, `position_min`, separate sexball per-hotend offsets, no `PROBE_CALIBRATE` with a hotend, valid commands), add no-hotend warnings across docs and examples, and make `START_PRINT` refuse while a tool is mounted; 246 tests |
 
 ---
 
@@ -1978,3 +1979,37 @@ are plain `:` now, and the file holds no non-ASCII character.
 
 Example fixture only. No macro or setting changed, and nothing ran on
 hardware. 241 tests pass. CI run `50593039642` is green on `124f51e`.
+
+## R228 — Omron calibration docs, warnings and the `START_PRINT` guard (2026-12-20)
+
+A review found the calibration pages mixed two different measurements and
+could send a builder into a nozzle crash. The two layers are now stated apart:
+
+- **Machine Z reference:** `[probe] z_offset` holds the Omron trigger height
+  relative to the T0 nozzle tip. The Omron button sits above the nozzle, so
+  this value is negative. Measure it with the T0 paper method, not
+  `PROBE_CALIBRATE`, and set `[stepper_z] position_min` at least as negative as
+  `z_offset` (for example `-5`) so homing, leveling and mesh can reach the
+  trigger.
+- **Per-hotend offsets:** the sexball measures T1–T7 relative to T0. Save them
+  with `SAVE_TOOL_OFFSET`; they persist in `variables.cfg` through
+  `SAVE_VARIABLE`, not `SAVE_CONFIG`.
+- **No hotend while probing:** Z homing, `QUAD_GANTRY_LEVEL` /
+  `Z_TILT_ADJUST` and `BED_MESH_CALIBRATE` run with no tool mounted
+  (`current=T-1`). `START_PRINT` now raises an error before heating or motion
+  if `current_tool_id` is 0 or higher, naming `PARK_TOOL` and
+  `RESET_TOOL_STATE`.
+- Invalid commands and stale wording are gone: `SET_GCODE_OFFSET TOOL=...`
+  and `G0 X10 Y=200 Z=200` were replaced, and `README.md`,
+  `docs/getting-started.md` now point at all twelve steps. Warnings were added
+  to the entry pages, step pages, conversion pages, glossary, `printer_snippet.cfg`
+  and `toolchanger/00_config.cfg`.
+
+Tests: two new guards in `test_config.py` check the `START_PRINT` guard runs
+before heating/motion and names both ways to clear it; three new guards in
+`test_docs.py` keep the unsafe wording out and the safety pages and examples
+consistent. Local suite: 246 tests pass. Jinja2 single-brace parse of all 97
+macro bodies passes. WSL2 Ubuntu 24.04 virtual Klipper tests `heat.test` and
+`yudx.test` each report one test case passed. No physical printer exists, so
+nothing here proves real probe, heat or motion behavior. No board, pin, heater
+or motion setting changed; frozen tags and zips are untouched.

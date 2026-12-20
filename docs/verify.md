@@ -25,9 +25,11 @@ For the Fly Tool-Lite CAN:
 ```
 One UUID appears. Write it down.
 
-## 2. Dock positions
+## 2. Dock positions and Z probe
 
-Home the printer (`G28`), fit tool T0 into dock 1 by hand, then:
+With **no hotend mounted** (`TOOLCHANGER_STATUS` shows `current=T-1`; run
+`PARK_TOOL` if one is mounted), home the printer (`G28`), fit tool T0 into dock
+1 by hand, then:
 
 ```bash
 SET_DOCK_ROW X=10 Y=200 Z=200 PITCH=40
@@ -37,6 +39,12 @@ Replace with your measured values: `X`/`Y` = dock 1 center, `Z` = dock height
 (skip with `flying_gantry`), `PITCH` = distance between dock centers.
 
 Then `SET_DOCK TOOL=n X=.. Y=..` for any dock that's slightly off.
+
+In your printer's own `[stepper_z]`, confirm `endstop_pin: probe:z_virtual_endstop`
+and a negative `position_min` at least as low as the negative `[probe] z_offset`
+(for example `-5`). Measure the Omron-to-T0 offset with the paper method in
+[offset calibration](offset-calibration.md); do not use `PROBE_CALIBRATE` with a
+hotend loaded. Never home Z, run QGL / Z tilt or run bed mesh with a tool mounted.
 
 ## 3. Heater budget
 
