@@ -1862,5 +1862,9 @@ user's own `printer.cfg`; it does not generate one.
 
 - Docs only. No config, macro, pin or board setting changed.
 - `yudx-klipper-0.1.10-test.zip` is rebuilt from `main` and replaced on the
-  release (503675 bytes, 146 entries); the tag `v0.1.10-test` is unchanged.
+  release under the same filename: first 503675 bytes (asset id `908969784`), then
+  again from the same commit so the zip carries its own R222 lines - 504456 bytes,
+  sha256 `cb9fc416771597246e1c2fb394482e2232b9736870f9d985c0e70a09d0586536`, 146 entries,
+  asset id `909040913`, uploaded 2026-12-20T04:32:35Z. Only `CHANGELOG.md` and
+  `PROGRESS.md` differ between the two builds; the tag `v0.1.10-test` is unchanged.
 - Nothing ran on hardware.
