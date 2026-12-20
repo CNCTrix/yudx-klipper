@@ -5,9 +5,10 @@ a physical printer.
 
 ## Current build
 
-- Release `v0.1.11-test` carries `yudx-klipper-0.1.11-test.zip`, built from the
-  `v0.1.11-test` tag. The zip includes the R228 calibration fixes, the no-hotend
-  warnings and the `START_PRINT` mounted-tool guard.
+- Release `v0.1.11-test`, id `489858434`, carries `yudx-klipper-0.1.11-test.zip`
+  built from the `v0.1.11-test` tag on commit `5abeb7b`. The zip includes the
+  R228 calibration fixes, the no-hotend warnings and the `START_PRINT`
+  mounted-tool guard, and has 145 entries (121 files and 24 folders).
 - `v0.1.10-test` and older stay frozen with their own tags and zips. Do not move
   a tag or replace an older zip.
 - The tag stays on one commit. Documentation fixes after the tag go to the page

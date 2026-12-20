@@ -254,6 +254,7 @@ R182 onward; every entry names its commit(s).
 | R228 | 2026-12-20 | `this entry` | Fix the calibration instructions (negative Omron `z_offset`, T0 paper method, `position_min`, separate sexball per-hotend offsets, no `PROBE_CALIBRATE` with a hotend, valid commands), add no-hotend warnings across docs and examples, and make `START_PRINT` refuse while a tool is mounted; 246 tests |
 | R229 | 2026-12-20 | `this entry` | Record the green CI run `50604323684` on `2fd2759` (R228); 246 tests |
 | R230 | 2026-12-20 | `this entry` | Cut `v0.1.11-test` with the R228 calibration safety fixes and `START_PRINT` guard; update build references in README, step 4, invite, AGENTS and PROGRESS; `v0.1.10-test` and older stay frozen |
+| R231 | 2026-12-20 | `this entry` | Publish release `v0.1.11-test` (id `489858434`) with `yudx-klipper-0.1.11-test.zip` from tag on `5abeb7b`; record green CI runs `50605272092` and `50605276161` |
 
 ---
 
@@ -2043,3 +2044,16 @@ What is new since `v0.1.10-test`:
 name `v0.1.11-test`; `v0.1.10-test` and older stay pinned. No board, pin, heater
 or motion setting changed; the `START_PRINT` macro gained the safety guard.
 Frozen tags and older zips are untouched. Nothing ran on hardware.
+
+## R231 — Publish the `v0.1.11-test` release (2026-12-20)
+
+Release `v0.1.11-test` (id `489858434`) is published with
+`yudx-klipper-0.1.11-test.zip`, built from tag `v0.1.11-test` on commit
+`5abeb7b`. The download was checked after upload: 145 entries (121 files and 24
+folders), `CHANGELOG.md` carries R230, step 4 names `v0.1.11-test`, and
+`toolchanger/03_print.cfg` contains the `START_PRINT` guard. The `v0.1.10-test`
+tag and zip were not moved or replaced.
+
+CI run `50605272092` on `main` and `50605276161` on the tag are both green;
+local suite: 246 tests pass. Docs and release record only; no board, pin, heater
+or motion setting changed. Nothing ran on hardware.

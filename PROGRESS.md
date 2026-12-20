@@ -69,9 +69,11 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   with Jinja2 single-brace delimiters; WSL virtual Klipper `heat.test` and `yudx.test` pass.
 - No board, pin, heater or motion setting changed. No physical printer exists, so none of
   this proves real probe, heat or motion behavior.
-- `v0.1.10-test` remains frozen and predates these fixes. `v0.1.11-test` is tagged on the
-  R230 commit with `yudx-klipper-0.1.11-test.zip`; the old tag and zip were not moved.
-- CI run `50604323684` on `2fd2759` (R228) is green on every step; local 246 tests pass.
+- `v0.1.10-test` remains frozen and predates these fixes. Release `v0.1.11-test` (id
+  `489858434`) is published with `yudx-klipper-0.1.11-test.zip` from tag on `5abeb7b`;
+  `v0.1.10-test` was not moved or replaced.
+- CI run `50605272092` on `main` and `50605276161` on the tag (R230) are green; local 246
+  tests pass; R228's run `50604323684` was also green.
 
 ## Ownership rule (2026-12-18)
 
@@ -206,8 +208,9 @@ non-ASCII character.
 - `v0.1.10-test` (R218) is frozen on its R218 commit, zip `yudx-klipper-0.1.10-test.zip`: reboot
   build with the same settings as `v0.1.9-test`; the R214 wizard early-exit fix, corrected docs
   and tests, sibling records and ownership rule.
-- `v0.1.11-test` (R230) is frozen on the R230 commit, zip `yudx-klipper-0.1.11-test.zip`: the
-  R228 calibration fixes, no-hotend warnings and `START_PRINT` guard. This is the newest build.
+- `v0.1.11-test` (R230) is frozen on `5abeb7b`, release id `489858434`, zip
+  `yudx-klipper-0.1.11-test.zip`: R228 calibration fixes, warnings and `START_PRINT` guard.
+  This is the newest build.
 - Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
 
 ## Chain check (2026-12-14)
@@ -243,10 +246,10 @@ removed in R226.
 
 ## Exact next step
 
-`v0.1.11-test` is tagged on the R230 commit with the R228 calibration fixes and `START_PRINT`
+`v0.1.11-test` is published from `5abeb7b` with the R228 calibration fixes and `START_PRINT`
 guard; `v0.1.10-test` and older remain frozen. Local 246 tests and WSL virtual `heat.test` /
-`yudx.test` pass; CI run `50604323684` on `2fd2759` (R228) is green. `CHANGELOG.md` records
-R140-R230.
+`yudx.test` pass; CI runs `50605272092` (main) and `50605276161` (tag) are green.
+`CHANGELOG.md` records R140-R231.
 
 1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
    `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
@@ -254,7 +257,7 @@ R140-R230.
 4. Sibling repos are in step as of 2026-12-18: yudx-config-gen (notes present, stale layout and
    links fixed, repository re-created on GitHub) and CNCTrix-profile README wording.
 
-## Revision record (R154–R230)
+## Revision record (R154–R231)
 
 All revisions R154–R222 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
 counts. Key changes since R168 (`v0.1.8-test`):
@@ -285,6 +288,7 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R228: Fixed Omron/sexball calibration docs, no-hotend warnings and the `START_PRINT` guard
 - R229: Recorded the green CI run `50604323684` on `2fd2759` (R228)
 - R230: Cut `v0.1.11-test` with the R228 calibration fixes and `START_PRINT` guard
+- R231: Published release `v0.1.11-test` and its zip; recorded green CI on main and tag
 
 `v0.1.11-test` is the only build with the `START_PRINT` guard; board, pin, heater and motion
 settings are unchanged from `v0.1.9-test`. No frozen tag was moved. Older zips are unchanged;
