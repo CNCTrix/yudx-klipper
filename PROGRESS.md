@@ -267,8 +267,12 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R235: Micro 4 vendor ratings and factory Katapult on the Micro 4 board page; docs only
 - R236: Power and heater scheduling explanations for Hydra vs four Micro 4 vs your own
   outputs; docs only
+- R237: Add AI implementation guide (docs/ai-implementation.md), pre-flight check script
+  (Printer Config Converter/preflight_check.py), macro compatibility docs
+  (docs/bring-your-own-config.md), macro warning in docs/getting-started.md, README pointer;
+  cut v0.1.13-test with all docs and tooling; docs and tooling only
 
-`v0.1.13-test` is the newest build (R232/R233) and only one with verifier and final save
+`v0.1.13-test` is the newest build (R237) and only one with verifier and final save
 order; board, pin, heater and motion settings are unchanged from `v0.1.9-test`. No frozen tag
 was moved. Older zips are unchanged; the `v0.1.10-test` zip was replaced on 20 December 2026
 at the user's request (R222).
