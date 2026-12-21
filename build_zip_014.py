@@ -50,7 +50,6 @@ with zipfile.ZipFile(ZIP) as z:
     print("bad:", z.testzip())
     for member, phrase in (
         ("CHANGELOG.md", "R237"),
-        ("docs/ai-implementation.md", "AI Implementation Guide"),
         ("docs/troubleshooting.md", "Troubleshooting"),
         ("docs/getting-started.md", "v0.1.14-test"),
         ("docs/bring-your-own-config.md", "macro packages from other printers"),

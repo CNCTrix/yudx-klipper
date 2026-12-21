@@ -118,16 +118,6 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
   motion, bed, endstop and probe settings. **Preserve `variables.cfg`** — it
   holds every saved position. [Add Your Printer Config](bring-your-own-config.md)
   has the full procedure.
-
-**🤖 AI help:** Want an AI assistant? Use [`docs/ai-implementation.md`](ai-implementation.md)
-for a step-by-step guide, or [`docs/ai-prompt-template.md`](ai-prompt-template.md)
-for a copy/paste prompt. ⚠️ The AI can misread your config — verify every
-suggestion. ⚠️ The AI doesn't know your physical wiring — you verify pins and IDs.
-
-⚠️ **Before converting:** Run `Printer Config Converter/preflight_check.py` on
-your `printer.cfg` first. It catches missing sections, invalid G-code syntax,
-and other common mistakes before they cause conversion failures.
-
 ## Host and firmware
 
 | Host | Image |

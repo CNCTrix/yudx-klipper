@@ -17,8 +17,6 @@ package, so CAN appears once: on the moving carriage.
 >
 **Have a printer already?** [Add Your Printer Config](docs/bring-your-own-config.md) — step-by-step guide to converting a copy of your existing printer config, what files to copy, what the converter comments out, and what you need to fill in yourself. Start with the [conversion branch](docs/getting-started.md), back up the originals to a folder outside the repo, keep your plugins, and let `configure.py` build all eight hotend files.
 
-**🤖 Using an AI assistant?** See [`docs/ai-implementation.md`](docs/ai-implementation.md) for a step-by-step AI setup guide, or run `Printer Config Converter/preflight_check.py` on your config before converting to catch common mistakes early. ⚠️ The AI can misread your config — verify every suggestion. ⚠️ The AI doesn't know your physical wiring — you verify pins and IDs.
-
 **🔧 Stuck?** Having trouble with conversion, calibration, wiring, or printing? See [docs/troubleshooting.md](docs/troubleshooting.md) for common issues and fixes.
 
 Two example configs live in `Printer Config Converter/examples/`.
