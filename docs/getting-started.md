@@ -24,7 +24,8 @@ hit the bed first. Park the tool with `PARK_TOOL` and confirm
 - A web browser on the same network as the printer (Mainsail or Fluidd)
 - A clamp meter rated for at least 10 A (step 11)
 - Your printer already working under Klipper
-
+- Any macro package files you want to keep (for example, from
+  `Printer Config Converter/my_printer/` or from your previous printer config)
 ## The twelve steps
 
 | Step | What you do | Time | Page |
