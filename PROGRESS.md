@@ -67,8 +67,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `current_tool_id >= 0`, naming `PARK_TOOL` and `RESET_TOOL_STATE`. New unit guards in
   `test_config.py` and `test_docs.py`; latest local suite 255 tests pass; all 97 macro bodies
   parse with Jinja2 single-brace delimiters; WSL virtual Klipper `heat.test` and `yudx.test`
-  pass. R232 adds broader prose guards and moves `SAVE_CONFIG` after the probe offset measurement on `main`. the probe offset measurement on `main`.
-  the probe offset measurement on `main`.
+  pass. R232 adds broader prose guards and moves `SAVE_CONFIG` after the probe offset measurement on `main`.
 - No board, pin, heater or motion setting changed. No physical printer exists, so none of
   this proves real probe, heat or motion behavior.
 - `v0.1.10-test` remains frozen and predates these fixes. Tags stay on one commit; do not move
@@ -105,9 +104,8 @@ pin or board setting changed:
 
 After the repairs the `v0.1.10-test` release was rebuilt from the repair commit and replaced on the
 release again; the tag did not move.
-value is still `Y+` and no macro logic changed.
 
-A scan of all 123 tracked files for the same fault found no other double-encoded text: every file
+A scan of all tracked files for the same fault found no other double-encoded text: every file
 is valid UTF-8. The non-ASCII characters are the intended ones — em and en dashes, ellipses,
 arrows, `×`, `÷`, `Ω`, `°`, `±`, `≥`, `≈`, minus, the box drawing in `docs/files.md`, and the
 warning/check marks in `wiring/README.md` and two step pages. Every non-ASCII character in the
@@ -129,13 +127,16 @@ non-ASCII character.
   "Virtual Testing/tests"`): 234 tests pass. One dead profile wizard test was removed. Earlier
   local results: R203 256 pass (visible in history); R204-R213 were not re-run locally before
   R214, which is why the red CI was not caught.
-- All tags v0.1.0-test through v0.1.10-test remain frozen; no tag moved.
+- All tags v0.1.0-test through v0.1.14-test exist and remain frozen; no tag moved.
 - Build review and release (2026-12-18): local suite 234 pass; CI run `50244060694` on
   `744faa7` (R217) green and run `50249315329` on `a479aed` (R218, the `v0.1.10-test` commit)
   green; the only functional code change since `v0.1.9-test` is the
   `configure.py` wizard indentation fix (R214); no config or macro changed. Fixed during
   release prep: 88 `\r\r\n` line endings in `CHANGELOG.md` and the README banner wording
   "`v0.1.7-test` and older" (now `v0.1.9-test` and older).
+- Latest verified state (2026-12-21): HEAD `737e258`, local suite 255 tests pass, CI run
+  `50734456588` green, 15 tags (`v0.1.0-test`–`v0.1.14-test`) and 15 GitHub Releases exist.
+  The latest release body is stale: it names `v0.1.13-test` and 12 steps.
 
 ## Known limits / bugs
 
@@ -158,7 +159,8 @@ non-ASCII character.
 
 ## Test builds
 
-No release tags. Clone the repository:
+The current docs point testers at the repository, not a release zip (tags and releases up to
+`v0.1.14-test` still exist). Clone the repository:
 
 ```bash
 git clone https://github.com/CNCTrix/yudx-klipper.git
@@ -176,10 +178,11 @@ none is a package fault.
 
 ## Example snapshots (2026-12-20)
 
-`Virtual Testing/examples/` keeps only the snapshots something reads: `sv08/` (chain check,
-board-set check, two tests), `voron2_octopus/` (one converter test) and the
-`spider_ab_350/manifest.json` bundle (three tests). `trident_octopus/` had no reader and was
-removed in R226.
+`Virtual Testing/examples/` holds 18 tracked folders: `sv08/` (chain check, board-set check,
+two tests), `voron2_octopus/` (one converter test), `spider_ab_350/manifest.json` (three tests),
+14 Voron/Trident configs and three macro-pack folders (restored in `dd2a88b`).
+`SOURCES.md` documents only 3 of them; most of the others have no test reader.
+Two empty local-only folders (`voron2_skr_1.3/`, `voron2_skr_1.4/`) exist on disk, untracked.
 
 ## Sibling repositories (review 2026-12-15)
 
@@ -192,29 +195,59 @@ removed in R226.
   it is its own generator with its own code/docs; yudx-klipper has no active code or doc link to
   it (only historical CHANGELOG/PROGRESS mentions and `HOST_SETUP` notes). It writes
   `[pause_resume]`, `[virtual_sdcard]`, `[display_status]` and `[respond]` with the changer, and
-  says not to add `mainsail.cfg`; the 2026-12-18 re-creation removed the retired `tool-lite-x9`, `bridge` and ``.
+  says not to add `mainsail.cfg`; the 2026-12-18 re-creation removed the retired `tool-lite-x9` and `bridge`.
 - **CNCTrix-profile** README: fixed on 2026-12-18 to name one Pulsar3D Hydra or four Mellow Fly
   Micro 4 heater boards on USB, and a Mellow Fly Tool-Lite CAN board or direct wiring on the
   carriage. Both sibling fixes are pushed to `origin`.
 
-## Exact next step
+## Whole-repository audit (2026-12-21, HEAD `737e258`)
 
-255 tests pass; CI `50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999`, `50668203283` (R235) are green; R140-R236.
-No release tags. Clone the repo instead: `git clone https://github.com/CNCTrix/yudx-klipper.git`
-The folder you need is **`toolchanger/`** — that folder *is* the package.
-R235 (docs only) adds Mellow's Micro 4 vendor ratings (10 A heater, 1 A fan at 24 V) and the factory Katapult reset double-press check to the Micro 4 page.
-R236 (docs only) adds power and heater scheduling explanations to README, docs/start.md, board-sets/mellow-micro4-x4/README.md and mcu/README.md.
+Audit-only pass; no source, config, doc or script file was changed. Verified findings:
 
-1. Removed step 4 "Clone the repo" from `docs/getting-started.md`; renumbered to eleven
-   steps; deleted `docs/getting-started-step-04.md` (the clone page); added new
-   `docs/getting-started-step-04.md` ("Upload the toolchanger folder"); fixed all cross-references.
-2. Removed "Clone the repository" blocks from `README.md` and `maintainers/invite.md`.
-3. Removed all references to deleted pages from active docs (`PROGRESS.md`,
-   `maintainers/next-build-notes.md`, `KNOWN_LIMITS_ISSUES.md`, test files, `configure.py`).
-4. All 255 unit tests pass; no config, macro, pin, board, heater or motion setting changed.
-5. No live printer validation exists; Test 2 still needs a Docker host.
+- 19 tracked one-off agent scripts at repository root (`add_r238.py`, `build_zip_014.py`,
+  `fix_*.py`, `remove_dup.py`), all added in `ed15d48`. `build_zip_014.py:9` holds a
+  personal Windows profile path (`C:\Users\...`); `remove_dup.py` / `fix_dup.py` delete
+  hard-coded line ranges from `docs/getting-started.md`. Violates `AGENTS.md` §6 and §7.
+- R238 is incomplete or false: `maintainers/verify_release_zip.py` and
+  `Virtual Testing/tests/test_release.py` still exist and run; `CHANGELOG.md` R238 says
+  they were removed. The issue form still asks for a release zip and defaults to
+  `v0.1.5-test`. Release `v0.1.14-test` body says `v0.1.13-test`, 12 steps, and names
+  removed AI pages. 15 tags/releases exist (`v0.1.0-test`–`v0.1.14-test`), so
+  "No release tags" in `PROGRESS.md` and `maintainers/next-build-notes.md` was false.
+  `v0.1.12-test` and `v0.1.14-test` are settings-identical to their parents; tags
+  `v0.1.10-test` and later were cut for docs-only changes, against the tag rule.
+- Step numbering drift after the 11-step split: stale "twelve"/"steps 8-12"/"step 8"
+  references in `README.md:285`, `docs/getting-started.md:25,57-58`,
+  `docs/bring-your-own-config.md:339-340,383`, `Printer Config Converter/README.md:186`,
+  `docs/offset-calibration.md:107-108,278`, `docs/troubleshooting.md:76`.
+  `docs/getting-started.md:57-58` also says the converter runs before step 5 while
+  `getting-started-step-04.md` puts it in step 5. Milestone wording remains in the issue
+  form, `KNOWN_LIMITS_ISSUES.md` and `maintainers/invite.md`.
+- `test_docs.py` guards allow steps 1–12, keep the name `all_twelve_steps`, and split
+  on the removed `## The twelve steps` heading (vacuous pass).
+- `maintainers/invite.md` contradicts itself (three wirings vs two; duplicated clone
+  line; Hydra-only description; pinned tag with none named).
+- `Printer Config Converter/preflight_check.py` is orphaned after the AI-help removal;
+  `docs/files.md` omits it and the converter `examples/`; `SOURCES.md` lists 3 of 18
+  tracked example folders; `.github/workflows/virtual-test.yml:32` still names the
+  removed profile catalogue.
+- Clean: tree clean and equal to `origin/main`; commit identity correct; 255 unit tests
+  pass; CI `50734456588` green; all relative links/anchors resolve; 39 flags match README;
+  issues match docs (#4, #6, #7 open; #5 closed).
 
-## Revision record (R154–R236)
+### Exact next step
+
+1. Decide whether to remove the 19 root one-off scripts and scrub the private path from
+   history (`ed15d48`); do not push history rewrites without the user's approval.
+2. Finish R238 (delete `verify_release_zip.py` + `test_release.py` and stale zip/issue
+   form fields, or correct the R238 text in CHANGELOG/PROGRESS) and repair the
+   `v0.1.14-test` release body.
+3. Fix all step references to the 11-step model and replace milestone wording; tighten
+   `test_docs.py` to reject steps above 11 and remove the vacuous split.
+4. Clean up `maintainers/invite.md`, `SOURCES.md`, `docs/files.md`, and decide the fate
+   of `preflight_check.py`.
+
+## Revision record (R154–R238)
 
 All revisions R154–R222 are recorded in `CHANGELOG.md` with commit hashes, files changed and test
 counts. Key changes since R168 (`v0.1.8-test`):
@@ -245,9 +278,9 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R228: Fixed Omron/sexball calibration docs, no-hotend warnings and the `START_PRINT` guard
 - R229: Recorded the green CI run `50604323684` on `2fd2759` (R228)
 - R230-R237: Calibration safety fixes and `START_PRINT` guard on `main`; R232 fixed probe save order;
-  R237 added AI implementation guide, pre-flight check script, macro compatibility docs; R238 added
-  troubleshooting page and removed release-based workflow.
+  R237 added troubleshooting page, AI implementation guide, pre-flight check script and macro
+  compatibility docs; R238 attempted to remove the release-based workflow.
 - R238: Remove release workflow. Clone the repo instead of getting a release.
-  Removed release verifier tests, release verifier tool, and all release references
-  from docs. Docs and tooling only; no config, macro, pin, board, heater or motion
+  Claims release verifier tests and tool were removed, but both are still tracked
+  (see audit above). Docs and tooling only; no config, macro, pin, board, heater or motion
   setting changed.
