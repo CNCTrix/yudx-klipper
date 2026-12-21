@@ -50,3 +50,9 @@ The AI will analyze your `printer.cfg` and give you:
 4. What values you'll need to measure physically (dock coordinates, probe offset, nozzle offsets)
 
 **Remember:** The AI can make mistakes. Always verify its suggestions against the docs before running anything on your printer.
+
+---
+
+## Next — return to the main build flow
+
+When you're done with AI help, continue with [Step 2 — Wire the boards](getting-started-step-02-wire-the-boards.md) in [Start here](getting-started.md).

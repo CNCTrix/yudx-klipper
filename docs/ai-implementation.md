@@ -125,3 +125,9 @@ Put the converted `toolchanger/` folder next to your `printer.cfg` in `~/printer
 **`START_PRINT` will refuse to run if a tool is mounted.** This is intentional safety behavior, not a bug.
 
 **No tool in this repo proves real probe, heat, or motion behavior.** Your machine, your wiring, your fuse ratings — none of that is proven by docs, scripts, or AI. The first real test is your printer.
+
+---
+
+## Next — return to the main build flow
+
+When you're done with AI help, continue with [Step 2 — Wire the boards](getting-started-step-02-wire-the-boards.md) in [Start here](getting-started.md).
