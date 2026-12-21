@@ -5,9 +5,10 @@ files. Fill them in one of two ways.
 
 ## Let `configure.py` build a filled folder
 
-Run `configure.py` from the downloaded repository folder (the folder that
-contains `configure.py`). It writes a finished copy into `--out` and never
-modifies the repository. Pick the row for your heater and carriage setup:
+Run `configure.py` from the repository folder (the folder that contains
+`configure.py`; [get it here](getting-started.md#get-the-repository-folder) if
+you have not downloaded it yet). It writes a finished copy into `--out` and
+never modifies the repository. Pick the row for your heater and carriage setup:
 
 | Heater board | Carriage board | Flags |
 |---|---|---|

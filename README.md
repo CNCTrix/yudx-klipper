@@ -17,6 +17,22 @@ package, so CAN appears once: on the moving carriage.
 
 **🔧 Stuck?** Having trouble with conversion, calibration, wiring, or printing? See [docs/troubleshooting.md](docs/troubleshooting.md) for common issues and fixes.
 
+## Get the repository folder
+
+These are plain files: nothing is installed. Get this repository onto the
+computer where you will run the Python helpers, before Step 1:
+
+- **[Download ZIP](https://github.com/CNCTrix/yudx-klipper/archive/refs/heads/main.zip)**
+  — or on [GitHub](https://github.com/CNCTrix/yudx-klipper) choose **Code →
+  Download ZIP** — then extract it. The extracted folder is usually
+  `yudx-klipper-main`.
+- **Or clone it:** `git clone https://github.com/CNCTrix/yudx-klipper.git`,
+  which creates `yudx-klipper/`.
+
+Open a terminal in that folder (the one containing `configure.py`). The steps
+below call it the **repository folder**; the same section appears in
+[Start here](docs/getting-started.md#get-the-repository-folder).
+
 Two example configs live in `Printer Config Converter/examples/`.
 
 ## The two choices
@@ -260,15 +276,11 @@ per-board settings.
 
 Steps 4 to 8 of the ten, with the exact files and commands.
 
-1. **Get the files.** Download the repository as a ZIP (**Code → Download ZIP**
-   on GitHub, then extract it), or clone it:
-
-   ```bash
-   git clone https://github.com/CNCTrix/yudx-klipper.git
-   ```
-
-   Nothing is installed; the scripts are plain files in that folder. The folder
-   you need is **`toolchanger/`** — that folder *is* the package.
+1. **Get the files.** If you have not already, get the
+   [repository folder](#get-the-repository-folder) at the top of this page:
+   [Download ZIP](https://github.com/CNCTrix/yudx-klipper/archive/refs/heads/main.zip),
+   extract it, or clone it. The folder you need is **`toolchanger/`** — that
+   folder *is* the package.
 
 2. **Choose the MCU blocks** with [mcu/README.md](mcu/README.md). Copy the
    matching `[mcu]` blocks into `00_config.cfg`, or delete `[mcu toolhead]` for a

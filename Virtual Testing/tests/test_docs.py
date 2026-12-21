@@ -486,6 +486,24 @@ class TheConversionBranchIsClear(unittest.TestCase):
         self.assertIn("Download ZIP", text)
         self.assertIn("Open a terminal inside that folder", text)
 
+    def test_the_front_page_and_start_page_explain_how_to_get_the_repository(self):
+        zip_url = "https://github.com/CNCTrix/yudx-klipper/archive/refs/heads/main.zip"
+        clone = "git clone https://github.com/CNCTrix/yudx-klipper.git"
+        front = read("README.md").split("## The two choices", 1)[0]
+        self.assertIn("## Get the repository folder", front)
+        self.assertIn(zip_url, front)
+        self.assertIn(clone, front)
+        self.assertIn("configure.py", front)
+        start = read("docs/getting-started.md")
+        self.assertIn("## Get the repository folder", start)
+        self.assertIn(zip_url, start)
+        self.assertIn(clone, start)
+        self.assertIn("configure.py", start)
+        for step in ("docs/getting-started-step-04.md",
+                     "docs/getting-started-step-06.md"):
+            self.assertIn("getting-started.md#get-the-repository-folder",
+                          read(step), step + " does not say where the folder comes from")
+
 
 if __name__ == "__main__":
     unittest.main()

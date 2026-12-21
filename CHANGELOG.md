@@ -266,6 +266,7 @@ R182 onward; every entry names its commit(s).
 | R240 | 2026-12-21 | `this entry` | Rewrite `docs/bring-your-own-config.md` as six numbered steps with cross-platform Python 3 commands (PowerShell, macOS, Linux), platform notes and concise macro/intake reference; update two anchor links; docs only, no config, macro, pin, board, heater or motion setting changed |
 | R241 | 2026-12-21 | `this entry` | List exact requirements for every configuration in `docs/bring-your-own-config.md` (checklist, six-combination flags/IDs/pins/hardware table, exact install contents) and add `variables.cfg`/`manifest.json` rows to `my_printer/README.md`; docs only |
 | R242 | 2026-12-21 | `this entry` | Remove the README "Have a printer already?" shortcut; move the existing-printer path into Step 4 and clarify Steps 4-6 for new builds and conversions; explain ZIP/clone and running from the repository folder; add docs guards; docs and tests only |
+| R243 | 2026-12-21 | `this entry` | Add a clickable ZIP download and clone step to the top of README and Start here, link Steps 4 and 6 and the converter guides to it, and explain what the repository folder is; add a docs guard; docs and tests only |
 
 ---
 
@@ -2270,3 +2271,23 @@ Config, then rejoins the checklist at Step 7.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware. Local unit suite: 255 tests pass.
+
+## R243 — Show how to get the repository folder (2026-12-21)
+
+The setup steps referred to "the downloaded repository folder" without saying
+where to download it or what folder that meant. `README.md` only mentioned
+"Code → Download ZIP" inside its Install list, and the conversion guide buried
+it under "Before you start"; neither had a clickable download link.
+
+- Added a `Get the repository folder` section to the top of `README.md` and
+  `docs/getting-started.md`, with a clickable
+  [main ZIP](https://github.com/CNCTrix/yudx-klipper/archive/refs/heads/main.zip)
+  link, the extracted folder name (`yudx-klipper-main`), the clone command
+  (`yudx-klipper/`) and how the steps use that folder.
+- Linked that section from Steps 4 and 6, and added direct download/clone links
+  to the conversion guide and both converter READMEs.
+- Added a docs guard for the front-page/Start-here download instructions and
+  the Step 4/6 links. Checked the ZIP URL resolves (HTTP 200).
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware. Local unit suite: 256 tests pass.

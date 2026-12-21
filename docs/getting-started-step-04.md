@@ -5,9 +5,10 @@ config if the printer already runs Klipper.
 
 ## New build
 
-On the printer host, from the downloaded repository folder, copy the
-**`toolchanger/`** folder into the printer's Klipper config folder, next to
-`printer.cfg`:
+On the printer host, from the repository folder
+([get it here](getting-started.md#get-the-repository-folder), the folder
+containing `configure.py`), copy the **`toolchanger/`** folder into the
+printer's Klipper config folder, next to `printer.cfg`:
 
 ```bash
 cp -r toolchanger/ ~/printer_data/config/

@@ -26,8 +26,10 @@ open the folder.
 
 ## Before you start
 
-**No installation is needed.** Download this repository as a folder (**Code →
-Download ZIP** on GitHub, then extract it) or clone it:
+**No installation is needed.**
+[Download ZIP](https://github.com/CNCTrix/yudx-klipper/archive/refs/heads/main.zip)
+(or on [GitHub](https://github.com/CNCTrix/yudx-klipper) choose **Code →
+Download ZIP**), then extract it, or clone it:
 
 ```bash
 git clone https://github.com/CNCTrix/yudx-klipper.git

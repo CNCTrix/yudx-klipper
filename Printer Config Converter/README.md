@@ -4,9 +4,13 @@ Reads a copy of an existing Klipper configuration and writes a **separate
 YUDX-ready converted copy**. It never touches the real printer and never deletes
 anything from your files, so every change can be undone by removing a `# `.
 
-Nothing needs to be installed: download this repository as a folder (**Code →
-Download ZIP** on GitHub, or `git clone`), open a terminal in that folder, and
-run the commands from there.
+Nothing needs to be installed:
+[download this repository as a ZIP](https://github.com/CNCTrix/yudx-klipper/archive/refs/heads/main.zip)
+(or on [GitHub](https://github.com/CNCTrix/yudx-klipper) choose **Code →
+Download ZIP**), extract it, or clone it with
+`git clone https://github.com/CNCTrix/yudx-klipper.git`. Open a terminal in
+that folder — the repository folder, containing `configure.py` — and run the
+commands from there.
 
 **Before you start:** back up your original printer configurations to a folder
 **outside this repository**, for example `~/Desktop/yudx-printer-backup` or any
@@ -66,7 +70,8 @@ G-code files, slicer profiles and webcam settings are not needed.
 
 ## 2 — Read the config
 
-Run from the downloaded repository folder (the one containing `configure.py`):
+Run from the repository folder (the extracted ZIP or cloned folder containing
+`configure.py`):
 
 ```bash
 python "Printer Config Converter/inspect_config.py" "Printer Config Converter/my_printer"

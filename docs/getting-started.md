@@ -18,8 +18,31 @@ hit the bed first. Park the tool with `PARK_TOOL` and confirm
 > See [troubleshooting](troubleshooting.md) for common issues and fixes across
 > calibration, conversion, Z homing, tool changes, heating, and more.
 
+## Get the repository folder
+
+These are plain files; nothing is installed. Before Step 1, get this repository
+onto the computer where you will run the Python helpers:
+
+- **Download the ZIP:**
+  [yudx-klipper main ZIP](https://github.com/CNCTrix/yudx-klipper/archive/refs/heads/main.zip)
+  (or on [GitHub](https://github.com/CNCTrix/yudx-klipper) choose **Code →
+  Download ZIP**), then extract it. The extracted folder is usually
+  `yudx-klipper-main`.
+- **Or clone it:**
+
+  ```bash
+  git clone https://github.com/CNCTrix/yudx-klipper.git
+  ```
+
+  which creates `yudx-klipper/`.
+
+Open a terminal in that folder — the one containing `configure.py`. The steps
+below call it the **repository folder**; if a Python command says it cannot
+open a file, the terminal is in the wrong folder.
+
 ## What you need
 
+- The repository folder on your computer ([above](#get-the-repository-folder))
 - The YUDX changer built and moving freely by hand
 - A web browser on the same network as the printer (Mainsail or Fluidd)
 - A clamp meter rated for at least 10 A (step 10)
@@ -54,8 +77,9 @@ Steps 2 and 3 (wiring and flashing) take most of a day the first time.
   before they can be used. If you have a working Klipper config for that
   printer, use the existing-printer branch below; with no working config yet,
   start at Step 1.
-- **Existing Klipper printer:** start at [Step 4](getting-started-step-04.md).
-  Back up the original configs to a
+- **Existing Klipper printer:** get the
+  [repository folder](#get-the-repository-folder) first, then start at
+  [Step 4](getting-started-step-04.md). Back up the original configs to a
   folder outside the repository, for example `~/Desktop/yudx-printer-backup` or
   any folder you choose. Copy `printer.cfg` and every included `.cfg` file into
   `Printer Config Converter/my_printer/`. Run `inspect_config.py`, then

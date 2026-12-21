@@ -35,7 +35,9 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
 - Steps 4-6 were rewritten for clarity (R242): Step 4 prepares/uploads the config or starts
   conversion, Step 5 adds the include and lists pre-start checks, Step 6 uses
   `configure.py` or fills placeholders by hand. The conversion guide explains ZIP/clone
-  and opening a terminal in the repository folder (no installation).
+  and opening a terminal in the repository folder (no installation). R243 added a
+  clickable "Get the repository folder" section with a direct ZIP link and clone command
+  to the top of README and Start here, and linked Steps 4/6 and the converter guides there.
 - No zip files, release archives, tester invitations, hardware report form or GitHub Issues
   workflow remain in the repository. `maintainers/` is gone. README and docs point to
   `docs/troubleshooting.md` for help.
@@ -163,12 +165,12 @@ STM32F446 and RP2040 dictionaries built from that tree.
   passed every step; run `50901886606` on `c072c73` (R240 docs rewrite) and run
   `50764571233` on `a7b5d1a` passed every step. Latest WSL2 Klipper scenario
   rerun (2026-12-21) passes 80/80 tests.
-- Local suite: 255 tests pass after R242 (including the Tool-Lite pin precedence
-  test, two missing-section hint tests, and new guards for the README front
-  page, Step 4 branch and repository-folder explanation; the 5 release verifier
-  tests were removed with `test_release.py`). Command:
+- Local suite: 256 tests pass after R243 (including the Tool-Lite pin precedence
+  test, two missing-section hint tests, guards for the README front page, Step 4
+  branch and repository-folder explanation, and the new download/folder guard;
+  the 5 release verifier tests were removed with `test_release.py`). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
-  The 33 docs tests pass (all links/anchors resolve); R241 combinations 1, 2, 5
+  The 34 docs tests pass (all links/anchors resolve); R241 combinations 1, 2, 5
   and 6 built with `configure.py --from-config` exited 0 with no placeholders.
 - CI run `50744914014` on `0b68351` (R239 cleanup) passed every step, including the
   unit suite. Earlier green runs: `50734456588` on `737e258`, `50742762675` on `67fca1a`.
@@ -236,9 +238,10 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. No code change is queued. R242 (commit `6b11277`, CI run `50911189438`) is
-   green: the README front-page shortcut is gone and existing-printer guidance
-   lives in Steps 4-6. R240/R241 remain as recorded above, including the
-   missing-section hints for `[pause_resume]` and `[bed_mesh]` in
-   `inspect_config.py` and the recorded Klipper matrices. Remaining work is
-   physical validation and Test 2 on a Docker host; GitHub has no open issues.
+3. R243 is the current docs/tests change: README and Start here now open with a
+   clickable ZIP link and clone command under "Get the repository folder", and
+   Steps 4/6 link there. R242 and R240/R241 remain as recorded above, including
+   the missing-section hints for `[pause_resume]` and `[bed_mesh]` in
+   `inspect_config.py` and the recorded Klipper matrices. Next: confirm CI on
+   the R243 push is green and record its run id here. Remaining work is physical
+   validation and Test 2 on a Docker host; GitHub has no open issues.

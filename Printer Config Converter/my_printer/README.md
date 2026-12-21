@@ -3,6 +3,16 @@
 This folder is where you put YOUR printer's configuration files so the converter
 can analyze them and produce a YUDX-ready converted copy.
 
+## Get the repository folder
+
+These are plain files; nothing is installed.
+[Download ZIP](https://github.com/CNCTrix/yudx-klipper/archive/refs/heads/main.zip)
+(or on [GitHub](https://github.com/CNCTrix/yudx-klipper), **Code → Download ZIP**)
+and extract it — the folder is usually `yudx-klipper-main` — or clone
+`https://github.com/CNCTrix/yudx-klipper.git` to create `yudx-klipper/`. Open a
+terminal in that folder (the one containing `configure.py`). The steps below
+call it the repository folder.
+
 ## Back up first
 
 Before you copy anything, save the original printer configs to a folder
@@ -40,7 +50,8 @@ settings. Moonraker configs are not part of the Klipper config conversion.
 
 ### From SSH (terminal)
 
-From the downloaded repository folder (the one containing `configure.py`):
+From the [repository folder](#get-the-repository-folder) (the downloaded or
+cloned folder containing `configure.py`):
 
 ```bash
 scp -r <user>@<printer-host>:~/printer_data/config/* \
@@ -68,7 +79,8 @@ the include line to the converted copy.
 
 ## Running the conversion
 
-From the downloaded repository folder (the one containing `configure.py`):
+From the [repository folder](#get-the-repository-folder) (the downloaded or
+cloned folder containing `configure.py`):
 
 ```bash
 # 1. Read the config (changes nothing)
