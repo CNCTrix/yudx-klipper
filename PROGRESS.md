@@ -157,10 +157,12 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- Latest completed CI run on `3eecd81` (run `50903488076`, R241 exact
-  requirements) passed every step. Earlier: run `50901886606` on `c072c73`
-  (R240 docs rewrite) passed every step; run `50764571233` on `a7b5d1a` passed
-  every step. Latest WSL2 Klipper scenario rerun (2026-12-21) passes 80/80 tests.
+- Latest completed CI run on `6b11277` (run `50911189438`, R242 Steps 4-6 and
+  README flow) passed every step. Earlier: run `50903927494` on `58d7f70`
+  (R241 status) and run `50903488076` on `3eecd81` (R241 exact requirements)
+  passed every step; run `50901886606` on `c072c73` (R240 docs rewrite) and run
+  `50764571233` on `a7b5d1a` passed every step. Latest WSL2 Klipper scenario
+  rerun (2026-12-21) passes 80/80 tests.
 - Local suite: 255 tests pass after R242 (including the Tool-Lite pin precedence
   test, two missing-section hint tests, and new guards for the README front
   page, Step 4 branch and repository-folder explanation; the 5 release verifier
@@ -234,10 +236,9 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. R242 is the current docs/tests change: the README front-page shortcut is gone,
-   existing-printer guidance lives in Steps 4-6, and the conversion guide explains
-   downloading/cloning and running from the repository folder. Next: confirm CI
-   on the R242 push is green and record its run id here. R240/R241 remain as
-   recorded above; the missing-section hints for `[pause_resume]` and `[bed_mesh]`
-   are in `inspect_config.py`; the 56-run Hydra/Micro 4 matrix, 28-run own-board
-   matrix and 80-run scenario rerun are recorded above.
+3. No code change is queued. R242 (commit `6b11277`, CI run `50911189438`) is
+   green: the README front-page shortcut is gone and existing-printer guidance
+   lives in Steps 4-6. R240/R241 remain as recorded above, including the
+   missing-section hints for `[pause_resume]` and `[bed_mesh]` in
+   `inspect_config.py` and the recorded Klipper matrices. Remaining work is
+   physical validation and Test 2 on a Docker host; GitHub has no open issues.
