@@ -26,8 +26,10 @@ remove the `< >`. Then run the boxes below in that SSH terminal.
 **Run one box at a time.** Wait for the command to finish and the terminal
 prompt to return before running the next box. A box that ends a line with `\`
 is one command continued on the next line: copy all lines of that box together.
-`make menuconfig` opens an interactive text menu: choose the settings, press
-`Q`, then `Y` to save and exit, and wait for the prompt before continuing.
+`make menuconfig` opens an interactive keyboard menu: arrow keys move, Enter
+opens a `--->` entry, and Space toggles a `[ ]` checkbox. Press `Q`, then `Y`,
+to save and exit, and wait for the prompt to return before continuing. Each
+board section below lists every menu entry to select.
 
 Install the host tools once before this step: [Host setup](host-setup.md) covers
 Katapult, `can0` and the CAN adapter. Skip the CAN parts if no Tool-Lite is
@@ -35,9 +37,17 @@ fitted.
 
 ## 3a. Hydra (one-board build)
 
-The Hydra is STM32F446, no bootloader, 8 MHz crystal, USB on PA11/PA12. In
-`make menuconfig` select those options; exact entries are in
-[MCU options](../mcu/README.md#firmware-reminders).
+The Hydra is one STM32F446 board and uses **USB only**. In `make menuconfig`,
+enable **Enable extra low-level configuration options**, then select:
+
+| Menu entry | Select |
+|---|---|
+| **Micro-controller Architecture** | **STMicroelectronics STM32** |
+| **Processor model** | **STM32F446** |
+| **Bootloader offset** | **No bootloader** |
+| **Clock Reference** | **8 MHz crystal** |
+| **Communication interface** | **USB (on PA11/PA12)** |
+| **GPIO pins to set at micro-controller startup** | leave empty (**Not set**) |
 
 Run these **on the printer host, one box at a time**, from the Klipper source
 folder:
@@ -63,24 +73,52 @@ make -j4
 ```
 
 `make -j4` builds the firmware; it ends with `Creating bin file out/klipper.bin`.
-Put the Hydra in DFU mode, then flash it:
+Put the Hydra in DFU mode: hold **BOOT**, press and release **RESET**, then
+release **BOOT**. On the printer host, check that the board appears:
+
+```bash
+lsusb
+```
+
+Wait for `0483:df11` in the list, then flash it from the Klipper folder:
 
 ```bash
 make flash FLASH_DEVICE=0483:df11
 ```
 
-Wait for the flash to finish before unplugging. With Katapult fitted, you can
-flash over USB with Katapult's Python tool (`~/katapult/scripts/flashtool.py`,
-on the printer host) instead. Use either `make flash` or the Katapult route,
-not both. See [MCU options](../mcu/README.md#firmware-reminders) for the exact
-menu entries and [the Hydra page](../board-sets/pulsar3d-hydra/README.md) for
-the board details.
+Wait for the flash to finish before unplugging. With Katapult already fitted to
+the Hydra, flash over USB with Katapult's Python tool instead of `make flash`
+(use either route, not both). Read the path from `ls /dev/serial/by-id/`, then
+run:
+
+```bash
+~/klippy-env/bin/python ~/katapult/scripts/flashtool.py \
+  -f ~/klipper/out/klipper.bin -d /dev/serial/by-id/usb-katapult_<hydra-id>
+```
+
+Replace `<hydra-id>` with the rest of the name from `ls /dev/serial/by-id/`
+and remove the `< >`. Pulsar3D's [flashing
+guide](https://github.com/Pulsar3D-Official/Hydra/blob/main/Flashing/README.md)
+and [hardware
+reference](https://github.com/Pulsar3D-Official/Hydra/blob/main/Hardware%20Reference.md)
+describe the board and DFU sequence; [the Hydra page](../board-sets/pulsar3d-hydra/README.md)
+has the details used here.
 
 ## 3b. Four Mellow Fly Micro 4 boards
 
-Build one USB firmware file for all four boards: RP2040, **16 KiB bootloader**,
-**USB (serial)**, startup GPIO **Not set**, and optimize stepper code for
-stepping on both edges. Build it on the printer host, one box at a time:
+All four boards use the same USB firmware file. In `make menuconfig`, enable
+**Enable extra low-level configuration options**, then select:
+
+| Menu entry | Select |
+|---|---|
+| **Micro-controller Architecture** | **Raspberry Pi RP2040/RP235x** |
+| **Processor model** | **rp2040** |
+| **Bootloader offset** | **16KiB bootloader** |
+| **Communication interface** | **USB (serial)** (some Klipper menus show `USBSERIAL`) |
+| **Optimize stepper code for 'step on both edges'** | enable |
+| **GPIO pins to set at micro-controller startup** | leave empty (**Not set**) |
+
+Build it on the printer host, one box at a time:
 
 ```bash
 cd ~/klipper
@@ -149,14 +187,31 @@ sudo systemctl start klipper
 ```
 
 See [the Micro 4 page](../board-sets/mellow-micro4-x4/README.md#flash-each-board-one-at-a-time)
-for the full sequence and the no-Katapult method.
+for the full sequence and the no-Katapult `RPI-RP2` UF2 method. Mellow's [Fly
+Micro4 docs](https://mellow.klipper.cn/en/docs/category/fly-micro4) and
+[bootloader recovery
+page](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/flash/bl)
+have the vendor files and recovery steps.
 
 ## 3c. Fly Tool-Lite CAN (only if fitted)
 
 Complete the CAN parts of [Host setup](host-setup.md) first. Build a separate
-CAN firmware file: RP2040, **16 KiB bootloader**, **CAN bus**, CAN RX `gpio1`,
-CAN TX `gpio0`, **1,000,000 baud**. Run these on the printer host, one box at a
-time:
+CAN firmware file. In `make menuconfig`, enable **Enable extra low-level
+configuration options**, then select:
+
+| Menu entry | Select |
+|---|---|
+| **Micro-controller Architecture** | **Raspberry Pi RP2040/RP235x** |
+| **Processor model** | **rp2040** |
+| **Bootloader offset** | **16KiB bootloader** |
+| **Communication interface** | **CAN bus** |
+| **CAN RX gpio number** | **1** (default is 4) |
+| **CAN TX gpio number** | **0** (default is 5) |
+| **CAN bus speed** | **1000000** |
+| **Optimize stepper code for 'step on both edges'** | enable |
+| **GPIO pins to set at micro-controller startup** | leave empty (**Not set**) |
+
+Run these on the printer host, one box at a time:
 
 ```bash
 cd ~/klipper
@@ -218,6 +273,10 @@ sudo systemctl start klipper
 ```
 
 See [the Tool-Lite section](../board-sets/mellow-micro4-x4/README.md#flashing-a-tool-lite).
+Mellow's [Tool-Lite CAN docs](https://mellow.klipper.cn/en/docs/category/tool-lite-can)
+and [bootloader recovery
+page](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/bl)
+have the vendor files and recovery steps.
 
 ## 3d. Write down all IDs
 

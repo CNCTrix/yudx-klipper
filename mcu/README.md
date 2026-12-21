@@ -112,13 +112,51 @@ harness, the U2C cannot. Terminals and wiring:
 
 ## Firmware reminders
 
-- **Hydra (USB):** STM32F446, **no bootloader**, 8 MHz crystal, communication
-  **USB (PA11/PA12)**. Flash with `make flash FLASH_DEVICE=0483:df11`.
-- **Four Micro 4 boards (USB):** RP2040, 16 KiB bootloader offset,
-  communication **USB**. One file for all four; only the path differs.
-- **Tool-Lite (CAN):** RP2040, 16 KiB bootloader offset, RX `gpio1` / TX `gpio0`,
-  1,000,000 baud. Mellow's own settings; [the board
-  set](../board-sets/mellow-micro4-x4/README.md#flashing-a-tool-lite) has the
-  steps.
+Run `make menuconfig` on the printer host. Enable **Enable extra low-level
+configuration options** first so the processor, clock, CAN pin and GPIO entries
+appear. Then select the column for your board:
+
+| Menu entry | Hydra (USB) | Four Micro 4 (USB) | Fly Tool-Lite (CAN) |
+|---|---|---|---|
+| **Enable extra low-level configuration options** | enable | enable | enable |
+| **Micro-controller Architecture** | **STMicroelectronics STM32** | **Raspberry Pi RP2040/RP235x** | **Raspberry Pi RP2040/RP235x** |
+| **Processor model** | **STM32F446** | **rp2040** | **rp2040** |
+| **Bootloader offset** | **No bootloader** | **16KiB bootloader** | **16KiB bootloader** |
+| **Clock Reference** | **8 MHz crystal** | — | — |
+| **Communication interface** | **USB (on PA11/PA12)** | **USB (serial)** | **CAN bus** |
+| **CAN RX gpio number** | — | — | **1** |
+| **CAN TX gpio number** | — | — | **0** |
+| **CAN bus speed** | — | — | **1000000** |
+| **Optimize stepper code for 'step on both edges'** | leave default | enable | enable |
+| **GPIO pins to set at micro-controller startup** | leave empty (**Not set**) | leave empty (**Not set**) | leave empty (**Not set**) |
+
+Build with `make -j4`, then flash from the printer host:
+
+- **Hydra:** put it in DFU mode (hold **BOOT**, press and release **RESET**,
+  release **BOOT**), check `0483:df11` with `lsusb`, then run
+  `make flash FLASH_DEVICE=0483:df11`. With Katapult already on the Hydra,
+  use Katapult's Python `flashtool.py` over USB instead.
+- **Four Micro 4 boards:** build one USB file (`~/micro4-usb.bin`) for all
+  four. With Klipper stopped, flash each board **one at a time** through
+  Katapult's `flashtool.py` over USB, using the `usb-katapult_rp2040_...` path
+  from `ls /dev/serial/by-id/`. Each board then appears as its own
+  `usb-Klipper_rp2040_...-if00` path. Mellow's [Fly Micro4
+  docs](https://mellow.klipper.cn/en/docs/category/fly-micro4) and [bootloader
+  recovery
+  page](https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/flash/bl)
+  cover its factory files.
+- **Fly Tool-Lite CAN:** finish the CAN parts of [Host setup](../docs/host-setup.md)
+  first. Build one CAN file (`~/tool-lite-can.bin`); with Klipper stopped,
+  read its UUID with `canbus_query.py can0`, flash it over CAN with Katapult's
+  `flashtool.py`, then scan again for `Application: Klipper`. Mellow's
+  [Tool-Lite CAN docs](https://mellow.klipper.cn/en/docs/category/tool-lite-can)
+  and [bootloader recovery
+  page](https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/bl)
+  cover its factory files.
+
+[Step 3](../docs/getting-started-step-03-flash-the-boards.md) has every command
+in order, and [the board set
+page](../board-sets/mellow-micro4-x4/README.md) has the Micro 4 no-Katapult UF2
+method.
 
 The YUDX itself has no firmware: the tool heads are passive.

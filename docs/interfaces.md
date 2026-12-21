@@ -43,11 +43,16 @@ Hydra keeps its own pins (`Hydra:PE9` for heaters) — nothing changes there.
 
 ## Firmware reminder
 
-| Board | Firmware | Flash command |
-|-------|----------|---------------|
-| Hydra | USB only (STM32F446, no bootloader, 8 MHz crystal, USB PA11/PA12) | `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB) |
-| Fly Micro-4 ×4 | USB only | `make flash FLASH_DEVICE=/dev/serial/by-id/usb-Klipper_rp2040_...-if00` (one per board) |
-| Fly Tool-Lite CAN | CAN only | `make flash FLASH_DEVICE=can0` |
+Build each firmware on the printer host with `make menuconfig` and enable
+**Enable extra low-level configuration options** first. [Step 3](getting-started-step-03-flash-the-boards.md)
+has the full walkthrough for each board, and [MCU
+options](../mcu/README.md#firmware-reminders) has the same firmware table.
+
+| Board | `make menuconfig` selections | Flash from the printer host |
+|-------|------------------------------|-----------------------------|
+| Hydra | **Micro-controller Architecture** STMicroelectronics STM32; **Processor model** STM32F446; **Bootloader offset** No bootloader; **Clock Reference** 8 MHz crystal; **Communication interface** USB (on PA11/PA12); **GPIO pins to set at micro-controller startup** Not set | Put in DFU mode (`0483:df11`), then `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB) |
+| Fly Micro-4 ×4 | **Micro-controller Architecture** Raspberry Pi RP2040/RP235x; **Processor model** rp2040; **Bootloader offset** 16KiB bootloader; **Communication interface** USB (serial); **Optimize stepper code for 'step on both edges'** enable; **GPIO pins to set at micro-controller startup** Not set | One file for all four, flashed one board at a time over USB: `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -f ~/micro4-usb.bin -d /dev/serial/by-id/usb-katapult_rp2040_<serial>` |
+| Fly Tool-Lite CAN | **Micro-controller Architecture** Raspberry Pi RP2040/RP235x; **Processor model** rp2040; **Bootloader offset** 16KiB bootloader; **Communication interface** CAN bus; **CAN RX gpio number** 1; **CAN TX gpio number** 0; **CAN bus speed** 1000000; **Optimize stepper code for 'step on both edges'** enable; **GPIO pins to set at micro-controller startup** Not set | Over CAN: `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py -i can0 -u <uuid> -f ~/tool-lite-can.bin` |
 
 Each Micro-4 board gets its own USB serial ID — find them one at a time with `ls /dev/serial/by-id/`.
 

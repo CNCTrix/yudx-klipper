@@ -605,5 +605,85 @@ class TheSetupStepsSayWhereCommandsRun(unittest.TestCase):
         self.assertIn("STOP_STANDBY", page)
 
 
+class Step3ExplainsEveryFirmwareBuild(unittest.TestCase):
+    def sections(self):
+        text = read("docs/getting-started-step-03-flash-the-boards.md")
+        hydra = text.split("## 3a.", 1)[1].split("## 3b.", 1)[0]
+        micro4 = text.split("## 3b.", 1)[1].split("## 3c.", 1)[0]
+        tool_lite = text.split("## 3c.", 1)[1].split("## 3d.", 1)[0]
+        return text, hydra, micro4, tool_lite
+
+    def test_step_3_explains_the_menu_keys_and_every_selection(self):
+        text, hydra, micro4, tool_lite = self.sections()
+        intro = " ".join(text.split())
+        for phrase in ("arrow keys move", "Enter opens", "Space toggles",
+                       "Press `Q`, then `Y`"):
+            self.assertIn(phrase, intro,
+                          "Step 3 does not explain the menuconfig keys: " + phrase)
+        for section, phrases in (
+            (hydra, ("Enable extra low-level configuration options",
+                     "Micro-controller Architecture", "STMicroelectronics STM32",
+                     "Processor model", "STM32F446",
+                     "Bootloader offset", "No bootloader",
+                     "Clock Reference", "8 MHz crystal",
+                     "Communication interface", "USB (on PA11/PA12)",
+                     "GPIO pins to set at micro-controller startup", "Not set")),
+            (micro4, ("Enable extra low-level configuration options",
+                      "Micro-controller Architecture", "Raspberry Pi RP2040/RP235x",
+                      "Processor model", "rp2040",
+                      "Bootloader offset", "16KiB bootloader",
+                      "Communication interface", "USB (serial)",
+                      "Optimize stepper code for 'step on both edges'",
+                      "GPIO pins to set at micro-controller startup", "Not set")),
+            (tool_lite, ("Enable extra low-level configuration options",
+                         "Micro-controller Architecture", "Raspberry Pi RP2040/RP235x",
+                         "Processor model", "rp2040",
+                         "Bootloader offset", "16KiB bootloader",
+                         "Communication interface", "CAN bus",
+                         "CAN bus speed", "Optimize stepper code for 'step on both edges'",
+                         "GPIO pins to set at micro-controller startup", "Not set")),
+        ):
+            flat = " ".join(section.split())
+            for phrase in phrases:
+                self.assertIn(phrase, flat,
+                              "Step 3 lost a menuconfig selection: " + phrase)
+        self.assertIn("**CAN RX gpio number** | **1**", tool_lite)
+        self.assertIn("**CAN TX gpio number** | **0**", tool_lite)
+        self.assertIn("**CAN bus speed** | **1000000**", tool_lite)
+
+    def test_step_3_links_the_vendor_flashing_pages(self):
+        text, _, _, _ = self.sections()
+        for url in (
+            "https://github.com/Pulsar3D-Official/Hydra/blob/main/Flashing/README.md",
+            "https://mellow.klipper.cn/en/docs/category/fly-micro4",
+            "https://mellow.klipper.cn/en/docs/ProductDoc/MainBoard/fly-micro/fly-micro4/flash/bl",
+            "https://mellow.klipper.cn/en/docs/category/tool-lite-can",
+            "https://mellow.klipper.cn/en/docs/ProductDoc/ToolBoard/tool-lite/tool-lite-can/bl",
+        ):
+            self.assertIn(url, text, "Step 3 does not link " + url)
+
+    def test_firmware_reminders_carry_every_menuconfig_setting(self):
+        shared = ("Enable extra low-level configuration options",
+                  "CAN RX gpio number", "CAN TX gpio number", "CAN bus speed",
+                  "Optimize stepper code for 'step on both edges'",
+                  "GPIO pins to set at micro-controller startup")
+        for page in ("mcu/README.md", "docs/interfaces.md"):
+            flat = " ".join(read(page).split())
+            for phrase in shared + ("STMicroelectronics STM32", "STM32F446",
+                                    "No bootloader", "8 MHz crystal",
+                                    "USB (on PA11/PA12)", "Raspberry Pi RP2040/RP235x",
+                                    "rp2040", "16KiB bootloader", "USB (serial)",
+                                    "CAN bus", "1000000", "Not set"):
+                self.assertIn(phrase, flat, "{} lost {}".format(page, phrase))
+        hydra = " ".join(read("board-sets/pulsar3d-hydra/README.md").split())
+        for phrase in ("Enable extra low-level configuration options",
+                       "Micro-controller Architecture", "STMicroelectronics STM32",
+                       "Processor model", "STM32F446", "Bootloader offset",
+                       "No bootloader", "Clock Reference", "8 MHz crystal",
+                       "Communication interface", "USB (on PA11/PA12)",
+                       "GPIO pins to set at micro-controller startup", "Not set"):
+            self.assertIn(phrase, hydra, "the Hydra page lost " + phrase)
+
+
 if __name__ == "__main__":
     unittest.main()

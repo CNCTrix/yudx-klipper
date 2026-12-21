@@ -167,7 +167,9 @@ STM32F446 and RP2040 dictionaries built from that tree.
 ## Verification state
 
 - Latest completed CI run on `48b4d24` (run `50923097526`, R244 setup command
-  location guide) passed every step. Earlier: run `50919279893` on `a4ad8fe`
+  location guide) passed every step. R245 (Step 3 firmware `make menuconfig`
+  selections, vendor flashing links, shared firmware table) is committed and
+  pushed; its CI run is recorded below. Earlier: run `50919279893` on `a4ad8fe`
   (R243 status) and run `50918844819` on `584dc92` (R243 ZIP-on-demand
   clarification) passed every step; run `50918371471` on `f737d2b`
   (R243 download/clone step) and run `50911189438` on `6b11277` (R242 Steps 4-6
@@ -176,12 +178,14 @@ STM32F446 and RP2040 dictionaries built from that tree.
   every step; run `50901886606` on `c072c73` (R240 docs rewrite) and run
   `50764571233` on `a7b5d1a` passed every step. Latest WSL2 Klipper scenario
   rerun (2026-12-21) passes 80/80 tests.
-- Local suite: 261 tests pass after R244 (39 docs tests, including guards for
+- Local suite: 264 tests pass after R245 (42 docs tests, including guards for
   the "Where commands run" legend, each step's action kind/location, PC/host/
-  console roles, one-command boxes and `COOL_ALL`; the Tool-Lite pin precedence
-  test, two missing-section hint tests, guards for the README front page, Step 4
-  branch and repository-folder explanation remain; the 5 release verifier tests
-  were removed with `test_release.py`). Command:
+  console roles, one-command boxes and `COOL_ALL`, plus Step 3 menu keys,
+  every `make menuconfig` selection per board, vendor flashing links and the
+  shared firmware-table settings; the Tool-Lite pin precedence test, two
+  missing-section hint tests, guards for the README front page, Step 4 branch
+  and repository-folder explanation remain; the 5 release verifier tests were
+  removed with `test_release.py`). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
   All links/anchors resolve; R241 combinations 1, 2, 5 and 6 built with
   `configure.py --from-config` exited 0 with no placeholders.
@@ -251,11 +255,11 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. R244 (commit `48b4d24`; CI run `50923097526` green) is the current
-   docs/tests change: Steps 1-10 and the Start-here legend explain where each
-   command runs and keep one-command boxes, and Step 10 uses `COOL_ALL` for
-   shutdown. R243 (commits `f737d2b` and `584dc92`; CI run `50918844819` green),
-   R242, R240 and R241 remain as recorded above, including the missing-section
-   hints for `[pause_resume]` and `[bed_mesh]` in `inspect_config.py` and the
-   recorded Klipper matrices. Remaining work is physical validation and Test 2
-   on a Docker host; GitHub has no open issues.
+3. R245 (Step 3 firmware `make menuconfig` selections, vendor flashing links,
+   shared firmware table) is committed and pushed; CI run pending. R244
+   (commit `48b4d24`; CI run `50923097526` green), R243 (commits `f737d2b` and
+   `584dc92`; CI run `50918844819` green), R242, R240 and R241 remain as
+   recorded above, including the missing-section hints for `[pause_resume]` and
+   `[bed_mesh]` in `inspect_config.py` and the recorded Klipper matrices.
+   Remaining work is physical validation and Test 2 on a Docker host; GitHub
+   has no open issues.

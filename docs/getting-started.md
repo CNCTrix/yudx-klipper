@@ -202,8 +202,11 @@ appears as one `/dev/serial/by-id/` path. The Tool-Lite is built for **CAN**: it
 needs Katapult first, then Klipper, and it talks to the host through a USB-to-CAN
 adapter or the mainboard's CAN port at 1,000,000 baud. Count the boards you will
 flash: one mainboard and one or four heater boards, plus a Tool-Lite only if one
-is fitted. [MCU interfaces](interfaces.md#firmware-reminder) has the
-per-board settings.
+is fitted. [Step 3](getting-started-step-03-flash-the-boards.md) lists every
+`make menuconfig` selection and flash command for each board;
+[MCU interfaces](interfaces.md#firmware-reminder) has the summary table and
+[MCU options](../mcu/README.md#firmware-reminders) the detailed firmware
+reminders.
 
 ---
 

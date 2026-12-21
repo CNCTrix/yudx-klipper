@@ -268,6 +268,7 @@ R182 onward; every entry names its commit(s).
 | R242 | 2026-12-21 | `this entry` | Remove the README "Have a printer already?" shortcut; move the existing-printer path into Step 4 and clarify Steps 4-6 for new builds and conversions; explain ZIP/clone and running from the repository folder; add docs guards; docs and tests only |
 | R243 | 2026-12-21 | `this entry` | Add a clickable ZIP download and clone step to the top of README and Start here, link Steps 4 and 6 and the converter guides to it, and explain what the repository folder is; add a docs guard; docs and tests only |
 | R244 | 2026-12-21 | `this entry` | Explain every command in Steps 1-10 (Python vs Klipper, PC vs printer host vs Mainsail/Fluidd console), add a "Where commands run" legend and one-command boxes, fix Step 10 shutdown to COOL_ALL, and add docs guards; docs and tests only |
+| R245 | 2026-12-21 | `this entry` | Make Step 3 spell out every `make menuconfig` selection for the Hydra, four Micro 4 boards and the Fly Tool-Lite CAN (processor, bootloader, clock, communication interface, CAN pins and baud, stepper edges, startup GPIO), link each board to its vendor flashing page (Pulsar3D Hydra, Mellow Fly Micro4, Mellow Tool-Lite CAN), and carry the same firmware table into `docs/interfaces.md`, `mcu/README.md` and the Hydra/Micro 4 board pages; docs and tests only |
 
 ---
 
@@ -2322,3 +2323,31 @@ or whether a line is Python, a host shell command or Klipper G-code.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware. Local unit suite: 261 tests pass (39 docs).
+
+## R245 — Spell out every firmware `make menuconfig` selection in Step 3 (2026-12-21)
+
+Step 3 named each board's firmware in one line but did not list every
+`make menuconfig` entry, did not explain the menu keys, and did not link the
+vendor flashing pages for the Hydra, Micro 4 or Tool-Lite.
+
+- Step 3 now lists every menu entry per board in a table: Micro-controller
+  Architecture, Processor model, Bootloader offset, Clock Reference (Hydra),
+  Communication interface, CAN RX/TX gpio and CAN bus speed (Tool-Lite),
+  Optimize stepper code for 'step on both edges', and GPIO pins to set at
+  startup (Not set). It explains arrow keys, Enter, Space, and `Q` then `Y`.
+- The Hydra section adds the DFU sequence (BOOT, RESET, BOOT), `lsusb` for
+  `0483:df11`, `make flash FLASH_DEVICE=0483:df11`, and the Katapult-USB
+  alternative via `flashtool.py`.
+- The Micro 4 and Tool-Lite sections link Mellow's Fly Micro4 docs, Tool-Lite
+  CAN docs and both bootloader recovery pages.
+- Each section links its vendor flashing page: Pulsar3D Hydra Flashing README
+  and Hardware Reference; Mellow Fly Micro4 and Tool-Lite CAN docs and recovery
+  pages.
+- `docs/interfaces.md`, `mcu/README.md`, `board-sets/pulsar3d-hydra/README.md`
+  and `board-sets/mellow-micro4-x4/README.md` now carry the same firmware table
+  and menuconfig selections, so every page agrees.
+- Added docs tests for Step 3's menu keys, every menuconfig selection per
+  board, the vendor links, and the shared firmware-table settings.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware. Local unit suite: 264 tests pass (42 docs).

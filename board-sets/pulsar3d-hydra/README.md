@@ -121,13 +121,32 @@ device at all.
 
 ## Firmware
 
-- **USB:** STM32F446, **no bootloader**, 8 MHz crystal, USB on PA11/PA12. Flash
-  with `make flash FLASH_DEVICE=0483:df11` (or Katapult over USB).
-- One build serves USB only: this board has no CAN firmware in this package, so
-  there is nothing to switch later.
+The Hydra is built and flashed over **USB only**. [Step 3](../../docs/getting-started-step-03-flash-the-boards.md#3a-hydra-one-board-build)
+runs the commands one at a time. In `make menuconfig`, enable **Enable extra
+low-level configuration options**, then select:
+
+- **Micro-controller Architecture** → **STMicroelectronics STM32**
+- **Processor model** → **STM32F446**
+- **Bootloader offset** → **No bootloader**
+- **Clock Reference** → **8 MHz crystal**
+- **Communication interface** → **USB (on PA11/PA12)**
+- **GPIO pins to set at micro-controller startup** → leave empty (**Not set**)
+
+After `make -j4`, put the Hydra in DFU mode by holding **BOOT**, pressing and
+releasing **RESET**, then releasing **BOOT**. `lsusb` lists `0483:df11`; flash
+from `~/klipper` with `make flash FLASH_DEVICE=0483:df11`. With Katapult
+already fitted, use Katapult's Python `flashtool.py` over USB instead.
+Pulsar3D's [flashing
+guide](https://github.com/Pulsar3D-Official/Hydra/blob/main/Flashing/README.md)
+covers the same DFU and Katapult routes.
+
+One build serves USB only: this board has no CAN firmware in this package, so
+there is nothing to switch later.
 
 [Host setup](../../docs/host-setup.md) covers the host side, and
-[MCU options](../../mcu/README.md#finding-your-values) reads the path.
+[MCU options](../../mcu/README.md#firmware-reminders) has the firmware table
+and [finding your values](../../mcu/README.md#finding-your-values) reads the
+path.
 
 ## Check before you power on
 

@@ -131,12 +131,12 @@ make clean && rm -rf .config && make menuconfig
 ```
 
 Select in menuconfig:
-- **Enable extra low-level configuration options** → Enter
+- **Enable extra low-level configuration options** → enable (Space)
 - **Micro-controller Architecture** → Raspberry Pi RP2040/RP235x
 - **Processor model** → rp2040
 - **Bootloader offset** → 16 KiB bootloader
 - **Communication interface** → USB (serial)
-- **Optimize stepper code for step on both edges** → Enter
+- **Optimize stepper code for step on both edges** → enable
 - **GPIO pins to set at micro-controller startup** → Not set (plain Klipper)
 - Save and exit: `Q`, then `Y`
 
@@ -296,12 +296,15 @@ Board order in the copy, and the hotends each one owns:
 
 Mellow's settings for the rear boards, in `make menuconfig`:
 
-- Architecture Raspberry Pi RP2040/RP235x, processor model `rp2040`
-- Bootloader offset **16 KiB**
-- Communication interface **USB (serial)**
-- `Optimize stepper code for step on both edges`
-- `USB ids`: the default; GPIO at startup **Not set** on plain Klipper. Mellow's
-  `!gpio18` there is a FlyOS extension.
+- **Enable extra low-level configuration options** → enable first
+- **Micro-controller Architecture** → Raspberry Pi RP2040/RP235x
+- **Processor model** → `rp2040`
+- **Bootloader offset** → **16KiB bootloader**
+- **Communication interface** → **USB (serial)**
+- **Optimize stepper code for 'step on both edges'** → enable
+- **USB ids**: leave the default; **GPIO pins to set at micro-controller
+  startup** → leave empty (**Not set**) on plain Klipper. Mellow's `!gpio18`
+  startup value is a FlyOS extension.
 
 So this set needs **two files**: one USB file for the four Micro 4 boards and one
 CAN file for the Tool-Lite (RX 1 / TX 0). All four Micro 4 boards take the same
@@ -414,13 +417,16 @@ own heater (`gpio6`) and thermistor (`gpio28`) stay unused.
 
 Mellow's build settings, in `make menuconfig`:
 
-- Architecture Raspberry Pi RP2040/RP235x, processor model `rp2040`
-- Bootloader offset **16 KiB**
-- Communication interface **CAN bus**
-- CAN RX gpio **1**, CAN TX gpio **0**
-- CAN bus speed **1000000**
-- `Optimize stepper code for step on both edges`; GPIO-at-startup unset on plain
-  Klipper, because Mellow's `!gpio18` is a FlyOS extension.
+- **Enable extra low-level configuration options** → enable first
+- **Micro-controller Architecture** → Raspberry Pi RP2040/RP235x
+- **Processor model** → `rp2040`
+- **Bootloader offset** → **16KiB bootloader**
+- **Communication interface** → **CAN bus**
+- **CAN RX gpio number** → **1**, **CAN TX gpio number** → **0**
+- **CAN bus speed** → **1000000**
+- **Optimize stepper code for 'step on both edges'** → enable
+- **GPIO pins to set at micro-controller startup** → leave empty (**Not set**)
+  on plain Klipper, because Mellow's `!gpio18` is a FlyOS extension.
 
 ### Flashing a Tool-Lite
 
