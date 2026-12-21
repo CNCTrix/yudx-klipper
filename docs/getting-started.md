@@ -27,7 +27,8 @@ onto the computer where you will run the Python helpers:
   [yudx-klipper main ZIP](https://github.com/CNCTrix/yudx-klipper/archive/refs/heads/main.zip)
   (or on [GitHub](https://github.com/CNCTrix/yudx-klipper) choose **Code →
   Download ZIP**), then extract it. The extracted folder is usually
-  `yudx-klipper-main`.
+  `yudx-klipper-main`. GitHub generates this ZIP on demand; there is no `.zip`
+  file stored in the file list.
 - **Or clone it:**
 
   ```bash

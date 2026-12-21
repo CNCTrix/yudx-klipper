@@ -494,11 +494,13 @@ class TheConversionBranchIsClear(unittest.TestCase):
         self.assertIn(zip_url, front)
         self.assertIn(clone, front)
         self.assertIn("configure.py", front)
+        self.assertIn("generates this ZIP on demand", front)
         start = read("docs/getting-started.md")
         self.assertIn("## Get the repository folder", start)
         self.assertIn(zip_url, start)
         self.assertIn(clone, start)
         self.assertIn("configure.py", start)
+        self.assertIn("generates this ZIP on demand", start)
         for step in ("docs/getting-started-step-04.md",
                      "docs/getting-started-step-06.md"):
             self.assertIn("getting-started.md#get-the-repository-folder",

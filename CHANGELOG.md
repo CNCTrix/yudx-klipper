@@ -2285,7 +2285,9 @@ it under "Before you start"; neither had a clickable download link.
   link, the extracted folder name (`yudx-klipper-main`), the clone command
   (`yudx-klipper/`) and how the steps use that folder.
 - Linked that section from Steps 4 and 6, and added direct download/clone links
-  to the conversion guide and both converter READMEs.
+  to the conversion guide and both converter READMEs. The README and Start here
+  say GitHub generates the ZIP on demand and no `.zip` file is stored in the
+  repository file list.
 - Added a docs guard for the front-page/Start-here download instructions and
   the Step 4/6 links. Checked the ZIP URL resolves (HTTP 200).
 
