@@ -1928,10 +1928,15 @@ def main(argv=None):
             ", ".join(unknown), ", ".join(sorted(known))))
     known_now = set(known)
     args.reused, args.from_board = {}, {}
-    for name, value in ((args.detected or {}).get("suggested_pins") or {}).items():
-        if name in known_now and name not in pins and value:
-            pins[name] = clean_pin(value)
-            args.reused[name] = pins[name]
+    # Donor suggested pins are unprefixed mainboard pins. They belong to
+    # direct wiring only: a Tool-Lite copy must take its seven pins from the
+    # tool_lite table, not put mainboard pins under the toolhead MCU.
+    detected_pins = (args.detected or {}).get("suggested_pins") or {}
+    if board == "none":
+        for name, value in detected_pins.items():
+            if name in known_now and name not in pins and value:
+                pins[name] = clean_pin(value)
+                args.reused[name] = pins[name]
     # A board table fills the seven pins only for the board that carries
     # them: a mainboard table's pins are not valid on a carriage board, and
     # a carriage table's pins are not valid on the mainboard. Klipper stops

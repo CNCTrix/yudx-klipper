@@ -2124,6 +2124,40 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("E_STEP_PIN=PE2", sheet)
         self.assertIn("step_pin: PE2", texts)
 
+    def test_a_tool_lite_build_uses_its_table_not_the_donor_mainboard_pins(self):
+        # The donor's suggested pins are mainboard pins. On a Tool-Lite build
+        # they must not get the toolhead prefix; the tool_lite table fills all
+        # seven pins instead.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.machine_json(tmp, suggested_pins={
+                "E_STEP_PIN": "PE2", "E_DIR_PIN": "PE3",
+                "E_ENABLE_PIN": "!PD4", "PART_FAN_PIN": "PA8",
+                "HOTEND_FAN_PIN": "PE5"})
+            out = Path(tmp) / "copy"
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                code = configure.main(["--out", str(out),
+                                       "--from-config", str(path),
+                                       "--toolhead-board", "tool-lite",
+                                       "--hydra", HYDRA_ID,
+                                       "--toolhead", TOOLHEAD_ID])
+            printed = buffer.getvalue()
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+            texts = "".join(p.read_text(encoding="utf-8")
+                            for p in out.glob("*.cfg"))
+        self.assertEqual(code, 0)
+        self.assertIn("filled from tool_lite", printed)
+        self.assertNotIn("filled from your config", printed)
+        for pin in ("toolhead:gpio24", "toolhead:gpio23",
+                    "toolhead:gpio29", "toolhead:gpio13",
+                    "toolhead:gpio14", "toolhead:gpio22",
+                    "toolhead:gpio25"):
+            self.assertIn(pin, texts)
+        self.assertNotIn("toolhead:PE2", texts)
+        self.assertNotIn("toolhead:PA8", texts)
+        self.assertIn("E_STEP_PIN=gpio24", sheet)
+        self.assertNotIn("from your old config", sheet)
+
     def test_an_explicit_pin_wins_over_the_board_table(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "octopus"

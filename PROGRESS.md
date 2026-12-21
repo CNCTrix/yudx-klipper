@@ -50,8 +50,9 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
   connections. Generated Micro 4 copies use `max_ramping 8` / `400 W` soft / `420 W` hard;
   the shipped Hydra copy keeps `2 / 100 / 115` (R203).
 - `--folder NAME` works across `configure.py`, `convert_config.py`, `inspect_config.py` and
-  `check_conflicts.py`. `--from-config` reads `machine.json`, fills donor pins and the
-  values the config already set, and refuses out-of-scope machines.
+  `check_conflicts.py`. `--from-config` reads `machine.json`, fills donor mainboard pins
+  on direct wiring, fills the Tool-Lite table on a Tool-Lite build, fills the values the
+  config already set, and refuses out-of-scope machines.
 - Macros use Klipper's `{ ... }` delimiters. Calibration uses the Omron probe and the YUDX
   sexball (`docs/offset-calibration.md`): negative `z_offset`, T0 paper method,
   `position_min: -5`, no hotend while probing. `START_PRINT` refuses while a tool is
@@ -87,34 +88,39 @@ Tested in WSL2 Ubuntu 24.04 against Klipper/Klippy master `9ef7a5b01`
 (`probe_accuracy: Move PROBE_ACCURACY to new module`), with STM32F103,
 STM32F446 and RP2040 dictionaries built from that tree.
 
-- Baseline `yudx.test` + `heat.test`: 2/2 pass.
-- 8 shape variants: 8/8 pass.
+- Fixed `configure.py --from-config`: donor `suggested_pins` are unprefixed
+  mainboard pins, so they are now applied only on direct wiring (`board ==
+  "none"`). A Tool-Lite build fills all seven pins from the `tool_lite`
+  table instead. Explicit `--pin` still wins. Added
+  `test_a_tool_lite_build_uses_its_table_not_the_donor_mainboard_pins`;
+  local unit suite: 251 tests pass.
+- Baseline `yudx.test` + `heat.test`: 2/2 pass (checked earlier in this
+  session, before the pin fix).
+- 8 shape variants: 8/8 pass (checked earlier in this session, before the
+  pin fix).
 - 40 scenarios x 2 tests (run + heat; covering array of heater, wiring,
-  tools, fans, board, dock, size, motion, machine): 74/80 pass as-is. The
-  other 6 are the 3 `spider_v2_2` direct cases where the synthetic
-  `Virtual Testing/printer.cfg` uses `PD5`/`PD6` and the Spider E pins are
-  `PD5`/`PD6`. Changing only those fixture pins in temp copies (`dir_pin`
-  `PD5`->`PF0`, `enable_pin !PD6`->`!PF1`) makes all 6 pass. No package
-  change.
+  tools, fans, board, dock, size, motion, machine), rerun after the fix:
+  74/80 pass as-is. The other 6 are the same 3 `spider_v2_2` direct cases
+  where the synthetic `Virtual Testing/printer.cfg` uses `PD5`/`PD6` and
+  the Spider E pins are `PD5`/`PD6`. Changing only those fixture pins in
+  temp copies (`dir_pin: PD5` -> `dir_pin: PF0`, `enable_pin: !PD6` ->
+  `enable_pin: !PF1`) makes all 6 pass (80/80). No package change.
 - Heater options are exclusive setups: one Hydra, four Micro 4 boards, or
   own-supplied boards. Each was tested on its own, never combined.
-- Hydra and Micro 4: four example printers x 2 heater layouts x 2 carriage
-  choices (Tool-Lite, none), plus Tool-Lite explicit-pin workarounds and
-  the Demon macro pack: 28 configs, 56 Klippy runs (chain + heat).
-  - 40 runs pass: all 10 direct-wiring configs (20 runs), SV08 raw Tool-Lite
-    with both heater boards (4 runs), and all 8 configs with explicit
-    Tool-Lite pins from the board table (16 runs).
-  - 16 runs fail: the 8 raw Tool-Lite configs for Octopus, Trident, Spider
-    and the Demon variant (2 heater boards each), both chain and heat.
-    `configure.py --from-config` applies donor mainboard pins under
-    `toolhead:` (for example `toolhead:PA8`, `toolhead:PE5`, `toolhead:PA3`)
-    instead of the Tool-Lite `gpio` pins. Klipper stops with
-    `Pin 'PA8' is not a valid pin name on mcu 'toolhead'`.
+- Hydra and Micro 4, rerun after the fix: four example printers x 2 heater
+  layouts x 2 carriage choices (Tool-Lite, none), plus Tool-Lite
+  explicit-pin workarounds and the Demon macro pack: 28 configs, 56 Klippy
+  runs (chain + heat). 56/56 pass. Raw Tool-Lite builds on Octopus,
+  Trident, Spider and Demon now fill `gpio` pins from `tool_lite`;
+  explicit-pin workarounds, direct wiring and SV08 still pass.
 - Own-supplied heater boards (`--heater-board own --own-boards
-  mcu/own-example.json`, boards REAR_A and REAR_B): 14 configs, 28 Klippy
-  runs (chain + heat). 20 pass: all direct-wiring configs, SV08 raw Tool-Lite,
-  and explicit Tool-Lite pins on Octopus, Trident, Spider and Demon. 8 fail:
-  raw Tool-Lite on those four donors, the same `toolhead:` pin bug.
+  mcu/own-example.json`, boards REAR_A and REAR_B), rerun after the fix:
+  14 configs, 28 Klippy runs (chain + heat). 28/28 pass. Raw Tool-Lite
+  builds now fill `tool_lite` pins; direct wiring and explicit-pin
+  workarounds still pass.
+- Config checks: 42/42 matrix configs had no prep failure and no pin-check
+  failure (all Tool-Lite builds use `toolhead:gpio*`, with no mainboard pin
+  names under `toolhead:`; direct builds name no `toolhead:` pin).
 - Four examples were prepared as temp copies with the stock template choices
   filled in (300 mm build options, `Generic 3950` bed thermistor, Spider 2.2
   `sensor_pin: PB0`, `!PA0` Z1 enable, Trident Z `rotation_distance: 8`, and
@@ -129,14 +135,15 @@ STM32F446 and RP2040 dictionaries built from that tree.
   mainline Klipper. A harmless macro test (`PRINTER_STATUS`, `SYSTEM_SENSORS`,
   `BED_FANS_THERMAL_INFO`, `BED_FANS_SET_SPEED_INFO`,
   `FLOATING_FANS_MAX_SPEED_INFO`) passes. Not all Demon macros were run.
-- No config, macro, pin table or source file was changed.
+- No config, macro, pin table or board file was changed. Only `configure.py`
+  and its unit test changed.
 
 ## Verification state
 
 - Latest completed CI run on `5a3f230` also passed. Latest WSL2 Klipper matrix is
   recorded above (2026-12-21).
-- Local suite: 250 tests pass (the 5 release verifier tests were removed with
-  `test_release.py`). Command:
+- Local suite: 251 tests pass (including the new Tool-Lite pin precedence test;
+  the 5 release verifier tests were removed with `test_release.py`). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
 - CI run `50744914014` on `0b68351` (R239 cleanup) passed every step, including the
   unit suite. Earlier green runs: `50734456588` on `737e258`, `50742762675` on `67fca1a`.
@@ -163,9 +170,10 @@ STM32F446 and RP2040 dictionaries built from that tree.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a
   conversion that would remove a motion section, and disables third-party macro packs such
   as Demon rather than merging them (R75).
-- Verified 2026-12-21: raw Tool-Lite builds from single-mainboard donors apply donor
-  mainboard pins with `toolhead:` (PA8/PE5/PA3) instead of Tool-Lite gpio pins; explicit
-  `--pin` overrides pass. A donor without `[pause_resume]` fails Klipper on
+- Verified 2026-12-21: raw Tool-Lite builds from single-mainboard donors used to apply
+  donor mainboard pins with `toolhead:` (PA8/PE5/PA3) instead of Tool-Lite gpio pins;
+  fixed in `configure.py` (donor suggested pins now apply only to direct wiring) and
+  rerun above. A donor without `[pause_resume]` still fails Klipper on
   `07_recovery.cfg` (`rename_existing: BASE_PAUSE`: "Existing command PAUSE not found");
   the stock Voron snapshots also lack `[virtual_sdcard]`, `[exclude_object]` and
   `[bed_mesh]`, and conversion does not add them.
@@ -202,8 +210,6 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. Decide whether to fix `configure.py --from-config` Tool-Lite pin precedence
-   (suggested donor pins override the Tool-Lite table) and add a core-section
-   hint for donors lacking `[pause_resume]`/`[bed_mesh]`; rerun the 56-run
-   Hydra/Micro 4 matrix, 28-run own-board matrix and 80-run scenario matrix
-   after any code change.
+3. Decide whether to add a core-section hint for donors lacking
+   `[pause_resume]`/`[bed_mesh]`. The 56-run Hydra/Micro 4 matrix,
+   28-run own-board matrix and 80-run scenario rerun are recorded above.
