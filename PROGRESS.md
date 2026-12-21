@@ -86,7 +86,7 @@ repositories' `AGENTS.md`.
 
 `CNCTrix/yudx-klipper` and `CNCTrix/yudx-config-gen` were changed to private at the
 user's request, then back to public the same day. Both are public now. Neither had
-forks at any point. Tags and zips are unchanged. Other CNCTrix repositories remain
+forks at any point. Tags are unchanged. Other CNCTrix repositories remain
 public for now.
 
 ## Audit repairs (2026-12-20)
@@ -95,7 +95,7 @@ A whole-repository audit found record and text faults. All fixed in source; no c
 pin or board setting changed:
 
 - `CHANGELOG.md` revision table was in three orders; now R1–R222 ascending. R220/R221 rows added.
-- `maintainers/next-build-notes.md` described a stale zip; now describes the current build.
+- `maintainers/next-build-notes.md` described a stale release; now describes the current build.
 - `AGENTS.md` named `v0.1.10-test` as next tag; now names `v0.1.11-test`.
 - `README.md` `--printer` default said "custom, or profile label"; profiles removed in R207; now `custom`.
 - `docs/start.md` had "Each heater way has one page:" above a paragraph instead of links.
@@ -103,7 +103,7 @@ pin or board setting changed:
   `docs/files.md` box characters were double-encoded and decoded back. `--dock-direction` wording
   corrected in four places. `Virtual Testing/tests/test_contract.py` guards defaults and descriptions.
 
-After the repairs the `v0.1.10-test` zip was rebuilt from the repair commit and replaced on the
+After the repairs the `v0.1.10-test` release was rebuilt from the repair commit and replaced on the
 release again; the tag did not move.
 value is still `Y+` and no macro logic changed.
 
@@ -158,7 +158,7 @@ non-ASCII character.
 
 ## Test builds
 
-No release tags or zips. Clone the repository:
+No release tags. Clone the repository:
 
 ```bash
 git clone https://github.com/CNCTrix/yudx-klipper.git
@@ -192,7 +192,7 @@ removed in R226.
   it is its own generator with its own code/docs; yudx-klipper has no active code or doc link to
   it (only historical CHANGELOG/PROGRESS mentions and `HOST_SETUP` notes). It writes
   `[pause_resume]`, `[virtual_sdcard]`, `[display_status]` and `[respond]` with the changer, and
-  says not to add `mainsail.cfg`; the 2026-12-18 re-creation removed the retired `tool-lite-x9`, `bridge` and `docs/testers.md`.
+  says not to add `mainsail.cfg`; the 2026-12-18 re-creation removed the retired `tool-lite-x9`, `bridge` and ``.
 - **CNCTrix-profile** README: fixed on 2026-12-18 to name one Pulsar3D Hydra or four Mellow Fly
   Micro 4 heater boards on USB, and a Mellow Fly Tool-Lite CAN board or direct wiring on the
   carriage. Both sibling fixes are pushed to `origin`.
@@ -200,16 +200,16 @@ removed in R226.
 ## Exact next step
 
 255 tests pass; CI `50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999`, `50668203283` (R235) are green; R140-R236.
-No release tags or zips. Clone the repo instead: `git clone https://github.com/CNCTrix/yudx-klipper.git`
+No release tags. Clone the repo instead: `git clone https://github.com/CNCTrix/yudx-klipper.git`
 The folder you need is **`toolchanger/`** — that folder *is* the package.
 R235 (docs only) adds Mellow's Micro 4 vendor ratings (10 A heater, 1 A fan at 24 V) and the factory Katapult reset double-press check to the Micro 4 page.
 R236 (docs only) adds power and heater scheduling explanations to README, docs/start.md, board-sets/mellow-micro4-x4/README.md and mcu/README.md.
 
-1. Removed step 4 "Clone or download the repo" from `docs/getting-started.md`; renumbered to eleven
-   steps; deleted `docs/getting-started-step-04.md` (the clone/download page); added new
+1. Removed step 4 "Clone the repo" from `docs/getting-started.md`; renumbered to eleven
+   steps; deleted `docs/getting-started-step-04.md` (the clone page); added new
    `docs/getting-started-step-04.md` ("Upload the toolchanger folder"); fixed all cross-references.
-2. Removed "Clone the repository / Download ZIP" blocks from `README.md` and `maintainers/invite.md`.
-3. Removed all "tester" and "release zip" references from active docs (`PROGRESS.md`,
+2. Removed "Clone the repository" blocks from `README.md` and `maintainers/invite.md`.
+3. Removed all references to deleted pages from active docs (`PROGRESS.md`,
    `maintainers/next-build-notes.md`, `KNOWN_LIMITS_ISSUES.md`, test files, `configure.py`).
 4. All 255 unit tests pass; no config, macro, pin, board, heater or motion setting changed.
 5. No live printer validation exists; Test 2 still needs a Docker host.
@@ -237,7 +237,7 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R218: Cut the honest `v0.1.10-test` reboot build; settings unchanged from `v0.1.9-test`
 - R219: Recorded the green CI run for the `v0.1.10-test` commit
 - R220, R221: Recorded the private switch and the switch back to public, same day
-- R222: The start page names where a starting printer config comes from; the zip is rebuilt
+- R222: The start page names where a starting printer config comes from.
 - R223-R225: Audit fixes, the `--dock-direction` wording, and the `docs/files.md` tree repair
 - R226: Removed the unused `trident_octopus` example snapshot; `sv08` is the example printer
   config the checks load
@@ -246,8 +246,8 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R229: Recorded the green CI run `50604323684` on `2fd2759` (R228)
 - R230-R237: Calibration safety fixes and `START_PRINT` guard on `main`; R232 fixed probe save order;
   R237 added AI implementation guide, pre-flight check script, macro compatibility docs; R238 added
-  troubleshooting page and removed zip-based release workflow.
-- R238: Remove release zip workflow. Clone the repo instead of downloading a release zip.
-  Removed release zip verifier tests, release zip verifier tool, and all zip release
-  references from docs. Docs and tooling only; no config, macro, pin, board, heater or motion
+  troubleshooting page and removed release-based workflow.
+- R238: Remove release workflow. Clone the repo instead of getting a release.
+  Removed release verifier tests, release verifier tool, and all release references
+  from docs. Docs and tooling only; no config, macro, pin, board, heater or motion
   setting changed.

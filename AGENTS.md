@@ -43,7 +43,7 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
 - Do not ask the user for permission for work the user already asked for. Pick
   the option that fits this repository, say which one you picked in the final
   message, and continue in the same turn. Ask only when a step cannot be undone,
-  needs a secret, would move or replace a frozen tag or zip, or when two choices
+  needs a secret, would move or replace a frozen tag, or when two choices
   change the machine the user will build. Do not list options when the answer is
   clear.
 - Stage all changed tracked files, commit with a clear descriptive message,
