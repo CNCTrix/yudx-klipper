@@ -40,6 +40,8 @@ settings. Moonraker configs are not part of the Klipper config conversion.
 
 ### From SSH (terminal)
 
+From the downloaded repository folder (the one containing `configure.py`):
+
 ```bash
 scp -r <user>@<printer-host>:~/printer_data/config/* \
     "Printer Config Converter/my_printer/"
@@ -66,7 +68,7 @@ the include line to the converted copy.
 
 ## Running the conversion
 
-From the repo root:
+From the downloaded repository folder (the one containing `configure.py`):
 
 ```bash
 # 1. Read the config (changes nothing)

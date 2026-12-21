@@ -1,18 +1,53 @@
-# Step 4 — Upload the toolchanger folder
+# Step 4 — Prepare and upload the config
 
-Copy the **`toolchanger/`** folder from the repository into your printer's config folder, next to `printer.cfg`:
+This step puts the configuration files on the printer, or converts your current
+config if the printer already runs Klipper.
+
+## New build
+
+On the printer host, from the downloaded repository folder, copy the
+**`toolchanger/`** folder into the printer's Klipper config folder, next to
+`printer.cfg`:
 
 ```bash
 cp -r toolchanger/ ~/printer_data/config/
 ```
 
-That folder *is* the package — all eight tool configs, macros and settings live in it.
+That folder *is* the package — all eight tool configs, macros and settings live
+in it. If the repository is on another computer, copy it from that computer
+over SSH instead:
 
-## Bring your existing macro config files
+```bash
+scp -r toolchanger/ <user>@<printer-host>:~/printer_data/config/
+```
 
-If you have macro config files from your current printer (for example, from `Printer Config Converter/my_printer/` or from a previous Klipper config), copy them into `Printer Config Converter/my_printer/` **before** running `configure.py`. The converter reads all included `.cfg` files, names any macro clashes with YUDX's own macros (`START_PRINT`, `END_PRINT`, `PARK_TOOL`, `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT`, `UNLOAD_FILAMENT`), and comments out anything that clashes — in a separate copy, never rewriting your running config.
+The copied files still contain `__...__` placeholders for board IDs and pins.
+Step 6 fills them, either by editing those files by hand or by replacing the
+folder with a finished copy built by `configure.py`.
 
-If you are converting an existing printer, see [Add Your Printer Config](bring-your-own-config.md) for the full conversion procedure.
+## Have a printer already?
+
+Do **not** upload the raw `toolchanger/` folder over a working config and do not
+edit the only copy of your existing files. Start with
+[Add Your Printer Config](bring-your-own-config.md):
+
+1. Back up the original config folder, including `variables.cfg`, to a folder
+   outside this repository.
+2. Copy `printer.cfg` and every included `.cfg` file (including macro packs) to
+   `Printer Config Converter/my_printer/`.
+3. Run `inspect_config.py`, then
+   `convert_config.py ... --out ~/yudx-converted` (add `--folder NAME` to both
+   commands if you will install the files under another name). The converter
+   writes a **separate** converted copy; it never changes the running config.
+   Review `CONVERSION_REPORT.txt`: the stock toolhead, extruder, probe, fans
+   and clashing macros are commented out, plugin sections stay unchanged, and
+   the include line is added to the copy.
+4. In Step 6, run `configure.py --from-config` to build all eight hotend files
+   (`tool_0.cfg` through `tool_7.cfg`) from the inventory, then install the
+   converted copy and the built `toolchanger/` folder as described in the guide.
+
+That guide has every command and the macro compatibility notes. It covers
+Steps 4-6 for an existing printer, then rejoins this checklist at Step 7.
 
 ---
 

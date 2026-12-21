@@ -25,12 +25,17 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
 
 - `README.md` opens with the two choices (heater board, carriage board), the six
   combinations, what each choice changes, all 39 installer flags and the order of
-  operations (ten steps).
+  operations (ten steps). The front page no longer offers an existing-printer
+  shortcut before Start here; the existing-printer path starts at Step 4.
 - `docs/getting-started.md` ("Start here") is the entry page: a 10-step table linking one
   page per step (`docs/getting-started-step-01`..`step-10`), the path choice for new builds
   and existing Klipper printers, the backup block and the host/firmware table. There is no
   report step. `docs/start.md` points at the front-page combination table; tests keep the
   steps identical on both pages.
+- Steps 4-6 were rewritten for clarity (R242): Step 4 prepares/uploads the config or starts
+  conversion, Step 5 adds the include and lists pre-start checks, Step 6 uses
+  `configure.py` or fills placeholders by hand. The conversion guide explains ZIP/clone
+  and opening a terminal in the repository folder (no installation).
 - No zip files, release archives, tester invitations, hardware report form or GitHub Issues
   workflow remain in the repository. `maintainers/` is gone. README and docs point to
   `docs/troubleshooting.md` for help.
@@ -156,13 +161,13 @@ STM32F446 and RP2040 dictionaries built from that tree.
   requirements) passed every step. Earlier: run `50901886606` on `c072c73`
   (R240 docs rewrite) passed every step; run `50764571233` on `a7b5d1a` passed
   every step. Latest WSL2 Klipper scenario rerun (2026-12-21) passes 80/80 tests.
-- Local suite: 253 tests pass (including the Tool-Lite pin precedence test and
-  two missing-section hint tests; the 5 release verifier tests were removed with
-  `test_release.py`). Command:
+- Local suite: 255 tests pass after R242 (including the Tool-Lite pin precedence
+  test, two missing-section hint tests, and new guards for the README front
+  page, Step 4 branch and repository-folder explanation; the 5 release verifier
+  tests were removed with `test_release.py`). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
-  The same 253 pass after the R240/R241 docs updates (all links/anchors
-  resolve); R241 combinations 1, 2, 5 and 6 built with `configure.py
-  --from-config` exited 0 with no placeholders.
+  The 33 docs tests pass (all links/anchors resolve); R241 combinations 1, 2, 5
+  and 6 built with `configure.py --from-config` exited 0 with no placeholders.
 - CI run `50744914014` on `0b68351` (R239 cleanup) passed every step, including the
   unit suite. Earlier green runs: `50734456588` on `737e258`, `50742762675` on `67fca1a`.
 - GitHub Issues is enabled again on `CNCTrix/yudx-klipper` (2026-12-21, user request).
@@ -229,9 +234,10 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. No code change is queued: R240 rewrote `docs/bring-your-own-config.md` into six
-   numbered cross-platform steps and updated the two anchor links; R241 listed
-   exact requirements for all six combinations and the installed config (docs and
-   `my_printer/README.md` only); the missing-section hints for `[pause_resume]`
-   and `[bed_mesh]` are in `inspect_config.py`; the 56-run Hydra/Micro 4 matrix,
-   28-run own-board matrix and 80-run scenario rerun are recorded above.
+3. R242 is the current docs/tests change: the README front-page shortcut is gone,
+   existing-printer guidance lives in Steps 4-6, and the conversion guide explains
+   downloading/cloning and running from the repository folder. Next: confirm CI
+   on the R242 push is green and record its run id here. R240/R241 remain as
+   recorded above; the missing-section hints for `[pause_resume]` and `[bed_mesh]`
+   are in `inspect_config.py`; the 56-run Hydra/Micro 4 matrix, 28-run own-board
+   matrix and 80-run scenario rerun are recorded above.

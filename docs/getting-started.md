@@ -33,9 +33,9 @@ hit the bed first. Park the tool with `PARK_TOOL` and confirm
 | 1 | Build and fit the changer | upstream | [Step 1 — Build and fit the changer](getting-started-step-01-build-and-fit.md) |
 | 2 | Wire the boards (power off) | ~30 min | [Step 2 — Wire the boards](getting-started-step-02-wire-the-boards.md) |
 | 3 | Flash the boards and write down their IDs | ~20 min | [Step 3 — Flash the boards](getting-started-step-03-flash-the-boards.md) |
-| 4 | Upload the `toolchanger` folder | 5 min | [Step 4 — Upload the toolchanger folder](getting-started-step-04.md) |
+| 4 | Prepare and upload the config | 5 min | [Step 4 — Prepare and upload the config](getting-started-step-04.md) |
 | 5 | Add the include line to `printer.cfg` | 2 min | [Step 5 — Add the include line](getting-started-step-05.md) |
-| 6 | Fill the blanks, or let `configure.py` fill them | 10 min | [Step 6 — Fill the blanks](getting-started-step-06.md) |
+| 6 | Fill the placeholders, or let `configure.py` fill them | 10 min | [Step 6 — Fill the placeholders](getting-started-step-06.md) |
 | 7 | Find where the docks are | 30 min | [Step 7 — Find where the docks are](getting-started-step-07.md) |
 | 8 | Check the values that differ between machines | 10 min | [Step 8 — Check the values](getting-started-step-08.md) |
 | 9 | First tool change (cold) | 10 min | [Step 9 — First tool change](getting-started-step-09.md) |
@@ -46,15 +46,16 @@ Steps 2 and 3 (wiring and flashing) take most of a day the first time.
 ## Choose your path
 
 - **New build or kit:** follow the ten steps below. On any CoreXY/Monolith
-  printer, your own Klipper config for that model, mainboard and size can be
-  the donor in `Printer Config Converter/my_printer/`. Copy your working
+  printer, your own Klipper config for that model, mainboard and size can be the
+  donor in `Printer Config Converter/my_printer/`: copy your working
   `printer.cfg` and every included `.cfg` file there; the converter reads your
   config and writes the YUDX toolchanger files. Closed-source printers need a
   standard Klipper conversion (root, reflash, community firmware or board swap)
-  before they can be used. Select the size and board, set the serial, then
-  follow the conversion branch below.
-- **Existing Klipper printer:** do the conversion branch before step 5. Back up
-  the original configs to a
+  before they can be used. If you have a working Klipper config for that
+  printer, use the existing-printer branch below; with no working config yet,
+  start at Step 1.
+- **Existing Klipper printer:** start at [Step 4](getting-started-step-04.md).
+  Back up the original configs to a
   folder outside the repository, for example `~/Desktop/yudx-printer-backup` or
   any folder you choose. Copy `printer.cfg` and every included `.cfg` file into
   `Printer Config Converter/my_printer/`. Run `inspect_config.py`, then
@@ -117,6 +118,7 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
   motion, bed, endstop and probe settings. **Preserve `variables.cfg`** — it
   holds every saved position. [Add Your Printer Config](bring-your-own-config.md)
   has the full procedure.
+
 ## Host and firmware
 
 | Host | Image |

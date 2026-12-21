@@ -14,8 +14,6 @@ package, so CAN appears once: on the moving carriage.
 > built machine to a first tool change.
 >
 > Nothing in this package has run on a printer yet. Your build is the first real test.
->
-**Have a printer already?** [Add Your Printer Config](docs/bring-your-own-config.md) — step-by-step guide to converting a copy of your existing printer config, what files to copy, what the converter comments out, and what you need to fill in yourself. Start with the [conversion branch](docs/getting-started.md), back up the originals to a folder outside the repo, keep your plugins, and let `configure.py` build all eight hotend files.
 
 **🔧 Stuck?** Having trouble with conversion, calibration, wiring, or printing? See [docs/troubleshooting.md](docs/troubleshooting.md) for common issues and fixes.
 
@@ -179,14 +177,6 @@ Do these in order. Each step links to the page that explains it, and these are
 the same ten steps as [Start here](docs/getting-started.md), which writes each one out
 with what to type and what to expect.
 
-If you already have a working Klipper printer, do the
-[conversion branch](docs/getting-started.md) before step 5.
-The converter writes a separate converted copy; it never rewrites the running
-config. It comments out the stock toolhead, extruder, probe, fans and clashing
-macros in the copy, keeps plugin sections, and points to the new YUDX toolhead
-design. `configure.py --from-config` then writes all eight hotend files
-(`tool_0.cfg` through `tool_7.cfg`) and their macro variables by default.
-
 Before step 1, three things:
 
 - **Check the boxes.** [What arrives](docs/parts.md) lists what each way holds,
@@ -202,9 +192,9 @@ Before step 1, three things:
 | 1 | Build and fit the changer: print it from the upstream files, or buy the all-inclusive kit | [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer), [kit](https://a.aliexpress.com/_mOCdVkR) |
 | 2 | Wire it with the power off: fuses, one ground, USB paths | [Wiring and power](wiring/README.md) |
 | 3 | Flash the boards and write down their IDs | [Host setup](docs/host-setup.md), [MCU options](mcu/README.md), [Firmware reminder](docs/interfaces.md#firmware-reminder) |
-| 4 | Upload the `toolchanger` folder to the printer | [below](#install) |
-| 5 | Add the include line to your own `printer.cfg` | [below](#install) |
-| 6 | Fill the blanks, or let `configure.py` fill them | [Pick your build](docs/start.md), [your own config](docs/bring-your-own-config.md) |
+| 4 | Prepare and upload the config | [Step 4](docs/getting-started-step-04.md), [below](#install) |
+| 5 | Add the include line to `printer.cfg` | [Step 5](docs/getting-started-step-05.md), [below](#install) |
+| 6 | Fill the placeholders, or let `configure.py` fill them | [Step 6](docs/getting-started-step-06.md), [below](#install), [Pick your build](docs/start.md) |
 | 7 | Measure the dock row and save it | [step 7](docs/getting-started-step-07.md) |
 | 8 | Check the values that differ between machines | [Per-printer verification](docs/verify.md) |
 | 9 | First tool change, cold | [First tool change](docs/first-change.md) |
@@ -243,18 +233,11 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
 
 ### New build, or a printer you already have
 
-- **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then follow the ten steps starting at step 1.
-- **Existing working printer** → back up the originals to a folder you choose
-  outside the repo, then run the
-  [conversion branch](docs/getting-started.md): copy the config
-  and every included `.cfg` file to `Printer Config Converter/my_printer/`, run
-  `inspect_config.py`, `convert_config.py --out ~/yudx-converted`, and
-  `configure.py --from-config`. Review `CONVERSION_REPORT.txt`; remove `# ` from
-  every line only for a needed block, and do not restore stock toolhead sections.
-  Plugin sections stay unchanged. Install the converted copy and keep your
-  motion, bed, endstop and probe settings. **Preserve `variables.cfg`** — it
-  holds every saved position. [Add Your Printer Config](docs/bring-your-own-config.md)
-  has the full procedure.
+- **New hardware:** write the host image ([Host and firmware](#host-and-firmware)),
+  then follow the ten steps starting at step 1.
+- **Existing working printer:** do not replace its config with the raw package.
+  [Step 4](docs/getting-started-step-04.md) explains how to back up and convert
+  a copy first with [Add Your Printer Config](docs/bring-your-own-config.md).
 
 ## Host and firmware
 
@@ -277,13 +260,15 @@ per-board settings.
 
 Steps 4 to 8 of the ten, with the exact files and commands.
 
-1. **Get the files.** Clone the repository:
+1. **Get the files.** Download the repository as a ZIP (**Code → Download ZIP**
+   on GitHub, then extract it), or clone it:
 
    ```bash
    git clone https://github.com/CNCTrix/yudx-klipper.git
    ```
 
-   The folder you need is **`toolchanger/`** — that folder *is* the package.
+   Nothing is installed; the scripts are plain files in that folder. The folder
+   you need is **`toolchanger/`** — that folder *is* the package.
 
 2. **Choose the MCU blocks** with [mcu/README.md](mcu/README.md). Copy the
    matching `[mcu]` blocks into `00_config.cfg`, or delete `[mcu toolhead]` for a
@@ -301,9 +286,10 @@ Steps 4 to 8 of the ten, with the exact files and commands.
    `/dev/ttyUSB0` or `/dev/ttyACM0`, which move between reboots. The Tool-Lite is
    the only board that answers `canbus_query.py`.
 
-4. **Build the folder.** Either copy `toolchanger/` into
-   `~/printer_data/config/`, next to `printer.cfg`, or let the installer write a
-   filled-in copy — it also does step 6:
+4. **Prepare the config folder.** Copy `toolchanger/` into
+   `~/printer_data/config/`, next to `printer.cfg`; step 6 fills its
+   placeholders. Or let `configure.py` write a finished copy now — it also does
+   step 6:
 
    ```bash
    python configure.py --out ~/yudx-install \
@@ -329,19 +315,25 @@ Steps 4 to 8 of the ten, with the exact files and commands.
    writes `BUILD_SHEET.txt` next to the configs: machine, open placeholders and
    install order.
 
-5. **Add the include** from `printer_snippet.cfg` to `printer.cfg`. The only
-   active line is:
+   **Existing printer:** do not overwrite the running config with raw files.
+   [Step 4](docs/getting-started-step-04.md) converts a separate copy first;
+   in step 6, build that copy with `configure.py --from-config`.
+
+5. **Add the include line to `printer.cfg`** from `printer_snippet.cfg`. The
+   only active line is:
 
    ```ini
    [include toolchanger/*.cfg]
    ```
 
    Keep exactly one `[save_variables]`: yours (delete the block in
-   `00_config.cfg`) or ours (delete yours).
+   `00_config.cfg`) or ours (delete yours). For an existing printer, the
+   converter already added this line to the converted copy.
 
-6. **Replace every placeholder.** Search `toolchanger/` for `__` and fill each
-   `__...__` token from step 3 (skip this if `configure.py` reported none left).
-   They are invalid on purpose, so Klipper will not boot until they are all real.
+6. **Fill the placeholders, or let `configure.py` fill them.** Search
+   `toolchanger/` for `__` and fill each `__...__` token from step 3 (skip this
+   if `configure.py` reported none left). They are invalid on purpose, so
+   Klipper will not boot until they are all real.
 
 7. **Set the machine-specific numbers.** Jog the carriage into dock 1 by hand,
    then save the dock row once with `SET_DOCK_ROW X=… Y=… [Z=…] [PITCH=…]`.

@@ -265,6 +265,7 @@ R182 onward; every entry names its commit(s).
 | R239 | 2026-12-21 | `this entry` | Remove tracked root one-off scripts, maintainers/, preflight script, release tests, tester help/limits docs, report step and issue template/workflow reporting; ten-step Start here; step references and tests fixed; no config, macro, pin, board, heater or motion setting changed |
 | R240 | 2026-12-21 | `this entry` | Rewrite `docs/bring-your-own-config.md` as six numbered steps with cross-platform Python 3 commands (PowerShell, macOS, Linux), platform notes and concise macro/intake reference; update two anchor links; docs only, no config, macro, pin, board, heater or motion setting changed |
 | R241 | 2026-12-21 | `this entry` | List exact requirements for every configuration in `docs/bring-your-own-config.md` (checklist, six-combination flags/IDs/pins/hardware table, exact install contents) and add `variables.cfg`/`manifest.json` rows to `my_printer/README.md`; docs only |
+| R242 | 2026-12-21 | `this entry` | Remove the README "Have a printer already?" shortcut; move the existing-printer path into Step 4 and clarify Steps 4-6 for new builds and conversions; explain ZIP/clone and running from the repository folder; add docs guards; docs and tests only |
 
 ---
 
@@ -2249,3 +2250,23 @@ Checked combinations 1, 2, 5 and 6 with `configure.py --from-config` on the
 example new-build config; each exited 0 with no placeholders. Docs only; no
 config, macro, pin, board, heater or motion setting changed. Nothing ran on
 hardware. Local unit suite: 253 tests pass.
+
+## R242 — Start here first; the existing-printer path starts at Step 4 (2026-12-21)
+
+Removed the "Have a printer already?" shortcut and the duplicate conversion
+summary from the main README, so every reader starts at Start here. The
+existing-printer branch now appears in Step 4 and points to Add Your Printer
+Config, then rejoins the checklist at Step 7.
+
+- Rewrote steps 4-6: Step 4 separates the new-build upload from conversion;
+  Step 5 covers the include line for new and converted configs plus the config
+  checks; Step 6 documents `configure.py` (all six combinations, flags, output
+  folder and include) and the manual placeholder path, including `[mcu]` blocks.
+- Clarified the conversion guide's folder setup: no installation, ZIP or clone,
+  open a terminal in the repository folder; same wording in the converter
+  READMEs.
+- Added docs guards for the README front page, the Step 4 branch, and the
+  folder setup.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware. Local unit suite: 255 tests pass.

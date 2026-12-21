@@ -466,6 +466,26 @@ class TheConversionBranchIsClear(unittest.TestCase):
             self.assertIn("plugin", text.lower(), page + " does not mention plugins")
             self.assertIn("all eight", text.lower(), page + " does not name all eight hotends")
 
+    def test_the_existing_printer_path_starts_at_step_4(self):
+        front = read("README.md").split("## The two choices", 1)[0]
+        self.assertNotIn("Have a printer already", front,
+                         "the README front page bypasses Start here")
+        self.assertNotIn("bring-your-own-config.md", front,
+                         "the README front page offers the conversion shortcut")
+        step4 = read("docs/getting-started-step-04.md")
+        self.assertIn("## Have a printer already?", step4)
+        self.assertIn("bring-your-own-config.md", step4)
+        self.assertIn("separate", step4.lower())
+        self.assertIn("plugin", step4.lower())
+
+    def test_the_conversion_guide_explains_how_to_get_and_run_the_folder(self):
+        text = read("docs/bring-your-own-config.md")
+        self.assertNotIn("repository root", text.lower(),
+                         "the conversion guide still says repository root")
+        self.assertIn("No installation is needed", text)
+        self.assertIn("Download ZIP", text)
+        self.assertIn("Open a terminal inside that folder", text)
+
 
 if __name__ == "__main__":
     unittest.main()

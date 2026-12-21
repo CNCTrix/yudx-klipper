@@ -4,6 +4,13 @@ This page turns a **copy** of an existing Klipper printer configuration into a
 YUDX-ready converted copy. It works for any CoreXY or Monolith printer already
 running standard Klipper.
 
+In plain terms: get a copy of this repository folder onto a computer with
+Python (there is **nothing to install**), back up the printer's config, copy the
+printer's config files into `Printer Config Converter/my_printer/` inside that
+folder, run the helper scripts from that folder, then copy the results to the
+printer. The section [Before you start](#before-you-start) shows how to get and
+open the folder.
+
 - The converter never edits your original files or the running printer; it writes
   a **separate converted copy**. Back up first and keep the backup until the
   first successful print.
@@ -19,15 +26,33 @@ running standard Klipper.
 
 ## Before you start
 
-- **Python 3.8 or newer**, with no extra packages. The helpers are Python scripts,
-  not PowerShell scripts; they run on Windows (PowerShell or `cmd`), macOS and
-  Linux.
-- Run the Python commands below from the repository root (the two board-ID
-  commands in Step 5 run on the printer host). Below, `python` means Python 3 —
-  use `python3` on macOS/Linux if `python` is not found.
+**No installation is needed.** Download this repository as a folder (**Code →
+Download ZIP** on GitHub, then extract it) or clone it:
+
+```bash
+git clone https://github.com/CNCTrix/yudx-klipper.git
+```
+
+The extracted ZIP folder is usually `yudx-klipper-main`; the clone creates
+`yudx-klipper`. Open a terminal inside that folder (the one containing
+`configure.py`). On Windows, Shift+right-click the folder and choose **Open
+PowerShell window here** or **Open in Terminal**; on macOS use **Services → New
+Terminal at Folder**; on Linux use **Open in Terminal**.
+
+The Python commands below use paths relative to that folder, so run them from
+this terminal. They are plain files, not commands installed on your computer;
+if Python says it cannot open the file, the terminal is in the wrong folder.
+The two board-ID commands at the start of Step 5 run on the printer host over
+SSH instead.
+
+Then check:
+
+- **Python 3.8 or newer**, with no extra packages. Check it with
+  `python --version` (on macOS/Linux, use `python3 --version` if `python` is not
+  found). Below, `python` means Python 3.
 - `"$HOME"` works in PowerShell and bash/zsh. In `cmd.exe`, use `%USERPROFILE%`
   instead. Keep paths with spaces in quotes.
-- Each command below is one line, so it works in all three terminals.
+- Each command below is one line, so it works in PowerShell, `cmd`, bash and zsh.
 - Do not commit vendor configs; `Printer Config Converter/my_printer/` and
   `converted/` are Git-ignored.
 
@@ -41,7 +66,7 @@ that setup or feature is used; the six hardware combinations are listed in
 |---|---|---|
 | Working config | Always | A standard Klipper `printer.cfg` and every file it includes, with relative paths and subfolders kept, all in `Printer Config Converter/my_printer/`. |
 | Backup | Always, before editing | A complete copy of the original config folder, including included `.cfg` files and `variables.cfg`, in a folder outside this repository; keep it until the first successful print. |
-| Tooling | Steps 3-5 | Python 3.8 or newer (no extra packages) and this repository; run commands from the repository root. |
+| Tooling | Steps 3-5 | Python 3.8 or newer (no extra packages) and the repository folder obtained in [Before you start](#before-you-start); keep the terminal inside that folder. |
 | `variables.cfg` | Always keep; copy only for a custom path | Leave the printer's existing file in place. Copy it into `my_printer/` only if your config's saved-variables path is not `~/printer_data/config/variables.cfg`. |
 | Heater board IDs and pins | Always | One Hydra: one full `/dev/serial/by-id/...` path. Four Micro 4: four full `/dev/serial/by-id/...` paths. Own outputs: an `--own-boards FILE` JSON naming each board (optional `id_key`) and every tool's heater, thermistor and dock-fan pin, plus one USB path per board. |
 | Carriage board ID and pins | Always | Tool-Lite (build B): its 12-character CAN UUID, plus a USB-to-CAN adapter (U2C/UTOC-1) or the mainboard CAN port. Direct wiring (build A): no CAN device; seven mainboard changer pins (`E_STEP_PIN`, `E_DIR_PIN`, `E_ENABLE_PIN`, `E_UART_PIN`, `PART_FAN_PIN`, `HOTEND_FAN_PIN`, `PROBE_PIN`) from the donor config, `--mainboard NAME` or `--pin`. |
@@ -87,7 +112,7 @@ from `printer.cfg`; the analysis needs them to name clashes. Also copy
 `variables.cfg` if your config uses a custom saved-variables path. Do not copy
 G-code files, slicer profiles or webcam settings.
 
-From a terminal:
+From the terminal opened inside the repository folder, run:
 
 ```bash
 scp -r user@printer-host:~/printer_data/config/* "Printer Config Converter/my_printer/"
@@ -99,7 +124,7 @@ YUDX toolchanger, stop here and do not convert twice.
 
 ## Step 3 — Read the config
 
-Run from the repository root:
+In that same repository-folder terminal, run:
 
 ```bash
 python "Printer Config Converter/inspect_config.py" "Printer Config Converter/my_printer"
@@ -136,7 +161,7 @@ prints the bundle summary; `configure.py --from-config` can read that
 > [Macro packages from other printers](#macro-packages-from-other-printers)
 > before converting.
 
-Run:
+In the same terminal, run:
 
 ```bash
 python "Printer Config Converter/convert_config.py" "Printer Config Converter/my_printer" --out "$HOME/yudx-converted"
@@ -214,7 +239,8 @@ mainboard); you only need the heater board paths for the command below.
 Tool-Lite answers it. Copy the full `/dev/serial/by-id/...` path, never
 `/dev/ttyUSB0` or `/dev/ttyACM0`, which move between reboots.
 
-Then build the YUDX config. Start every command with
+Back in the repository-folder terminal, build the YUDX config. Start every
+command with
 `--from-config "Printer Config Converter/inspection/machine.json" --out "$HOME/yudx-build"`
 and add exactly the flags and IDs for your row. The example below is row 4
 (one Hydra + Fly Tool-Lite): replace the two example IDs with the values you
