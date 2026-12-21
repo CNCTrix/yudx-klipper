@@ -14,6 +14,10 @@ hit the bed first. Park the tool with `PARK_TOOL` and confirm
 `TOOLCHANGER_STATUS` shows no tool (`current=T-1`) before Z homing or probing;
 `START_PRINT` refuses to start if a tool is mounted.
 
+> **🔧 Stuck?** Having trouble with conversion, wiring, calibration, or printing?
+> See [troubleshooting](troubleshooting.md) for common issues and fixes across
+> calibration, conversion, Z homing, tool changes, heating, and more.
+
 ## What you need
 
 - The YUDX changer built and moving freely by hand

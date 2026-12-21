@@ -29,6 +29,9 @@ package, so CAN appears once: on the moving carriage.
 > `Printer Config Converter/preflight_check.py` on your config before converting
 > to catch common mistakes early.
 >
+> **🔧 Stuck?** Having trouble with conversion, calibration, wiring, or printing?
+> See [docs/troubleshooting.md](docs/troubleshooting.md) for common issues and fixes.
+>
 > Two example configs live in `Printer Config Converter/examples/`.
 
 ## The two choices
