@@ -86,8 +86,11 @@ repository or local checkout.
 - Local suite: 250 tests pass (the 5 release verifier tests were removed with
   `test_release.py`). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
-- Last known CI run: `50734456588` on `737e258`, green. The R239 cleanup commit is pushed
-  after this record; check its run with `gh run list --limit 3`.
+- CI run `50744914014` on `0b68351` (R239 cleanup) passed every step, including the
+  unit suite. Earlier green runs: `50734456588` on `737e258`, `50742762675` on `67fca1a`.
+- GitHub Issues is disabled on `CNCTrix/yudx-klipper` (2026-12-21); the Issues tab and
+  issue creation are off. Existing issues remain in the API and cannot be deleted without
+  user approval.
 - Nothing has run on a physical printer: no live heat, motion, CAN, USB hub, fuse, docking
   or timing tests. KAMP is opt-in and untested.
 - Tags and GitHub Releases remain on the remote: `v0.1.0-test` through `v0.1.14-test`,
@@ -137,10 +140,9 @@ pass. CI runs it on every push.
 
 ## Exact next step
 
-1. Confirm the CI run for the R239 cleanup commit is green.
-2. Ask the user whether to delete the GitHub Releases and tags (`v0.1.0-test`–`v0.1.14-test`)
-   that carry zip assets, and the existing GitHub issues, and whether to disable the
-   repository Issues feature. These remote actions are irreversible.
+1. Ask the user whether to delete the GitHub Releases and tags (`v0.1.0-test`–`v0.1.14-test`)
+   that carry zip assets, and the existing GitHub issues #4, #5, #6, #7, #10 and #11.
+   These remote actions are irreversible, so they were not performed.
 3. If required, scrub old release/test/tester wording from `CHANGELOG*.md` and
    `PROGRESS-archive.md` history records.
 4. No live printer validation exists; Test 2 still needs a Docker host.
