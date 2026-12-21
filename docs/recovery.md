@@ -77,7 +77,7 @@ If you skip that, the next session has no record of which board is which.
 
 The settings live in two places:
 
-- **The package files** (`toolchanger/`) come back from the release zip or the
+- **The package files** (`toolchanger/`) come from cloning the repository
   `--out` folder `configure.py` wrote.
 - **The measured values** are only in `~/printer_data/config/variables.cfg`: the
   dock row, nozzle offsets, Z trims, pressure advance, standby temperatures and

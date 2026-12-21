@@ -1,14 +1,15 @@
-# Step 5 — Upload the `toolchanger` folder
+# Step 4 — Clone or download the repo
 
-Unzip the download. Inside it, `toolchanger/` is the package.
+Clone the repository:
 
-In Mainsail/Fluidd go to **Machine → Configuration**, create a folder named
-`toolchanger`, and upload every file from the zip's `toolchanger/` folder. Keep the name
-`toolchanger`; `[include toolchanger/*.cfg]` below expects it. To install under another
-name, use `configure.py --folder NAME` in step 7. For an existing printer, do the
-[conversion branch](bring-your-own-config.md) first and upload the converted
-copy with the built `toolchanger/` folder.
+```bash
+git clone https://github.com/CNCTrix/yudx-klipper.git
+```
+
+Or, on GitHub, click **Code → Download ZIP**.
+
+The folder you need is **`toolchanger/`** — that folder *is* the package.
 
 ---
 
-**Continue to next step:** [Step 5 — Add the include line](getting-started-step-05.md)
+**Continue to next step:** [Step 5 — Upload the toolchanger folder](getting-started-step-05.md)

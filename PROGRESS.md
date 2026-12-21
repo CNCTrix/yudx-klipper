@@ -67,7 +67,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   `current_tool_id >= 0`, naming `PARK_TOOL` and `RESET_TOOL_STATE`. New unit guards in
   `test_config.py` and `test_docs.py`; latest local suite 255 tests pass; all 97 macro bodies
   parse with Jinja2 single-brace delimiters; WSL virtual Klipper `heat.test` and `yudx.test`
-  pass. R232 adds the release zip verifier, broader prose guards and moves `SAVE_CONFIG` after
+  pass. R232 adds broader prose guards and moves `SAVE_CONFIG` after the probe offset measurement on `main`. the probe offset measurement on `main`.
   the probe offset measurement on `main`.
 - No board, pin, heater or motion setting changed. No physical printer exists, so none of
   this proves real probe, heat or motion behavior.
@@ -261,7 +261,7 @@ counts. Key changes since R168 (`v0.1.8-test`):
   and added zip verifier; R233-R234 cut/published `v0.1.14-test` with them; R237 added AI
   implementation guide, pre-flight check script, macro compatibility docs; R238 added
   troubleshooting page and removed zip-based release workflow.
-- R238: Remove release zip workflow. Testers clone the repo or use GitHub's "Code → Download
+- R238: Remove release zip workflow. Clone the repo or use GitHub's "Code → Download
   ZIP". Removed release zip verifier tests, release zip verifier tool, and all zip release
   references from docs. Docs and tooling only; no config, macro, pin, board, heater or motion
   setting changed.
