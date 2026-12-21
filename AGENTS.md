@@ -38,8 +38,8 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
 - Tags stay on one commit; do not move them. Documentation fixes go to the page
   on `main`; only a change to the settings themselves earns a new tag.
 - The invite is one message, not three: keep `maintainers/invite.md` current,
-  and the copy sent from this chat in step with it. Testers never need that
-  folder - it is not part of the package.
+  and the copy sent from this chat in step with it. No one needs that folder -
+  it is not part of the package.
 - Do not ask the user for permission for work the user already asked for. Pick
   the option that fits this repository, say which one you picked in the final
   message, and continue in the same turn. Ask only when a step cannot be undone,

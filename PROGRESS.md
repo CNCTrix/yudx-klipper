@@ -72,8 +72,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - No board, pin, heater or motion setting changed. No physical printer exists, so none of
   this proves real probe, heat or motion behavior.
 - `v0.1.10-test` remains frozen and predates these fixes. Tags stay on one commit; do not move
-  them. The repo itself is the download source — testers clone it or use GitHub's
-  "Code → Download ZIP".
+  them. Clone the repo or use GitHub's "Code → Download ZIP".
 
 ## Ownership rule (2026-12-18)
 

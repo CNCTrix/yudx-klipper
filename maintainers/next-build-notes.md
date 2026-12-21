@@ -5,7 +5,7 @@ a physical printer.
 
 ## Current build
 
-- Release `v0.1.14-test`, tag `v0.1.14-test`, built from commit `d878a3a`.
+- Tag `v0.1.14-test`, tag `v0.1.14-test`, built from commit `d878a3a`.
 - `v0.1.11-test` and older stay frozen with their own tags. Do not move
   a tag.
 
@@ -15,15 +15,10 @@ a physical printer.
   `[probe] z_offset` is measured; Step 3 rebuilds the mesh and saves it once
   the negative offset is final. `SAVE_CONFIG` stays distinct from
   `SAVE_TOOL_OFFSET` and `variables.cfg`.
-- `maintainers/verify_release_zip.py` and `Virtual Testing/tests/test_release.py`
-  — removed (no longer needed; no release zips are built).
-- `Virtual Testing/tests/test_docs.py` guards invalid `SET_GCODE_OFFSET ...
-  TOOL` arguments, equals signs in motion G-code parameters, step references
-  outside 1–12, and the twelve-step Start here wording.
 
-## Cloning the repo
+## Clone the repo
 
-Testers clone the repository:
+Clone the repository:
 
 ```bash
 git clone https://github.com/CNCTrix/yudx-klipper.git
