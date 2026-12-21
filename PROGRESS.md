@@ -88,9 +88,11 @@ repository or local checkout.
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
 - CI run `50744914014` on `0b68351` (R239 cleanup) passed every step, including the
   unit suite. Earlier green runs: `50734456588` on `737e258`, `50742762675` on `67fca1a`.
-- GitHub Issues is disabled on `CNCTrix/yudx-klipper` (2026-12-21); the Issues tab and
-  issue creation are off. Existing issues remain in the API and cannot be deleted without
-  user approval.
+- GitHub Issues is enabled again on `CNCTrix/yudx-klipper` (2026-12-21, user request).
+  All six issues are closed: #4, #6 and #7 were closed as not planned (no hardware-report
+  workflow); #5, #10 and #11 were already closed. No open issues remain.
+- Release tags and GitHub Releases `v0.1.0-test`–`v0.1.14-test` stay untouched (user
+  direction: kept in case rollback is needed).
 - Nothing has run on a physical printer: no live heat, motion, CAN, USB hub, fuse, docking
   or timing tests. KAMP is opt-in and untested.
 - Tags and GitHub Releases remain on the remote: `v0.1.0-test` through `v0.1.14-test`,
@@ -140,9 +142,5 @@ pass. CI runs it on every push.
 
 ## Exact next step
 
-1. Ask the user whether to delete the GitHub Releases and tags (`v0.1.0-test`–`v0.1.14-test`)
-   that carry zip assets, and the existing GitHub issues #4, #5, #6, #7, #10 and #11.
-   These remote actions are irreversible, so they were not performed.
-3. If required, scrub old release/test/tester wording from `CHANGELOG*.md` and
-   `PROGRESS-archive.md` history records.
-4. No live printer validation exists; Test 2 still needs a Docker host.
+1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
+2. No live printer validation exists; Test 2 still needs a Docker host.

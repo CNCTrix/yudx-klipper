@@ -69,8 +69,8 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
 - Do not claim physical validation from simulation. Say what was and was not
   tested.
 - Point help questions to `docs/troubleshooting.md`.
-- Do not add packaged download/archive files, invitation material or GitHub
-  Issues templates/workflows to this repository (user direction, 2026-12-21).
+- Do not add packaged download/archive files or invitation material to this
+  repository (user direction, 2026-12-21).
 
 ## 6. Documentation rules
 
