@@ -1,4 +1,4 @@
-# Invite — YUDX 8-tool Klipper early build (`v0.1.14-test`)
+# Invite — YUDX 8-tool Klipper early build
 
 The one invite, for everyone. Paste it as-is into an email, a DM or a forum
 thread.
@@ -36,11 +36,14 @@ meter.
 in a pretend version of Klipper on a laptop, and that's everything anyone knows
 about it. So there will be mistakes, and finding them is the point.
 
-**Build:** https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.14-test
-Open it on a computer rather than the phone app: it says what this build is and
-isn't, the download is there, and it links the page to start from. Testers use
-`v0.1.14-test` now; `v0.1.11-test` and older stay frozen for anyone already on
-them, and the tags never move, so a report and the files it describes stay together.
+**Build:** https://github.com/CNCTrix/yudx-klipper
+Clone the repository:
+
+```bash
+git clone https://github.com/CNCTrix/yudx-klipper.git
+```
+
+Or, on the GitHub page, click **Code → Download ZIP**.
 
 **One line back when you reply:** which of the two carriage wirings you have - direct
 wiring with nothing on the carriage, or the Mellow Fly Tool-Lite with a UTOC-1.

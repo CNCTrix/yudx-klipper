@@ -1,20 +1,13 @@
 # Next build notes — 20 December 2026
 
-Handoff for whoever checks or rebuilds the release zip. Nothing here has run on
+Handoff for whoever checks or rebuilds the release. Nothing here has run on
 a physical printer.
 
 ## Current build
 
-- Release `v0.1.14-test`, id `489878062`, carries `yudx-klipper-0.1.14-test.zip`
-  built from the `v0.1.14-test` tag on commit `d878a3a`. It adds the R232 fixes
-  on top of `v0.1.11-test`: the bed
-  mesh is saved only after the Omron `[probe] z_offset` is measured, the
-  release zip verifier is included, and the prose guards are stronger. It has
-  147 entries (123 files and 24 folders).
-- `v0.1.11-test` and older stay frozen with their own tags and zips. Do not move
-  a tag or replace an older zip.
-- The tag stays on one commit. Documentation fixes after the tag go to the page
-  on `main`, not into the zip.
+- Release `v0.1.14-test`, tag `v0.1.14-test`, built from commit `d878a3a`.
+- `v0.1.11-test` and older stay frozen with their own tags. Do not move
+  a tag.
 
 ## What changed in v0.1.14-test since v0.1.11-test
 
@@ -23,46 +16,22 @@ a physical printer.
   the negative offset is final. `SAVE_CONFIG` stays distinct from
   `SAVE_TOOL_OFFSET` and `variables.cfg`.
 - `maintainers/verify_release_zip.py` and `Virtual Testing/tests/test_release.py`
-  check a local or uploaded release zip against its tag entry for entry and byte
-  for byte.
+  — removed (no longer needed; no release zips are built).
 - `Virtual Testing/tests/test_docs.py` guards invalid `SET_GCODE_OFFSET ...
   TOOL` arguments, equals signs in motion G-code parameters, step references
   outside 1–12, and the twelve-step Start here wording.
-- `README.md`, step 4, the invite and `AGENTS.md` name `v0.1.14-test`.
 
-## Checking the zip
+## Cloning the repo
 
-Use Python's `zipfile` if needed (`zip` is not installed in Git Bash on this PC):
-
-```bash
-git -c core.autocrlf=false archive --format=tar v0.1.14-test | tar -x -C <empty folder>
-```
-
-Then walk that folder with `zipfile.ZipFile(..., "w", zipfile.ZIP_DEFLATED)`, add
-one stored entry for each folder (`name + "/"`), and add each file at its
-relative path with no wrapper folder. Use `core.autocrlf=false` so the files
-keep their repository line endings.
-
-Before publishing, and again against the uploaded asset, compare the zip with
-the tag entry for entry and byte for byte:
+Testers clone the repository:
 
 ```bash
-python maintainers/verify_release_zip.py yudx-klipper-0.1.14-test.zip v0.1.14-test
-python maintainers/verify_release_zip.py https://github.com/CNCTrix/yudx-klipper/releases/download/v0.1.14-test/yudx-klipper-0.1.14-test.zip v0.1.14-test
+git clone https://github.com/CNCTrix/yudx-klipper.git
 ```
 
-Both must print `OK: ... matches v0.1.14-test (123 files, 24 folders)`. The check
-also catches CRLF/LF changes, missing or extra entries, and wrong entry types.
+Or, on the GitHub page, click **Code → Download ZIP**.
 
-Spot-check the content as well:
-
-```bash
-unzip -p yudx-klipper-0.1.14-test.zip CHANGELOG.md | grep -c R233
-unzip -p yudx-klipper-0.1.14-test.zip docs/getting-started-step-04-download-the-release-zip.md | grep -c "v0.1.14-test"
-unzip -p yudx-klipper-0.1.14-test.zip toolchanger/03_print.cfg | grep -c "START_PRINT: T"
-```
-
-They must print `2`, `1` and `1`.
+The folder you need is **`toolchanger/`** — that folder *is* the package.
 
 ## Rules that still hold
 

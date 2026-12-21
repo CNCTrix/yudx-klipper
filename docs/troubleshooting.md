@@ -138,16 +138,6 @@ Check these first:
 
 ---
 
-<details>
-<summary>📦 Release zip and downloads</summary>
-
-| Problem | Likely cause | Fix |
-|---------|-------------|-----|
-| Zip doesn't match tagged commit | Zip built from wrong tag or commit | Verify with `maintainers/verify_release_zip.py`. Tag and zip must match byte-for-byte. |
-| Missing files in zip | Tag created before files were added | Retag from latest `main` and rebuild zip. |
-| Can't find `toolchanger/` folder | Looking in wrong place after unzip | Zip extracts files at top level. `toolchanger/` is directly in the unzipped folder. |
-
-</details>
 
 ---
 

@@ -261,6 +261,7 @@ R182 onward; every entry names its commit(s).
 | R235 | 2026-12-20 | `this entry` | Micro 4 page records the Mellow vendor ratings (10 A heater, 1 A fan at 24 V) and the factory Katapult with the reset double-press LED check; docs only |
 | R236 | 2026-12-20 | `this entry` | Power and heater scheduling explanations: Hydra shared 5 A fuse limits two heaters at a time, four Micro 4 boards fuse each pair separately for simultaneous heating, your own outputs put power sizing on the user; added to README, docs/start.md, board-sets/mellow-micro4-x4/README.md and mcu/README.md; docs only |
 | R237 | 2026-12-20 | `this entry` | Add AI implementation guide (docs/ai-implementation.md), pre-flight check script (Printer Config Converter/preflight_check.py), macro compatibility docs (docs/bring-your-own-config.md), macro warning in docs/getting-started.md, and README pointer; cut v0.1.13-test with all docs and tooling; docs and tooling only |
+| R238 | 2026-12-20 | `this entry` | Remove release zip workflow: remove maintainers/verify_release_zip.py, Virtual Testing/tests/test_release.py, and all zip references from docs. Testers clone the repo or use GitHub's "Code → Download ZIP"; no release tags with zips. Docs and tooling only |
 | R232 | 2026-12-20 | `this entry` | Move `SAVE_CONFIG` after the probe offset measurement; add `maintainers/verify_release_zip.py` and `test_release.py` for file-by-file release zip checks; broaden prose guards for invalid G-code and step references; note old docs on `v0.1.10-test` release; 255 tests |
 
 ---

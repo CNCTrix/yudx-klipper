@@ -1,9 +1,12 @@
-# Step 4 — Download the release zip
+# Step 4 — Clone or download the release zip
 
-Download `yudx-klipper-0.1.14-test.zip` from the
-[v0.1.14-test release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.14-test).
-To try later settings first, use **Code → Download ZIP** on the repository; check the
-banner at the top of [README.md](../README.md) for the build that applies.
+Clone the repository or download it as a ZIP:
+
+```bash
+git clone https://github.com/CNCTrix/yudx-klipper.git
+```
+
+Or, on the GitHub page, click **Code → Download ZIP**.
 
 The folder you need is **`toolchanger/`** — that folder *is* the package.
 

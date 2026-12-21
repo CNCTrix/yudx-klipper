@@ -71,12 +71,9 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
   the probe offset measurement on `main`.
 - No board, pin, heater or motion setting changed. No physical printer exists, so none of
   this proves real probe, heat or motion behavior.
-- `v0.1.10-test` remains frozen and predates these fixes; its release page says so.
-  `v0.1.11-test` (id `489858434`) and `v0.1.14-test` (id `489878062`) are published and
-  frozen; `v0.1.14-test` carries the R232 fixes. No old tag/zip was replaced.
-- `maintainers/verify_release_zip.py` matches the uploaded `v0.1.14-test` asset to tag
-  `v0.1.14-test` (123 files, 24 folders); it also matched `v0.1.11-test` (121 files, 24
-  folders). CI green: `50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999`.
+- `v0.1.10-test` remains frozen and predates these fixes. Tags stay on one commit; do not move
+  them. The repo itself is the download source — testers clone it or use GitHub's
+  "Code → Download ZIP".
 
 ## Ownership rule (2026-12-18)
 
@@ -133,8 +130,7 @@ non-ASCII character.
   "Virtual Testing/tests"`): 234 tests pass. One dead profile wizard test was removed. Earlier
   local results: R203 256 pass (visible in history); R204-R213 were not re-run locally before
   R214, which is why the red CI was not caught.
-- All tags v0.1.0-test through v0.1.10-test remain frozen with their own zips; no tag moved and no
-  zip rebuilt.
+- All tags v0.1.0-test through v0.1.10-test remain frozen; no tag moved.
 - Build review and release (2026-12-18): local suite 234 pass; CI run `50244060694` on
   `744faa7` (R217) green and run `50249315329` on `a479aed` (R218, the `v0.1.10-test` commit)
   green; the only functional code change since `v0.1.9-test` is the
@@ -262,17 +258,11 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R227: Replaced the four fullwidth colons in the SV08 example comments with plain colons
 - R228: Fixed Omron/sexball calibration docs, no-hotend warnings and the `START_PRINT` guard
 - R229: Recorded the green CI run `50604323684` on `2fd2759` (R228)
-- R230-R234: Cut/published `v0.1.11-test`; R232 fixed probe save order and added zip verifier
-  and guards; R233-R234 cut/published `v0.1.14-test` with them
-- R235: Micro 4 vendor ratings and factory Katapult on the Micro 4 board page; docs only
-- R236: Power and heater scheduling explanations for Hydra vs four Micro 4 vs your own
-  outputs; docs only
-- R237: Add AI implementation guide (docs/ai-implementation.md), pre-flight check script
-  (Printer Config Converter/preflight_check.py), macro compatibility docs
-  (docs/bring-your-own-config.md), macro warning in docs/getting-started.md, README pointer;
-  cut v0.1.14-test with all docs and tooling; docs and tooling only
-
-`v0.1.14-test` is the newest build (R237) and only one with verifier and final save
-order; board, pin, heater and motion settings are unchanged from `v0.1.9-test`. No frozen tag
-was moved. Older zips are unchanged; the `v0.1.10-test` zip was replaced on 20 December 2026
-at the user's request (R222).
+- R230-R237: Cut/published `v0.1.11-test` through `v0.1.14-test`; R232 fixed probe save order
+  and added zip verifier; R233-R234 cut/published `v0.1.14-test` with them; R237 added AI
+  implementation guide, pre-flight check script, macro compatibility docs; R238 added
+  troubleshooting page and removed zip-based release workflow.
+- R238: Remove release zip workflow. Testers clone the repo or use GitHub's "Code → Download
+  ZIP". Removed release zip verifier tests, release zip verifier tool, and all zip release
+  references from docs. Docs and tooling only; no config, macro, pin, board, heater or motion
+  setting changed.

@@ -11,11 +11,17 @@ is on **USB**. The Mellow Fly Tool-Lite CAN is the **only CAN device** in this
 package, so CAN appears once: on the moving carriage.
 
 > **New here? [Start here](docs/getting-started.md)** — the twelve steps from a
-> built machine to a first tool change. The newest build is
-> [`v0.1.14-test`](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.14-test);
-> install that zip rather than this branch, and nothing in it has run on a printer
-> yet. `v0.1.11-test` and older stay as they are, for anyone who already built from
-> them.
+> built machine to a first tool change.
+>
+> Clone the repository:
+>
+> ```bash
+> git clone https://github.com/CNCTrix/yudx-klipper.git
+> ```
+>
+> Or, on the GitHub page, click **Code → Download ZIP**.
+>
+> Nothing in this package has run on a printer yet. Your build is the first real test.
 >
 > **Have a printer already? [Add Your Printer Config](docs/bring-your-own-config.md)** —
 > step-by-step guide to converting a copy of your existing printer config,
@@ -221,7 +227,7 @@ Before step 1, three things:
 | 1 | Build and fit the changer: print it from the upstream files, or buy the all-inclusive kit | [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer), [kit](https://a.aliexpress.com/_mOCdVkR) |
 | 2 | Wire it with the power off: fuses, one ground, USB paths | [Wiring and power](wiring/README.md) |
 | 3 | Flash the boards and write down their IDs | [Host setup](docs/host-setup.md), [MCU options](mcu/README.md), [Firmware reminder](docs/interfaces.md#firmware-reminder) |
-| 4 | Download the release zip | [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.14-test) |
+| 4 | Clone or download the repo | [GitHub repo](https://github.com/CNCTrix/yudx-klipper) |
 | 5 | Upload the `toolchanger` folder to the printer | [below](#install) |
 | 6 | Add the include line to your own `printer.cfg` | [below](#install) |
 | 7 | Fill the blanks, or let `configure.py` fill them | [Pick your build](docs/start.md), [your own config](docs/bring-your-own-config.md) |
@@ -298,12 +304,15 @@ per-board settings.
 
 Steps 4 to 8 of the twelve, with the exact files and commands.
 
-1. **Get the files.** Download `yudx-klipper-0.1.14-test.zip` from the
-   [release](https://github.com/CNCTrix/yudx-klipper/releases/tag/v0.1.14-test).
-   To try the settings ahead of it, use
-   `https://github.com/CNCTrix/yudx-klipper` (**Code → Download ZIP**; the GitHub
-   app does not show that button) and read the banner at the top. The folder you
-   need is **`toolchanger/`** — that folder *is* the package.
+1. **Get the files.** Clone the repository or download it as a ZIP:
+
+   ```bash
+   git clone https://github.com/CNCTrix/yudx-klipper.git
+   ```
+
+   Or, on the GitHub page, click **Code → Download ZIP**.
+   
+   The folder you need is **`toolchanger/`** — that folder *is* the package.
 
 2. **Choose the MCU blocks** with [mcu/README.md](mcu/README.md). Copy the
    matching `[mcu]` blocks into `00_config.cfg`, or delete `[mcu toolhead]` for a

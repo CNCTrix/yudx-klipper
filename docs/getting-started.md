@@ -32,7 +32,7 @@ hit the bed first. Park the tool with `PARK_TOOL` and confirm
 | 1 | Build and fit the changer | upstream | [Step 1 — Build and fit the changer](getting-started-step-01-build-and-fit.md) |
 | 2 | Wire the boards (power off) | ~30 min | [Step 2 — Wire the boards](getting-started-step-02-wire-the-boards.md) |
 | 3 | Flash the boards and write down their IDs | ~20 min | [Step 3 — Flash the boards](getting-started-step-03-flash-the-boards.md) |
-| 4 | Download the release zip | 5 min | [Step 4 — Download the release zip](getting-started-step-04-download-the-release-zip.md) |
+| 4 | Clone or download the repo | 5 min | [Step 4 — Clone the repo](getting-started-step-04-download-the-release-zip.md) |
 | 5 | Upload the `toolchanger` folder | 5 min | [Step 5 — Upload the toolchanger folder](getting-started-step-05-upload-the-toolchanger-folder.md) |
 | 6 | Add the include line to `printer.cfg` | 2 min | [Step 6 — Add the include line](getting-started-step-06-add-the-include-line.md) |
 | 7 | Fill the blanks, or let `configure.py` fill them | 10 min | [Step 7 — Fill the blanks](getting-started-step-07-fill-the-blanks.md) |
