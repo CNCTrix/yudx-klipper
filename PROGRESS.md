@@ -159,11 +159,12 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- Latest completed CI run on `f737d2b` (run `50918371471`, R243 download/clone
-  step) passed every step. Earlier: run `50911189438` on `6b11277` (R242
-  Steps 4-6 and README flow), run `50903927494` on `58d7f70` (R241 status) and
-  run `50903488076` on `3eecd81` (R241 exact requirements) passed every step;
-  run `50901886606` on `c072c73` (R240 docs rewrite) and run
+- Latest completed CI run on `584dc92` (run `50918844819`, R243 ZIP-on-demand
+  clarification) passed every step. Earlier: run `50918371471` on `f737d2b`
+  (R243 download/clone step) and run `50911189438` on `6b11277` (R242 Steps 4-6
+  and README flow) passed every step. Run `50903927494` on `58d7f70` (R241
+  status) and run `50903488076` on `3eecd81` (R241 exact requirements) passed
+  every step; run `50901886606` on `c072c73` (R240 docs rewrite) and run
   `50764571233` on `a7b5d1a` passed every step. Latest WSL2 Klipper scenario
   rerun (2026-12-21) passes 80/80 tests.
 - Local suite: 256 tests pass after R243 (including the Tool-Lite pin precedence
@@ -239,10 +240,11 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. R243 (commit `f737d2b`, CI run `50918371471` green) is the current
-   docs/tests change: README and Start here open with a clickable ZIP link and
-   clone command under "Get the repository folder", note that GitHub generates
-   the ZIP on demand (no `.zip` in the file list), and Steps 4/6 link there.
+3. R243 (commits `f737d2b` and `584dc92`; latest CI run `50918844819` green)
+   is the current docs/tests change: README and Start here open with a clickable
+   ZIP link and clone command under "Get the repository folder", note that
+   GitHub generates the ZIP on demand (no `.zip` in the file list), and Steps
+   4/6 link there.
    R242 and R240/R241 remain as recorded above, including the missing-section
    hints for `[pause_resume]` and `[bed_mesh]` in `inspect_config.py` and the
    recorded Klipper matrices. Remaining work is physical validation and Test 2
