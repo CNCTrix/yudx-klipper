@@ -183,9 +183,9 @@ macros do not carry. See
 
 Copy the converted config and the built `toolchanger/` folder to the printer's
 `~/printer_data/config/`, keep the original backup folder you chose, and follow
-[Start here](../docs/getting-started.md) steps 8-12. Manual values and hardware
+[Start here](../docs/getting-started.md) steps 8-10. Manual values and hardware
 work are in [`../conversion/README.md`](../conversion/README.md).
 
 `my_printer/` and `converted/` are Git-ignored, so device IDs, UUIDs and Wi-Fi
 names are never committed. If a command fails, see
-[Getting help](../Virtual%20Testing/GETTING_HELP.md).
+[Troubleshooting](../docs/troubleshooting.md).

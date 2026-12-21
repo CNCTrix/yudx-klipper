@@ -10,7 +10,7 @@ what heats the eight hotends, and what sits on the carriage. Every heater board
 is on **USB**. The Mellow Fly Tool-Lite CAN is the **only CAN device** in this
 package, so CAN appears once: on the moving carriage.
 
-> **New here? [Start here](docs/getting-started.md)** — the eleven steps from a
+> **New here? [Start here](docs/getting-started.md)** — the ten steps from a
 > built machine to a first tool change.
 >
 > Nothing in this package has run on a printer yet. Your build is the first real test.
@@ -144,8 +144,7 @@ MCU. Every revision is recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## Status
 
-**This package has not been run on a physical printer yet.** It is published for
-testing, and real machine results are what it needs most.
+**This package has not been run on a physical printer yet.**
 
 Verified today: the config loads and every macro body compiles in a virtual
 Klipper harness ([Virtual Testing/](Virtual%20Testing/README.md)) on eight machine
@@ -153,14 +152,9 @@ shapes — AB or AWD XY, gantry or fixed, each leveling section Klipper offers. 
 six heater-and-carriage combinations build, the setup and post-processing
 scripts have unit tests, and CI runs the harness on every push.
 
-Not verified: heating and PID, the heater budget, the USB hub carrying four
-boards, the Tool-Lite's CAN link, dock alignment, the latch, nozzle offsets,
-tool-change timing and the print flow. Those are tracked in open issues
-[#4](https://github.com/CNCTrix/yudx-klipper/issues/4),
-[#6](https://github.com/CNCTrix/yudx-klipper/issues/6) and
-[#7](https://github.com/CNCTrix/yudx-klipper/issues/7). Issue
-[#5](https://github.com/CNCTrix/yudx-klipper/issues/5) is closed as documented
-scope.
+Not verified on a physical printer: heating and PID, the heater budget, the USB
+hub carrying four boards, the Tool-Lite's CAN link, dock alignment, the latch,
+nozzle offsets, tool-change timing and the print flow.
 
 **Scope:** the changer fits any CoreXY or Monolith gantry when the carriage
 and dock row fit, open-source or closed-source. Set shape with `--kinematics`,
@@ -176,13 +170,13 @@ for this package.
 Klipper version: developed against Klipper master. The harness used commit
 `e6c3e65` (2026-11-27); CI pins that commit, and a weekly job runs the gate
 against master to catch upstream breakage. No minimum version has been
-established, so if a macro fails in a way this package does not explain, include
-the output of `cd ~/klipper && git describe --tags --always` in the report.
+established, so if a macro fails in a way this package does not explain, note
+the output of `cd ~/klipper && git describe --tags --always`.
 
 ## Order of operations
 
 Do these in order. Each step links to the page that explains it, and these are
-the same eleven steps as [Start here](docs/getting-started.md), which writes each one out
+the same ten steps as [Start here](docs/getting-started.md), which writes each one out
 with what to type and what to expect.
 
 If you already have a working Klipper printer, do the
@@ -215,9 +209,8 @@ Before step 1, three things:
 | 8 | Check the values that differ between machines | [Per-printer verification](docs/verify.md) |
 | 9 | First tool change, cold | [First tool change](docs/first-change.md) |
 | 10 | Heating measurement with a clamp meter | [Validation runbook](docs/validation.md) |
-| 11 | Report what happened | [hardware validation form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml) |
 
-Optional, after step 11: [KAMP, exclude object and filament
+Optional, after step 10: [KAMP, exclude object and filament
 sensors](integrations/README.md), and [Virtual Testing](Virtual%20Testing/README.md)
 to load the config on a computer before touching the printer.
 
@@ -250,7 +243,7 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
 
 ### New build, or a printer you already have
 
-- **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then follow the eleven steps starting at step 1.
+- **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then follow the ten steps starting at step 1.
 - **Existing working printer** → back up the originals to a folder you choose
   outside the repo, then run the
   [conversion branch](docs/getting-started.md): copy the config
@@ -282,7 +275,7 @@ per-board settings.
 
 ## Install
 
-Steps 4 to 8 of the twelve, with the exact files and commands.
+Steps 4 to 8 of the ten, with the exact files and commands.
 
 1. **Get the files.** Clone the repository:
 
@@ -460,7 +453,7 @@ installer is optional: the package also works by hand.
 - [Start here](docs/getting-started.md) — wiring, firmware, install and first test in build order, click by click.
 - [Per-printer verification](docs/verify.md) — values to check before first power-on.
 - [First tool change](docs/first-change.md) — the cold, one-dock-at-a-time checklist.
-- [Hardware validation runbook](docs/validation.md) — the power-on-to-endurance sequence for issue #7.
+- [Hardware validation runbook](docs/validation.md) — the power-on-to-endurance sequence.
 - [Hardware, wiring and calibration](docs/hardware.md) — fans, power distribution, Z probe, nozzle offsets, extruder calibration.
 - [Macro reference](docs/macros.md) — setup, commissioning and daily-use macros.
 - [Print flow, slicer and Spoolman](docs/printing.md) — `START_PRINT`, OrcaSlicer `TOOLS_ORDER`, Spoolman.

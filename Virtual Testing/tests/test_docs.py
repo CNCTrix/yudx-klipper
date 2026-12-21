@@ -117,9 +117,9 @@ class TheTablesAgree(unittest.TestCase):
 
     def test_the_two_pages_number_their_steps_the_same(self):
         front = re.findall(r"^\| (\d+) \| ", read("README.md").split("## Order of operations")[1], re.M)
-        start = re.findall(r"^\| (\d+) \| ", read("docs/getting-started.md").split("## The eleven steps")[1], re.M)
-        self.assertEqual(front, [str(n) for n in range(1, 12)], "the order table is not steps 1-11")
-        self.assertEqual(start, [str(n) for n in range(1, 12)], "the start page is not steps 1-11")
+        start = re.findall(r"^\| (\d+) \| ", read("docs/getting-started.md").split("## The ten steps")[1], re.M)
+        self.assertEqual(front, [str(n) for n in range(1, 11)], "the order table is not steps 1-10")
+        self.assertEqual(start, [str(n) for n in range(1, 11)], "the start page is not steps 1-10")
 
 
 class LinksResolve(unittest.TestCase):
@@ -178,15 +178,23 @@ class TheRecordIsWhole(unittest.TestCase):
         self.assertIn("R1-R139", archive.splitlines()[0])
         self.assertIn("R140 onward", read("CHANGELOG.md"))
 
-    def test_open_issue_links_name_the_three_open_issues(self):
-        page = read("README.md")
-        self.assertNotIn("#4-#7", page)
-        for number in (4, 6, 7):
-            self.assertIn("issues/{}".format(number), page)
-        self.assertIn("issues/5", page)
-        notes = read("Virtual Testing/KNOWN_LIMITS_ISSUES.md")
-        self.assertIn("Three are\nopen (#4, #6 and #7)", notes)
-        self.assertIn("closed as documented scope", notes)
+    def test_removed_download_validation_and_issue_material_stays_gone(self):
+        pages = [ROOT / "README.md"] + sorted((ROOT / "docs").glob("*.md"))
+        for page in pages:
+            text = page.read_text(encoding="utf-8").replace("\r\n", "\n")
+            rel = page.relative_to(ROOT).as_posix()
+            self.assertNotIn("github.com/CNCTrix/yudx-klipper/issues", text,
+                             rel + " links the repository issue tracker")
+            self.assertNotIn("hardware-validation.yml", text,
+                             rel + " links the hardware validation issue form")
+        for rel in ("Virtual Testing/GETTING_HELP.md",
+                    "Virtual Testing/KNOWN_LIMITS_ISSUES.md",
+                    "Virtual Testing/tests/test_release.py",
+                    "docs/getting-started-step-11.md",
+                    "maintainers/invite.md",
+                    "maintainers/verify_release_zip.py",
+                    ".github/ISSUE_TEMPLATE/hardware-validation.yml"):
+            self.assertFalse((ROOT / rel).exists(), rel + " should be removed")
 
     def test_micro4_pages_state_the_same_wiring_and_all_pair_heating(self):
         for entry in ("README.md", "board-sets/mellow-micro4-x4/README.md",
@@ -404,7 +412,7 @@ class ProseCommandsAndStepReferencesStayValid(unittest.TestCase):
                         rel, i, line.strip()),
                 )
 
-    def test_step_references_stay_within_the_twelve_steps(self):
+    def test_step_references_stay_within_the_ten_steps(self):
         ref = re.compile(r"\bsteps?\s+(\d+)(?:\s*(?:-|\u2013|to)\s*(\d+))?",
                          re.IGNORECASE)
         pages = [ROOT / "README.md"] + sorted((ROOT / "docs").glob("*.md"))
@@ -415,24 +423,25 @@ class ProseCommandsAndStepReferencesStayValid(unittest.TestCase):
                 numbers = [int(n) for n in match.groups() if n is not None]
                 for number in numbers:
                     self.assertIn(
-                        number, range(1, 13),
-                        "{} refers to step {} outside 1-12: {}".format(
+                        number, range(1, 11),
+                        "{} refers to step {} outside 1-10: {}".format(
                             rel, number, match.group(0)),
                     )
 
-    def test_new_hardware_points_at_all_twelve_steps(self):
+    def test_new_hardware_points_at_all_ten_steps(self):
         for rel in ("README.md", "docs/getting-started.md"):
             text = read(rel)
-            self.assertIn("follow the eleven steps starting at step 1", text,
+            self.assertIn("follow the ten steps starting at step 1", text,
                           rel + " does not point new hardware at step 1")
             self.assertNotIn("steps 9-12", text)
 
 
 class TheConversionBranchIsClear(unittest.TestCase):
-    def test_the_start_page_has_the_existing_printer_branch_before_the_steps(self):
+    def test_the_start_page_has_the_existing_printer_branch(self):
         text = read("docs/getting-started.md")
         self.assertIn("## Choose your path", text)
-        branch = text.split("## Choose your path", 1)[1].split("## The twelve steps", 1)[0]
+        self.assertIn("## The ten steps", text)
+        branch = text.split("## Choose your path", 1)[1]
         for phrase in ("Existing Klipper printer", "~/Desktop/yudx-printer-backup",
                        "bring-your-own-config.md", "convert_config.py",
                        "configure.py --from-config", "tool_0.cfg", "tool_7.cfg",

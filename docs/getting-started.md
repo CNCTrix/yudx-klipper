@@ -22,11 +22,11 @@ hit the bed first. Park the tool with `PARK_TOOL` and confirm
 
 - The YUDX changer built and moving freely by hand
 - A web browser on the same network as the printer (Mainsail or Fluidd)
-- A clamp meter rated for at least 10 A (step 11)
+- A clamp meter rated for at least 10 A (step 10)
 - Your printer already working under Klipper
 - Any macro package files you want to keep (for example, from
   `Printer Config Converter/my_printer/` or from your previous printer config)
-## The eleven steps
+## The ten steps
 
 | Step | What you do | Time | Page |
 |------|-------------|------|------|
@@ -40,13 +40,12 @@ hit the bed first. Park the tool with `PARK_TOOL` and confirm
 | 8 | Check the values that differ between machines | 10 min | [Step 8 — Check the values](getting-started-step-08.md) |
 | 9 | First tool change (cold) | 10 min | [Step 9 — First tool change](getting-started-step-09.md) |
 | 10 | Heating measurement with a clamp meter | 30 min | [Step 10 — Heating measurement](getting-started-step-10.md) |
-| 11 | Report what happened | 10 min | [Step 11 — Report what happened](getting-started-step-11.md) |
 
 Steps 2 and 3 (wiring and flashing) take most of a day the first time.
 
 ## Choose your path
 
-- **New build or kit:** follow the eleven steps below. On any CoreXY/Monolith
+- **New build or kit:** follow the ten steps below. On any CoreXY/Monolith
   printer, your own Klipper config for that model, mainboard and size can be
   the donor in `Printer Config Converter/my_printer/`. Copy your working
   `printer.cfg` and every included `.cfg` file there; the converter reads your
@@ -54,8 +53,8 @@ Steps 2 and 3 (wiring and flashing) take most of a day the first time.
   standard Klipper conversion (root, reflash, community firmware or board swap)
   before they can be used. Select the size and board, set the serial, then
   follow the conversion branch below.
-- **Existing Klipper printer:** do the conversion branch before step 5 and
-  before you add the include line in step 6. Back up the original configs to a
+- **Existing Klipper printer:** do the conversion branch before step 5. Back up
+  the original configs to a
   folder outside the repository, for example `~/Desktop/yudx-printer-backup` or
   any folder you choose. Copy `printer.cfg` and every included `.cfg` file into
   `Printer Config Converter/my_printer/`. Run `inspect_config.py`, then
@@ -106,7 +105,7 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
 
 ## New build, or a printer you already have
 
-- **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then follow the eleven steps starting at step 1.
+- **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then follow the ten steps starting at step 1.
 - **Existing working printer** → back up the originals to a folder you choose
   outside the repo, then run the
   [conversion branch](#choose-your-path): copy the config

@@ -18,9 +18,8 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
 - Pull from `origin` before starting and push every committed change, so the
   `G:\Projects` checkout and GitHub stay in step.
 - The only source of truth is the tracked repository and `origin`. Use `git`
-  and `gh` for status, history, issues and pushes. If `gh` or a token is
-  unavailable, use `git` and the public GitHub API for reads; keep unpublished
-  issue drafts in `Virtual Testing/KNOWN_LIMITS_ISSUES.md`.
+  and `gh` for status, history and pushes. If `gh` or a token is unavailable,
+  use `git` and the public GitHub API for reads.
 - Do not assume untracked local folders exist. Rebuild work from tracked files.
 
 ## 2. Start every session with PROGRESS.md
@@ -37,9 +36,6 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
   200).
 - Tags stay on one commit; do not move them. Documentation fixes go to the page
   on `main`; only a change to the settings themselves earns a new tag.
-- The invite is one message, not three: keep `maintainers/invite.md` current,
-  and the copy sent from this chat in step with it. No one needs that folder -
-  it is not part of the package.
 - Do not ask the user for permission for work the user already asked for. Pick
   the option that fits this repository, say which one you picked in the final
   message, and continue in the same turn. Ask only when a step cannot be undone,
@@ -72,13 +68,14 @@ checkout under `G:\Projects`. The shared set is `AGENTS-TEMPLATE.md` in
   are sign-in gated — and do not call a config verified until a run is green.
 - Do not claim physical validation from simulation. Say what was and was not
   tested.
-- Use GitHub Issues for help requests and point users to
-  `Virtual Testing/GETTING_HELP.md`.
+- Point help questions to `docs/troubleshooting.md`.
+- Do not add packaged download/archive files, invitation material or GitHub
+  Issues templates/workflows to this repository (user direction, 2026-12-21).
 
 ## 6. Documentation rules
 
 - `docs/getting-started.md` ("Start here") is every reader's single entry point.
-  Keep it in build order: assemble, wire, flash, install, test. It is linked from the release notes and
+  Keep it in build order: assemble, wire, flash, install, test. It is linked
   from `README.md`.
 - Do not put prices in the repository. They vary by region, seller and kit;
   link the seller's listing instead.

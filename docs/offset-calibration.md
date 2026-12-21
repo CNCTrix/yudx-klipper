@@ -104,7 +104,7 @@ hotend hits the bed first. The paper method below replaces it.
 
 ## Step 3: Probe z_offset — Omron to T0 nozzle (done once)
 
-Make sure the dock row is already calibrated (see [Step 8 — Find where the
+Make sure the dock row is already calibrated (see [Step 7 — Find where the
 docks are](getting-started-step-07.md)) so `T0` can
 pick up T0.
 
@@ -275,7 +275,7 @@ values should still be shown, which confirms they were saved in
 | Probe fails to trigger or `Move out of range` during QGL / mesh | `position_min` is not below the negative `z_offset` | Set `position_min` in `[stepper_z]` at least as negative as `z_offset` (for example `-5`) |
 | Nozzle crashes before Omron triggers | Hotend loaded during Z homing, QGL / Z tilt or bed mesh | Park the tool with `PARK_TOOL`; `START_PRINT` also refuses if a tool is mounted |
 | Z shows a negative number at home | Normal for the Omron above the nozzle | Keep the negative `z_offset`; `G0 Z0` lifts to T0 bed height |
-| Tool changes slightly off-center | Dock row not calibrated | Run `SET_DOCK_ROW` first ([Step 8](getting-started-step-07.md)) |
+| Tool changes slightly off-center | Dock row not calibrated | Run `SET_DOCK_ROW` first ([Step 7](getting-started-step-07.md)) |
 | Offset changes after restart | `SAVE_TOOL_OFFSET` was not run | Re-run `SAVE_TOOL_OFFSET` and check `variables.cfg` is the file Klipper loads |
 | Offset drifts over time | Mechanical looseness in dock | Tighten dock mounting |
 | Offset differs between heat-up cycles | Thermal expansion | Re-check at printing temperature and trim with `SET_TOOL_Z_ADJUST` |

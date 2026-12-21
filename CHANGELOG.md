@@ -262,7 +262,7 @@ R182 onward; every entry names its commit(s).
 | R236 | 2026-12-20 | `this entry` | Power and heater scheduling explanations: Hydra shared 5 A fuse limits two heaters at a time, four Micro 4 boards fuse each pair separately for simultaneous heating, your own outputs put power sizing on the user; added to README, docs/start.md, board-sets/mellow-micro4-x4/README.md and mcu/README.md; docs only |
 | R237 | 2026-12-20 | `this entry` | Add AI implementation guide (docs/ai-implementation.md), pre-flight check script (Printer Config Converter/preflight_check.py), macro compatibility docs (docs/bring-your-own-config.md), macro warning in docs/getting-started.md, and README pointer; cut v0.1.13-test with all docs and tooling; docs and tooling only |
 | R238 | 2026-12-20 | `this entry` | Remove release zip workflow: remove maintainers/verify_release_zip.py, Virtual Testing/tests/test_release.py, and all zip references from docs. Testers clone the repo or use GitHub's "Code → Download ZIP"; no release tags with zips. Docs and tooling only |
-| R232 | 2026-12-20 | `this entry` | Move `SAVE_CONFIG` after the probe offset measurement; add `maintainers/verify_release_zip.py` and `test_release.py` for file-by-file release zip checks; broaden prose guards for invalid G-code and step references; note old docs on `v0.1.10-test` release; 255 tests |
+| R239 | 2026-12-21 | `this entry` | Remove tracked root one-off scripts, maintainers/, preflight script, release tests, tester help/limits docs, report step and issue template/workflow reporting; ten-step Start here; step references and tests fixed; no config, macro, pin, board, heater or motion setting changed |
 
 ---
 
@@ -2173,7 +2173,29 @@ Added README pointer to the AI implementation guide.
 Removed release zip workflow: `maintainers/verify_release_zip.py`,
 `Virtual Testing/tests/test_release.py`, and all zip references from docs.
 Testers clone the repo or use GitHub's "Code → Download ZIP"; no release tags
-with zips. Docs and tooling only; no config, macro, pin, board, heater or
-motion setting changed. Nothing ran on hardware.
-Docs and tooling only; no config, macro, pin, board, heater or motion setting
+with zips. Docs and tooling only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware.
+
+## R239 — Remove downloads, tester material and issue reporting (2026-12-21)
+
+Removed all zip files and archive scripts from the repository and local temp
+artifacts, and removed the remaining tester and reporting material:
+
+- Deleted the tracked one-off scripts at the repository root (`build_zip_014.py`,
+  `add_r238.py`, `fix_*.py`, `remove_dup.py`) and
+  `Printer Config Converter/preflight_check.py`.
+- Deleted `maintainers/` (`invite.md`, `next-build-notes.md`,
+  `verify_release_zip.py`), `Virtual Testing/tests/test_release.py`,
+  `Virtual Testing/GETTING_HELP.md`, `Virtual Testing/KNOWN_LIMITS_ISSUES.md` and
+  the hardware validation issue template; added guards that they stay gone.
+- Removed issue creation from the Klipper drift workflow and dropped issue
+  references from README and docs.
+- Removed the report step: Start here is now ten steps
+  (`docs/getting-started-step-11.md` deleted), and the `validation.md` report
+  section is gone.
+- Fixed remaining step references in docs and the build sheet (dock row step 7,
+  verify step 8, first tool change step 9, heating step 10) and removed the
+  vacuous start-page test split.
+- 250 unit tests pass (the 5 release verifier tests were removed). Docs and
+  tooling only; no config, macro, pin, board, heater or motion setting changed.
+  Nothing ran on hardware.

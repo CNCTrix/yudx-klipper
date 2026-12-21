@@ -11,4 +11,6 @@ budget.
 
 ---
 
-**Continue to next step:** [Step 11 — Report what happened](getting-started-step-11.md)
+**Done.** You've completed all ten steps. Optional next steps:
+- [KAMP, exclude object and filament sensors](../integrations/README.md)
+- [Virtual Testing](../Virtual%20Testing/README.md) to load the config on a computer before touching the printer

@@ -223,7 +223,7 @@ TOOLHEAD_BOARDS = {
 
 # One name is offered for Mellow's board: `tool-lite`, which is how Mellow
 # writes it, so a builder following Mellow's own pages types what Mellow prints.
-# The older spellings still work, because they are in released docs and in this
+# The older spellings still work, because they are in older docs and in this
 # package's files; they are not offered in the help, so there is one name to
 # learn and one name in an error message.
 CAN_CARRIAGE_NAMES = {
@@ -638,7 +638,7 @@ GAP_HELP = {
         "jog the carriage into dock 1 by hand until the toolhead sits in it, then "
         "run SET_DOCK_ROW X=.. Y=.. Z=.. PITCH=.. on the printer. Docks that ride "
         "the gantry need no height because they travel with it",
-        "docs/getting-started.md step 8",
+        "docs/getting-started.md step 7",
     ),
 }
 
@@ -1481,15 +1481,14 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("  3. FIRMWARE_RESTART. Fix every 'Toolchanger: Error:' line before going on.")
     add("  4. Measure and save the row: SET_DOCK_ROW X=.. Y=.. PITCH=..")
     add("     (add Z=.. for frame-mounted docks; skip it for flying_gantry)")
-    add("     (Start here step 8: https://github.com/CNCTrix/yudx-klipper/blob/main/"
-        "docs/getting-started-step-08.md)")
+    add("     (Start here step 7: https://github.com/CNCTrix/yudx-klipper/blob/main/"
+        "docs/getting-started-step-07.md)")
     add("      - the numbers come off your machine, not this file)")
     add("  5. TEST_DOCK TOOL=0 DRY=1, then CHANGE_TOOL TOOL=1 with cold hotends")
-    add("     (Start here step 10).")
-    add("  6. Calibrate nozzle offsets and wipers (Start here step 8 and")
-    add("     docs/offset-calibration.md), verify the values (step 9), then the")
-    add("     heating check (step 11) and report with the hardware validation form")
-    add("     (step 11).")
+    add("     (Start here step 9).")
+    add("  6. Calibrate nozzle offsets and wipers (Start here step 7 and")
+    add("     docs/offset-calibration.md), verify the values (step 8), then the")
+    add("     heating check (Start here step 10).")
     add("")
     # Echo the run that wrote the sheet, with the carriage board under the one
     # name this package offers, so the sheet never shows a second spelling.

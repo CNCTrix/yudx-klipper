@@ -19,7 +19,7 @@ build area, the motion and eight machine shapes.
 
 There are three tests in this folder: this one, [Test 2](DOCKER_UI.md) (the
 Mainsail web page) and [Test 3](REAL_PRINTER.md) (your own printer config). If
-something fails, follow [Getting help](GETTING_HELP.md).
+something fails, see [Troubleshooting](../docs/troubleshooting.md).
 
 ## What this proves, and what it does not
 
@@ -150,8 +150,8 @@ Success is the last line reading:
 All 1 test cases passed
 ```
 
-Anything else is a real failure of the config: copy the full output and follow
-[Getting help](GETTING_HELP.md).
+Anything else is a real failure of the config: copy the full output and see
+[Troubleshooting](../docs/troubleshooting.md).
 
 ## Next
 

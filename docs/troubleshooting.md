@@ -1,8 +1,8 @@
 # Troubleshooting
 
-This page covers issues specific to the YUDX Klipper toolchanger package. If your problem isn't covered here, see the [Klipper troubleshooting guide](https://www.klipper3d.org/Info.html) or search [Klipper GitHub Issues](https://github.com/Klipper3d/klipper/issues).
+This page covers problems specific to the YUDX Klipper toolchanger package. If your problem isn't covered here, see the [Klipper troubleshooting guide](https://www.klipper3d.org/Info.html).
 
-## Before you ask for help
+## Before you start
 
 Check these first:
 
@@ -73,7 +73,7 @@ Check these first:
 
 | Problem | Likely cause | Fix |
 |---------|-------------|-----|
-| Tool won't pick up or docks off-center | Dock row not measured or positions wrong | Run `SET_DOCK_ROW X=.. Y=.. Z=.. [PITCH=..]` (Step 8). Frame-mounted docks need a Z height; gantry-mounted docks do not. |
+| Tool won't pick up or docks off-center | Dock row not measured or positions wrong | Run `SET_DOCK_ROW X=.. Y=.. Z=.. [PITCH=..]` (Step 7). Frame-mounted docks need a Z height; gantry-mounted docks do not. |
 | Tool change is slow or heater waits | Heater scheduler limits heat-ups (Hydra: two at a time; Micro 4: all pairs simultaneous) | Expected behavior based on your heater budget. Do not change heater budget settings unless you understand the power limits. |
 | `CHANGE_TOOL` refuses | Current tool not docked properly or dock row not calibrated | Run `SET_DOCK_ROW` first, then `PARK_TOOL` current tool, then `CHANGE_TOOL TOOL=n` |
 | Tool pickup misses dock | Dock coordinates inaccurate | Re-measure dock row with `SET_DOCK_ROW`. Check individual dock offsets with `SET_DOCK TOOL=n`. |
@@ -143,10 +143,9 @@ Check these first:
 
 ## If none of this helps
 
-Your issue may be a general Klipper problem, not specific to this package. See:
+Your problem may be a general Klipper problem, not specific to this package. See:
 
 - **Klipper troubleshooting guide:** https://www.klipper3d.org/Info.html
-- **Klipper GitHub Issues:** https://github.com/Klipper3d/klipper/issues
 
 When asking for help, include:
 - Your printer model and mainboard
@@ -160,4 +159,4 @@ When asking for help, include:
 
 ## Honest caveats
 
-None of this has been validated on a physical printer. All documentation is based on source inspection, unit tests, and simulated Klipper only. If you encounter a real-hardware issue not covered here, it may be something we haven't encountered yet — report it with as much detail as possible.
+None of this has been validated on a physical printer. All documentation is based on source inspection, unit tests, and simulated Klipper only. If you hit a real-hardware problem not covered here, it may be something we have not encountered yet.

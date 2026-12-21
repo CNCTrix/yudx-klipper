@@ -179,15 +179,3 @@ G1 E-40 F1800
 The clamp should release at 5 mm (past the ~3 mm where the one-way bearing locks). `UNLOAD_FILAMENT` uses staged retracts (2.5 mm steps, 0.5 mm reset) precisely because a single pull past ~3 mm trips the clamp.
 
 ---
-
-## What to report
-
-Use the [hardware validation form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml). Include:
-- Printer model and boards used
-- Heater ratings
-- Klipper version (`cd ~/klipper && git describe --tags --always`)
-- Build version
-- Which steps you did
-- What happened vs what this page said
-
-On failure: copy console text (not a photo). Stopping halfway is fine: "it got to the fourth tool and then did this" is a good report.

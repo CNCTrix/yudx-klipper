@@ -1923,10 +1923,12 @@ class FromConfigTests(unittest.TestCase):
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn(
             "https://github.com/CNCTrix/yudx-klipper/blob/main/docs/"
-            "getting-started-step-08.md", sheet)
+            "getting-started-step-07.md", sheet)
         self.assertNotIn("#step-by-step", sheet)
-        self.assertIn("Start here step 8", sheet)
+        self.assertIn("Start here step 7", sheet)
+        self.assertIn("Start here step 9", sheet)
         self.assertIn("Start here step 10", sheet)
+        self.assertNotIn("hardware validation form", sheet)
 
     def test_a_mainboard_wired_donor_builds_direct_without_being_told(self):
         # The generic case: nothing on a carriage board, so the wires go to the

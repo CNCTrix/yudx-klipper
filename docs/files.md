@@ -49,13 +49,12 @@ yudx-klipper/
 │   ├── inspect_config.py     read the printer and write the inventory
 │   ├── check_conflicts.py    report clashing sections and macros
 │   ├── convert_config.py     make a reversible converted copy
+│   ├── examples/             two sample starting configs
 │   └── my_printer/           your private downloaded files (Git-ignored)
 ├── Virtual Testing/          prove the config loads without hardware
 │   ├── README.md             Test 1 — Klippy config and macros
 │   ├── DOCKER_UI.md          Test 2 — Moonraker and Mainsail
 │   ├── REAL_PRINTER.md       Test 3 — integration with a real config
-│   ├── GETTING_HELP.md       how to report a failed test
-│   ├── KNOWN_LIMITS_ISSUES.md  the records behind issues #4, #5, #6 and #7 (three open, #5 closed)
 │   ├── prepare.py            build the test copies in generated/
 │   ├── prepare_layouts.py    one copy per --heater-board, for the layout check
 │   ├── prepare_folder_test.py  the test install under a named folder (yudx/)
@@ -67,7 +66,6 @@ yudx-klipper/
 │   └── examples/             stock config snapshots and their sources
 ├── docs/                     the pages: start, getting-started, glossary, validation and the rest
 ├── integrations/README.md    optional KAMP / mesh / sensor features
-├── maintainers/invite.md     the invite message (not part of the package)
 ├── optional/                 opt-in files, all `.example` except the script
 │   ├── pause_resume.cfg.example        basic PAUSE/RESUME (alternative to 07_recovery)
 │   ├── hall_sensors.cfg.example        dock/toolhead sensor stubs
@@ -77,7 +75,7 @@ yudx-klipper/
 │   ├── calibration.cfg.example         Tier 3: hooks for external calibration macros
 │   ├── m104_m109_override.cfg.example  Tier 3: M104/M109 T overrides
 │   └── orca_tools_order.py             Orca post-processor: writes TOOLS_ORDER
-└── .github/                  CI workflows and the hardware validation issue form
+└── .github/                  CI workflows
 ```
 
 Files in `optional/` end in `.example` so the wildcard include ignores them.

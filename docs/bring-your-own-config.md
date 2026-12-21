@@ -106,7 +106,7 @@ reports:
 Klipper spells the four-motor CoreXY kinematics `generic_cartesian`; the
 inventory reads the carriages rather than the label and reports `corexy`. MCU
 identifiers are reported as **set** or **placeholder**, never by value, so an
-inventory can be pasted into an issue.
+inventory can be shared safely.
 
 Under **What this config does not say, and how to supply it**, the inventory
 also lists every fact it could not read — the dock style when there is no
@@ -336,8 +336,8 @@ probe with `~!` is not this changer's switch with `^` — so the pin is left ope
 with a warning that names the bare pin to pass, and the sheet still asks for it.
 
 What it still does not decide, because only your machine can: dock row, dock
-height, nozzle offsets, wiper points and park coordinates. Those are steps 8 and
-9 of [Start here](getting-started.md).
+height, nozzle offsets, wiper points and park coordinates. Those are steps 7 and
+8 of [Start here](getting-started.md).
 
 **The changer's own pins are filled for you, from two sources.** The pins your old
 toolhead used come from the sections the changer replaces, and the sheet lists
@@ -380,7 +380,7 @@ Neither decides whether a machine can take the changer.
 3. Check that only one `[save_variables]` is live and that its `filename` points
    to your printer's `variables.cfg`, or to the path your config uses.
 4. Restart Klipper and confirm `Config Check [OK]`. Then continue with
-   [Start here](getting-started.md) steps 8-12.
+   [Start here](getting-started.md) steps 8-10.
 
 [Files and installation](files.md) lists every file and where it goes.
 
