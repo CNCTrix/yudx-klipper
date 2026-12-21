@@ -2167,5 +2167,13 @@ printer" path — warns testers about `START_PRINT`, `END_PRINT`, `PARK_TOOL`,
 
 Added README pointer to the AI implementation guide.
 
+
+## R238 — Remove release zip workflow (2026-12-20)
+
+Removed release zip workflow: `maintainers/verify_release_zip.py`,
+`Virtual Testing/tests/test_release.py`, and all zip references from docs.
+Testers clone the repo or use GitHub's "Code → Download ZIP"; no release tags
+with zips. Docs and tooling only; no config, macro, pin, board, heater or
+motion setting changed. Nothing ran on hardware.
 Docs and tooling only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware.
