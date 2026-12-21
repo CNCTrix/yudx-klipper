@@ -1,4 +1,4 @@
-# Step 6 — Add the include line to `printer.cfg`
+# Step 5 — Add the include line to `printer.cfg`
 
 For a new build, edit your own `printer.cfg` and add this line at the bottom:
 
@@ -15,4 +15,4 @@ shows the include and the `[stepper_z]` probe lines (`endstop_pin` and a negativ
 
 ---
 
-**Continue to next step:** [Step 7 — Fill the blanks](getting-started-step-06.md)
+**Continue to next step:** [Step 6 — Fill the blanks](getting-started-step-06.md)

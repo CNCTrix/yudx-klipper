@@ -1,4 +1,4 @@
-# Step 9 — Check the values that differ between machines
+# Step 8 — Check the values that differ between machines
 
 See [Per-printer verification](verify.md) — check pins, stop positions and temperatures
 before starting heaters. Also confirm `endstop_pin: probe:z_virtual_endstop` and a
@@ -7,4 +7,4 @@ printer's own `[stepper_z]`.
 
 ---
 
-**Continue to next step:** [Step 10 — First tool change](getting-started-step-09.md)
+**Continue to next step:** [Step 9 — First tool change](getting-started-step-09.md)

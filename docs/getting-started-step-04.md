@@ -1,15 +1,13 @@
-# Step 4 — Clone or download the repo
+# Step 4 — Upload the toolchanger folder
 
-Clone the repository:
+Copy the **`toolchanger/`** folder from the repository into your printer's config folder, next to `printer.cfg`:
 
 ```bash
-git clone https://github.com/CNCTrix/yudx-klipper.git
+cp -r toolchanger/ ~/printer_data/config/
 ```
 
-Or, on GitHub, click **Code → Download ZIP**.
-
-The folder you need is **`toolchanger/`** — that folder *is* the package.
+That folder *is* the package — all eight tool configs, macros and settings live in it.
 
 ---
 
-**Continue to next step:** [Step 5 — Upload the toolchanger folder](getting-started-step-05.md)
+**Continue to next step:** [Step 5 — Add the include line](getting-started-step-05.md)

@@ -1,4 +1,4 @@
-# Step 12 — Report what happened
+# Step 11 — Report what happened
 
 Report at
 https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml.
@@ -10,6 +10,6 @@ Stopping halfway is fine: "it got to the fourth tool and then did this" is a goo
 
 ---
 
-**Done.** You've completed all twelve steps. Optional next steps:
+**Done.** You've completed all eleven steps. Optional next steps:
 - [KAMP, exclude object and filament sensors](../integrations/README.md)
 - [Virtual Testing](../Virtual%20Testing/README.md) to load the config on a computer before touching the printer

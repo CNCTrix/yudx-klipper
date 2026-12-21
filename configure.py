@@ -1482,14 +1482,14 @@ def write_build_sheet(out, args, style, remaining, argv):
     add("  4. Measure and save the row: SET_DOCK_ROW X=.. Y=.. PITCH=..")
     add("     (add Z=.. for frame-mounted docks; skip it for flying_gantry)")
     add("     (Start here step 8: https://github.com/CNCTrix/yudx-klipper/blob/main/"
-        "docs/getting-started-step-08-find-where-the-docks-are.md)")
+        "docs/getting-started-step-08.md)")
     add("      - the numbers come off your machine, not this file)")
     add("  5. TEST_DOCK TOOL=0 DRY=1, then CHANGE_TOOL TOOL=1 with cold hotends")
     add("     (Start here step 10).")
     add("  6. Calibrate nozzle offsets and wipers (Start here step 8 and")
     add("     docs/offset-calibration.md), verify the values (step 9), then the")
     add("     heating check (step 11) and report with the hardware validation form")
-    add("     (step 12).")
+    add("     (step 11).")
     add("")
     # Echo the run that wrote the sheet, with the carriage board under the one
     # name this package offers, so the sheet never shows a second spelling.

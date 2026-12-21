@@ -1923,7 +1923,7 @@ class FromConfigTests(unittest.TestCase):
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn(
             "https://github.com/CNCTrix/yudx-klipper/blob/main/docs/"
-            "getting-started-step-08-find-where-the-docks-are.md", sheet)
+            "getting-started-step-08.md", sheet)
         self.assertNotIn("#step-by-step", sheet)
         self.assertIn("Start here step 8", sheet)
         self.assertIn("Start here step 10", sheet)

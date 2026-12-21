@@ -1,4 +1,4 @@
-# Step 7 — Fill the blanks, or let `configure.py` fill them
+# Step 6 — Fill the blanks, or let `configure.py` fill them
 
 The zebra crossing is `python configure.py`. It writes a filled-in copy of
 `toolchanger/` and already covers the include line. Pick the row for your build:
@@ -66,4 +66,4 @@ Restart Klipper. It should say `Config Check [OK]`.
 
 ---
 
-**Continue to next step:** [Step 8 — Find where the docks are](getting-started-step-07.md)
+**Continue to next step:** [Step 7 — Find where the docks are](getting-started-step-07.md)

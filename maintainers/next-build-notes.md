@@ -5,26 +5,11 @@ a physical printer.
 
 ## Current build
 
-- Tag `v0.1.14-test`, tag `v0.1.14-test`, built from commit `d878a3a`.
-- `v0.1.11-test` and older stay frozen with their own tags. Do not move
-  a tag.
-
-## What changed in v0.1.14-test since v0.1.11-test
-
-- `docs/offset-calibration.md`: Step 1 no longer saves the bed mesh before
-  `[probe] z_offset` is measured; Step 3 rebuilds the mesh and saves it once
-  the negative offset is final. `SAVE_CONFIG` stays distinct from
-  `SAVE_TOOL_OFFSET` and `variables.cfg`.
-
-## Clone the repo
-
-Clone the repository:
+No release tags or zips. Clone the repository:
 
 ```bash
 git clone https://github.com/CNCTrix/yudx-klipper.git
 ```
-
-Or, on the GitHub page, click **Code → Download ZIP**.
 
 The folder you need is **`toolchanger/`** — that folder *is* the package.
 

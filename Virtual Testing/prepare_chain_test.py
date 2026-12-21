@@ -6,7 +6,7 @@
     ~/klippy-env/bin/python scripts/test_klippy.py \\
         -d "<repo>/Virtual Testing/dict" /tmp/yudx-chain/install/chain.test -v
 
-The steps are the ones a tester follows, in order:
+The steps are the ones a builder follows, in order:
 
     1. inspect_config.py  --folder NAME   read the machine, write machine.json
     2. convert_config.py  --folder NAME   comment out the stock toolhead

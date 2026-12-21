@@ -43,7 +43,7 @@ Clone the repository:
 git clone https://github.com/CNCTrix/yudx-klipper.git
 ```
 
-Or, on the GitHub page, click **Code → Download ZIP**.
+Clone the repository with the command above.
 
 **One line back when you reply:** which of the two carriage wirings you have - direct
 wiring with nothing on the carriage, or the Mellow Fly Tool-Lite with a UTOC-1.

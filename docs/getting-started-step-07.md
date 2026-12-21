@@ -1,4 +1,4 @@
-# Step 8 — Find where the docks are
+# Step 7 — Find where the docks are
 
 With **no hotend mounted** (`TOOLCHANGER_STATUS` shows `current=T-1`), home the
 printer (`G28`). Never home Z or run leveling/mesh with a tool mounted. Fit tool T0
@@ -23,4 +23,4 @@ never-probe-with-a-hotend-mounted warning.
 
 ---
 
-**Continue to next step:** [Step 9 — Check the values](getting-started-step-08.md)
+**Continue to next step:** [Step 8 — Check the values](getting-started-step-08.md)

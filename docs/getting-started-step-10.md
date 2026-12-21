@@ -1,4 +1,4 @@
-# Step 11 — Heating measurement with a clamp meter
+# Step 10 — Heating measurement with a clamp meter
 
 See [Hardware validation](validation.md). Start the heaters, clamp the feed wire, and
 write down the highest current reading. Compare it to your fuse rating: 5 A time-delay
@@ -11,4 +11,4 @@ budget.
 
 ---
 
-**Continue to next step:** [Step 12 — Report what happened](getting-started-step-11.md)
+**Continue to next step:** [Step 11 — Report what happened](getting-started-step-11.md)

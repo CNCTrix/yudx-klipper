@@ -123,7 +123,7 @@ combinations. The steps with no page were fixed the same day:
 - **A board that stops answering, or a replaced board** — `docs/recovery.md`.
 - **The first print** — `docs/printing.md` now has a two-tool first print, which
   is where the offsets, the preheat lead and the end sequence show up.
-- **Step 11 of the tester page** — now says the 5 A figure is the one-Hydra
+- **Step 11** — now says the 5 A figure is the one-Hydra
   build and that a board set states its own limit.
 - **Mounting and the harness** — stated as the builder's job on the Micro 4
   page, with the connector, the gauge, the fuse and the labelling rule.

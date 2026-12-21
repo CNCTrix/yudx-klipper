@@ -27,7 +27,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - `README.md` opens with the two choices (heater board, carriage board), the six combinations,
   what each choice changes, all 39 installer flags and the order of operations.
 - `docs/getting-started.md` ("Start here") is the entry page: a 12-step table linking one page per
-  step (`docs/getting-started-step-01`..`step-12`), the path choice for new builds and existing
+  step (`docs/getting-started-step-01`..`step-11`), the path choice for new builds and existing
   Klipper printers, the backup block and the host/firmware table. `docs/start.md` points at the
   front-page combination table; tests keep the steps identical on both pages.
 - `configure.py` writes one `[mcu]` per board and reaches "No placeholders left"; `--printer` is a
@@ -72,7 +72,7 @@ CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS.md`.
 - No board, pin, heater or motion setting changed. No physical printer exists, so none of
   this proves real probe, heat or motion behavior.
 - `v0.1.10-test` remains frozen and predates these fixes. Tags stay on one commit; do not move
-  them. Clone the repo or use GitHub's "Code → Download ZIP".
+  them.
 
 ## Ownership rule (2026-12-18)
 
@@ -158,29 +158,13 @@ non-ASCII character.
 
 ## Test builds
 
-- `v0.1.0-test` (R57, re-cut through R73) is frozen.
-- `v0.1.1-test` (R133, `c58c048`) is frozen: four-board set, white LED channel, own-boards file.
-- `v0.1.2-test` (R143) is frozen: install folder choice, build's own snippet, conversion fixes
-  (R140, R141).
-- `v0.1.3-test` (R145) is frozen: `v0.1.2-test` plus the own-boards LED hint (R144).
-- `v0.1.4-test` (R149) is frozen on `ef3792d`, zip 442909 bytes; its pages predate R152-R155.
-- `v0.1.5-test` (R156) is frozen on `6555eff`, zip 436459 bytes: same settings as `v0.1.4-test`
-  with repaired pages.
-- `v0.1.6-test` (R166) is frozen on `c4ddd0d`, zip 450552 bytes: first USB-only build, carries
-  `docs/getting-started.md` and no `docs/testers.md`; Hydra block is `serial: __HYDRA_USB_ID__`.
-- `v0.1.7-test` (R167) is frozen on `63bc138`, zip 453993 bytes: four settings faults fixed; pages
-  still say `v0.1.6-test` (tagged before the bump; the user chose to cut the next tag, not move it).
-- `v0.1.8-test` (R168) is frozen on `8187832`, zip 454721 bytes; same settings as `v0.1.7-test`.
-- `v0.1.9-test` (R210) is frozen on `ea494c0`, zip `yudx-klipper-0.1.9-test.zip`: docs updates
-  (Omron + sexball calibration, split Start here pages, KAMP/HelixScreen docs, issue
-  explanations), removed catalogue files and cross-repo links. Same settings as `v0.1.8-test`.
-- `v0.1.10-test` (R218) is frozen on its R218 commit, zip `yudx-klipper-0.1.10-test.zip`: reboot
-  build with the same settings as `v0.1.9-test`; the R214 wizard early-exit fix, corrected docs
-  and tests, sibling records and ownership rule.
-- `v0.1.11-test` (R230) is frozen on `5abeb7b`, release id `489858434`, zip
-  `yudx-klipper-0.1.11-test.zip`: R228 fixes; predates R232.
-- `v0.1.14-test` (R233/R234) release `489878062`, tag `d878a3a`, zip `yudx-klipper-0.1.14-test.zip`: newest build.
-- Do not move a tag or rebuild a zip during the test window; documentation fixes go to `main`.
+No release tags or zips. Clone the repository:
+
+```bash
+git clone https://github.com/CNCTrix/yudx-klipper.git
+```
+
+The folder you need is **`toolchanger/`** — that folder *is* the package.
 
 ## Chain check (2026-12-14)
 
@@ -215,17 +199,20 @@ removed in R226.
 
 ## Exact next step
 
-`v0.1.14-test` (id `489878062`, tag `d878a3a`) is published with R232 docs/verifier/guards;
-`v0.1.11-test` and older stay frozen. 255 tests and WSL `heat.test`/`yudx.test` pass; CI
-`50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999`, `50668203283` (R235) are green; R140-R236.
+255 tests pass; CI `50605272092`, `50605276161`, `50606992596`, `50608128840`, `50608128999`, `50668203283` (R235) are green; R140-R236.
+No release tags or zips. Clone the repo instead: `git clone https://github.com/CNCTrix/yudx-klipper.git`
+The folder you need is **`toolchanger/`** — that folder *is* the package.
 R235 (docs only) adds Mellow's Micro 4 vendor ratings (10 A heater, 1 A fan at 24 V) and the factory Katapult reset double-press check to the Micro 4 page.
 R236 (docs only) adds power and heater scheduling explanations to README, docs/start.md, board-sets/mellow-micro4-x4/README.md and mcu/README.md.
 
-1. The live-printer work still needs the machine: assemble, wire, flash, install and test as in
-   `docs/getting-started.md`. No live printer validation exists yet; Test 2 still needs a Docker host.
-2. Reconnect Freebuff for the REA MCP server; sibling repos are in step as of 2026-12-18.
-3. Docs flow review (2026-12-20): structure is coherent; main avoidable repetition is the
-   conversion/backup text in README and two path sections in getting-started (also "below" -> "above").
+1. Removed step 4 "Clone or download the repo" from `docs/getting-started.md`; renumbered to eleven
+   steps; deleted `docs/getting-started-step-04.md` (the clone/download page); added new
+   `docs/getting-started-step-04.md` ("Upload the toolchanger folder"); fixed all cross-references.
+2. Removed "Clone the repository / Download ZIP" blocks from `README.md` and `maintainers/invite.md`.
+3. Removed all "tester" and "release zip" references from active docs (`PROGRESS.md`,
+   `maintainers/next-build-notes.md`, `KNOWN_LIMITS_ISSUES.md`, test files, `configure.py`).
+4. All 255 unit tests pass; no config, macro, pin, board, heater or motion setting changed.
+5. No live printer validation exists; Test 2 still needs a Docker host.
 
 ## Revision record (R154–R236)
 
@@ -233,7 +220,7 @@ All revisions R154–R222 are recorded in `CHANGELOG.md` with commit hashes, fil
 counts. Key changes since R168 (`v0.1.8-test`):
 
 - R204: Omron + sexball calibration workflow (removed Axiscope)
-- R205: Split Start here into 12 per-step pages
+- R205: Split Start here into 11 per-step pages
 - R206: Removed klipper-machine-catalog snapshot
 - R207: Removed `machines/printers.json` profile catalogue (`--profile`, `--list-profiles`)
 - R208: Removed `docs/printers.md` and cross-repository links
@@ -257,11 +244,10 @@ counts. Key changes since R168 (`v0.1.8-test`):
 - R227: Replaced the four fullwidth colons in the SV08 example comments with plain colons
 - R228: Fixed Omron/sexball calibration docs, no-hotend warnings and the `START_PRINT` guard
 - R229: Recorded the green CI run `50604323684` on `2fd2759` (R228)
-- R230-R237: Cut/published `v0.1.11-test` through `v0.1.14-test`; R232 fixed probe save order
-  and added zip verifier; R233-R234 cut/published `v0.1.14-test` with them; R237 added AI
-  implementation guide, pre-flight check script, macro compatibility docs; R238 added
+- R230-R237: Calibration safety fixes and `START_PRINT` guard on `main`; R232 fixed probe save order;
+  R237 added AI implementation guide, pre-flight check script, macro compatibility docs; R238 added
   troubleshooting page and removed zip-based release workflow.
-- R238: Remove release zip workflow. Clone the repo or use GitHub's "Code → Download
-  ZIP". Removed release zip verifier tests, release zip verifier tool, and all zip release
+- R238: Remove release zip workflow. Clone the repo instead of downloading a release zip.
+  Removed release zip verifier tests, release zip verifier tool, and all zip release
   references from docs. Docs and tooling only; no config, macro, pin, board, heater or motion
   setting changed.

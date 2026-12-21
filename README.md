@@ -10,16 +10,8 @@ what heats the eight hotends, and what sits on the carriage. Every heater board
 is on **USB**. The Mellow Fly Tool-Lite CAN is the **only CAN device** in this
 package, so CAN appears once: on the moving carriage.
 
-> **New here? [Start here](docs/getting-started.md)** — the twelve steps from a
+> **New here? [Start here](docs/getting-started.md)** — the eleven steps from a
 > built machine to a first tool change.
->
-> Clone the repository:
->
-> ```bash
-> git clone https://github.com/CNCTrix/yudx-klipper.git
-> ```
->
-> Or, on the GitHub page, click **Code → Download ZIP**.
 >
 > Nothing in this package has run on a printer yet. Your build is the first real test.
 >
@@ -201,7 +193,7 @@ the output of `cd ~/klipper && git describe --tags --always` in the report.
 ## Order of operations
 
 Do these in order. Each step links to the page that explains it, and these are
-the same twelve steps as [Start here](docs/getting-started.md), which writes each one out
+the same eleven steps as [Start here](docs/getting-started.md), which writes each one out
 with what to type and what to expect.
 
 If you already have a working Klipper printer, do the
@@ -236,7 +228,7 @@ Before step 1, three things:
 | 10 | Heating measurement with a clamp meter | [Validation runbook](docs/validation.md) |
 | 11 | Report what happened | [hardware validation form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml) |
 
-Optional, after step 12: [KAMP, exclude object and filament
+Optional, after step 11: [KAMP, exclude object and filament
 sensors](integrations/README.md), and [Virtual Testing](Virtual%20Testing/README.md)
 to load the config on a computer before touching the printer.
 
@@ -269,7 +261,7 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
 
 ### New build, or a printer you already have
 
-- **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then follow the twelve steps starting at step 1.
+- **New hardware** → write the host image ([Host and firmware](#host-and-firmware)), then follow the eleven steps starting at step 1.
 - **Existing working printer** → back up the originals to a folder you choose
   outside the repo, then run the
   [conversion branch](docs/getting-started.md): copy the config
@@ -303,14 +295,12 @@ per-board settings.
 
 Steps 4 to 8 of the twelve, with the exact files and commands.
 
-1. **Get the files.** Clone the repository or download it as a ZIP:
+1. **Get the files.** Clone the repository:
 
    ```bash
    git clone https://github.com/CNCTrix/yudx-klipper.git
    ```
 
-   Or, on the GitHub page, click **Code → Download ZIP**.
-   
    The folder you need is **`toolchanger/`** — that folder *is* the package.
 
 2. **Choose the MCU blocks** with [mcu/README.md](mcu/README.md). Copy the

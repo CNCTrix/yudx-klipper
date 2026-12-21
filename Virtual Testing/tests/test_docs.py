@@ -1,6 +1,6 @@
 """Guard the pages that must name every choice.
 
-A trim once removed the Micro 4 rows from the tester page while every page still
+A trim once removed the Micro 4 rows from the start page while every page still
 linked to it, and a reader on that build had no steps to follow. These tests fail
 when a page that picks a build stops naming one of the choices, when a link stops
 resolving, or when the front page and the installer disagree about a flag.
@@ -117,7 +117,7 @@ class TheTablesAgree(unittest.TestCase):
 
     def test_the_two_pages_number_their_steps_the_same(self):
         front = re.findall(r"^\| (\d+) \| ", read("README.md").split("## Order of operations")[1], re.M)
-        start = re.findall(r"^\| (\d+) \| ", read("docs/getting-started.md").split("## The twelve steps")[1], re.M)
+        start = re.findall(r"^\| (\d+) \| ", read("docs/getting-started.md").split("## The eleven steps")[1], re.M)
         self.assertEqual(front, [str(n) for n in range(1, 12)], "the order table is not steps 1-11")
         self.assertEqual(start, [str(n) for n in range(1, 12)], "the start page is not steps 1-11")
 
@@ -423,7 +423,7 @@ class ProseCommandsAndStepReferencesStayValid(unittest.TestCase):
     def test_new_hardware_points_at_all_twelve_steps(self):
         for rel in ("README.md", "docs/getting-started.md"):
             text = read(rel)
-            self.assertIn("follow the twelve steps starting at step 1", text,
+            self.assertIn("follow the eleven steps starting at step 1", text,
                           rel + " does not point new hardware at step 1")
             self.assertNotIn("steps 9-12", text)
 
