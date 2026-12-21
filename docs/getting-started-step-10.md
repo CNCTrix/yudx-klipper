@@ -11,4 +11,4 @@ budget.
 
 ---
 
-**Continue to next step:** [Step 12 — Report what happened](getting-started-step-12-report-what-happened.md)
+**Continue to next step:** [Step 12 — Report what happened](getting-started-step-11.md)

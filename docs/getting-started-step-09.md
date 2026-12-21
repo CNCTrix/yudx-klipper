@@ -6,4 +6,4 @@ near the stop button. Never home Z, level or mesh with a tool mounted.
 
 ---
 
-**Continue to next step:** [Step 11 — Heating measurement](getting-started-step-11-heating-measurement.md)
+**Continue to next step:** [Step 11 — Heating measurement](getting-started-step-10.md)

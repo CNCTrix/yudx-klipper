@@ -7,4 +7,4 @@ printer's own `[stepper_z]`.
 
 ---
 
-**Continue to next step:** [Step 10 — First tool change](getting-started-step-10-first-tool-change.md)
+**Continue to next step:** [Step 10 — First tool change](getting-started-step-09.md)

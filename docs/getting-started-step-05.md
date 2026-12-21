@@ -15,4 +15,4 @@ shows the include and the `[stepper_z]` probe lines (`endstop_pin` and a negativ
 
 ---
 
-**Continue to next step:** [Step 7 — Fill the blanks](getting-started-step-07-fill-the-blanks.md)
+**Continue to next step:** [Step 7 — Fill the blanks](getting-started-step-06.md)

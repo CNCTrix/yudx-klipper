@@ -66,4 +66,4 @@ Restart Klipper. It should say `Config Check [OK]`.
 
 ---
 
-**Continue to next step:** [Step 8 — Find where the docks are](getting-started-step-08-find-where-the-docks-are.md)
+**Continue to next step:** [Step 8 — Find where the docks are](getting-started-step-07.md)

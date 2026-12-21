@@ -57,4 +57,4 @@ which board. Never use `/dev/ttyACM0`.
 
 ---
 
-**Continue to next step:** [Step 4 — Download the release zip](getting-started-step-04-download-the-release-zip.md)
+**Continue to next step:** [Step 4 — Upload the toolchanger folder](getting-started-step-04.md)

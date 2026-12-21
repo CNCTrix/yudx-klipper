@@ -23,4 +23,4 @@ never-probe-with-a-hotend-mounted warning.
 
 ---
 
-**Continue to next step:** [Step 9 — Check the values](getting-started-step-09-check-the-values.md)
+**Continue to next step:** [Step 9 — Check the values](getting-started-step-08.md)

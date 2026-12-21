@@ -20,7 +20,7 @@ PAGES_THAT_PICK_A_BUILD = [
     "README.md",
     "docs/start.md",
     "docs/getting-started-step-02-wire-the-boards.md",
-    "docs/getting-started-step-07-fill-the-blanks.md",
+    "docs/getting-started-step-06.md",
     "docs/parts.md",
     "wiring/README.md",
     "mcu/README.md",
@@ -51,7 +51,7 @@ class EveryChoiceIsNamed(unittest.TestCase):
                 self.assertIn(name, text, "{} does not name the {} heater board".format(page, name))
 
     def test_the_step_7_page_lists_every_combination(self):
-        text = read("docs/getting-started-step-07-fill-the-blanks.md")
+        text = read("docs/getting-started-step-06.md")
         for flags in ("--build a", "--build b"):
             self.assertIn(flags, text, "step 7 does not list " + flags)
         for heater in ("own", "micro4"):
@@ -118,8 +118,8 @@ class TheTablesAgree(unittest.TestCase):
     def test_the_two_pages_number_their_steps_the_same(self):
         front = re.findall(r"^\| (\d+) \| ", read("README.md").split("## Order of operations")[1], re.M)
         start = re.findall(r"^\| (\d+) \| ", read("docs/getting-started.md").split("## The twelve steps")[1], re.M)
-        self.assertEqual(front, [str(n) for n in range(1, 13)], "the order table is not steps 1-12")
-        self.assertEqual(start, [str(n) for n in range(1, 13)], "the start page is not steps 1-12")
+        self.assertEqual(front, [str(n) for n in range(1, 12)], "the order table is not steps 1-11")
+        self.assertEqual(start, [str(n) for n in range(1, 12)], "the start page is not steps 1-11")
 
 
 class LinksResolve(unittest.TestCase):

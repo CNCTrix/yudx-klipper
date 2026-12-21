@@ -32,15 +32,14 @@ hit the bed first. Park the tool with `PARK_TOOL` and confirm
 | 1 | Build and fit the changer | upstream | [Step 1 — Build and fit the changer](getting-started-step-01-build-and-fit.md) |
 | 2 | Wire the boards (power off) | ~30 min | [Step 2 — Wire the boards](getting-started-step-02-wire-the-boards.md) |
 | 3 | Flash the boards and write down their IDs | ~20 min | [Step 3 — Flash the boards](getting-started-step-03-flash-the-boards.md) |
-| 4 | Clone or download the repo | 5 min | [Step 4 — Clone the repo](getting-started-step-04-download-the-release-zip.md) |
-| 5 | Upload the `toolchanger` folder | 5 min | [Step 5 — Upload the toolchanger folder](getting-started-step-05-upload-the-toolchanger-folder.md) |
-| 6 | Add the include line to `printer.cfg` | 2 min | [Step 6 — Add the include line](getting-started-step-06-add-the-include-line.md) |
-| 7 | Fill the blanks, or let `configure.py` fill them | 10 min | [Step 7 — Fill the blanks](getting-started-step-07-fill-the-blanks.md) |
-| 8 | Find where the docks are | 30 min | [Step 8 — Find where the docks are](getting-started-step-08-find-where-the-docks-are.md) |
-| 9 | Check the values that differ between machines | 10 min | [Step 9 — Check the values](getting-started-step-09-check-the-values.md) |
-| 10 | First tool change (cold) | 10 min | [Step 10 — First tool change](getting-started-step-10-first-tool-change.md) |
-| 11 | Heating measurement with a clamp meter | 30 min | [Step 11 — Heating measurement](getting-started-step-11-heating-measurement.md) |
-| 12 | Report what happened | 10 min | [Step 12 — Report what happened](getting-started-step-12-report-what-happened.md) |
+| 4 | Upload the `toolchanger` folder | 5 min | [Step 4 — Upload the toolchanger folder](getting-started-step-04.md) |
+| 5 | Add the include line to `printer.cfg` | 2 min | [Step 5 — Add the include line](getting-started-step-05.md) |
+| 6 | Fill the blanks, or let `configure.py` fill them | 10 min | [Step 6 — Fill the blanks](getting-started-step-06.md) |
+| 7 | Find where the docks are | 30 min | [Step 7 — Find where the docks are](getting-started-step-07.md) |
+| 8 | Check the values that differ between machines | 10 min | [Step 8 — Check the values](getting-started-step-08.md) |
+| 9 | First tool change (cold) | 10 min | [Step 9 — First tool change](getting-started-step-09.md) |
+| 10 | Heating measurement with a clamp meter | 30 min | [Step 10 — Heating measurement](getting-started-step-10.md) |
+| 11 | Report what happened | 10 min | [Step 11 — Report what happened](getting-started-step-11.md) |
 
 Steps 2 and 3 (wiring and flashing) take most of a day the first time.
 
@@ -122,6 +121,7 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
 > ⚠️ Before converting: Run `Printer Config Converter/preflight_check.py` on
 > your `printer.cfg` first. It catches missing sections, invalid G-code syntax,
 > and other common mistakes before they cause conversion failures.
+
   `configure.py --from-config`. Review `CONVERSION_REPORT.txt`; remove `# ` from
   every line only for a needed block, and do not restore stock toolhead sections.
   Plugin sections stay unchanged. Install the converted copy and keep your

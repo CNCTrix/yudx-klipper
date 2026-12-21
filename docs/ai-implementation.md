@@ -87,7 +87,7 @@ Replace the IDs with your actual board serials. Run `configure.py --help` to see
 
 ### Step 5: Install and calibrate
 
-Put the converted `toolchanger/` folder next to your `printer.cfg` in `~/printer_data/config/`, add the include line, restart Klipper, then follow [Getting started step 8 — Find where the docks are](getting-started-step-08-find-where-the-docks-are.md) onward.
+Put the converted `toolchanger/` folder next to your `printer.cfg` in `~/printer_data/config/`, add the include line, restart Klipper, then follow [Getting started step 8 — Find where the docks are](getting-started-step-07.md) onward.
 
 ---
 

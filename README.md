@@ -227,15 +227,14 @@ Before step 1, three things:
 | 1 | Build and fit the changer: print it from the upstream files, or buy the all-inclusive kit | [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer), [kit](https://a.aliexpress.com/_mOCdVkR) |
 | 2 | Wire it with the power off: fuses, one ground, USB paths | [Wiring and power](wiring/README.md) |
 | 3 | Flash the boards and write down their IDs | [Host setup](docs/host-setup.md), [MCU options](mcu/README.md), [Firmware reminder](docs/interfaces.md#firmware-reminder) |
-| 4 | Clone or download the repo | [GitHub repo](https://github.com/CNCTrix/yudx-klipper) |
-| 5 | Upload the `toolchanger` folder to the printer | [below](#install) |
-| 6 | Add the include line to your own `printer.cfg` | [below](#install) |
-| 7 | Fill the blanks, or let `configure.py` fill them | [Pick your build](docs/start.md), [your own config](docs/bring-your-own-config.md) |
-| 8 | Measure the dock row and save it | [step 8](docs/getting-started-step-08-find-where-the-docks-are.md) |
-| 9 | Check the values that differ between machines | [Per-printer verification](docs/verify.md) |
-| 10 | First tool change, cold | [First tool change](docs/first-change.md) |
-| 11 | Heating measurement with a clamp meter | [Validation runbook](docs/validation.md) |
-| 12 | Report what happened | [hardware validation form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml) |
+| 4 | Upload the `toolchanger` folder to the printer | [below](#install) |
+| 5 | Add the include line to your own `printer.cfg` | [below](#install) |
+| 6 | Fill the blanks, or let `configure.py` fill them | [Pick your build](docs/start.md), [your own config](docs/bring-your-own-config.md) |
+| 7 | Measure the dock row and save it | [step 7](docs/getting-started-step-07.md) |
+| 8 | Check the values that differ between machines | [Per-printer verification](docs/verify.md) |
+| 9 | First tool change, cold | [First tool change](docs/first-change.md) |
+| 10 | Heating measurement with a clamp meter | [Validation runbook](docs/validation.md) |
+| 11 | Report what happened | [hardware validation form](https://github.com/CNCTrix/yudx-klipper/issues/new?template=hardware-validation.yml) |
 
 Optional, after step 12: [KAMP, exclude object and filament
 sensors](integrations/README.md), and [Virtual Testing](Virtual%20Testing/README.md)

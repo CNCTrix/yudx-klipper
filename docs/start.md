@@ -151,8 +151,8 @@ With `--part-fans 2`, also pass `__PART_FAN2_PIN__`.
 ## Next steps
 
 1. Flash the boards and read their IDs: [Start here](getting-started-step-03-flash-the-boards.md).
-2. Put the built copy in `~/printer_data/config/` and add the include line: [Start here](getting-started-step-06-add-the-include-line.md).
-3. Measure the dock row and test cold: [Start here](getting-started-step-08-find-where-the-docks-are.md).
+2. Put the built copy in `~/printer_data/config/` and add the include line: [Start here](getting-started-step-05.md).
+3. Measure the dock row and test cold: [Start here](getting-started-step-07.md).
 
 To convert an existing printer, start from
 [Add Your Printer Config](bring-your-own-config.md).

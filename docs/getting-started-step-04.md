@@ -11,4 +11,4 @@ copy with the built `toolchanger/` folder.
 
 ---
 
-**Continue to next step:** [Step 6 — Add the include line](getting-started-step-06-add-the-include-line.md)
+**Continue to next step:** [Step 5 — Add the include line](getting-started-step-05.md)
