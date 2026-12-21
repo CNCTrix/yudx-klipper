@@ -112,6 +112,16 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
   [conversion branch](#choose-your-path): copy the config
   and every included `.cfg` file to `Printer Config Converter/my_printer/`, run
   `inspect_config.py`, `convert_config.py --out ~/yudx-converted`, and
+
+> 🤖 AI help at this step: Want an AI assistant to help interpret your
+> config? See [`docs/ai-implementation.md`](ai-implementation.md) for a
+> step-by-step guide, or copy the [AI prompt template](ai-prompt-template.md)
+> and paste your `printer.cfg` into it. The AI can explain what each section does
+> and what to expect after conversion.
+>
+> ⚠️ Before converting: Run `Printer Config Converter/preflight_check.py` on
+> your `printer.cfg` first. It catches missing sections, invalid G-code syntax,
+> and other common mistakes before they cause conversion failures.
   `configure.py --from-config`. Review `CONVERSION_REPORT.txt`; remove `# ` from
   every line only for a needed block, and do not restore stock toolhead sections.
   Plugin sections stay unchanged. Install the converted copy and keep your
