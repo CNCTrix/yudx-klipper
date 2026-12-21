@@ -99,12 +99,12 @@ STM32F446 and RP2040 dictionaries built from that tree.
 - 8 shape variants: 8/8 pass (checked earlier in this session, before the
   pin fix).
 - 40 scenarios x 2 tests (run + heat; covering array of heater, wiring,
-  tools, fans, board, dock, size, motion, machine), rerun after the fix:
-  74/80 pass as-is. The other 6 are the same 3 `spider_v2_2` direct cases
-  where the synthetic `Virtual Testing/printer.cfg` uses `PD5`/`PD6` and
-  the Spider E pins are `PD5`/`PD6`. Changing only those fixture pins in
-  temp copies (`dir_pin: PD5` -> `dir_pin: PF0`, `enable_pin: !PD6` ->
-  `enable_pin: !PF1`) makes all 6 pass (80/80). No package change.
+  tools, fans, board, dock, size, motion, machine), rerun after fixing the
+  synthetic fixture pins: 80/80 pass. The fixture used `PD5` for
+  `[stepper_z2] dir_pin` in `Virtual Testing/printer.cfg` and `!PD6` for
+  `[stepper_x1] enable_pin` in the AWD variant in `Virtual Testing/variants.py`;
+  both are Spider v2.2 E pins. Both fixtures now use free STM32F103 pins
+  `PF0` and `PF1`, so no temporary edits are needed.
 - Heater options are exclusive setups: one Hydra, four Micro 4 boards, or
   own-supplied boards. Each was tested on its own, never combined.
 - Hydra and Micro 4, rerun after the fix: four example printers x 2 heater
@@ -135,13 +135,13 @@ STM32F446 and RP2040 dictionaries built from that tree.
   mainline Klipper. A harmless macro test (`PRINTER_STATUS`, `SYSTEM_SENSORS`,
   `BED_FANS_THERMAL_INFO`, `BED_FANS_SET_SPEED_INFO`,
   `FLOATING_FANS_MAX_SPEED_INFO`) passes. Not all Demon macros were run.
-- No config, macro, pin table or board file was changed. Only `configure.py`
-  and its unit test changed.
+- No package config, macro, pin table or board file was changed. `configure.py`,
+  its unit test and the two synthetic test fixtures changed.
 
 ## Verification state
 
-- Latest completed CI run on `5a3f230` also passed. Latest WSL2 Klipper matrix is
-  recorded above (2026-12-21).
+- Latest completed CI run on `ca9d0a9` (run `50760009905`) passed every step.
+  Latest WSL2 Klipper scenario rerun (2026-12-21) passes 80/80 tests.
 - Local suite: 251 tests pass (including the new Tool-Lite pin precedence test;
   the 5 release verifier tests were removed with `test_release.py`). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.

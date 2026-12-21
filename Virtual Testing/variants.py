@@ -26,14 +26,15 @@ HERE = Path(__file__).resolve().parent
 BASE = HERE / "printer.cfg"
 TEST = HERE / "yudx.test"
 
-# Pins the baseline does not use, all present in the STM32F103 dictionary.
+# Pins the baseline does not use, all present in the STM32F103 dictionary,
+# and none clashes with a pin table used by the scenario tests.
 # The second motor of each axis carries no endstop or travel limits: Klipper
 # rejects those options in an x1/y1 section, they belong to the primary axis.
 AWD_SECTIONS = """
 [stepper_x1]
 step_pin: PD0
 dir_pin: !PD2
-enable_pin: !PD6
+enable_pin: !PF1
 microsteps: 16
 rotation_distance: 40
 
