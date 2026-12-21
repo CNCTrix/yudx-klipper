@@ -74,6 +74,9 @@ Steps 2 and 3 (wiring and flashing) take most of a day the first time.
 > same names in your config will be commented out by the converter — you may not
 > want them back.
 
+> **🔧 Stuck?** If you hit an error during conversion or installation, see
+> [troubleshooting](troubleshooting.md) for common issues and fixes.
+
 ## Back up first
 
 Do this while the printer is idle, before editing anything:

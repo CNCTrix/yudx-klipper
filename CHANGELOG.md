@@ -2143,3 +2143,28 @@ Added power and heater scheduling explanations for the three heater choices:
 - `mcu/README.md` — power sizing note under "Your own heater boards".
 
 Docs only; no config, macro, pin, board, heater or motion setting changed. Nothing ran on hardware.
+
+## R237 — AI implementation guide, pre-flight check script, macro compatibility docs (2026-12-20)
+
+Added `docs/ai-implementation.md` — a step-by-step guide for setting up YUDX
+with an AI assistant (Claude, Cursor, Copilot, etc.), including what info to
+gather, what commands to run, and honest caveats about what AI can and can't
+verify.
+
+Added `Printer Config Converter/preflight_check.py` — a pre-flight check script
+that inspects your `printer.cfg` before conversion and reports missing sections,
+invalid G-code syntax, and other common issues.
+
+Added macro compatibility documentation to
+`docs/bring-your-own-config.md` — explains how the converter handles macro
+clashes from popular printer macro packages (Demon Klipper Essentials,
+jschuh/klipper-macros, Ellis Print Tuning Guide).
+
+Added macro warning in `docs/getting-started.md` at the "Existing Klipper
+printer" path — warns testers about `START_PRINT`, `END_PRINT`, `PARK_TOOL`,
+`T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT`, `UNLOAD_FILAMENT` name collisions.
+
+Added README pointer to the AI implementation guide.
+
+Docs and tooling only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware.
