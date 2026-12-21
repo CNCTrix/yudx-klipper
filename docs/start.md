@@ -124,7 +124,7 @@ does not move pins, fix endstops, or add missing sections. Read
 `CONVERSION_REPORT.txt` line by line and run `check_conflicts.py` before
 installing.
 
-See [Add Your Printer Config](bring-your-own-config.md#step-3--convert-a-separate-copy-with-a-guard)
+See [Add Your Printer Config](bring-your-own-config.md#step-4--convert-a-separate-copy)
 for the full explanation, and the SKR examples in
 `Virtual Testing/examples/voron2_skr13/` (refused) and
 `Virtual Testing/examples/trident_skr14_expmot/` (converts cleanly).

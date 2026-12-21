@@ -263,6 +263,7 @@ R182 onward; every entry names its commit(s).
 | R237 | 2026-12-20 | `this entry` | Add AI implementation guide (docs/ai-implementation.md), pre-flight check script (Printer Config Converter/preflight_check.py), macro compatibility docs (docs/bring-your-own-config.md), macro warning in docs/getting-started.md, and README pointer; cut v0.1.13-test with all docs and tooling; docs and tooling only |
 | R238 | 2026-12-20 | `this entry` | Remove release zip workflow: remove maintainers/verify_release_zip.py, Virtual Testing/tests/test_release.py, and all zip references from docs. Testers clone the repo or use GitHub's "Code → Download ZIP"; no release tags with zips. Docs and tooling only |
 | R239 | 2026-12-21 | `this entry` | Remove tracked root one-off scripts, maintainers/, preflight script, release tests, tester help/limits docs, report step and issue template/workflow reporting; ten-step Start here; step references and tests fixed; no config, macro, pin, board, heater or motion setting changed |
+| R240 | 2026-12-21 | `this entry` | Rewrite `docs/bring-your-own-config.md` as six numbered steps with cross-platform Python 3 commands (PowerShell, macOS, Linux), platform notes and concise macro/intake reference; update two anchor links; docs only, no config, macro, pin, board, heater or motion setting changed |
 
 ---
 
@@ -2199,3 +2200,24 @@ artifacts, and removed the remaining tester and reporting material:
 - 250 unit tests pass (the 5 release verifier tests were removed). Docs and
   tooling only; no config, macro, pin, board, heater or motion setting changed.
   Nothing ran on hardware.
+
+## R240 — Simpler Add Your Printer Config guide (2026-12-21)
+
+Rewrote `docs/bring-your-own-config.md` into six numbered steps:
+
+- Step 1 back up, Step 2 copy config into `my_printer/`, Step 3
+  `inspect_config.py`, Step 4 `convert_config.py` plus report and
+  `check_conflicts.py`, Step 5 `configure.py --from-config`, Step 6 install.
+- Added a "Before you start" block stating the helpers are Python 3.8+ scripts
+  (not PowerShell scripts), usable on Windows PowerShell/`cmd`, macOS and Linux,
+  with `python`/`python3`, `$HOME` and `%USERPROFILE%` notes.
+- Removed repeated stage descriptions and the duplicated macro-package tables;
+  kept one concise macro reference, the intake troubleshooting notes, pin/value
+  rules and safety warnings.
+- Commands are single-line, quote paths with spaces and use concrete example IDs
+  instead of angle brackets that break in PowerShell.
+- Updated the two anchor links in `docs/start.md` and
+  `Printer Config Converter/README.md`.
+
+Docs only; no config, macro, pin, board, heater or motion setting changed.
+Nothing ran on hardware. Local unit suite: 253 tests pass.

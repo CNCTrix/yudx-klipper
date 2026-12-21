@@ -34,6 +34,11 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
 - No zip files, release archives, tester invitations, hardware report form or GitHub Issues
   workflow remain in the repository. `maintainers/` is gone. README and docs point to
   `docs/troubleshooting.md` for help.
+- `docs/bring-your-own-config.md` is a six-step guide (back up, copy into `my_printer/`,
+  `inspect_config.py`, `convert_config.py` + report/`check_conflicts.py`,
+  `configure.py --from-config`, install) with Python 3.8+ notes for Windows
+  PowerShell/`cmd`, macOS and Linux, single-line copy-paste commands, one concise macro
+  reference and the intake troubleshooting notes (R240).
 - `configure.py` writes one `[mcu]` per board and reaches "No placeholders left";
   `--printer` is a label on the build sheet only. Shape comes from
   `--kinematics`/`--xy-drive`/`--size`/`--dock-style`/`--dock-mount`, from `--from-config`,
@@ -150,6 +155,7 @@ STM32F446 and RP2040 dictionaries built from that tree.
   two missing-section hint tests; the 5 release verifier tests were removed with
   `test_release.py`). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
+  The same 253 pass after the R240 docs rewrite (all links/anchors resolve).
 - CI run `50744914014` on `0b68351` (R239 cleanup) passed every step, including the
   unit suite. Earlier green runs: `50734456588` on `737e258`, `50742762675` on `67fca1a`.
 - GitHub Issues is enabled again on `CNCTrix/yudx-klipper` (2026-12-21, user request).
@@ -216,6 +222,8 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. No code change is queued: the missing-section hints for `[pause_resume]` and
-   `[bed_mesh]` are in `inspect_config.py`; the 56-run Hydra/Micro 4 matrix,
-   28-run own-board matrix and 80-run scenario rerun are recorded above.
+3. No code change is queued: R240 rewrote `docs/bring-your-own-config.md` into six
+   numbered cross-platform steps and updated the two anchor links; the
+   missing-section hints for `[pause_resume]` and `[bed_mesh]` are in
+   `inspect_config.py`; the 56-run Hydra/Micro 4 matrix, 28-run own-board matrix
+   and 80-run scenario rerun are recorded above.

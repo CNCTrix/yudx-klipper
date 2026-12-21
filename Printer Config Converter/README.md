@@ -179,7 +179,7 @@ default, with their `[extruderN]`, dock fans, `_VARS_Tn` and `Tn` variables and
 from your config and lists dropped old-extruder values. The YUDX macro variables
 live in the built `toolchanger/` folder; old variables from disabled stock
 macros do not carry. See
-[the variable rules](../docs/bring-your-own-config.md#step-4--build-the-yudx-config-for-that-machine).
+[the variable rules](../docs/bring-your-own-config.md#what-is-kept-filled-and-left-open).
 
 Copy the converted config and the built `toolchanger/` folder to the printer's
 `~/printer_data/config/`, keep the original backup folder you chose, and follow
