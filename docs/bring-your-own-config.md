@@ -31,6 +31,25 @@ running standard Klipper.
 - Do not commit vendor configs; `Printer Config Converter/my_printer/` and
   `converted/` are Git-ignored.
 
+## What every configuration needs
+
+Every converted printer needs the following. Conditional rows apply only when
+that setup or feature is used; the six hardware combinations are listed in
+[Step 5](#step-5--build-the-yudx-config).
+
+| Item | Needed | Exact requirement |
+|---|---|---|
+| Working config | Always | A standard Klipper `printer.cfg` and every file it includes, with relative paths and subfolders kept, all in `Printer Config Converter/my_printer/`. |
+| Backup | Always, before editing | A complete copy of the original config folder, including included `.cfg` files and `variables.cfg`, in a folder outside this repository; keep it until the first successful print. |
+| Tooling | Steps 3-5 | Python 3.8 or newer (no extra packages) and this repository; run commands from the repository root. |
+| `variables.cfg` | Always keep; copy only for a custom path | Leave the printer's existing file in place. Copy it into `my_printer/` only if your config's saved-variables path is not `~/printer_data/config/variables.cfg`. |
+| Heater board IDs and pins | Always | One Hydra: one full `/dev/serial/by-id/...` path. Four Micro 4: four full `/dev/serial/by-id/...` paths. Own outputs: an `--own-boards FILE` JSON naming each board (optional `id_key`) and every tool's heater, thermistor and dock-fan pin, plus one USB path per board. |
+| Carriage board ID and pins | Always | Tool-Lite (build B): its 12-character CAN UUID, plus a USB-to-CAN adapter (U2C/UTOC-1) or the mainboard CAN port. Direct wiring (build A): no CAN device; seven mainboard changer pins (`E_STEP_PIN`, `E_DIR_PIN`, `E_ENABLE_PIN`, `E_UART_PIN`, `PART_FAN_PIN`, `HOTEND_FAN_PIN`, `PROBE_PIN`) from the donor config, `--mainboard NAME` or `--pin`. |
+| Machine shape and docks | Always | Kinematics (`corexy` or `monolith`), AB or AWD XY, travel X/Y, dock style and mount, dock row T0 X/Y and pitch, dock direction (`Y+` shipped unless set), and dock Z for fixed/frame docks. `--from-config` fills detected kinematics, dock style/mount and travel; pass missing shape flags. Set dock row values with the flags or measure them on the machine with `SET_DOCK_ROW`. |
+| Required Klipper sections | Always / only if used | `[pause_resume]` in `printer.cfg` or the converted copy (required with `07_recovery.cfg`). `[bed_mesh]` with `mesh_min`, `mesh_max` and `probe_count` only when using `BED_MESH_CALIBRATE` or saved meshes; the package does not add it. |
+| Z endstop | Always | In the printer's own `[stepper_z]`: `endstop_pin: probe:z_virtual_endstop` and a negative `position_min` at least as low as the negative `[probe] z_offset`. |
+| Installed output | Step 6 | Converted `.cfg` files from Step 4 and the built folder from Step 5 beside `printer.cfg`; `00_config.cfg` through `08_compat.cfg` and `tool_0.cfg` through `tool_7.cfg` (or fewer with `--tools N`); no live `__...__` placeholders; one live `[save_variables]` pointing at `variables.cfg`; include line matching the folder name. |
+
 ## Step 1 — Back up the original config
 
 Choose one folder **outside this repository**, for example
@@ -195,31 +214,56 @@ mainboard); you only need the heater board paths for the command below.
 Tool-Lite answers it. Copy the full `/dev/serial/by-id/...` path, never
 `/dev/ttyUSB0` or `/dev/ttyACM0`, which move between reboots.
 
-Then build the YUDX config. The example below is one Hydra heater board + Fly
-Tool-Lite on the carriage (build B); replace the two example IDs with the values
-you just found:
+Then build the YUDX config. Start every command with
+`--from-config "Printer Config Converter/inspection/machine.json" --out "$HOME/yudx-build"`
+and add exactly the flags and IDs for your row. The example below is row 4
+(one Hydra + Fly Tool-Lite): replace the two example IDs with the values you
+just found.
 
 ```bash
 python configure.py --from-config "Printer Config Converter/inspection/machine.json" --out "$HOME/yudx-build" --build b --hydra /dev/serial/by-id/usb-Klipper_stm32f446xx_1A2B-if00 --toolhead 0a1b2c3d4e5f
 ```
 
-Use the flags for your setup from
-[the six combinations](../README.md#the-six-combinations):
+These are the six combinations from
+[the README](../README.md#the-six-combinations). Each row lists every flag,
+ID and pin that configuration needs:
 
-- **One Hydra:** `--hydra ...`; direct wiring is `--build a`, Fly Tool-Lite is
-  `--build b` plus `--toolhead ...`.
-- **Four Micro 4 boards:** `--heater-board micro4` with `--toolhead-board none`
-  or `--toolhead-board tool-lite`; pass each board's USB path with
-  `--pin HOTEND_1_2_USB_ID=...` through `--pin HOTEND_7_8_USB_ID=...`.
-- **Your own heater outputs:** `--heater-board own --own-boards FILE` (see
-  [MCU options](../mcu/README.md#your-own-heater-boards)).
+| # | Heater board | Carriage | Flags | IDs and pins to supply | Hardware |
+|---|---|---|---|---|---|
+| 1 | Your own outputs | Direct wiring | `--heater-board own --own-boards FILE --toolhead-board none` | One `--pin <ID_KEY>=/dev/serial/by-id/...` per board named in `FILE` (`id_key`, default `<NAME>_USB_ID`); seven mainboard pins | Your heater boards with eight heater, thermistor and dock-fan connections; mainboard outputs for the shared extruder, toolhead/part fans and probe; size PSU and branch fuses for your outputs |
+| 2 | Your own outputs | Fly Tool-Lite CAN | `--heater-board own --own-boards FILE --toolhead-board tool-lite --toolhead <UUID>` | Same board IDs as row 1; Tool-Lite pins fill automatically | Same heater boards; Fly Tool-Lite plus CAN adapter or mainboard CAN port |
+| 3 | One Hydra | Direct wiring | `--build a --hydra /dev/serial/by-id/...` | Hydra USB path; seven mainboard pins | One Hydra (one shared 5 A fuse); no CAN |
+| 4 | One Hydra | Fly Tool-Lite CAN | `--build b --hydra /dev/serial/by-id/... --toolhead <UUID>` | Hydra USB path and Tool-Lite CAN UUID; Tool-Lite pins fill automatically | One Hydra (one shared 5 A fuse); Fly Tool-Lite plus CAN adapter or mainboard CAN port |
+| 5 | Four Micro 4 | Direct wiring | `--heater-board micro4 --toolhead-board none` | `--pin HOTEND_1_2_USB_ID=...`, `--pin HOTEND_3_4_USB_ID=...`, `--pin HOTEND_5_6_USB_ID=...`, `--pin HOTEND_7_8_USB_ID=...`; seven mainboard pins | Four Micro 4 boards, 7.5 A or 10 A fuse per board, one USB 2.0 hub; no CAN |
+| 6 | Four Micro 4 | Fly Tool-Lite CAN | `--heater-board micro4 --toolhead-board tool-lite --toolhead <UUID>` | Same four USB paths as row 5 plus Tool-Lite CAN UUID; Tool-Lite pins fill automatically | Four Micro 4 boards, 7.5 A or 10 A fuse per board, USB 2.0 hub; Fly Tool-Lite plus CAN adapter or mainboard CAN port |
 
-`--from-config` reads the machine facts from `machine.json`: kinematics, dock
-style/mount and travel, and fills all eight hotend files `tool_0.cfg` through
-`tool_7.cfg` by default, with their `[extruderN]`, dock fans, `_VARS_Tn` and `Tn`
-macro variables. It refuses a stopped inventory or an out-of-scope machine. It
-writes `BUILD_SHEET.txt` next to the configs; "Detected from your config" shows
-what came from your machine.
+On direct wiring (rows 1, 3 and 5), the seven mainboard pins are filled from
+your donor config when it states them, otherwise from `--mainboard NAME`
+(`btt_octopus`, `btt_manta_m8p_v1_1`, `btt_manta_m8p_v2_0`, `spider_v2_2`;
+`--list-mainboards` prints every table and source) or seven `--pin` flags.
+Build B fills the Fly Tool-Lite pins automatically.
+
+All six also need the machine shape and dock row: `--kinematics corexy|monolith`,
+`--xy-drive ab|awd`, `--size XxY` or `--travel-x`/`--travel-y`, `--dock-style gantry|fixed`,
+`--dock-mount flying_gantry|fixed_gantry|frame_front_top`, `--dock-x`, `--dock-y`,
+`--pitch` (and `--pitch-y` if the row runs in Y), `--dock-z` for fixed or frame-mounted docks, and
+`--dock-direction X+|X-|Y+|Y-` (shipped `Y+`). `--from-config` fills kinematics,
+dock style/mount and travel when it detected them; add any flag it did not find.
+Dock row defaults are not measured values: set them with the flags or measure
+them on the machine with `SET_DOCK_ROW` in Step 6 before a tool change.
+`--tools N` (1-8) builds fewer tools.
+`--part-fans 2` uses two mainboard part-cooling outputs and needs
+`--pin PART_FAN2_PIN=...` (direct wiring only; the Tool-Lite has only two fan
+outputs total, so its blowers share one). Use the same `--folder NAME` here and
+with `inspect_config.py`/`convert_config.py` when not installing as
+`toolchanger/`.
+
+`--from-config` reads the machine facts from `machine.json` (or a generator
+bundle's `manifest.json`): kinematics, dock style/mount and travel. It fills all
+eight hotend files `tool_0.cfg` through `tool_7.cfg` by default, with their
+`[extruderN]`, dock fans, `_VARS_Tn` and `Tn` macro variables. It refuses a
+stopped inventory or an out-of-scope machine. It writes `BUILD_SHEET.txt` next
+to the configs; "Detected from your config" shows what came from your machine.
 
 ### What is kept, filled and left open
 
@@ -278,17 +322,25 @@ sheet warns if the row does not fit. Use fewer tools or a shorter pitch.
 ## Step 6 — Install the converted copy and keep the backup
 
 1. Keep the backup folder from Step 1 until the first successful print.
-2. Copy the converted config files into `~/printer_data/config/` on the printer,
-   next to `printer.cfg`, and copy the built `toolchanger/` folder from
-   `$HOME/yudx-build` into `~/printer_data/config/` too. Keep the folder named
-   `toolchanger` unless you built with `--folder NAME`; the include line must
-   match it.
-3. Check that only one `[save_variables]` is live and its `filename` points to
+2. Copy the converted `.cfg` files from Step 4 into `~/printer_data/config/` on
+   the printer, keeping their relative paths, next to `printer.cfg`. Copy the
+   built folder from `$HOME/yudx-build` as `~/printer_data/config/toolchanger/`
+   (or the `--folder NAME` you chose). It must contain `00_config.cfg` through
+   `08_compat.cfg` and `tool_0.cfg` through `tool_7.cfg` — or only `tool_0.cfg`
+   through `tool_{N-1}.cfg` with `--tools N`. `BUILD_SHEET.txt` and
+   `printer_snippet.txt` are reference files, not includes. The include line in
+   the file holding `[printer]` must match the folder name, and `configure.py`
+   must have exited 0 with no live `__...__` placeholder left.
+3. Check that exactly one `[save_variables]` is live and its `filename` points to
    your `variables.cfg`, or to the path your config uses. Preserve your existing
    `variables.cfg`; it holds dock positions, offsets, Z trims, pressure advance
-   and the current tool.
-4. Restart Klipper and confirm `Config Check [OK]`. Fix every
-   `Toolchanger: Error:` line before moving anything.
+   and the current tool. Copy it into `my_printer/` only if its path differs from
+   `~/printer_data/config/variables.cfg`.
+4. Make sure `[pause_resume]` is live in `printer.cfg` or the converted copy
+   (required by `07_recovery.cfg`). Add `[bed_mesh]` with `mesh_min`, `mesh_max`
+   and `probe_count` only if you use `BED_MESH_CALIBRATE` or saved meshes; the
+   package does not add it. Restart Klipper and confirm `Config Check [OK]`. Fix
+   every `Toolchanger: Error:` line before moving anything.
 5. Set `endstop_pin: probe:z_virtual_endstop` and a negative `position_min` at
    least as low as the negative `[probe] z_offset` in the printer's own
    `[stepper_z]`. **Never home Z, run QGL/Z tilt or mesh with a hotend mounted:**

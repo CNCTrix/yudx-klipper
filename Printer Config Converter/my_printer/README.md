@@ -14,13 +14,15 @@ successful print. Do not store the backup in this folder.
 
 ## What to put here
 
-Copy ALL of the following from your printer's Klipper configuration:
+Copy the files your configuration uses from this table:
 
 | File/Folder | Where to find it | Required? |
 |-------------|-----------------|-----------|
-| `printer.cfg` | Mainsail/Fluidd → Machine → Configuration files | **Required** |
-| Any `.cfg` files included by `printer.cfg` | Same page, look for `[include ...]` lines | **Required** |
+| `printer.cfg` | Mainsail/Fluidd → Machine → Configuration files | **Always** |
+| Any `.cfg` files included by `printer.cfg` | Same page, look for `[include ...]` lines | **Always** |
 | Any subfolders referenced by includes | Same page | If present |
+| `variables.cfg` | `~/printer_data/config/` on the printer | Keep the printer's file always; copy it here only if your config uses a saved-variables path other than `~/printer_data/config/variables.cfg` |
+| `manifest.json` | Generator bundle root | Only for a generator bundle; `configure.py --from-config` can read it instead of `machine.json` |
 
 Do **NOT** include G-code files, slicer profiles, webcam settings or timelapse
 settings. Moonraker configs are not part of the Klipper config conversion.

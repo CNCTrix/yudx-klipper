@@ -264,6 +264,7 @@ R182 onward; every entry names its commit(s).
 | R238 | 2026-12-20 | `this entry` | Remove release zip workflow: remove maintainers/verify_release_zip.py, Virtual Testing/tests/test_release.py, and all zip references from docs. Testers clone the repo or use GitHub's "Code → Download ZIP"; no release tags with zips. Docs and tooling only |
 | R239 | 2026-12-21 | `this entry` | Remove tracked root one-off scripts, maintainers/, preflight script, release tests, tester help/limits docs, report step and issue template/workflow reporting; ten-step Start here; step references and tests fixed; no config, macro, pin, board, heater or motion setting changed |
 | R240 | 2026-12-21 | `this entry` | Rewrite `docs/bring-your-own-config.md` as six numbered steps with cross-platform Python 3 commands (PowerShell, macOS, Linux), platform notes and concise macro/intake reference; update two anchor links; docs only, no config, macro, pin, board, heater or motion setting changed |
+| R241 | 2026-12-21 | `this entry` | List exact requirements for every configuration in `docs/bring-your-own-config.md` (checklist, six-combination flags/IDs/pins/hardware table, exact install contents) and add `variables.cfg`/`manifest.json` rows to `my_printer/README.md`; docs only |
 
 ---
 
@@ -2221,3 +2222,30 @@ Rewrote `docs/bring-your-own-config.md` into six numbered steps:
 
 Docs only; no config, macro, pin, board, heater or motion setting changed.
 Nothing ran on hardware. Local unit suite: 253 tests pass.
+
+## R241 — Exact requirements for every configuration (2026-12-21)
+
+`docs/bring-your-own-config.md` and `Printer Config Converter/my_printer/README.md`
+now list exactly what each converted printer configuration needs:
+
+- New `What every configuration needs` checklist: working config and included
+  files, backup outside the repo, Python 3.8+, `variables.cfg` (copy only for a
+  custom saved path), heater board IDs/pins, carriage board ID/pins, machine
+  shape and dock row, `[pause_resume]`/conditional `[bed_mesh]`, Z endstop with
+  negative `position_min`, and the installed output files.
+- Step 5 now lists all six heater/carriage combinations: exact flags, IDs and
+  pins to supply, and hardware for each (own-board JSON keys, four Micro 4 USB
+  paths, seven direct-wiring mainboard pins, Tool-Lite UUID/CAN adapter), plus
+  the shared shape, dock, `--tools`, `--part-fans` and `--folder` requirements.
+- Step 6 lists the exact installed files (`00_config.cfg` through `08_compat.cfg`,
+  `tool_0.cfg` through `tool_7.cfg` or `--tools N`), placeholder check, one live
+  `[save_variables]` pointing at the preserved `variables.cfg`, `[pause_resume]`,
+  conditional `[bed_mesh]`, and the Z endstop changes.
+- `my_printer/README.md` marks `printer.cfg` and included `.cfg` files as Always
+  and adds `variables.cfg` (conditional copy) and generator-bundle `manifest.json`
+  rows.
+
+Checked combinations 1, 2, 5 and 6 with `configure.py --from-config` on the
+example new-build config; each exited 0 with no placeholders. Docs only; no
+config, macro, pin, board, heater or motion setting changed. Nothing ran on
+hardware. Local unit suite: 253 tests pass.
