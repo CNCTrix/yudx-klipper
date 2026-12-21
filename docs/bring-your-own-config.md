@@ -111,8 +111,8 @@ inventory can be shared safely.
 Under **What this config does not say, and how to supply it**, the inventory
 also lists every fact it could not read — the dock style when there is no
 `[quad_gantry_level]` or `[z_tilt]`, a missing `position_max`, an absent probe, a
-board ID that is not set, pins that name a board defined in another file — and
-what to do about each one.
+missing `[pause_resume]` or `[bed_mesh]` section, a board ID that is not set,
+pins that name a board defined in another file — and what to do about each one.
 
 ## If the folder carries a bundle `manifest.json`
 

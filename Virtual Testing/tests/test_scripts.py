@@ -1264,6 +1264,21 @@ step_pin: toolhead:gpio9
         data = self.analyse(self.AB)
         self.assertEqual(data["mcus"], ["mcu", "toolhead"])
 
+    def test_missing_core_sections_are_reported_as_hints(self):
+        data = self.analyse(self.AB)
+        self.assertEqual(data["missing_sections"], ["pause_resume", "bed_mesh"])
+        report = inspect_config.write_report(data)
+        self.assertIn("missing [pause_resume]", report)
+        self.assertIn("Existing command PAUSE not found", report)
+        self.assertIn("missing [bed_mesh]", report)
+
+    def test_present_core_sections_are_not_reported_as_hints(self):
+        data = self.analyse(self.AB + "\n[pause_resume]\n\n[bed_mesh]\nmesh_min: 10,10\n")
+        self.assertEqual(data["missing_sections"], [])
+        report = inspect_config.write_report(data)
+        self.assertNotIn("missing [pause_resume]", report)
+        self.assertNotIn("missing [bed_mesh]", report)
+
     def test_an_included_file_is_read_too(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)

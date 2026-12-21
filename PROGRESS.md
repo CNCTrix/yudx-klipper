@@ -57,6 +57,10 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
   sexball (`docs/offset-calibration.md`): negative `z_offset`, T0 paper method,
   `position_min: -5`, no hotend while probing. `START_PRINT` refuses while a tool is
   mounted.
+- `inspect_config.py` records `missing_sections` and reports missing-section hints
+  for donors lacking `[pause_resume]` or `[bed_mesh]`; each hint says to add the
+  section to `printer.cfg` and why (`07_recovery.cfg` renames `PAUSE`/`RESUME`;
+  bed mesh needs bounds).
 - `.github/workflows/virtual-test.yml` is the CI gate; `klipper-drift.yml` runs the same
   gate against Klipper master weekly and opens no issues.
 
@@ -142,8 +146,9 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 - Latest completed CI run on `5e9896a` (run `50761058901`) passed every step.
   Latest WSL2 Klipper scenario rerun (2026-12-21) passes 80/80 tests.
-- Local suite: 251 tests pass (including the new Tool-Lite pin precedence test;
-  the 5 release verifier tests were removed with `test_release.py`). Command:
+- Local suite: 253 tests pass (including the Tool-Lite pin precedence test and
+  two missing-section hint tests; the 5 release verifier tests were removed with
+  `test_release.py`). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
 - CI run `50744914014` on `0b68351` (R239 cleanup) passed every step, including the
   unit suite. Earlier green runs: `50734456588` on `737e258`, `50742762675` on `67fca1a`.
@@ -176,7 +181,8 @@ STM32F446 and RP2040 dictionaries built from that tree.
   rerun above. A donor without `[pause_resume]` still fails Klipper on
   `07_recovery.cfg` (`rename_existing: BASE_PAUSE`: "Existing command PAUSE not found");
   the stock Voron snapshots also lack `[virtual_sdcard]`, `[exclude_object]` and
-  `[bed_mesh]`, and conversion does not add them.
+  `[bed_mesh]`, and conversion does not add them. `inspect_config.py` now reports
+  missing-section hints for `[pause_resume]` and `[bed_mesh]` only.
 - `CHANGELOG.md` holds R140 onward (R1-R139 in `CHANGELOG-archive.md`); old entries keep
   old names.
 - This PC has Python 3.15 and WSL2 Ubuntu 24.04 (`~/klipper`, `~/klippy-env`), so Test 1
@@ -210,6 +216,6 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. Decide whether to add a core-section hint for donors lacking
-   `[pause_resume]`/`[bed_mesh]`. The 56-run Hydra/Micro 4 matrix,
+3. No code change is queued: the missing-section hints for `[pause_resume]` and
+   `[bed_mesh]` are in `inspect_config.py`; the 56-run Hydra/Micro 4 matrix,
    28-run own-board matrix and 80-run scenario rerun are recorded above.

@@ -36,6 +36,8 @@ MOTION = cc.MOTION
 GENERIC_XY = re.compile(r"^stepper\s+([ab])(\d+)$")
 INCLUDE = re.compile(r"^\s*\[include\s+([^\]]+)\]", re.IGNORECASE)
 PLACEHOLDER_WORDS = ("REPLACE", "YOUR_", "CHANGEME", "TODO", "__")
+# Donor sections the package needs but does not add for you.
+REQUIRED_SECTIONS = ("pause_resume", "bed_mesh")
 
 OUT = HERE / "inspection"
 # The folder the finished copy is installed in. `--folder NAME` names it, so a
@@ -368,6 +370,7 @@ def bundle_facts(base):
 def analyse(source):
     data = read_sections(source)
     sections = data["sections"]
+    missing_sections = [name for name in REQUIRED_SECTIONS if name not in sections]
     printer = sections.get("printer", "")
     # CoreXY is the only motion adapted here, with two XY motors (AB) or four
     # (AWD). A missing line is reported as missing rather than assumed to be
@@ -516,6 +519,7 @@ def analyse(source):
         "duplicates": data["duplicates"],
         "includes": data["includes"],
         "missing_includes": data["missing_includes"],
+        "missing_sections": missing_sections,
         "ids": ids,
         "out_of_scope": out_of_scope,
         "verdict": verdict,
@@ -739,6 +743,18 @@ def missing_hints(data):
                          "power that board alone and run "
                          "'python ~/klipper/scripts/canbus_query.py can0', or read "
                          "'ls /dev/serial/by-id/' for a USB board"))
+    missing = data.get("missing_sections") or []
+    if "pause_resume" in missing:
+        gaps.append(("missing [pause_resume]",
+                     "add [pause_resume] to printer.cfg (or its converted copy): "
+                     "07_recovery.cfg renames PAUSE and RESUME, so Klipper stops "
+                     "with 'Existing command PAUSE not found' without it"))
+    if "bed_mesh" in missing:
+        gaps.append(("missing [bed_mesh]",
+                     "the package does not add it: add [bed_mesh] to printer.cfg "
+                     "(or its converted copy) with mesh_min, mesh_max and "
+                     "probe_count for this bed to use BED_MESH_CALIBRATE and saved "
+                     "meshes"))
     named = data.get("toolhead_pins") or {}
     if named:
         gaps.append(("carriage wiring", "these pins name a board this config does "
