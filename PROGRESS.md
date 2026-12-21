@@ -144,7 +144,7 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- Latest completed CI run on `5e9896a` (run `50761058901`) passed every step.
+- Latest completed CI run on `a7b5d1a` (run `50764571233`) passed every step.
   Latest WSL2 Klipper scenario rerun (2026-12-21) passes 80/80 tests.
 - Local suite: 253 tests pass (including the Tool-Lite pin precedence test and
   two missing-section hint tests; the 5 release verifier tests were removed with
