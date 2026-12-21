@@ -81,8 +81,53 @@ repository or local checkout.
   `/tmp/opencode`; no `.zip` file found in `G:\Projects\yudx-klipper`.
 - Docs and tooling only; no config, macro, pin, board, heater or motion setting changed.
 
+## Latest Klipper test session (2026-12-21)
+
+Tested in WSL2 Ubuntu 24.04 against Klipper/Klippy master `9ef7a5b01`
+(`probe_accuracy: Move PROBE_ACCURACY to new module`), with STM32F103,
+STM32F446 and RP2040 dictionaries built from that tree.
+
+- Baseline `yudx.test` + `heat.test`: 2/2 pass.
+- 8 shape variants: 8/8 pass.
+- 40 scenarios x 2 tests (run + heat; covering array of heater, wiring,
+  tools, fans, board, dock, size, motion, machine): 74/80 pass as-is. The
+  other 6 are the 3 `spider_v2_2` direct cases where the synthetic
+  `Virtual Testing/printer.cfg` uses `PD5`/`PD6` and the Spider E pins are
+  `PD5`/`PD6`. Changing only those fixture pins in temp copies (`dir_pin`
+  `PD5`->`PF0`, `enable_pin !PD6`->`!PF1`) makes all 6 pass. No package
+  change.
+- Four example printers x 2 heater boards (Hydra, Micro 4) x 2 carriage
+  choices (Tool-Lite, none), plus Tool-Lite explicit-pin workarounds and
+  the Demon macro pack: 28 configs, 56 Klippy runs (chain + heat).
+  - 40 runs pass: all 10 direct-wiring configs (20 runs), SV08 raw Tool-Lite
+    with both heater boards (4 runs), and all 8 configs with explicit
+    Tool-Lite pins from the board table (16 runs).
+  - 16 runs fail: the 8 raw Tool-Lite configs for Octopus, Trident, Spider
+    and the Demon variant (2 heater boards each), both chain and heat.
+    `configure.py --from-config` applies donor mainboard pins under
+    `toolhead:` (for example `toolhead:PA8`, `toolhead:PE5`, `toolhead:PA3`)
+    instead of the Tool-Lite `gpio` pins. Klipper stops with
+    `Pin 'PA8' is not a valid pin name on mcu 'toolhead'`.
+- Four examples were prepared as temp copies with the stock template choices
+  filled in (300 mm build options, `Generic 3950` bed thermistor, Spider 2.2
+  `sensor_pin: PB0`, `!PA0` Z1 enable, Trident Z `rotation_distance: 8`, and
+  `[virtual_sdcard]`/`[pause_resume]`/`[exclude_object]`/`[bed_mesh]`).
+  SV08 used the stock snapshot with vendor-only sections stripped as by
+  `prepare_chain_test.py`; its direct-wiring copy used free mainboard pins.
+- Demon Klipper Essentials (all 14 `.cfg` files) was loaded on
+  `voron2_octopus` with `[include demon_*.cfg]` and the donor `[safe_z_home]`
+  disabled because Demon defines `[homing_override]`. Converter disabled
+  clashing `LOAD_FILAMENT`, `UNLOAD_FILAMENT`, `CLEAN_NOZZLE`, `PRINT_START`
+  and `START_PRINT`; 18 `gcode_shell_command` sections are dropped on
+  mainline Klipper. A harmless macro test (`PRINTER_STATUS`, `SYSTEM_SENSORS`,
+  `BED_FANS_THERMAL_INFO`, `BED_FANS_SET_SPEED_INFO`,
+  `FLOATING_FANS_MAX_SPEED_INFO`) passes. Not all Demon macros were run.
+- No config, macro, pin table or source file was changed.
+
 ## Verification state
 
+- Latest completed CI run on `5a3f230` also passed. Latest WSL2 Klipper matrix is
+  recorded above (2026-12-21).
 - Local suite: 250 tests pass (the 5 release verifier tests were removed with
   `test_release.py`). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
@@ -111,6 +156,12 @@ repository or local checkout.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a
   conversion that would remove a motion section, and disables third-party macro packs such
   as Demon rather than merging them (R75).
+- Verified 2026-12-21: raw Tool-Lite builds from single-mainboard donors apply donor
+  mainboard pins with `toolhead:` (PA8/PE5/PA3) instead of Tool-Lite gpio pins; explicit
+  `--pin` overrides pass. A donor without `[pause_resume]` fails Klipper on
+  `07_recovery.cfg` (`rename_existing: BASE_PAUSE`: "Existing command PAUSE not found");
+  the stock Voron snapshots also lack `[virtual_sdcard]`, `[exclude_object]` and
+  `[bed_mesh]`, and conversion does not add them.
 - `CHANGELOG.md` holds R140 onward (R1-R139 in `CHANGELOG-archive.md`); old entries keep
   old names.
 - This PC has Python 3.15 and WSL2 Ubuntu 24.04 (`~/klipper`, `~/klippy-env`), so Test 1
@@ -144,3 +195,7 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
+3. Decide whether to fix `configure.py --from-config` Tool-Lite pin precedence
+   (suggested donor pins override the Tool-Lite table) and add a core-section
+   hint for donors lacking `[pause_resume]`/`[bed_mesh]`; rerun the 56-run
+   example matrix and 80-run scenario matrix after any code change.
