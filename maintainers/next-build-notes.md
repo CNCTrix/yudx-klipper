@@ -5,7 +5,7 @@ a physical printer.
 
 ## Current build
 
-No release tags or zips. Clone the repository:
+No release tags. Clone the repository:
 
 ```bash
 git clone https://github.com/CNCTrix/yudx-klipper.git

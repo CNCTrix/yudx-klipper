@@ -9,8 +9,7 @@ For a new build, edit your own `printer.cfg` and add this line at the bottom:
 For an existing printer, the converter already added this line to the converted
 copy's file that holds `[printer]`; do not add it to the original running file.
 Keep exactly one `[save_variables]`: for a converted copy, check that the
-package block points at your `variables.cfg`. `printer_snippet.cfg` in the zip
-shows the include and the `[stepper_z]` probe lines (`endstop_pin` and a negative
+package block points at your `variables.cfg`. `printer_snippet.cfg` shows the include and the `[stepper_z]` probe lines (`endstop_pin` and a negative
 `position_min`).
 
 ---

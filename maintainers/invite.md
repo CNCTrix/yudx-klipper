@@ -66,7 +66,7 @@ helps.
   the boards flashed, tell them the page starts them at milestone 4.
 - The real blockers for a non-terminal user are the board ID lookup, the flashing
   and the wiring. Budget help for those three; the rest genuinely is clicks.
-- Don't send them a second download partway through; the tag is pinned for the
+- Don't send them a second file partway through; the tag is pinned for the
   window.
 - Ask which wiring option they are on and keep a tally; aim for one of each of the
   three before treating the wiring as covered.
