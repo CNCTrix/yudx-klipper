@@ -507,5 +507,103 @@ class TheConversionBranchIsClear(unittest.TestCase):
                           read(step), step + " does not say where the folder comes from")
 
 
+STEP_PAGES = [
+    "docs/getting-started-step-01-build-and-fit.md",
+    "docs/getting-started-step-02-wire-the-boards.md",
+    "docs/getting-started-step-03-flash-the-boards.md",
+    "docs/getting-started-step-04.md",
+    "docs/getting-started-step-05.md",
+    "docs/getting-started-step-06.md",
+    "docs/getting-started-step-07.md",
+    "docs/getting-started-step-08.md",
+    "docs/getting-started-step-09.md",
+    "docs/getting-started-step-10.md",
+]
+
+FENCED_BLOCK = re.compile(
+    r"^[ \t]*```([A-Za-z0-9_-]*)[ \t]*\r?\n(.*?)^[ \t]*```[ \t]*$",
+    re.MULTILINE | re.DOTALL,
+)
+
+
+def shell_commands(block):
+    """Split a fenced block into logical commands; backslash joins lines."""
+    commands = []
+    current = ""
+    for raw in block.splitlines():
+        line = raw.strip()
+        if not line or (line.startswith("#") and not current):
+            continue
+        current = (current + " " + line).strip() if current else line
+        if current.endswith("\\"):
+            current = current[:-1].rstrip()
+        else:
+            commands.append(current)
+            current = ""
+    if current:
+        commands.append(current)
+    return commands
+
+
+class TheSetupStepsSayWhereCommandsRun(unittest.TestCase):
+    def test_the_start_page_has_a_where_commands_run_legend(self):
+        text = read("docs/getting-started.md")
+        self.assertIn("## Where commands run", text)
+        legend = text.split("## Where commands run", 1)[1].split("\n## ", 1)[0]
+        for phrase in ("PC terminal", "repository folder", "configure.py",
+                       "Printer host", "SSH", "~/klippy-env/bin/python",
+                       "Mainsail/Fluidd console", "one at a time",
+                       "Configuration files", "text files", "not commands to run",
+                       "one command"):
+            self.assertIn(phrase, legend,
+                          "the start-page legend lost " + phrase)
+
+    def test_every_step_page_names_the_kind_of_action(self):
+        for page in STEP_PAGES:
+            text = read(page)
+            self.assertIn("Python", text, page + " does not mention Python")
+            self.assertIn("Klipper", text, page + " does not mention Klipper")
+            self.assertTrue(
+                "Scripts in this step:" in text or "Where these commands run" in text,
+                page + " does not open by naming what runs and where")
+        for page in (STEP_PAGES[0], STEP_PAGES[1], STEP_PAGES[4]):
+            self.assertIn("**Scripts in this step:** none", read(page),
+                          page + " should say there is no script to run")
+        for page in STEP_PAGES[6:]:
+            text = read(page)
+            for phrase in ("Mainsail/Fluidd", "console", "one at a time", "not Python"):
+                self.assertIn(phrase, text, page + " lost the console explanation: " + phrase)
+
+    def test_steps_name_pc_host_and_console_roles(self):
+        step3 = read("docs/getting-started-step-03-flash-the-boards.md")
+        for phrase in ("printer host", "SSH", "one box at a time", "not Klipper G-code"):
+            self.assertIn(phrase, step3, "step 3 lost " + phrase)
+        step4 = read("docs/getting-started-step-04.md")
+        for phrase in ("on your PC", "repository folder",
+                       "not Klipper console commands", "One box is one command"):
+            self.assertIn(phrase, step4, "step 4 lost " + phrase)
+        step6 = read("docs/getting-started-step-06.md")
+        for phrase in ("run on your PC", "repository folder",
+                       "Klipper configuration files", "Configuration files", "one command"):
+            self.assertIn(phrase, step6, "step 6 lost " + phrase)
+
+    def test_every_command_box_holds_one_command(self):
+        for page in ["docs/getting-started.md"] + STEP_PAGES:
+            text = read(page).replace("\r\n", "\n")
+            for lang, block in FENCED_BLOCK.findall(text):
+                if lang not in ("", "bash", "sh", "console"):
+                    continue
+                commands = shell_commands(block)
+                self.assertLessEqual(
+                    len(commands), 1,
+                    "{} has a box with {} commands; split it or explain the sequence:\n{}"
+                    .format(page, len(commands), block.strip()))
+
+    def test_step_10_turns_heaters_off_with_cool_all(self):
+        page = read("docs/getting-started-step-10.md")
+        self.assertIn("COOL_ALL", page)
+        self.assertIn("STOP_STANDBY", page)
+
+
 if __name__ == "__main__":
     unittest.main()

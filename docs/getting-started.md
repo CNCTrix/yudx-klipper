@@ -50,6 +50,35 @@ open a file, the terminal is in the wrong folder.
 - Your printer already working under Klipper
 - Any macro package files you want to keep (for example, from
   `Printer Config Converter/my_printer/` or from your previous printer config)
+
+## Where commands run
+
+Each step page starts by naming the kind of command or edit it uses:
+
+- **PC terminal, in the repository folder:** Python 3 helper scripts
+  (`configure.py`, `inspect_config.py`, `convert_config.py`,
+  `check_conflicts.py`) run on your computer (Windows PowerShell/`cmd`, macOS
+  or Linux) from the folder containing `configure.py`. Nothing is installed.
+- **Printer host (Linux, usually over SSH):** the Linux shell commands (`ls`,
+  `cp`, `make`, `sudo systemctl ...`) and the host's own Python tools
+  (`~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py` and
+  `~/klippy-env/bin/python ~/katapult/scripts/flashtool.py`) run in a terminal
+  on the Linux computer that runs Klipper, not in PowerShell on your PC.
+  `scp` copies files between that host and a PC terminal opened in the
+  repository folder.
+- **Mainsail/Fluidd console:** Klipper G-code commands and macros (`G28`,
+  `TOOLCHANGER_STATUS`, `SET_DOCK_ROW`, `TEST_DOCK`, `CHANGE_TOOL`,
+  `SET_HEATER_TEMPERATURE`, `SCHEDULE_HEAT`, ...) are sent one at a time from
+  the web interface's Console; wait for the command or motion to finish before
+  sending the next one.
+- **Configuration files:** `printer.cfg` and `toolchanger/*.cfg` are text files
+  edited in Mainsail/Fluidd's **Configuration files** editor (or in a local
+  copy uploaded afterwards), not commands to run.
+
+Each command box below holds one command. Wait for the terminal prompt or the
+console reply before running the next box. A box whose line ends with `\` is one
+command continued on the next line: copy all its lines together.
+
 ## The ten steps
 
 | Step | What you do | Time | Page |
@@ -116,10 +145,25 @@ for example `~/Desktop/yudx-printer-backup` on the printer host (on Windows,
 `Printer Config Converter/my_printer/` or in the repo. Keep it until your first
 successful print.
 
+On the printer host, make the backup folder with this Linux shell command:
+
 ```bash
 mkdir -p ~/Desktop/yudx-printer-backup
+```
+
+Still on the printer host, archive the config, variables and firmware outputs
+with this one command (the `\` continues it on the next line; copy both lines):
+
+```bash
 tar -czf ~/Desktop/yudx-printer-backup/printer-backup-$(date +%Y%m%d-%H%M).tar.gz \
     ~/printer_data ~/klipper/.config ~/klipper/out
+```
+
+Then pull the archive to your PC with this `scp` command, run from your PC's
+terminal in the repository folder (replace `<user>` and `<host>` and remove the
+`< >`):
+
+```bash
 scp <user>@<host>:~/Desktop/yudx-printer-backup/printer-backup-*.tar.gz .
 ```
 

@@ -267,6 +267,7 @@ R182 onward; every entry names its commit(s).
 | R241 | 2026-12-21 | `this entry` | List exact requirements for every configuration in `docs/bring-your-own-config.md` (checklist, six-combination flags/IDs/pins/hardware table, exact install contents) and add `variables.cfg`/`manifest.json` rows to `my_printer/README.md`; docs only |
 | R242 | 2026-12-21 | `this entry` | Remove the README "Have a printer already?" shortcut; move the existing-printer path into Step 4 and clarify Steps 4-6 for new builds and conversions; explain ZIP/clone and running from the repository folder; add docs guards; docs and tests only |
 | R243 | 2026-12-21 | `this entry` | Add a clickable ZIP download and clone step to the top of README and Start here, link Steps 4 and 6 and the converter guides to it, and explain what the repository folder is; add a docs guard; docs and tests only |
+| R244 | 2026-12-21 | `this entry` | Explain every command in Steps 1-10 (Python vs Klipper, PC vs printer host vs Mainsail/Fluidd console), add a "Where commands run" legend and one-command boxes, fix Step 10 shutdown to COOL_ALL, and add docs guards; docs and tests only |
 
 ---
 
@@ -2293,3 +2294,31 @@ it under "Before you start"; neither had a clickable download link.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware. Local unit suite: 256 tests pass.
+
+## R244 — Explain where each setup command runs (2026-12-21)
+
+The ten setup steps used command boxes without saying which machine runs them
+or whether a line is Python, a host shell command or Klipper G-code.
+
+- Added a "Where commands run" legend to `docs/getting-started.md` for PC
+  repository-folder Python, printer-host Linux/SSH and host Python tools,
+  Mainsail/Fluidd Klipper console commands, and configuration-file edits.
+- Steps 1-10 now open by naming the action kind: no scripts in Steps 1, 2 and
+  5; printer-host commands in Step 3; PC Python helpers in Steps 4 and 6;
+  Mainsail/Fluidd console commands in Steps 7-10. Step 6's existing-printer
+  path now states that `configure.py` runs on the PC.
+- Split command boxes into one-command boxes and labelled the location, with
+  explicit notes that a trailing `\` is one continuation line. Split the
+  "Back up first" block on Start here and README into host `mkdir`, host
+  `tar` and PC `scp` boxes.
+- Fixed Step 10's shutdown command: `COOL_ALL` cancels queued heating and
+  turns all tool heaters off; `STOP_STANDBY` only cancels the queue and
+  leaves started heaters running. Corrected variable names in Step 10,
+  dock-row output wording in Step 7, dry-run travel wording in Step 9 and
+  Step 3/6 file-copy wording.
+- Linked the repository-folder section from Steps 4 and 6 again and added docs
+  guards for the legend, step intros, location roles, one-command boxes and
+  `COOL_ALL`.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware. Local unit suite: 261 tests pass (39 docs).

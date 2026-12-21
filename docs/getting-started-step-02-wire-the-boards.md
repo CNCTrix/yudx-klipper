@@ -1,5 +1,8 @@
 # Step 2 — Wire the boards (power off)
 
+**Scripts in this step:** none. Keep the power off; there is no Python script
+to run on your PC and no Klipper command to type yet.
+
 See [Wiring and power](../wiring/README.md) for the full schemes, fusing, grounding and
 the CAN link.
 

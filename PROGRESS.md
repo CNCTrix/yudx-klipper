@@ -38,6 +38,13 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
   and opening a terminal in the repository folder (no installation). R243 added a
   clickable "Get the repository folder" section with a direct ZIP link and clone command
   to the top of README and Start here, and linked Steps 4/6 and the converter guides there.
+- Steps 1-10 now open by naming the kind of action and where it runs: Steps 1/2/5
+  have no scripts, Step 3 is printer-host Linux/SSH, Steps 4/6 are PC Python
+  helpers, Steps 7-10 are Mainsail/Fluidd Klipper console commands. Start here has
+  a "Where commands run" legend; every command box holds one command, and the
+  backup block on Start here and README is split into host `mkdir`, host `tar`
+  and PC `scp` boxes. Step 10 shuts heaters off with `COOL_ALL`; `STOP_STANDBY`
+  only cancels the queue (R244).
 - No zip files, release archives, tester invitations, hardware report form or GitHub Issues
   workflow remain in the repository. `maintainers/` is gone. README and docs point to
   `docs/troubleshooting.md` for help.
@@ -167,13 +174,15 @@ STM32F446 and RP2040 dictionaries built from that tree.
   every step; run `50901886606` on `c072c73` (R240 docs rewrite) and run
   `50764571233` on `a7b5d1a` passed every step. Latest WSL2 Klipper scenario
   rerun (2026-12-21) passes 80/80 tests.
-- Local suite: 256 tests pass after R243 (including the Tool-Lite pin precedence
+- Local suite: 261 tests pass after R244 (39 docs tests, including guards for
+  the "Where commands run" legend, each step's action kind/location, PC/host/
+  console roles, one-command boxes and `COOL_ALL`; the Tool-Lite pin precedence
   test, two missing-section hint tests, guards for the README front page, Step 4
-  branch and repository-folder explanation, and the new download/folder guard;
-  the 5 release verifier tests were removed with `test_release.py`). Command:
+  branch and repository-folder explanation remain; the 5 release verifier tests
+  were removed with `test_release.py`). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
-  The 34 docs tests pass (all links/anchors resolve); R241 combinations 1, 2, 5
-  and 6 built with `configure.py --from-config` exited 0 with no placeholders.
+  All links/anchors resolve; R241 combinations 1, 2, 5 and 6 built with
+  `configure.py --from-config` exited 0 with no placeholders.
 - CI run `50744914014` on `0b68351` (R239 cleanup) passed every step, including the
   unit suite. Earlier green runs: `50734456588` on `737e258`, `50742762675` on `67fca1a`.
 - GitHub Issues is enabled again on `CNCTrix/yudx-klipper` (2026-12-21, user request).
@@ -240,12 +249,11 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. R243 (commits `f737d2b` and `584dc92`; latest CI run `50918844819` green)
-   is the current docs/tests change: README and Start here open with a clickable
-   ZIP link and clone command under "Get the repository folder", note that
-   GitHub generates the ZIP on demand (no `.zip` in the file list), and Steps
-   4/6 link there.
-   R242 and R240/R241 remain as recorded above, including the missing-section
-   hints for `[pause_resume]` and `[bed_mesh]` in `inspect_config.py` and the
-   recorded Klipper matrices. Remaining work is physical validation and Test 2
-   on a Docker host; GitHub has no open issues.
+3. R244 is the current docs/tests change: Steps 1-10 and the Start-here legend
+   explain where each command runs and keep one-command boxes, and Step 10 uses
+   `COOL_ALL` for shutdown. Check CI for the R244 push and record its run/result.
+   R243 (commits `f737d2b` and `584dc92`; CI run `50918844819` green), R242,
+   R240 and R241 remain as recorded above, including the missing-section hints
+   for `[pause_resume]` and `[bed_mesh]` in `inspect_config.py` and the recorded
+   Klipper matrices. Remaining work is physical validation and Test 2 on a
+   Docker host; GitHub has no open issues.

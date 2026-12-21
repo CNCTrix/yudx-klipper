@@ -235,10 +235,24 @@ for example `~/Desktop/yudx-printer-backup` on the printer host (on Windows,
 `Printer Config Converter/my_printer/` or in the repo. Keep it until your first
 successful print.
 
+On the printer host, make the backup folder with this Linux shell command:
+
 ```bash
 mkdir -p ~/Desktop/yudx-printer-backup
+```
+
+Still on the printer host, archive the config, variables and firmware outputs
+with this one command (the `\` continues it on the next line; copy both lines):
+
+```bash
 tar -czf ~/Desktop/yudx-printer-backup/printer-backup-$(date +%Y%m%d-%H%M).tar.gz \
     ~/printer_data ~/klipper/.config ~/klipper/out
+```
+
+Then pull the archive to your PC with this `scp` command, run from your PC's
+terminal (replace `<user>` and `<host>` and remove the `< >`):
+
+```bash
 scp <user>@<host>:~/Desktop/yudx-printer-backup/printer-backup-*.tar.gz .
 ```
 
