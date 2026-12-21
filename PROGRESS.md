@@ -96,7 +96,9 @@ STM32F446 and RP2040 dictionaries built from that tree.
   `PD5`/`PD6`. Changing only those fixture pins in temp copies (`dir_pin`
   `PD5`->`PF0`, `enable_pin !PD6`->`!PF1`) makes all 6 pass. No package
   change.
-- Four example printers x 2 heater boards (Hydra, Micro 4) x 2 carriage
+- Heater options are exclusive setups: one Hydra, four Micro 4 boards, or
+  own-supplied boards. Each was tested on its own, never combined.
+- Hydra and Micro 4: four example printers x 2 heater layouts x 2 carriage
   choices (Tool-Lite, none), plus Tool-Lite explicit-pin workarounds and
   the Demon macro pack: 28 configs, 56 Klippy runs (chain + heat).
   - 40 runs pass: all 10 direct-wiring configs (20 runs), SV08 raw Tool-Lite
@@ -108,6 +110,11 @@ STM32F446 and RP2040 dictionaries built from that tree.
     `toolhead:` (for example `toolhead:PA8`, `toolhead:PE5`, `toolhead:PA3`)
     instead of the Tool-Lite `gpio` pins. Klipper stops with
     `Pin 'PA8' is not a valid pin name on mcu 'toolhead'`.
+- Own-supplied heater boards (`--heater-board own --own-boards
+  mcu/own-example.json`, boards REAR_A and REAR_B): 14 configs, 28 Klippy
+  runs (chain + heat). 20 pass: all direct-wiring configs, SV08 raw Tool-Lite,
+  and explicit Tool-Lite pins on Octopus, Trident, Spider and Demon. 8 fail:
+  raw Tool-Lite on those four donors, the same `toolhead:` pin bug.
 - Four examples were prepared as temp copies with the stock template choices
   filled in (300 mm build options, `Generic 3950` bed thermistor, Spider 2.2
   `sensor_pin: PB0`, `!PA0` Z1 enable, Trident Z `rotation_distance: 8`, and
@@ -198,4 +205,5 @@ pass. CI runs it on every push.
 3. Decide whether to fix `configure.py --from-config` Tool-Lite pin precedence
    (suggested donor pins override the Tool-Lite table) and add a core-section
    hint for donors lacking `[pause_resume]`/`[bed_mesh]`; rerun the 56-run
-   example matrix and 80-run scenario matrix after any code change.
+   Hydra/Micro 4 matrix, 28-run own-board matrix and 80-run scenario matrix
+   after any code change.
