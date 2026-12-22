@@ -270,3 +270,31 @@ pass. CI runs it on every push.
    `[bed_mesh]` in `inspect_config.py` and the recorded Klipper matrices.
    Remaining work is physical validation and Test 2 on a Docker host; GitHub
    has no open issues.
+
+## Planned: sister repo `CNCTrix/yudx-klipper-config-gen`
+
+Permission granted to reference `dumplinglab/YUDX-tool-changer` (upstream) and
+`CNCTrix/yudx-klipper` when designing the sister repo. Nothing committed to any
+repo yet.
+
+Plan:
+- Start from `CNCTrix/corexy-klipper-config-gen` (your repo, under CNCTrix) as
+  the codebase foundation; rescope it to YUDX.
+- Add **Monolith** printer family (`kinematics: monolith`) alongside CoreXY
+  `flying_gantry` in `data/printers.json` — its own geometry table, defaults,
+  bed sizes, no AWD option.
+- Add **`--yudx` mode**: machine-only `printer.cfg`, suppress `[extruder]`,
+  `[heater_fan hotend_fan]`, toolhead-specific sections — those come from
+  `yudx-klipper`'s `toolchanger/` via `configure.py --from-config`.
+- Add **`--yudx-carriage none|tool-lite`**: direct wiring vs Fly Tool-Lite CAN.
+- Manifest records `yudx: true` and `yudx_carriage`; `yudx-klipper`'s
+  `inspect_config.py` reads the generated `printer.cfg` → `machine.json`.
+- `yudx-klipper` gets only a docs reference in `docs/getting-started-step-04.md`
+  Path 1; no code changes to `yudx-klipper` yet.
+- Files to create/modify: `data/printers.json` (monolith), `data/flags.json`
+  (yudx, yudx-carriage), `corexycfg/model.py` (Selection + resolve), `render.py`
+  (suppress extruder in YUDX mode), `validate.py` (adjust REQUIRED_SECTIONS),
+  `generate.py` (wire flags), new tests for YUDX mode + monolith, docs updates.
+- Next step when ready: clone `corexy-klipper-config-gen` to
+  `G:\Projects\yudx-klipper-config-gen`, create the sister repo, implement the
+  above, commit and push only to the new repo.
