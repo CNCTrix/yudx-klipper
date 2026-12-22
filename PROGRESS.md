@@ -166,12 +166,11 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- Latest completed CI run on `df8056b` (run `50928632014`, R245 Step 3 firmware
-  `make menuconfig` selections) passed every step. R246 (Step 3 rewritten as
-  numbered step-by-step flashing instructions) is committed and pushed; its CI
-  run is recorded below. Earlier: run `50923471996` on `e511bbe` (R244 CI
-  record), run `50923097526` on `48b4d24` (R244 setup command location guide)
-  passed every step. Earlier: run `50919279893` on `a4ad8fe`
+- Latest completed CI run on `5d84ceb` (run `50931670302`, R246 Step 3 step-by-step
+  flashing instructions) passed every step. R246 is committed and pushed with
+  green CI. Earlier: run `50928632014` on `df8056b` (R245 Step 3 firmware
+  `make menuconfig` selections) passed every step. Earlier: run
+  `50923471996` on `e511bbe` (R244 CI record),
   (R243 status) and run `50918844819` on `584dc92` (R243 ZIP-on-demand
   clarification) passed every step; run `50918371471` on `f737d2b`
   (R243 download/clone step) and run `50911189438` on `6b11277` (R242 Steps 4-6
@@ -259,10 +258,11 @@ pass. CI runs it on every push.
 2. No live printer validation exists; Test 2 still needs a Docker host.
 3. R246 (Step 3 rewritten as numbered step-by-step flashing instructions for
    the Hydra, four Micro 4 boards and the Fly Tool-Lite CAN) is committed and
-   pushed; CI run pending. R245 (commit `df8056b`; CI run `50928632014` green),
-   R244 (commit `48b4d24`; CI run `50923097526` green), R243 (commits `f737d2b`
-   and `584dc92`; CI run `50918844819` green), R242, R240 and R241 remain as
-   recorded above, including the missing-section hints for `[pause_resume]` and
+   pushed; CI run `50931670302` green. R245 (commit `df8056b`; CI run
+   `50928632014` green), R244 (commit `48b4d24`; CI run `50923097526` green),
+   R243 (commits `f737d2b` and `584dc92`; CI run `50918844819` green), R242,
+   R240 and R241 remain as recorded above, including the missing-section hints
+   for `[pause_resume]` and
    `[bed_mesh]` in `inspect_config.py` and the recorded Klipper matrices.
    Remaining work is physical validation and Test 2 on a Docker host; GitHub
    has no open issues.
