@@ -14,9 +14,10 @@ is one command continued on the next line: copy all lines of that box together.
 
 Pick **one** path below. Do not run both.
 
-- **Path 1 — New build:** you are building a printer from scratch. Copy the
-  `toolchanger/` folder from the repository folder to the printer's Klipper
-  config folder.
+- **Path 1 — New build:** you are building a printer from scratch. First write
+  a working `printer.cfg` (mechanics from the upstream YUDX build docs, plus
+  your mainboard/machine config for steppers, endstops and bed), then copy the
+  `toolchanger/` folder next to it, then run the same conversion steps as Path 2.
 - **Path 2 — Have a printer already?:** you are converting an existing Klipper
   printer. Follow the conversion guide, which runs the Python helper scripts on
   your PC.
@@ -25,16 +26,27 @@ Pick **one** path below. Do not run both.
 
 Follow these steps on your PC, one at a time.
 
-**1. Open a terminal in the repository folder.**
+**1. Write a working `printer.cfg` first.**
 
-Open a terminal inside the
-[repository folder](getting-started.md#get-the-repository-folder) — the folder
-containing `configure.py`. This is your working folder for Steps 1 through 6.
+Before anything else, you need a complete, working Klipper `printer.cfg` for
+your printer. Get the
+[repository folder](getting-started.md#get-the-repository-folder) first — it
+contains `configure.py` and the `toolchanger/` folder you will need in Step 6.
 
-**2. Copy the toolchanger folder to the printer.**
+- **Mechanics:** follow the upstream YUDX mechanical build
+  [dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer)
+  for the changer, docks, latch and wiring.
+- **Machine side:** write the `printer.cfg` sections for your mainboard,
+  steppers, endstops, bed and anything else your machine needs. Use your own
+  config or your mainboard's example config as the starting point.
+
+Your `printer.cfg` must work on its own before you add the YUDX toolchanger.
+The toolchanger files do not replace your machine config — they add to it.
+
+**2. Copy the toolchanger folder next to `printer.cfg`.**
 
 The `toolchanger/` folder holds all eight tool configs, macros and settings.
-Copy it into the printer's Klipper config folder, next to `printer.cfg`.
+Copy it into the printer's Klipper config folder, next to your `printer.cfg`.
 
 Choose the command that matches where your repository folder lives:
 
@@ -67,6 +79,13 @@ The copied files still contain `__...__` placeholders for board IDs and pins.
 They are invalid on purpose — Klipper will not start with them. Step 6 fills
 them, either by editing those files by hand or by replacing the folder with a
 finished copy built by `configure.py`.
+
+**4. Continue with Path 2's conversion steps.**
+
+Now that your `printer.cfg` and the `toolchanger/` folder are both in place on
+the printer, follow **Path 2 below** (Steps A–F) to read, convert and build the
+YUDX config from your `printer.cfg`. Your new printer's `printer.cfg` is the
+input to `inspect_config.py`, just like an existing printer's config.
 
 ---
 

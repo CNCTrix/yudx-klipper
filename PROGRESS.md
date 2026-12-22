@@ -167,11 +167,13 @@ STM32F446 and RP2040 dictionaries built from that tree.
 ## Verification state
 
 - Latest completed CI run on `2ac41ed` (run `50936134463`, R247 Step 4 step-by-step
-  config instructions) passed every step. R247 is committed and pushed with
-  green CI. Earlier: run `50931670302` on `5d84ceb` (R246 Step 3 flashing
-  instructions) passed every step. Earlier: run `50928632014` on `df8056b`
-  (R245 Step 3 firmware `make menuconfig` selections) passed every step.
-  Earlier: run `50923471996` on `e511bbe` (R244 CI record),
+  config instructions) passed every step. R248 (Step 4 Path 1 new-build fix:
+  write printer.cfg first, then copy toolchanger/, then conversion steps) is
+  committed and pushed; its CI run is recorded below. Earlier: run
+  `50931670302` on `5d84ceb` (R246 Step 3 flashing instructions) passed every
+  step. Earlier: run `50928632014` on `df8056b` (R245 Step 3 firmware
+  `make menuconfig` selections) passed every step. Earlier: run
+  `50923471996` on `e511bbe` (R244 CI record),
   (R243 status) and run `50918844819` on `584dc92` (R243 ZIP-on-demand
   clarification) passed every step; run `50918371471` on `f737d2b`
   (R243 download/clone step) and run `50911189438` on `6b11277` (R242 Steps 4-6
@@ -180,7 +182,7 @@ STM32F446 and RP2040 dictionaries built from that tree.
   every step; run `50901886606` on `c072c73` (R240 docs rewrite) and run
   `50764571233` on `a7b5d1a` passed every step. Latest WSL2 Klipper scenario
   rerun (2026-12-21) passes 80/80 tests.
-- Local suite: 264 tests pass after R247 (42 docs tests, including guards for
+- Local suite: 264 tests pass after R248 (42 docs tests, including guards for
   the "Where commands run" legend, each step's action kind/location, PC/host/
   console roles, one-command boxes and `COOL_ALL`, plus Step 3 menu keys,
   every `make menuconfig` selection per board, vendor flashing links and the
@@ -257,10 +259,10 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. R247 (Step 4 rewritten as numbered step-by-step config instructions for both
-   paths — new build and existing printer conversion — each command in its own
-   box with explicit do-this language) is committed and pushed; CI run
-   `50936134463` green. R246 (commit `5d84ceb`; CI run `50931670302` green),
+3. R248 (Step 4 Path 1 new-build fix: write a working `printer.cfg` first,
+   then copy `toolchanger/` next to it, then run Path 2's conversion steps) is
+   committed and pushed; CI run pending. R247 (commit `2ac41ed`; CI run
+   `50936134463` green), R246 (commit `5d84ceb`; CI run `50931670302` green),
    R245 (commit `df8056b`; CI run `50928632014` green), R244 (commit `48b4d24`;
    CI run `50923097526` green), R243 (commits `f737d2b` and `584dc92`; CI run
    `50918844819` green), R242, R240 and R241 remain as recorded above,

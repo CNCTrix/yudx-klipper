@@ -271,6 +271,7 @@ R182 onward; every entry names its commit(s).
 | R245 | 2026-12-21 | `this entry` | Make Step 3 spell out every `make menuconfig` selection for the Hydra, four Micro 4 boards and the Fly Tool-Lite CAN (processor, bootloader, clock, communication interface, CAN pins and baud, stepper edges, startup GPIO), link each board to its vendor flashing page (Pulsar3D Hydra, Mellow Fly Micro4, Mellow Tool-Lite CAN), and carry the same firmware table into `docs/interfaces.md`, `mcu/README.md` and the Hydra/Micro 4 board pages; docs and tests only |
 | R246 | 2026-12-21 | `this entry` | Rewrite Step 3 as numbered step-by-step instructions for the Hydra, four Micro 4 boards and the Fly Tool-Lite CAN (open folder, clean build, configure, build, flash, record ID), with each command in its own box and explicit do-this language; docs and tests only |
 | R247 | 2026-12-21 | `this entry` | Rewrite Step 4 as numbered step-by-step instructions for both paths (new build: copy toolchanger folder via cp or scp; existing printer: back up, copy to my_printer/, inspect_config.py, convert_config.py, check_conflicts.py), with each command in its own box and explicit do-this language; docs and tests only |
+| R248 | 2026-12-21 | `this entry` | Fix Step 4 Path 1 (new build): clarify that a working `printer.cfg` must be written first (mechanics from dumplinglab/YUDX-tool-changer, machine side from your config), then `toolchanger/` is copied next to it, then Path 2's conversion steps (inspect_config.py → convert_config.py → check_conflicts.py → configure.py) are run; docs and tests only |
 
 ---
 
@@ -2395,6 +2396,23 @@ command boxes without clearly saying what to type and when.
 - Kept all required phrases and links: `## Have a printer already?`,
   `bring-your-own-config.md`, `separate`, `plugin`, the `__...__` placeholder
   warning, and the repository-folder link.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware. Local unit suite: 264 tests pass (42 docs).
+
+## R248 — Fix Step 4 Path 1 new-build flow (2026-12-21)
+
+R247's Path 1 implied that copying `toolchanger/` next to `printer.cfg` was
+enough for a new build. It is not: you need a working `printer.cfg` first.
+
+- Path 1 now says: write a working `printer.cfg` first (mechanics from
+  dumplinglab/YUDX-tool-changer, machine side from your config), then copy
+  `toolchanger/` next to it, then run Path 2's conversion steps
+  (inspect_config.py → convert_config.py → check_conflicts.py → configure.py)
+  using your new printer's `printer.cfg` as input.
+- Added the repository-folder link to Path 1 Step 1.
+- Clarified that `printer.cfg` must work on its own before adding the
+  toolchanger; the toolchanger files add to, not replace, your machine config.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware. Local unit suite: 264 tests pass (42 docs).
