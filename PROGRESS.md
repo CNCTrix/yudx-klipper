@@ -166,14 +166,13 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- Latest completed CI run on `2ac41ed` (run `50936134463`, R247 Step 4 step-by-step
-  config instructions) passed every step. R248 (Step 4 Path 1 new-build fix:
-  write printer.cfg first, then copy toolchanger/, then conversion steps) is
-  committed and pushed; its CI run is recorded below. Earlier: run
-  `50931670302` on `5d84ceb` (R246 Step 3 flashing instructions) passed every
-  step. Earlier: run `50928632014` on `df8056b` (R245 Step 3 firmware
-  `make menuconfig` selections) passed every step. Earlier: run
-  `50923471996` on `e511bbe` (R244 CI record),
+- Latest completed CI run on `459687b` (run `50939392601`, R248 Step 4 Path 1
+  new-build fix) passed every step. R248 is committed and pushed with green CI.
+  Earlier: run `50936134463` on `2ac41ed` (R247 Step 4 config instructions)
+  passed every step. Earlier: run `50931670302` on `5d84ceb` (R246 Step 3
+  flashing instructions) passed every step. Earlier: run `50928632014` on
+  `df8056b` (R245 Step 3 firmware `make menuconfig` selections) passed every
+  step. Earlier: run `50923471996` on `e511bbe` (R244 CI record),
   (R243 status) and run `50918844819` on `584dc92` (R243 ZIP-on-demand
   clarification) passed every step; run `50918371471` on `f737d2b`
   (R243 download/clone step) and run `50911189438` on `6b11277` (R242 Steps 4-6
@@ -261,7 +260,7 @@ pass. CI runs it on every push.
 2. No live printer validation exists; Test 2 still needs a Docker host.
 3. R248 (Step 4 Path 1 new-build fix: write a working `printer.cfg` first,
    then copy `toolchanger/` next to it, then run Path 2's conversion steps) is
-   committed and pushed; CI run pending. R247 (commit `2ac41ed`; CI run
+   committed and pushed; CI run `50939392601` green. R247 (commit `2ac41ed`; CI run
    `50936134463` green), R246 (commit `5d84ceb`; CI run `50931670302` green),
    R245 (commit `df8056b`; CI run `50928632014` green), R244 (commit `48b4d24`;
    CI run `50923097526` green), R243 (commits `f737d2b` and `584dc92`; CI run
