@@ -269,6 +269,7 @@ R182 onward; every entry names its commit(s).
 | R243 | 2026-12-21 | `this entry` | Add a clickable ZIP download and clone step to the top of README and Start here, link Steps 4 and 6 and the converter guides to it, and explain what the repository folder is; add a docs guard; docs and tests only |
 | R244 | 2026-12-21 | `this entry` | Explain every command in Steps 1-10 (Python vs Klipper, PC vs printer host vs Mainsail/Fluidd console), add a "Where commands run" legend and one-command boxes, fix Step 10 shutdown to COOL_ALL, and add docs guards; docs and tests only |
 | R245 | 2026-12-21 | `this entry` | Make Step 3 spell out every `make menuconfig` selection for the Hydra, four Micro 4 boards and the Fly Tool-Lite CAN (processor, bootloader, clock, communication interface, CAN pins and baud, stepper edges, startup GPIO), link each board to its vendor flashing page (Pulsar3D Hydra, Mellow Fly Micro4, Mellow Tool-Lite CAN), and carry the same firmware table into `docs/interfaces.md`, `mcu/README.md` and the Hydra/Micro 4 board pages; docs and tests only |
+| R246 | 2026-12-21 | `this entry` | Rewrite Step 3 as numbered step-by-step instructions for the Hydra, four Micro 4 boards and the Fly Tool-Lite CAN (open folder, clean build, configure, build, flash, record ID), with each command in its own box and explicit do-this language; docs and tests only |
 
 ---
 
@@ -2348,6 +2349,28 @@ vendor flashing pages for the Hydra, Micro 4 or Tool-Lite.
   and menuconfig selections, so every page agrees.
 - Added docs tests for Step 3's menu keys, every menuconfig selection per
   board, the vendor links, and the shared firmware-table settings.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware. Local unit suite: 264 tests pass (42 docs).
+
+## R246 — Rewrite Step 3 as numbered step-by-step flashing instructions (2026-12-21)
+
+Step 3 listed every `make menuconfig` selection but still jumbled tables,
+paragraphs and command boxes together, so it was unclear what to type and when.
+
+- Rewrote Step 3 as numbered steps for the common flow and for each board:
+  3a Hydra (open folder → clean build → menuconfig → build → DFU → `lsusb` →
+  `make flash` → Katapult alternative → record ID), 3b four Micro 4 boards
+  (open folder → clean build → menuconfig → build → `cp` → stop Klipper → flash
+  each board one at a time → record paths → start Klipper), and 3c Fly Tool-Lite
+  CAN (open folder → clean build → menuconfig → build → `cp` → stop Klipper →
+  `canbus_query.py` → `flashtool.py` over CAN → confirm → start Klipper).
+- Every command is in its own one-command box; boxes ending with `\` are noted
+  as one continuation line.
+- Each board section explicitly numbers its actions and links its vendor
+  flashing page (Pulsar3D Hydra, Mellow Fly Micro4, Mellow Tool-Lite CAN).
+- Kept all menuconfig selections, CAN RX/TX gpio and baud settings, DFU
+  sequence, and vendor links from R245.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware. Local unit suite: 264 tests pass (42 docs).

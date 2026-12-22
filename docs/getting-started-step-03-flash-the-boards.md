@@ -26,6 +26,7 @@ remove the `< >`. Then run the boxes below in that SSH terminal.
 **Run one box at a time.** Wait for the command to finish and the terminal
 prompt to return before running the next box. A box that ends a line with `\`
 is one command continued on the next line: copy all lines of that box together.
+
 `make menuconfig` opens an interactive keyboard menu: arrow keys move, Enter
 opens a `--->` entry, and Space toggles a `[ ]` checkbox. Press `Q`, then `Y`,
 to save and exit, and wait for the prompt to return before continuing. Each
@@ -37,11 +38,39 @@ fitted.
 
 ## 3a. Hydra (one-board build)
 
-The Hydra is one STM32F446 board and uses **USB only**. In `make menuconfig`,
-enable **Enable extra low-level configuration options**, then select:
+The Hydra is one STM32F446 board and uses **USB only**. Follow these steps on
+the printer host, one at a time.
+
+**1. Open the Klipper source folder.**
+
+```bash
+cd ~/klipper
+```
+
+**2. Start a clean build.**
+
+```bash
+make clean
+```
+
+```bash
+rm -rf .config
+```
+
+**3. Configure the firmware.**
+
+Run `make menuconfig`:
+
+```bash
+make menuconfig
+```
+
+In the menu, select every entry below. Arrow keys move, Enter opens an entry,
+and Space toggles a checkbox. Press `Q`, then `Y`, to save and exit.
 
 | Menu entry | Select |
 |---|---|
+| **Enable extra low-level configuration options** | enable |
 | **Micro-controller Architecture** | **STMicroelectronics STM32** |
 | **Processor model** | **STM32F446** |
 | **Bootloader offset** | **No bootloader** |
@@ -49,12 +78,80 @@ enable **Enable extra low-level configuration options**, then select:
 | **Communication interface** | **USB (on PA11/PA12)** |
 | **GPIO pins to set at micro-controller startup** | leave empty (**Not set**) |
 
-Run these **on the printer host, one box at a time**, from the Klipper source
-folder:
+**4. Build the firmware.**
+
+```bash
+make -j4
+```
+
+`make -j4` builds the firmware; it ends with `Creating bin file out/klipper.bin`.
+
+**5. Put the Hydra in DFU mode.**
+
+Hold **BOOT**, press and release **RESET**, then release **BOOT**.
+
+**6. Check that the board appears.**
+
+```bash
+lsusb
+```
+
+Wait for `0483:df11` in the list.
+
+**7. Flash the firmware.**
+
+From the Klipper folder, flash over USB:
+
+```bash
+make flash FLASH_DEVICE=0483:df11
+```
+
+Wait for the flash to finish before unplugging.
+
+**8. Alternative: flash with Katapult (use either this or Step 7, not both).**
+
+If Katapult is already fitted to the Hydra, read its USB path:
+
+```bash
+ls /dev/serial/by-id/
+```
+
+Then flash with Katapult's Python tool, replacing `<hydra-id>` with the rest of
+the `usb-katapult_...` name you just read, without the `< >`:
+
+```bash
+~/klippy-env/bin/python ~/katapult/scripts/flashtool.py \
+  -f ~/klipper/out/klipper.bin -d /dev/serial/by-id/usb-katapult_<hydra-id>
+```
+
+Pulsar3D's [flashing
+guide](https://github.com/Pulsar3D-Official/Hydra/blob/main/Flashing/README.md)
+and [hardware
+reference](https://github.com/Pulsar3D-Official/Hydra/blob/main/Hardware%20Reference.md)
+describe the board and DFU sequence; [the Hydra page](../board-sets/pulsar3d-hydra/README.md)
+has the details used here.
+
+**9. Record the Hydra's ID.**
+
+```bash
+ls /dev/serial/by-id/
+```
+
+Copy the full `usb-Klipper_stm32f446xx_...-if00` path. Never write
+`/dev/ttyACM0`, whose number changes when a board is plugged in or reflashed.
+
+## 3b. Four Mellow Fly Micro 4 boards
+
+All four boards use the same USB firmware file. Follow these steps on the
+printer host, one at a time.
+
+**1. Open the Klipper source folder.**
 
 ```bash
 cd ~/klipper
 ```
+
+**2. Start a clean build.**
 
 ```bash
 make clean
@@ -64,53 +161,20 @@ make clean
 rm -rf .config
 ```
 
+**3. Configure the firmware.**
+
+Run `make menuconfig`:
+
 ```bash
 make menuconfig
 ```
 
-```bash
-make -j4
-```
-
-`make -j4` builds the firmware; it ends with `Creating bin file out/klipper.bin`.
-Put the Hydra in DFU mode: hold **BOOT**, press and release **RESET**, then
-release **BOOT**. On the printer host, check that the board appears:
-
-```bash
-lsusb
-```
-
-Wait for `0483:df11` in the list, then flash it from the Klipper folder:
-
-```bash
-make flash FLASH_DEVICE=0483:df11
-```
-
-Wait for the flash to finish before unplugging. With Katapult already fitted to
-the Hydra, flash over USB with Katapult's Python tool instead of `make flash`
-(use either route, not both). Read the path from `ls /dev/serial/by-id/`, then
-run:
-
-```bash
-~/klippy-env/bin/python ~/katapult/scripts/flashtool.py \
-  -f ~/klipper/out/klipper.bin -d /dev/serial/by-id/usb-katapult_<hydra-id>
-```
-
-Replace `<hydra-id>` with the rest of the name from `ls /dev/serial/by-id/`
-and remove the `< >`. Pulsar3D's [flashing
-guide](https://github.com/Pulsar3D-Official/Hydra/blob/main/Flashing/README.md)
-and [hardware
-reference](https://github.com/Pulsar3D-Official/Hydra/blob/main/Hardware%20Reference.md)
-describe the board and DFU sequence; [the Hydra page](../board-sets/pulsar3d-hydra/README.md)
-has the details used here.
-
-## 3b. Four Mellow Fly Micro 4 boards
-
-All four boards use the same USB firmware file. In `make menuconfig`, enable
-**Enable extra low-level configuration options**, then select:
+In the menu, select every entry below. Arrow keys move, Enter opens an entry,
+and Space toggles a checkbox. Press `Q`, then `Y`, to save and exit.
 
 | Menu entry | Select |
 |---|---|
+| **Enable extra low-level configuration options** | enable |
 | **Micro-controller Architecture** | **Raspberry Pi RP2040/RP235x** |
 | **Processor model** | **rp2040** |
 | **Bootloader offset** | **16KiB bootloader** |
@@ -118,23 +182,7 @@ All four boards use the same USB firmware file. In `make menuconfig`, enable
 | **Optimize stepper code for 'step on both edges'** | enable |
 | **GPIO pins to set at micro-controller startup** | leave empty (**Not set**) |
 
-Build it on the printer host, one box at a time:
-
-```bash
-cd ~/klipper
-```
-
-```bash
-make clean
-```
-
-```bash
-rm -rf .config
-```
-
-```bash
-make menuconfig
-```
+**4. Build the firmware.**
 
 ```bash
 make -j4
@@ -148,17 +196,22 @@ cp ~/klipper/out/klipper.bin ~/micro4-usb.bin
 ```
 
 `cp` is a Linux shell copy command on the printer host; it is not Python and
-does not run on your PC. Stop Klipper before flashing (it holds the USB port of
-a board it already knows):
+does not run on your PC.
+
+**5. Stop Klipper before flashing.**
 
 ```bash
 sudo systemctl stop klipper
 ```
 
-Flash the four boards **one board at a time**. For each board:
+Klipper holds the USB port of a board it already knows, so stop it first.
+
+**6. Flash the four boards, one board at a time.**
+
+For each board:
 
 1. Plug its USB cable into the host (or the hub).
-2. List the bootloader path on the printer host:
+2. List the bootloader path:
 
    ```bash
    ls /dev/serial/by-id/
@@ -176,11 +229,11 @@ Flash the four boards **one board at a time**. For each board:
    This is **one Python command** split over two lines for readability. Copy
    both lines together, or type them as one line. Wait for it to finish.
 4. Unplug the cable and plug it back in. Its path is now
-   `usb-Klipper_rp2040_...-if00`. Record that full path next to `HOTEND_1_2`,
-   `HOTEND_3_4`, `HOTEND_5_6` or `HOTEND_7_8`.
+   `usb-Klipper_rp2040_...-if00`. Record that full path next to
+   `HOTEND_1_2`, `HOTEND_3_4`, `HOTEND_5_6` or `HOTEND_7_8`.
 5. Repeat steps 1–4 for the next board. Do not flash two boards at once.
 
-After all four are flashed, start Klipper again:
+**7. Start Klipper again.**
 
 ```bash
 sudo systemctl start klipper
@@ -196,11 +249,38 @@ have the vendor files and recovery steps.
 ## 3c. Fly Tool-Lite CAN (only if fitted)
 
 Complete the CAN parts of [Host setup](host-setup.md) first. Build a separate
-CAN firmware file. In `make menuconfig`, enable **Enable extra low-level
-configuration options**, then select:
+CAN firmware file. Follow these steps on the printer host, one at a time.
+
+**1. Open the Klipper source folder.**
+
+```bash
+cd ~/klipper
+```
+
+**2. Start a clean build.**
+
+```bash
+make clean
+```
+
+```bash
+rm -rf .config
+```
+
+**3. Configure the firmware.**
+
+Run `make menuconfig`:
+
+```bash
+make menuconfig
+```
+
+In the menu, select every entry below. Arrow keys move, Enter opens an entry,
+and Space toggles a checkbox. Press `Q`, then `Y`, to save and exit.
 
 | Menu entry | Select |
 |---|---|
+| **Enable extra low-level configuration options** | enable |
 | **Micro-controller Architecture** | **Raspberry Pi RP2040/RP235x** |
 | **Processor model** | **rp2040** |
 | **Bootloader offset** | **16KiB bootloader** |
@@ -211,23 +291,7 @@ configuration options**, then select:
 | **Optimize stepper code for 'step on both edges'** | enable |
 | **GPIO pins to set at micro-controller startup** | leave empty (**Not set**) |
 
-Run these on the printer host, one box at a time:
-
-```bash
-cd ~/klipper
-```
-
-```bash
-make clean
-```
-
-```bash
-rm -rf .config
-```
-
-```bash
-make menuconfig
-```
+**4. Build the firmware.**
 
 ```bash
 make -j4
@@ -237,20 +301,28 @@ make -j4
 cp ~/klipper/out/klipper.bin ~/tool-lite-can.bin
 ```
 
-The `cp` command gives the build the short name used below. Stop Klipper, put
-the Tool-Lite on `can0`, and find its UUID:
+The `cp` command gives the build the short name used below.
+
+**5. Stop Klipper.**
 
 ```bash
 sudo systemctl stop klipper
 ```
 
+**6. Find the Tool-Lite's UUID.**
+
+Put the Tool-Lite on `can0`, then run Klipper's Python script:
+
 ```bash
 ~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
 ```
 
-`canbus_query.py` is Klipper's Python script run with the host's Klipper
-environment. It should print one line with a 12-character UUID and
-`Application: CanBoot`. Copy that UUID, then flash with Katapult's Python tool:
+It should print one line with a 12-character UUID and
+`Application: CanBoot`. Copy that UUID.
+
+**7. Flash the firmware over CAN.**
+
+Replace `<tool-lite-uuid>` with the UUID you just read, without the `< >`:
 
 ```bash
 ~/klippy-env/bin/python ~/katapult/scripts/flashtool.py \
@@ -258,15 +330,18 @@ environment. It should print one line with a 12-character UUID and
 ```
 
 This is **one Python command** split over two lines; copy both lines together.
-Replace `<tool-lite-uuid>` with the UUID you just read, without the `< >`.
-Wait for it to finish. Scan again:
+Wait for it to finish.
+
+**8. Confirm Klipper is running on the Tool-Lite.**
 
 ```bash
 ~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
 ```
 
 The same UUID should now say `Application: Klipper`. The UUID does not change
-when Klipper replaces Katapult. Restart Klipper after the check:
+when Klipper replaces Katapult.
+
+**9. Restart Klipper.**
 
 ```bash
 sudo systemctl start klipper
