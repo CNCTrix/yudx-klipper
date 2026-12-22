@@ -270,6 +270,7 @@ R182 onward; every entry names its commit(s).
 | R244 | 2026-12-21 | `this entry` | Explain every command in Steps 1-10 (Python vs Klipper, PC vs printer host vs Mainsail/Fluidd console), add a "Where commands run" legend and one-command boxes, fix Step 10 shutdown to COOL_ALL, and add docs guards; docs and tests only |
 | R245 | 2026-12-21 | `this entry` | Make Step 3 spell out every `make menuconfig` selection for the Hydra, four Micro 4 boards and the Fly Tool-Lite CAN (processor, bootloader, clock, communication interface, CAN pins and baud, stepper edges, startup GPIO), link each board to its vendor flashing page (Pulsar3D Hydra, Mellow Fly Micro4, Mellow Tool-Lite CAN), and carry the same firmware table into `docs/interfaces.md`, `mcu/README.md` and the Hydra/Micro 4 board pages; docs and tests only |
 | R246 | 2026-12-21 | `this entry` | Rewrite Step 3 as numbered step-by-step instructions for the Hydra, four Micro 4 boards and the Fly Tool-Lite CAN (open folder, clean build, configure, build, flash, record ID), with each command in its own box and explicit do-this language; docs and tests only |
+| R247 | 2026-12-21 | `this entry` | Rewrite Step 4 as numbered step-by-step instructions for both paths (new build: copy toolchanger folder via cp or scp; existing printer: back up, copy to my_printer/, inspect_config.py, convert_config.py, check_conflicts.py), with each command in its own box and explicit do-this language; docs and tests only |
 
 ---
 
@@ -2371,6 +2372,29 @@ paragraphs and command boxes together, so it was unclear what to type and when.
   flashing page (Pulsar3D Hydra, Mellow Fly Micro4, Mellow Tool-Lite CAN).
 - Kept all menuconfig selections, CAN RX/TX gpio and baud settings, DFU
   sequence, and vendor links from R245.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware. Local unit suite: 264 tests pass (42 docs).
+
+## R247 — Rewrite Step 4 as numbered step-by-step config instructions (2026-12-21)
+
+Step 4 split its commands across two paths but still jumbled paragraphs with
+command boxes without clearly saying what to type and when.
+
+- Rewrote Step 4 as numbered steps for both paths:
+  Path 1 — New build (open terminal in repository folder → copy toolchanger/
+  via cp on the printer host or scp from your PC → understand placeholders).
+  Path 2 — Have a printer already? (back up → copy config to my_printer/ via
+  scp → inspect_config.py → convert_config.py → check_conflicts.py → build
+  finished folder in Step 6).
+- Every command is in its own one-command box; boxes ending with `\` are noted
+  as one continuation line.
+- Each step explicitly numbers its actions and states where it runs (PC
+  terminal in the repository folder vs printer host over SSH) and what kind of
+  command it is (Linux shell, Python helper script, or file copy).
+- Kept all required phrases and links: `## Have a printer already?`,
+  `bring-your-own-config.md`, `separate`, `plugin`, the `__...__` placeholder
+  warning, and the repository-folder link.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware. Local unit suite: 264 tests pass (42 docs).
