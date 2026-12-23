@@ -1,0 +1,24 @@
+name: TEMP apply update
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch
+        run: |
+          git config user.name "CNCTrix"
+          git config user.email "198476193+CNCTrix@users.noreply.github.com"
+          cat tmp-upload/u.* > /tmp/p.b64
+          base64 -d /tmp/p.b64 | gzip -d > /tmp/p.patch
+          git am --committer-date-is-author-date /tmp/p.patch
+          rm -rf tmp-upload .github/workflows/apply-update.yml
+          git add -A
+          git commit --amend --no-edit
+          git push origin HEAD:main
