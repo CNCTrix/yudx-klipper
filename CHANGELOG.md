@@ -273,6 +273,7 @@ R182 onward; every entry names its commit(s).
 | R247 | 2026-12-21 | `this entry` | Rewrite Step 4 as numbered step-by-step instructions for both paths (new build: copy toolchanger folder via cp or scp; existing printer: back up, copy to my_printer/, inspect_config.py, convert_config.py, check_conflicts.py), with each command in its own box and explicit do-this language; docs and tests only |
 | R248 | 2026-12-21 | `this entry` | Fix Step 4 Path 1 (new build): clarify that a working `printer.cfg` must be written first (mechanics from dumplinglab/YUDX-tool-changer, machine side from your config), then `toolchanger/` is copied next to it, then Path 2's conversion steps (inspect_config.py → convert_config.py → check_conflicts.py → configure.py) are run; docs and tests only |
 | R249 | 2026-12-23 | `this entry` | Split Step 4 Path 1 (new build) into two options: supply your own machine `printer.cfg` (mechanics from dumplinglab/YUDX-tool-changer, machine side from your config) or generate one with CNCTrix/yudx-klipper-config-gen (browser wizard or command line); both continue with Path 2 from Step B; fix broken code fences and step numbering, add docs guard; docs and tests only |
+| R250 | 2026-12-23 | `this entry` | Split Step 5 (include line) into two options for a new build: add `[include toolchanger/*.cfg]` by hand, or use the converted copy where `convert_config.py` already added it; state where `configure.py` repeats the exact line (`printer_snippet.txt`, `BUILD_SHEET.txt`), keep existing printers on the converted copy, add docs guard; docs and tests only |
 
 ---
 
@@ -2439,6 +2440,30 @@ Path 1 (new build) named only the generator and had broken code fences
   for a new build) through inspect, convert, conflict check and Step 6 build.
 - Fixed the broken code fences and put each command in its own box.
 - Added `test_step_4_path_1_offers_own_config_or_config_gen` in
+  `Virtual Testing/tests/test_docs.py`.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware.
+
+## R250 — Step 5: add the include line by hand or use the converted copy (2026-12-23)
+
+Step 5 named the include line, but a new-build reader could not tell whether to
+edit `printer.cfg` by hand or let the conversion steps add the line.
+
+- Step 5 now has two options in the same step-by-step style as Step 4 Path 1:
+  - **Option A — Add the include line by hand:** for a new build that installs
+    its own or generated `printer.cfg` directly; open `printer.cfg`, add
+    `[include toolchanger/*.cfg]` (or `[include NAME/*.cfg]` with
+    `--folder NAME`), save. `printer_snippet.txt` and `BUILD_SHEET.txt` from
+    Step 6 repeat the exact line.
+  - **Option B — Let the conversion steps add it:** `convert_config.py` already
+    added the line to the converted copy's file that holds `[printer]`; check
+    the line, do not edit the live `printer.cfg` or add a second include, and
+    install the converted copy as in Add Your Printer Config. `configure.py`
+    writes the exact line into `printer_snippet.txt` and `BUILD_SHEET.txt` but
+    does not edit `printer.cfg`.
+- Existing printers stay on Option B (the converted copy only).
+- Added `test_step_5_offers_manual_include_or_conversion_copy` in
   `Virtual Testing/tests/test_docs.py`.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting

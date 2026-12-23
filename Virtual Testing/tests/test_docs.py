@@ -466,6 +466,22 @@ class TheConversionBranchIsClear(unittest.TestCase):
         self.assertNotIn("Path 2's conversion steps", text,
                          "Step 4 Path 1 uses the old conversion wording")
 
+    def test_step_5_offers_manual_include_or_conversion_copy(self):
+        text = read("docs/getting-started-step-05.md").replace("\r\n", "\n")
+        for heading in ("## Option A — Add the include line by hand",
+                        "## Option B — Let the conversion steps add it",
+                        "## Check before starting Klipper"):
+            self.assertIn(heading, text, "Step 5 lost " + heading)
+        for phrase in ("[include toolchanger/*.cfg]",
+                       "[include NAME/*.cfg]",
+                       "convert_config.py",
+                       "configure.py",
+                       "printer_snippet.txt",
+                       "BUILD_SHEET.txt",
+                       "bring-your-own-config.md"):
+            self.assertIn(phrase, text, "Step 5 lost " + phrase)
+        self.assertNotIn("`\\bash", text, "Step 5 has a broken code fence")
+
     def test_conversion_pages_share_backup_and_flow(self):
         pages = ("docs/getting-started.md", "docs/bring-your-own-config.md",
                  "Printer Config Converter/README.md",

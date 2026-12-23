@@ -37,6 +37,12 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
   machine side from your config) or generate one with `CNCTrix/yudx-klipper-config-gen`
   (browser wizard or CLI); both continue with Path 2 from Step B (inspect, convert,
   check, Step 6 build).
+- Step 5 now has two options in the same step style (R250): add
+  `[include toolchanger/*.cfg]` by hand for a new build that installs its own or
+  generated `printer.cfg` directly, or use the converted copy where
+  `convert_config.py` already added the line (existing printers too).
+  `configure.py` writes the exact line to `printer_snippet.txt` and
+  `BUILD_SHEET.txt`; it does not edit `printer.cfg`.
 - Steps 4-6 were rewritten for clarity (R242): Step 4 prepares/uploads the config or starts
   conversion, Step 5 adds the include and lists pre-start checks, Step 6 uses
   `configure.py` or fills placeholders by hand. The conversion guide explains ZIP/clone
@@ -188,8 +194,8 @@ STM32F446 and RP2040 dictionaries built from that tree.
   every step; run `50901886606` on `c072c73` (R240 docs rewrite) and run
   `50764571233` on `a7b5d1a` passed every step. Latest WSL2 Klipper scenario
   rerun (2026-12-21) passes 80/80 tests.
-- Local suite: 265 tests pass after R249 (43 docs tests, including a guard for
-  Step 4 Path 1's two options and healthy code fences; earlier 42 docs tests included guards for
+- Local suite: 266 tests pass after R250 (44 docs tests, including guards for
+  Step 4 Path 1's and Step 5's two options and healthy code fences; earlier 42 docs tests included guards for
   the "Where commands run" legend, each step's action kind/location, PC/host/
   console roles, one-command boxes and `COOL_ALL`, plus Step 3 menu keys,
   every `make menuconfig` selection per board, vendor flashing links and the
@@ -266,9 +272,12 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. R249 (Step 4 Path 1 split into own config or YUDX Klipper Config Gen, docs and
-   tests only) is committed and pushed; CI run `51465231618` on `93bfc7b` passed
-   every step.
+3. R250 (Step 5 split into add the include line by hand or use the converted
+   copy, docs and tests only) is committed and pushed; CI result is recorded in
+   the Verification state above once the run finishes.
+   Earlier: R249 (Step 4 Path 1 split into own config or YUDX Klipper Config Gen,
+   docs and tests only) is committed and pushed; CI run `51465231618` on `93bfc7b`
+   passed every step.
    Earlier: R248 (Step 4 Path 1 new-build fix: write a working `printer.cfg` first,
    then copy `toolchanger/` next to it, then run Path 2's conversion steps) is
    committed and pushed; CI run `50939392601` green. R247 (commit `2ac41ed`; CI run

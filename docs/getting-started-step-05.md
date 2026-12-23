@@ -5,27 +5,60 @@ Python script and not a G-code console command. Open `printer.cfg` in the
 Mainsail/Fluidd Configuration files editor (or in a text editor on your PC and
 upload the saved file).
 
-Klipper loads the package through one line in `printer.cfg`. Add this line at
-the bottom of `printer.cfg`:
+Klipper loads the package through one line in `printer.cfg`:
 
 ```ini
 [include toolchanger/*.cfg]
 ```
 
-Save the file. With placeholders still present, Klipper is not expected to
-start cleanly until Step 6 is done.
+Pick **one** of the two options below. Do not do both. Both end at the same
+pre-start checks and continue at Step 6.
 
-**New build:** edit your printer's `printer.cfg` and add that line. If you plan
-to install the folder under another name in Step 6 (`configure.py --folder
-NAME`), use `[include NAME/*.cfg]` instead. `printer_snippet.cfg` is a text
-reference file in the repository; it is not a script. It repeats the default
-line and the `[stepper_z]` probe notes.
+## Option A — Add the include line by hand
 
-**Existing printer:** do not edit the running `printer.cfg`. The converter from
-Step 4 already added the include line to the converted copy's file that holds
-`[printer]`; if you chose `--folder NAME` for the conversion, the copy already
-has `[include NAME/*.cfg]`. Install that converted copy as described in
-[Add Your Printer Config](bring-your-own-config.md).
+Use this option for a new build when you install your own or generated
+`printer.cfg` directly, without a converted copy from the conversion steps.
+
+**1. Open your printer's `printer.cfg`.** Use the Mainsail/Fluidd
+Configuration files editor, or open a local copy in a text editor on your PC
+and upload the saved file.
+
+**2. Add the line at the bottom of `printer.cfg`.**
+
+```ini
+[include toolchanger/*.cfg]
+```
+
+If you will install the folder under another name in Step 6
+(`configure.py --folder NAME`), use `[include NAME/*.cfg]` instead.
+
+**3. Save the file.** The generated `printer_snippet.txt` and `BUILD_SHEET.txt`
+from Step 6 repeat the exact line for your folder. `printer_snippet.cfg` in the
+repository is a text reference file, not a script; it repeats the default line
+and the `[stepper_z]` probe notes. With placeholders still present, Klipper is
+not expected to start cleanly until Step 6 is done.
+
+## Option B — Let the conversion steps add it
+
+Use this option when you ran the conversion steps (inspect, convert, check) on
+your machine `printer.cfg`, as Step 4 Path 1 tells a new build to do. Existing
+printers always use this option.
+
+**1. Use the converted copy.** `convert_config.py` already added the include
+line to the converted copy's file that holds `[printer]`. If you chose
+`--folder NAME` for the conversion, the line already names your folder. Do not
+edit the running `printer.cfg`, and do not add a second include line.
+
+**2. Check the line.** Open the converted `printer.cfg` (in `~/yudx-converted`,
+or `Printer Config Converter/converted/` if you did not pass `--out`) and
+confirm one `[include toolchanger/*.cfg]`, or `[include NAME/*.cfg]` for your
+folder name. `configure.py` writes the exact line, named for your folder, into
+`printer_snippet.txt` and `BUILD_SHEET.txt` in its build folder. It does not
+edit `printer.cfg`.
+
+**3. Install the converted copy.** Copy the converted `.cfg` files into
+`~/printer_data/config/` together with the finished folder from Step 6, as
+described in [Add Your Printer Config](bring-your-own-config.md).
 
 ## Check before starting Klipper
 
