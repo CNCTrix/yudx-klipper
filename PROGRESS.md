@@ -171,7 +171,9 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- Latest completed CI run on `459687b` (run `50939392601`, R248 Step 4 Path 1
+- Latest completed CI run on `93bfc7b` (run `51465231618`, R249 Step 4
+  Path 1 own config or YUDX Klipper Config Gen, dispatched) passed every
+  step. Earlier: run `50939392601` on `459687b` (R248 Step 4 Path 1
   new-build fix) passed every step. R248 is committed and pushed with green CI.
   Earlier: run `50936134463` on `2ac41ed` (R247 Step 4 config instructions)
   passed every step. Earlier: run `50931670302` on `5d84ceb` (R246 Step 3
@@ -265,7 +267,8 @@ pass. CI runs it on every push.
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
 3. R249 (Step 4 Path 1 split into own config or YUDX Klipper Config Gen, docs and
-   tests only) is committed and pushed; CI status not yet checked after R249.
+   tests only) is committed and pushed; CI run `51465231618` on `93bfc7b` passed
+   every step.
    Earlier: R248 (Step 4 Path 1 new-build fix: write a working `printer.cfg` first,
    then copy `toolchanger/` next to it, then run Path 2's conversion steps) is
    committed and pushed; CI run `50939392601` green. R247 (commit `2ac41ed`; CI run
