@@ -448,6 +448,24 @@ class TheConversionBranchIsClear(unittest.TestCase):
                        "separate copy", "Plugin sections"):
             self.assertIn(phrase, branch, "the conversion branch lost " + phrase)
 
+    def test_step_4_path_1_offers_own_config_or_config_gen(self):
+        text = read("docs/getting-started-step-04.md").replace("\r\n", "\n")
+        path1 = text.split("# Path 1 — New build", 1)[1].split("\n## Have a printer already?", 1)[0]
+        for heading in ("## Option A — Supply your own config",
+                        "## Option B — Generate a machine printer.cfg with YUDX Klipper Config Gen",
+                        "## Step 3 — Continue with the conversion steps"):
+            self.assertIn(heading, path1, "Step 4 Path 1 lost " + heading)
+        for phrase in ("dumplinglab/YUDX-tool-changer",
+                       "CNCTrix/yudx-klipper-config-gen",
+                       "https://cnctrix.github.io/yudx-klipper-config-gen/",
+                       "python generate.py --printer yudx_corexy",
+                       "Printer Config Converter/my_printer/",
+                       "essential_macros.cfg"):
+            self.assertIn(phrase, path1, "Step 4 Path 1 lost " + phrase)
+        self.assertNotIn("`\\bash", text, "Step 4 has a broken code fence")
+        self.assertNotIn("Path 2's conversion steps", text,
+                         "Step 4 Path 1 uses the old conversion wording")
+
     def test_conversion_pages_share_backup_and_flow(self):
         pages = ("docs/getting-started.md", "docs/bring-your-own-config.md",
                  "Printer Config Converter/README.md",

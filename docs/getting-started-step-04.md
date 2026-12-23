@@ -14,76 +14,156 @@ is one command continued on the next line: copy all lines of that box together.
 
 Pick **one** path below. Do not run both.
 
-- **Path 1 — New build:** you are building a printer from scratch. First write
-  a working `printer.cfg` (mechanics from the upstream YUDX build docs, plus
-  your mainboard/machine config for steppers, endstops and bed), then copy the
-  `toolchanger/` folder next to it, then run the same conversion steps as Path 2.
+- **Path 1 — New build:** you are building a printer from scratch. Supply your
+  own working `printer.cfg`, or generate one with YUDX Klipper Config Gen. Then
+  run the same conversion steps as Path 2.
 - **Path 2 — Have a printer already?:** you are converting an existing Klipper
   printer. Follow the conversion guide, which runs the Python helper scripts on
   your PC.
 
 # Path 1 — New build
 
-Follow these steps on your PC, one at a time.
+You are building a printer from scratch. Before the toolchanger can work, you
+need a working machine `printer.cfg` for your printer. It holds your mainboard,
+XY and Z steppers, endstops, bed heater and probe. The YUDX package adds the
+toolchanger, hotends and print macros to that file; it does not replace the
+machine config.
 
-**1. Generate a machine printer.cfg with YUDX Klipper Config Gen.**
+Pick **one** of the two options below. Do not run both. Both end at Step 3.
 
-Before anything else, you need a complete, working Klipper printer.cfg for
-your printer. Instead of writing it by hand, use
-[CNCTrix/yudx-klipper-config-gen](https://github.com/CNCTrix/yudx-klipper-config-gen),
-a companion config generator that produces a complete machine config bundle
-(tested on PC, macOS and Linux):
+## Option A — Supply your own config
 
-`ash
+Use this option if you already have a working machine `printer.cfg` for this
+printer, or if you want to write it by hand. Take the mechanics from the
+upstream build docs at
+[dumplinglab/YUDX-tool-changer](https://github.com/dumplinglab/YUDX-tool-changer)
+and the machine side (mainboard, steppers, endstops, bed heater, probe) from
+your own printer or mainboard docs.
+
+The config must:
+
+- load in Klipper with no errors on its own
+- match the boards and pins you wired in Step 2
+- hold no `[extruder]`, hotend fan, part fan or toolchanger sections — the
+  YUDX package supplies those
+
+**1. Copy your config into `my_printer/`.**
+
+On your PC, in the yudx-klipper repository folder
+([Get the repository folder](getting-started.md#get-the-repository-folder)),
+put `printer.cfg` and every file it includes (`[include ...]`) into
+`Printer Config Converter/my_printer/`, keeping subfolders. Macro packs are
+included from `printer.cfg`; the analysis needs them to name clashes. If the
+config is on the printer host, run this `scp` command from the PC terminal in
+the repository folder (replace `<user>` and `<printer-host>` and remove the
+`< >`):
+
+```bash
+scp -r <user>@<printer-host>:~/printer_data/config/* "Printer Config Converter/my_printer/"
+```
+
+If the file is not in `~/printer_data/config/` on the printer host yet, copy it
+there too.
+
+**2. Go to Step 3 below.**
+
+## Option B — Generate a machine printer.cfg with YUDX Klipper Config Gen
+
+Use this option to let a companion tool write the machine `printer.cfg` from
+your hardware choices.
+[CNCTrix/yudx-klipper-config-gen](https://github.com/CNCTrix/yudx-klipper-config-gen)
+runs on PC, macOS and Linux (Python 3.10+), or in your browser with no
+installation.
+
+**1. Choose how to run the generator.** Pick one way only.
+
+Open the browser wizard, fill in the five steps and download the bundle:
+
+[Open the setup generator](https://cnctrix.github.io/yudx-klipper-config-gen/)
+
+Or clone the generator on your PC, one box at a time:
+
+```bash
 git clone https://github.com/CNCTrix/yudx-klipper-config-gen.git
+```
+
+```bash
 cd yudx-klipper-config-gen
+```
+
+**2. Generate the bundle.** Run one command in the generator folder. Choose
+your printer (`--printer yudx_corexy` or `--printer yudx_monolith`), gantry
+style (`--gantry-style flying_gantry` or `fixed_gantry`), bed size (`--bed
+250`, `300`, `350`, or any mm value), mainboard (`--board octopus_v1_1`,
+`octopus_pro_v1_0`, `spider_v2_2`, `manta_m8p_v1_1`, etc.), carriage
+(`--carriage none` for direct wiring or `--carriage tool-lite` for Fly
+Tool-Lite CAN), and probe (`--probe inductive`, `--probe yudx_omron` for the
+stock YUDX microswitch, or another from the list). This example makes a CoreXY
+machine with a 300 mm bed on an Octopus V1.1:
+
+```bash
 python generate.py --printer yudx_corexy --bed 300 --board octopus_v1_1 --out out/my-machine
-`
+```
 
-Choose your heater board (--heater-board hydra, micro4, or own), carriage
-(--carriage none for direct wiring or 	ool-lite for Fly Tool-Lite CAN),
-mainboard (--board octopus_v1_1, octopus_pro_v1_0, spider_v2_2,
-manta_m8p_v1_1, etc.) and bed size (--bed 250, 300 or 350). The
-generated bundle includes:
+`python generate.py --list` shows every choice. The generated bundle includes:
 
-- printer.cfg — machine config (MCU, steppers, heater bed, fans, probe,
+- `printer.cfg` — machine config (MCU, steppers, heater bed, fans, probe,
   leveling, G32/PARK macros) — no extruder or toolchanger sections
-- essential_macros.cfg — PRINT_START, PRINT_END, bed mesh, input shaper
-- FIRMWARE.md — MCU, bootloader, clock, flash commands per board
-- WIRING_AND_BOM.md — wiring, power budget, fuse sizing
-- VERIFY.md — commissioning checklist
-- FRAME_FIT.md — optional frame fit check
-- manifest.json — every selection and placeholder to fill
+- `essential_macros.cfg` — PRINT_START, PRINT_END, bed mesh, input shaper
+- `FIRMWARE.md` — MCU, bootloader, clock, flash commands per board
+- `WIRING_AND_BOM.md` — wiring, power budget, fuse sizing
+- `VERIFY.md` — commissioning checklist
+- `manifest.json` — every selection and placeholder to fill
 
-Copy printer.cfg (and essential_macros.cfg) to ~/printer_data/config/ on
-the printer host:
+**3. Copy the files into the repository folder and the printer host.**
 
-**Repository folder on the printer host** (you cloned or extracted it directly
-on the Pi/CB/CM5/Linux host):
+Copy the generated `printer.cfg` into
+`Printer Config Converter/my_printer/` in the yudx-klipper repository folder
+on your PC (from the yudx-klipper repository folder, with the generator folder
+next to it):
 
-`ash
+```bash
+cp ../yudx-klipper-config-gen/out/my-machine/printer.cfg "Printer Config Converter/my_printer/"
+```
+
+Copy `printer.cfg` and `essential_macros.cfg` to `~/printer_data/config/` on
+the printer host. When the yudx-klipper repository folder is on the printer
+host, run these two boxes there:
+
+```bash
 cp ~/yudx-klipper-config-gen/out/my-machine/printer.cfg ~/printer_data/config/
+```
+
+```bash
 cp ~/yudx-klipper-config-gen/out/my-machine/essential_macros.cfg ~/printer_data/config/
-`
+```
 
-**Repository folder on your PC** (you cloned it on your PC):
+When the generator folder is on your PC, run this one `scp` command from the
+generator folder instead (replace `<user>` and `<printer-host>` and remove the
+`< >`):
 
-Open a terminal on your PC inside the repository folder, then copy the files
-over SSH:
-
-`ash
+```bash
 scp out/my-machine/printer.cfg out/my-machine/essential_macros.cfg <user>@<printer-host>:~/printer_data/config/
-`
+```
 
-Replace <user> and <printer-host> and remove the < >.
+**4. Go to Step 3 below.**
 
-**3. Continue with Path 2's conversion steps.**
+## Step 3 — Continue with the conversion steps
 
-Now that your machine printer.cfg and essential_macros.cfg are both in place
-on the printer host, follow **Step 4 Path 2 below** (Steps A–F) to read,
-convert and build the YUDX config from your printer.cfg. Your new printer's
-printer.cfg is the input to inspect_config.py, just like an existing
-printer's config.
+Now follow **Step 4 Path 2 below** from **Step B**:
+
+- **Step B** copies your machine `printer.cfg` into
+  `Printer Config Converter/my_printer/` on your PC. Skip it if you already
+  put the file there in Option A or B.
+- **Step C** reads the config with `inspect_config.py`.
+- **Step D** converts a separate copy with `convert_config.py`.
+- **Step E** checks the converted copy with `check_conflicts.py`.
+- **Step F** builds the filled YUDX folder in Step 6 with `configure.py`.
+
+Step A (back up the old config) is only for an existing printer. Your new
+printer's `printer.cfg` is the input to `inspect_config.py`, just like an
+existing printer's config.
+
 ## Have a printer already?
 
 Do **not** upload the raw `toolchanger/` folder over a working config, and do not

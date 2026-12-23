@@ -272,6 +272,7 @@ R182 onward; every entry names its commit(s).
 | R246 | 2026-12-21 | `this entry` | Rewrite Step 3 as numbered step-by-step instructions for the Hydra, four Micro 4 boards and the Fly Tool-Lite CAN (open folder, clean build, configure, build, flash, record ID), with each command in its own box and explicit do-this language; docs and tests only |
 | R247 | 2026-12-21 | `this entry` | Rewrite Step 4 as numbered step-by-step instructions for both paths (new build: copy toolchanger folder via cp or scp; existing printer: back up, copy to my_printer/, inspect_config.py, convert_config.py, check_conflicts.py), with each command in its own box and explicit do-this language; docs and tests only |
 | R248 | 2026-12-21 | `this entry` | Fix Step 4 Path 1 (new build): clarify that a working `printer.cfg` must be written first (mechanics from dumplinglab/YUDX-tool-changer, machine side from your config), then `toolchanger/` is copied next to it, then Path 2's conversion steps (inspect_config.py → convert_config.py → check_conflicts.py → configure.py) are run; docs and tests only |
+| R249 | 2026-12-23 | `this entry` | Split Step 4 Path 1 (new build) into two options: supply your own machine `printer.cfg` (mechanics from dumplinglab/YUDX-tool-changer, machine side from your config) or generate one with CNCTrix/yudx-klipper-config-gen (browser wizard or command line); both continue with Path 2 from Step B; fix broken code fences and step numbering, add docs guard; docs and tests only |
 
 ---
 
@@ -2416,3 +2417,29 @@ enough for a new build. It is not: you need a working `printer.cfg` first.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware. Local unit suite: 264 tests pass (42 docs).
+
+## R249 — Step 4 Path 1: own config or YUDX Klipper Config Gen (2026-12-23)
+
+Path 1 (new build) named only the generator and had broken code fences
+(`` `\bash ``) and skipped from step 1 to step 3.
+
+- Path 1 now has two options in the same step-by-step, one-command-box style
+  as Path 2:
+  - **Option A — Supply your own config:** use a working machine
+    `printer.cfg` you have or write it by hand (mechanics from
+    dumplinglab/YUDX-tool-changer, machine side from your own or mainboard
+    docs); copy it and every file it includes into
+    `Printer Config Converter/my_printer/`.
+  - **Option B — Generate a machine printer.cfg with YUDX Klipper Config Gen:**
+    use the browser wizard or clone and run `generate.py` with the printer,
+    gantry style, bed, board, carriage and probe flags; copy `printer.cfg`
+    into `my_printer/` and copy `printer.cfg` and `essential_macros.cfg` to
+    `~/printer_data/config/` on the printer host.
+- Both options end at Step 3: continue with Path 2 from Step B (skip Step A
+  for a new build) through inspect, convert, conflict check and Step 6 build.
+- Fixed the broken code fences and put each command in its own box.
+- Added `test_step_4_path_1_offers_own_config_or_config_gen` in
+  `Virtual Testing/tests/test_docs.py`.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware.
