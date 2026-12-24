@@ -387,7 +387,7 @@ something fails, see [Troubleshooting](troubleshooting.md).
 
 ## Macro packages from other printers
 
-To add a macro package before conversion, follow the five numbered steps in
+To add a macro package before conversion, follow the macro-package step in
 [Step 4](getting-started-step-04.md#macro-packages-optional). In short: copy
 the package `.cfg` files into `Printer Config Converter/my_printer/`, keep a
 live `[include ...]` line for each in `printer.cfg`, then run the conversion.

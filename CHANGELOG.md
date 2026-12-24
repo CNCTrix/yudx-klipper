@@ -276,6 +276,7 @@ R182 onward; every entry names its commit(s).
 | R250 | 2026-12-23 | `this entry` | Split Step 5 (include line) into two options for a new build: add `[include toolchanger/*.cfg]` by hand, or use the converted copy where `convert_config.py` already added it; state where `configure.py` repeats the exact line (`printer_snippet.txt`, `BUILD_SHEET.txt`), keep existing printers on the converted copy, add docs guard; docs and tests only |
 | R251 | 2026-12-24 | `this entry` | Add `### Macro packages (optional)` to Step 4 with five numbered steps: copy package `.cfg` files into `my_printer/`, keep live `[include ...]` lines in `printer.cfg`, run the conversion, read `CONVERSION_REPORT.txt` for the disabled clashing macros, keep only non-clashing macros; copy generated `essential_macros.cfg` into `my_printer/` too; point Start here and the conversion guide at the new section; add docs guard; docs and tests only |
 | R252 | 2026-12-24 | `e90c40e` | Move `## Macro packages (optional)` on Step 4 directly below the Path 1 link, before the existing-printer steps, so the link opens the option right below it and the reader continues forward to Step C; keep the step order and all anchor links; add docs guard order check; docs and tests only |
+| R253 | 2026-12-24 | `this entry` | Consolidate Step 4 into one linear config-preparation flow with a four-channel legend (PC terminal, printer host, Mainsail/Fluidd Configuration files, Klipper console), explicit channel/location per operation, Path 1 own-or-generated machine config, Path 2 backup/copy, then one shared sequence (optional macro packages, inspect, convert + report, check conflicts, Step 6 build/upload); remove the in-page macro anchor jump and duplicate macro note; update docs guide wording, tests and PROGRESS |
 
 ---
 
@@ -2520,3 +2521,39 @@ edit `printer.cfg` by hand or let the conversion steps add the line.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware.
+
+## R253 — Step 4 consolidated config-preparation flow and command channels (2026-12-24)
+
+Step 4 mixed Path 1 and Path 2 steps, linked down to a macro-package section
+that dropped the reader past the conversion steps, repeated the macro-package
+note inside the conversion step, and did not label which commands ran on the PC,
+on the printer host, over SCP or in the Mainsail/Fluidd UI.
+
+- Rewrote `docs/getting-started-step-04.md` as one linear flow: a four-channel
+  table (PC terminal in the repository folder, printer host SSH shell,
+  Mainsail/Fluidd Configuration files, Klipper console), one instruction box per
+  command, and an explicit channel/location on every numbered operation.
+- Path 1 New build offers Option A (your own machine `printer.cfg`, copied into
+  `Printer Config Converter/my_printer/` and uploaded) or Option B
+  (`CNCTrix/yudx-klipper-config-gen`, browser wizard or CLI, generated
+  `printer.cfg` + `essential_macros.cfg` copied into `my_printer/` and uploaded).
+  Path 2 (`# Path 2 — Have a printer already?`) backs up the existing config on
+  the printer host or in Mainsail/Fluidd and copies it into `my_printer/`.
+- Both paths continue below in one shared `# Conversion steps for both paths`
+  sequence: optional `## Macro packages (optional)` (copy `.cfg` files and
+  subfolders, add live `[include ...]` lines, list disabled clashing macros and
+  `essential_macros.cfg` handling) → `inspect_config.py` → `convert_config.py`
+  with `CONVERSION_REPORT.txt` review → `check_conflicts.py` → Step 6
+  `configure.py --from-config` build and upload.
+- Removed the in-page `#macro-packages-optional` anchor link from Step 4 (no
+  forced scroll/down-and-back jump) and the duplicate macro-package note in the
+  old conversion substep. External links from `docs/getting-started.md` and
+  `docs/bring-your-own-config.md` still resolve to the macro section; updated
+  the conversion guide's macro section wording.
+- Updated `Virtual Testing/tests/test_docs.py` for the Path 2 heading, shared
+  operation order, single inspect/convert/check commands, channel names and no
+  in-page anchor jump, and removed the stale Step 3/nested-labels guard.
+- Updated `PROGRESS.md` (under 300 lines) and `CHANGELOG.md`.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware. Local unit suite: 268 tests pass.

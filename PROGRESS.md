@@ -32,23 +32,21 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
   and existing Klipper printers, the backup block and the host/firmware table. There is no
   report step. `docs/start.md` points at the front-page combination table; tests keep the
   steps identical on both pages.
-- Step 4 Path 1 (new build) has two options in the same step style (R249): supply
-  your own working machine `printer.cfg` (mechanics from `dumplinglab/YUDX-tool-changer`,
-  machine side from your config) or generate one with `CNCTrix/yudx-klipper-config-gen`
-  (browser wizard or CLI); both continue with Path 2 from Step B (inspect, convert,
-  check, Step 6 build).
-- Step 4 now has a `## Macro packages (optional)` section directly below the
-  Path 1 Step 3 link, before `## Have a printer already?` (R252 moved it from
-  between Step B and Step C, R251 added it): five numbered steps to copy macro
-  package `.cfg` files into
-  `my_printer/`, keep live `[include ...]` lines in `printer.cfg`, run the
-  conversion, read `CONVERSION_REPORT.txt` for the disabled clashing macros
+- Step 4 (R253) is one consolidated flow: channel table (PC terminal, printer
+  host, Mainsail/Fluidd Configuration files, Klipper console), Path 1 new build
+  (Option A own machine `printer.cfg` or Option B `CNCTrix/yudx-klipper-config-gen`
+  browser wizard or CLI), Path 2 `# Path 2 — Have a printer already?` (backup
+  and copy into `my_printer/`), then one shared conversion sequence: optional
+  macro package step, `inspect_config.py`, `convert_config.py` with
+  `CONVERSION_REPORT.txt`, `check_conflicts.py`, and Step 6 `configure.py
+  --from-config` + upload. No in-page macro anchor link; no duplicate macro note
+  in the conversion step; no nested Step A-F labels. Macro package step covers
+  Demon Klipper Essentials, jschuh/klipper-macros, Ellis Print Tuning Guide,
+  copying `.cfg` files and live `[include ...]` lines, disabled clashing macros
   (`START_PRINT`, `END_PRINT`, `PRINT_START`, `PRINT_END`, `PARK_TOOL`,
-  `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT`, `UNLOAD_FILAMENT`, `PAUSE`/`RESUME`
-  with `07_recovery.cfg`), and keep only non-clashing macros. Step 4 Path 1
-  Option B now also copies generated `essential_macros.cfg` into `my_printer/`
-  with `printer.cfg`. Start here and Add Your Printer Config point at the new
-  section.
+  `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT`, `UNLOAD_FILAMENT`,
+  `PAUSE`/`RESUME` with `07_recovery.cfg`) and the generated
+  `essential_macros.cfg`.
 - Step 5 now has two options in the same step style (R250): add
   `[include toolchanger/*.cfg]` by hand for a new build that installs its own or
   generated `printer.cfg` directly, or use the converted copy where
@@ -109,28 +107,6 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
 - `.github/workflows/virtual-test.yml` is the CI gate; `klipper-drift.yml` runs the same
   gate against Klipper master weekly and opens no issues.
 
-## Cleanup (2026-12-21, R239)
-
-User direction: no zip files, tester material or GitHub Issues reporting anywhere in the
-repository or local checkout.
-
-- Deleted 18 one-off root scripts (`add_r238.py`, `build_zip_014.py`, `fix_*.py`,
-  `remove_dup.py`) and `Printer Config Converter/preflight_check.py`.
-- Deleted `maintainers/` (`invite.md`, `next-build-notes.md`, `verify_release_zip.py`),
-  `Virtual Testing/tests/test_release.py`, `Virtual Testing/GETTING_HELP.md`,
-  `Virtual Testing/KNOWN_LIMITS_ISSUES.md`, `docs/getting-started-step-11.md` and
-  `.github/ISSUE_TEMPLATE/hardware-validation.yml`.
-- Removed the issue-creation and issue-closing jobs from `klipper-drift.yml`; removed
-  issue links from README/docs and the report section from `docs/validation.md`.
-- Start here and README now have ten steps. Fixed dock/verify/change/heating step numbers
-  in docs, `configure.py` build sheet and `docs/troubleshooting.md`/`offset-calibration.md`.
-- Fixed `Virtual Testing/tests/test_docs.py`: range is 1-10, the vacuous `## The twelve
-  steps` split is gone, and a guard checks removed files stay gone and no issue links
-  return. `test_workflows.py` checks the drift workflow opens no issues.
-- Deleted local temp zip archives, tar files and release build/verify folders from
-  `/tmp/opencode`; no `.zip` file found in `G:\Projects\yudx-klipper`.
-- Docs and tooling only; no config, macro, pin, board, heater or motion setting changed.
-
 ## Latest Klipper test session (2026-12-21)
 
 Tested in WSL2 Ubuntu 24.04 against Klipper/Klippy master `9ef7a5b01`
@@ -189,55 +165,29 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- Latest completed CI run on `f08f7af` (run `51480264125`, R252 moved the Step 4
-  macro packages section directly below its Path 1 link, dispatched) passed
-  every step. Earlier: run `51474763340` on `f261f75` (R251 Step 4 macro
-  package section, dispatched) passed every step. Earlier: run
-  `51469226715` on `cd36c1a` (R250 Step 5
-  include line split, dispatched) passed every step. Earlier: run
-  `51465231618` on `93bfc7b` (R249 Step 4 Path 1 own config or YUDX Klipper
-  Config Gen) passed every step. Earlier: run `50939392601` on `459687b` (R248 Step 4 Path 1
-  new-build fix) passed every step. R248 is committed and pushed with green CI.
-  Earlier: run `50936134463` on `2ac41ed` (R247 Step 4 config instructions)
-  passed every step. Earlier: run `50931670302` on `5d84ceb` (R246 Step 3
-  flashing instructions) passed every step. Earlier: run `50928632014` on
-  `df8056b` (R245 Step 3 firmware `make menuconfig` selections) passed every
-  step. Earlier: run `50923471996` on `e511bbe` (R244 CI record),
-  (R243 status) and run `50918844819` on `584dc92` (R243 ZIP-on-demand
-  clarification) passed every step; run `50918371471` on `f737d2b`
-  (R243 download/clone step) and run `50911189438` on `6b11277` (R242 Steps 4-6
-  and README flow) passed every step. Run `50903927494` on `58d7f70` (R241
-  status) and run `50903488076` on `3eecd81` (R241 exact requirements) passed
-  every step; run `50901886606` on `c072c73` (R240 docs rewrite) and run
-  `50764571233` on `a7b5d1a` passed every step. Latest WSL2 Klipper scenario
-  rerun (2026-12-21) passes 80/80 tests.
-- Local suite: 267 tests pass after R251 (45 docs tests, including guards for
-  Step 4 Path 1's and Step 5's two options, Step 4's macro package section and
-  healthy code fences; earlier 42 docs tests included guards for
-  the "Where commands run" legend, each step's action kind/location, PC/host/
-  console roles, one-command boxes and `COOL_ALL`, plus Step 3 menu keys,
-  every `make menuconfig` selection per board, vendor flashing links and the
-  shared firmware-table settings; the Tool-Lite pin precedence test, two
-  missing-section hint tests, guards for the README front page, Step 4 branch
-  and repository-folder explanation remain; the 5 release verifier tests were
-  removed with `test_release.py`). Command:
+- Latest completed CI run on `f08f7af` (run `51480264125`, R252) passed every
+  step. R253 is committed and pushed (docs and tests only); its CI run is
+  recorded when complete. Earlier green runs (R239-R252) are recorded in
+  `CHANGELOG.md` and git history.
+- Local suite: 268 tests pass after R253 (docs tests include the channel table,
+  Step 4 Path 1/Path 2, shared operation order, no in-page macro anchor jump,
+  no repeated inspect/convert/check command, each step's action kind/location,
+  one-command boxes and `COOL_ALL`; plus config, converter, Tool-Lite pin and
+  missing-section tests). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
   All links/anchors resolve; R241 combinations 1, 2, 5 and 6 built with
   `configure.py --from-config` exited 0 with no placeholders.
-- CI run `50744914014` on `0b68351` (R239 cleanup) passed every step, including the
-  unit suite. Earlier green runs: `50734456588` on `737e258`, `50742762675` on `67fca1a`.
-- GitHub Issues is enabled again on `CNCTrix/yudx-klipper` (2026-12-21, user request).
-  All six issues are closed: #4, #6 and #7 were closed as not planned (no hardware-report
-  workflow); #5, #10 and #11 were already closed. No open issues remain.
-- Release tags and GitHub Releases `v0.1.0-test`–`v0.1.14-test` stay untouched (user
-  direction: kept in case rollback is needed).
-- Nothing has run on a physical printer: no live heat, motion, CAN, USB hub, fuse, docking
-  or timing tests. KAMP is opt-in and untested.
-- Tags and GitHub Releases remain on the remote: `v0.1.0-test` through `v0.1.14-test`,
-  each release carrying a zip asset. Existing GitHub issues #4, #5, #6, #7, #10 and #11
-  also remain. Deleting or changing those remote items is not done without user approval.
-- Historical entries in `CHANGELOG.md`, `CHANGELOG-archive.md` and `PROGRESS-archive.md`
-  still mention old releases, testers and zip workflows. Current docs and tooling do not.
+- GitHub Issues is enabled again on `CNCTrix/yudx-klipper` (2026-12-21, user
+  request). All six issues are closed: #4, #6 and #7 were closed as not planned
+  (no hardware-report workflow); #5, #10 and #11 were already closed. No open
+  issues remain.
+- Release tags and GitHub Releases `v0.1.0-test`–`v0.1.14-test` stay untouched
+  (kept in case rollback is needed).
+- Nothing has run on a physical printer: no live heat, motion, CAN, USB hub,
+  fuse, docking or timing tests. KAMP is opt-in and untested.
+- Historical entries in `CHANGELOG.md`, `CHANGELOG-archive.md` and
+  `PROGRESS-archive.md` still mention old releases, testers and zip workflows.
+  Current docs and tooling do not.
 
 ## Known limits / bugs
 
@@ -288,56 +238,20 @@ pass. CI runs it on every push.
 
 ## Exact next step
 
-1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
+1. GitHub: no open issues; all six closed. Release tags and releases stay
+   untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. R252 (Step 4 macro packages section moved directly below its Path 1 link,
-   docs and tests only) is committed and pushed; CI run `51480264125` on
-   `f08f7af` passed every step.
-   Earlier: R251 (Step 4 macro package steps, docs and tests only) is committed and
-   pushed; CI run `51474763340` on `f261f75` passed every step.
-   Earlier: R250 (Step 5 split into add the include line by hand or use the
-   converted copy, docs and tests only) is committed and pushed; CI run
-   `51469226715` on `cd36c1a` passed every step.
-   Earlier: R249 (Step 4 Path 1 split into own config or YUDX Klipper Config Gen,
-   docs and tests only) is committed and pushed; CI run `51465231618` on `93bfc7b`
-   passed every step.
-   Earlier: R248 (Step 4 Path 1 new-build fix: write a working `printer.cfg` first,
-   then copy `toolchanger/` next to it, then run Path 2's conversion steps) is
-   committed and pushed; CI run `50939392601` green. R247 (commit `2ac41ed`; CI run
-   `50936134463` green), R246 (commit `5d84ceb`; CI run `50931670302` green),
-   R245 (commit `df8056b`; CI run `50928632014` green), R244 (commit `48b4d24`;
-   CI run `50923097526` green), R243 (commits `f737d2b` and `584dc92`; CI run
-   `50918844819` green), R242, R240 and R241 remain as recorded above,
-   including the missing-section hints
-   for `[pause_resume]` and
-   `[bed_mesh]` in `inspect_config.py` and the recorded Klipper matrices.
+3. R253 (Step 4 consolidated flow, channel table, no in-page macro jump;
+   docs and tests only) is committed and pushed; CI run pending/recorded above.
    Remaining work is physical validation and Test 2 on a Docker host; GitHub
    has no open issues.
 
-## Planned: sister repo `CNCTrix/yudx-klipper-config-gen`
+## Sister repo CNCTrix/yudx-klipper-config-gen
 
-Permission granted to reference `dumplinglab/YUDX-tool-changer` (upstream) and
-`CNCTrix/yudx-klipper` when designing the sister repo. Nothing committed to any
-repo yet.
-
-Plan:
-- Start from `CNCTrix/corexy-klipper-config-gen` (your repo, under CNCTrix) as
-  the codebase foundation; rescope it to YUDX.
-- Add **Monolith** printer family (`kinematics: monolith`) alongside CoreXY
-  `flying_gantry` in `data/printers.json` — its own geometry table, defaults,
-  bed sizes, no AWD option.
-- Add **`--yudx` mode**: machine-only `printer.cfg`, suppress `[extruder]`,
-  `[heater_fan hotend_fan]`, toolhead-specific sections — those come from
-  `yudx-klipper`'s `toolchanger/` via `configure.py --from-config`.
-- Add **`--yudx-carriage none|tool-lite`**: direct wiring vs Fly Tool-Lite CAN.
-- Manifest records `yudx: true` and `yudx_carriage`; `yudx-klipper`'s
-  `inspect_config.py` reads the generated `printer.cfg` → `machine.json`.
-- `yudx-klipper` gets only a docs reference in `docs/getting-started-step-04.md`
-  Path 1; no code changes to `yudx-klipper` yet.
-- Files to create/modify: `data/printers.json` (monolith), `data/flags.json`
-  (yudx, yudx-carriage), `corexycfg/model.py` (Selection + resolve), `render.py`
-  (suppress extruder in YUDX mode), `validate.py` (adjust REQUIRED_SECTIONS),
-  `generate.py` (wire flags), new tests for YUDX mode + monolith, docs updates.
-- Next step when ready: clone `corexy-klipper-config-gen` to
-  `G:\Projects\yudx-klipper-config-gen`, create the sister repo, implement the
-  above, commit and push only to the new repo.
+Public companion generator referenced by Step 4 Option B. Runs on
+PC/macOS/Linux (Python 3.10+) or in the browser
+(`https://cnctrix.github.io/yudx-klipper-config-gen/`), generates machine-only
+`printer.cfg`, `essential_macros.cfg`, `FIRMWARE.md`, `WIRING_AND_BOM.md`,
+`VERIFY.md` and `manifest.json` (no extruder, hotend fan, part fans or LEDs);
+`configure.py --from-config` can read its manifest. Reference only from this
+repository; no changes made there.

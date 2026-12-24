@@ -450,10 +450,9 @@ class TheConversionBranchIsClear(unittest.TestCase):
 
     def test_step_4_path_1_offers_own_config_or_config_gen(self):
         text = read("docs/getting-started-step-04.md").replace("\r\n", "\n")
-        path1 = text.split("# Path 1 — New build", 1)[1].split("\n## Have a printer already?", 1)[0]
+        path1 = text.split("# Path 1 — New build", 1)[1].split("\n# Path 2 — Have a printer already?", 1)[0]
         for heading in ("## Option A — Supply your own config",
-                        "## Option B — Generate a machine printer.cfg with YUDX Klipper Config Gen",
-                        "## Step 3 — Continue with the conversion steps"):
+                        "## Option B — Generate a machine printer.cfg with YUDX Klipper Config Gen"):
             self.assertIn(heading, path1, "Step 4 Path 1 lost " + heading)
         for phrase in ("dumplinglab/YUDX-tool-changer",
                        "CNCTrix/yudx-klipper-config-gen",
@@ -486,14 +485,20 @@ class TheConversionBranchIsClear(unittest.TestCase):
         text = read("docs/getting-started-step-04.md").replace("\r\n", "\n")
         self.assertIn("## Macro packages (optional)", text,
                       "Step 4 lost the macro package section")
+        self.assertNotIn("](#", text,
+                         "Step 4 has an in-page anchor jump")
         self.assertLess(
-            text.index("[Macro packages (optional)](#macro-packages-optional)"),
+            text.index("# Path 2 — Have a printer already?"),
             text.index("## Macro packages (optional)"),
-            "Step 4 macro package link does not come before its section")
-        self.assertLess(
-            text.index("## Macro packages (optional)"),
-            text.index("## Have a printer already?"),
-            "Step 4 macro package section is not right below the Path 1 link")
+            "Step 4 macro package section is not after both entry paths")
+        order = ["## Macro packages (optional)",
+                 "## Read the config with `inspect_config.py`",
+                 "## Convert a separate copy with `convert_config.py`",
+                 "## Check the converted copy with `check_conflicts.py`",
+                 "## Build the filled YUDX folder in Step 6"]
+        positions = [text.index(heading) for heading in order]
+        self.assertEqual(positions, sorted(positions),
+                         "Step 4 conversion operations are not in order")
         for phrase in ("Demon Klipper Essentials",
                        "jschuh/klipper-macros",
                        "Ellis Print Tuning Guide",
@@ -507,9 +512,25 @@ class TheConversionBranchIsClear(unittest.TestCase):
                        "remove `# `",
                        "bring-your-own-config.md#macro-packages-from-other-printers"):
             self.assertIn(phrase, text, "Step 4 lost " + phrase)
+        self.assertEqual(text.count('python "Printer Config Converter/inspect_config.py"'), 1,
+                         "Step 4 repeats the inspect command")
+        self.assertEqual(text.count('python "Printer Config Converter/convert_config.py"'), 1,
+                         "Step 4 repeats the convert command")
+        self.assertEqual(text.count('python "Printer Config Converter/check_conflicts.py"'), 1,
+                         "Step 4 repeats the conflict check command")
         start = read("docs/getting-started.md")
         self.assertIn("getting-started-step-04.md#macro-packages-optional", start,
                       "the start page does not point macro packages at Step 4")
+
+    def test_step_4_names_the_channel_for_each_operation(self):
+        text = read("docs/getting-started-step-04.md").replace("\r\n", "\n")
+        for phrase in ("PC terminal", "Printer host",
+                       "Mainsail/Fluidd Configuration files", "Klipper console",
+                       "**Where:**", "PC file manager"):
+            self.assertIn(phrase, text, "Step 4 lost the channel " + phrase)
+        self.assertNotIn("Step A", text, "Step 4 still uses nested Step A labels")
+        self.assertNotIn("Step B", text, "Step 4 still uses nested Step B labels")
+        self.assertNotIn("Step D", text, "Step 4 still uses nested Step D labels")
 
     def test_conversion_pages_share_backup_and_flow(self):
         pages = ("docs/getting-started.md", "docs/bring-your-own-config.md",
@@ -536,7 +557,7 @@ class TheConversionBranchIsClear(unittest.TestCase):
         self.assertNotIn("bring-your-own-config.md", front,
                          "the README front page offers the conversion shortcut")
         step4 = read("docs/getting-started-step-04.md")
-        self.assertIn("## Have a printer already?", step4)
+        self.assertIn("# Path 2 — Have a printer already?", step4)
         self.assertIn("bring-your-own-config.md", step4)
         self.assertIn("separate", step4.lower())
         self.assertIn("plugin", step4.lower())
