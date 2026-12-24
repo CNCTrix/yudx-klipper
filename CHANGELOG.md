@@ -277,6 +277,7 @@ R182 onward; every entry names its commit(s).
 | R251 | 2026-12-24 | `this entry` | Add `### Macro packages (optional)` to Step 4 with five numbered steps: copy package `.cfg` files into `my_printer/`, keep live `[include ...]` lines in `printer.cfg`, run the conversion, read `CONVERSION_REPORT.txt` for the disabled clashing macros, keep only non-clashing macros; copy generated `essential_macros.cfg` into `my_printer/` too; point Start here and the conversion guide at the new section; add docs guard; docs and tests only |
 | R252 | 2026-12-24 | `e90c40e` | Move `## Macro packages (optional)` on Step 4 directly below the Path 1 link, before the existing-printer steps, so the link opens the option right below it and the reader continues forward to Step C; keep the step order and all anchor links; add docs guard order check; docs and tests only |
 | R253 | 2026-12-24 | `this entry` | Consolidate Step 4 into one linear config-preparation flow with a four-channel legend (PC terminal, printer host, Mainsail/Fluidd Configuration files, Klipper console), explicit channel/location per operation, Path 1 own-or-generated machine config, Path 2 backup/copy, then one shared sequence (optional macro packages, inspect, convert + report, check conflicts, Step 6 build/upload); remove the in-page macro anchor jump and duplicate macro note; update docs guide wording, tests and PROGRESS |
+| R254 | 2026-12-24 | `this entry` | Give every script in Step 4 its own copyable box and a full explanation before it (SSH connection, scp copy up/down, git clone/cd, generate and --list, cp generated files and host cp alternatives, mkdir/tar backup, inspect, convert, check), with an ini box for the macro include line and no inline executable commands in prose; add a docs guard requiring an explanatory paragraph before every Step 4 command box and no script inside prose; docs and tests only |
 
 ---
 
@@ -2557,3 +2558,28 @@ on the printer host, over SCP or in the Mainsail/Fluidd UI.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware. Local unit suite: 268 tests pass.
+
+## R254 — Step 4: explain every script in its own copyable box (2026-12-24)
+
+Step 4 still left commands inside paragraphs (`python generate.py --list`,
+host `cp` alternatives, inline connection text) and only some boxes said what
+the command does or how to use it.
+
+- Rewrote every Step 4 command as its own copyable box with an explanatory
+  paragraph immediately before it: SSH login to the printer host; `scp` to copy
+  an existing config into `my_printer/`; `scp` to upload a new machine config;
+  `git clone` and `cd`; `python generate.py` and `python generate.py --list`;
+  `cp` for the generated files; `scp` and the two printer-host `cp` commands;
+  `mkdir` and `tar` for the backup; `inspect_config.py`; `convert_config.py`;
+  and `check_conflicts.py`.
+- Each explanation states where the command runs, what it reads or writes, how
+  to replace `<user>` and `<printer-host>`, and when to wait for the prompt;
+  the macro include line is now its own `ini` box with an example file name.
+- Removed all executable commands left in prose and pointed the Step 6 build
+  paragraph at Step 6's copyable command instead of repeating flags inline.
+- Added `test_step_4_every_command_box_has_an_explanation_before_it` in
+  `Virtual Testing/tests/test_docs.py`, requiring a real explanatory paragraph
+  (ending in `:`) before every shell/Python box and no script left in prose.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware. Local unit suite: 269 tests pass.

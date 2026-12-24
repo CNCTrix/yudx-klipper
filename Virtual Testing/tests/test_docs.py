@@ -671,6 +671,30 @@ class TheSetupStepsSayWhereCommandsRun(unittest.TestCase):
                        "Klipper configuration files", "Configuration files", "one command"):
             self.assertIn(phrase, step6, "step 6 lost " + phrase)
 
+    def test_step_4_every_command_box_has_an_explanation_before_it(self):
+        text = read("docs/getting-started-step-04.md").replace("\r\n", "\n")
+        checked = 0
+        for match in FENCED_BLOCK.finditer(text):
+            if match.group(1) not in ("bash", "sh", "console"):
+                continue
+            checked += 1
+            before = text[:match.start()].rstrip()
+            intro = before.rsplit("\n\n", 1)[-1].strip()
+            self.assertTrue(intro.endswith(":"),
+                            "Step 4 command box has no explanatory paragraph before it:\n"
+                            + match.group(0))
+            self.assertGreater(len(intro.split()), 5,
+                               "Step 4 command box explanation is too short:\n"
+                               + match.group(0))
+        self.assertGreaterEqual(checked, 15,
+                                "Step 4 lost its individually boxed commands")
+        prose = FENCED_BLOCK.sub("", text)
+        for command in ("python generate.py", "git clone ", "mkdir -p ",
+                        "tar -czf ", "scp -r ", "cp ../", "cp ~/",
+                        "ssh <user>"):
+            self.assertNotIn(command, prose,
+                             "Step 4 leaves a script inside a paragraph: " + command)
+
     def test_every_command_box_holds_one_command(self):
         for page in ["docs/getting-started.md"] + STEP_PAGES:
             text = read(page).replace("\r\n", "\n")
