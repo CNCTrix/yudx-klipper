@@ -708,6 +708,12 @@ def sheet_gaps(args, style):
 
 PIN_PREFIX = re.compile(r"^(?P<mods>[!^]*)(?P<mcu>[A-Za-z0-9_]+):(?P<pin>.+)$")
 
+# The four shared-extruder driver pins. On a mainboard whose AWD reuses the E
+# socket for the second X and Y motors, these stay blank on a direct-wiring
+# build: the socket is busy, so only the builder (a verified --pin) or a
+# Tool-Lite carriage board can supply them.
+E_PINS = ("E_STEP_PIN", "E_DIR_PIN", "E_ENABLE_PIN", "E_UART_PIN")
+
 
 def clean_pin(value):
     """A pin value with any MCU prefix removed, keeping ! and ^ modifiers.
@@ -1438,6 +1444,17 @@ def write_build_sheet(out, args, style, remaining, argv):
                 add("    {}={}".format(name, value))
             add("    {}".format((BOARDS.get(table) or {}).get("source", "")))
         add("")
+    if (getattr(args, "board", None) == "none"
+            and getattr(args, "xy_drive", None) == "awd"
+            and (BOARDS.get(args.mainboard or "") or {}).get("awd_reuses_e")):
+        add("")
+        add("AWD direct wiring on this board reuses the E socket for the second X")
+        add("and Y motors, so the four E pins ({}) were left blank: the socket is")
+        add("busy. Fit a Fly Tool-Lite carriage board (--build b) to drive the")
+        add("extruder, or pass --pin E_STEP_PIN=<pin> --pin E_DIR_PIN=<pin> --pin")
+        add("E_ENABLE_PIN=<pin> --pin E_UART_PIN=<pin> with pins you have verified")
+        add("against this board's pinout. Explicit --pin values still win."
+              .format(", ".join(E_PINS)))
     add("Fill these in before starting Klipper")
     if missing:
         for name in missing:
@@ -1928,12 +1945,24 @@ def main(argv=None):
             ", ".join(unknown), ", ".join(sorted(known))))
     known_now = set(known)
     args.reused, args.from_board = {}, {}
+    # AWD on a board whose E socket is reused for the second X and Y motors:
+    # the four shared-extruder pins must stay blank on direct wiring, because
+    # that socket is busy with X1/Y1. Only a verified --pin or a Tool-Lite
+    # carriage board can supply them.
+    skip_e_pins = (
+        board == "none"
+        and args.xy_drive == "awd"
+        and selected is not None
+        and selected.get("awd_reuses_e")
+    )
     # Donor suggested pins are unprefixed mainboard pins. They belong to
     # direct wiring only: a Tool-Lite copy must take its seven pins from the
     # tool_lite table, not put mainboard pins under the toolhead MCU.
     detected_pins = (args.detected or {}).get("suggested_pins") or {}
     if board == "none":
         for name, value in detected_pins.items():
+            if skip_e_pins and name in E_PINS:
+                continue
             if name in known_now and name not in pins and value:
                 pins[name] = clean_pin(value)
                 args.reused[name] = pins[name]
@@ -1951,9 +1980,19 @@ def main(argv=None):
                   "no carriage board" if board == "none"
                   else "a carriage board"), file=sys.stderr)
     for name, value in ((selected or {}).get("pins") or {}).items():
+        if skip_e_pins and name in E_PINS:
+            continue
         if table_fits and name in known_now and name not in pins:
             pins[name] = clean_pin(value)
             args.from_board[name] = pins[name]
+    if skip_e_pins:
+        print(
+            "warning: AWD direct wiring reuses this board's E socket for the "
+            "second X and Y motors, so the four E pins ({}) stay blank on this "
+            "copy. Fit a Fly Tool-Lite carriage board (--build b) to drive the "
+            "extruder, or pass --pin E_STEP_PIN=<pin> etc. with pins you have "
+            "verified against the board's pinout."
+            .format(", ".join(E_PINS)), file=sys.stderr)
     parsed_settings = parse_settings(args.set)
     args.carried = carried_from(args.detected, parsed_settings)
     args.toolchanger = toolchanger_values(args, parsed_settings)

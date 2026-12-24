@@ -462,6 +462,26 @@ class ConfigureTests(unittest.TestCase):
                                 "--toolhead-board", "none", "--hydra", HYDRA_ID])
         self.assertIn("do not fit", buffer.getvalue())
 
+    def test_250mm_eight_docks_at_40mm_pitch_warns_and_sheets_fit(self):
+        buffer = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "x"
+            with contextlib.redirect_stderr(buffer):
+                code = configure.main(["--out", str(out), "--size", "250x250",
+                                       "--pitch", "40", "--tools", "8",
+                                       "--dock-x", "10",
+                                       "--toolhead-board", "none",
+                                       "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        printed = buffer.getvalue()
+        self.assertEqual(code, 2)
+        self.assertIn("warning: 8 tools at pitch X40.0 Y0.0 do not fit", printed)
+        self.assertIn("the row spans 10.0..290.0 but the machine travels 0..250.0",
+                      printed)
+        self.assertIn("fit: 8 tools at pitch X40.0 Y0.0 do not fit:", sheet)
+        self.assertIn("X: the row spans 10.0..290.0 but the machine travels 0..250.0",
+                      sheet)
+
     def test_the_folder_flag_names_the_install_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "build"
@@ -1832,6 +1852,30 @@ class FromConfigTests(unittest.TestCase):
             sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
         self.assertIn("build area: 350 x 350 mm", sheet)
 
+    def test_awd_generator_manifest_leaves_e_pins_blank(self):
+        # A manifest whose AWD reuses the board's E socket must not fill the
+        # four E pins from the table on direct wiring.
+        err = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "copy"
+            with contextlib.redirect_stderr(err):
+                code = configure.main(["--out", str(out), "--from-config",
+                                       str(self.generator_manifest(tmp,
+                                                                   xy_drive="awd")),
+                                       "--mainboard", "btt_octopus",
+                                       "--toolhead-board", "none",
+                                       "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+            texts = "".join(path.read_text(encoding="utf-8")
+                             for path in out.glob("*.cfg"))
+        self.assertEqual(code, 2)
+        self.assertIn("warning: AWD direct wiring reuses this board's E socket",
+                      err.getvalue())
+        self.assertIn("AWD direct wiring on this board reuses the E socket", sheet)
+        for pin in ("__E_STEP_PIN__", "__E_DIR_PIN__",
+                    "__E_ENABLE_PIN__", "__E_UART_PIN__"):
+            self.assertIn(pin, texts)
+
     def test_a_manifest_schema_that_moved_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "copy"
@@ -2070,6 +2114,86 @@ class FromConfigTests(unittest.TestCase):
         for line in ("step_pin: PD5", "uart_pin: PD7", "pin: PA14",
                      "pin: PA13", "pin: ^PA3"):
             self.assertIn(line, texts)
+
+    def test_awd_direct_wiring_leaves_e_pins_blank_on_octopus(self):
+        # AWD reuses the Octopus E socket for X1/Y1, so the four E pins stay
+        # blank even though the board table knows them; the builder must use a
+        # Tool-Lite carriage board or verified --pin values instead.
+        buffer = io.StringIO()
+        err = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "octopus"
+            with contextlib.redirect_stdout(buffer), \
+                    contextlib.redirect_stderr(err):
+                code = configure.main(["--out", str(out),
+                                       "--xy-drive", "awd",
+                                       "--size", "350x350",
+                                       "--mainboard", "btt_octopus",
+                                       "--toolhead-board", "none",
+                                       "--hydra", HYDRA_ID])
+            printed = buffer.getvalue()
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+            texts = "".join(item.read_text(encoding="utf-8")
+                            for item in out.glob("*.cfg"))
+        self.assertEqual(code, 2)
+        self.assertIn("warning: AWD direct wiring reuses this board's E socket",
+                      err.getvalue())
+        self.assertIn("AWD direct wiring on this board reuses the E socket", sheet)
+        for pin in ("__E_STEP_PIN__", "__E_DIR_PIN__",
+                    "__E_ENABLE_PIN__", "__E_UART_PIN__"):
+            self.assertIn(pin, texts)
+        self.assertNotIn("step_pin: PE2", texts)
+        self.assertIn("fit: inside this machine's X travel", sheet)
+
+    def test_awd_direct_wiring_leaves_e_pins_blank_on_spider(self):
+        buffer = io.StringIO()
+        err = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "spider"
+            with contextlib.redirect_stdout(buffer), \
+                    contextlib.redirect_stderr(err):
+                code = configure.main(["--out", str(out),
+                                       "--xy-drive", "awd",
+                                       "--mainboard", "spider_v2_2",
+                                       "--toolhead-board", "none",
+                                       "--hydra", HYDRA_ID])
+            err_printed = err.getvalue()
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+            texts = "".join(item.read_text(encoding="utf-8")
+                            for item in out.glob("*.cfg"))
+        self.assertEqual(code, 2)
+        self.assertIn("warning: AWD direct wiring reuses this board's E socket",
+                      err_printed)
+        self.assertIn("AWD direct wiring on this board reuses the E socket", sheet)
+        for pin in ("__E_STEP_PIN__", "__E_DIR_PIN__",
+                    "__E_ENABLE_PIN__", "__E_UART_PIN__"):
+            self.assertIn(pin, texts)
+        self.assertNotIn("step_pin: PD5", texts)
+
+    def test_explicit_pin_wins_over_awd_e_socket_skip(self):
+        # A verified --pin still fills an E pin even on AWD direct wiring.
+        buffer = io.StringIO()
+        err = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "octopus"
+            with contextlib.redirect_stdout(buffer), \
+                    contextlib.redirect_stderr(err):
+                code = configure.main(["--out", str(out),
+                                       "--xy-drive", "awd",
+                                       "--mainboard", "btt_octopus",
+                                       "--toolhead-board", "none",
+                                       "--hydra", HYDRA_ID,
+                                       "--pin", "E_STEP_PIN=PE2",
+                                       "--pin", "PROBE_PIN=PB7"])
+            err_printed = err.getvalue()
+            texts = "".join(item.read_text(encoding="utf-8")
+                            for item in out.glob("*.cfg"))
+        self.assertEqual(code, 2)  # the other three E pins stay blank
+        self.assertIn("warning: AWD direct wiring reuses this board's E socket",
+                      err_printed)
+        self.assertIn("step_pin: PE2", texts)
+        self.assertNotIn("__E_STEP_PIN__", texts)
+        self.assertIn("__E_DIR_PIN__", texts)
 
     def test_any_mainboard_name_is_accepted(self):
         # A board this repo has no table for must not be an argparse error: the

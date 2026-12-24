@@ -13,7 +13,8 @@
       "PROBE_PIN": "PB7"
     },
     "notes": "E_DIR and E_ENABLE are written with '!' in the file already. PB7 is the PROBE header: fine for the Omron switch, and the same port the Voron config uses for its inductive probe. For an Octopus Pro, check the probe and driver headers against its own pinout: this table follows the Octopus v1.0/v1.1 configs.",
-    "role": "mainboard"
+    "role": "mainboard",
+    "awd_reuses_e": true
   },
   "btt_manta_m8p_v1_1": {
     "label": "BigTreeTech Manta M8P v1.1 (mainboard, STM32G0B1)",
@@ -29,7 +30,8 @@
       "PROBE_PIN": "PC0"
     },
     "notes": "The E pins are the stock extruder driver (MOTOR8 in the Voron config). The board has seven fan outputs (FAN0..FAN6): FAN0 is part cooling and FAN1 the hotend fan in the Voron config. PC0 is the probe input; the YUDX template adds the pull-up. Only the v1.1 (STM32G0B1) pins are covered; v1.0 and v2.0 differ.",
-    "role": "mainboard"
+    "role": "mainboard",
+    "awd_reuses_e": true
   },
   "btt_manta_m8p_v2_0": {
     "label": "BigTreeTech Manta M8P v2.0 (mainboard, STM32H723)",
@@ -45,7 +47,8 @@
       "PROBE_PIN": "PF1"
     },
     "notes": "The E pins are the stock extruder driver (MOTOR8 in the Voron config). The board has seven fan outputs (FAN0..FAN6): FAN0 is part cooling and FAN1 the hotend fan in the Voron config. PF1 is the M4-STOP probe input. Only the v2.0 (STM32H723) pins are covered; v1.x differs.",
-    "role": "mainboard"
+    "role": "mainboard",
+    "awd_reuses_e": true
   },
   "tool_lite": {
     "label": "Mellow Fly Tool-Lite CAN (carriage board, RP2040)",
@@ -77,6 +80,7 @@
       "PROBE_PIN": "PA3"
     },
     "notes": "The E pins are the stock extruder driver. Voron labels FAN0 (PA13) for the hotend fan and FAN1 (PA14) for part cooling on v2.2; FAN2 is PB2. The probe is normally closed and the template adds the pull-up (^PA3). Do not use these pins on Spider v1.0/v1.1: their fan pins differ.",
-    "role": "mainboard"
+    "role": "mainboard",
+    "awd_reuses_e": true
   }
 }

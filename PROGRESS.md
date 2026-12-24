@@ -181,14 +181,17 @@ STM32F446 and RP2040 dictionaries built from that tree.
 - Latest completed CI run on `94f5d76` (run `51503674134`, R256 Step 4 layout
   aligned with the other steps) passed every step, including the unit suite.
   Earlier green runs (R239-R255) are recorded in `CHANGELOG.md` and git history.
-- Local suite: 270 tests pass after R256 (docs tests include the channel table,
-  Step 4 Path 1/Path 2, shared operation order, standard heading levels, no
-  in-page macro anchor jump, no repeated inspect/convert/check command, a full
-  explanatory paragraph before every Step 4 command box, no script, option,
-  config or shell syntax inside Step 4 prose outside tables, generator options
-  in separate table rows, each step's action kind/location, one-command boxes
-  and `COOL_ALL`; plus config, converter, Tool-Lite pin and missing-section
-  tests). Command:
+- Local suite: 275 tests pass after R257 (the R256 checks plus the new 250 mm
+  / 8-dock / 40 mm pitch dock-fit terminal-warning test and the AWD direct
+  wiring E-socket skip/warning/sheet-note tests for Octopus, Spider and the
+  manifest path, including explicit `--pin` override). Docs tests cover the
+  channel table, Step 4 Path 1/Path 2, shared operation order, standard heading
+  levels, no in-page macro anchor jump, no repeated inspect/convert/check
+  command, a full explanatory paragraph before every Step 4 command box, no
+  script, option, config or shell syntax inside Step 4 prose outside tables,
+  generator options in separate table rows, each step's action kind/location,
+  one-command boxes and `COOL_ALL`; plus config, converter, Tool-Lite pin and
+  missing-section tests). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
   All links/anchors resolve; R241 combinations 1, 2, 5 and 6 built with
   `configure.py --from-config` exited 0 with no placeholders.
@@ -253,14 +256,15 @@ pass. CI runs it on every push.
 
 ## Exact next step
 
-1. GitHub: no open issues; all six closed. Release tags and releases stay
-   untouched.
-2. No live printer validation exists; Test 2 still needs a Docker host.
-3. R256 (Step 4 layout aligned with the other steps: complete explanations,
-   scripts/config in standalone boxes or tables, no script mixed into
-   paragraphs; docs and tests only) is committed and pushed (`94f5d76`); CI run
-   `51503674134` passed every step. Remaining work is physical validation and
-   Test 2 on a Docker host; GitHub has no open issues.
+1. Commit and push R257 (dock-fit terminal warning, AWD E-socket direct-wiring
+   skip/warning/sheet note, Kraken no-table and Super8 TMC2208 documentation,
+   plus unit tests and docs) to `origin/main`; confirm GitHub Actions green.
+2. Run the Playwright browser suite in the sibling repo
+   (`CNCTrix/yudx-klipper-config-gen`) on a machine with browser dependencies
+   (Chromium desktop + Android, WebKit iPhone, offline spec); report the
+   `libglib-2.0.so.0` limitation if it still cannot launch locally.
+3. No live printer validation exists; Test 2 still needs a Docker host.
+4. Release tags and releases stay untouched; GitHub has no open issues.
 
 ## Sister repo CNCTrix/yudx-klipper-config-gen
 

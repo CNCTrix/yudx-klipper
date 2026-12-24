@@ -342,13 +342,38 @@ Neither limits compatibility:
   `[carriage]` or `[printer] kinematics`; those stay in your config, so two XY
   motors and four are the same job. The only AWD rule is the Step 4 guard: do not
   remove a toolhead board that drives motion motors.
+- **AWD and the E socket.** On some mainboards (Octopus V1.1/Pro, Manta M8P
+  v1.1/v2.0, Spider v2.2) AWD reuses the extruder's E socket for the second X
+  and Y motors. On a direct-wiring build (`--build a`, `--xy-drive awd`) with one
+  of those boards, `configure.py` leaves the four E pins (`__E_STEP_PIN__`,
+  `__E_DIR_PIN__`, `__E_ENABLE_PIN__`, `__E_UART_PIN__`) blank, prints a terminal
+  `warning:`, and notes it in `BUILD_SHEET.txt`. Fit a Fly Tool-Lite carriage
+  board (`--build b`) to drive the extruder, or pass verified `--pin` values.
+  Explicit `--pin` still wins. Boards whose table does not mark this are filled
+  as usual.
+
+**Board-specific notes:**
+
+- **BigTreeTech Kraken.** The Kraken is not in `machines/boards.json`, so this
+  package has no verified direct-wiring pin table for it. Its stock driver is a
+  TMC5160 on SPI, which this package's tables do not cover. On a direct-wiring
+  build with a Kraken, leave the mainboard blank and pass seven verified
+  `--pin` values taken from the Kraken's own pinout; do not guess pins.
+- **Mellow Super 8 / Super 8 Pro / Super 8 HV.** These boards use TMC2208 UART
+  drivers, not TMC2209. On a direct-wiring build the shared extruder driver
+  block is `[tmc2208 extruder]` with the same `uart_pin` and settings as the
+  commented `[tmc2209 extruder]` example in `toolchanger/tool_0.cfg`. Do not
+  use `[tmc2209 extruder]` for a TMC2208; Klipper's `tmc2208` and `tmc2209`
+  are distinct drivers.
 
 ### Fewer than eight tools
 
 Add `--tools N` (1-8). Only `tool_0.cfg` through the requested tool files are
 copied, and macros follow `variable_tool_count`. The dock row still has to fit:
-at the default 40 mm pitch, eight docks need 280 mm past the first dock; the
-sheet warns if the row does not fit. Use fewer tools or a shorter pitch.
+at the default 40 mm pitch, eight docks need 280 mm past the first dock; if it
+does not fit the machine's travel, `configure.py` prints a terminal `warning:`
+and writes a matching `fit:` row in `BUILD_SHEET.txt`. Use fewer tools or a
+shorter pitch.
 
 ## Step 6 — Install the converted copy and keep the backup
 
