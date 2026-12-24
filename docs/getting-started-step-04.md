@@ -52,11 +52,11 @@ The config must:
 On your PC, in the yudx-klipper repository folder
 ([Get the repository folder](getting-started.md#get-the-repository-folder)),
 put `printer.cfg` and every file it includes (`[include ...]`) into
-`Printer Config Converter/my_printer/`, keeping subfolders. Macro packs are
-included from `printer.cfg`; the analysis needs them to name clashes. If the
-config is on the printer host, run this `scp` command from the PC terminal in
-the repository folder (replace `<user>` and `<printer-host>` and remove the
-`< >`):
+`Printer Config Converter/my_printer/`, keeping subfolders. This includes any
+macro package you want to keep. The macro package files must be included from
+`printer.cfg`; the analysis needs them to name the clashes. If the config is on
+the printer host, run this `scp` command from the PC terminal in the repository
+folder (replace `<user>` and `<printer-host>` and remove the `< >`):
 
 ```bash
 scp -r <user>@<printer-host>:~/printer_data/config/* "Printer Config Converter/my_printer/"
@@ -117,13 +117,14 @@ python generate.py --printer yudx_corexy --bed 300 --board octopus_v1_1 --out ou
 
 **3. Copy the files into the repository folder and the printer host.**
 
-Copy the generated `printer.cfg` into
+Copy the generated `printer.cfg` and `essential_macros.cfg` into
 `Printer Config Converter/my_printer/` in the yudx-klipper repository folder
 on your PC (from the yudx-klipper repository folder, with the generator folder
-next to it):
+next to it). `printer.cfg` includes `essential_macros.cfg`, so the analysis
+needs both files:
 
 ```bash
-cp ../yudx-klipper-config-gen/out/my-machine/printer.cfg "Printer Config Converter/my_printer/"
+cp ../yudx-klipper-config-gen/out/my-machine/printer.cfg ../yudx-klipper-config-gen/out/my-machine/essential_macros.cfg "Printer Config Converter/my_printer/"
 ```
 
 Copy `printer.cfg` and `essential_macros.cfg` to `~/printer_data/config/` on
@@ -155,6 +156,10 @@ Now follow **Step 4 Path 2 below** from **Step B**:
 - **Step B** copies your machine `printer.cfg` into
   `Printer Config Converter/my_printer/` on your PC. Skip it if you already
   put the file there in Option A or B.
+- **Macro packages (optional)** — before Step C, add any macro package files to
+  `Printer Config Converter/my_printer/` and keep their `[include ...]` lines in
+  `printer.cfg`. See [Macro packages (optional)](#macro-packages-optional)
+  below.
 - **Step C** reads the config with `inspect_config.py`.
 - **Step D** converts a separate copy with `convert_config.py`.
 - **Step E** checks the converted copy with `check_conflicts.py`.
@@ -223,6 +228,48 @@ file stops the next step: copy `mainsail.cfg` and every macro `.cfg` file too.
 If your config already includes a YUDX toolchanger, stop here and do not convert
 twice.
 
+### Macro packages (optional)
+
+Add them before Step C. Use this if you want to keep macros from a macro package (for example Demon
+Klipper Essentials, jschuh/klipper-macros or the Ellis Print Tuning Guide). Add
+the package before Step C: `convert_config.py` must read the files so it can
+disable the macro names that clash with YUDX. Two macros with the same name
+stop Klipper.
+
+**1. Copy the macro files into `my_printer/`.** Put every `.cfg` file of the
+package, and its subfolders, in `Printer Config Converter/my_printer/` beside
+`printer.cfg`. For a new build, copy the package files the same way.
+
+**2. Include them from `printer.cfg`.** Each package file that should load
+needs a live `[include ...]` line in `printer.cfg` (for example
+`[include demon_print_start_end.cfg]`). Add a missing include line to
+`printer.cfg` or to the copy in `my_printer/` now. Keep the file name and
+subfolder path exact. Without the include line, `inspect_config.py` does not
+read that file, and its clashing macros stay live.
+
+**3. Run Steps C to E as usual.** `inspect_config.py` reads the included
+files. `convert_config.py` then comments out (does not delete) every macro
+whose name YUDX also defines: `START_PRINT`, `END_PRINT`, `PRINT_START`,
+`PRINT_END`, `PARK_TOOL`, `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT`,
+`UNLOAD_FILAMENT`, and `PAUSE`/`RESUME` (when `07_recovery.cfg` is used).
+Macros that do not clash stay live and unchanged. The generated
+`essential_macros.cfg` is treated the same way: its `PRINT_START` and
+`PRINT_END` are disabled, and the rest stays.
+
+**4. Read `CONVERSION_REPORT.txt`.** Each disabled macro is listed as
+`# YUDX converter: disabled [gcode_macro NAME]`. Do not restore the clashing
+macros: use the YUDX macro of the same name instead. A warning names any macro
+that still points at a removed board; move its pin to the mainboard or
+Tool-Lite, or remove the macro.
+
+**5. Keep only macros that do not clash.** Non-clashing macros need no edit. To
+keep a safe disabled block (for example a macro disabled only because it used
+the removed stock board), remove `# ` from every line of that block: header,
+options and macro body.
+
+More per-package notes are in the conversion guide's
+[macro compatibility notes](bring-your-own-config.md#macro-packages-from-other-printers).
+
 **Step C — Read the config with `inspect_config.py`.**
 
 In the same terminal on your PC, run this read-only Python script. It changes
@@ -253,8 +300,11 @@ read that `manifest.json` directly instead of `machine.json`.
 **Step D — Convert a separate copy with `convert_config.py`.**
 
 > **Macro package?** If your config uses Demon Klipper Essentials,
-> jschuh/klipper-macros, Ellis Print Tuning Guide or similar, read the
-> conversion guide's macro compatibility notes before converting.
+> jschuh/klipper-macros, Ellis Print Tuning Guide or similar, make sure its
+> files and include lines were added in
+> [Macro packages (optional)](#macro-packages-optional). Read the conversion
+> guide's [macro compatibility notes](bring-your-own-config.md#macro-packages-from-other-printers)
+> for per-package details.
 
 In the same terminal on your PC, run:
 
@@ -307,7 +357,7 @@ If you install under another folder name, pass the same `--folder NAME` to
 `inspect_config.py`, `convert_config.py`, `check_conflicts.py` and
 `configure.py`. On Windows `cmd.exe`, replace `$HOME` with `%USERPROFILE%`.
 
-That conversion guide has every command and the macro compatibility notes. It
+That conversion guide has every command and more detail on macro packages. It
 covers Steps 4-6 for an existing printer, then rejoins this checklist at Step 7.
 
 ---

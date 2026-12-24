@@ -482,6 +482,27 @@ class TheConversionBranchIsClear(unittest.TestCase):
             self.assertIn(phrase, text, "Step 5 lost " + phrase)
         self.assertNotIn("`\\bash", text, "Step 5 has a broken code fence")
 
+    def test_step_4_explains_how_to_add_a_macro_package(self):
+        text = read("docs/getting-started-step-04.md").replace("\r\n", "\n")
+        self.assertIn("### Macro packages (optional)", text,
+                      "Step 4 lost the macro package section")
+        for phrase in ("Demon Klipper Essentials",
+                       "jschuh/klipper-macros",
+                       "Ellis Print Tuning Guide",
+                       "Printer Config Converter/my_printer/",
+                       "[include ...]",
+                       "inspect_config.py",
+                       "convert_config.py",
+                       "CONVERSION_REPORT.txt",
+                       "START_PRINT",
+                       "PRINT_START",
+                       "remove `# `",
+                       "bring-your-own-config.md#macro-packages-from-other-printers"):
+            self.assertIn(phrase, text, "Step 4 lost " + phrase)
+        start = read("docs/getting-started.md")
+        self.assertIn("getting-started-step-04.md#macro-packages-optional", start,
+                      "the start page does not point macro packages at Step 4")
+
     def test_conversion_pages_share_backup_and_flow(self):
         pages = ("docs/getting-started.md", "docs/bring-your-own-config.md",
                  "Printer Config Converter/README.md",

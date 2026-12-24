@@ -48,8 +48,9 @@ open a file, the terminal is in the wrong folder.
 - A web browser on the same network as the printer (Mainsail or Fluidd)
 - A clamp meter rated for at least 10 A (step 10)
 - Your printer already working under Klipper
-- Any macro package files you want to keep (for example, from
-  `Printer Config Converter/my_printer/` or from your previous printer config)
+- Any macro package files you want to keep (for example, from your previous
+  printer config). Add them in Step 4 with `[include ...]` lines in
+  `printer.cfg`; the converter disables only macro names that clash with YUDX.
 
 ## Where commands run
 
@@ -126,11 +127,13 @@ Steps 2 and 3 (wiring and flashing) take most of a day the first time.
 
 > **⚠️ Macro packages:** If your existing printer uses a macro package (Demon
 > Klipper Essentials, jschuh/klipper-macros, Ellis Print Tuning Guide, etc.),
-> check [the macro compatibility notes](bring-your-own-config.md#macro-packages-from-other-printers)
-> before converting. YUDX defines its own `START_PRINT`, `END_PRINT`, `PARK_TOOL`,
-> `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT` and `UNLOAD_FILAMENT`. Macros with the
-> same names in your config will be commented out by the converter — you may not
-> want them back.
+> [Step 4](getting-started-step-04.md#macro-packages-optional) shows how to add
+> its files to `Printer Config Converter/my_printer/` and what the converter
+> disables. YUDX defines its own `START_PRINT`, `END_PRINT`, `PARK_TOOL`,
+> `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT` and `UNLOAD_FILAMENT`. Macros with
+> the same names in your config will be commented out by the converter — you may
+> not want them back. Per-package notes are in
+> [the macro compatibility notes](bring-your-own-config.md#macro-packages-from-other-printers).
 
 > **🔧 Stuck?** If you hit an error during conversion or installation, see
 > [troubleshooting](troubleshooting.md) for common issues and fixes.

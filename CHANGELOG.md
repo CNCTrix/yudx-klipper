@@ -274,6 +274,7 @@ R182 onward; every entry names its commit(s).
 | R248 | 2026-12-21 | `this entry` | Fix Step 4 Path 1 (new build): clarify that a working `printer.cfg` must be written first (mechanics from dumplinglab/YUDX-tool-changer, machine side from your config), then `toolchanger/` is copied next to it, then Path 2's conversion steps (inspect_config.py → convert_config.py → check_conflicts.py → configure.py) are run; docs and tests only |
 | R249 | 2026-12-23 | `this entry` | Split Step 4 Path 1 (new build) into two options: supply your own machine `printer.cfg` (mechanics from dumplinglab/YUDX-tool-changer, machine side from your config) or generate one with CNCTrix/yudx-klipper-config-gen (browser wizard or command line); both continue with Path 2 from Step B; fix broken code fences and step numbering, add docs guard; docs and tests only |
 | R250 | 2026-12-23 | `this entry` | Split Step 5 (include line) into two options for a new build: add `[include toolchanger/*.cfg]` by hand, or use the converted copy where `convert_config.py` already added it; state where `configure.py` repeats the exact line (`printer_snippet.txt`, `BUILD_SHEET.txt`), keep existing printers on the converted copy, add docs guard; docs and tests only |
+| R251 | 2026-12-24 | `this entry` | Add `### Macro packages (optional)` to Step 4 with five numbered steps: copy package `.cfg` files into `my_printer/`, keep live `[include ...]` lines in `printer.cfg`, run the conversion, read `CONVERSION_REPORT.txt` for the disabled clashing macros, keep only non-clashing macros; copy generated `essential_macros.cfg` into `my_printer/` too; point Start here and the conversion guide at the new section; add docs guard; docs and tests only |
 
 ---
 
@@ -2440,6 +2441,36 @@ Path 1 (new build) named only the generator and had broken code fences
   for a new build) through inspect, convert, conflict check and Step 6 build.
 - Fixed the broken code fences and put each command in its own box.
 - Added `test_step_4_path_1_offers_own_config_or_config_gen` in
+  `Virtual Testing/tests/test_docs.py`.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware.
+
+## R251 — Step 4 explains how to add a macro package (2026-12-24)
+
+The macro package option appeared only as a short note in Step 4. A reader
+could not tell where to put the package files, how to make the converter read
+them, or what to do with the clashing macros.
+
+- Step 4 now has a `### Macro packages (optional)` section between Step B and
+  Step C, used by both new builds and existing printers. It has five numbered
+  steps: copy the package `.cfg` files and subfolders into
+  `Printer Config Converter/my_printer/`; keep a live `[include ...]` line for
+  each file in `printer.cfg`; run Steps C to E; read `CONVERSION_REPORT.txt`
+  where each disabled macro is listed as
+  `# YUDX converter: disabled [gcode_macro NAME]`; keep only macros that do not
+  clash. `convert_config.py` comments out (does not delete) macros YUDX also
+  defines: `START_PRINT`, `END_PRINT`, `PRINT_START`, `PRINT_END`, `PARK_TOOL`,
+  `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT`, `UNLOAD_FILAMENT`, and
+  `PAUSE`/`RESUME` with `07_recovery.cfg`.
+- Step 4 Path 1 Option B now copies the generated `essential_macros.cfg` into
+  `my_printer/` with `printer.cfg`, because `printer.cfg` includes it. The new
+  macro package section says its `PRINT_START`/`PRINT_END` are disabled like
+  any other clashing macros.
+- `docs/getting-started.md` points the macro package warning and the "What you
+  need" bullet at the new section. `docs/bring-your-own-config.md` points its
+  Step 2, Step 4 note and macro package section at it too.
+- Added `test_step_4_explains_how_to_add_a_macro_package` in
   `Virtual Testing/tests/test_docs.py`.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting

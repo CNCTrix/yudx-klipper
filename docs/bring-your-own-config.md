@@ -109,8 +109,10 @@ successfully with the YUDX changer.
 ## Step 2 — Copy your config into `my_printer/`
 
 Download `printer.cfg` and every file it includes (`[include ...]`), keeping
-subfolders, into `Printer Config Converter/my_printer/`. Macro packs are included
-from `printer.cfg`; the analysis needs them to name clashes. Also copy
+subfolders, into `Printer Config Converter/my_printer/`. Macro packages are
+included from `printer.cfg`; the analysis needs them to name clashes. The
+step-by-step way to add a macro package is in
+[Step 4](getting-started-step-04.md#macro-packages-optional). Also copy
 `variables.cfg` if your config uses a custom saved-variables path. Do not copy
 G-code files, slicer profiles or webcam settings.
 
@@ -159,9 +161,10 @@ prints the bundle summary; `configure.py --from-config` can read that
 ## Step 4 — Convert a separate copy
 
 > **Macro package?** If your config uses Demon Klipper Essentials,
-> jschuh/klipper-macros, Ellis Print Tuning Guide or similar, read
-> [Macro packages from other printers](#macro-packages-from-other-printers)
-> before converting.
+> jschuh/klipper-macros, Ellis Print Tuning Guide or similar, add its files and
+> `[include ...]` lines to `my_printer/` and `printer.cfg` before converting as
+> in [Step 4](getting-started-step-04.md#macro-packages-optional), then read
+> [Macro packages from other printers](#macro-packages-from-other-printers).
 
 In the same terminal, run:
 
@@ -383,6 +386,11 @@ sheet warns if the row does not fit. Use fewer tools or a shorter pitch.
 something fails, see [Troubleshooting](troubleshooting.md).
 
 ## Macro packages from other printers
+
+To add a macro package before conversion, follow the five numbered steps in
+[Step 4](getting-started-step-04.md#macro-packages-optional). In short: copy
+the package `.cfg` files into `Printer Config Converter/my_printer/`, keep a
+live `[include ...]` line for each in `printer.cfg`, then run the conversion.
 
 YUDX defines its own `START_PRINT`, `END_PRINT` (with `PRINT_START`/`PRINT_END`
 aliases), `PARK_TOOL`, `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT`,
