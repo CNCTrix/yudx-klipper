@@ -189,7 +189,9 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- Latest completed CI run on `f261f75` (run `51474763340`, R251 Step 4 macro
+- Latest completed CI run on `f08f7af` (run `51480264125`, R252 moved the Step 4
+  macro packages section directly below its Path 1 link, dispatched) passed
+  every step. Earlier: run `51474763340` on `f261f75` (R251 Step 4 macro
   package section, dispatched) passed every step. Earlier: run
   `51469226715` on `cd36c1a` (R250 Step 5
   include line split, dispatched) passed every step. Earlier: run
@@ -289,7 +291,8 @@ pass. CI runs it on every push.
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
 3. R252 (Step 4 macro packages section moved directly below its Path 1 link,
-   docs and tests only) is committed and pushed; CI run pending.
+   docs and tests only) is committed and pushed; CI run `51480264125` on
+   `f08f7af` passed every step.
    Earlier: R251 (Step 4 macro package steps, docs and tests only) is committed and
    pushed; CI run `51474763340` on `f261f75` passed every step.
    Earlier: R250 (Step 5 split into add the include line by hand or use the
