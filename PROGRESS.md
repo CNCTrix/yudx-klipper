@@ -165,10 +165,10 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- Latest completed CI run on `f08f7af` (run `51480264125`, R252) passed every
-  step. R253 is committed and pushed (docs and tests only); its CI run is
-  recorded when complete. Earlier green runs (R239-R252) are recorded in
-  `CHANGELOG.md` and git history.
+- Latest completed CI run on `29ebe30` (run `51490864952`, R253 Step 4
+  consolidated flow and command channels) passed every step, including the
+  unit suite. Earlier green runs (R239-R252) are recorded in `CHANGELOG.md` and
+  git history.
 - Local suite: 268 tests pass after R253 (docs tests include the channel table,
   Step 4 Path 1/Path 2, shared operation order, no in-page macro anchor jump,
   no repeated inspect/convert/check command, each step's action kind/location,
@@ -242,9 +242,9 @@ pass. CI runs it on every push.
    untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
 3. R253 (Step 4 consolidated flow, channel table, no in-page macro jump;
-   docs and tests only) is committed and pushed; CI run pending/recorded above.
-   Remaining work is physical validation and Test 2 on a Docker host; GitHub
-   has no open issues.
+   docs and tests only) is committed and pushed (`29ebe30`); CI run
+   `51490864952` passed every step. Remaining work is physical validation and
+   Test 2 on a Docker host; GitHub has no open issues.
 
 ## Sister repo CNCTrix/yudx-klipper-config-gen
 
