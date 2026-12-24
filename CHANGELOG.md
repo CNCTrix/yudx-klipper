@@ -279,6 +279,7 @@ R182 onward; every entry names its commit(s).
 | R253 | 2026-12-24 | `this entry` | Consolidate Step 4 into one linear config-preparation flow with a four-channel legend (PC terminal, printer host, Mainsail/Fluidd Configuration files, Klipper console), explicit channel/location per operation, Path 1 own-or-generated machine config, Path 2 backup/copy, then one shared sequence (optional macro packages, inspect, convert + report, check conflicts, Step 6 build/upload); remove the in-page macro anchor jump and duplicate macro note; update docs guide wording, tests and PROGRESS |
 | R254 | 2026-12-24 | `this entry` | Give every script in Step 4 its own copyable box and a full explanation before it (SSH connection, scp copy up/down, git clone/cd, generate and --list, cp generated files and host cp alternatives, mkdir/tar backup, inspect, convert, check), with an ini box for the macro include line and no inline executable commands in prose; add a docs guard requiring an explanatory paragraph before every Step 4 command box and no script inside prose; docs and tests only |
 | R255 | 2026-12-24 | `this entry` | Remove command options and config snippets from Step 4 sentences: move generator choices into a Step 6-style table, move convert options into a table, put include-line examples in their own ini boxes, describe Windows/home-folder replacements in words, and keep every script in a standalone box with its explanation; add docs guards rejecting flags/commands in Step 4 prose and requiring generator options in separate table rows; docs and tests only |
+| R256 | 2026-12-24 | `this entry` | Restore Step 4 to the other steps' layout: consistent heading hierarchy, a complete plain-language explanation before each standalone script or config box, and no command, option, config directive, placeholder or shell shortcut mixed into paragraphs; list disabled macro names in a table, show the disabled-block header and comment-marker rule in a box, update tests for the heading levels and comment-marker wording, and strengthen the prose guard to reject config and shell syntax; docs and tests only |
 
 ---
 
@@ -2608,6 +2609,33 @@ tables and single-box commands in Steps 3, 5 and 6.
 - Extended `Virtual Testing/tests/test_docs.py` to reject option flags and shell
   command text in Step 4 prose outside tables and code boxes, and to require
   each generator option to occupy its own table row.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
+
+## R256 — Step 4: same layout as the other steps, no script mixed into paragraphs (2026-12-24)
+
+Step 4 still read differently from the other step pages: its headings used the
+page-title level, some prose mixed command/config syntax into sentences, and
+the explanation before several boxes was incomplete.
+
+- Restored the standard heading hierarchy: page title, main sections, Path 1
+  and Path 2, then options and shared conversion operations. The page now
+  follows the same explanation → option table → single command block flow as
+  Steps 3, 5 and 6.
+- Removed script, option, config-directive, placeholder and shell-shortcut
+  syntax from ordinary paragraphs. Include examples stay in standalone `ini`
+  boxes; disabled macro names and their conditions sit in a table; the
+  disabled-block header is shown in a `text` box; and the review rule says to
+  remove the comment marker from every line of a needed block without inline
+  config text.
+- Expanded the explanation before every standalone box: what the command is,
+  where it runs, what it reads and writes, what to substitute, and when to wait
+  for the prompt. Every command box remains one copyable command.
+- Updated `Virtual Testing/tests/test_docs.py` for the heading levels and
+  comment-marker wording, and strengthened the Step 4 prose guard to reject
+  config and shell syntax (`[...]`, `# `, home-folder shortcuts, placeholders)
+  inside sentences outside tables and code boxes.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware. Local unit suite: 270 tests pass.

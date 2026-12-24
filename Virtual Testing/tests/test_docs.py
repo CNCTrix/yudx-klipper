@@ -450,9 +450,9 @@ class TheConversionBranchIsClear(unittest.TestCase):
 
     def test_step_4_path_1_offers_own_config_or_config_gen(self):
         text = read("docs/getting-started-step-04.md").replace("\r\n", "\n")
-        path1 = text.split("# Path 1 — New build", 1)[1].split("\n# Path 2 — Have a printer already?", 1)[0]
-        for heading in ("## Option A — Supply your own config",
-                        "## Option B — Generate a machine printer.cfg with YUDX Klipper Config Gen"):
+        path1 = text.split("## Path 1 — New build", 1)[1].split("\n## Path 2 — Have a printer already?", 1)[0]
+        for heading in ("### Option A — Supply your own config",
+                        "### Option B — Generate a machine printer.cfg with YUDX Klipper Config Gen"):
             self.assertIn(heading, path1, "Step 4 Path 1 lost " + heading)
         for phrase in ("dumplinglab/YUDX-tool-changer",
                        "CNCTrix/yudx-klipper-config-gen",
@@ -483,19 +483,19 @@ class TheConversionBranchIsClear(unittest.TestCase):
 
     def test_step_4_explains_how_to_add_a_macro_package(self):
         text = read("docs/getting-started-step-04.md").replace("\r\n", "\n")
-        self.assertIn("## Macro packages (optional)", text,
+        self.assertIn("### Macro packages (optional)", text,
                       "Step 4 lost the macro package section")
         self.assertNotIn("](#", text,
                          "Step 4 has an in-page anchor jump")
         self.assertLess(
-            text.index("# Path 2 — Have a printer already?"),
-            text.index("## Macro packages (optional)"),
+            text.index("## Path 2 — Have a printer already?"),
+            text.index("### Macro packages (optional)"),
             "Step 4 macro package section is not after both entry paths")
-        order = ["## Macro packages (optional)",
-                 "## Read the config with `inspect_config.py`",
-                 "## Convert a separate copy with `convert_config.py`",
-                 "## Check the converted copy with `check_conflicts.py`",
-                 "## Build the filled YUDX folder in Step 6"]
+        order = ["### Macro packages (optional)",
+                 "### Read the config with `inspect_config.py`",
+                 "### Convert a separate copy with `convert_config.py`",
+                 "### Check the converted copy with `check_conflicts.py`",
+                 "### Build the filled YUDX folder in Step 6"]
         positions = [text.index(heading) for heading in order]
         self.assertEqual(positions, sorted(positions),
                          "Step 4 conversion operations are not in order")
@@ -509,7 +509,7 @@ class TheConversionBranchIsClear(unittest.TestCase):
                        "CONVERSION_REPORT.txt",
                        "START_PRINT",
                        "PRINT_START",
-                       "remove `# `",
+                       "remove the comment marker",
                        "bring-your-own-config.md#macro-packages-from-other-printers"):
             self.assertIn(phrase, text, "Step 4 lost " + phrase)
         self.assertEqual(text.count('python "Printer Config Converter/inspect_config.py"'), 1,
@@ -557,7 +557,7 @@ class TheConversionBranchIsClear(unittest.TestCase):
         self.assertNotIn("bring-your-own-config.md", front,
                          "the README front page offers the conversion shortcut")
         step4 = read("docs/getting-started-step-04.md")
-        self.assertIn("# Path 2 — Have a printer already?", step4)
+        self.assertIn("## Path 2 — Have a printer already?", step4)
         self.assertIn("bring-your-own-config.md", step4)
         self.assertIn("separate", step4.lower())
         self.assertIn("plugin", step4.lower())
@@ -706,10 +706,15 @@ class TheSetupStepsSayWhereCommandsRun(unittest.TestCase):
                     self.assertFalse(span.startswith(command),
                                      "Step 4 leaves a command inside a sentence: "
                                      + span)
+                for syntax in ("[", "# ", "$HOME", "%USERPROFILE%",
+                               "cmd.exe", "<", ">"):
+                    self.assertNotIn(syntax, span,
+                                     "Step 4 leaves config or shell syntax inside "
+                                     "a sentence: " + span)
 
     def test_step_4_places_generator_options_in_a_table_and_one_command_box(self):
         text = read("docs/getting-started-step-04.md").replace("\r\n", "\n")
-        path1 = text.split("# Path 1 — New build", 1)[1].split("\n# Path 2 — Have a printer already?", 1)[0]
+        path1 = text.split("## Path 1 — New build", 1)[1].split("\n## Path 2 — Have a printer already?", 1)[0]
         for option in ("`--printer`", "`--gantry-style`", "`--bed`",
                        "`--board`", "`--carriage`", "`--probe`", "`--out`"):
             rows = [line for line in path1.splitlines()

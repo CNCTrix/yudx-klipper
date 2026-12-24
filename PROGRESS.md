@@ -35,7 +35,7 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
 - Step 4 (R253) is one consolidated flow: channel table (PC terminal, printer
   host, Mainsail/Fluidd Configuration files, Klipper console), Path 1 new build
   (Option A own machine `printer.cfg` or Option B `CNCTrix/yudx-klipper-config-gen`
-  browser wizard or CLI), Path 2 `# Path 2 — Have a printer already?` (backup
+  browser wizard or CLI), Path 2 `## Path 2 — Have a printer already?` (backup
   and copy into `my_printer/`), then one shared conversion sequence: optional
   macro package step, `inspect_config.py`, `convert_config.py` with
   `CONVERSION_REPORT.txt`, `check_conflicts.py`, and Step 6 `configure.py
@@ -55,7 +55,11 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
   all remaining option flags and include-line snippets out of Step 4 sentences
   into tables and standalone `ini` boxes, matching the setup docs' explanation →
   option table → single command block layout; no script text remains inline in
-  Step 4 prose.
+  Step 4 prose. R256 restores the other steps' heading hierarchy (main sections,
+  paths, options and operations), expands each explanation before its single
+  script/config box, moves disabled macro names and disabled-block comment
+  syntax into a table and box, and removes config directive or shell syntax
+  from ordinary paragraphs; the docs guard now rejects those too.
 - Step 5 now has two options in the same step style (R250): add
   `[include toolchanger/*.cfg]` by hand for a new build that installs its own or
   generated `printer.cfg` directly, or use the converted copy where
@@ -174,17 +178,18 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- Latest completed CI run on `2709f33` (run `51501005535`, R255 Step 4
-  options and include snippets out of prose) passed every step, including the
-  unit suite. Earlier green runs (R239-R254) are recorded in `CHANGELOG.md` and
-  git history.
-- Local suite: 270 tests pass after R255 (docs tests include the channel table,
-  Step 4 Path 1/Path 2, shared operation order, no in-page macro anchor jump,
-  no repeated inspect/convert/check command, an explanatory paragraph before
-  every Step 4 command box, no script or option flag inside Step 4 prose
-  outside tables, generator options in separate table rows, each step's action
-  kind/location, one-command boxes and `COOL_ALL`; plus config, converter,
-  Tool-Lite pin and missing-section tests). Command:
+- Latest completed CI run on `2709f33` (run `51501005535`, R255) passed every
+  step. R256 is committed and pushed (docs and tests only); its CI run is
+  recorded when complete. Earlier green runs (R239-R254) are recorded in
+  `CHANGELOG.md` and git history.
+- Local suite: 270 tests pass after R256 (docs tests include the channel table,
+  Step 4 Path 1/Path 2, shared operation order, standard heading levels, no
+  in-page macro anchor jump, no repeated inspect/convert/check command, a full
+  explanatory paragraph before every Step 4 command box, no script, option,
+  config or shell syntax inside Step 4 prose outside tables, generator options
+  in separate table rows, each step's action kind/location, one-command boxes
+  and `COOL_ALL`; plus config, converter, Tool-Lite pin and missing-section
+  tests). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
   All links/anchors resolve; R241 combinations 1, 2, 5 and 6 built with
   `configure.py --from-config` exited 0 with no placeholders.
@@ -252,9 +257,10 @@ pass. CI runs it on every push.
 1. GitHub: no open issues; all six closed. Release tags and releases stay
    untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. R255 (Step 4 option tables and standalone include boxes; no script text in
-   prose; docs and tests only) is committed and pushed (`2709f33`); CI run
-   `51501005535` passed every step. Remaining work is physical validation and
+3. R256 (Step 4 layout aligned with the other steps: complete explanations,
+   scripts/config in standalone boxes or tables, no script mixed into
+   paragraphs; docs and tests only) is committed and pushed; its CI run is
+   recorded above once complete. Remaining work is physical validation and
    Test 2 on a Docker host; GitHub has no open issues.
 
 ## Sister repo CNCTrix/yudx-klipper-config-gen
