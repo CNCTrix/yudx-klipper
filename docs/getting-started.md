@@ -46,7 +46,7 @@ open a file, the terminal is in the wrong folder.
 - The repository folder on your computer ([above](#get-the-repository-folder))
 - The YUDX changer built and moving freely by hand
 - A web browser on the same network as the printer (Mainsail or Fluidd)
-- A clamp meter rated for at least 10 A (step 10)
+- A clamp meter rated for at least 10 A (step 10 — optional but suggested: it lets you test the real heater amps against your fuse rating instead of trusting the scheduler estimate)
 - Your printer already working under Klipper
 - Any macro package files you want to keep (for example, from your previous
   printer config). Add them in Step 4 with `[include ...]` lines in
@@ -93,7 +93,7 @@ command continued on the next line: copy all its lines together.
 | 7 | Find where the docks are | 30 min | [Step 7 — Find where the docks are](getting-started-step-07.md) |
 | 8 | Check the values that differ between machines | 10 min | [Step 8 — Check the values](getting-started-step-08.md) |
 | 9 | First tool change (cold) | 10 min | [Step 9 — First tool change](getting-started-step-09.md) |
-| 10 | Heating measurement with a clamp meter | 30 min | [Step 10 — Heating measurement](getting-started-step-10.md) |
+| 10 | Heating measurement with a clamp meter (optional but suggested) | 30 min | [Step 10 — Heating measurement](getting-started-step-10.md) |
 
 Steps 2 and 3 (wiring and flashing) take most of a day the first time.
 

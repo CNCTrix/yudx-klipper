@@ -215,7 +215,7 @@ Before step 1, three things:
 | 7 | Measure the dock row and save it | [step 7](docs/getting-started-step-07.md) |
 | 8 | Check the values that differ between machines | [Per-printer verification](docs/verify.md) |
 | 9 | First tool change, cold | [First tool change](docs/first-change.md) |
-| 10 | Heating measurement with a clamp meter | [Validation runbook](docs/validation.md) |
+| 10 | Heating measurement with a clamp meter (optional but suggested) | [Validation runbook](docs/validation.md) |
 
 Optional, after step 10: [KAMP, exclude object and filament
 sensors](integrations/README.md), and [Virtual Testing](Virtual%20Testing/README.md)

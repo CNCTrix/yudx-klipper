@@ -1,4 +1,9 @@
-# Step 10 — Heating measurement with a clamp meter
+# Step 10 — Heating measurement with a clamp meter (optional but suggested)
+
+This step is optional but suggested: measuring the real heater amps with a clamp meter confirms your
+heater budget stays under your fuse rating. The scheduler only *estimates* draw from PWM duty cycle;
+a clamp meter on the live feed gives the real number. If you skip this step, still check
+`_TCH_POWER_STATUS` and keep the measured draw under your board fuse rating (validation.md).
 
 **Where these commands run:** every command here is a **Klipper G-code command
 or macro** typed into the Mainsail/Fluidd console, **one at a time**, and sent
@@ -24,7 +29,7 @@ macro to finish) before sending the next command.
 
    It schedules all eight hotends through the package's heater scheduler.
    Wait for them to reach target, clamp the feed wire and write down the
-   highest current reading.
+   highest current reading — this is your real amps for all eight hotends.
 4. Check the scheduler's estimate in the console with this read-only Klipper
    macro:
 
