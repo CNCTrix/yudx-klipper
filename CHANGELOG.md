@@ -278,6 +278,7 @@ R182 onward; every entry names its commit(s).
 | R252 | 2026-12-24 | `e90c40e` | Move `## Macro packages (optional)` on Step 4 directly below the Path 1 link, before the existing-printer steps, so the link opens the option right below it and the reader continues forward to Step C; keep the step order and all anchor links; add docs guard order check; docs and tests only |
 | R253 | 2026-12-24 | `this entry` | Consolidate Step 4 into one linear config-preparation flow with a four-channel legend (PC terminal, printer host, Mainsail/Fluidd Configuration files, Klipper console), explicit channel/location per operation, Path 1 own-or-generated machine config, Path 2 backup/copy, then one shared sequence (optional macro packages, inspect, convert + report, check conflicts, Step 6 build/upload); remove the in-page macro anchor jump and duplicate macro note; update docs guide wording, tests and PROGRESS |
 | R254 | 2026-12-24 | `this entry` | Give every script in Step 4 its own copyable box and a full explanation before it (SSH connection, scp copy up/down, git clone/cd, generate and --list, cp generated files and host cp alternatives, mkdir/tar backup, inspect, convert, check), with an ini box for the macro include line and no inline executable commands in prose; add a docs guard requiring an explanatory paragraph before every Step 4 command box and no script inside prose; docs and tests only |
+| R255 | 2026-12-24 | `this entry` | Remove command options and config snippets from Step 4 sentences: move generator choices into a Step 6-style table, move convert options into a table, put include-line examples in their own ini boxes, describe Windows/home-folder replacements in words, and keep every script in a standalone box with its explanation; add docs guards rejecting flags/commands in Step 4 prose and requiring generator options in separate table rows; docs and tests only |
 
 ---
 
@@ -2583,3 +2584,30 @@ the command does or how to use it.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware. Local unit suite: 269 tests pass.
+
+## R255 — Step 4: no scripts or options inside sentences (2026-12-24)
+
+Step 4 still had generator flags, conversion options, placeholders and
+include-line syntax embedded in paragraphs and sentences, unlike the option
+tables and single-box commands in Steps 3, 5 and 6.
+
+- Moved the YUDX Klipper Config Gen choices into a table (printer family,
+  gantry style, bed size, mainboard, carriage, probe, output folder) followed by
+  the same single example command box; moved converter options (`--out`,
+  `--folder`, `--dry-run`, `--allow-motion-removal`) and the folder-name helper
+  options into tables.
+- Removed command names, option flags, angle-bracket placeholders, Windows
+  shell shortcuts and config include syntax from Step 4 sentences; placeholders
+  and Windows/home-folder replacements are now described in words, and include
+  examples (`[include ...]`, the macro package example and the expected
+  `toolchanger` line) are standalone `ini` boxes with an explanation before them.
+- Kept every script in its own copyable box with an explanation before it, and
+  aligned the page with the rest of the setup docs: explanation paragraph,
+  option table when choices exist, one command block, then outcome and next
+  action.
+- Extended `Virtual Testing/tests/test_docs.py` to reject option flags and shell
+  command text in Step 4 prose outside tables and code boxes, and to require
+  each generator option to occupy its own table row.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware. Local unit suite: 270 tests pass.

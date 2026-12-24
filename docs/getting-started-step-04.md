@@ -6,22 +6,24 @@ Step 4 uses four channels. Each operation below names the one it uses.
 
 | Channel | Where it is | What you do there |
 |---|---|---|
-| **PC terminal** | A terminal on your PC opened in the repository folder (the folder containing `configure.py`; see [Get the repository folder](getting-started.md#get-the-repository-folder)) | Run the Python 3 helpers (`inspect_config.py`, `convert_config.py`, `check_conflicts.py`, later `configure.py`) **on your PC**, and run `scp` from here. Nothing is installed. |
-| **Printer host** | A Linux shell on the computer that runs Klipper (Raspberry Pi, CB1/CB2, CM4/CM5 or Linux PC), reached over SSH | Linux shell commands (`mkdir`, `tar`, `cp`, `ls`). Connect from a PC terminal with the SSH command below before running a *Printer host* operation. |
+| **PC terminal** | A terminal on your PC opened in the repository folder (the folder containing `configure.py`; see [Get the repository folder](getting-started.md#get-the-repository-folder)) | Run the Python 3 helper scripts on your PC and use SCP file copies from here. Nothing is installed. |
+| **Printer host** | A Linux shell on the computer that runs Klipper (Raspberry Pi, CB1/CB2, CM4/CM5 or Linux PC), reached over SSH | Linux shell file commands. Connect from a PC terminal with the SSH box below before running a *Printer host* operation. |
 | **Mainsail/Fluidd Configuration files** | **Machine → Configuration files** in Mainsail (the configuration icon in Fluidd) | Download, edit or upload `printer.cfg` and `.cfg` files. These are text files, not commands to run. |
 | **Klipper console** | The **Console** in Mainsail/Fluidd | G-code and macros, sent one at a time. Step 4 has no Klipper console commands: the boxes below are PC Python or Linux shell commands. |
 
 **One box is one command.** Wait for the command to finish and the terminal prompt
-to return before running the next box. A box whose line ends with `\` is one
-command continued on the next line: copy all lines of that box together. Run
-every box **on your PC** in a **repository folder** terminal unless the box is
-labelled *Printer host*; they are **not Klipper console commands**. In the
-boxes below, replace `<user>` and `<printer-host>` and remove the `< >`. On
-Windows `cmd.exe`, replace `$HOME` with `%USERPROFILE%`.
+to return before running the next box. Where a box wraps a command onto a second
+line, copy all the lines of that box together. Run every box **on your PC** in a
+**repository folder** terminal unless the box is labelled *Printer host*; they
+are **not Klipper console commands**. Replace the angle-bracket user and
+printer-host placeholders in the boxes below and remove the angle brackets. On
+Windows Command Prompt, use your user-profile folder path in place of the
+home-folder shortcut.
 
 To use any *Printer host* box below, open a PC terminal and connect to the
 computer that runs Klipper first. Run this one command and answer its password
-prompt if asked; replace `<user>` and `<printer-host>` and remove `< >`:
+prompt if asked. Replace the angle-bracket user and printer-host placeholders
+and remove the angle brackets:
 
 ```bash
 ssh <user>@<printer-host>
@@ -73,14 +75,15 @@ The config must:
 **1. Put `printer.cfg` and every included file into `Printer Config Converter/my_printer/` — PC file manager, or PC terminal in the repository folder.**
 
 On your PC, in the yudx-klipper repository folder, put `printer.cfg` and every
-file it includes (`[include ...]`), keeping subfolders, into
+file it includes through an include line, keeping subfolders, into
 `Printer Config Converter/my_printer/`. Include any macro package you want to
 keep; the analysis needs those files to name the clashes. If the config is on
 your PC already, put the files in `my_printer/` with your file manager.
 
 If the config is on the printer host, copy the whole config folder down to
 `my_printer/` over SSH. Run this one command from the PC terminal opened inside
-the repository folder; replace `<user>` and `<printer-host>` and remove `< >`:
+the repository folder. Replace the angle-bracket user and printer-host
+placeholders and remove the angle brackets:
 
 ```bash
 scp -r <user>@<printer-host>:~/printer_data/config/* "Printer Config Converter/my_printer/"
@@ -94,8 +97,8 @@ for the prompt to return before continuing.
 
 Copy the machine config and all of its included files from `my_printer/` up to
 the printer host's config folder. Run this one command from the PC terminal
-inside the repository folder; replace `<user>` and `<printer-host>` and remove
-`< >`:
+inside the repository folder. Replace the angle-bracket user and printer-host
+placeholders and remove the angle brackets:
 
 ```bash
 scp -r "Printer Config Converter/my_printer/"* <user>@<printer-host>:~/printer_data/config/
@@ -143,25 +146,31 @@ the generator commands in the next operation run there.
 
 **2. Generate the bundle — PC terminal inside the `yudx-klipper-config-gen` folder.**
 
-Run one command in the generator folder. Choose your printer
-(`--printer yudx_corexy` or `--printer yudx_monolith`), gantry style
-(`--gantry-style flying_gantry` or `fixed_gantry`), bed size (`--bed 250`,
-`300`, `350`, or any mm value), mainboard (`--board octopus_v1_1`,
-`octopus_pro_v1_0`, `spider_v2_2`, `manta_m8p_v1_1`, etc.), carriage
-(`--carriage none` for direct wiring or `--carriage tool-lite` for Fly
-Tool-Lite CAN), and probe (`--probe inductive`, `--probe yudx_omron` for the
-stock YUDX microswitch, or another from the list). This example makes a CoreXY
-machine with a 300 mm bed on an Octopus V1.1. Run this one command from the
-generator-folder terminal:
+Run one command in the generator folder. Choose the value for each row that
+matches the boards and machine you built in Step 2. The table explains what
+each generator option sets:
+
+| What you choose | Generator option | Accepted values |
+|---|---|---|
+| Printer family | `--printer` | `yudx_corexy`, `yudx_monolith` |
+| Gantry style | `--gantry-style` | `flying_gantry`, `fixed_gantry` |
+| Bed size | `--bed` | `250`, `300`, `350`, or any size in mm |
+| Mainboard | `--board` | `octopus_v1_1`, `octopus_pro_v1_0`, `spider_v2_2`, `manta_m8p_v1_1`, and others from the list |
+| Carriage | `--carriage` | `none` for direct wiring, `tool-lite` for Fly Tool-Lite CAN |
+| Probe | `--probe` | `inductive`, `yudx_omron` for the stock YUDX microswitch, or another from the list |
+| Output folder | `--out` | Folder inside the generator folder where the new bundle is written |
+
+This example makes a CoreXY machine with a 300 mm bed on an Octopus V1.1. Run
+this one command from the generator-folder terminal:
 
 ```bash
 python generate.py --printer yudx_corexy --bed 300 --board octopus_v1_1 --out out/my-machine
 ```
 
 This writes a new bundle into `out/my-machine/` inside the generator folder;
-wait for it to finish. To print every printer, board, bed, carriage and probe
-choice instead, run this separate command in the same generator-folder
-terminal:
+wait for it to finish. To print every available printer, board, bed, carriage
+and probe choice instead, run this separate command from the same
+generator-folder terminal:
 
 ```bash
 python generate.py --list
@@ -169,7 +178,7 @@ python generate.py --list
 
 This only prints the available choices and writes no files. Fill in any
 `REPLACE_WITH_YOUR_...` value the generator reports in `printer.cfg` (for
-example `[mcu] serial` from Step 3 and `[heater_bed] sensor_type` for your bed
+example the MCU serial path from Step 3 and the heater-bed sensor type for your
 thermistor). The generated bundle includes:
 
 - `printer.cfg` — machine config (MCU, steppers, heater bed, fans, probe,
@@ -199,8 +208,8 @@ browser wizard, download those two files and put both in
 **4. Upload the generated machine files to the printer host — PC terminal in the repository folder, or Mainsail/Fluidd Configuration files.**
 
 From the PC terminal inside the repository folder, run this one command to send
-the two generated files to the printer host; replace `<user>` and
-`<printer-host>` and remove `< >`:
+the two generated files to the printer host. Replace the angle-bracket user and
+printer-host placeholders and remove the angle brackets:
 
 ```bash
 scp "Printer Config Converter/my_printer/printer.cfg" "Printer Config Converter/my_printer/essential_macros.cfg" <user>@<printer-host>:~/printer_data/config/
@@ -243,9 +252,10 @@ installed.
 **1. Back up the original config — Printer host terminal (Linux shell over SSH), or Mainsail/Fluidd Configuration files.**
 
 Choose one folder **outside this repository**, for example
-`~/Desktop/yudx-printer-backup` (`%USERPROFILE%\Desktop\yudx-printer-backup` on
-Windows). Save the complete `~/printer_data/config/` folder, including every
-included `.cfg` file and `variables.cfg`.
+`~/Desktop/yudx-printer-backup` on the printer host (on Windows, the
+equivalent Desktop folder under your user profile). Save the complete
+`~/printer_data/config/` folder, including every included `.cfg` file and
+`variables.cfg`.
 
 From Mainsail/Fluidd: open **Machine → Configuration files** (Fluidd: the
 configuration icon), select all files and **Download** into that folder.
@@ -257,10 +267,9 @@ host to create the backup folder:
 mkdir -p ~/Desktop/yudx-printer-backup
 ```
 
-This creates `~/Desktop/yudx-printer-backup` on the printer host (the `-p`
-choice also succeeds if the folder already exists). Then run this one command
-on the same *Printer host* terminal to archive the config into a timestamped
-file:
+This creates `~/Desktop/yudx-printer-backup` on the printer host; it succeeds
+even if the folder already exists. Then run this one command on the same
+*Printer host* terminal to archive the config into a timestamped file:
 
 ```bash
 tar -czf ~/Desktop/yudx-printer-backup/printer-backup-$(date +%Y%m%d-%H%M).tar.gz ~/printer_data/config/
@@ -272,16 +281,16 @@ backup until you have printed successfully with the YUDX changer.
 
 **2. Copy your config into `Printer Config Converter/my_printer/` — PC terminal in the repository folder.**
 
-Download `printer.cfg` and every file it includes (`[include ...]`), keeping
-subfolders, into `Printer Config Converter/my_printer/` inside the repository
-folder. Macro packs are included from `printer.cfg`; the analysis needs them to
-name clashes. Also copy `variables.cfg` if your config uses a custom
+Download `printer.cfg` and every file it includes through an include line,
+keeping subfolders, into `Printer Config Converter/my_printer/` inside the
+repository folder. Macro packs are included from `printer.cfg`; the analysis
+needs them to name clashes. Also copy `variables.cfg` if your config uses a custom
 saved-variables path. Do not copy G-code files, slicer profiles or webcam
 settings.
 
 From a PC terminal inside the repository folder, run this one command to copy
-the printer host's config files into `my_printer/` over SSH; replace `<user>`
-and `<printer-host>` and remove `< >`:
+the printer host's config files into `my_printer/` over SSH. Replace the
+angle-bracket user and printer-host placeholders and remove the angle brackets:
 
 ```bash
 scp -r <user>@<printer-host>:~/printer_data/config/* "Printer Config Converter/my_printer/"
@@ -320,20 +329,25 @@ subfolders, there beside `printer.cfg`.
 
 **2. Include them from `printer.cfg` — text editor on your PC, not a shell command.**
 
-Each package file that should load needs a live `[include ...]` line in
-`printer.cfg`. For example, if you placed a package file named
-`demon_print_start_end.cfg` in `my_printer/`, open `printer.cfg` in your text
-editor and add this one line:
+Each package file that should load needs a live include line in `printer.cfg`.
+Add one line in this form, using the file's own name and any subfolder path:
+
+```ini
+[include ...]
+```
+
+For example, if you placed a package file named `demon_print_start_end.cfg` in
+`my_printer/`, open `printer.cfg` in your text editor and add this one line:
 
 ```ini
 [include demon_print_start_end.cfg]
 ```
 
 The file name and any subfolder path must match the file in `my_printer/`
-exactly (for a file inside `macros/`, use `[include macros/NAME.cfg]`). Add a
-missing include line to `printer.cfg` or to the copy in `my_printer/` now.
-Without the include line, `inspect_config.py` does not read that file, and its
-clashing macros stay live.
+exactly; for a file inside a `macros/` subfolder, the include line names that
+subfolder too. Add a missing include line to `printer.cfg` or to the copy in
+`my_printer/` now. Without the include line, `inspect_config.py` does not read
+that file, and its clashing macros stay live.
 
 **3. Continue through the conversion steps below — PC terminal in the repository folder.**
 
@@ -390,18 +404,25 @@ repository folder:
 python "Printer Config Converter/convert_config.py" "Printer Config Converter/my_printer" --out "$HOME/yudx-converted"
 ```
 
-This reads `my_printer/` and writes the converted copy plus its report to
-`$HOME/yudx-converted/` on your PC; wait for the prompt to return. On Windows
-`cmd.exe`, replace `$HOME` with `%USERPROFILE%`. Add `--dry-run` to see the
-changes without writing. `--out` must be outside the source folder; without it
-the copy goes to `Printer Config Converter/converted/`. `convert_config.py`
-adds `[include toolchanger/*.cfg]` to the converted copy's file that holds
-`[printer]`; with `--folder NAME`, it adds `[include NAME/*.cfg]` instead.
+This reads `my_printer/` and writes the converted copy plus its report to the
+`yudx-converted` folder in your home folder on your PC; wait for the prompt to
+return. On Windows Command Prompt, replace the home-folder shortcut with your
+user-profile folder path. The converter adds the toolchanger include line to
+the converted copy's file that holds `[printer]`.
 
-Open `"$HOME/yudx-converted/CONVERSION_REPORT.txt"` in a text editor on your PC
-(on Windows, `%USERPROFILE%\yudx-converted\CONVERSION_REPORT.txt`) and read it
-line by line. Disabled blocks start with `# YUDX converter: disabled [...]` and
-`# ` on every line:
+The optional settings below change that same command; use them only when they
+apply to your installation:
+
+| Optional setting | What it does |
+|---|---|
+| `--out DIR` | Writes the converted copy and its report to `DIR` instead of the example folder. `DIR` must be outside the source folder; if you leave it out, the copy goes to `Printer Config Converter/converted/`. |
+| `--folder NAME` | Uses `NAME` in the include line instead of `toolchanger`. Use the same name with `inspect_config.py`, `check_conflicts.py` and `configure.py`. |
+| `--dry-run` | Prints the changes without writing any files. |
+| `--allow-motion-removal` | Advanced override for after you have checked the converted copy yourself. It skips the motion-section removal check but does not move pins or fix anything; see [Advanced: stock toolhead board carries motion sections](start.md#advanced-stock-toolhead-board-carries-motion-sections). |
+
+Open the conversion report `CONVERSION_REPORT.txt` in the output folder in a
+text editor on your PC and read it line by line. Disabled blocks start with
+`# YUDX converter: disabled [...]` and `# ` on every line:
 
 - **Restore only blocks that are not part of the stock toolhead** (for example
   a custom macro or printer-specific section). For a needed block, remove `# `
@@ -431,7 +452,11 @@ python "Printer Config Converter/check_conflicts.py" "$HOME/yudx-converted"
 
 This reads the converted copy written above and prints its conflict check;
 wait for the prompt to return. The sections and macros headings should read
-`none`; the expected include line is `[include toolchanger/*.cfg]`.
+`none`. The expected include line is:
+
+```ini
+[include toolchanger/*.cfg]
+```
 
 ## Build the filled YUDX folder in Step 6
 
@@ -451,9 +476,18 @@ commands are in [Step 6](getting-started-step-06.md) and
 
 ---
 
-If you install under another folder name, pass the same `--folder NAME` to
-`inspect_config.py`, `convert_config.py`, `check_conflicts.py` and
-`configure.py`. On Windows `cmd.exe`, replace `$HOME` with `%USERPROFILE%`.
+If you install under another folder name, the helpers accept the same
+folder-name setting. Use the name consistently so their include lines match:
+
+| Helper | Folder-name setting |
+|---|---|
+| `inspect_config.py` | `--folder NAME` |
+| `convert_config.py` | `--folder NAME` |
+| `check_conflicts.py` | `--folder NAME` |
+| `configure.py` | `--folder NAME` |
+
+On Windows Command Prompt, replace the home-folder shortcut in each command
+with your user-profile folder path.
 
 The conversion guide [Add Your Printer Config](bring-your-own-config.md) has
 every command and more detail on macro packages. It covers Steps 4-6 for an

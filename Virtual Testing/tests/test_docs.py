@@ -694,6 +694,29 @@ class TheSetupStepsSayWhereCommandsRun(unittest.TestCase):
                         "ssh <user>"):
             self.assertNotIn(command, prose,
                              "Step 4 leaves a script inside a paragraph: " + command)
+        for line in prose.splitlines():
+            if line.lstrip().startswith("|"):
+                continue
+            for span in re.findall(r"`([^`]+)`", line):
+                self.assertFalse(span.startswith("--"),
+                                 "Step 4 leaves a script option inside a sentence: "
+                                 + span)
+                for command in ("python ", "scp ", "ssh ", "mkdir ",
+                                "tar ", "cp ", "git ", "cd "):
+                    self.assertFalse(span.startswith(command),
+                                     "Step 4 leaves a command inside a sentence: "
+                                     + span)
+
+    def test_step_4_places_generator_options_in_a_table_and_one_command_box(self):
+        text = read("docs/getting-started-step-04.md").replace("\r\n", "\n")
+        path1 = text.split("# Path 1 — New build", 1)[1].split("\n# Path 2 — Have a printer already?", 1)[0]
+        for option in ("`--printer`", "`--gantry-style`", "`--bed`",
+                       "`--board`", "`--carriage`", "`--probe`", "`--out`"):
+            rows = [line for line in path1.splitlines()
+                    if line.startswith("|") and option in line]
+            self.assertEqual(len(rows), 1,
+                             "Step 4 generator option is not in its own table row: "
+                             + option)
 
     def test_every_command_box_holds_one_command(self):
         for page in ["docs/getting-started.md"] + STEP_PAGES:

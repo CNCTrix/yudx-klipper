@@ -51,7 +51,11 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
   directions, git clone/cd, generate/--list, cp generated files and host cp
   alternatives, mkdir/tar backup, inspect, convert, check, plus an ini box for
   the macro include line); no executable script is left inline in prose and
-  no Step 4 command relies on running another hidden command first.
+  no Step 4 command relies on running another hidden command first. R255 moves
+  all remaining option flags and include-line snippets out of Step 4 sentences
+  into tables and standalone `ini` boxes, matching the setup docs' explanation →
+  option table → single command block layout; no script text remains inline in
+  Step 4 prose.
 - Step 5 now has two options in the same step style (R250): add
   `[include toolchanger/*.cfg]` by hand for a new build that installs its own or
   generated `printer.cfg` directly, or use the converted copy where
@@ -172,12 +176,14 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 - Latest completed CI run on `3383097` (run `51497405503`, R254 Step 4 every
   script in its own copyable box with an explanation) passed every step,
-  including the unit suite. Earlier green runs (R239-R253) are recorded in
-  `CHANGELOG.md` and git history.
-- Local suite: 269 tests pass after R254 (docs tests include the channel table,
+  including the unit suite. R255 is committed and pushed (docs and tests only);
+  its CI run is recorded when complete. Earlier green runs (R239-R254) are
+  recorded in `CHANGELOG.md` and git history.
+- Local suite: 270 tests pass after R255 (docs tests include the channel table,
   Step 4 Path 1/Path 2, shared operation order, no in-page macro anchor jump,
   no repeated inspect/convert/check command, an explanatory paragraph before
-  every Step 4 command box, no script inside prose, each step's action
+  every Step 4 command box, no script or option flag inside Step 4 prose
+  outside tables, generator options in separate table rows, each step's action
   kind/location, one-command boxes and `COOL_ALL`; plus config, converter,
   Tool-Lite pin and missing-section tests). Command:
   `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
@@ -247,9 +253,9 @@ pass. CI runs it on every push.
 1. GitHub: no open issues; all six closed. Release tags and releases stay
    untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. R254 (Step 4 every script in its own copyable box with an explanation before
-   it, no inline executable commands in prose; docs and tests only) is
-   committed and pushed (`3383097`); CI run `51497405503` passed every step.
+3. R255 (Step 4 option tables and standalone include boxes; no script text in
+   prose; docs and tests only) is committed and pushed; its CI run is recorded
+   above once complete. Earlier R254 CI run `51497405503` passed every step.
    Remaining work is physical validation and Test 2 on a Docker host; GitHub
    has no open issues.
 
