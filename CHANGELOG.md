@@ -2640,3 +2640,26 @@ the explanation before several boxes was incomplete.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
+
+## R257 — Handoff items 4-7: dock-fit warning, AWD E-socket direct wiring, Kraken and Super8 notes (2026-12-24)
+
+- The dock-row fit check now prints a terminal `warning:` and writes a matching
+  `fit:` row in `BUILD_SHEET.txt` when the row does not fit the machine's travel.
+  Added the 250 mm / 8 docks / 40 mm pitch / dock-x 10 test and updated
+  `docs/bring-your-own-config.md` to mention the terminal warning and the sheet
+  row.
+- `machines/boards.json` entries for Octopus V1.1/Pro, Manta M8P v1.1/v2.0 and
+  Spider v2.2 now mark `awd_reuses_e: true`. On an AWD direct-wiring build
+  (`--xy-drive awd`, `--toolhead-board none`) with one of those boards,
+  `configure.py` leaves the four E pins blank, prints a stderr `warning:` and a
+  `BUILD_SHEET.txt` note recommending a Fly Tool-Lite carriage board
+  (`--build b`) or verified `--pin` values; explicit `--pin` still wins. Added
+  unit tests for Octopus, Spider and manifest AWD builds plus explicit-pin
+  override.
+- Documented that the Kraken has no changer direct-wiring pin table (its stock
+  driver is a TMC5160 on SPI, not covered by the tables) and that Mellow Super 8
+  boards use `[tmc2208 extruder]` with the same `uart_pin`/settings instead of
+  `[tmc2209 extruder]` (Klipper's `tmc2208` and `tmc2209` are distinct drivers).
+  Updated `toolchanger/tool_0.cfg`'s commented driver block accordingly.
+- No hardware pins are guessed; physical validation remains the builder's job.
+  Local unit suite: 275 tests pass.
