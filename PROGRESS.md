@@ -177,9 +177,10 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- Latest completed CI run on `93bfc7b` (run `51465231618`, R249 Step 4
-  Path 1 own config or YUDX Klipper Config Gen, dispatched) passed every
-  step. Earlier: run `50939392601` on `459687b` (R248 Step 4 Path 1
+- Latest completed CI run on `cd36c1a` (run `51469226715`, R250 Step 5
+  include line split, dispatched) passed every step. Earlier: run
+  `51465231618` on `93bfc7b` (R249 Step 4 Path 1 own config or YUDX Klipper
+  Config Gen) passed every step. Earlier: run `50939392601` on `459687b` (R248 Step 4 Path 1
   new-build fix) passed every step. R248 is committed and pushed with green CI.
   Earlier: run `50936134463` on `2ac41ed` (R247 Step 4 config instructions)
   passed every step. Earlier: run `50931670302` on `5d84ceb` (R246 Step 3
@@ -273,8 +274,8 @@ pass. CI runs it on every push.
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
 3. R250 (Step 5 split into add the include line by hand or use the converted
-   copy, docs and tests only) is committed and pushed; CI result is recorded in
-   the Verification state above once the run finishes.
+   copy, docs and tests only) is committed and pushed; CI run `51469226715` on
+   `cd36c1a` passed every step.
    Earlier: R249 (Step 4 Path 1 split into own config or YUDX Klipper Config Gen,
    docs and tests only) is committed and pushed; CI run `51465231618` on `93bfc7b`
    passed every step.
