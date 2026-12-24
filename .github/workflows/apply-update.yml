@@ -1,0 +1,21 @@
+name: Apply update
+on:
+  push:
+    paths:
+      - tmp-upload/**
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          git config user.name "CNCTrix"
+          git config user.email "198476193+CNCTrix@users.noreply.github.com"
+          base64 -d tmp-upload/u.b64 | gunzip | git am
+          rm -rf tmp-upload
+          rm -f .github/workflows/apply-update.yml
+          git add -A
+          git commit -m "Remove temporary upload files for R251"
+          git push origin HEAD:main
