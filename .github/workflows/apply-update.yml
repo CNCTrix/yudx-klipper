@@ -13,8 +13,10 @@ jobs:
           fetch-depth: 0
       - name: Apply
         run: |
+          git config user.name "CNCTrix"
+          git config user.email "198476193+CNCTrix@users.noreply.github.com"
           cat tmp-upload/u.00 tmp-upload/u.01 tmp-upload/u.02 tmp-upload/u.03 | base64 -d | gunzip > /tmp/r250.patch
           git am /tmp/r250.patch
           rm -rf tmp-upload .github/workflows/apply-update.yml
-          git -c user.name="CNCTrix" -c user.email="198476193+CNCTrix@users.noreply.github.com" commit --amend --no-edit --author="CNCTrix <198476193+CNCTrix@users.noreply.github.com>"
+          git commit --amend --no-edit --author="CNCTrix <198476193+CNCTrix@users.noreply.github.com>"
           git push origin HEAD:main
