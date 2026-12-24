@@ -178,9 +178,10 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- Latest completed CI run on `94f5d76` (run `51503674134`, R256 Step 4 layout
-  aligned with the other steps) passed every step, including the unit suite.
-  Earlier green runs (R239-R255) are recorded in `CHANGELOG.md` and git history.
+- Latest completed CI run on `db1b2fc` (run `51529192334`, R257 plus the R257
+  CHANGELOG entry fix) passed every step, including the 275-test unit suite.
+  Earlier green runs (R239-R256, run `51503674134`) are recorded in
+  `CHANGELOG.md` and git history.
 - Local suite: 275 tests pass after R257 (the R256 checks plus the new 250 mm
   / 8-dock / 40 mm pitch dock-fit terminal-warning test and the AWD direct
   wiring E-socket skip/warning/sheet-note tests for Octopus, Spider and the
@@ -256,15 +257,18 @@ pass. CI runs it on every push.
 
 ## Exact next step
 
-1. Commit and push R257 (dock-fit terminal warning, AWD E-socket direct-wiring
-   skip/warning/sheet note, Kraken no-table and Super8 TMC2208 documentation,
-   plus unit tests and docs) to `origin/main`; confirm GitHub Actions green.
-2. Run the Playwright browser suite in the sibling repo
-   (`CNCTrix/yudx-klipper-config-gen`) on a machine with browser dependencies
-   (Chromium desktop + Android, WebKit iPhone, offline spec); report the
-   `libglib-2.0.so.0` limitation if it still cannot launch locally.
-3. No live printer validation exists; Test 2 still needs a Docker host.
-4. Release tags and releases stay untouched; GitHub has no open issues.
+1. R257 is committed (`030efad` + `db1b2fc`) and pushed to `origin/main`; CI run
+   `51529192334` is green. GitHub has no open issues; release tags stay
+   untouched.
+2. The Playwright browser suite in `CNCTrix/yudx-klipper-config-gen` cannot run
+   on this machine: Playwright and its browsers are not installed and there is
+   no sudo to install the OS dependencies (prior sandbox: `libglib-2.0.so.0`
+   missing). Unit suite (39 tests) and the 912-bundle matrix pass locally.
+   Retry browser tests in CI or on a host with browser dependencies; report the
+   limitation if they still cannot launch.
+3. No live printer validation exists; Test 2 still needs a Docker host. Physical
+   validation (heat, motion, CAN, fuses, docking, timing) remains the builder's
+   job.
 
 ## Sister repo CNCTrix/yudx-klipper-config-gen
 
