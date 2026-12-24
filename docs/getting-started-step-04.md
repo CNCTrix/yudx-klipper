@@ -342,7 +342,7 @@ Use this before conversion if you want to keep macros from a macro package (for
 example Demon Klipper Essentials, jschuh/klipper-macros, or the
 Ellis Print Tuning Guide). Two macros with the same name stop Klipper, so the
 converter must read your package files and disable the macro names that clash
-with YUDX.
+with YUDX. Do the macro package first, then run the conversion steps below.
 
 **1. Copy the macro package files into `Printer Config Converter/my_printer/`.**
 
@@ -350,7 +350,23 @@ with YUDX.
 
 After `printer.cfg` is in `Printer Config Converter/my_printer/` (Path 1
 Option A or B, or Path 2), put every `.cfg` file of the package, and its
-subfolders, there beside `printer.cfg`.
+subfolders, there beside `printer.cfg`. The conversion reads every included
+file, so the package files must be present for the clash check.
+
+From a PC terminal inside the repository folder, run this one command to copy a
+package folder from the printer host into `my_printer/`. Replace the
+angle-bracket user and printer-host placeholders and remove the angle brackets:
+
+```bash
+scp -r <user>@<printer-host>:~/printer_data/config/macros "Printer Config Converter/my_printer/"
+```
+
+This downloads the `macros` folder from `~/printer_data/config/` on the printer
+host into `my_printer/` on your PC, keeping subfolders. Wait for the prompt to
+return. If the package files are already on your PC, copy every `.cfg` file and
+its subfolders into `my_printer/` with your file manager instead. A missing
+include target stops the next step: copy `mainsail.cfg` and every macro `.cfg`
+file too.
 
 **2. Add the include line to `printer.cfg`.**
 
@@ -376,7 +392,7 @@ subfolder too. Add a missing include line to `printer.cfg` or to the copy in
 `my_printer/` now. Without the include line, the config reader does not read
 that file, and its clashing macros stay live.
 
-**3. Continue through the conversion steps below.**
+**3. Convert; the converter disables clashing macros.**
 
 **Where:** PC terminal in the repository folder.
 
@@ -393,6 +409,32 @@ The generated `essential_macros.cfg` is treated the same way: its print-start
 and print-end macros are disabled, and the rest stays. More per-package notes
 are in the conversion guide's
 [macro compatibility notes](bring-your-own-config.md#macro-packages-from-other-printers).
+
+YUDX defines its own `START_PRINT`, `END_PRINT` (with `PRINT_START`/`PRINT_END`
+aliases), `PARK_TOOL`, `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT`,
+`UNLOAD_FILAMENT` and `PAUSE`/`RESUME` when `07_recovery.cfg` is used. If your
+config defines the same name, the converter comments your old one out in the
+converted copy — it is not deleted, but the YUDX macro is the one that runs.
+
+- **Demon Klipper Essentials:** defines `PRINT_START` and `START_PRINT` as
+  error-raising macros. Do not use Demon's versions with YUDX; use YUDX's
+  `START_PRINT`. Non-clashing Demon macros (bed fans, chamber heater, etc.) can
+  stay if they do not reference a removed board.
+- **jschuh/klipper-macros:** defines `LOAD_FILAMENT` and `UNLOAD_FILAMENT` (same
+  names as YUDX). Do not restore those two; use YUDX's versions. Its lowercase
+  `print_start`/`print_end` and `park` do not clash with YUDX names.
+- **Ellis Print Tuning Guide:** `Parking` does not clash with `PARK_TOOL`; its
+  Pause/Resume macros may clash depending on their exact names. Check
+  `CONVERSION_REPORT.txt` and remove or fix any macro that clashes or names a
+  removed board.
+
+Keep custom macros that do not clash — homing, filament, LCD or other helper
+macros stay in the converted copy. Do not bring in macro packs that re-define
+`T0`–`T7`, `START_PRINT`/`END_PRINT`, `CHANGE_TOOL`, `PARK_TOOL`,
+`LOAD_FILAMENT` or `UNLOAD_FILAMENT`; duplicate definitions stop Klipper.
+
+**The rule:** if your config and YUDX define the same macro name, YUDX's version
+runs. Restore an old macro only after confirming it does not clash.
 
 ### Read the config with `inspect_config.py`
 
