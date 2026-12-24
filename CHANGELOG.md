@@ -275,6 +275,7 @@ R182 onward; every entry names its commit(s).
 | R249 | 2026-12-23 | `this entry` | Split Step 4 Path 1 (new build) into two options: supply your own machine `printer.cfg` (mechanics from dumplinglab/YUDX-tool-changer, machine side from your config) or generate one with CNCTrix/yudx-klipper-config-gen (browser wizard or command line); both continue with Path 2 from Step B; fix broken code fences and step numbering, add docs guard; docs and tests only |
 | R250 | 2026-12-23 | `this entry` | Split Step 5 (include line) into two options for a new build: add `[include toolchanger/*.cfg]` by hand, or use the converted copy where `convert_config.py` already added it; state where `configure.py` repeats the exact line (`printer_snippet.txt`, `BUILD_SHEET.txt`), keep existing printers on the converted copy, add docs guard; docs and tests only |
 | R251 | 2026-12-24 | `this entry` | Add `### Macro packages (optional)` to Step 4 with five numbered steps: copy package `.cfg` files into `my_printer/`, keep live `[include ...]` lines in `printer.cfg`, run the conversion, read `CONVERSION_REPORT.txt` for the disabled clashing macros, keep only non-clashing macros; copy generated `essential_macros.cfg` into `my_printer/` too; point Start here and the conversion guide at the new section; add docs guard; docs and tests only |
+| R252 | 2026-12-24 | `this entry` | Move `## Macro packages (optional)` on Step 4 directly below the Path 1 link, before the existing-printer steps, so the link opens the option right below it and the reader continues forward to Step C; keep the step order and all anchor links; add docs guard order check; docs and tests only |
 
 ---
 
@@ -2472,6 +2473,26 @@ them, or what to do with the clashing macros.
   Step 2, Step 4 note and macro package section at it too.
 - Added `test_step_4_explains_how_to_add_a_macro_package` in
   `Virtual Testing/tests/test_docs.py`.
+
+Docs and tests only; no config, macro, pin, board, heater or motion setting
+changed. Nothing ran on hardware.
+
+## R252 — Step 4: macro packages option sits right below its link (2026-12-24)
+
+The Path 1 Step 3 link for Macro packages (optional) jumped to a heading
+between Step B and Step C. A reader had to scroll back up to continue with
+Step C.
+
+- Moved `## Macro packages (optional)` so it sits directly below the Path 1
+  Step 3 list, before `## Have a printer already?`. The link now opens the
+  option right below the link, and the page continues down to Steps A-F and
+  Step C.
+- Step 1 now says to copy the macro files after `printer.cfg` is in
+  `my_printer/` (Path 1 Option A or B, or Path 2 Step B). Step B in the
+  existing-printer flow points to the section above.
+- All anchor links (`#macro-packages-optional`) still resolve. The docs test
+  checks the heading, the link position and that the section is before the
+  existing-printer steps.
 
 Docs and tests only; no config, macro, pin, board, heater or motion setting
 changed. Nothing ran on hardware.

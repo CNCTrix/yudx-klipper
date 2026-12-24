@@ -37,8 +37,10 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
   machine side from your config) or generate one with `CNCTrix/yudx-klipper-config-gen`
   (browser wizard or CLI); both continue with Path 2 from Step B (inspect, convert,
   check, Step 6 build).
-- Step 4 now has a `### Macro packages (optional)` section between Step B and
-  Step C (R251): five numbered steps to copy macro package `.cfg` files into
+- Step 4 now has a `## Macro packages (optional)` section directly below the
+  Path 1 Step 3 link, before `## Have a printer already?` (R252 moved it from
+  between Step B and Step C, R251 added it): five numbered steps to copy macro
+  package `.cfg` files into
   `my_printer/`, keep live `[include ...]` lines in `printer.cfg`, run the
   conversion, read `CONVERSION_REPORT.txt` for the disabled clashing macros
   (`START_PRINT`, `END_PRINT`, `PRINT_START`, `PRINT_END`, `PARK_TOOL`,
@@ -286,7 +288,9 @@ pass. CI runs it on every push.
 
 1. GitHub: no open issues; all six closed. Release tags and releases stay untouched.
 2. No live printer validation exists; Test 2 still needs a Docker host.
-3. R251 (Step 4 macro package steps, docs and tests only) is committed and
+3. R252 (Step 4 macro packages section moved directly below its Path 1 link,
+   docs and tests only) is committed and pushed; CI run pending.
+   Earlier: R251 (Step 4 macro package steps, docs and tests only) is committed and
    pushed; CI run `51474763340` on `f261f75` passed every step.
    Earlier: R250 (Step 5 split into add the include line by hand or use the
    converted copy, docs and tests only) is committed and pushed; CI run

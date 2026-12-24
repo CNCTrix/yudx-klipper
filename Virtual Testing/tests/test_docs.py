@@ -484,8 +484,16 @@ class TheConversionBranchIsClear(unittest.TestCase):
 
     def test_step_4_explains_how_to_add_a_macro_package(self):
         text = read("docs/getting-started-step-04.md").replace("\r\n", "\n")
-        self.assertIn("### Macro packages (optional)", text,
+        self.assertIn("## Macro packages (optional)", text,
                       "Step 4 lost the macro package section")
+        self.assertLess(
+            text.index("[Macro packages (optional)](#macro-packages-optional)"),
+            text.index("## Macro packages (optional)"),
+            "Step 4 macro package link does not come before its section")
+        self.assertLess(
+            text.index("## Macro packages (optional)"),
+            text.index("## Have a printer already?"),
+            "Step 4 macro package section is not right below the Path 1 link")
         for phrase in ("Demon Klipper Essentials",
                        "jschuh/klipper-macros",
                        "Ellis Print Tuning Guide",

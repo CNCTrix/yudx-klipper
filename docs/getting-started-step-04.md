@@ -159,7 +159,7 @@ Now follow **Step 4 Path 2 below** from **Step B**:
 - **Macro packages (optional)** — before Step C, add any macro package files to
   `Printer Config Converter/my_printer/` and keep their `[include ...]` lines in
   `printer.cfg`. See [Macro packages (optional)](#macro-packages-optional)
-  below.
+  right below.
 - **Step C** reads the config with `inspect_config.py`.
 - **Step D** converts a separate copy with `convert_config.py`.
 - **Step E** checks the converted copy with `check_conflicts.py`.
@@ -168,6 +168,49 @@ Now follow **Step 4 Path 2 below** from **Step B**:
 Step A (back up the old config) is only for an existing printer. Your new
 printer's `printer.cfg` is the input to `inspect_config.py`, just like an
 existing printer's config.
+
+## Macro packages (optional)
+
+Add them before Step C. Use this if you want to keep macros from a macro package (for example Demon
+Klipper Essentials, jschuh/klipper-macros or the Ellis Print Tuning Guide). Add
+the package before Step C: `convert_config.py` must read the files so it can
+disable the macro names that clash with YUDX. Two macros with the same name
+stop Klipper.
+
+**1. Copy the macro files into `my_printer/`.** After `printer.cfg` is in
+`Printer Config Converter/my_printer/` (Path 1 Option A or B, or Path 2
+Step B), put every `.cfg` file of the package, and its subfolders, there
+beside `printer.cfg`.
+
+**2. Include them from `printer.cfg`.** Each package file that should load
+needs a live `[include ...]` line in `printer.cfg` (for example
+`[include demon_print_start_end.cfg]`). Add a missing include line to
+`printer.cfg` or to the copy in `my_printer/` now. Keep the file name and
+subfolder path exact. Without the include line, `inspect_config.py` does not
+read that file, and its clashing macros stay live.
+
+**3. Run Steps C to E as usual.** `inspect_config.py` reads the included
+files. `convert_config.py` then comments out (does not delete) every macro
+whose name YUDX also defines: `START_PRINT`, `END_PRINT`, `PRINT_START`,
+`PRINT_END`, `PARK_TOOL`, `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT`,
+`UNLOAD_FILAMENT`, and `PAUSE`/`RESUME` (when `07_recovery.cfg` is used).
+Macros that do not clash stay live and unchanged. The generated
+`essential_macros.cfg` is treated the same way: its `PRINT_START` and
+`PRINT_END` are disabled, and the rest stays.
+
+**4. Read `CONVERSION_REPORT.txt`.** Each disabled macro is listed as
+`# YUDX converter: disabled [gcode_macro NAME]`. Do not restore the clashing
+macros: use the YUDX macro of the same name instead. A warning names any macro
+that still points at a removed board; move its pin to the mainboard or
+Tool-Lite, or remove the macro.
+
+**5. Keep only macros that do not clash.** Non-clashing macros need no edit. To
+keep a safe disabled block (for example a macro disabled only because it used
+the removed stock board), remove `# ` from every line of that block: header,
+options and macro body.
+
+More per-package notes are in the conversion guide's
+[macro compatibility notes](bring-your-own-config.md#macro-packages-from-other-printers).
 
 ## Have a printer already?
 
@@ -225,50 +268,9 @@ scp -r <user>@<printer-host>:~/printer_data/config/* "Printer Config Converter/m
 
 Replace `<user>` and `<printer-host>` and remove the `< >`. A missing included
 file stops the next step: copy `mainsail.cfg` and every macro `.cfg` file too.
-If your config already includes a YUDX toolchanger, stop here and do not convert
-twice.
-
-### Macro packages (optional)
-
-Add them before Step C. Use this if you want to keep macros from a macro package (for example Demon
-Klipper Essentials, jschuh/klipper-macros or the Ellis Print Tuning Guide). Add
-the package before Step C: `convert_config.py` must read the files so it can
-disable the macro names that clash with YUDX. Two macros with the same name
-stop Klipper.
-
-**1. Copy the macro files into `my_printer/`.** Put every `.cfg` file of the
-package, and its subfolders, in `Printer Config Converter/my_printer/` beside
-`printer.cfg`. For a new build, copy the package files the same way.
-
-**2. Include them from `printer.cfg`.** Each package file that should load
-needs a live `[include ...]` line in `printer.cfg` (for example
-`[include demon_print_start_end.cfg]`). Add a missing include line to
-`printer.cfg` or to the copy in `my_printer/` now. Keep the file name and
-subfolder path exact. Without the include line, `inspect_config.py` does not
-read that file, and its clashing macros stay live.
-
-**3. Run Steps C to E as usual.** `inspect_config.py` reads the included
-files. `convert_config.py` then comments out (does not delete) every macro
-whose name YUDX also defines: `START_PRINT`, `END_PRINT`, `PRINT_START`,
-`PRINT_END`, `PARK_TOOL`, `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT`,
-`UNLOAD_FILAMENT`, and `PAUSE`/`RESUME` (when `07_recovery.cfg` is used).
-Macros that do not clash stay live and unchanged. The generated
-`essential_macros.cfg` is treated the same way: its `PRINT_START` and
-`PRINT_END` are disabled, and the rest stays.
-
-**4. Read `CONVERSION_REPORT.txt`.** Each disabled macro is listed as
-`# YUDX converter: disabled [gcode_macro NAME]`. Do not restore the clashing
-macros: use the YUDX macro of the same name instead. A warning names any macro
-that still points at a removed board; move its pin to the mainboard or
-Tool-Lite, or remove the macro.
-
-**5. Keep only macros that do not clash.** Non-clashing macros need no edit. To
-keep a safe disabled block (for example a macro disabled only because it used
-the removed stock board), remove `# ` from every line of that block: header,
-options and macro body.
-
-More per-package notes are in the conversion guide's
-[macro compatibility notes](bring-your-own-config.md#macro-packages-from-other-printers).
+If you use a macro package, add its files now as in
+[Macro packages (optional)](#macro-packages-optional) above. If your config
+already includes a YUDX toolchanger, stop here and do not convert twice.
 
 **Step C — Read the config with `inspect_config.py`.**
 
