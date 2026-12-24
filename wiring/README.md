@@ -480,7 +480,9 @@ instead of four.
 - **Measure before you trust.** After the first power-on, run
   `_TCH_POWER_STATUS` with all used tools at target temperature and confirm the
   measured total matches your PSU sizing assumptions. The scheduler estimates
-  draw from PWM duty cycle; a clamp meter on the live feed gives the real number.
+  draw from PWM duty cycle; a clamp meter on the live feed gives the real number
+  (optional but suggested — skip it if you trust the scheduler estimate and stay
+  under your fuse rating).
 - **The scheduler is a helper, not a fuse.** It limits concurrent ramps to stay
   under `variable_max_watts` (100 W on Hydra and own, 400 W in the generated
   Micro 4 copy), but it does not replace physical fusing. Size fuses and PSU for

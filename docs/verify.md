@@ -55,7 +55,9 @@ so all four pairs can heat together within the 400W heater budget. The shipped
 Hydra copy keeps `variable_max_ramping: 2` on its shared 5A / 120W fuse.
 
 Run `_TCH_POWER_STATUS` with all heaters on target and check the estimate against
-the budget; measure the real draw with a clamp meter as in [validation.md](validation.md)
+the budget; measure the real draw with a clamp meter as in
+[validation.md](validation.md) (optional but suggested — the clamp meter confirms
+the real amps against your fuse rating; otherwise trust the scheduler estimate)
 and keep it under your board fuse rating.
 
 ---
