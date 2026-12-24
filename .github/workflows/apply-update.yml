@@ -1,0 +1,20 @@
+name: TEMP apply update R250
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Apply
+        run: |
+          cat tmp-upload/u.00 tmp-upload/u.01 tmp-upload/u.02 tmp-upload/u.03 | base64 -d | gunzip > /tmp/r250.patch
+          git am /tmp/r250.patch
+          rm -rf tmp-upload .github/workflows/apply-update.yml
+          git -c user.name="CNCTrix" -c user.email="198476193+CNCTrix@users.noreply.github.com" commit --amend --no-edit --author="CNCTrix <198476193+CNCTrix@users.noreply.github.com>"
+          git push origin HEAD:main
