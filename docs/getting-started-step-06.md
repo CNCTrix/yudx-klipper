@@ -71,9 +71,14 @@ python configure.py --out ~/yudx-install --build a --kinematics corexy --xy-driv
 Press Enter once and wait for the script to finish. It writes the finished
 files directly inside the `--out` folder (`~/yudx-install` here):
 `00_config.cfg` through `08_compat.cfg`, `tool_0.cfg` through `tool_7.cfg`
-(fewer with `--tools N`), plus two reference text files, `BUILD_SHEET.txt` and
-`printer_snippet.txt`. Those two `.txt` files are notes for you; they are not
-loaded by Klipper.
+(fewer with `--tools N`), plus three reference files, `BUILD_SHEET.txt`,
+`printer_snippet.txt` and `WIRING_AND_BOM.md`. Those reference files are notes
+for you; they are not loaded by Klipper. `WIRING_AND_BOM.md` is the combined
+wiring and bill of materials for the whole printer: the toolchanger side comes
+from this run, and the printer side comes from your `yudx-klipper-config-gen`
+bundle when `--from-config` points at its `manifest.json` or folder (or pass
+its `WIRING_AND_BOM.md` with `--wiring-and-bom`). Without a bundle the file has
+the toolchanger side only and says what is missing.
 
 - **Exit status 0** and `No placeholders left`: the folder is complete.
 - **Exit status 2:** the output lists the missing IDs, pins or values. Add

@@ -135,6 +135,16 @@ adapter yes or no), exits 0 when complete and 2 while placeholders remain, and
 never modifies the repository. It does not choose dock direction, clearance,
 offsets, PID or wiper points.
 
+Each run also writes `WIRING_AND_BOM.md` into `--out`: one combined wiring and
+bill of materials for the whole printer. The toolchanger side (heater boards,
+their 24 V fuses and branches, dock fans, and the PSU and grounding rules) is
+generated from this run's choices. The printer side (mainboard pinout, 24 V and
+48 V supplies, bed, fuses and mains AC distribution) comes from a
+`yudx-klipper-config-gen` bundle: pass the bundle folder or its `manifest.json`
+to `--from-config`, or pass its `WIRING_AND_BOM.md` with `--wiring-and-bom`,
+and the two parts go into the one file. Without a bundle the file holds the
+toolchanger side only and says what is missing.
+
 ## Disabling features
 
 Comment out the whole block — header, options and every line of a `gcode:`

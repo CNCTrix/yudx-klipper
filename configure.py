@@ -1016,6 +1016,10 @@ def dock_z_label(args):
 
 SHEET_NAME = "BUILD_SHEET.txt"
 SNIPPET_NAME = "printer_snippet.txt"
+WIRING_BOM_NAME = "WIRING_AND_BOM.md"
+YUDX_WIRING_URL = "https://github.com/CNCTrix/yudx-klipper/blob/main/wiring/README.md"
+YUDX_REPO_URL = "https://github.com/CNCTrix/yudx-klipper"
+GENERATOR_REPO_URL = "https://github.com/CNCTrix/yudx-klipper-config-gen"
 # The folder the finished copy is installed in, and named in the one include
 # line printer.cfg gets. `--folder NAME` changes it, so a builder can keep the
 # package in a folder called `yudx`. `toolchanger` stays the default.
@@ -1071,7 +1075,10 @@ def load_detection(path):
     """The machine.json written by Printer Config Converter/inspect_config.py."""
     path = Path(path).expanduser()
     if path.is_dir():
-        path = path / "machine.json"
+        machine = path / "machine.json"
+        if not machine.exists() and (path / "manifest.json").exists():
+            machine = path / "manifest.json"
+        path = machine
     if not path.exists():
         raise SystemExit(
             "--from-config: no machine.json at {}. That file is the inventory "
@@ -1189,6 +1196,7 @@ def normalise_detection(data, path):
             .format(path, raw_kinematics, " and ".join(KINEMATICS)))
     board = wiring_from_manifest(data)
     style, mount = style_from_manifest(selection)
+    sibling_bom = path.parent / WIRING_BOM_NAME
     notes = []
     if drive == "awd":
         notes.append("AWD: the changer removes the toolhead board, so keep both "
@@ -1210,7 +1218,224 @@ def normalise_detection(data, path):
         "verdict": "ready",
         "out_of_scope": None,
         "note": " ".join(notes) or None,
+        "wiring_bom": str(sibling_bom) if sibling_bom.is_file() else None,
     }
+
+
+def demote_headings(text, depth=1):
+    """Push every Markdown heading down, so two documents share one title."""
+    lines = []
+    fenced = False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        if not fenced and re.match(r"^#{1,6} ", line):
+            line = "#" * depth + line
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def find_wiring_bom(path):
+    """The WIRING_AND_BOM.md that a flag or a bundle manifest names."""
+    candidate = Path(path).expanduser()
+    if candidate.is_dir():
+        candidate = candidate / WIRING_BOM_NAME
+    elif candidate.name.lower() == "manifest.json":
+        candidate = candidate.parent / WIRING_BOM_NAME
+    if not candidate.is_file():
+        raise SystemExit(
+            "--wiring-and-bom: no {} at {}. Point it at the {} from a "
+            "yudx-klipper-config-gen bundle, or at the bundle folder or its "
+            "manifest.json.".format(WIRING_BOM_NAME, candidate, WIRING_BOM_NAME))
+    return candidate
+
+
+def toolchanger_wiring_lines(args):
+    """The toolchanger and heater-board half of the combined wiring file."""
+    choice = getattr(args, "heater_board", "hydra")
+    layout = layouts.layout_for(choice)
+    board = getattr(args, "board", None) or "none"
+    tools = int(getattr(args, "tools", 8))
+    num_boards = len(layout["boards"]) or 1
+    page = YUDX_REPO_URL + "/blob/main/" + str(layout.get("page", ""))
+    lines = [
+        "# Toolchanger side (yudx-klipper)",
+        "",
+        "Heater boards: {}. Carriage: {}. Tools: {}.".format(
+            layout["name"],
+            "Fly Tool-Lite CAN" if board != "none"
+            else "direct wiring (no carriage board)", tools),
+        "",
+        "## Mains and 24 V side: one plan for both parts",
+        "",
+        "- **Mains side:** inlet -> inlet fuse or breaker -> mains distribution "
+        "block -> one fused branch per load: the 24 V printer PSU, the 48 V PSU "
+        "(if fitted), the AC bed (if fitted), and the heater-board 24 V PSU "
+        "(if it has its own supply). Add the heater-board PSU current to the "
+        "inlet load and refit the inlet fuse and circuit check in the printer "
+        "side section.",
+        "- **24 V DC side:** each 24 V supply feeds its own 24 V distribution "
+        "block or busbar (+24 V and -24 V, at least 40 A, 8-12 positions). "
+        "Fused branches from it: mainboard, Tool-Lite (3 A), each heater board "
+        "(Hydra 5 A; each Micro 4 7.5 A or 10 A). Star topology; no daisy "
+        "chain from board to board.",
+        "- **Heater-board PSU:** the printer-side 24 V PSU in the generator "
+        "section covers the mainboard side only. The heater boards draw about "
+        "445 W at 24 V with all eight heaters on (about 18.5 A). Use one "
+        "larger 24 V PSU for everything, or a separate heater-board PSU sized "
+        "in yudx-klipper (500-600 W with an AC bed, 800-1000 W with a DC bed "
+        "for all loads). Bond the negatives at one star point only. Never "
+        "join the positive outputs of two supplies.",
+        "- **Ground:** one star point at the PSU negative. Ground cable "
+        "shields at one end only. Earth the frame and every PSU chassis at the "
+        "mains inlet earth.",
+        "- **Bed:** the printer side section covers the AC bed (SSR, mains "
+        "branch fuse) and the DC bed (24 V fuse, MOSFET or SSR). The heater "
+        "boards stay on 24 V either way.",
+        "- **48 V rail:** feeds the mainboard HV driver inputs only. Do not "
+        "tap any 24 V branch from it.",
+        "",
+        "## Toolchanger bill of materials",
+        "",
+        "| Qty | Part | Specification | Notes |",
+        "| --- | --- | --- | --- |",
+    ]
+
+    def row(qty, part, spec, note):
+        return "| {} | {} | {} | {} |".format(qty, part, spec, note)
+
+    if choice == "hydra":
+        lines.append(row("1", "Pulsar3D Hydra heater board (STM32F446)",
+                         "USB; eight heater outputs, thermistors and dock fans",
+                         "One USB path to the host"))
+    elif layout.get("own"):
+        lines.append(row(str(num_boards), "Own heater boards",
+                         "USB; named in the boards file",
+                         "One USB path per board"))
+    else:
+        lines.append(row(str(num_boards),
+                         "Mellow Fly Micro 4 heater board (RP2040)",
+                         "USB; two heater outputs each",
+                         "One per pair of hotends; one USB path per board"))
+    if num_boards > 1:
+        lines.append(row("1", "USB 2.0 hub",
+                         "Powered recommended, one host port",
+                         "One USB cable per heater board to the hub"))
+    lines.append(row(str(num_boards + (1 if num_boards > 1 else 0)),
+                     "USB cable, data",
+                     "USB-A to USB-C, 0.5-1.5 m, not charge-only",
+                     "Heater board to the host" if num_boards == 1
+                     else "One per heater board plus one to the host"))
+    if choice == "hydra":
+        lines.append(row("1", "Fuse, 5 A time-delay",
+                         "Heater board 24 V branch",
+                         "Factory fuse on the Hydra; 14-16 AWG wire"))
+    elif layout.get("own"):
+        lines.append(row("As needed", "Fuse, per board",
+                         "Own heater board 24 V branch",
+                         "Size for your board and heaters"))
+    else:
+        lines.append(row(str(num_boards), "Fuse, 7.5 A or 10 A",
+                         "One 24 V branch per Micro 4 board",
+                         "16 AWG wire; fuse close to the 24 V busbar"))
+    lines.append(row("1 set",
+                     "24 V distribution block or busbar (+24 V and -24 V)",
+                     "At least 40 A, 8-12 positions",
+                     "One fused branch per heater board; ground star point "
+                     "at the PSU negative"))
+    lines.append(row("1",
+                     "24 V PSU for the heater boards, or a larger shared 24 V "
+                     "PSU",
+                     "Heater boards draw about 445 W at 24 V with all eight "
+                     "heaters on",
+                     "Printer-side PSU in the generator section does not "
+                     "include this load"))
+    lines.append(row(str(tools), "Dock axial fan, 24 V",
+                     "About 0.08 A each",
+                     "Heater board FAN outputs (Hydra: 5 V or 24 V selector; "
+                     "Micro 4: 24 V on FAN0/FAN1)"))
+    lines.append(row("1 each", "SK6812 dock LED",
+                     "5 V logic, heater board LED outputs",
+                     "One per Hydra output; 2-4 per Micro 4 board"))
+    if board != "none":
+        lines.append(row("1", "Mellow Fly Tool-Lite CAN board (RP2040)",
+                         "CAN carriage board, 12-24 V input",
+                         "24 V from a fused 3 A branch or a UTOC-1; two "
+                         "120 ohm terminators (see printer side section)"))
+    lines.extend([
+        "",
+        "## Heater-board wiring",
+        "",
+        "- 24 V: each heater board 24 V input from its own fused branch on "
+        "the 24 V busbar. Do not daisy chain boards.",
+        "- USB: one data cable per heater board to the host{}. Each board is "
+        "a USB device; there is no CAN on the heater boards.".format(
+            " through the USB 2.0 hub" if num_boards > 1 else ""),
+        "- Hotend heaters and tool thermistors: wire the eight heater and "
+        "thermistor outputs from the board pin map ({}).".format(page),
+        "- Dock fans: heater board FAN outputs. Dock LEDs: heater board LED "
+        "outputs on the 5 V logic side.",
+    ])
+    if board != "none":
+        lines.append(
+            "- Carriage (Tool-Lite): CANH/CANL to the USB-to-CAN adapter or "
+            "the mainboard's native CAN port; 24 V from its own fused 3 A "
+            "branch (18-20 AWG) or from a UTOC-1. Two 120 ohm terminators, "
+            "one at each end of the link.")
+    else:
+        lines.append(
+            "- Carriage (direct wiring): the extruder stepper, toolhead fans "
+            "and Z probe run to mainboard pins. The pins are in the generated "
+            "printer.cfg and the printer side pinout above.")
+    lines.extend([
+        "",
+        "## References",
+        "",
+        "- [yudx-klipper Wiring and power]({})".format(YUDX_WIRING_URL),
+        "- [Heater board pin map and fuse]({})".format(page),
+        "- [YUDX Klipper Config Gen (printer side)]({})".format(
+            GENERATOR_REPO_URL),
+    ])
+    return lines
+
+
+def write_wiring_bom(out, args):
+    """Write the combined WIRING_AND_BOM.md: printer side + toolchanger side."""
+    parts = [
+        "# Wiring and Bill of Materials",
+        "",
+        "YUDX toolchanger build. This file has two parts:",
+        "",
+        "- **Printer side** from yudx-klipper-config-gen: mainboard pinout, "
+        "24 V and 48 V supplies, bed, fuses and mains AC distribution.",
+        "- **Toolchanger side** from yudx-klipper: heater boards, their 24 V "
+        "fuses and branches, dock fans and the PSU and grounding rules.",
+        "",
+    ]
+    printer = getattr(args, "wiring_bom", None)
+    if printer:
+        parts.extend([
+            "Printer side source: `{}`.".format(printer),
+            "",
+            "# Printer side (yudx-klipper-config-gen)",
+            "",
+            demote_headings(printer.read_text(encoding="utf-8").strip()),
+            "",
+        ])
+    else:
+        parts.extend([
+            "**Printer side not included yet.** Generate the bundle with "
+            "yudx-klipper-config-gen, then run this script again with "
+            "`--from-config <bundle>/manifest.json` or "
+            "`--wiring-and-bom <bundle>/WIRING_AND_BOM.md` so the printer "
+            "side (mainboard, bed, supplies, mains distribution) is added "
+            "here.",
+            "",
+        ])
+    parts.extend(toolchanger_wiring_lines(args))
+    path = out / WIRING_BOM_NAME
+    path.write_text("\n".join(parts).rstrip() + "\n", encoding="utf-8")
+    return path
 
 
 def write_snippet(out, folder):
@@ -1271,6 +1496,12 @@ def write_build_sheet(out, args, style, remaining, argv):
         toolhead_description(board)))
     layout = layouts.layout_for(getattr(args, "heater_board", "hydra"))
     add("  rear heater boards: {} - {}".format(layout["name"], layout["page"]))
+    add("  wiring and BOM: {}{}".format(
+        WIRING_BOM_NAME,
+        " (printer side from yudx-klipper-config-gen)"
+        if getattr(args, "wiring_bom", None)
+        else " (toolchanger side only; add a yudx-klipper-config-gen bundle "
+             "for the printer side)"))
     if not hydra:
         add("    on USB through one hub: one cable per board to the "
             "hub, one short cable to the host")
@@ -1762,8 +1993,15 @@ def main(argv=None):
                         help="machine.json (or the folder holding it) written by "
                              "Printer Config Converter/inspect_config.py: fills "
                              "kinematics and dock style from the printer's own "
-                             "config. A bundle manifest.json also fills the "
-                             "carriage wiring. Explicit flags win")
+                             "config. A bundle manifest.json (or a generator "
+                             "bundle folder) also fills the carriage wiring and "
+                             "brings its WIRING_AND_BOM.md. Explicit flags win")
+    parser.add_argument("--wiring-and-bom", metavar="PATH",
+                        help="WIRING_AND_BOM.md from a yudx-klipper-config-gen "
+                             "bundle (or its folder or manifest.json): writes one "
+                             "combined WIRING_AND_BOM.md with the printer side "
+                             "and the toolchanger side into --out. A bundle "
+                             "passed to --from-config is found automatically")
     args = parser.parse_args(argv)
     if args.heater_board != "own":
         # One run must not reuse the board list of the run before it.
@@ -1844,6 +2082,14 @@ def main(argv=None):
             if detection.get("toolhead_board") in TOOLHEAD_BOARDS:
                 args.toolhead_board = normalise_toolhead_board(
                     detection["toolhead_board"])
+
+    # The printer-side wiring and BOM comes from the generator bundle: a flag
+    # wins, else the bundle passed to --from-config brings its sibling file.
+    if getattr(args, "wiring_and_bom", None):
+        args.wiring_bom = find_wiring_bom(args.wiring_and_bom)
+    else:
+        bundle_bom = (args.detected or {}).get("wiring_bom")
+        args.wiring_bom = find_wiring_bom(bundle_bom) if bundle_bom else None
 
     # What sat on the carriage decides the build. A donor whose extruder, fans
     # and probe were wired straight to the mainboard is a direct-wiring machine:
@@ -2050,6 +2296,8 @@ def main(argv=None):
 
     # The line printer.cfg needs, named for the folder this copy becomes.
     write_snippet(out, args.folder)
+    # The combined wiring and bill of materials: printer side + toolchanger.
+    wiring_path = write_wiring_bom(out, args)
 
     for note in pin_notes:
         print("warning: {}".format(note))
@@ -2079,6 +2327,7 @@ def main(argv=None):
     if args.part_fan_note:
         print("note: {}".format(args.part_fan_note), file=sys.stderr)
     print("  build sheet: {}".format(sheet))
+    print("  wiring and BOM: {}".format(wiring_path))
     if args.kept:
         print("  kept from your config: {}".format(
             ", ".join("{} {}".format(option, write_number(value))

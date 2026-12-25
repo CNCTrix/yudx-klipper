@@ -93,8 +93,10 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
 - `configure.py` writes one `[mcu]` per board and reaches "No placeholders left";
   `--printer` is a label on the build sheet only. Shape comes from
   `--kinematics`/`--xy-drive`/`--size`/`--dock-style`/`--dock-mount`, from `--from-config`,
-  or from `--wizard`. Every run writes `BUILD_SHEET.txt` and `printer_snippet.txt`. All 39
-  flags match the README table.
+  or from `--wizard`. Every run writes `BUILD_SHEET.txt`, `printer_snippet.txt` and
+  the combined `WIRING_AND_BOM.md` (printer side from a yudx-klipper-config-gen
+  bundle via `--from-config` or `--wiring-and-bom`; toolchanger side from the
+  selected layout). All 40 flags match the README table.
 - Layout: `Printer Config Converter/`, `Virtual Testing/`, `conversion/`, `integrations/`,
   `board-sets/` (`pulsar3d-hydra/`, `mellow-micro4-x4/`), `wiring/`, `mcu/`, `optional/`,
   `toolchanger/`, `docs/`, `machines/boards.json`; `README.md` has the order table and
@@ -178,6 +180,14 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
+- R258 (2026-12-25): combined `WIRING_AND_BOM.md` in every build folder (printer
+  side from a yudx-klipper-config-gen bundle, toolchanger side from the selected
+  heater board/tools/carriage, plus mains and 24 V integration rules). Local
+  suite: 280 tests pass (5 new: bundle brings the printer side, flag accepts a
+  bundle folder or file, no-bundle note, Micro 4 branches and hub, missing path
+  refused). End-to-end run of the Leviathan/355 mm/AC 750 W/48 V generator
+  bundle through `configure.py --from-config <bundle> --out <build>` exited 0
+  and wrote the combined file. CI status: pending.
 - Latest completed CI run on `db1b2fc` (run `51529192334`, R257 plus the R257
   CHANGELOG entry fix) passed every step, including the 275-test unit suite.
   Earlier green runs (R239-R256, run `51503674134`) are recorded in
@@ -257,9 +267,9 @@ pass. CI runs it on every push.
 
 ## Exact next step
 
-1. R257 is committed (`030efad` + `db1b2fc`) and pushed to `origin/main`; CI run
-   `51529192334` is green. GitHub has no open issues; release tags stay
-   untouched.
+1. R258 (2026-12-25) is committed and pushed to `origin/main`; CI status:
+   pending. Check the Virtual config test run next. GitHub has no open issues;
+   release tags stay untouched.
 2. The Playwright browser suite in `CNCTrix/yudx-klipper-config-gen` cannot run
    on this machine: Playwright and its browsers are not installed and there is
    no sudo to install the OS dependencies (prior sandbox: `libglib-2.0.so.0`
@@ -277,5 +287,6 @@ PC/macOS/Linux (Python 3.10+) or in the browser
 (`https://cnctrix.github.io/yudx-klipper-config-gen/`), generates machine-only
 `printer.cfg`, `essential_macros.cfg`, `FIRMWARE.md`, `WIRING_AND_BOM.md`,
 `VERIFY.md` and `manifest.json` (no extruder, hotend fan, part fans or LEDs);
-`configure.py --from-config` can read its manifest. Reference only from this
-repository; no changes made there.
+`configure.py --from-config` reads its manifest or bundle folder and joins the
+generator's `WIRING_AND_BOM.md` with the toolchanger side into one combined file
+(R258); the generator's file points back at this handoff.

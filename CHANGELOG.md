@@ -281,6 +281,7 @@ R182 onward; every entry names its commit(s).
 | R255 | 2026-12-24 | `this entry` | Remove command options and config snippets from Step 4 sentences: move generator choices into a Step 6-style table, move convert options into a table, put include-line examples in their own ini boxes, describe Windows/home-folder replacements in words, and keep every script in a standalone box with its explanation; add docs guards rejecting flags/commands in Step 4 prose and requiring generator options in separate table rows; docs and tests only |
 | R256 | 2026-12-24 | `this entry` | Restore Step 4 to the other steps' layout: consistent heading hierarchy, a complete plain-language explanation before each standalone script or config box, and no command, option, config directive, placeholder or shell shortcut mixed into paragraphs; list disabled macro names in a table, show the disabled-block header and comment-marker rule in a box, update tests for the heading levels and comment-marker wording, and strengthen the prose guard to reject config and shell syntax; docs and tests only |
 | R257 | 2026-12-24 | `this entry` | Implement handoff items 4-7: dock-fit now prints a terminal `warning:` and writes a `fit:` row in `BUILD_SHEET.txt` when the dock row does not fit travel, with a new 250 mm / 8-dock / 40 mm pitch test and docs wording; AWD direct wiring on boards whose table marks `awd_reuses_e` (Octopus V1.1/Pro, Manta M8P v1.1/v2.0, Spider v2.2) leaves the four E pins blank, prints a stderr `warning:` and a `BUILD_SHEET.txt` note recommending a Fly Tool-Lite carriage board or verified `--pin`, with explicit `--pin` still winning, plus unit tests for Octopus/Spider/manifest AWD builds and pin override; document that the Kraken has no changer direct-wiring pin table (TMC5160 SPI) and that Mellow Super 8 boards use `[tmc2208 extruder]` with the same `uart_pin`/settings instead of `[tmc2209 extruder]`; docs, machines/boards.json, configure.py, tool_0.cfg and tests | docs, machines/boards.json, configure.py, tool_0.cfg and tests |
+| R258 | 2026-12-25 | `this entry` | Combined `WIRING_AND_BOM.md` in every build folder: printer side from a `yudx-klipper-config-gen` bundle (`--from-config` finds it beside `manifest.json`, or pass it with `--wiring-and-bom`), toolchanger side from the selected heater board, tools and carriage, with mains and 24 V integration rules; `BUILD_SHEET.txt` names the file, `--from-config` accepts a bundle folder, docs and tests updated |
 
 ---
 
@@ -2663,3 +2664,24 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
   Updated `toolchanger/tool_0.cfg`'s commented driver block accordingly.
 - No hardware pins are guessed; physical validation remains the builder's job.
   Local unit suite: 275 tests pass.
+
+## R258 — Combined wiring and BOM with yudx-klipper-config-gen (2026-12-25)
+
+- `configure.py` now writes a combined `WIRING_AND_BOM.md` into every build
+  folder. The printer side (mainboard pinout, 24 V and 48 V supplies, bed,
+  fuses, mains AC distribution) comes from a `yudx-klipper-config-gen` bundle:
+  `--from-config` with the bundle `manifest.json` (or the bundle folder) finds
+  the sibling `WIRING_AND_BOM.md`, and the new `--wiring-and-bom PATH` flag
+  accepts the file, the bundle folder or its `manifest.json`.
+- The toolchanger side is generated from the run: heater boards (Hydra, four
+  Micro 4, own), their USB cables and hub, the 24 V fuses and busbar, the
+  heater-board PSU note, dock fans and LEDs, and the carriage rule. It follows
+  with the mains and 24 V integration rules (one fused mains branch per PSU and
+  the bed, heater-board current added to the inlet, one 24 V busbar per supply,
+  star grounding, AC/DC bed and 48 V rail limits).
+- Without a bundle the file states that the printer side is not included yet
+  and how to add it. `BUILD_SHEET.txt` names the file and whether the printer
+  side is included. Docs (`docs/files.md`, `docs/getting-started-step-06.md`,
+  `README.md`) and unit tests are updated.
+- No Klipper config, macro, pin, board, heater or motion setting changed.
+  Nothing ran on hardware. Local unit suite: 280 tests pass.

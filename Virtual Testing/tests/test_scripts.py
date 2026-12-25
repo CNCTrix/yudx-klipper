@@ -1876,6 +1876,80 @@ class FromConfigTests(unittest.TestCase):
                     "__E_ENABLE_PIN__", "__E_UART_PIN__"):
             self.assertIn(pin, texts)
 
+    def test_a_generator_bundle_brings_the_printer_wiring_and_bom(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = self.generator_manifest(tmp)
+            (manifest.parent / "WIRING_AND_BOM.md").write_text(
+                "# Wiring and Bill of Materials\n\n"
+                "## Bill of materials\n\n"
+                "| 1 | Test printer fuse | 10 A |\n",
+                encoding="utf-8")
+            out = Path(tmp) / "copy"
+            configure.main(["--out", str(out), "--from-config", str(manifest),
+                            "--hydra", HYDRA_ID])
+            combined = (out / "WIRING_AND_BOM.md").read_text(encoding="utf-8")
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("# Printer side (yudx-klipper-config-gen)", combined)
+        self.assertIn("## Wiring and Bill of Materials", combined)
+        self.assertIn("### Bill of materials", combined)
+        self.assertIn("| 1 | Test printer fuse | 10 A |", combined)
+        self.assertIn("# Toolchanger side (yudx-klipper)", combined)
+        self.assertIn("Pulsar3D Hydra heater board", combined)
+        self.assertIn("Fuse, 5 A time-delay", combined)
+        self.assertIn("445 W at 24 V", combined)
+        self.assertIn("wiring and BOM: WIRING_AND_BOM.md (printer side from "
+                      "yudx-klipper-config-gen)", sheet)
+
+    def test_the_wiring_bom_flag_accepts_a_bundle_folder_or_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp) / "bundle"
+            bundle.mkdir()
+            (bundle / "WIRING_AND_BOM.md").write_text(
+                "# Wiring and Bill of Materials\n\nPrinter-side marker\n",
+                encoding="utf-8")
+            for index, source in enumerate((str(bundle),
+                                            str(bundle / "WIRING_AND_BOM.md"))):
+                out = Path(tmp) / "copy_{}".format(index)
+                configure.main(["--out", str(out), "--wiring-and-bom", source,
+                                "--toolhead-board", "none", "--hydra", HYDRA_ID])
+                combined = (out / "WIRING_AND_BOM.md").read_text(encoding="utf-8")
+                self.assertIn("Printer-side marker", combined)
+
+    def test_without_a_bundle_the_bom_says_the_printer_side_is_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "copy"
+            configure.main(["--out", str(out), "--toolhead-board", "none",
+                            "--hydra", HYDRA_ID])
+            combined = (out / "WIRING_AND_BOM.md").read_text(encoding="utf-8")
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertIn("Printer side not included yet", combined)
+        self.assertNotIn("# Printer side (", combined)
+        self.assertIn("Fuse, 5 A time-delay", combined)
+        self.assertIn("toolchanger side only", sheet)
+
+    def test_micro4_adds_four_fused_branches_and_one_hub(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "copy"
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                configure.main(["--out", str(out), "--heater-board", "micro4",
+                                "--toolhead-board", "tool-lite",
+                                "--toolhead", TOOLHEAD_ID])
+            combined = (out / "WIRING_AND_BOM.md").read_text(encoding="utf-8")
+        self.assertIn("| 4 | Fuse, 7.5 A or 10 A |", combined)
+        self.assertIn("| 1 | USB 2.0 hub |", combined)
+        self.assertIn("| 5 | USB cable, data |", combined)
+        self.assertIn("Mellow Fly Tool-Lite CAN board", combined)
+
+    def test_a_missing_wiring_bom_path_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as caught:
+                configure.main(["--out", str(Path(tmp) / "x"),
+                                "--toolhead-board", "none", "--hydra", HYDRA_ID,
+                                "--wiring-and-bom",
+                                str(Path(tmp) / "none.md")])
+        self.assertIn("--wiring-and-bom", str(caught.exception))
+
     def test_a_manifest_schema_that_moved_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "copy"

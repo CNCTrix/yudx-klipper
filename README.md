@@ -434,7 +434,8 @@ installer is optional: the package also works by hand.
 | `--part-fans` | `1` | `1` for two blowers on one output, `2` for two outputs driven together |
 | `--mainboard NAME` | none | direct wiring: fills the seven changer pins from `machines/boards.json` when the table knows that board. Build B fills the Tool-Lite pins automatically |
 | `--list-mainboards` | off | print the board pin tables and where they come from, then exit |
-| `--from-config PATH` | none | read the machine facts from a conversion `machine.json` |
+| `--from-config PATH` | none | read the machine facts from a conversion `machine.json`. A `yudx-klipper-config-gen` bundle (`manifest.json` or the bundle folder) also fills the carriage wiring and brings its `WIRING_AND_BOM.md` |
+| `--wiring-and-bom PATH` | none | `WIRING_AND_BOM.md` from a `yudx-klipper-config-gen` bundle (or its folder or `manifest.json`): writes one combined `WIRING_AND_BOM.md` into `--out` with the printer side and the toolchanger side. A bundle passed to `--from-config` is found automatically |
 | `--folder NAME` | `toolchanger` | the folder the copy is installed in, and the name in the include line |
 | `--printer NAME` | `custom` | a label for the sheet only; it selects nothing |
 | `--pin NAME=VALUE` | none | fill one `__NAME__`; repeatable, and what you re-run with |
