@@ -269,20 +269,20 @@ pass. CI runs it on every push.
 
 1. R258 (2026-12-25) is pushed to `origin/main`; the Virtual config test run is
    green. GitHub has no open issues; release tags stay untouched.
-   `CNCTrix/next-level` (`G:\Projects\next-level`) now holds the research
-   and the Next Level platform M0: typed build spec, safety rules, CLI
-   (`yudx-next validate`/`plan`), 36 unit tests and CI; motion/calibration
-   plus BBox-Launchpad WSL2 installer and Klippy test notes stay there. No
-   file in this package changed.
+   `CNCTrix/next-level` (`G:\Projects\next-level`) now holds the Next Level
+   platform: M0 spec/rules/CLI plus the M1 generator (`yudx-next generate`)
+   that writes a complete 20-file reference Klipper bundle from the build
+   spec. 47 unit tests pass; the generated bundle passes the WSL2 Klippy
+   batch test (config check, dock row, TEST_DOCK, T1/T0/T7/park), rc=0.
+   Motion/calibration and BBox-Launchpad test notes stay there too. No file
+   in this package changed.
 2. The Playwright browser suite in `CNCTrix/yudx-klipper-config-gen` cannot run
    on this machine: Playwright and its browsers are not installed and there is
    no sudo to install the OS dependencies (prior sandbox: `libglib-2.0.so.0`
    missing). Unit suite (39 tests) and the 912-bundle matrix pass locally.
-   Retry browser tests in CI or on a host with browser dependencies; report the
-   limitation if they still cannot launch.
-3. No live printer validation exists; Test 2 still needs a Docker host. Physical
-   validation (heat, motion, CAN, fuses, docking, timing) remains the builder's
-   job.
+   Retry browser tests in CI or on a host with browser deps; report any limit.
+3. No live printer validation exists; Test 2 needs a Docker host. Physical
+   validation (heat, motion, CAN, fuses, docking, timing) remains the builder's job.
 
 ## Sister repo CNCTrix/yudx-klipper-config-gen
 
