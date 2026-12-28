@@ -270,12 +270,12 @@ pass. CI runs it on every push.
 1. R258 (2026-12-25) is pushed to `origin/main`; the Virtual config test run is
    green. GitHub has no open issues; release tags stay untouched.
    `CNCTrix/next-level` (`G:\Projects\next-level`) now holds the Next Level
-   platform: M0 spec/rules/CLI plus the M1 generator (`yudx-next generate`)
-   that writes a complete 20-file reference Klipper bundle from the build
-   spec. 47 unit tests pass; the generated bundle passes the WSL2 Klippy
-   batch test (config check, dock row, TEST_DOCK, T1/T0/T7/park), rc=0.
-   Motion/calibration and BBox-Launchpad test notes stay there too. No file
-   in this package changed.
+   platform: M0 spec/rules/CLI, the M1 generator (`yudx-next generate`) and
+   the full hardware catalog from yudx-klipper-config-gen (19 mainboards),
+   plus Hydra, 4 x Micro 4, Tool-Lite CAN, Omron and all Cartographer
+   (V1-V4 USB/CAN) and Beacon (RevD/RevH USB) probes with firmware/flashing
+   data. 60 unit tests pass; the reference bundle passes the WSL2 Klippy batch
+   test, rc=0. No file in this package changed.
 2. The Playwright browser suite in `CNCTrix/yudx-klipper-config-gen` cannot run
    on this machine: Playwright and its browsers are not installed and there is
    no sudo to install the OS dependencies (prior sandbox: `libglib-2.0.so.0`
