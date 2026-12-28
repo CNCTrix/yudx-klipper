@@ -294,7 +294,6 @@ PC/macOS/Linux (Python 3.10+) or in the browser
 `configure.py --from-config` reads its manifest or bundle folder and joins the
 generator's `WIRING_AND_BOM.md` with the toolchanger side into one combined file
 (R258); the generator's file points back at this handoff.
-
 - BBox-Launchpad YUDX retract check (2026-12-28): tool_0..7 set max_extrude_cross_section 5.0, enough for
   BBox's 15 mm move and 12 mm retract ceiling (needs 1.92 mm^2; 8 mm example 1.28; Klipper 0.4 default 0.64).
   yudx-klipper-config-gen has no [extruder] by design, so it relies on these tool files.
