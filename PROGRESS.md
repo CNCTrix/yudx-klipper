@@ -267,8 +267,12 @@ pass. CI runs it on every push.
 
 ## Exact next step
 
-1. R258 (`3ccee52`, 2026-12-25) is pushed to `origin/main`; the Virtual config
-   test run is green. GitHub has no open issues; release tags stay untouched.
+1. R258 (2026-12-25) is pushed to `origin/main`; the Virtual config test run is
+   green. GitHub has no open issues; release tags stay untouched.
+   Cross-project research now lives in `CNCTrix/next-level`
+   (`G:\Projects\next-level`): motion and calibration comparison with
+   BBox-Launchpad, WSL2 scratch-install test, Cartographer V4 and Axiscope
+   camera planning. No file in this package changed for it.
 2. The Playwright browser suite in `CNCTrix/yudx-klipper-config-gen` cannot run
    on this machine: Playwright and its browsers are not installed and there is
    no sudo to install the OS dependencies (prior sandbox: `libglib-2.0.so.0`
