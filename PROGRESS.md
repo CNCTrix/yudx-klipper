@@ -271,8 +271,9 @@ pass. CI runs it on every push.
    green. GitHub has no open issues; release tags stay untouched.
    Cross-project research now lives in `CNCTrix/next-level`
    (`G:\Projects\next-level`): motion and calibration comparison with
-   BBox-Launchpad, WSL2 scratch-install test, Cartographer V4 and Axiscope
-   camera planning. No file in this package changed for it.
+   BBox-Launchpad, WSL2 installer and Klippy batch test (configs and
+   extras load with a test-only shim; see `next-level` docs), Cartographer
+   V4 and Axiscope camera planning. No file in this package changed.
 2. The Playwright browser suite in `CNCTrix/yudx-klipper-config-gen` cannot run
    on this machine: Playwright and its browsers are not installed and there is
    no sudo to install the OS dependencies (prior sandbox: `libglib-2.0.so.0`
