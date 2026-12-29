@@ -252,24 +252,23 @@ pass. CI runs it on every push.
 
 - DraftShift/StealthChanger hooks do not load on YUDX: they need the
   klipper-toolchanger Python module, per-tool `[tool Tn]` / `[tool_probe Tn]` /
-  `[extruderN]` / `[fan_generic]` sections, a per-tool presence sensor, and
-  homing/probing with T0. YUDX shares one extruder over the carriage, has one
-  Omron probe that works only with no tool mounted, and has no presence sensor.
-- BBox-Launchpad supports YUDX directly (`toolchanger_type: 'yudx'`, E-retract
-  latch) and guards probe/leveling commands in Python at connect. Its full
-  package needs Python modules and replaces T0-T7, renaming M104/M109/M106/M107
-  and TURN_OFF_HEATERS, so it cannot mix with this macro set. Its probe-guard
-  rule is already used in `09_guards.cfg`.
+  `[extruderN]` / `[fan_generic]` sections, a presence sensor, and probing with
+  T0. YUDX shares one extruder, has one Omron probe that works only with no tool
+  mounted, and has no presence sensor.
+- BBox-Launchpad supports YUDX directly (`toolchanger_type: 'yudx'`) and guards
+  probe/leveling commands in Python at connect; its full package replaces T0-T7
+  and renames M104/M109/M106/M107/TURN_OFF_HEATERS, so it cannot mix here. Its
+  probe-guard rule is in `09_guards.cfg`.
 - StealthChanger website (Software, Calibration, Resources, Usermods) reviewed:
-  KTC/KTC-Easy, probe/dock/G-code calibration, tuning, resources; Usermods are
-  community hardware mods, not macro usermods. No config changed; notes and
-  credits are in `docs/references.md`.
+  KTC/KTC-Easy, probe/dock/G-code calibration, tuning; Usermods are hardware
+  mods, not macro usermods. No config changed; notes are in references.md.
 
 ## Exact next step
 
 1. R260 (2026-12-29) records the StealthChanger website and DraftShift/BBox
    review in `docs/references.md` and `CHANGELOG.md`; no config changed.
-   GitHub has no open issues; release tags stay untouched.
+   CI on `17e030d` (run `52447366248`): Virtual config test green. GitHub has
+   no open issues; release tags stay untouched.
    `CNCTrix/next-level` (`G:\Projects\next-level`) now holds the Next Level
    platform: M0 spec/rules/CLI, the M1 generator (`yudx-next generate`) and
    the full hardware catalog from yudx-klipper-config-gen (19 mainboards),
