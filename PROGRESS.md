@@ -181,7 +181,7 @@ STM32F446 and RP2040 dictionaries built from that tree.
 ## Verification state
 
 - R261 (2026-12-29): recorded BBox Moonraker/Mainsail/Fluidd hooks; added
-  opt-in `optional/level_guards.cfg.example`; 287 tests pass; CI pending.
+  opt-in `optional/level_guards.cfg.example`; 287 tests pass; CI on `4d5461d` (run `52453158406`) green.
 - R259 (2026-12-29): all 19 yudx-klipper-config-gen mainboard pin tables in
   `machines/boards.json` (plus Tool-Lite), aliases for the config-gen IDs, and
   `awd_reuses_e` for Octopus Pro, Manta M8P v1.0, Kraken, Spider v1.x/v3.0.
