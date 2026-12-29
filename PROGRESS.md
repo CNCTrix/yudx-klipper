@@ -264,8 +264,8 @@ pass. CI runs it on every push.
 
 ## Host option under review (2026-12-29)
 
-- Orange Pi host (user: "Orange Pi 4 Pro", 4 GB, M.2 NVMe) considered so the Pi 5 stays free;
-  not decided, specs unverified (web down); takes the Linux PC row (Armbian, then KIAUH).
+- Orange Pi 4 Pro proposed as host (user list: Allwinner A733, 4 GB LPDDR5, 4 USB-A = 1x3.0 +
+  3x2.0, rear M.2 NVMe, GbE; unverified, web down). It takes the Linux PC row; check OS/boot.
 
 ## Exact next step
 
