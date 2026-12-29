@@ -188,7 +188,7 @@ STM32F446 and RP2040 dictionaries built from that tree.
   BBox-Launchpad, DraftShift/klipper-toolchanger, KIAUH and config-gen credited.
   Local suite: 285 tests pass; WSL Klippy `yudx.test` passed (1 test case).
   Command: `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
-  CI result for R259: pending run after push.
+  CI on `f87a525` (run `52433929933`): Virtual config test green.
 - GitHub Issues is enabled again on `CNCTrix/yudx-klipper` (2026-12-21, user
   request). All six issues are closed: #4, #6 and #7 were closed as not planned
   (no hardware-report workflow); #5, #10 and #11 were already closed. No open
@@ -250,8 +250,8 @@ pass. CI runs it on every push.
 
 ## Exact next step
 
-1. R259 (2026-12-29) is pushed to `origin/main`; check the Virtual config test
-   run. GitHub has no open issues; release tags stay untouched.
+1. R259 (2026-12-29) is pushed to `origin/main`; the Virtual config test run is
+   green. GitHub has no open issues; release tags stay untouched.
    `CNCTrix/next-level` (`G:\Projects\next-level`) now holds the Next Level
    platform: M0 spec/rules/CLI, the M1 generator (`yudx-next generate`) and
    the full hardware catalog from yudx-klipper-config-gen (19 mainboards),
