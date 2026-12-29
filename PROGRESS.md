@@ -192,16 +192,13 @@ STM32F446 and RP2040 dictionaries built from that tree.
   Local suite: 285 tests pass; WSL Klippy `yudx.test` passed (1 test case).
   Command: `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
   CI on `f87a525` (run `52433929933`): Virtual config test green.
-- GitHub Issues is enabled again on `CNCTrix/yudx-klipper` (2026-12-21, user
-  request). All six issues are closed: #4, #6 and #7 were closed as not planned
-  (no hardware-report workflow); #5, #10 and #11 were already closed. No open
-  issues remain.
+- GitHub Issues is enabled again on `CNCTrix/yudx-klipper` (2026-12-21, user request); all
+  six are closed (#4, #6, #7 not planned; #5, #10, #11 earlier). None open.
 - Release tags and GitHub Releases `v0.1.0-test`–`v0.1.14-test` stay untouched.
 - Nothing has run on a physical printer: no live heat, motion, CAN, USB hub,
   fuse, docking or timing tests. KAMP is opt-in and untested.
-- Historical entries in `CHANGELOG.md`, `CHANGELOG-archive.md` and
-  `PROGRESS-archive.md` still mention old releases, testers and zip workflows.
-  Current docs and tooling do not.
+- Historical entries in `CHANGELOG.md`, `CHANGELOG-archive.md` and `PROGRESS-archive.md`
+  still mention old releases, testers and zip workflows; current docs and tooling do not.
 
 ## Known limits / bugs
 
@@ -267,9 +264,8 @@ CI runs it on every push.
 - Orange Pi 4 Pro proposed as host (user list: Allwinner A733, 4 GB LPDDR5, 4 USB-A = 1x3.0 +
   3x2.0, rear M.2 NVMe, GbE; unverified, web down). It takes the Linux PC row; check OS/boot.
 - User is adapting the YUDX body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus.
-  The package assumes an Omron switch on `toolhead:gpio22`: `[probe]`, `09_guards.cfg`
-  no-tool guards, `START_PRINT` and the Omron+sexball calibration docs would all need a
-  Cartographer path. No config change yet.
+  Omron assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would
+  need a Cartographer path. No config change yet.
 
 ## Exact next step
 
@@ -298,6 +294,5 @@ PC/macOS/Linux (Python 3.10+) or in the browser
 `configure.py --from-config` reads its manifest or bundle folder and joins the
 generator's `WIRING_AND_BOM.md` with the toolchanger side into one combined file
 (R258); the generator's file points back at this handoff.
-- BBox YUDX retract check (2026-12-28): tool_0..7 set max_extrude_cross_section 5.0,
-  enough for BBox's 15 mm move and 12 mm retract ceiling. config-gen has no
-  [extruder] by design, so it relies on these tool files.
+- BBox retract check (2026-12-28): tool_0..7 set max_extrude_cross_section 5.0 for its
+  15 mm move and 12 mm retract; config-gen has no `[extruder]`, so it relies on them.
