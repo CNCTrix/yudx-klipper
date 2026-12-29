@@ -196,8 +196,7 @@ STM32F446 and RP2040 dictionaries built from that tree.
   request). All six issues are closed: #4, #6 and #7 were closed as not planned
   (no hardware-report workflow); #5, #10 and #11 were already closed. No open
   issues remain.
-- Release tags and GitHub Releases `v0.1.0-test`–`v0.1.14-test` stay untouched
-  (kept in case rollback is needed).
+- Release tags and GitHub Releases `v0.1.0-test`–`v0.1.14-test` stay untouched.
 - Nothing has run on a physical printer: no live heat, motion, CAN, USB hub,
   fuse, docking or timing tests. KAMP is opt-in and untested.
 - Historical entries in `CHANGELOG.md`, `CHANGELOG-archive.md` and
@@ -265,9 +264,8 @@ pass. CI runs it on every push.
 
 ## Host option under review (2026-12-29)
 
-- Orange Pi host (user: "Orange Pi 4 Pro", 4 GB, 128 GB M.2 NVMe) is under consideration so
-  the Pi 5 stays free; not decided, specs unverified (web down). It takes the Linux PC host
-  row (Armbian or vendor image, then KIAUH); add a host-table row only when picked.
+- Orange Pi host (user: "Orange Pi 4 Pro", 4 GB, M.2 NVMe) considered so the Pi 5 stays free;
+  not decided, specs unverified (web down); takes the Linux PC row (Armbian, then KIAUH).
 
 ## Exact next step
 
