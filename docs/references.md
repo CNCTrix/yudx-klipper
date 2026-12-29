@@ -76,11 +76,30 @@ difference is stated below.
   `BED_MESH_CALIBRATE` in Python at connect, so a missing command is skipped;
   the mesh guard unloads a mounted tool first and the others refuse. The probe
   guards in `09_guards.cfg` follow its rule that probe commands refuse while a
-  tool is mounted. Its extension, panel, `BT_*` macro set and dock sequences
-  are not installed: it needs Klipper Python modules and has no user T0-T7
-  macros (it renames `M104`, `M109`, `M106`, `M107` and `TURN_OFF_HEATERS`),
-  which conflicts with this package's standalone T0-T7 macros and shared
-  extruder.
+  tool is mounted; `optional/level_guards.cfg.example` wraps the leveling and
+  mesh commands the same way, opt-in with `rename_existing`, and refuses with
+  `PARK_TOOL` named instead of unloading on its own.
+  Its Moonraker and web-client hooks were reviewed too. It adds
+  `[update_manager BBox-Launchpad]` (`type: git_repo`, `channel: dev`,
+  `managed_services: klipper`, `install_script: install.sh`) so Mainsail's and
+  Fluidd's update manager shows its repository; the Update button pulls the
+  clone but does not run `install.sh`. It adds `[webcam BBox Launchpad]`
+  (`service: iframe`, `stream_url: /bbox/?embed=1`, `aspect_ratio: 4:3`) as an
+  embedded panel in Mainsail's Webcam page and Fluidd's camera card (Moonraker
+  webcams are shared by both), a Mainsail `.theme/navi.json` sidebar entry to
+  `/cam`, an Nginx `/bbox/` location block in each web client's site file
+  (Mainsail and Fluidd have separate files and ports), a
+  `~/printer_data/config/bbox-ui` link to its built panel, and the panel at
+  `http://<printer>/bbox/`. Its extension changes `moonraker.conf` and the
+  Nginx files with a backup and restarts Klipper or Moonraker through
+  Moonraker's REST API.
+  Its extension, panel, `BT_*` macro set and dock sequences are not installed:
+  it needs Klipper Python modules and has no user T0-T7 macros (it renames
+  `M104`, `M109`, `M106`, `M107` and `TURN_OFF_HEATERS`), which conflicts with
+  this package's standalone T0-T7 macros and shared extruder. The Moonraker
+  hooks serve that panel and a git-linked install, so they have nothing to
+  serve here: this package installs copies of config files and its only
+  Moonraker section is the optional `[spoolman]` example.
 - **heartland-eng/toolchainer** — G-code post-processor with a YUDX preset. MIT.
   https://github.com/heartland-eng/toolchainer
   Its YUDX preset is a four-tool RepRapFirmware example, not Klipper macros;

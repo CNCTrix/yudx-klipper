@@ -284,6 +284,7 @@ R182 onward; every entry names its commit(s).
 | R258 | 2026-12-25 | `this entry` | Combined `WIRING_AND_BOM.md` in every build folder: printer side from a `yudx-klipper-config-gen` bundle (`--from-config` finds it beside `manifest.json`, or pass it with `--wiring-and-bom`), toolchanger side from the selected heater board, tools and carriage, with mains and 24 V integration rules; `BUILD_SHEET.txt` names the file, `--from-config` accepts a bundle folder, docs and tests updated |
 | R259 | 2026-12-29 | `this entry` | Import the remaining 15 direct-wiring mainboard tables from `yudx-klipper-config-gen` (19 mainboards plus Tool-Lite), map config-gen board IDs onto the existing tables, extend `awd_reuses_e`, and add `toolchanger/09_guards.cfg` wrapping `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` to refuse while a tool is mounted; fix the KIAUH link and credit BBox-Launchpad, DraftShift/klipper-toolchanger, KIAUH and config-gen; docs, config, machines/boards.json and tests |
 | R260 | 2026-12-29 | `this entry` | Record the StealthChanger website and DraftShift/BBox-Launchpad review: explain why DraftShift/StealthChanger hooks cannot load on YUDX (Python toolchanger module, per-tool tool/tool_probe/extruder/fan sections, presence sensor, T0 probing) and how BBox-Launchpad supports YUDX and guards probe/leveling commands in Python; add calibration-tool credits; docs and tests only |
+| R261 | 2026-12-29 | `this entry` | Review BBox-Launchpad's Moonraker/Mainsail/Fluidd hooks (`[update_manager]`, iframe `[webcam]`, Mainsail `navi.json`, Nginx `/bbox/`) and record why they do not fit a config-copy package; take its wider guard set as opt-in `optional/level_guards.cfg.example` for `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST`, `SCREWS_TILT_CALCULATE` and `BED_MESH_CALIBRATE`; docs, optional example and tests only |
 
 ---
 
@@ -2743,3 +2744,37 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
   `docs/references.md`.
 - Credited Axiscope, kTAMV and NozzleAlign calibration tools in
   `docs/references.md`. No config changed.
+
+## R261 — BBox-Launchpad Moonraker hooks and wider leveling guards (2026-12-29)
+
+- Reviewed what BBox-Launchpad adds to Moonraker for Mainsail and Fluidd.
+  In `moonraker.conf` it adds `[update_manager BBox-Launchpad]`
+  (`type: git_repo`, `channel: dev`, `managed_services: klipper`,
+  `install_script: install.sh`) so the update manager shows its repository, and
+  `[webcam BBox Launchpad]` (`service: iframe`, `stream_url: /bbox/?embed=1`,
+  `aspect_ratio: 4:3`) so its panel appears in Mainsail's Webcam page and
+  Fluidd's camera card (Moonraker webcams are shared). It also adds a Mainsail
+  `.theme/navi.json` sidebar entry to `/cam`, an Nginx `/bbox/` location block
+  in each web client's site file (Mainsail and Fluidd use separate files and
+  ports), a `~/printer_data/config/bbox-ui` link to its built panel, and serves
+  the panel at `/bbox/`. Its installer edits those files with a backup and
+  restarts Klipper or Moonraker through Moonraker's REST API.
+- Those Moonraker and web-client hooks are not copied. They serve BBox's Python
+  extension and web panel and a git-linked install; this package stays a
+  standalone macro set, installs copies of config files, and its only Moonraker
+  section is the optional `[spoolman]` example. `docs/references.md` records
+  the details.
+- Took BBox's wider guard rule as an opt-in file,
+  `optional/level_guards.cfg.example`: it wraps `QUAD_GANTRY_LEVEL`,
+  `Z_TILT_ADJUST`, `SCREWS_TILT_CALCULATE` and `BED_MESH_CALIBRATE` with
+  `rename_existing` and `_TCH_GUARD_NO_TOOL`, so each refuses while a tool is
+  mounted and names `PARK_TOOL`. It is opt-in because Klipper stops at load
+  when `rename_existing` names a command the printer does not define; the file
+  says which section each command needs. BBox does this in Python at connect
+  (skipping missing commands and unloading a tool before `BED_MESH_CALIBRATE`);
+  this macro version refuses every wrapped command instead of starting a tool
+  change on its own. `toolchanger/09_guards.cfg` points at the optional file;
+  `docs/files.md` lists it.
+- No active config or macro changed. Two new unit tests check the optional
+  wrappers and their links. Local unit suite: 287 tests pass in the final
+  check; nothing ran on hardware.

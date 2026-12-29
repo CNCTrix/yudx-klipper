@@ -1,0 +1,53 @@
+# Optional extra guards for Klipper's leveling and bed mesh commands.
+#
+# Copy this file into your install folder (`toolchanger/` by default) as a .cfg
+# file so the wildcard includes it, or add one explicit [include ...] line -
+# not both. Keep only the sections for commands your printer really defines.
+#
+# These commands use the Omron switch in [probe], which sits above the nozzle
+# tip: with a hotend mounted, the nozzle reaches the bed before the switch
+# triggers. 09_guards.cfg guards PROBE, PROBE_CALIBRATE and PROBE_ACCURACY
+# always. The commands below come from optional sections, so they are guarded
+# here only when the command exists:
+#
+#   QUAD_GANTRY_LEVEL      needs [quad_gantry_level]
+#   Z_TILT_ADJUST          needs [z_tilt]
+#   SCREWS_TILT_CALCULATE  needs [screws_tilt_adjust]
+#   BED_MESH_CALIBRATE     needs [bed_mesh] (or the KAMP macro of that name;
+#                          include KAMP before this file)
+#
+# Klipper stops at load when rename_existing names a command that does not
+# exist. Delete each section you do not need.
+#
+# This follows BBox-Launchpad's rule: no leveling or probing with a tool
+# mounted. BBox unloads a mounted tool before BED_MESH_CALIBRATE; here every
+# command refuses and names PARK_TOOL, so a calibration command never starts a
+# tool change on its own.
+
+[gcode_macro QUAD_GANTRY_LEVEL]
+rename_existing: _TCH_BASE_QUAD_GANTRY_LEVEL
+description: Guarded QUAD_GANTRY_LEVEL; refuses while a tool is mounted.
+gcode:
+  _TCH_GUARD_NO_TOOL COMMAND=QUAD_GANTRY_LEVEL
+  _TCH_BASE_QUAD_GANTRY_LEVEL {rawparams}
+
+[gcode_macro Z_TILT_ADJUST]
+rename_existing: _TCH_BASE_Z_TILT_ADJUST
+description: Guarded Z_TILT_ADJUST; refuses while a tool is mounted.
+gcode:
+  _TCH_GUARD_NO_TOOL COMMAND=Z_TILT_ADJUST
+  _TCH_BASE_Z_TILT_ADJUST {rawparams}
+
+[gcode_macro SCREWS_TILT_CALCULATE]
+rename_existing: _TCH_BASE_SCREWS_TILT_CALCULATE
+description: Guarded SCREWS_TILT_CALCULATE; refuses while a tool is mounted.
+gcode:
+  _TCH_GUARD_NO_TOOL COMMAND=SCREWS_TILT_CALCULATE
+  _TCH_BASE_SCREWS_TILT_CALCULATE {rawparams}
+
+[gcode_macro BED_MESH_CALIBRATE]
+rename_existing: _TCH_BASE_BED_MESH_CALIBRATE
+description: Guarded BED_MESH_CALIBRATE; refuses while a tool is mounted.
+gcode:
+  _TCH_GUARD_NO_TOOL COMMAND=BED_MESH_CALIBRATE
+  _TCH_BASE_BED_MESH_CALIBRATE {rawparams}

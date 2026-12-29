@@ -211,5 +211,34 @@ class ProbeCommandsNeedAnEmptyToolhead(unittest.TestCase):
         self.assertIn("09_guards.cfg", read("docs/macros.md"))
 
 
+class LevelingAndMeshCommandsCanBeGuarded(unittest.TestCase):
+    """BBox-Launchpad's wider guard set is opt-in because the commands vary."""
+
+    WRAPPED = (("QUAD_GANTRY_LEVEL", "_TCH_BASE_QUAD_GANTRY_LEVEL"),
+               ("Z_TILT_ADJUST", "_TCH_BASE_Z_TILT_ADJUST"),
+               ("SCREWS_TILT_CALCULATE", "_TCH_BASE_SCREWS_TILT_CALCULATE"),
+               ("BED_MESH_CALIBRATE", "_TCH_BASE_BED_MESH_CALIBRATE"))
+
+    def test_each_leveling_command_is_wrapped_and_guarded(self):
+        text = read("optional/level_guards.cfg.example")
+        for macro, base in self.WRAPPED:
+            part = text.split("[gcode_macro " + macro + "]", 1)[1]
+            part = part.split("\n[", 1)[0]
+            self.assertIn("rename_existing: " + base, part)
+            self.assertIn("_TCH_GUARD_NO_TOOL COMMAND=" + macro, part)
+            self.assertIn(base + " {rawparams}", part)
+            self.assertLess(part.index("_TCH_GUARD_NO_TOOL"),
+                            part.index(base + " {rawparams}"),
+                            macro + " must guard before the original command")
+
+    def test_the_example_points_at_the_always_on_guards(self):
+        text = read("optional/level_guards.cfg.example")
+        self.assertIn("09_guards.cfg", text)
+        self.assertIn("_TCH_GUARD_NO_TOOL", read("toolchanger/09_guards.cfg"))
+        self.assertIn("level_guards.cfg.example", read("toolchanger/09_guards.cfg"))
+        self.assertIn("level_guards.cfg.example", read("docs/files.md"))
+        self.assertIn("level_guards.cfg.example", read("docs/references.md"))
+
+
 if __name__ == "__main__":
     unittest.main()

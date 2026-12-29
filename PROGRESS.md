@@ -180,6 +180,8 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
+- R261 (2026-12-29): recorded BBox Moonraker/Mainsail/Fluidd hooks; added
+  opt-in `optional/level_guards.cfg.example`; 287 tests pass; CI pending.
 - R259 (2026-12-29): all 19 yudx-klipper-config-gen mainboard pin tables in
   `machines/boards.json` (plus Tool-Lite), aliases for the config-gen IDs, and
   `awd_reuses_e` for Octopus Pro, Manta M8P v1.0, Kraken, Spider v1.x/v3.0.
@@ -265,10 +267,8 @@ pass. CI runs it on every push.
 
 ## Exact next step
 
-1. R260 (2026-12-29) records the StealthChanger website and DraftShift/BBox
-   review in `docs/references.md` and `CHANGELOG.md`; no config changed.
-   CI on `17e030d` (run `52447366248`): Virtual config test green. GitHub has
-   no open issues; release tags stay untouched.
+1. R261 (2026-12-29): BBox Moonraker/Mainsail/Fluidd hooks recorded; opt-in
+   `level_guards.cfg.example` added; no active config changed.
    `CNCTrix/next-level` (`G:\Projects\next-level`) now holds the Next Level
    platform: M0 spec/rules/CLI, the M1 generator (`yudx-next generate`) and
    the full hardware catalog from yudx-klipper-config-gen (19 mainboards),
@@ -294,6 +294,6 @@ PC/macOS/Linux (Python 3.10+) or in the browser
 `configure.py --from-config` reads its manifest or bundle folder and joins the
 generator's `WIRING_AND_BOM.md` with the toolchanger side into one combined file
 (R258); the generator's file points back at this handoff.
-- BBox-Launchpad YUDX retract check (2026-12-28): tool_0..7 set max_extrude_cross_section 5.0, enough for
-  BBox's 15 mm move and 12 mm retract ceiling (needs 1.92 mm^2; 8 mm example 1.28; Klipper 0.4 default 0.64).
-  yudx-klipper-config-gen has no [extruder] by design, so it relies on these tool files.
+- BBox YUDX retract check (2026-12-28): tool_0..7 set max_extrude_cross_section 5.0,
+  enough for BBox's 15 mm move and 12 mm retract ceiling. config-gen has no
+  [extruder] by design, so it relies on these tool files.
