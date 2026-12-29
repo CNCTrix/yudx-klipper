@@ -262,7 +262,7 @@ CI runs it on every push.
 ## Open hardware directions (2026-12-29)
 
 - Orange Pi 4 Pro proposed as host (user list: Allwinner A733, 4 GB LPDDR5, 4 USB-A = 1x3.0 +
-  3x2.0, rear M.2 NVMe, GbE; unverified, web down). It takes the Linux PC row; check OS/boot.
+  3x2.0, rear M.2 NVMe, GbE; unverified, web down). Linux PC row: KIAUH; check gs_usb and OS.
 - User is adapting the YUDX body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus.
   Omron assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would
   need a Cartographer path. No config change yet.
