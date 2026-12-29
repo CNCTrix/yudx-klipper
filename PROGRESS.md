@@ -266,6 +266,15 @@ pass. CI runs it on every push.
   KTC/KTC-Easy, probe/dock/G-code calibration, tuning; Usermods are hardware
   mods, not macro usermods. No config changed; notes are in references.md.
 
+## Host option under review (2026-12-29)
+
+- User is considering an Orange Pi host (stated as "Orange Pi 4 Pro", 4 GB, 128 GB M.2
+  NVMe) so the Raspberry Pi 5 stays free for another use. No decision yet; the board
+  name and specs were not verified (web lookup was down).
+- The host table in `README.md` and `docs/getting-started.md` lists only Raspberry Pi
+  4/5, CB1/CB2, CM4/CM5 and Linux PC. An Orange Pi host takes the Linux PC row (Armbian
+  or vendor Debian/Ubuntu image, then KIAUH). Add a row only after the user picks the board.
+
 ## Exact next step
 
 1. R262 (2026-12-29): BBox-Launchpad macro-viable ideas added: print-time
