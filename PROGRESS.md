@@ -241,41 +241,39 @@ CI runs it on every push.
 - **klipper-machine-catalog** (public, GPL-3.0): not ready to consume (records unverified).
 - **yudx-config-gen** (separate public repo, archived read-only at R222): its own generator
   with its own code/docs; yudx-klipper has no active code or doc link to it.
-- **CNCTrix-profile** README describes one Hydra or four Micro 4 USB heater boards and a Fly
-  Tool-Lite CAN board or direct wiring.
+- **CNCTrix-profile** README: one Hydra or four Micro 4 USB heater boards, Tool-Lite or direct.
 
 ## External toolchanger review (2026-12-29, R260)
 
-- DraftShift/StealthChanger hooks do not load on YUDX: they need the
-  klipper-toolchanger Python module, per-tool `[tool Tn]` / `[tool_probe Tn]` /
-  `[extruderN]` / `[fan_generic]` sections, a presence sensor, and probing with
-  T0. YUDX shares one extruder, has one Omron probe that works only with no tool
-  mounted, and has no presence sensor.
+- DraftShift/StealthChanger hooks need the klipper-toolchanger Python module,
+  per-tool `[tool Tn]` / `[tool_probe Tn]` / `[extruderN]` / `[fan_generic]`
+  sections, a presence sensor and T0 probing; YUDX has one extruder, one Omron
+  probe with no tool mounted, no presence sensor.
 - BBox-Launchpad supports YUDX directly (`toolchanger_type: 'yudx'`) and guards
   probe/leveling commands in Python at connect; its full package replaces T0-T7
   and renames M104/M109/M106/M107/TURN_OFF_HEATERS, so it cannot mix here. Its
   probe-guard rule is in `09_guards.cfg`.
-- StealthChanger website (Software, Calibration, Resources, Usermods) reviewed:
-  KTC/KTC-Easy, probe/dock/G-code calibration, tuning; Usermods are hardware
-  mods, not macro usermods. No config changed; notes are in references.md.
+- StealthChanger website reviewed: KTC/KTC-Easy, probe/dock/G-code calibration,
+  tuning; Usermods are hardware mods. No config changed; notes in references.md.
 
 ## Open hardware directions (2026-12-29)
 
-- Orange Pi 4 Pro proposed as host (user list: Allwinner A733, 4 GB LPDDR5, 4 USB-A = 1x3.0 +
-  3x2.0, rear M.2 NVMe, GbE; unverified, web down). Linux PC row: KIAUH; check gs_usb and OS.
+- Orange Pi 4 Pro host (user-supplied research, not checked here): Armbian Community,
+  vendor 6.6.98 (Ubuntu 26.04 server / Debian 13 Xfce); SPI flash fitted, `nand-sata-install`
+  option 4 boots NVMe; SD DMA freeze bug favours NVMe root; official 5.15 image lacks
+  gs_usb/can modules; 5V fixed USB-C, no PD, use 5V 4-5A. Linux PC host row (KIAUH);
+  verify `modinfo gs_usb` on the running image; do not run untrusted third-party
+  kernel-builder repos; plan B is a mainboard with its own CAN port.
 - User is adapting the YUDX body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus.
   Omron assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would
   need a Cartographer path. No config change yet.
 
 ## Exact next step
 
-1. R262 (2026-12-29): BBox-Launchpad macro-viable ideas added: print-time
-   pickup ooze shortfall (`variable_print_unretract_short`), opt-in
-   `BED_MESH_CALIBRATE` auto-park (`variable_park_before_mesh`), `TEST_TOOL`,
-   and a guard test for the existing `max_extrude_cross_section: 5.0`; docs,
-   option example, config and tests. BBox fan/heater tests need its Python
-   extension and stay out. CI on `b6a46e1` (run `52467570704`) green; next:
-   physical latch check of the 1.0 mm shortfall.
+1. R262 (2026-12-29): BBox-Launchpad ideas added: pickup ooze shortfall
+   (`variable_print_unretract_short`), opt-in `BED_MESH_CALIBRATE` auto-park
+   (`variable_park_before_mesh`), `TEST_TOOL`, extrusion-cap test; docs, option,
+   config, tests. CI on `b6a46e1` green; next: physical latch check of the 1.0 mm shortfall.
 2. The Playwright browser suite in `CNCTrix/yudx-klipper-config-gen` cannot run
    on this machine: Playwright and its browsers are not installed and there is
    no sudo to install the OS dependencies (prior sandbox: `libglib-2.0.so.0`
