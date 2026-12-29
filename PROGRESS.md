@@ -182,7 +182,7 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 - R262 (2026-12-29): added print-time pickup ooze shortfall
   (`variable_print_unretract_short`), BED_MESH_CALIBRATE auto-park option,
-  `TEST_TOOL`, and extrusion-cap test; 292 tests pass; CI pending.
+  `TEST_TOOL`, and extrusion-cap test; 292 tests pass; CI on `b6a46e1` (run `52467570704`) green.
 - R259 (2026-12-29): all 19 yudx-klipper-config-gen mainboard pin tables in
   `machines/boards.json` (plus Tool-Lite), aliases for the config-gen IDs, and
   `awd_reuses_e` for Octopus Pro, Manta M8P v1.0, Kraken, Spider v1.x/v3.0.
@@ -273,7 +273,8 @@ pass. CI runs it on every push.
    `BED_MESH_CALIBRATE` auto-park (`variable_park_before_mesh`), `TEST_TOOL`,
    and a guard test for the existing `max_extrude_cross_section: 5.0`; docs,
    option example, config and tests. BBox fan/heater tests need its Python
-   extension and stay out. Next: wait for CI, then physical latch check.
+   extension and stay out. CI on `b6a46e1` (run `52467570704`) green; next:
+   physical latch check of the 1.0 mm shortfall.
 2. The Playwright browser suite in `CNCTrix/yudx-klipper-config-gen` cannot run
    on this machine: Playwright and its browsers are not installed and there is
    no sudo to install the OS dependencies (prior sandbox: `libglib-2.0.so.0`
