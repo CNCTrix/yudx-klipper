@@ -51,16 +51,36 @@ difference is stated below.
   `TOOL_CALIBRATE_TOOL_OFFSET`, `TOOL_CALIBRATE_PROBE_OFFSET`). GPL-3.0.
   https://github.com/DraftShift/StealthChanger
   https://github.com/DraftShift/klipper-toolchanger
-  Its Python toolchanger module is not installed here: this package keeps its
-  standalone macro set, so those commands are not copied.
+  https://stealthchanger.com/
+  StealthChanger's `Klipper/printer.cfg` includes the klipper-toolchanger
+  module's macros (`toolchanger.cfg`, `homing.cfg`, `tool_detection.cfg`) and
+  expects per-tool `[tool Tn]`, `[tool_probe Tn]`, `[extruderN]` and
+  `[fan_generic]` sections, `[rounded_path]` and a per-tool tool-presence
+  sensor. The YUDX toolhead shares one extruder, has one Omron probe that only
+  works with no tool mounted, and has no tool-presence sensor, so those hooks
+  cannot load here. The StealthChanger instructions also home and probe with
+  T0, while YUDX homes, levels and meshes with no tool mounted. Its per-tool
+  input shaper settings (`params_input_shaper_*`) and `_TAP_PROBE_ACTIVATE`
+  temperature clamp are noted, not copied. The StealthChanger website
+  (Software, Calibration, Resources and Usermods pages) was reviewed for this
+  comparison; its Usermods page lists DraftShift community hardware mods, not
+  Klipper macro usermods. Its Python toolchanger module is not installed here:
+  this package keeps its standalone macro set, so those commands are not copied.
 - **sakitume** — BBox-Launchpad: Klipper toolchanger extension and web panel
-  with YUDX setup support, heater and dock tests, and tool-mounted guards for
-  probe and leveling commands. GPL-3.0 extension, MIT panel.
+  with YUDX setup support (`toolchanger_type: 'yudx'`, E-retract latch), heater
+  and dock tests, and tool-mounted guards for probe and leveling commands.
+  GPL-3.0 extension, MIT panel.
   https://github.com/sakitume/BBox-Launchpad
-  The probe guards in `09_guards.cfg` follow its rule that probe commands
-  refuse while a tool is mounted. Its extension, panel and dock macros are not
-  installed: this package keeps its own T0-T7 macro set and stays a standalone
-  Klipper config.
+  Its Z-switch mode wraps `PROBE`, `PROBE_CALIBRATE`, `PROBE_ACCURACY`,
+  `SCREWS_TILT_CALCULATE`, `Z_TILT_ADJUST`, `QUAD_GANTRY_LEVEL` and
+  `BED_MESH_CALIBRATE` in Python at connect, so a missing command is skipped;
+  the mesh guard unloads a mounted tool first and the others refuse. The probe
+  guards in `09_guards.cfg` follow its rule that probe commands refuse while a
+  tool is mounted. Its extension, panel, `BT_*` macro set and dock sequences
+  are not installed: it needs Klipper Python modules and has no user T0-T7
+  macros (it renames `M104`, `M109`, `M106`, `M107` and `TURN_OFF_HEATERS`),
+  which conflicts with this package's standalone T0-T7 macros and shared
+  extruder.
 - **heartland-eng/toolchainer** — G-code post-processor with a YUDX preset. MIT.
   https://github.com/heartland-eng/toolchainer
   Its YUDX preset is a four-tool RepRapFirmware example, not Klipper macros;
@@ -272,6 +292,10 @@ before flashing. None of these machines has a YUDX build report.
 - **hartk** — Sexbolt Z endstop, the base of the Sexball probe. https://github.com/hartk1213/MISC/tree/main/Voron%20Mods/Voron%202-Trident/2.4/Voron2.4_SexBolt_ZEndstop
 - **LDO Motors** — Sexball probe hardware in the Base StealthChanger Kit, and thermistor guidance. https://docs.ldomotors.com/
 - **Ember Prototypes** — CXC V2 alignment camera with PWM LED. https://emberprototypes.com/
+- **nic335** — Axiscope camera-assisted XY tool alignment, listed on the
+  StealthChanger calibration tools page. https://github.com/nic335/Axiscope
+- **TypQxQ** — kTAMV, machine-vision XY tool alignment. https://github.com/TypQxQ/kTAMV
+- **viesturz** — NozzleAlign, a DIY multi-axis contact probe. https://github.com/viesturz/NozzleAlign
 
 ### Software and services
 

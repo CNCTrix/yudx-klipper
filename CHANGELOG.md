@@ -283,6 +283,7 @@ R182 onward; every entry names its commit(s).
 | R257 | 2026-12-24 | `this entry` | Implement handoff items 4-7: dock-fit now prints a terminal `warning:` and writes a `fit:` row in `BUILD_SHEET.txt` when the dock row does not fit travel, with a new 250 mm / 8-dock / 40 mm pitch test and docs wording; AWD direct wiring on boards whose table marks `awd_reuses_e` (Octopus V1.1/Pro, Manta M8P v1.1/v2.0, Spider v2.2) leaves the four E pins blank, prints a stderr `warning:` and a `BUILD_SHEET.txt` note recommending a Fly Tool-Lite carriage board or verified `--pin`, with explicit `--pin` still winning, plus unit tests for Octopus/Spider/manifest AWD builds and pin override; document that the Kraken has no changer direct-wiring pin table (TMC5160 SPI) and that Mellow Super 8 boards use `[tmc2208 extruder]` with the same `uart_pin`/settings instead of `[tmc2209 extruder]`; docs, machines/boards.json, configure.py, tool_0.cfg and tests | docs, machines/boards.json, configure.py, tool_0.cfg and tests |
 | R258 | 2026-12-25 | `this entry` | Combined `WIRING_AND_BOM.md` in every build folder: printer side from a `yudx-klipper-config-gen` bundle (`--from-config` finds it beside `manifest.json`, or pass it with `--wiring-and-bom`), toolchanger side from the selected heater board, tools and carriage, with mains and 24 V integration rules; `BUILD_SHEET.txt` names the file, `--from-config` accepts a bundle folder, docs and tests updated |
 | R259 | 2026-12-29 | `this entry` | Import the remaining 15 direct-wiring mainboard tables from `yudx-klipper-config-gen` (19 mainboards plus Tool-Lite), map config-gen board IDs onto the existing tables, extend `awd_reuses_e`, and add `toolchanger/09_guards.cfg` wrapping `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` to refuse while a tool is mounted; fix the KIAUH link and credit BBox-Launchpad, DraftShift/klipper-toolchanger, KIAUH and config-gen; docs, config, machines/boards.json and tests |
+| R260 | 2026-12-29 | `this entry` | Record the StealthChanger website and DraftShift/BBox-Launchpad review: explain why DraftShift/StealthChanger hooks cannot load on YUDX (Python toolchanger module, per-tool tool/tool_probe/extruder/fan sections, presence sensor, T0 probing) and how BBox-Launchpad supports YUDX and guards probe/leveling commands in Python; add calibration-tool credits; docs and tests only |
 
 ---
 
@@ -2713,3 +2714,32 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
 - Nothing ran on hardware. Local unit suite: 285 tests pass. WSL Klippy test
   `yudx.test` passed (1 test case), so the new guard file loads with the macro
   set and needs no optional module. Physical validation remains the builder's job.
+
+## R260 — DraftShift, BBox-Launchpad and StealthChanger website review (2026-12-29)
+
+- Reviewed the DraftShift/StealthChanger `Klipper/printer.cfg`, the
+  DraftShift fork of klipper-toolchanger, BBox-Launchpad, and the
+  StealthChanger website (Software, Calibration, Resources and Usermods).
+- DraftShift hooks cannot load here. StealthChanger includes the
+  klipper-toolchanger Python module macros (`toolchanger.cfg`, `homing.cfg`,
+  `tool_detection.cfg`) and expects per-tool `[tool Tn]`, `[tool_probe Tn]`,
+  `[extruderN]` and `[fan_generic]` sections, `[rounded_path]` and a per-tool
+  presence sensor. YUDX shares one extruder, has one Omron probe that only
+  works with no tool mounted, and has no tool-presence sensor. StealthChanger
+  also homes and probes with T0; YUDX homes, levels and meshes with no tool.
+- BBox-Launchpad is the closer match: it has a YUDX toolchanger type
+  (`toolchanger_type: 'yudx'`, E-retract latch) and guards `PROBE`,
+  `PROBE_CALIBRATE`, `PROBE_ACCURACY`, `SCREWS_TILT_CALCULATE`,
+  `Z_TILT_ADJUST`, `QUAD_GANTRY_LEVEL` and `BED_MESH_CALIBRATE` in Python at
+  connect (the mesh guard unloads a tool first; the others refuse). Its full
+  package is a Klipper Python extension plus web UI that replaces the T0-T7
+  macros and renames `M104`, `M109`, `M106`, `M107` and `TURN_OFF_HEATERS`, so
+  it does not mix with this standalone macro set. We already use its
+  probe-guard rule.
+- StealthChanger's Usermods page lists DraftShift community hardware mods
+  (mounts, docks, cowls, umbilicals), not Klipper macro usermods. Its
+  Software and Calibration pages describe KTC/KTC-Easy and the
+  probe/dock/G-code-offset flow; the notes are recorded in
+  `docs/references.md`.
+- Credited Axiscope, kTAMV and NozzleAlign calibration tools in
+  `docs/references.md`. No config changed.

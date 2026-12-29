@@ -248,10 +248,28 @@ pass. CI runs it on every push.
 - **CNCTrix-profile** README describes one Hydra or four Micro 4 USB heater boards and a Fly
   Tool-Lite CAN board or direct wiring.
 
+## External toolchanger review (2026-12-29, R260)
+
+- DraftShift/StealthChanger hooks do not load on YUDX: they need the
+  klipper-toolchanger Python module, per-tool `[tool Tn]` / `[tool_probe Tn]` /
+  `[extruderN]` / `[fan_generic]` sections, a per-tool presence sensor, and
+  homing/probing with T0. YUDX shares one extruder over the carriage, has one
+  Omron probe that works only with no tool mounted, and has no presence sensor.
+- BBox-Launchpad supports YUDX directly (`toolchanger_type: 'yudx'`, E-retract
+  latch) and guards probe/leveling commands in Python at connect. Its full
+  package needs Python modules and replaces T0-T7, renaming M104/M109/M106/M107
+  and TURN_OFF_HEATERS, so it cannot mix with this macro set. Its probe-guard
+  rule is already used in `09_guards.cfg`.
+- StealthChanger website (Software, Calibration, Resources, Usermods) reviewed:
+  KTC/KTC-Easy, probe/dock/G-code calibration, tuning, resources; Usermods are
+  community hardware mods, not macro usermods. No config changed; notes and
+  credits are in `docs/references.md`.
+
 ## Exact next step
 
-1. R259 (2026-12-29) is pushed to `origin/main`; the Virtual config test run is
-   green. GitHub has no open issues; release tags stay untouched.
+1. R260 (2026-12-29) records the StealthChanger website and DraftShift/BBox
+   review in `docs/references.md` and `CHANGELOG.md`; no config changed.
+   GitHub has no open issues; release tags stay untouched.
    `CNCTrix/next-level` (`G:\Projects\next-level`) now holds the Next Level
    platform: M0 spec/rules/CLI, the M1 generator (`yudx-next generate`) and
    the full hardware catalog from yudx-klipper-config-gen (19 mainboards),
