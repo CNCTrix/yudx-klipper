@@ -178,5 +178,38 @@ class StartPrintNeedsAnEmptyToolhead(unittest.TestCase):
             self.assertIn(phrase, guard)
 
 
+class ProbeCommandsNeedAnEmptyToolhead(unittest.TestCase):
+    """Wrapping Klipper's probe commands stops probing with a tool mounted."""
+
+    WRAPPED = (("PROBE", "_TCH_BASE_PROBE"),
+               ("PROBE_CALIBRATE", "_TCH_BASE_PROBE_CALIBRATE"),
+               ("PROBE_ACCURACY", "_TCH_BASE_PROBE_ACCURACY"))
+
+    def test_each_probe_command_is_wrapped_and_guarded(self):
+        text = read("toolchanger/09_guards.cfg")
+        for macro, base in self.WRAPPED:
+            part = text.split("[gcode_macro " + macro + "]", 1)[1]
+            part = part.split("\n[", 1)[0]
+            self.assertIn("rename_existing: " + base, part)
+            self.assertIn("_TCH_GUARD_NO_TOOL COMMAND=" + macro, part)
+            self.assertIn(base + " {rawparams}", part)
+            self.assertLess(part.index("_TCH_GUARD_NO_TOOL"),
+                            part.index(base + " {rawparams}"),
+                            macro + " must guard before the original command")
+
+    def test_the_guard_refuses_a_mounted_tool_and_names_the_fix(self):
+        body = macro_body("toolchanger/09_guards.cfg", "_TCH_GUARD_NO_TOOL")
+        for phrase in ("printer.save_variables.variables.current_tool_id",
+                       "mounted >= 0", "action_raise_error",
+                       "PARK_TOOL", "RESET_TOOL_STATE"):
+            self.assertIn(phrase, body)
+
+    def test_the_probe_guard_is_in_the_wildcard_folder(self):
+        text = read("toolchanger/00_config.cfg")
+        self.assertIn("09_guards.cfg", text)
+        self.assertIn("09_guards.cfg", read("docs/files.md"))
+        self.assertIn("09_guards.cfg", read("docs/macros.md"))
+
+
 if __name__ == "__main__":
     unittest.main()

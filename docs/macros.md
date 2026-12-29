@@ -53,6 +53,24 @@ Every macro whose name starts with `_` is internal: the macros above call them,
 and you should not run them by hand. The two exceptions, meant to be typed, are
 listed above: `_TCH_HELP` and `_TCH_POWER_STATUS`.
 
+## Probe safety guards (in `09_guards.cfg`)
+
+The Omron button sits above the nozzle tip, so probing with a hotend mounted
+would hit the bed first. `[probe]` is always defined, so these Klipper commands
+always exist and are wrapped safely with `rename_existing`:
+
+| Command | Purpose |
+|---|---|
+| `PROBE` | Refuse while a tool is mounted, then call Klipper's original `PROBE`. |
+| `PROBE_CALIBRATE` | Refuse while a tool is mounted, then call Klipper's original `PROBE_CALIBRATE`. Do not use it for the Omron probe with a hotend loaded; use the paper method in [offset calibration](offset-calibration.md). |
+| `PROBE_ACCURACY` | Refuse while a tool is mounted, then call Klipper's original `PROBE_ACCURACY`. |
+
+The guard reads the saved `current_tool_id`. Run `PARK_TOOL` or
+`RESET_TOOL_STATE` to clear it. The rule follows BBox-Launchpad. `G28`,
+QGL / Z tilt and `BED_MESH_CALIBRATE` are not wrapped because those commands
+come from optional sections; `START_PRINT` still refuses a mounted tool before
+it homes, levels or builds a mesh.
+
 ## Additional macro suites
 
 ### Tier 1 — daily use

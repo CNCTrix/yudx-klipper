@@ -4,7 +4,8 @@
 > runs QGL / Z tilt and builds the bed mesh using the Omron button, which sits
 > above the nozzle tip. A mounted tool would hit the bed first. Park the tool
 > with `PARK_TOOL` (or remove it and run `RESET_TOOL_STATE`) before calling
-> `START_PRINT`; it refuses to run while a tool is mounted.
+> `START_PRINT`; it refuses to run while a tool is mounted. `PROBE`,
+> `PROBE_CALIBRATE` and `PROBE_ACCURACY` also refuse while a tool is mounted.
 
 ## How tool changes work
 

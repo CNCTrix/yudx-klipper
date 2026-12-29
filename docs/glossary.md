@@ -76,6 +76,7 @@ Every board, section, file, command and setting in this package has a fixed name
 | `06_maintenance.cfg` | Per-tool settings, LEDs and filament. | Holds `SET_TOOL_PA`, offsets, spools and load/unload. |
 | `07_recovery.cfg` | Pause and crash recovery. | Replaces `PAUSE` and `RESUME` so a mounted tool is docked. |
 | `08_compat.cfg` | Name aliases. | Adds `PRINT_START` and `PRINT_END` for stock configs and slicers. |
+| `09_guards.cfg` | Probe safety guards. | Wraps `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` so they refuse while a tool is mounted. |
 | `tool_N.cfg` | One tool's config. | Holds `_VARS_Tn`, the `Tn` command, the heater, the dock fan and the LED. |
 | `printer_snippet.cfg` | The lines to add to `printer.cfg`. | The include line and the notes for the optional parts. |
 | `optional/*.example` | Opt-in files. | Each one ends in `.example` so the wildcard include ignores it. |

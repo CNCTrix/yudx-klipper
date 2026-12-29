@@ -82,5 +82,245 @@
     "notes": "The E pins are the stock extruder driver. Voron labels FAN0 (PA13) for the hotend fan and FAN1 (PA14) for part cooling on v2.2; FAN2 is PB2. The probe is normally closed and the template adds the pull-up (^PA3). Do not use these pins on Spider v1.0/v1.1: their fan pins differ.",
     "role": "mainboard",
     "awd_reuses_e": true
+  },
+  "octopus_pro_v1_0": {
+    "label": "BigTreeTech Octopus Pro V1.0 (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/klipper-octopus-pro-v1.0.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "This board was sold with three different MCUs. The generator will not guess: pick the firmware option matching the chip marking. AWD uses the E0 and E1 sockets for the second X and Y motors, so it needs a toolhead board that drives the extruder.",
+    "pins": {
+      "E_STEP_PIN": "PE2",
+      "E_DIR_PIN": "PE3",
+      "E_ENABLE_PIN": "!PD4",
+      "E_UART_PIN": "PE1",
+      "PART_FAN_PIN": "PA8",
+      "HOTEND_FAN_PIN": "PE5",
+      "PROBE_PIN": "PC5"
+    },
+    "awd_reuses_e": true
+  },
+  "octopus_pro_v1_1": {
+    "label": "BigTreeTech Octopus Pro V1.1 (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/klipper-octopus-pro-v1.1.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "Z1 enable and extruder heater differ from Octopus V1.1: !PA2 and PA0 respectively. AWD uses the E0 and E1 sockets for the second X and Y motors, so it needs a toolhead board that drives the extruder.",
+    "pins": {
+      "E_STEP_PIN": "PE2",
+      "E_DIR_PIN": "PE3",
+      "E_ENABLE_PIN": "!PD4",
+      "E_UART_PIN": "PE1",
+      "PART_FAN_PIN": "PA8",
+      "HOTEND_FAN_PIN": "PE5",
+      "PROBE_PIN": "PC5"
+    },
+    "awd_reuses_e": true
+  },
+  "leviathan_v1_2": {
+    "label": "LDO Leviathan V1.2 (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/ldo-leviathan-voron2.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "Pin data is verified against LDO's official Voron 2.4 template. Z1 has its own UART on PD0; the older Klipper generic file repeats the Z UART on PD5. The extruder thermistor is PA1 (TH0) and the bed thermistor is PA2 (TB), matching LDO. X and Y use TMC5160 drivers with SPI chip selects PE15 and PE11; Z and E are TMC2209 UART.",
+    "pins": {
+      "E_STEP_PIN": "PD10",
+      "E_DIR_PIN": "PD9",
+      "E_ENABLE_PIN": "!PD13",
+      "E_UART_PIN": "PD11",
+      "PART_FAN_PIN": "PB7",
+      "HOTEND_FAN_PIN": "PB3",
+      "PROBE_PIN": "PF1"
+    },
+    "awd_reuses_e": false
+  },
+  "manta_m8p_v1_0": {
+    "label": "BigTreeTech Manta M8P V1.0 (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/klipper-m8p-v1.0.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "M8P v1.x uses STM32G0B1; M8P v2.0 uses STM32H723. Make sure the board version matches the generated firmware notes. AWD reuses the E0 socket and the spare Motor4 socket, so it needs a toolhead board that drives the extruder.",
+    "pins": {
+      "E_STEP_PIN": "PD10",
+      "E_DIR_PIN": "PD8",
+      "E_ENABLE_PIN": "!PD9",
+      "E_UART_PIN": "PC7",
+      "PART_FAN_PIN": "PE6",
+      "HOTEND_FAN_PIN": "PE0",
+      "PROBE_PIN": "PC0"
+    },
+    "awd_reuses_e": true
+  },
+  "kraken": {
+    "label": "BigTreeTech Kraken (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/klipper-kraken.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "BTT's generic config documents S4 as the spare driver; the Voron templates put Z0 on S5 and the extruder on S3. AWD reuses S3 and S4, so it needs a toolhead board. Bed heater alternative BED_OUT wiring is PF5. The Kraken drivers use SPI: E_UART_PIN is the extruder driver CS pin PD4; use [tmc5160 extruder] with cs_pin and the board SPI bus (sclk PC6, mosi PC8, miso PC7), not [tmc2209 extruder].",
+    "pins": {
+      "E_STEP_PIN": "PE2",
+      "E_DIR_PIN": "PE1",
+      "E_ENABLE_PIN": "!PE0",
+      "E_UART_PIN": "PD4",
+      "PART_FAN_PIN": "PA0",
+      "HOTEND_FAN_PIN": "PA1",
+      "PROBE_PIN": "PD11"
+    },
+    "awd_reuses_e": true
+  },
+  "spider": {
+    "label": "Fysetc Spider (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/klipper-spider.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "Spider 2.2 moves the bed thermistor to PB0 and the fans to PA13/PA14. Select the matching variant. Spider has no native CAN bus; a toolhead board needs a separate USB/CAN adapter setup. AWD reuses the E0 socket and the spare extruder4 socket, so it needs a toolhead board that drives the extruder.",
+    "pins": {
+      "E_STEP_PIN": "PD5",
+      "E_DIR_PIN": "PD6",
+      "E_ENABLE_PIN": "!PD4",
+      "E_UART_PIN": "PD7",
+      "PART_FAN_PIN": "PB0",
+      "HOTEND_FAN_PIN": "PB1",
+      "PROBE_PIN": "PA3"
+    },
+    "awd_reuses_e": true
+  },
+  "spider_king": {
+    "label": "FYSETC Spider King (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/klipper-spider-king.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "Ten driver sockets; the official Voron template wires X, Y, four Z motors and the extruder to MOT1, MOT3, MOT5, MOT6, MOT10, MOT8 and MOT9. AWD puts the second X motor on the X2 socket (PD11/PD10) and the second Y motor on E1 (PG13/PG8), so the extruder keeps its own driver and one socket stays free. Probe input is PA0; the official Voron template's Klicky probe uses PF13 (Y-MAX). Driver SPI is available on PE12-PE14 if you fit SPI drivers instead of the UART TMC2209s. Sockets 0-3 (MOT1-MOT4) take up to 55 V and sockets 4-9 up to 35 V; this wiring puts X on MOT1, X2 on MOT2 and Y on MOT3, so those three take 48 V and MOT4 stays empty. A TMC5160 in an HV socket uses the board's soft SPI (PE12-PE14, each socket's CS/PDN pin) with FYSETC's 0.075 ohm module; check the module you fit.",
+    "pins": {
+      "E_STEP_PIN": "PF4",
+      "E_DIR_PIN": "PF3",
+      "E_ENABLE_PIN": "!PF2",
+      "E_UART_PIN": "PF5",
+      "PART_FAN_PIN": "PD12",
+      "HOTEND_FAN_PIN": "PD15",
+      "PROBE_PIN": "PA0"
+    },
+    "awd_reuses_e": false
+  },
+  "octopus_max_ez": {
+    "label": "BigTreeTech Octopus Max EZ (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/btt-octopus-max-ez.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "Z2 and Z3 use the Motor-6 and Motor-7 sockets (documented as extruder1/extruder2 in Klipper's generic file); the extruder stays on Motor-5 with HE0/T0. Probe input is PF11 (IND-Probe); the BLTouch header is PB15 sensor / PB14 control. Motor-8 to Motor-10 stay free; AWD puts the second X and Y motors on Motor-8 and Motor-9, leaving Motor-10 free. BTT's official Klipper config matches this pin map; no Voron 2.4 template exists, so the motor-socket assignment follows BTT rather than Voron.",
+    "pins": {
+      "E_STEP_PIN": "PB5",
+      "E_DIR_PIN": "PB4",
+      "E_ENABLE_PIN": "!PB6",
+      "E_UART_PIN": "PG10",
+      "PART_FAN_PIN": "PA6",
+      "HOTEND_FAN_PIN": "PA5",
+      "PROBE_PIN": "PF11"
+    },
+    "awd_reuses_e": false
+  },
+  "monster8_v1_0": {
+    "label": "Makerbase MKS Monster8 V1.0 (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/klipper-mks-monster8.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "X and Y share the !PC15 enable pin on this board; that is how MKS wires the two drivers. Endstops are normally-open, so the pins carry Klipper's ! modifier; X and Y direction pins follow the MKS Voron 2.4 config and may need inverting for your frame. Z1, Z2 and Z3 use the driver sockets documented as extruder1-3 in Klipper's generic file. The V2.0 board has its own entry; its pin map matches but the layout differs.",
+    "pins": {
+      "E_STEP_PIN": "PB5",
+      "E_DIR_PIN": "!PB4",
+      "E_ENABLE_PIN": "!PB6",
+      "E_UART_PIN": "PB3",
+      "PART_FAN_PIN": "PA2",
+      "HOTEND_FAN_PIN": "PA1",
+      "PROBE_PIN": "PB12"
+    },
+    "awd_reuses_e": false
+  },
+  "mellow_super8_hv": {
+    "label": "Mellow Super 8 HV (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/klipper-mellow-super8-hv.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "The board has eight stepStick sockets rather than labelled Z outputs; Z1-Z3 take Drive4-Drive6 and the extruder stays on Drive3. Klipper's generic file documents TMC2208 and TMC5160 modules; a TMC2209 in UART mode uses the same pins and settings. The probe input is the BLTouch port (sensor PC3, control PC6); an inductive probe can use the same 5V/GND header. Klipper's generic Super 8 HV file and Mellow's Fly-Super8 driver table both map Z to Drive2 (PE4) and E to Drive3 (PE14); Mellow's older sample comments label those sockets the other way, so follow the pin table and silkscreen when wiring. Klipper's generic Super 8 HV file configures TMC5160 modules on spi3 (PB3/PB4/PB5) with each socket's CS pin; Mellow's Fly-Super8 pin page names spi1a for later revisions, so match the board revision.",
+    "pins": {
+      "E_STEP_PIN": "PE14",
+      "E_DIR_PIN": "PE8",
+      "E_ENABLE_PIN": "!PE9",
+      "E_UART_PIN": "PE7",
+      "PART_FAN_PIN": "PA0",
+      "HOTEND_FAN_PIN": "PA1",
+      "PROBE_PIN": "PC3"
+    },
+    "awd_reuses_e": false
+  },
+  "mellow_flyboard_407zg": {
+    "label": "Mellow Fly 9 (Flyboard FLY407ZG) (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/klipper-flyboard.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "Mellow markets this nine-driver board as the FLY-9 Axis; the pin map is the Flyboard FLY407ZG Klipper config. Nine driver slots: X, Y, Z, E and E1-E5. Z1-Z3 and the AWD X1/Y1 motors use the E1-E5 slots. No native CAN bus.",
+    "pins": {
+      "E_STEP_PIN": "PC7",
+      "E_DIR_PIN": "PD3",
+      "E_ENABLE_PIN": "!PD4",
+      "E_UART_PIN": "PD1",
+      "PART_FAN_PIN": "PF8",
+      "HOTEND_FAN_PIN": "PF9",
+      "PROBE_PIN": "PE6"
+    },
+    "awd_reuses_e": false
+  },
+  "mellow_super8": {
+    "label": "Mellow Fly-Super8 (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/mellow-super8-printer.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "Mellow's vendor sample maps Z to Drive3 (PE14) and E to Drive2 (PE4), with Z1-Z3 on Drive4-Drive6 and Drive7 spare. Klipper's generic Super 8 HV file uses the opposite Z/E socket assignment; this entry follows the vendor sample for the standard Fly-Super8. The probe input is PC3 on the BLTouch header and the servo output is PC6. The board has eight drivers, so AWD needs a toolhead board to drive the extruder.",
+    "pins": {
+      "E_STEP_PIN": "PE4",
+      "E_DIR_PIN": "PG0",
+      "E_ENABLE_PIN": "!PG1",
+      "E_UART_PIN": "PF15",
+      "PART_FAN_PIN": "PA0",
+      "HOTEND_FAN_PIN": "PA1",
+      "PROBE_PIN": "PC3"
+    },
+    "awd_reuses_e": false
+  },
+  "mellow_super8_pro": {
+    "label": "Mellow Fly-Super8 Pro (H723) (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/mellow-super8-printer.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "H723 version of the Super8 Pro; the H743 version has the same pin map but is not covered by this firmware option. Z uses Driver3 (PE14) and the extruder uses Driver2 (PE4), matching the vendor aliases. Eight drivers: X, Y, Z, Z1-Z3, E and a spare Drive7, so AWD needs a toolhead board. Probe PC3, BLTouch servo PC6, bed PE5/PC1, heat0 PB0/PF4.",
+    "pins": {
+      "E_STEP_PIN": "PE4",
+      "E_DIR_PIN": "PG0",
+      "E_ENABLE_PIN": "!PG1",
+      "E_UART_PIN": "PF15",
+      "PART_FAN_PIN": "PA0",
+      "HOTEND_FAN_PIN": "PA1",
+      "PROBE_PIN": "PC3"
+    },
+    "awd_reuses_e": false
+  },
+  "spider_v3_0": {
+    "label": "Fysetc Spider v3.0 (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/klipper-spider.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "Spider v3.0 keeps the v2.x motor and endstop pins, adds 5V buffered driver signals and an onboard CAN transceiver. CAN is on PD0/PD1 with a fixed 120 ohm termination resistor, so no USB-to-CAN adapter is needed. The bed thermistor is PB0 and the fans are PA13/PA14, as on v2.2. AWD reuses the E0 socket and the spare extruder4 socket, so it needs a toolhead board that drives the extruder. Only M1 (X) and M2 (Y) are 60 V sockets; FYSETC's v3.0 wiring sheet marks them \"48V Driver Support\". For 48 V, connect an external supply to the 48V and GND pins and move the M1/M2 voltage jumper to 48V; 24 V uses the 24V and 48V pins with FYSETC's jumper plug. A TMC5160 in M1/M2 uses the board's soft SPI (PE12-PE14) with FYSETC's 0.075 ohm module; check the module you fit.",
+    "pins": {
+      "E_STEP_PIN": "PD5",
+      "E_DIR_PIN": "PD6",
+      "E_ENABLE_PIN": "!PD4",
+      "E_UART_PIN": "PD7",
+      "PART_FAN_PIN": "PA14",
+      "HOTEND_FAN_PIN": "PA13",
+      "PROBE_PIN": "PA3"
+    },
+    "awd_reuses_e": true
+  },
+  "monster8_v2_0": {
+    "label": "Makerbase MKS Monster8 V2.0 (mainboard)",
+    "role": "mainboard",
+    "source": "CNCTrix/yudx-klipper-config-gen data/boards.json (reference/mks-monster8-v2.cfg); verify the seven pins against the board's pinout before the first tool change.",
+    "notes": "The V2.0 pin map matches the V1.0 board; V2.0 changes the layout and connectors, so use its wiring diagrams. X and Y share the !PC15 enable pin on this board; that is how MKS wires the two drivers. Z1-Z3 use the driver sockets documented as extruder1-3; the extruder stays on its own socket. Built-in CAN transceiver, as on V1.0.",
+    "pins": {
+      "E_STEP_PIN": "PB5",
+      "E_DIR_PIN": "!PB4",
+      "E_ENABLE_PIN": "!PB6",
+      "E_UART_PIN": "PB3",
+      "PART_FAN_PIN": "PA2",
+      "HOTEND_FAN_PIN": "PA1",
+      "PROBE_PIN": "PB12"
+    },
+    "awd_reuses_e": false
   }
 }

@@ -56,7 +56,9 @@ the bed** — not the nozzle. The nozzle extends below the Omron button, so:
 > `BED_MESH_CALIBRATE` with a hotend mounted.** The nozzle would hit the bed
 > before the Omron button triggers. Run `PARK_TOOL` (or remove the tool by hand
 > and run `RESET_TOOL_STATE`) and check `TOOLCHANGER_STATUS` shows
-> `current=T-1` first. `START_PRINT` refuses to start with a tool mounted.
+> `current=T-1` first. `START_PRINT` refuses to start with a tool mounted,
+> and the `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` wrappers in
+> `09_guards.cfg` refuse while a tool is mounted.
 
 `[probe]` in `00_config.cfg` uses `^toolhead:gpio22` (Tool-Lite) or a bare mainboard
 pin (direct wiring). The printer's `[stepper_z]` needs:

@@ -277,7 +277,7 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
 | Raspberry Pi 4/5 | [MainsailOS 64-bit](https://docs.mainsail.xyz/mainsailos/getting-started/raspberry-pi/) — easiest |
 | BTT CB1 / CB2 | [BTT's own image](https://github.com/bigtreetech/CB1/releases) (Pi images will not boot); `nand-sata-install` moves it to eMMC |
 | CM4 / CM5 | [MainsailOS / Raspberry Pi OS](https://www.raspberrypi.com/documentation/computers/compute-module.html#flashing-the-compute-module-emmc); eMMC needs the `nRPI_BOOT` jumper and `rpiboot` |
-| Linux PC | Ubuntu/Debian, then [KIAUH](https://github.com/th33xius/kiauh) |
+| Linux PC | Ubuntu/Debian, then [KIAUH](https://github.com/dw-0/kiauh) |
 
 Every heater board is built with `make menuconfig && make` for **USB**, so it
 appears as one `/dev/serial/by-id/` path. The Tool-Lite is built for **CAN**: it
@@ -381,6 +381,8 @@ Steps 4 to 8 of the ten, with the exact files and commands.
    **Never home Z, run QGL / Z tilt, or run bed mesh with a hotend mounted.**
    The Omron button sits above the nozzle tip; park the tool with `PARK_TOOL`
    first and confirm `TOOLCHANGER_STATUS` shows no tool (`current=T-1`).
+   `START_PRINT`, `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` also refuse
+   while a tool is mounted.
 
 8. **Configure OrcaSlicer**: the post-processing script and `START_PRINT` line
    from [docs/printing.md](docs/printing.md#orcaslicer-automatic-tools_order).

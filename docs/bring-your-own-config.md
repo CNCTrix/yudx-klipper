@@ -75,7 +75,7 @@ that setup or feature is used; the six hardware combinations are listed in
 | Machine shape and docks | Always | Kinematics (`corexy` or `monolith`), AB or AWD XY, travel X/Y, dock style and mount, dock row T0 X/Y and pitch, dock direction (`Y+` shipped unless set), and dock Z for fixed/frame docks. `--from-config` fills detected kinematics, dock style/mount and travel; pass missing shape flags. Set dock row values with the flags or measure them on the machine with `SET_DOCK_ROW`. |
 | Required Klipper sections | Always / only if used | `[pause_resume]` in `printer.cfg` or the converted copy (required with `07_recovery.cfg`). `[bed_mesh]` with `mesh_min`, `mesh_max` and `probe_count` only when using `BED_MESH_CALIBRATE` or saved meshes; the package does not add it. |
 | Z endstop | Always | In the printer's own `[stepper_z]`: `endstop_pin: probe:z_virtual_endstop` and a negative `position_min` at least as low as the negative `[probe] z_offset`. |
-| Installed output | Step 6 | Converted `.cfg` files from Step 4 and the built folder from Step 5 beside `printer.cfg`; `00_config.cfg` through `08_compat.cfg` and `tool_0.cfg` through `tool_7.cfg` (or fewer with `--tools N`); no live `__...__` placeholders; one live `[save_variables]` pointing at `variables.cfg`; include line matching the folder name. |
+| Installed output | Step 6 | Converted `.cfg` files from Step 4 and the built folder from Step 5 beside `printer.cfg`; `00_config.cfg` through `09_guards.cfg` and `tool_0.cfg` through `tool_7.cfg` (or fewer with `--tools N`); no live `__...__` placeholders; one live `[save_variables]` pointing at `variables.cfg`; include line matching the folder name. |
 
 ## Step 1 — Back up the original config
 
@@ -319,9 +319,15 @@ For pins:
 
 - Build B fills the Fly Tool-Lite's seven pins automatically.
 - Direct wiring (build A) takes the donor's mainboard pins from `--from-config`
-  when available; `--mainboard NAME` fills the rest from `machines/boards.json`
-  (`btt_octopus`, `btt_manta_m8p_v1_1`, `btt_manta_m8p_v2_0`, `spider_v2_2`;
-  `--list-mainboards` prints all tables and sources).
+  when available; `--mainboard NAME` fills the rest from `machines/boards.json`.
+  The tables cover all 19 boards in the `yudx-klipper-config-gen` catalog, plus
+  `tool_lite`: `btt_octopus` (also `octopus_v1_1`), `octopus_pro_v1_0`,
+  `octopus_pro_v1_1`, `octopus_max_ez`, `btt_manta_m8p_v1_1` (also
+  `manta_m8p_v1_1`), `btt_manta_m8p_v2_0` (also `manta_m8p_v2_0`),
+  `manta_m8p_v1_0`, `spider` (v1.x), `spider_v2_2`, `spider_v3_0`,
+  `spider_king`, `kraken`, `leviathan_v1_2`, `monster8_v1_0`, `monster8_v2_0`,
+  `mellow_super8`, `mellow_super8_pro`, `mellow_super8_hv`,
+  `mellow_flyboard_407zg`; `--list-mainboards` prints all tables and sources.
 - `--pin NAME=VALUE` always wins and fills one placeholder (use the bare pin
   name, no `toolhead:` prefix).
 - Any open placeholder is printed with what it is and how to find it.
@@ -343,8 +349,8 @@ Neither limits compatibility:
   motors and four are the same job. The only AWD rule is the Step 4 guard: do not
   remove a toolhead board that drives motion motors.
 - **AWD and the E socket.** On some mainboards (Octopus V1.1/Pro, Manta M8P
-  v1.1/v2.0, Spider v2.2) AWD reuses the extruder's E socket for the second X
-  and Y motors. On a direct-wiring build (`--build a`, `--xy-drive awd`) with one
+  v1.0/v1.1/v2.0, Kraken, Spider/Spider v2.2/v3.0) AWD reuses the extruder's E
+  socket for the second X and Y motors. On a direct-wiring build (`--build a`, `--xy-drive awd`) with one
   of those boards, `configure.py` leaves the four E pins (`__E_STEP_PIN__`,
   `__E_DIR_PIN__`, `__E_ENABLE_PIN__`, `__E_UART_PIN__`) blank, prints a terminal
   `warning:`, and notes it in `BUILD_SHEET.txt`. Fit a Fly Tool-Lite carriage
@@ -354,11 +360,12 @@ Neither limits compatibility:
 
 **Board-specific notes:**
 
-- **BigTreeTech Kraken.** The Kraken is not in `machines/boards.json`, so this
-  package has no verified direct-wiring pin table for it. Its stock driver is a
-  TMC5160 on SPI, which this package's tables do not cover. On a direct-wiring
-  build with a Kraken, leave the mainboard blank and pass seven verified
-  `--pin` values taken from the Kraken's own pinout; do not guess pins.
+- **BigTreeTech Kraken.** The Kraken table fills the seven changer pins. Its
+  stock drivers are TMC5160 on SPI, so the table's `E_UART_PIN` is the extruder
+  driver CS pin PD4, not a UART pin. Use `[tmc5160 extruder]` with `cs_pin: PD4`
+  and the board SPI bus (sclk PC6, mosi PC8, miso PC7); the commented
+  `[tmc2209 extruder]` example in `toolchanger/tool_0.cfg` does not apply to
+  this board. On AWD the Kraken reuses the E socket as on the Octopus.
 - **Mellow Super 8 / Super 8 Pro / Super 8 HV.** These boards use TMC2208 UART
   drivers, not TMC2209. On a direct-wiring build the shared extruder driver
   block is `[tmc2208 extruder]` with the same `uart_pin` and settings as the
@@ -382,7 +389,7 @@ shorter pitch.
    the printer, keeping their relative paths, next to `printer.cfg`. Copy the
    built folder from `$HOME/yudx-build` as `~/printer_data/config/toolchanger/`
    (or the `--folder NAME` you chose). It must contain `00_config.cfg` through
-   `08_compat.cfg` and `tool_0.cfg` through `tool_7.cfg` — or only `tool_0.cfg`
+   `09_guards.cfg` and `tool_0.cfg` through `tool_7.cfg` — or only `tool_0.cfg`
    through `tool_{N-1}.cfg` with `--tools N`. `BUILD_SHEET.txt` and
    `printer_snippet.txt` are reference files, not includes. The include line in
    the file holding `[printer]` must match the folder name, and `configure.py`

@@ -262,6 +262,9 @@ class TheRelatedProjectsAreCredited(unittest.TestCase):
     def test_the_references_page_lists_the_matching_toolchanger_projects(self):
         page = read("docs/references.md")
         for repo in ("viesturz/klipper-toolchanger",
+                     "DraftShift/klipper-toolchanger",
+                     "sakitume/BBox-Launchpad", "dw-0/kiauh",
+                     "CNCTrix/yudx-klipper-config-gen",
                      "PrintStructor/klipper-toolchanger-extended",
                      "jwellman80/klipper-toolchanger-easy",
                      "Contomo/klipper-toolchanger-hard", "TypQxQ/KTC",

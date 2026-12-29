@@ -70,7 +70,7 @@ python configure.py --out ~/yudx-install --build a --kinematics corexy --xy-driv
 
 Press Enter once and wait for the script to finish. It writes the finished
 files directly inside the `--out` folder (`~/yudx-install` here):
-`00_config.cfg` through `08_compat.cfg`, `tool_0.cfg` through `tool_7.cfg`
+`00_config.cfg` through `09_guards.cfg`, `tool_0.cfg` through `tool_7.cfg`
 (fewer with `--tools N`), plus three reference files, `BUILD_SHEET.txt`,
 `printer_snippet.txt` and `WIRING_AND_BOM.md`. Those reference files are notes
 for you; they are not loaded by Klipper. `WIRING_AND_BOM.md` is the combined

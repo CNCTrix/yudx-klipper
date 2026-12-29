@@ -22,6 +22,7 @@ yudx-klipper/
 │   ├── 06_maintenance.cfg    per-tool PA / Z trim / LEDs / filament handling
 │   ├── 07_recovery.cfg       PAUSE / RESUME / CLEAR_PAUSE / CANCEL_PRINT with state capture
 │   ├── 08_compat.cfg         PRINT_START / PRINT_END aliases for stock configs
+│   ├── 09_guards.cfg         PROBE / PROBE_CALIBRATE / PROBE_ACCURACY guards
 │   ├── tool_0.cfg            T0 + [extruder] (owns the shared toolhead stepper)
 │   └── tool_1.cfg … tool_7.cfg   (only up to --tools n are copied)
 ├── mcu/                      ← the two [mcu] arrangements, and your own boards

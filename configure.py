@@ -166,6 +166,7 @@ def board_key(name):
         "tool_lite_can": "tool_lite",
         "toollite": "tool_lite",
         "octopus": "btt_octopus",
+        "octopus_v1_1": "btt_octopus",
         "manta_m8p_v1_1": "btt_manta_m8p_v1_1",
         "manta_m8p_v2_0": "btt_manta_m8p_v2_0",
     }.get(key, key)
@@ -1890,8 +1891,10 @@ def main(argv=None):
                              "from --kinematics, --xy-drive, --size, "
                              "--from-config or --wizard")
     parser.add_argument("--mainboard", metavar="NAME",
-                        help="a mainboard with a pin table (BigTreeTech Octopus, "
-                             "Manta M8P v1.1/v2.0, Fysetc Spider v2.2) or tool-lite. "
+                        help="a mainboard with a pin table (19 boards from "
+                             "yudx-klipper-config-gen, including Octopus, Manta "
+                             "M8P, Spider, Kraken, Leviathan, Monster8, Super8, "
+                             "Flyboard and Octopus Max EZ) or tool-lite. "
                              "On direct wiring it fills the seven changer pins; "
                              "build B fills the Tool-Lite pins automatically. Any "
                              "name is accepted; one without a table fills nothing "

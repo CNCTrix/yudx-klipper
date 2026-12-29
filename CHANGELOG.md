@@ -282,6 +282,7 @@ R182 onward; every entry names its commit(s).
 | R256 | 2026-12-24 | `this entry` | Restore Step 4 to the other steps' layout: consistent heading hierarchy, a complete plain-language explanation before each standalone script or config box, and no command, option, config directive, placeholder or shell shortcut mixed into paragraphs; list disabled macro names in a table, show the disabled-block header and comment-marker rule in a box, update tests for the heading levels and comment-marker wording, and strengthen the prose guard to reject config and shell syntax; docs and tests only |
 | R257 | 2026-12-24 | `this entry` | Implement handoff items 4-7: dock-fit now prints a terminal `warning:` and writes a `fit:` row in `BUILD_SHEET.txt` when the dock row does not fit travel, with a new 250 mm / 8-dock / 40 mm pitch test and docs wording; AWD direct wiring on boards whose table marks `awd_reuses_e` (Octopus V1.1/Pro, Manta M8P v1.1/v2.0, Spider v2.2) leaves the four E pins blank, prints a stderr `warning:` and a `BUILD_SHEET.txt` note recommending a Fly Tool-Lite carriage board or verified `--pin`, with explicit `--pin` still winning, plus unit tests for Octopus/Spider/manifest AWD builds and pin override; document that the Kraken has no changer direct-wiring pin table (TMC5160 SPI) and that Mellow Super 8 boards use `[tmc2208 extruder]` with the same `uart_pin`/settings instead of `[tmc2209 extruder]`; docs, machines/boards.json, configure.py, tool_0.cfg and tests | docs, machines/boards.json, configure.py, tool_0.cfg and tests |
 | R258 | 2026-12-25 | `this entry` | Combined `WIRING_AND_BOM.md` in every build folder: printer side from a `yudx-klipper-config-gen` bundle (`--from-config` finds it beside `manifest.json`, or pass it with `--wiring-and-bom`), toolchanger side from the selected heater board, tools and carriage, with mains and 24 V integration rules; `BUILD_SHEET.txt` names the file, `--from-config` accepts a bundle folder, docs and tests updated |
+| R259 | 2026-12-29 | `this entry` | Import the remaining 15 direct-wiring mainboard tables from `yudx-klipper-config-gen` (19 mainboards plus Tool-Lite), map config-gen board IDs onto the existing tables, extend `awd_reuses_e`, and add `toolchanger/09_guards.cfg` wrapping `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` to refuse while a tool is mounted; fix the KIAUH link and credit BBox-Launchpad, DraftShift/klipper-toolchanger, KIAUH and config-gen; docs, config, machines/boards.json and tests |
 
 ---
 
@@ -2685,3 +2686,30 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
   `README.md`) and unit tests are updated.
 - No Klipper config, macro, pin, board, heater or motion setting changed.
   Nothing ran on hardware. Local unit suite: 280 tests pass.
+
+## R259 — All 19 board tables, probe guards and reviewed-project credits (2026-12-29)
+
+- Imported the remaining 15 direct-wiring mainboard tables from
+  `CNCTrix/yudx-klipper-config-gen` `data/boards.json` into
+  `machines/boards.json` (19 mainboards plus Tool-Lite): Octopus Pro V1.0/V1.1,
+  Octopus Max EZ, Manta M8P V1.0, Kraken, Spider v1.x/v3.0, Spider King,
+  Leviathan V1.2, Monster8 V1.0/V2.0, Mellow Super8/Super8 Pro/Super8 HV and
+  Flyboard 407ZG. Each table fills the seven changer pins. Aliases map
+  `octopus_v1_1`, `manta_m8p_v1_1` and `manta_m8p_v2_0` onto the existing
+  tables. `awd_reuses_e` also marks Octopus Pro V1.0/V1.1, Manta M8P V1.0,
+  Kraken, Spider v1.x and Spider v3.0. The Kraken table notes that
+  `E_UART_PIN` is its SPI CS pin PD4 and that `[tmc5160 extruder]` applies.
+  A new unit test generates every mainboard table and checks all seven pins.
+- Added `toolchanger/09_guards.cfg`. It wraps Klipper's `PROBE`,
+  `PROBE_CALIBRATE` and `PROBE_ACCURACY` with `rename_existing` and refuses them
+  while a tool is mounted (`current_tool_id >= 0`), naming `PARK_TOOL` and
+  `RESET_TOOL_STATE`. This follows BBox-Launchpad's tool-mounted guard rule.
+  `G28`, leveling and bed mesh are not wrapped because those commands come
+  from optional sections; `START_PRINT` still refuses a mounted tool.
+- Fixed the KIAUH link to `dw-0/kiauh` in README and getting-started. Credited
+  DraftShift/klipper-toolchanger, BBox-Launchpad, KIAUH and
+  CNCTrix/yudx-klipper-config-gen in `docs/references.md`. Updated board, macro,
+  file and warning docs; added board-table, alias, guard and credit tests.
+- Nothing ran on hardware. Local unit suite: 285 tests pass. WSL Klippy test
+  `yudx.test` passed (1 test case), so the new guard file loads with the macro
+  set and needs no optional module. Physical validation remains the builder's job.

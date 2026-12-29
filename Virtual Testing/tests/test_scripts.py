@@ -2189,6 +2189,46 @@ class FromConfigTests(unittest.TestCase):
                      "pin: PA13", "pin: ^PA3"):
             self.assertIn(line, texts)
 
+    def test_every_board_table_fills_the_seven_changer_pins(self):
+        mainboards = {key: board for key, board in configure.BOARDS.items()
+                      if board.get("role") == "mainboard"}
+        self.assertEqual(len(mainboards), 19)
+        for board in sorted(mainboards):
+            with self.subTest(board=board), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / board
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    code = configure.main(["--out", str(out),
+                                           "--mainboard", board,
+                                           "--toolhead-board", "none",
+                                           "--hydra", HYDRA_ID])
+                printed = buffer.getvalue()
+                texts = "".join(item.read_text(encoding="utf-8")
+                                for item in out.glob("*.cfg"))
+                self.assertEqual(code, 0)
+                self.assertIn("No placeholders left", printed)
+                for pin in mainboards[board]["pins"]:
+                    self.assertIn(pin, printed)
+                self.assertNotIn("__E_STEP_PIN__", texts)
+
+    def test_config_gen_board_ids_hit_the_existing_tables(self):
+        self.assertEqual(configure.board_key("octopus_v1_1"), "btt_octopus")
+        self.assertEqual(configure.board_key("manta_m8p_v1_1"),
+                         "btt_manta_m8p_v1_1")
+        self.assertEqual(configure.board_key("manta_m8p_v2_0"),
+                         "btt_manta_m8p_v2_0")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "aliases"
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                code = configure.main(["--out", str(out),
+                                       "--mainboard", "octopus_v1_1",
+                                       "--toolhead-board", "none",
+                                       "--hydra", HYDRA_ID])
+            sheet = (out / "BUILD_SHEET.txt").read_text(encoding="utf-8")
+        self.assertEqual(code, 0)
+        self.assertIn("PROBE_PIN=PB7", sheet)
+
     def test_awd_direct_wiring_leaves_e_pins_blank_on_octopus(self):
         # AWD reuses the Octopus E socket for X1/Y1, so the four E pins stay
         # blank even though the board table knows them; the builder must use a

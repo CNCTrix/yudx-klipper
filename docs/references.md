@@ -46,9 +46,21 @@ difference is stated below.
   https://github.com/TypQxQ/KTC
   This package keeps its own YUDX variables and Klipper-native print flow, so
   those compatibility macros are not copied.
-- **DraftShift / StealthChanger** — toolchanger configuration and calibration
-  patterns built on viesturz. GPL-3.0.
+- **DraftShift** — StealthChanger and the DraftShift fork of klipper-toolchanger,
+  with toolchanger configuration and calibration commands (`TOOL_LOCATE_SENSOR`,
+  `TOOL_CALIBRATE_TOOL_OFFSET`, `TOOL_CALIBRATE_PROBE_OFFSET`). GPL-3.0.
   https://github.com/DraftShift/StealthChanger
+  https://github.com/DraftShift/klipper-toolchanger
+  Its Python toolchanger module is not installed here: this package keeps its
+  standalone macro set, so those commands are not copied.
+- **sakitume** — BBox-Launchpad: Klipper toolchanger extension and web panel
+  with YUDX setup support, heater and dock tests, and tool-mounted guards for
+  probe and leveling commands. GPL-3.0 extension, MIT panel.
+  https://github.com/sakitume/BBox-Launchpad
+  The probe guards in `09_guards.cfg` follow its rule that probe commands
+  refuse while a tool is mounted. Its extension, panel and dock macros are not
+  installed: this package keeps its own T0-T7 macro set and stays a standalone
+  Klipper config.
 - **heartland-eng/toolchainer** — G-code post-processor with a YUDX preset. MIT.
   https://github.com/heartland-eng/toolchainer
   Its YUDX preset is a four-tool RepRapFirmware example, not Klipper macros;
@@ -163,7 +175,8 @@ the next section.
 - **VoronDesign** — official GPL-3.0 Klipper configurations for the Voron 0.2,
   2.4 and Trident, and the mainboard pin sources used here. The Manta M8P
   v1.1/v2.0, Spider v2.2 and Octopus entries in `machines/boards.json` take
-  their E, fan and probe pins from these files.
+  their E, fan and probe pins from these files. The other 15 mainboard tables
+  come from CNCTrix/yudx-klipper-config-gen `data/boards.json`.
   https://github.com/VoronDesign/Voron-0
   https://github.com/VoronDesign/Voron-2
   https://github.com/VoronDesign/Voron-Trident
@@ -262,6 +275,12 @@ before flashing. None of these machines has a YUDX build report.
 
 ### Software and services
 
+- **dw-0** — KIAUH, the Klipper installer used by the host setup steps.
+  GPL-3.0. https://github.com/dw-0/kiauh
+- **CNCTrix** — yudx-klipper-config-gen, the companion machine-config generator.
+  Its `data/boards.json` supplies the 19 mainboard pin tables in
+  `machines/boards.json`, and its bundles supply the printer-side wiring and BOM
+  (R258). https://github.com/CNCTrix/yudx-klipper-config-gen
 - **Donkie** — Spoolman filament inventory and its Moonraker link. MIT. https://github.com/Donkie/Spoolman
 - **Mainsail Crew** — Mainsail UI, including per-tool Spoolman support. https://github.com/mainsail-crew/mainsail
 - **Fluidd Core** — Fluidd UI, including per-tool Spoolman support. https://github.com/fluidd-core/fluidd

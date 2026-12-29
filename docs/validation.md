@@ -10,7 +10,8 @@ assume earlier ones work.
 > button sits above the nozzle tip, so a loaded nozzle would hit the bed first.
 > Run `PARK_TOOL` first (or remove the tool by hand and run `RESET_TOOL_STATE`)
 > and check `TOOLCHANGER_STATUS` shows `current=T-1`. `START_PRINT` enforces
-> this and refuses to start while a tool is mounted.
+> this and refuses to start while a tool is mounted. `PROBE`,
+> `PROBE_CALIBRATE` and `PROBE_ACCURACY` also refuse while a tool is mounted.
 
 ## Stage 0 — Before power (power off)
 

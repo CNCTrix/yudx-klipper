@@ -33,7 +33,8 @@ Make sure **no hotend is mounted** first (`TOOLCHANGER_STATUS` shows no tool,
 `current=T-1`; run `PARK_TOOL` if one is mounted). Never home Z, run QGL / Z tilt
 or run bed mesh with a tool loaded — the nozzle sits below the Omron button and
 would hit the bed before the switch triggers. `START_PRINT` refuses to start
-with a tool mounted.
+with a tool mounted, and `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` also
+refuse while a tool is mounted.
 
 Expect all axes homed. Z homes on the Omron D2F-01 bed switch, not a separate
 probe. With a negative `[probe] z_offset`, Z displays that negative value at

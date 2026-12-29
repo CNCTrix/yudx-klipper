@@ -28,6 +28,8 @@ Before any Z homing, leveling or mesh:
 - Check `TOOLCHANGER_STATUS`: with no tool mounted it shows `current=T-1`.
 - `START_PRINT` refuses to start while a tool is mounted, so it cannot home,
   level or mesh with a hotend loaded.
+- `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` also refuse while a tool is
+  mounted.
 
 ---
 

@@ -180,32 +180,15 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- R258 (2026-12-25): combined `WIRING_AND_BOM.md` in every build folder (printer
-  side from a yudx-klipper-config-gen bundle, toolchanger side from the selected
-  heater board/tools/carriage, plus mains and 24 V integration rules). Local
-  suite: 280 tests pass (5 new: bundle brings the printer side, flag accepts a
-  bundle folder or file, no-bundle note, Micro 4 branches and hub, missing path
-  refused). End-to-end run of the Leviathan/355 mm/AC 750 W/48 V generator
-  bundle through `configure.py --from-config <bundle> --out <build>` exited 0
-  and wrote the combined file. CI on `3ccee52`: Virtual config test green.
-- Latest completed CI run on `db1b2fc` (run `51529192334`, R257 plus the R257
-  CHANGELOG entry fix) passed every step, including the 275-test unit suite.
-  Earlier green runs (R239-R256, run `51503674134`) are recorded in
-  `CHANGELOG.md` and git history.
-- Local suite: 275 tests pass after R257 (the R256 checks plus the new 250 mm
-  / 8-dock / 40 mm pitch dock-fit terminal-warning test and the AWD direct
-  wiring E-socket skip/warning/sheet-note tests for Octopus, Spider and the
-  manifest path, including explicit `--pin` override). Docs tests cover the
-  channel table, Step 4 Path 1/Path 2, shared operation order, standard heading
-  levels, no in-page macro anchor jump, no repeated inspect/convert/check
-  command, a full explanatory paragraph before every Step 4 command box, no
-  script, option, config or shell syntax inside Step 4 prose outside tables,
-  generator options in separate table rows, each step's action kind/location,
-  one-command boxes and `COOL_ALL`; plus config, converter, Tool-Lite pin and
-  missing-section tests). Command:
-  `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
-  All links/anchors resolve; R241 combinations 1, 2, 5 and 6 built with
-  `configure.py --from-config` exited 0 with no placeholders.
+- R259 (2026-12-29): all 19 yudx-klipper-config-gen mainboard pin tables in
+  `machines/boards.json` (plus Tool-Lite), aliases for the config-gen IDs, and
+  `awd_reuses_e` for Octopus Pro, Manta M8P v1.0, Kraken, Spider v1.x/v3.0.
+  New `toolchanger/09_guards.cfg` wraps `PROBE`, `PROBE_CALIBRATE` and
+  `PROBE_ACCURACY` so they refuse while a tool is mounted. KIAUH links fixed;
+  BBox-Launchpad, DraftShift/klipper-toolchanger, KIAUH and config-gen credited.
+  Local suite: 285 tests pass; WSL Klippy `yudx.test` passed (1 test case).
+  Command: `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
+  CI result for R259: pending run after push.
 - GitHub Issues is enabled again on `CNCTrix/yudx-klipper` (2026-12-21, user
   request). All six issues are closed: #4, #6 and #7 were closed as not planned
   (no hardware-report workflow); #5, #10 and #11 were already closed. No open
@@ -267,8 +250,8 @@ pass. CI runs it on every push.
 
 ## Exact next step
 
-1. R258 (2026-12-25) is pushed to `origin/main`; the Virtual config test run is
-   green. GitHub has no open issues; release tags stay untouched.
+1. R259 (2026-12-29) is pushed to `origin/main`; check the Virtual config test
+   run. GitHub has no open issues; release tags stay untouched.
    `CNCTrix/next-level` (`G:\Projects\next-level`) now holds the Next Level
    platform: M0 spec/rules/CLI, the M1 generator (`yudx-next generate`) and
    the full hardware catalog from yudx-klipper-config-gen (19 mainboards),
