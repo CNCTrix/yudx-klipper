@@ -225,9 +225,13 @@ class LevelingAndMeshCommandsCanBeGuarded(unittest.TestCase):
             part = text.split("[gcode_macro " + macro + "]", 1)[1]
             part = part.split("\n[", 1)[0]
             self.assertIn("rename_existing: " + base, part)
-            self.assertIn("_TCH_GUARD_NO_TOOL COMMAND=" + macro, part)
+            if macro == "BED_MESH_CALIBRATE":
+                guard = "_TCH_LEVEL_GUARD"
+            else:
+                guard = "_TCH_GUARD_NO_TOOL COMMAND=" + macro
+            self.assertIn(guard, part)
             self.assertIn(base + " {rawparams}", part)
-            self.assertLess(part.index("_TCH_GUARD_NO_TOOL"),
+            self.assertLess(part.index(guard),
                             part.index(base + " {rawparams}"),
                             macro + " must guard before the original command")
 
@@ -238,6 +242,68 @@ class LevelingAndMeshCommandsCanBeGuarded(unittest.TestCase):
         self.assertIn("level_guards.cfg.example", read("toolchanger/09_guards.cfg"))
         self.assertIn("level_guards.cfg.example", read("docs/files.md"))
         self.assertIn("level_guards.cfg.example", read("docs/references.md"))
+
+    def test_the_mesh_guard_parks_a_mounted_tool_by_default(self):
+        text = read("optional/level_guards.cfg.example")
+        self.assertIn("[gcode_macro _TCH_LEVEL_GUARD]", text)
+        self.assertIn("variable_park_before_mesh: True", text)
+        part = text.split("[gcode_macro BED_MESH_CALIBRATE]", 1)[1]
+        self.assertIn("_TCH_LEVEL_GUARD", part)
+        self.assertNotIn("_TCH_GUARD_NO_TOOL", part,
+                         "BED_MESH_CALIBRATE must use the park-or-refuse guard")
+        body = macro_body("optional/level_guards.cfg.example",
+                          "_TCH_LEVEL_GUARD")
+        for phrase in ("homed_axes", "PARK_TOOL", "RESET_TOOL_STATE",
+                       "_TCH_GUARD_NO_TOOL", "park_before_mesh"):
+            self.assertIn(phrase, body)
+
+
+class PrintPickupUsesALittleLessUnretract(unittest.TestCase):
+    """BBox-Launchpad cuts oozing by shortening the load unretract in a print."""
+
+    def setUp(self):
+        self.body = macro_body("toolchanger/01_core.cfg",
+                               "_TOOLCHANGER_DOCK_LOAD_TOOL")
+
+    def test_default_is_one_millimetre_and_glossary_names_it(self):
+        self.assertIn("variable_print_unretract_short:   1.0",
+                      read("toolchanger/00_config.cfg"))
+        self.assertIn("variable_print_unretract_short", read("docs/glossary.md"))
+
+    def test_the_reduced_close_applies_only_to_a_print_pickup(self):
+        self.assertIn("config.print_unretract_short", self.body)
+        self.assertIn("printer['gcode_macro _TCH_PRINT_STATE'].printing", self.body)
+        self.assertIn("printer.print_stats.state in ('printing', 'paused')",
+                      self.body)
+        self.assertIn("close_dist = close_dist - print_short", self.body)
+        self.assertIn("if docking == 0 %} G0 E{close_dist}", self.body)
+        self.assertIn("if docking == 1 %} G0 E{config.extruder_close_dist}",
+                      self.body)
+        self.assertIn("if docking == 0 %} G0 E-{config.extruder_open_dist}",
+                      self.body)
+
+
+class EveryToolKeepsTheExtrusionCrossSectionCap(unittest.TestCase):
+    """BBox-Launchpad sets 5.0 mm2 on every tool; our tool files keep it."""
+
+    def test_each_tool_file_sets_five_square_millimetres(self):
+        paths = ["toolchanger/tool_{}.cfg".format(n) for n in range(8)]
+        paths.append("optional/tool_X.cfg.example")
+        for rel in paths:
+            self.assertIn("\nmax_extrude_cross_section: 5.0\n", read(rel),
+                          rel + " lost the extrusion cross-section cap")
+
+
+class OneDockCanBeRepeated(unittest.TestCase):
+    """BBox-Launchpad's single-tool dock test, as a macro-only TEST_TOOL."""
+
+    def test_test_tool_checks_state_and_homing_and_round_trips_one_tool(self):
+        body = macro_body("toolchanger/05_test.cfg", "TEST_TOOL")
+        for phrase in ("params.TOOL", "params.COUNT", "print_stats.state",
+                       "homed_axes", "PARK_TOOL", "T{ t }"):
+            self.assertIn(phrase, body)
+        self.assertIn("TEST_TOOL TOOL=n [COUNT=1]", read("toolchanger/02_setup.cfg"))
+        self.assertIn("TEST_TOOL TOOL=n [COUNT=1]", read("docs/macros.md"))
 
 
 if __name__ == "__main__":

@@ -74,7 +74,7 @@ yudx-klipper/
 │   ├── tool_X.cfg.example              template for a 9th tool
 │   ├── spoolman_moonraker.conf.example [spoolman] section for moonraker.conf
 │   ├── calibration.cfg.example         Tier 3: hooks for external calibration macros
-│   ├── level_guards.cfg.example        opt-in guards for leveling and bed mesh commands
+│   ├── level_guards.cfg.example        opt-in guards for leveling and mesh commands; parks before mesh
 │   ├── m104_m109_override.cfg.example  Tier 3: M104/M109 T overrides
 │   └── orca_tools_order.py             Orca post-processor: writes TOOLS_ORDER
 └── .github/                  CI workflows

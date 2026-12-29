@@ -20,9 +20,11 @@
 # exist. Delete each section you do not need.
 #
 # This follows BBox-Launchpad's rule: no leveling or probing with a tool
-# mounted. BBox unloads a mounted tool before BED_MESH_CALIBRATE; here every
-# command refuses and names PARK_TOOL, so a calibration command never starts a
-# tool change on its own.
+# mounted. BBox unloads a mounted tool before BED_MESH_CALIBRATE. Here the
+# leveling commands refuse and name PARK_TOOL. BED_MESH_CALIBRATE parks a
+# mounted tool with PARK_TOOL first when _TCH_LEVEL_GUARD.park_before_mesh is
+# True (the default); it refuses when the axes are not homed. Set
+# variable_park_before_mesh to False to make BED_MESH_CALIBRATE refuse too.
 
 [gcode_macro QUAD_GANTRY_LEVEL]
 rename_existing: _TCH_BASE_QUAD_GANTRY_LEVEL
@@ -45,9 +47,27 @@ gcode:
   _TCH_GUARD_NO_TOOL COMMAND=SCREWS_TILT_CALCULATE
   _TCH_BASE_SCREWS_TILT_CALCULATE {rawparams}
 
+[gcode_macro _TCH_LEVEL_GUARD]
+variable_park_before_mesh: True
+description: Internal. Park a mounted tool before BED_MESH_CALIBRATE, or refuse.
+gcode:
+  {% set mounted = printer.save_variables.variables.current_tool_id|default(-1)|int %}
+  {% if mounted >= 0 %}
+    {% if printer['gcode_macro _TCH_LEVEL_GUARD'].park_before_mesh|default(True) %}
+      {% if 'xyz' not in printer.toolhead.homed_axes %}
+        {action_raise_error("BED_MESH_CALIBRATE: T" ~ mounted ~ " is mounted and the axes are not homed. Park it with PARK_TOOL once the axes are homed, or remove it by hand and run RESET_TOOL_STATE, then try again.")}
+      {% else %}
+        RESPOND MSG="YUDX: parking T{ mounted } before BED_MESH_CALIBRATE"
+        PARK_TOOL
+      {% endif %}
+    {% else %}
+      _TCH_GUARD_NO_TOOL COMMAND=BED_MESH_CALIBRATE
+    {% endif %}
+  {% endif %}
+
 [gcode_macro BED_MESH_CALIBRATE]
 rename_existing: _TCH_BASE_BED_MESH_CALIBRATE
-description: Guarded BED_MESH_CALIBRATE; refuses while a tool is mounted.
+description: Guarded BED_MESH_CALIBRATE; parks a mounted tool first, or refuses when park_before_mesh is False.
 gcode:
-  _TCH_GUARD_NO_TOOL COMMAND=BED_MESH_CALIBRATE
+  _TCH_LEVEL_GUARD
   _TCH_BASE_BED_MESH_CALIBRATE {rawparams}

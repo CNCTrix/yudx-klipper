@@ -10,6 +10,7 @@
 | `SET_DOCK TOOL=n X=… Y=… [Z=…]` | Set/save one tool's dock, overriding the row; `Z` also saves the shared dock height |
 | `SAVE_TOOL_OFFSET TOOL=n [X=0] [Y=0] [Z=0]` | Save nozzle offsets after calibration; an axis you leave out is saved as 0 |
 | `TEST_DOCK TOOL=n [DRY=0]` | Exercise a single dock move; `DRY=1` is the dry run |
+| `TEST_TOOL TOOL=n [COUNT=1] [PAUSE_MS=500]` | Load and unload one tool repeatedly, then finish with no tool mounted |
 | `OPEN_GEARS` / `CLOSE_GEARS` | Manually open/close the extruder gears |
 | `SCHEDULE_HEAT TOOLS=1,2 [TARGETS=…\|TEMP=180] [PRIORITY=0]` | Queue tools for power-aware heating; `PRIORITY=1` puts them at the front (used by JIT preheat) |
 | `START_STANDBY TOOLS=1,2 [TARGETS=…\|TEMP=180]` | Queue tools for heating; the scheduler enforces the watt budget |
@@ -67,9 +68,17 @@ always exist and are wrapped safely with `rename_existing`:
 
 The guard reads the saved `current_tool_id`. Run `PARK_TOOL` or
 `RESET_TOOL_STATE` to clear it. The rule follows BBox-Launchpad. `G28`,
-QGL / Z tilt and `BED_MESH_CALIBRATE` are not wrapped because those commands
-come from optional sections; `START_PRINT` still refuses a mounted tool before
-it homes, levels or builds a mesh.
+QGL / Z tilt and `BED_MESH_CALIBRATE` are not wrapped here because those
+commands come from optional sections; `START_PRINT` still refuses a mounted
+tool before it homes, levels or builds a mesh.
+
+The opt-in `optional/level_guards.cfg.example` wraps `QUAD_GANTRY_LEVEL`,
+`Z_TILT_ADJUST`, `SCREWS_TILT_CALCULATE` and `BED_MESH_CALIBRATE`. The first
+three refuse while a tool is mounted. `BED_MESH_CALIBRATE` parks the mounted
+tool with `PARK_TOOL` first when `variable_park_before_mesh` in `_TCH_LEVEL_GUARD`
+is `True` (the default). It refuses when the axes are not homed and names
+`RESET_TOOL_STATE`. Set `variable_park_before_mesh: False` to make
+`BED_MESH_CALIBRATE` refuse while a tool is mounted, like the other three.
 
 ## Additional macro suites
 
@@ -81,6 +90,7 @@ it homes, levels or builds a mesh.
 | `PRIME_LINES [TOOLS=0,2] [INITIAL_TOOL=0] [TEMP=…]` | Mount, wipe at the dock wiper, and prime each tool at its own slicer temperature; the initial tool is primed last. |
 | `TOOLCHANGE_DEMO [SAMPLES=20]` | Random tool-change stress test. |
 | `TEST_ALL_TOOLS [PAUSE_MS=500]` | Pick up every tool in order, then park. |
+| `TEST_TOOL TOOL=n [COUNT=1] [PAUSE_MS=500]` | Load and unload one tool repeatedly, then finish with no tool mounted. |
 | `TOOL_ALIGN_START TOOL=n` | Park and travel to a dock for manual jogging. |
 | `TOOL_ALIGN_DONE TOOL=n` | Save the current X/Y (and, on frame-mounted rows, the shared dock height) as that dock's position. |
 | `TOOL_ALIGN_TEST TOOL=n` | Dry-run the dock path after alignment. |
@@ -112,7 +122,9 @@ over the part. All coordinates need printer-specific values.
 stored pressure advance and dock LED on every tool change. PA values are saved
 and restored on startup. **Note:** a single retract past ~3 mm starts opening
 the YUDX gears; the macros use `variable_extruder_open_dist` (5 mm) for the
-full open move — intentional when unloading.
+full open move — intentional when unloading. During a print or pause, a pickup
+leaves `variable_print_unretract_short` (1.0 mm default) out of its closing
+gear move to reduce ooze; unloads and changes outside a print close fully.
 
 [`integrations/README.md`](../integrations/README.md) covers optional KAMP
 (`ADAPTIVE_MESH=1`), `[exclude_object]` and per-tool filament motion sensors.

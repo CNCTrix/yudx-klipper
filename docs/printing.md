@@ -15,6 +15,12 @@ When you run `T1` (or any tool change):
 2. The new tool is picked up — its heater is already at slicer temperature (preheated just-in-time)
 3. The nozzle wipes on its dock strip and the print continues
 
+During a print or pause, each pickup leaves `variable_print_unretract_short`
+(1.0 mm default) out of its closing gear move to reduce ooze. The close runs
+while the tool is still in its dock, so the stopper catches any ooze. Unloads
+and tool changes outside a print close fully. Set it to `0` to close fully
+every time; keep it below `variable_extruder_close_dist`.
+
 The shipped Hydra copy allows at most two heaters ramping at once (`variable_max_ramping: 2`, `variable_max_watts: 100`). If a third tool needs heat, it waits until an earlier one reaches temperature. The generated Micro 4 copy sets `variable_max_ramping: 8`, `variable_max_watts: 400` and `variable_hard_watts: 420`: all four pairs can heat together within the 400 W heater budget, with each board on its own fuse.
 
 ## OrcaSlicer automatic TOOLS_ORDER

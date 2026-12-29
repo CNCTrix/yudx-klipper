@@ -12,6 +12,10 @@ assume earlier ones work.
 > and check `TOOLCHANGER_STATUS` shows `current=T-1`. `START_PRINT` enforces
 > this and refuses to start while a tool is mounted. `PROBE`,
 > `PROBE_CALIBRATE` and `PROBE_ACCURACY` also refuse while a tool is mounted.
+> The opt-in `optional/level_guards.cfg.example` wraps leveling and mesh
+> commands; its `BED_MESH_CALIBRATE` wrapper parks a mounted tool first when
+> `variable_park_before_mesh` is `True` (default) and refuses when the axes are
+> not homed.
 
 ## Stage 0 — Before power (power off)
 
@@ -105,6 +109,12 @@ Expected: travel to standoff, `E-5` to open gears, push 1 mm, `E+6` to close, tr
 **3.3 Every dock.** `TEST_ALL_TOOLS`
 Expected: `YUDX: testing T0` … `T7`, then `YUDX: all tools tested`. Record any board that fails and what it did.
 
+**3.3b One dock, repeated.** With no tool mounted and the axes homed:
+```bash
+TEST_TOOL TOOL=2 COUNT=3
+```
+Expected: `YUDX: TEST_TOOL T2 load 1/3` … `unload 1/3` … `done (3 round trip(s))`, ending with no tool mounted. Use this to isolate one dock. If a tool is mounted first, it stops and names `PARK_TOOL`.
+
 **3.4 Wiper.** `SET_WIPE_POS TOOL=0 X=… Y=… [DIR=Y-]`, then `T0`.
 Expected: three passes at Z 2.5 mm, finishing away from the dock and never crossing the neighboring dock. A change with no wiper saved prints `wipe skipped` — correct, not a bug.
 
@@ -153,6 +163,8 @@ Expected: the initial tool is queued through the scheduler, machine waits for it
 
 **5.2 Pause and resume.** `PAUSE` mid-print, wait a minute, `RESUME`.
 Expected: the mounted tool is docked (ooze lands on its blocker), other used tools drop to standby temperature; `RESUME` picks the tool up, purges 10 mm at its wiper, returns to paused position.
+
+**5.2b Pickup ooze control.** During a print or pause, the pickup close is shortened by `variable_print_unretract_short` (default 1.0 mm). Watch that the latch closes fully and the nozzle stays clean; if the gears do not lock reliably, set it to `0` in `00_config.cfg` or lower it. Unloads and changes outside a print close fully, so repeated changes cannot walk the latch open. This check needs the machine.
 
 **5.3 Cancel.** `CANCEL_PRINT` during a print.
 Expected: the tool is parked, heaters cool, state resets, no heater keeps a target.

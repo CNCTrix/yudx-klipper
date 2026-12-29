@@ -76,9 +76,20 @@ difference is stated below.
   `BED_MESH_CALIBRATE` in Python at connect, so a missing command is skipped;
   the mesh guard unloads a mounted tool first and the others refuse. The probe
   guards in `09_guards.cfg` follow its rule that probe commands refuse while a
-  tool is mounted; `optional/level_guards.cfg.example` wraps the leveling and
-  mesh commands the same way, opt-in with `rename_existing`, and refuses with
-  `PARK_TOOL` named instead of unloading on its own.
+  tool is mounted. `optional/level_guards.cfg.example` wraps the leveling and
+  mesh commands the same way, opt-in with `rename_existing`; the leveling
+  wrappers refuse with `PARK_TOOL` named, and `BED_MESH_CALIBRATE` parks a
+  mounted tool first like BBox (`variable_park_before_mesh: True`, refusing
+  until the axes are homed; `False` makes it refuse too).
+  Its YUDX retract sequences use one `retract_during_dock` value (7-8 mm, with
+  a 12 mm ceiling) and reduce the closing unretract on a load during a print or
+  pause by `unretract_during_dock_delta` (1.0 mm), unretracting over the nozzle
+  stop (`unretract_over_nozzle_stop: 1`). Our fixed open/close moves already
+  close inside the dock before exit; `variable_print_unretract_short` (1.0 mm)
+  adds the print-time shortfall to the pickup close only. Its per-tool
+  `max_extrude_cross_section: 5.0` was already on every tool file here. Its
+  fan/heater tests and `BT_TEST_*` commands need its Python extension; the
+  macro-only dock test taken is `TEST_TOOL TOOL=n [COUNT=1]`.
   Its Moonraker and web-client hooks were reviewed too. It adds
   `[update_manager BBox-Launchpad]` (`type: git_repo`, `channel: dev`,
   `managed_services: klipper`, `install_script: install.sh`) so Mainsail's and

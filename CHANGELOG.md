@@ -285,6 +285,7 @@ R182 onward; every entry names its commit(s).
 | R259 | 2026-12-29 | `this entry` | Import the remaining 15 direct-wiring mainboard tables from `yudx-klipper-config-gen` (19 mainboards plus Tool-Lite), map config-gen board IDs onto the existing tables, extend `awd_reuses_e`, and add `toolchanger/09_guards.cfg` wrapping `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` to refuse while a tool is mounted; fix the KIAUH link and credit BBox-Launchpad, DraftShift/klipper-toolchanger, KIAUH and config-gen; docs, config, machines/boards.json and tests |
 | R260 | 2026-12-29 | `this entry` | Record the StealthChanger website and DraftShift/BBox-Launchpad review: explain why DraftShift/StealthChanger hooks cannot load on YUDX (Python toolchanger module, per-tool tool/tool_probe/extruder/fan sections, presence sensor, T0 probing) and how BBox-Launchpad supports YUDX and guards probe/leveling commands in Python; add calibration-tool credits; docs and tests only |
 | R261 | 2026-12-29 | `this entry` | Review BBox-Launchpad's Moonraker/Mainsail/Fluidd hooks (`[update_manager]`, iframe `[webcam]`, Mainsail `navi.json`, Nginx `/bbox/`) and record why they do not fit a config-copy package; take its wider guard set as opt-in `optional/level_guards.cfg.example` for `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST`, `SCREWS_TILT_CALCULATE` and `BED_MESH_CALIBRATE`; docs, optional example and tests only |
+| R262 | 2026-12-29 | `this entry` | Take BBox-Launchpad's macro-viable YUDX ideas: add print-time pickup ooze shortfall (`variable_print_unretract_short`, default 1.0 mm), opt-in `BED_MESH_CALIBRATE` auto-park (`variable_park_before_mesh`), single-dock repeat test `TEST_TOOL`, and a unit test for the existing per-tool `max_extrude_cross_section: 5.0`; docs, option example, config and tests |
 
 ---
 
@@ -2778,3 +2779,27 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
 - No active config or macro changed. Two new unit tests check the optional
   wrappers and their links. Local unit suite: 287 tests pass in the final
   check; nothing ran on hardware.
+
+## R262 — BBox-Launchpad YUDX retract and guard ideas as macros (2026-12-29)
+
+- BBox-Launchpad's YUDX retract sequences use one `retract_during_dock`
+  value (7-8 mm, with a 12 mm ceiling) and reduce the closing unretract on a
+  load while a print is running or paused by `unretract_during_dock_delta`
+  (1.0 mm). Our fixed open/close moves already close inside the dock before
+  exit, like BBox's `unretract_over_nozzle_stop: 1`; added
+  `variable_print_unretract_short: 1.0` to `_TOOLHEAD_CFG` and applied it to
+  the pickup close only while printing or paused. Unloads and pickups outside
+  a print close fully. Invalid values warn and close fully.
+- BBox unloads a mounted tool before `BED_MESH_CALIBRATE`; our opt-in
+  `optional/level_guards.cfg.example` now does the same with `PARK_TOOL`
+  through `_TCH_LEVEL_GUARD` and `variable_park_before_mesh: True`. Parking
+  needs all three axes homed; otherwise it refuses and names
+  `RESET_TOOL_STATE`. Set it to `False` to make the mesh command refuse while
+  a tool is mounted, like the leveling wrappers.
+- Every tool file already had BBox's `max_extrude_cross_section: 5.0` cap;
+  added a unit test so it stays. Added `TEST_TOOL TOOL=n [COUNT=1]`
+  (`05_test.cfg`) with the same state, homing and mounted-tool checks as the
+  other test macros; BBox's fan/heater tests and `BT_TEST_*` commands need its
+  Python extension and are not copied. Docs, `_TCH_HELP`, validation runbook
+  and references updated. Local unit suite: 292 tests pass; nothing ran on
+  hardware, so the print-time shortfall still needs a physical latch check.

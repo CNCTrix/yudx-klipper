@@ -72,11 +72,11 @@ Every board, section, file, command and setting in this package has a fixed name
 | `02_setup.cfg` | Setup and heating commands. | Holds `SET_DOCK`, `SCHEDULE_HEAT` and `TOOLCHANGER_STATUS`. |
 | `03_print.cfg` | Print start and end. | Holds `START_PRINT` and `END_PRINT`. |
 | `04_nozzle.cfg` | Wiping and priming. | Holds the wiper and `PRIME_LINES` settings. |
-| `05_test.cfg` | Test and demo commands. | Holds `TEST_DOCK`, `TEST_ALL_TOOLS` and the alignment helpers. |
+| `05_test.cfg` | Test and demo commands. | Holds `TEST_DOCK`, `TEST_ALL_TOOLS`, `TEST_TOOL` and the alignment helpers. |
 | `06_maintenance.cfg` | Per-tool settings, LEDs and filament. | Holds `SET_TOOL_PA`, offsets, spools and load/unload. |
 | `07_recovery.cfg` | Pause and crash recovery. | Replaces `PAUSE` and `RESUME` so a mounted tool is docked. |
 | `08_compat.cfg` | Name aliases. | Adds `PRINT_START` and `PRINT_END` for stock configs and slicers. |
-| `09_guards.cfg` | Probe safety guards. | Wraps `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` so they refuse while a tool is mounted. |
+| `09_guards.cfg` | Probe safety guards. | Wraps `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` so they refuse while a tool is mounted; points at the optional leveling and mesh guards. |
 | `tool_N.cfg` | One tool's config. | Holds `_VARS_Tn`, the `Tn` command, the heater, the dock fan and the LED. |
 | `printer_snippet.cfg` | The lines to add to `printer.cfg`. | The include line and the notes for the optional parts. |
 | `optional/*.example` | Opt-in files. | Each one ends in `.example` so the wildcard include ignores it. |
@@ -140,6 +140,7 @@ Every board, section, file, command and setting in this package has a fixed name
 | `variable_docking_speed`, `variable_travel_speed` | Speeds in mm/s. | Docking approach and travel between positions. |
 | `variable_z_hop_before_travel`, `variable_z_hop_dist` | Z hop before travel. | Raise before moving; the default is on with a 5 mm hop. |
 | `variable_retract_before_travel`, `variable_retract_dist` | Retract before travel. | Keep the retract shorter than the latch opening distance. |
+| `variable_print_unretract_short` | E mm left out of the pickup close move during a print or pause, to reduce ooze. | 1.0 mm default; `0` closes fully. Must be less than `variable_extruder_close_dist`; unloads and changes outside a print close fully. |
 | `variable_wipe_on_pickup` | Wipe after each pickup. | Default `True`; it is skipped until the tool's wiper is saved. |
 | `variable_idle_temp` | Default standby temperature. | Used when a tool's own `standby_temp` is 0. |
 | `variable_led_layout` | How the dock LEDs are wired. | `per_dock`, `two_in_series` or `none`. |
@@ -158,6 +159,7 @@ Every board, section, file, command and setting in this package has a fixed name
 | `variable_max_ramping`, `variable_max_watts`, `variable_hard_watts`, `variable_heater_watts`, `variable_poll`, `variable_ramp_band` | Heating scheduler settings in `_TCH_HEAT_STATE`. | Ramp cap, soft and hard watt budgets, heater watt estimate, poll period and the temperature band counted as ramping. Shipped Hydra: `max_ramping` 2, `max_watts` 100, `hard_watts` 115. Generated Micro 4 copy: 8, 400, 420. |
 | `variable_spool_id`, `variable_color` | One tool's spool and fallback colour. | Spoolman's colour wins when a spool is set. |
 | `variable_has_hall_sensor` | Whether a dock sensor exists for that tool. | The startup check then requires the matching section. |
+| `variable_park_before_mesh` (optional `level_guards.cfg.example`, in `_TCH_LEVEL_GUARD`) | `True` parks a mounted tool before `BED_MESH_CALIBRATE`; `False` refuses while a tool is mounted. | Only present when the opt-in guard file is installed; parking needs homed axes. |
 | `current_tool_id` | The number of the mounted tool. | `-1` means none. Saved in `variables.cfg`. |
 
 ## 7. Placeholders

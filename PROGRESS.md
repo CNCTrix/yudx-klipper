@@ -180,8 +180,9 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
-- R261 (2026-12-29): recorded BBox Moonraker/Mainsail/Fluidd hooks; added
-  opt-in `optional/level_guards.cfg.example`; 287 tests pass; CI on `4d5461d` (run `52453158406`) green.
+- R262 (2026-12-29): added print-time pickup ooze shortfall
+  (`variable_print_unretract_short`), BED_MESH_CALIBRATE auto-park option,
+  `TEST_TOOL`, and extrusion-cap test; 292 tests pass; CI pending.
 - R259 (2026-12-29): all 19 yudx-klipper-config-gen mainboard pin tables in
   `machines/boards.json` (plus Tool-Lite), aliases for the config-gen IDs, and
   `awd_reuses_e` for Octopus Pro, Manta M8P v1.0, Kraken, Spider v1.x/v3.0.
@@ -267,15 +268,12 @@ pass. CI runs it on every push.
 
 ## Exact next step
 
-1. R261 (2026-12-29): BBox Moonraker/Mainsail/Fluidd hooks recorded; opt-in
-   `level_guards.cfg.example` added; no active config changed.
-   `CNCTrix/next-level` (`G:\Projects\next-level`) now holds the Next Level
-   platform: M0 spec/rules/CLI, the M1 generator (`yudx-next generate`) and
-   the full hardware catalog from yudx-klipper-config-gen (19 mainboards),
-   plus Hydra, 4 x Micro 4, Tool-Lite CAN, Omron and all Cartographer
-   (V1-V4 USB/CAN) and Beacon (RevD/RevH USB) probes with firmware/flashing
-   data. 60 unit tests pass; the reference bundle passes the WSL2 Klippy batch
-   test, rc=0. No file in this package changed.
+1. R262 (2026-12-29): BBox-Launchpad macro-viable ideas added: print-time
+   pickup ooze shortfall (`variable_print_unretract_short`), opt-in
+   `BED_MESH_CALIBRATE` auto-park (`variable_park_before_mesh`), `TEST_TOOL`,
+   and a guard test for the existing `max_extrude_cross_section: 5.0`; docs,
+   option example, config and tests. BBox fan/heater tests need its Python
+   extension and stay out. Next: wait for CI, then physical latch check.
 2. The Playwright browser suite in `CNCTrix/yudx-klipper-config-gen` cannot run
    on this machine: Playwright and its browsers are not installed and there is
    no sudo to install the OS dependencies (prior sandbox: `libglib-2.0.so.0`
