@@ -227,14 +227,14 @@ STM32F446 and RP2040 dictionaries built from that tree.
 ## Chain check (2026-12-14)
 
 `Virtual Testing/prepare_chain_test.py` runs one real stock config (`examples/sv08`) through
-inspect (`ready`) -> convert -> `configure.py --from-config` -> install; both test files
-pass. CI runs it on every push.
+inspect (`ready`) -> convert -> `configure.py --from-config` -> install; both test files pass.
+CI runs it on every push.
 
 ## Example snapshots
 
 `Virtual Testing/examples/` holds 18 tracked folders: `sv08/`, `voron2_octopus/`,
-`spider_ab_350/manifest.json`, 14 Voron/Trident configs and three macro-pack folders.
-`SOURCES.md` documents only 3 of them; most of the others have no test reader.
+`spider_ab_350/manifest.json`, 14 Voron/Trident configs and three macro-pack folders;
+`SOURCES.md` documents only 3, most of the others have no test reader.
 
 ## Sibling repositories (review 2026-12-15)
 
@@ -262,10 +262,14 @@ pass. CI runs it on every push.
   KTC/KTC-Easy, probe/dock/G-code calibration, tuning; Usermods are hardware
   mods, not macro usermods. No config changed; notes are in references.md.
 
-## Host option under review (2026-12-29)
+## Open hardware directions (2026-12-29)
 
 - Orange Pi 4 Pro proposed as host (user list: Allwinner A733, 4 GB LPDDR5, 4 USB-A = 1x3.0 +
   3x2.0, rear M.2 NVMe, GbE; unverified, web down). It takes the Linux PC row; check OS/boot.
+- User is adapting the YUDX body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus.
+  The package assumes an Omron switch on `toolhead:gpio22`: `[probe]`, `09_guards.cfg`
+  no-tool guards, `START_PRINT` and the Omron+sexball calibration docs would all need a
+  Cartographer path. No config change yet.
 
 ## Exact next step
 
