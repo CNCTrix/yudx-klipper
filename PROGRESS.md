@@ -206,11 +206,8 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Known limits / bugs
 
-- Nothing has run on a physical printer: no live heat, motion, CAN, USB hub, fuse, docking
-  or timing tests. CI covers the unit suite, both wiring extremes, dictionaries,
-  `prepare.py`, the shape matrix, the named-folder install, the chain on a stock config,
-  the Micro 4 set and the smoke test - nothing about heat, motion, CAN or fuses. KAMP is
-  opt-in and untested.
+- Nothing has run on a physical printer (see above). CI covers no heat, motion, CAN or
+  fuses; KAMP is opt-in and untested.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a
   conversion that would remove a motion section, and disables third-party macro packs such
   as Demon rather than merging them (R75).
@@ -268,12 +265,9 @@ pass. CI runs it on every push.
 
 ## Host option under review (2026-12-29)
 
-- User is considering an Orange Pi host (stated as "Orange Pi 4 Pro", 4 GB, 128 GB M.2
-  NVMe) so the Raspberry Pi 5 stays free for another use. No decision yet; the board
-  name and specs were not verified (web lookup was down).
-- The host table in `README.md` and `docs/getting-started.md` lists only Raspberry Pi
-  4/5, CB1/CB2, CM4/CM5 and Linux PC. An Orange Pi host takes the Linux PC row (Armbian
-  or vendor Debian/Ubuntu image, then KIAUH). Add a row only after the user picks the board.
+- Orange Pi host (user: "Orange Pi 4 Pro", 4 GB, 128 GB M.2 NVMe) is under consideration so
+  the Pi 5 stays free; not decided, specs unverified (web down). It takes the Linux PC host
+  row (Armbian or vendor image, then KIAUH); add a host-table row only when picked.
 
 ## Exact next step
 
