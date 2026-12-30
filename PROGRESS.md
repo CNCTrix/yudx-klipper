@@ -258,14 +258,14 @@ CI runs it on every push.
 
 ## Open hardware directions (2026-12-29)
 
-- Orange Pi 4 Pro host (user research, unchecked): Armbian Community, vendor 6.6.98
-  (Ubuntu 26.04 server / Debian 13 Xfce); SPI flash fitted, `nand-sata-install` option 4
-  boots NVMe; SD DMA freeze favours NVMe root; official 5.15 image lacks gs_usb/can
-  modules; 5V fixed USB-C, no PD, use 5V 4-5A. Linux PC host row (KIAUH).
-- Day-one microSD test (Ubuntu server image): `lsblk` shows /dev/nvme0n1 (user's Silicon
-  Power P34A60, SM2263XT controller, untested by Orange Pi); `modinfo gs_usb can_raw can_dev`;
-  then KIAUH and NVMe install. Bridge-mode mainboards (Spider v3.0 etc.) need gs_usb too;
-  only USB-serial boards avoid CAN modules; fallback: build only gs_usb from kernel headers.
+- Host decision (user, 2026-12-30): Orange Pi 4 Pro 4 GB, fixed 5V 4-5A USB-C (no PD),
+  Armbian 6.6.98 Ubuntu Server + KIAUH, Silicon Power P34A60 128 GB NVMe
+  (`nand-sata-install` option 4, SPI flash), separate USB-to-CAN (U2C / UTOC-1 / UTOC-3).
+- Day-one microSD checks: `lsblk` sees /dev/nvme0n1 (fallback PCIe `max-link-speed = <1>;`);
+  `modinfo gs_usb can_raw can_dev`; fallback: build only gs_usb.ko against 6.6.98 headers,
+  no third-party kernel script. Tool-Lite is CAN only, so no USB-serial fallback;
+  mainboard bridge mode needs gs_usb too. Host row and host-setup section 5 added; not
+  checked on hardware.
 - User is adapting the YUDX body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus.
   Omron assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would
   need a Cartographer path. No config change yet.

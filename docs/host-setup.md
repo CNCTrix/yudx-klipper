@@ -128,6 +128,32 @@ Two rules from the tools themselves:
 - **`flashtool.py -q` must see one node only.** With many nodes it can push one
   into `bus off`, which then needs a reset: use it with one board connected.
 
-The UUID of a board never changes when Klipper replaces Katapult: it comes from
-the chip. A **new** board has a new UUID, which is why every UUID, and every USB
+The UUID of a board never changes when Klipper replaces Katapult: it comes from the
+chip. A **new** board has a new UUID, which is why every UUID, and every USB
 path, goes on the paper table in [What arrives](parts.md#write-it-down-once).
+
+## 5. Host checks: NVMe and CAN modules
+
+Run these once on the host that runs the printer. The reference host is the
+Orange Pi 4 Pro (4 GB) with a fixed 5 V 4 A or 5 V 5 A USB-C supply (the port
+does not negotiate USB-C PD), [Armbian](https://www.armbian.com/orange-pi-4-pro/)
+Ubuntu Server (vendor 6.6.98 kernel) and one Silicon Power P34A60 128 GB NVMe
+SSD in the rear M.2 2280 slot.
+
+Boot a temporary microSD card first and run two checks:
+
+1. **NVMe.** `lsblk` must list `/dev/nvme0n1` (about 119.2 G). If it is
+   missing, force PCIe Gen1 with `max-link-speed = <1>;` in the PCIe device
+   tree node.
+2. **CAN modules.** With the USB-to-CAN adapter plugged in, run
+   `modinfo gs_usb can_raw can_dev`. All three must print details. This applies
+   to a USB-to-CAN adapter and to a mainboard in USB-to-CAN bridge mode: both
+   look like a candleLight adapter to Linux. If `gs_usb` is missing, install the
+   matching 6.6.98 kernel headers through `armbian-config` and compile only that
+   one module. The Tool-Lite uses CAN only, so a serial connection cannot
+   replace this link.
+
+When both checks pass, install Klipper with [KIAUH](https://github.com/dw-0/kiauh)
+and move the system to the NVMe: `sudo nand-sata-install`, option 4. The SPI
+flash is fitted by default and holds the boot loader. Do not keep the system on
+the microSD card: the vendor SD driver can freeze the host under load.

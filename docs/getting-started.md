@@ -200,6 +200,7 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
 | BTT CB1 / CB2 | [BTT's own image](https://github.com/bigtreetech/CB1/releases) (Pi images will not boot); `nand-sata-install` moves it to eMMC |
 | CM4 / CM5 | [MainsailOS / Raspberry Pi OS](https://www.raspberrypi.com/documentation/computers/compute-module.html#flashing-the-compute-module-emmc); eMMC needs the `nRPI_BOOT` jumper and `rpiboot` |
 | Linux PC | Ubuntu/Debian, then [KIAUH](https://github.com/dw-0/kiauh) |
+| Orange Pi 4 Pro | [Armbian](https://www.armbian.com/orange-pi-4-pro/) Ubuntu Server (6.6.98 kernel) on NVMe, then [KIAUH](https://github.com/dw-0/kiauh); run the [host checks](host-setup.md#5-host-checks-nvme-and-can-modules) first |
 
 Every heater board is built with `make menuconfig && make` for **USB**, so it
 appears as one `/dev/serial/by-id/` path. The Tool-Lite is built for **CAN**: it
