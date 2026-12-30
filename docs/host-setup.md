@@ -4,8 +4,7 @@ Do this once, before step 3 of [Start here](getting-started.md); every board pag
 assumes it is done. Every heater board in this package is USB, so a copy with
 nothing on the carriage needs no CAN setup at all: it only needs Katapult if you
 flash a board through it. Parts 2 to 4 below are for the **Fly Tool-Lite CAN**,
-the one CAN device in the package. Parts 7 and 8 cover a mainboard CAN link and
-the stock Sovol SV08 and SV08 Max.
+the one CAN device in the package. Part 7 covers a mainboard CAN link.
 
 ## 1. Katapult, the small program that takes a new firmware
 
@@ -63,8 +62,7 @@ Three things to know:
   keep both at 1 000 000 so the scripts and the board agree.
 - **A mainboard CAN port needs its own setup.** If your mainboard carries the
   Tool-Lite, the interface name may differ; use whatever `ip link` shows in every
-  command on this page. Section 7 covers the mainboard cases, and section 8 the
-  stock SV08 and SV08 Max.
+  command on this page. Section 7 covers the mainboard cases.
 
 ## 3. The adapter: U2C, UTOC-1 or UTOC-3
 
@@ -291,16 +289,16 @@ CPU, and the
 1 GB (512 MB + 512 MB) and no CPU line. The SV08 host is a BTT CB1 (H616). A
 community guide names the SV08 Max host as a BTT CB1 (H616) too.
 
-**The stock host is sized for the stock printer.** That means one mainboard and
+**Size the host for the YUDX build.** The stock printer runs one mainboard and
 one toolhead (SV08), or the mainboard, toolhead and filament buffer (SV08 Max),
-and one extruder. A full YUDX build asks the same host for more: up to six MCUs
-(mainboard, one Hydra or four Micro 4 boards, and the Tool-Lite on a USB-to-CAN
-adapter), a USB hub, eight hotends (each a heater and thermistor in `[extruderN]`,
-with a dock fan and dock LED), the `toolchanger/` macro files and the heat
-scheduler. There is still one extruder stepper; the toolheads share it. No one
-has measured the stock CB1 host with that load, and this package does not
-document it. **For a full YUDX build, pick a host from the list in
-[Start here](getting-started.md#host-and-firmware):** Raspberry Pi 4/5, BTT
+and one extruder. A full YUDX build has more: up to six MCUs (mainboard, one
+Hydra or four Micro 4 boards, and the Tool-Lite on a USB-to-CAN adapter), a USB
+hub, eight hotends (each a heater and thermistor in `[extruderN]`, with a dock
+fan and dock LED), the `toolchanger/` macro files and the heat scheduler. There
+is still one extruder stepper; the toolheads share it. The host must be sized
+for that load. Do not assume the stock CB1 host (1 GB RAM) is enough, and no one
+has measured it with this package. Use a host sized for the build from the list
+in [Start here](getting-started.md#host-and-firmware): Raspberry Pi 4/5, BTT
 CB1/CB2, CM4/CM5, Orange Pi 4 Pro or a Linux PC. Section 5 shows the Orange Pi 4
 Pro steps as one option.
 
@@ -308,7 +306,7 @@ The MCU lines below come from Sovol's own configuration files.
 
 | | Sovol SV08 | Sovol SV08 Max |
 |---|---|---|
-| Host | stock H616 (BTT CB1), 1 GB RAM, 8 GB eMMC; for the stock printer only | stock BTT CB1 (H616), 1 GB RAM, 8 GB eMMC; for the stock printer only |
+| Host | stock H616 (BTT CB1), 1 GB RAM, 8 GB eMMC; size it for the YUDX build | stock BTT CB1 (H616), 1 GB RAM, 8 GB eMMC; size it for the YUDX build |
 | Stock mainboard | `[mcu]` `serial: /dev/ttyACM1` | `[mcu]` `canbus_uuid: 0d1445047cdd` |
 | Stock toolhead | `[mcu extra_mcu]` `serial: /dev/ttyACM0` | `[mcu extra_mcu]` `canbus_uuid: 61755fe321ac` |
 | CAN link | none in the stock config | `can0`, through the mainboard as a USB-to-CAN bridge |

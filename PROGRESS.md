@@ -264,10 +264,10 @@ CI runs it on every push.
   fit unchecked); SM2263XT/Phison claim unverified. Host-setup sections: 5 Armbian
   card/first-login; 6 checks (`modinfo gs_usb can_raw can_dev`, `lsmod`, `ip -details link
   show can0`, `dmesg`; gs_usb.ko fallback, 6.6.98 headers); 7 mainboard CAN node or bridge
-  (Klipper CANBUS rules); 8 stock SV08/SV08 Max: stock CB1 host (1 GB) is for the stock
-  printer only; full YUDX (6 MCUs, 8 hotends, 1 extruder) needs a listed host (Pi 4/5,
-  CB1/CB2, CM4/CM5, Orange Pi 4 Pro, Linux PC; all options). F103xE, H750; unmeasured.
-  Sources: Sovol3d/SV08 + SV08MAX configs and pages, Moffy97 (Max CB1), Mellow UTOC-3.
+  (Klipper CANBUS rules); 8 SV08/SV08 Max kept out of the intro and host tables; stock
+  host (CB1, 1 GB) must be sized for the YUDX load (6 MCUs, 8 hotends, 1 extruder), not
+  assumed enough; hosts are all options (Orange Pi 4 Pro, Pi 4/5, CB1/CB2, CM4/CM5, PC).
+  Sources: Sovol3d/SV08 + SV08MAX configs and pages, Moffy97, Mellow UTOC-3; unmeasured.
 - User is adapting the body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus; Omron
   assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would need a path.
 
