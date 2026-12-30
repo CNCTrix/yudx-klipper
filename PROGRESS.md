@@ -183,15 +183,13 @@ STM32F446 and RP2040 dictionaries built from that tree.
 - R262 (2026-12-29): added print-time pickup ooze shortfall
   (`variable_print_unretract_short`), BED_MESH_CALIBRATE auto-park option,
   `TEST_TOOL`, and extrusion-cap test; 292 tests pass; CI on `b6a46e1` (run `52467570704`) green.
-- R259 (2026-12-29): all 19 yudx-klipper-config-gen mainboard pin tables in
-  `machines/boards.json` (plus Tool-Lite), aliases for the config-gen IDs, and
-  `awd_reuses_e` for Octopus Pro, Manta M8P v1.0, Kraken, Spider v1.x/v3.0.
-  New `toolchanger/09_guards.cfg` wraps `PROBE`, `PROBE_CALIBRATE` and
-  `PROBE_ACCURACY` so they refuse while a tool is mounted. KIAUH links fixed;
-  BBox-Launchpad, DraftShift/klipper-toolchanger, KIAUH and config-gen credited.
-  Local suite: 285 tests pass; WSL Klippy `yudx.test` passed (1 test case).
-  Command: `python -m unittest discover -s "Virtual Testing/tests" -t "Virtual Testing/tests"`.
-  CI on `f87a525` (run `52433929933`): Virtual config test green.
+- R263 (2026-12-30): docs only — Orange Pi 4 Pro reference host row (README,
+  getting-started) and host-setup section 5 (NVMe and CAN module checks); CI on
+  `9faefe8` (run `52657728178`) green; no config changed.
+- R259 (2026-12-29): 19 config-gen mainboard pin tables (plus Tool-Lite), config-gen
+  aliases, `awd_reuses_e` (Octopus Pro, Manta M8P v1.0, Kraken, Spider v1.x/v3.0);
+  `09_guards.cfg` wraps `PROBE`, `PROBE_CALIBRATE`, `PROBE_ACCURACY` against a mounted
+  tool; 285 tests pass, WSL Klippy `yudx.test` passed, CI `f87a525` green.
 - GitHub Issues is enabled again on `CNCTrix/yudx-klipper` (2026-12-21, user request); all
   six are closed (#4, #6, #7 not planned; #5, #10, #11 earlier). None open.
 - Release tags and GitHub Releases `v0.1.0-test`–`v0.1.14-test` stay untouched.
@@ -275,7 +273,7 @@ CI runs it on every push.
 1. R262 (2026-12-29): BBox-Launchpad ideas added: pickup ooze shortfall
    (`variable_print_unretract_short`), opt-in `BED_MESH_CALIBRATE` auto-park
    (`variable_park_before_mesh`), `TEST_TOOL`, extrusion-cap test; docs, option,
-   config, tests. CI on `b6a46e1` green; next: physical latch check of the 1.0 mm shortfall.
+   config, tests. CI green through `9faefe8`; next: physical latch check of the 1.0 mm shortfall.
 2. The Playwright browser suite in `CNCTrix/yudx-klipper-config-gen` cannot run
    on this machine: Playwright and its browsers are not installed and there is
    no sudo to install the OS dependencies (prior sandbox: `libglib-2.0.so.0`
