@@ -135,8 +135,8 @@ path, goes on the paper table in [What arrives](parts.md#write-it-down-once).
 ## 5. Host checks: NVMe and CAN modules
 
 Run these once on the host that runs the printer. The reference host is the
-Orange Pi 4 Pro (4 GB) with a fixed 5 V 4 A or 5 V 5 A USB-C supply (the port
-does not negotiate USB-C PD), [Armbian](https://www.armbian.com/orange-pi-4-pro/)
+Orange Pi 4 Pro (4 GB) with a fixed 5 V 4 A or 5 V 5 A USB-C supply (reported
+not to negotiate USB-C PD), [Armbian](https://www.armbian.com/orange-pi-4-pro/)
 Ubuntu Server (vendor 6.6.98 kernel) and one Silicon Power P34A60 128 GB NVMe
 SSD in the rear M.2 2280 slot.
 
@@ -154,6 +154,7 @@ Boot a temporary microSD card first and run two checks:
    replace this link.
 
 When both checks pass, install Klipper with [KIAUH](https://github.com/dw-0/kiauh)
-and move the system to the NVMe: `sudo nand-sata-install`, option 4. The SPI
-flash is fitted by default and holds the boot loader. Do not keep the system on
-the microSD card: the vendor SD driver can freeze the host under load.
+and move the system to the NVMe: `sudo nand-sata-install`, option 4. Orange Pi's
+manual says the SPI flash is fitted by default and holds the boot loader. Do not
+keep the system on the microSD card: users report that the vendor SD driver can
+freeze the host under load.
