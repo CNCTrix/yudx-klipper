@@ -10,7 +10,7 @@ Pick the arrangement that matches your carriage:
 
 | Arrangement | File | When to use it |
 |---|---|---|
-| **Hydra on USB, Tool-Lite CAN on the carriage** (shipped) | [toolhead-can.cfg.example](toolhead-can.cfg.example) | You fit the Fly Tool-Lite. The Tool-Lite reaches the host through a USB-to-CAN adapter (BTT U2C or Mellow FLY-UTOC-1), or through the mainboard's own CAN port. |
+| **Hydra on USB, Tool-Lite CAN on the carriage** (shipped) | [toolhead-can.cfg.example](toolhead-can.cfg.example) | You fit the Fly Tool-Lite. The Tool-Lite reaches the host through a USB-to-CAN adapter (BTT U2C, Mellow FLY-UTOC-1 or UTOC-3), or through the mainboard's own CAN port. |
 | **Hydra on USB, nothing on the carriage** | [direct.cfg.example](direct.cfg.example) | The stock YUDX wiring: the shared extruder stepper, both toolhead fans and the Z probe wire straight to the printer mainboard. No adapter, no CAN device. |
 
 Copy the chosen `[mcu]` blocks into
@@ -105,9 +105,7 @@ link. Then:
 ~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
 ```
 
-Replace `__TOOLHEAD_CAN_UUID__` with the reported 12-character ID. A U2C and a
-UTOC-1 do the same job here; the UTOC-1 can also power the Tool-Lite over its
-harness, the U2C cannot. Terminals and wiring:
+Replace `__TOOLHEAD_CAN_UUID__` with the reported 12-character ID. A U2C and a UTOC-1 do the same job here; the UTOC-1 can also power the Tool-Lite over its harness, the U2C cannot. The UTOC-3 adds USB-A ports for STM32 boards without a CAN transceiver; the Tool-Lite does not use them. Explanation of the three adapters: [Host setup, section 3](../docs/host-setup.md#3-the-adapter-u2c-utoc-1-or-utoc-3). Terminals and wiring:
 [wiring/README.md](../wiring/README.md#adapters).
 
 ## Firmware reminders

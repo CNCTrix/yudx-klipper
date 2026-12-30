@@ -4,7 +4,8 @@ Do this once, before step 3 of [Start here](getting-started.md); every board pag
 assumes it is done. Every heater board in this package is USB, so a copy with
 nothing on the carriage needs no CAN setup at all: it only needs Katapult if you
 flash a board through it. Parts 2 to 4 below are for the **Fly Tool-Lite CAN**,
-the one CAN device in the package.
+the one CAN device in the package. Parts 7 and 8 cover a mainboard CAN link and
+the stock Sovol SV08 and SV08 Max.
 
 ## 1. Katapult, the small program that takes a new firmware
 
@@ -62,7 +63,8 @@ Three things to know:
   keep both at 1 000 000 so the scripts and the board agree.
 - **A mainboard CAN port needs its own setup.** If your mainboard carries the
   Tool-Lite, the interface name may differ; use whatever `ip link` shows in every
-  command on this page.
+  command on this page. Section 7 covers the mainboard cases, and section 8 the
+  stock SV08 and SV08 Max.
 
 ## 3. The adapter: U2C, UTOC-1 or UTOC-3
 
@@ -80,10 +82,37 @@ no firmware from Klipper.
   current firmware; the binary is in
   [BTT's U2C repository](https://github.com/bigtreetech/U2C/tree/master/firmware).
   It carries the bus only, so the Tool-Lite takes its 24 V from a fused branch.
-- **Mellow UTOC-3.** A newer Mellow adapter. Use Mellow's own wiring and
-  terminator notes; on the host side it is the same `can0` link as the others.
-- **Never run a board in bridge mode.** In this package the adapter is always
-  separate, so no board does the adapter's job.
+- **Mellow FLY-UTOC-3.** The newer Mellow adapter, with the same `can0` link on
+  the host side as the others. From Mellow's [general
+  notes](https://mellow-3d.github.io/fly-utoc_general.html), [pin
+  diagram](https://mellow-3d.github.io/fly-utoc_pins.html) and [termination
+  page](https://mellow-3d.github.io/fly-utoc_120r.html):
+  - **Ports:** USB-C to the host, a 12–24 V and GND power input, and a CANBUS
+    connector for boards that have an onboard CAN transceiver, like the
+    Tool-Lite.
+  - **Terminator:** the 120 Ω resistor on the main CAN bus is fixed and always
+    on, the same as the UTOC-1. Keep it and keep the Tool-Lite's terminator at
+    the far end.
+  - **USB-A ports (CANBUS\*):** two extra ports for STM32 boards that can do CAN
+    but have no CAN transceiver, wired to the USB data pins (PA11/PA12). The
+    Tool-Lite has its own transceiver, so it does not use them. Each port has a
+    120 Ω jumper and a +5 V jumper. The ports are not a USB hub: the UTOC-3
+    supports up to two such boards. The UTOC-1 has no such ports.
+  - **Cable:** Mellow asks for four wires: two signal wires at 26 AWG or thicker
+    and two power wires at 18 AWG or thicker.
+  - **Firmware:** the UTOC ships with its firmware installed. Restoring it is a
+    recovery step with the DFU jumper and `dfu-util`, shown on Mellow's
+    [firmware page](https://mellow-3d.github.io/fly-utoc_firmware.html). Mellow's
+    [host page](https://mellow-3d.github.io/fly-utoc_klipper.html) says the
+    UTOC-1 and UTOC-3 need only the `can0` file in section 2, with the same
+    bitrate as the boards.
+  - **Power:** the UTOC-3's 12–24 V input feeds the adapter. Check Mellow's pin
+    diagram for your board before you use any other socket to power the
+    Tool-Lite.
+- **Never run a board in bridge mode, except a stock SV08 Max.** In this package
+  the adapter is always separate, so no board does the adapter's job. A stock
+  Sovol SV08 Max is the one exception: its mainboard already runs as a
+  USB-to-CAN bridge (section 8). Leave it in that mode.
 
 With the adapter plugged in and the interface up, check the link is live:
 
@@ -175,15 +204,31 @@ Boot a temporary microSD card first and run two checks:
 1. **NVMe** (skip with eMMC). `lsblk` must list `/dev/nvme0n1` (about 119.2 G).
    If it is missing, force PCIe Gen1 with `max-link-speed = <1>;` in the PCIe
    device tree node.
-2. **CAN adapter and modules.** Plug in the USB-to-CAN adapter (BTT U2C,
-   Mellow FLY-UTOC-1 or UTOC-3) and run `modinfo gs_usb can_raw can_dev`. All
-   three must print details. This applies to a USB-to-CAN adapter and to a
-   mainboard in USB-to-CAN bridge mode: both look like a candleLight adapter to
-   Linux. If `gs_usb` is missing, install the matching 6.6.98 kernel headers
-   through `armbian-config` and compile only that one module. Then run
-   `ip link`: it must list `can0`. No `can0` means the adapter is not recognised:
-   check its firmware and the 120 Ω terminator (section 3). The Tool-Lite uses
-   CAN only, so a serial connection cannot replace this link.
+2. **CAN adapter and kernel modules.** Plug in the USB-to-CAN adapter (BTT U2C,
+   Mellow FLY-UTOC-1 or UTOC-3). Then check that the kernel has the three CAN
+   modules:
+
+   ```bash
+   modinfo gs_usb can_raw can_dev
+   ```
+
+   All three must print details. This applies to a USB-to-CAN adapter and to a
+   mainboard in USB-to-CAN bridge mode (section 7): both look like a candleLight
+   adapter to Linux. If `gs_usb` is missing, install the matching 6.6.98 kernel
+   headers through `armbian-config` and compile only that one module.
+
+   Then check that the adapter made the link:
+
+   ```bash
+   lsmod | grep -E 'gs_usb|can_raw|can_dev'
+   ip -details link show can0
+   dmesg | tail -n 20
+   ```
+
+   `lsmod` must list the three modules and `ip link` must list `can0`. No `can0`
+   means the adapter is not recognised: read `dmesg` for the USB error, and
+   check the adapter firmware and the 120 Ω terminator (section 3). The Tool-Lite
+   uses CAN only, so a serial connection cannot replace this link.
 
 When both checks pass, install Klipper with [KIAUH](https://github.com/dw-0/kiauh)
 and copy the system to the NVMe or eMMC with `sudo armbian-install`, run from the
@@ -203,3 +248,100 @@ If you fit both eMMC and NVMe, the board boots from eMMC and the NVMe drive is
 extra storage (reported, not checked here). Do not keep the system on the
 microSD card: users report that the vendor SD driver can freeze the host under
 load.
+
+## 7. Mainboard CAN: node or USB-to-CAN bridge
+
+A mainboard joins a CAN link in one of two ways. Klipper's
+[CANBUS page](https://www.klipper3d.org/CANBUS.html) gives the rules for both.
+
+- **Mainboard as a CAN node.** The mainboard has a CAN transceiver and its own
+  CAN port. Flash it with **Communication interface: CAN bus**, wire it to the
+  bus, and give it a `[mcu]` block with `canbus_uuid` like any other CAN board.
+  It still needs an adapter (U2C or UTOC) to reach the host, unless the host has
+  its own CAN interface.
+- **Mainboard as the USB-to-CAN bridge.** In `make menuconfig` pick
+  **Communication interface: USB to CAN bus bridge** for the mainboard. The
+  board then does the adapter's job: the host sees `can0`. The bridge board is
+  also a CAN node itself, so it gets a `[mcu]` block with `canbus_uuid`, not
+  `serial:`. It does not appear in `/dev/serial/by-id/`.
+
+Klipper's rules for bridge mode:
+
+- **It needs another node.** Use bridge mode only when a working CAN bus with at
+  least one other node is on it. Do not use it for one USB board alone.
+- **Use 1,000,000 bit/s.** Linux ignores the bitrate in
+  `/etc/network/interfaces.d/can0`; the firmware sets the bus speed. Set both to
+  1,000,000.
+- **Keep `allow-hotplug can0`** (section 2). A bridge reset drops `can0`, and
+  this line brings it back for `FIRMWARE_RESTART`.
+- **The bridge shares the bus.** Its own traffic counts against the CAN
+  bandwidth of all nodes.
+
+A mainboard set as a plain CAN node uses the same `can0` file and the same
+1,000,000 bit/s. Section 8 gives the two stock Sovol cases.
+
+## 8. Stock printers: Sovol SV08 and SV08 Max
+
+Both printers ship with Klipper on a built-in H616 host (1 GB RAM, 8 GB eMMC,
+from Sovol's product pages:
+[SV08](https://www.sovol3d.com/products/sovol-sv08-3d-printer),
+[SV08 Max](https://www.sovol3d.com/products/sovol-sv08-max-3d-printer)). They
+differ in how the boards talk to the host. The MCU lines below come from Sovol's
+own configuration files.
+
+| | Sovol SV08 | Sovol SV08 Max |
+|---|---|---|
+| Stock mainboard | `[mcu]` `serial: /dev/ttyACM1` | `[mcu]` `canbus_uuid: 0d1445047cdd` |
+| Stock toolhead | `[mcu extra_mcu]` `serial: /dev/ttyACM0` | `[mcu extra_mcu]` `canbus_uuid: 61755fe321ac` |
+| CAN link | none in the stock config | `can0`, through the mainboard as a USB-to-CAN bridge |
+| No Tool-Lite (direct wiring) | keep both USB boards; no adapter, no CAN | keep the mainboard `[mcu]`; delete `[mcu extra_mcu]` |
+| With a Tool-Lite | add a USB-to-CAN adapter (section 3) to the host | put the Tool-Lite on the stock CAN bus; replace `[mcu extra_mcu]` with `[mcu toolhead]` |
+
+Sources: stock [SV08
+printer.cfg](https://github.com/Sovol3d/SV08/blob/main/home/sovol/printer_data/config/printer.cfg)
+and [SV08 Max
+printer.cfg](https://github.com/Sovol3d/SV08MAX/blob/main/home/sovol/printer_data/config/printer.cfg).
+
+### Sovol SV08
+
+- **No CAN in the stock printer.** The mainboard and the stock toolhead board
+  are two USB serial boards. The stock config uses `restart_method: command`.
+- **With a Tool-Lite:** the printer has no CAN port, so add a USB-to-CAN adapter
+  to a free USB port on the host. The adapter serves the Tool-Lite only, as in
+  section 3.
+- **Direct wiring:** no adapter is needed. Both stock USB boards stay, and the
+  seven changer signals go to mainboard pins.
+- **The stock toolhead board** is replaced by the YUDX carriage wiring. The
+  stock `[mcu extra_mcu]` block is not kept; with a Tool-Lite, `[mcu toolhead]`
+  takes its place.
+
+### Sovol SV08 Max
+
+- **CAN is already there.** Sovol's product page lists CAN bus as the
+  communication link, with USB, Wi-Fi, HDMI and Ethernet ports. The host is a
+  BTT CB1 module (H616) on the mainboard.
+- **The mainboard is the bridge.** Its STM32H750 main MCU is both the main
+  Klipper node and the USB-to-CAN bridge. A community recovery guide describes
+  it that way ([Moffy97, SV08 Max toolhead
+  recovery](https://github.com/Moffy97/sovol-sv08max-toolhead-recovery)), and
+  Sovol's own [flash
+  script](https://github.com/Sovol3d/SV08MAX/blob/main/home/sovol/printer_data/build/mcu_update_fw.sh)
+  asks the main MCU over `can0` and then flashes it over USB as
+  `usb-katapult_stm32h750xx`.
+- **Three boards on the bus in stock form.** The mainboard, the stock toolhead
+  (STM32F103C8) and the filament-buffer board are CAN nodes. The stock config
+  names the first two.
+- **With a Tool-Lite:** keep the mainboard `[mcu]` block and its UUID, remove
+  the stock toolhead board and its `[mcu extra_mcu]` block, and add the Tool-Lite
+  to the same CAN bus with `[mcu toolhead]` and its UUID. The adapter is the
+  mainboard itself; do not add a U2C or UTOC.
+- **Terminators:** a CAN bus needs one 120 Ω terminator at each end. When you
+  swap the toolhead board for a Tool-Lite, keep exactly two 120 Ω terminators on
+  the bus; with the power off, the meter must read about 60 Ω across CAN_H and
+  CAN_L.
+- **Node count:** `can0` carries the mainboard bridge node as well as the
+  Tool-Lite, so this bus never has only the Tool-Lite on it. Do not expect the
+  one-node count of section 4.
+- **Direct wiring:** keep the mainboard on CAN and delete `[mcu extra_mcu]`.
+  No Tool-Lite and no adapter are needed.
+

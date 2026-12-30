@@ -256,18 +256,18 @@ CI runs it on every push.
 
 ## Open hardware directions (2026-12-29)
 
-- Host plan (spec from another AI, user-relayed 2026-12-30; unchecked): Orange Pi 4 Pro
-  4 GB, fixed 5V 4-5A USB-C (no PD), Armbian 6.6.98 Ubuntu Server + KIAUH, Silicon
-  Power P34A60 128 GB NVMe (Armbian guide: `armbian-install`, `mtd`/`spi`/`emmc`), separate
-  USB-to-CAN (U2C / UTOC-1 / UTOC-3). AI-sourced details (SPI default, SD DMA freeze,
-  no PD, SM2263XT controller, eMMC boot order) are not verified here. 32 GB eMMC option
-  in docs (AliExpress item 3256812613981354, lists 4Pro; blank, microSD boot still
-  needed; fit unchecked); user says SM2263XT avoids Phison Gen3 lockups, manual names
-  Kingston, unverified.
-- Day-one microSD checks: `lsblk` sees /dev/nvme0n1 (fallback PCIe `max-link-speed = <1>;`);
-  `modinfo gs_usb can_raw can_dev`, then `ip link` shows can0; fallback: build only gs_usb.ko
-  against 6.6.98 headers, no third-party kernel script. Tool-Lite is CAN only; bridge mode
-  needs gs_usb too. Host row, host-setup sections 5 (Armbian card/first-login steps) and 6.
+- Host plan (spec from another AI, user-relayed 2026-12-30; unchecked): Orange Pi 4 Pro 4 GB,
+  fixed 5V 4-5A USB-C (no PD), Armbian 6.6.98 Ubuntu Server + KIAUH, Silicon Power P34A60
+  128 GB NVMe (Armbian guide: `armbian-install`, `mtd`/`spi`/`emmc`), separate USB-to-CAN
+  (U2C / UTOC-1 / UTOC-3). AI-sourced: SPI default, SD DMA freeze, no PD, eMMC boot order
+  not verified. 32 GB eMMC option in docs (AliExpress 3256812613981354; blank, microSD boot
+  needed once; fit unchecked); SM2263XT/Phison claim unverified. Host-setup sections: 5
+  Armbian card/first-login; 6 checks (`modinfo gs_usb can_raw can_dev`, `lsmod`, `ip -details
+  link show can0`, `dmesg`; fallback build gs_usb.ko only, 6.6.98 headers); 7 mainboard CAN
+  node or USB-CAN bridge (Klipper CANBUS rules); 8 stock SV08 (2 USB MCUs, no CAN; adapter
+  for Tool-Lite) and SV08 Max (STM32H750 mainboard USB-CAN bridge; mainboard + toolhead on
+  can0; Tool-Lite joins it; CB1 host). Sources: Sovol3d/SV08 + SV08MAX configs, Sovol pages,
+  Moffy97 recovery notes. UTOC-3: Mellow docs (fixed 120R, 2 USB-A CANBUS* ports, DFU).
 - User is adapting the body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus; Omron
   assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would need a path.
 

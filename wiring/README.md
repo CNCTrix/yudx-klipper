@@ -71,7 +71,7 @@ mainboard pins.
 ```
 host ──USB──> printer mainboard
 host ──USB──> heater board          (one path per board)
-host ──USB──> U2C or UTOC-1 ──CAN──> Tool-Lite
+host ──USB──> U2C, UTOC-1 or UTOC-3 ──CAN──> Tool-Lite
 ```
 
 The adapter exists for the Tool-Lite and nothing else. If your mainboard has its
@@ -159,7 +159,7 @@ name (`PROBE_PIN=PA3`) and the copy writes it without an MCU prefix. Do not keep
 ## Adapters
 
 An adapter is needed only when a Tool-Lite is fitted, and one adapter serves that
-one board. [Host setup](../docs/host-setup.md) installs and configures either.
+one board. [Host setup](../docs/host-setup.md) installs and configures any of the three.
 A mainboard with its own CAN port needs no adapter at all.
 
 ### BTT U2C — USB-to-CAN, no power distribution
@@ -185,7 +185,33 @@ recommendation does not apply. The UTOC-1's **XH2.54-4P** sockets output 5 V on
 one pin and cannot power the Tool-Lite, which needs 12–24 V: use the **KF128
 screw terminals** for it.
 
-Terminals for the U2C, the UTOC-1 and the carriage board are also in
+### Mellow FLY-UTOC-3
+
+Same USB-to-CAN job as the UTOC-1, with two extra USB-A ports. Unlike the
+UTOC-1, it can also connect up to two STM32 boards that have no CAN transceiver.
+
+- **Ports:** USB-C to the host, a 12–24 V and GND power input, and a CANBUS
+  connector for boards with an onboard CAN transceiver, like the Tool-Lite.
+- **Terminator:** the 120 Ω resistor on the main CAN bus is fixed and always on.
+  Keep it and keep the Tool-Lite's terminator at the far end.
+- **USB-A ports (CANBUS\*):** for STM32 boards without a CAN transceiver, on
+  their USB data pins (PA11/PA12). The Tool-Lite does not use them. They are not
+  a USB hub. Each port has a 120 Ω jumper and a +5 V jumper.
+- **Cable:** Mellow asks for four wires: two signal wires at 26 AWG or thicker
+  and two power wires at 18 AWG or thicker.
+- **Firmware:** ships installed. Restoring it uses the DFU jumper and
+  `dfu-util`. The host side needs only the `can0` file.
+- **Power:** the 12–24 V input feeds the adapter. Check Mellow's pin diagram for
+  your board before you power the Tool-Lite from any other socket.
+
+Mellow's pages: [general
+notes](https://mellow-3d.github.io/fly-utoc_general.html), [pin
+diagram](https://mellow-3d.github.io/fly-utoc_pins.html),
+[termination](https://mellow-3d.github.io/fly-utoc_120r.html), [host
+configuration](https://mellow-3d.github.io/fly-utoc_klipper.html),
+[firmware](https://mellow-3d.github.io/fly-utoc_firmware.html).
+
+Terminals for the U2C, the UTOC-1, the UTOC-3 and the carriage board are also in
 [Host setup](../docs/host-setup.md#3-the-adapter-u2c-utoc-1-or-utoc-3).
 
 ## Power distribution: bus bars, fusing, and wiring sizing

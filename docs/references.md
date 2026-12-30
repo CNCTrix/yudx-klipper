@@ -186,6 +186,8 @@ the next section.
 - **Sovol3d** — SV08, GPL-3.0. Official flying-gantry CoreXY config; a snapshot
   is in `Virtual Testing/examples/sv08/`. SV08 Max is also listed; its official
   repository has no licence file, so it is link only and no files are copied.
+  Stock `printer.cfg` files and `mcu_update_fw.sh` were read for the stock-printer
+  section of [Host setup](host-setup.md#8-stock-printers-sovol-sv08-and-sv08-max).
   https://github.com/Sovol3d/SV08
   https://github.com/Sovol3d/SV08MAX
 - **SnakeOilXY** — SnakeOil XY, GPL-3.0. Official sample Klipper config.

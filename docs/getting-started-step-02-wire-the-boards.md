@@ -13,8 +13,8 @@ the CAN link.
   Hydra and four Micro 4 boards; only which board pin they use changes.
 - Four Micro 4 boards use one USB 2.0 hub, one cable per board. Every heater board is a
   USB device; the Fly Tool-Lite is the only CAN device.
-- Fly Tool-Lite CAN uses one CAN link through a USB-to-CAN adapter (U2C or UTOC-1) or
-  the mainboard's own CAN port. Keep 120 Ω at both ends of that one link.
+- Fly Tool-Lite CAN uses one CAN link through a USB-to-CAN adapter (U2C, UTOC-1 or
+  UTOC-3) or the mainboard's own CAN port. Keep 120 Ω at both ends of that one link.
 - One ground reference only — do not bond the supplies at more than one point.
 - Measure CAN_H to CAN_L with everything off: **~60 Ω** means two terminators (correct);
   ~120 Ω means one is missing.

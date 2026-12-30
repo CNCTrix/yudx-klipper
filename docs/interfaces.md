@@ -7,7 +7,7 @@
 | Setup | What it means |
 |-------|---------------|
 | **A. Direct wiring** | Toolhead stepper, fans, probe wired straight to mainboard pins. `[mcu toolhead]` is deleted. |
-| **B. Fly Tool-Lite CAN** | Tool-Lite talks over CAN via USB-to-CAN adapter (U2C or UTOC-1) or mainboard CAN port. `[mcu toolhead]` added with its CAN UUID. |
+| **B. Fly Tool-Lite CAN** | Tool-Lite talks over CAN via USB-to-CAN adapter (U2C, UTOC-1 or UTOC-3) or mainboard CAN port. `[mcu toolhead]` added with its CAN UUID. |
 
 `configure.py --build a|b` or `--toolhead-board none|tool-lite` writes the correct `[mcu]` blocks automatically. Do not leave both a USB and CAN block for the same board.
 
