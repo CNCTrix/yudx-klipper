@@ -290,18 +290,23 @@ CPU, and the
 1 GB (512 MB + 512 MB) and no CPU line. The SV08 host is a BTT CB1 (H616). A
 community guide names the SV08 Max host as a BTT CB1 (H616) too.
 
-**Keep the stock host.** Neither printer needs an Orange Pi 4 Pro or a Raspberry
-Pi 4 or 5. Both stock hosts already run Klipper and Moonraker, and BTT CB1 and
-CB2 are in the supported host list in [Start here](getting-started.md#host-and-firmware).
-This package adds only Klipper config sections and G-code macros for standard
-Klipper parts (`save_variables`, `delayed_gcode`, `neopixel`, fans, probe,
-extruders). It adds no Klipper host module and no extra axis.
+**The stock host is sized for the stock printer.** That means one mainboard and
+one toolhead (SV08), or the mainboard, toolhead and filament buffer (SV08 Max),
+and one extruder. A full YUDX build asks the same host for more: up to six MCUs
+(mainboard, one Hydra or four Micro 4 boards, and the Tool-Lite on a USB-to-CAN
+adapter), a USB hub, eight `[extruderN]` sections, eight dock fans and dock
+LEDs, the `toolchanger/` macro files and the heat scheduler. No one has measured
+the stock host with that load, and this package does not document it. **Plan a
+stronger host for a YUDX build:** the Orange Pi 4 Pro in section 5 is the
+reference, and the host list in
+[Start here](getting-started.md#host-and-firmware) also has Raspberry Pi 4/5 and
+CM4/CM5.
 
 The MCU lines below come from Sovol's own configuration files.
 
 | | Sovol SV08 | Sovol SV08 Max |
 |---|---|---|
-| Host | built-in H616 (BTT CB1), 1 GB RAM, 8 GB eMMC; keep it | built-in BTT CB1 (H616), 1 GB RAM, 8 GB eMMC; keep it |
+| Host | stock H616 (BTT CB1), 1 GB RAM, 8 GB eMMC; for the stock printer only | stock BTT CB1 (H616), 1 GB RAM, 8 GB eMMC; for the stock printer only |
 | Stock mainboard | `[mcu]` `serial: /dev/ttyACM1` | `[mcu]` `canbus_uuid: 0d1445047cdd` |
 | Stock toolhead | `[mcu extra_mcu]` `serial: /dev/ttyACM0` | `[mcu extra_mcu]` `canbus_uuid: 61755fe321ac` |
 | CAN link | none in the stock config | `can0`, through the mainboard as a USB-to-CAN bridge |
