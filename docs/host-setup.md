@@ -143,9 +143,10 @@ Ubuntu Server (vendor 6.6.98 kernel). Pick one storage option:
   Fast, with space for timelapse videos. Check that it is detected before you
   move the system (check 1 below).
 - **eMMC:** a 32 GB eMMC module ([AliExpress listing](https://www.aliexpress.com/item/3256812613981354.html)).
-  Check that the listing names the Orange Pi 4 Pro. It skips the M.2 slot, so
-  check 1 does not apply. 32 GB is enough for Klipper; pick NVMe if you store
-  videos on the host.
+  The listing fits several Orange Pi models; pick the Orange Pi 4 Pro option. The
+  module sits on the eMMC header and skips the M.2 slot, so check 1 does not
+  apply. A new module is blank, so the microSD boot is still needed once. 32 GB
+  is enough for Klipper; pick NVMe if you store videos on the host.
 
 Boot a temporary microSD card first and run two checks:
 
@@ -161,7 +162,9 @@ Boot a temporary microSD card first and run two checks:
    replace this link.
 
 When both checks pass, install Klipper with [KIAUH](https://github.com/dw-0/kiauh)
-and move the system to the NVMe or eMMC: `sudo nand-sata-install`, option 4. Orange Pi's
-manual says the SPI flash is fitted by default and holds the boot loader. Do not
-keep the system on the microSD card: users report that the vendor SD driver can
-freeze the host under load.
+and copy the system to the NVMe or eMMC: `sudo nand-sata-install`, option 4. With
+eMMC, power off, remove the microSD card and boot again. Orange Pi's manual says
+the SPI flash is fitted by default and holds the boot loader. If you fit both
+eMMC and NVMe, the board boots from eMMC and the NVMe drive is extra storage
+(reported, not checked here). Do not keep the system on the microSD card: users
+report that the vendor SD driver can freeze the host under load.
