@@ -134,14 +134,32 @@ The UUID of a board never changes when Klipper replaces Katapult: it comes from 
 chip. A **new** board has a new UUID, which is why every UUID, and every USB
 path, goes on the paper table in [What arrives](parts.md#write-it-down-once).
 
-## 5. Host checks: storage and CAN modules
+## 5. Write the microSD card and first login
 
-Run these once on the host that runs the printer. The reference host is the
-Orange Pi 4 Pro (4 GB) with a fixed 5 V 4 A or 5 V 5 A USB-C supply (reported
-not to negotiate USB-C PD) and [Armbian](https://www.armbian.com/orange-pi-4-pro/)
-Ubuntu Server (vendor 6.6.98 kernel). Armbian's [Getting Started
-guide](https://docs.armbian.com/User-Guide_Getting-Started/) covers writing the
-image, first login and `armbian-config`. Pick one storage option:
+These steps follow Armbian's [Getting Started guide](https://docs.armbian.com/getting-started/).
+The reference host is the Orange Pi 4 Pro (4 GB) with a fixed 5 V 4 A or 5 V 5 A
+USB-C supply (reported not to negotiate USB-C PD) and the Ubuntu Server image
+from the [Orange Pi 4 Pro page](https://www.armbian.com/orange-pi-4-pro/) (vendor
+6.6.98 kernel). Use the card once; after the move in section 6 it stays out.
+
+1. **Get the image.** Download the Ubuntu Server image offered on that page.
+2. **Write the card.** Use [Armbian Imager](https://docs.armbian.com/getting-started/writing-the-image/),
+   Armbian's flashing tool: install and open it, pick your board or the image
+   file, pick the microSD card, then flash and wait for the check to finish. The
+   guide does not recommend balenaEtcher. It expects a Class 10, A1 card or better.
+3. **First boot.** Put the card in the board, connect the Ethernet cable and the
+   power supply. On a slow card, the first boot can take up to two minutes.
+4. **First login.** Log in as `root` with the password `1234`, on the screen, a
+   serial console or SSH. The first-run setup asks for the network (skip it when
+   the cable is in), a new user name, one password for that user and for root,
+   and optional settings. Then log in as your new user.
+5. **Basic settings.** `armbian-config` is the tool for language, keyboard, time
+   zone, network and system settings.
+
+## 6. Host checks: storage and CAN modules
+
+Do section 5 first: the checks below run on the microSD card. Pick one storage
+option:
 
 - **NVMe:** one Silicon Power P34A60 128 GB SSD in the rear M.2 2280 slot.
   Fast, with space for timelapse videos. Check that it is detected before you
@@ -168,9 +186,20 @@ Boot a temporary microSD card first and run two checks:
    CAN only, so a serial connection cannot replace this link.
 
 When both checks pass, install Klipper with [KIAUH](https://github.com/dw-0/kiauh)
-and copy the system to the NVMe or eMMC: `sudo nand-sata-install`, option 4. With
-eMMC, power off, remove the microSD card and boot again. Orange Pi's manual says
-the SPI flash is fitted by default and holds the boot loader. If you fit both
-eMMC and NVMe, the board boots from eMMC and the NVMe drive is extra storage
-(reported, not checked here). Do not keep the system on the microSD card: users
-report that the vendor SD driver can freeze the host under load.
+and copy the system to the NVMe or eMMC with `sudo armbian-install`, run from the
+microSD card. Some older guides name `nand-sata-install`; the current Armbian
+guide uses `armbian-install`. The installer shows only the modes the board
+supports. Pick the target disk, then the boot mode:
+
+- **NVMe:** the Armbian guide recommends `mtd` or `spi` for a board with SPI
+  flash and an NVMe disk. `mtd` writes the boot loader to the SPI flash; `spi`
+  keeps the boot loader already in the SPI flash. From the command line:
+  `sudo armbian-install clone --target /dev/nvme0n1 --yes`.
+- **eMMC:** the `emmc` mode puts the boot loader and the system on the eMMC.
+
+Reboot, then remove the microSD card before the next start.
+
+If you fit both eMMC and NVMe, the board boots from eMMC and the NVMe drive is
+extra storage (reported, not checked here). Do not keep the system on the
+microSD card: users report that the vendor SD driver can freeze the host under
+load.
