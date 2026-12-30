@@ -261,15 +261,15 @@ CI runs it on every push.
   Power P34A60 128 GB NVMe (`nand-sata-install` option 4, SPI flash), separate
   USB-to-CAN (U2C / UTOC-1 / UTOC-3). AI-sourced details (SPI default, SD DMA freeze,
   no PD, SM2263XT controller) are not verified here. User also found a 32 GB eMMC module
-  at about the same price as the 128 GB NVMe; kept NVMe (4x space, faster; boot fit unchecked).
+  at about the same price as the 128 GB NVMe; kept NVMe (4x space, faster; fit unchecked);
+  user says the SM2263XT avoids Phison Gen3 lockups; the manual names Kingston, unverified.
 - Day-one microSD checks: `lsblk` sees /dev/nvme0n1 (fallback PCIe `max-link-speed = <1>;`);
   `modinfo gs_usb can_raw can_dev`; fallback: build only gs_usb.ko against 6.6.98 headers,
   no third-party kernel script. Tool-Lite is CAN only, so no USB-serial fallback;
   mainboard bridge mode needs gs_usb too. Host row and host-setup section 5 added; not
   checked on hardware.
-- User is adapting the YUDX body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus.
-  Omron assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would
-  need a Cartographer path. No config change yet.
+- User is adapting the body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus; Omron
+  assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would need a path.
 
 ## Exact next step
 
