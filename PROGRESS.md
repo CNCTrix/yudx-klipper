@@ -260,7 +260,8 @@ CI runs it on every push.
   4 GB, fixed 5V 4-5A USB-C (no PD), Armbian 6.6.98 Ubuntu Server + KIAUH, Silicon
   Power P34A60 128 GB NVMe (`nand-sata-install` option 4, SPI flash), separate
   USB-to-CAN (U2C / UTOC-1 / UTOC-3). AI-sourced details (SPI default, SD DMA freeze,
-  no PD, SM2263XT controller) are not verified here.
+  no PD, SM2263XT controller) are not verified here. User also found a 32 GB eMMC module
+  at about the same price as the 128 GB NVMe; kept NVMe (4x space, faster; boot fit unchecked).
 - Day-one microSD checks: `lsblk` sees /dev/nvme0n1 (fallback PCIe `max-link-speed = <1>;`);
   `modinfo gs_usb can_raw can_dev`; fallback: build only gs_usb.ko against 6.6.98 headers,
   no third-party kernel script. Tool-Lite is CAN only, so no USB-serial fallback;
