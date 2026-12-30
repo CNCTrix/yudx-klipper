@@ -77,18 +77,18 @@ Expected: completes without `Temperature is not sane`. Prints `pid_Kp`, `pid_Ki`
 ```bash
 _TCH_POWER_STATUS
 ```
-Expected: on the Hydra, `YUDX heater estimate: … W of 100 W budget (~120 W fuse limit)`; on four Micro 4 boards, `… W of 400 W budget (four boards, 7.5 A or 10 A fuse per board)`. The estimate is PWM × 48 W per heater. Two heaters at steady state read well under the budget.
+Expected: on the Hydra, `YUDX heater estimate: … W of 100 W budget (~120 W fuse limit)`; on four Micro 4 boards, `… W of 200 W budget (two boards at a time, 7.5 A or 10 A fuse per board)`. The estimate is PWM × 48 W per heater. Two heaters at steady state read well under the budget.
 
 **2.4 Fuse measurement.** With all eight heaters at target:
 ```bash
 SCHEDULE_HEAT TOOLS="0,1,2,3,4,5,6,7" TARGETS="220,220,220,220,220,220,220,220"
 ```
-Expected: on the Hydra, never more than two ramping at once (2 × 48 W ≈ 4 A total at 24 V); on four Micro 4 boards, all four pairs (up to eight heaters) can ramp together under `max_ramping: 8` and the 400 W budget, about 4 A per board. Record peak amps. Then:
+Expected: on the Hydra, never more than two ramping at once (2 × 48 W ≈ 4 A total at 24 V); on four Micro 4 boards, two boards (four heaters) ramp together under `max_ramping: 4` and the 200 W budget, about 8 A total at 24 V, and the rest wait their turn. Record peak amps. Then:
 ```bash
 STOP_STANDBY
 ```
 
-Hydra: the branch stays under 5 A; check `variable_max_ramping` is 2 and `variable_heater_watts` is 48. Four Micro 4 boards: measure each board's branch and stay under its 7.5 A or 10 A fuse (two heaters on one board are about 4 A at 24 V); check `variable_max_ramping` is 8, `variable_max_watts` is 400 and `variable_heater_watts` is 48. If a branch exceeds its fuse rating, or one heater alone draws over the board or cartridge rating, stop and find the fault.
+Hydra: the branch stays under 5 A; check `variable_max_ramping` is 2 and `variable_heater_watts` is 48, and keep the added 24 V supply under 240 W / 10 A. Four Micro 4 boards: measure each board's branch and stay under its 7.5 A or 10 A fuse (two heaters on one board are about 4 A at 24 V); check `variable_max_ramping` is 4, `variable_max_watts` is 200 and `variable_heater_watts` is 48, and keep the added 24 V supply under 360 W / 15 A. If a branch exceeds its fuse rating, or one heater alone draws over the board or cartridge rating, stop and find the fault.
 
 ---
 

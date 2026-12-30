@@ -21,7 +21,7 @@ while the tool is still in its dock, so the stopper catches any ooze. Unloads
 and tool changes outside a print close fully. Set it to `0` to close fully
 every time; keep it below `variable_extruder_close_dist`.
 
-The shipped Hydra copy allows at most two heaters ramping at once (`variable_max_ramping: 2`, `variable_max_watts: 100`). If a third tool needs heat, it waits until an earlier one reaches temperature. The generated Micro 4 copy sets `variable_max_ramping: 8`, `variable_max_watts: 400` and `variable_hard_watts: 420`: all four pairs can heat together within the 400 W heater budget, with each board on its own fuse.
+The shipped Hydra copy allows at most two heaters ramping at once (`variable_max_ramping: 2`, `variable_max_watts: 100`). If a third tool needs heat, it waits until an earlier one reaches temperature. The generated Micro 4 copy sets `variable_max_ramping: 4`, `variable_max_watts: 200` and `variable_hard_watts: 220`: two boards (four heaters) ramp together within the 200 W heater budget until all are running, with each board on its own fuse.
 
 ## OrcaSlicer automatic TOOLS_ORDER
 

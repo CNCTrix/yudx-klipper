@@ -93,8 +93,9 @@ mounted tool's offset, so check them again after updating the package.
 
 With two tools at temperature, compare the estimate against what you expect.
 The shipped Hydra copy defaults to `max_ramping: 2`, `max_watts: 100` and
-`hard_watts: 115`. The generated Micro 4 copy sets `max_ramping: 8`,
-`max_watts: 400` and `hard_watts: 420`, because each board has its own fuse.
+`hard_watts: 115`. The generated Micro 4 copy sets `max_ramping: 4`,
+`max_watts: 200` and `hard_watts: 220`, because each board has its own fuse and
+two boards at a time are allowed.
 `variable_max_watts` is the soft budget for concurrent ramps and
 `variable_hard_watts` the ceiling one ramp may start under. `variable_ramp_band`
 is the temperature margin below target that still counts as ramping.

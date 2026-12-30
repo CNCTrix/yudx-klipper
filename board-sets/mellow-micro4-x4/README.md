@@ -6,9 +6,10 @@ with four Mellow Fly Micro 4 V1.0 boards at the rear of the frame, two hotends
 each. The wiring is the same either way: each hotend has one heater, one
 thermistor and one dock fan, and the eight connections go to the board pins.
 
-Why choose it: all four pairs can heat together (one 7.5 A or 10 A heater fuse
-per board, about 96 W per pair), a failed board costs only one pair, and four
-small boards may fit your frame better. Each board needs its own USB path
+Why choose it: two boards (four heaters) heat together, then the next two until
+all are running (one 7.5 A or 10 A heater fuse per board, about 96 W per pair),
+a failed board costs only one pair, and four small boards may fit your frame
+better. Each board needs its own USB path
 through one USB 2.0 hub, uses 24 V dock fans, has two chained dock LEDs and
 needs a small bracket.
 
@@ -39,7 +40,7 @@ Sources: Mellow's [FLY-Micro4 docs](https://mellow.klipper.cn/en/docs/category/f
 | Heater, thermistor, dock fan wiring | the same eight connections | the same eight connections, 2 per board |
 | Heaters | 8 outputs on one board | 2 per board (`HE0` = `GPIO20`, `BED_HE` = `GPIO21`) |
 | Heater fuse | one 5 A fuse for all eight (~120 W) | one 7.5 A or 10 A fuse per board (~96 W) |
-| Concurrent heating | at most 2 heaters at once | all four pairs can heat together |
+| Concurrent heating | at most 2 heaters at once | two boards (four heaters) at a time |
 | Thermistors | 8 on the Hydra | 2 per board (`TH0` = `GPIO28`, `TH1` = `GPIO29`) |
 | Dock fans | Hydra 5 V outputs | Micro 4 `FAN0`/`FAN1`, **24 V** fans |
 | Firmware | one Hydra image | one USB image for all four boards |
@@ -59,25 +60,27 @@ Sources: Mellow's [FLY-Micro4 docs](https://mellow.klipper.cn/en/docs/category/f
 | Tool-Lite CAN, 19.2–36 W | 19.2–36.0 W | 0.80–1.50 A |
 | **Per Micro 4 board, both heaters on** | **~96–100 W** | **~4.0–4.2 A** |
 | **Per Micro 4 board, with fans and LEDs** | **~110–120 W** | **~4.6–5.0 A** |
-| **Peak, all eight heaters at once** | **427.8–444.6 W** | **17.8–18.5 A** |
+| **Nameplate, all eight heaters at once (reference only)** | **427.8–444.6 W** | **17.8–18.5 A** |
+| **Bounded concurrent, two boards (four heaters) ramping** | **~192 W heaters; ~244 W with fans and logic; ~280 W with Tool-Lite** | **~8 A heaters; ~10.2–11.7 A total** |
 
 A 5 A fuse would be too close to the 4.0 A that two 48 W heaters draw once fans
 and LEDs are added. Size each board's branch fuse at **7.5 A or 10 A**. Mellow
 rates each heater output at 10 A at 24 V and each fan output at 1 A at 24 V, so a
 10 A fuse is the top of the board's own heater rating. The
-generated Micro 4 copy sets `_TCH_HEAT_STATE` to `max_ramping: 8`,
-`max_watts: 400` and `hard_watts: 420`, so all four pairs (up to eight heaters,
-384 W) can heat together within the 400 W heater budget. The peak with fans and
-LEDs is 427.8–444.6 W across all four branches, so size the PSU for that peak
-when all eight heaters can run at once.
+generated Micro 4 copy sets `_TCH_HEAT_STATE` to `max_ramping: 4`,
+`max_watts: 200` and `hard_watts: 220`, so two boards (four heaters, 192 W) ramp
+together within the 200 W heater budget until all are running; the next boards
+wait their turn.
 
 For choosing a PSU — whether adding YUDX to an existing printer or sizing a new
 build — see [PSU sizing: retrofit vs new build](../../wiring/README.md#psu-sizing-retrofit-vs-new-build).
-It covers nameplate vs scheduler-limited concurrent draw, retrofit spare-capacity
-checks, and recommended PSU wattage for new builds.
+It covers the fuse- and scheduler-bounded draw, retrofit spare-capacity checks,
+and the added PSU for new builds.
 
-A 500 W PSU is comfortable for YUDX alone, but 445 W is 89 % of it: for a new
-build with bed heater, motors and electronics, use **800 W–1000 W (25 A)**.
+Size the added 24 V PSU from the fuse and scheduler ceiling, not the 445 W
+nameplate: **360 W / 15 A** for these four boards (two boards at a time). One
+shared 24 V PSU that also feeds motors and electronics needs about **400–480 W**
+with an AC bed; add 200–300 W for a DC bed.
 
 ### Why four boards matter for tool changes
 
@@ -86,10 +89,11 @@ heaters at a time. If you change tools faster than two hotends can heat in
 succession, later swaps wait for an earlier heater to drop back to idle before
 ramping to print temperature — you'll see brief pauses between tool changes.
 
-With four Micro 4 boards, every pair has its own fuse and all eight heaters can
-run at full power at the same time. There is no shared power ceiling forcing the
-scheduler to queue heaters, so each nozzle is at print temperature the moment it
-is picked up. Rapid tool changes flow without power-related waiting.
+With four Micro 4 boards, every pair has its own fuse, and the generated copy
+ramps two boards (four heaters) at a time until all eight are running. Tools
+heat twice as fast as the Hydra's two-heater limit, and a failed board costs only
+one pair. If more than two boards need heat at once, the scheduler queues them
+until a heater finishes, then releases the next.
 
 With your own outputs, this is your responsibility: size the supply and fuses so
 all eight heaters plus the shared extruder can run together, or you will see the
@@ -104,7 +108,7 @@ That page covers:
 
 - **+24 V / −24 V bus bars:** sizing, slots, feed wire gauge (12–10 AWG)
 - **Per-board fuses:** 7.5 A or 10 A per Micro 4 branch (16 AWG)
-- **Main PSU fuse:** 25 A before the bus bar (12–10 AWG)
+- **Main PSU fuse:** 15 A before the bus bar (14 AWG); 10 A for a Hydra
 - **Fly Tool-Lite CAN branch:** 3 A fuse (18–20 AWG)
 - **USB-to-CAN adapter branch:** 1 A fuse (22 AWG)
 - **USB hub branch:** 5 A fuse (18 AWG)

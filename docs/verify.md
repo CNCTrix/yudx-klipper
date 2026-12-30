@@ -50,9 +50,11 @@ hotend loaded. Never home Z, run QGL / Z tilt or run bed mesh with a tool mounte
 
 Each Micro-4 board runs two 48W heaters (96W total per board, about 4A) on its
 own 7.5A or 10A fuse — do not exceed it. The generated Micro 4 copy sets
-`variable_max_ramping: 8`, `variable_max_watts: 400` and `variable_hard_watts: 420`,
-so all four pairs can heat together within the 400W heater budget. The shipped
-Hydra copy keeps `variable_max_ramping: 2` on its shared 5A / 120W fuse.
+`variable_max_ramping: 4`, `variable_max_watts: 200` and `variable_hard_watts: 220`,
+so two boards (four heaters) ramp together within the 200W heater budget until
+all are running. The shipped Hydra copy keeps `variable_max_ramping: 2` on its
+shared 5A / 120W fuse. Size the added 24 V PSU at 240 W / 10 A (Hydra) or
+360 W / 15 A (Micro 4), not the 445 W nameplate.
 
 Run `_TCH_POWER_STATUS` with all heaters on target and check the estimate against
 the budget; measure the real draw with a clamp meter as in

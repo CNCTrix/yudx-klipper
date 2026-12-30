@@ -74,7 +74,7 @@ Check these first:
 | Problem | Likely cause | Fix |
 |---------|-------------|-----|
 | Tool won't pick up or docks off-center | Dock row not measured or positions wrong | Run `SET_DOCK_ROW X=.. Y=.. Z=.. [PITCH=..]` (Step 7). Frame-mounted docks need a Z height; gantry-mounted docks do not. |
-| Tool change is slow or heater waits | Heater scheduler limits heat-ups (Hydra: two at a time; Micro 4: all pairs simultaneous) | Expected behavior based on your heater budget. Do not change heater budget settings unless you understand the power limits. |
+| Tool change is slow or heater waits | Heater scheduler limits heat-ups (Hydra: two heaters at a time; Micro 4: two boards at a time) | Expected behavior based on your heater budget. Do not change heater budget settings unless you understand the power limits. |
 | `CHANGE_TOOL` refuses | Current tool not docked properly or dock row not calibrated | Run `SET_DOCK_ROW` first, then `PARK_TOOL` current tool, then `CHANGE_TOOL TOOL=n` |
 | Tool pickup misses dock | Dock coordinates inaccurate | Re-measure dock row with `SET_DOCK_ROW`. Check individual dock offsets with `SET_DOCK TOOL=n`. |
 
@@ -87,7 +87,7 @@ Check these first:
 
 | Problem | Likely cause | Fix |
 |---------|-------------|-----|
-| Heater won't reach temperature | Wrong pin, wrong fuse, wrong thermistor type, or insufficient power budget | Check `heater_pin` and `sensor_pin` in `[extruder]` and `[heater_bed]`. Verify fuse rating (Hydra: 5 A shared; Micro 4: 7.5 A or 10 A per board). Verify PSU can supply total wattage (8 × 48 W = 384 W nameplate, plus bed and motors). |
+| Heater won't reach temperature | Wrong pin, wrong fuse, wrong thermistor type, or insufficient power budget | Check `heater_pin` and `sensor_pin` in `[extruder]` and `[heater_bed]`. Verify fuse rating (Hydra: 5 A shared; Micro 4: 7.5 A or 10 A per board). Size the 24 V PSU from the fuse and scheduler ceiling (240 W / 10 A for a Hydra, 360 W / 15 A for four Micro 4 boards at two boards at a time), plus the printer loads. |
 | Heater overheats or runs away | Wrong thermistor type or bad thermistor wiring | Verify `sensor_type` matches your actual thermistor. Check thermistor seating and wiring. |
 | Bed won't heat | Wrong `heater_pin` for bed, or bed fuse blown | Check `[heater_bed] heater_pin`. Verify bed fuse. |
 | Only two heaters heat at once on Hydra | Hydra scheduler limits to two heaters at a time (~120 W total) | Expected behavior. This is by design to stay under the shared 5 A fuse. |

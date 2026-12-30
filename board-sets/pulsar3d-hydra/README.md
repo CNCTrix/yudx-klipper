@@ -20,7 +20,7 @@ for every heater board. This page covers the Hydra itself.
 | Boards to buy and flash | one | four; one USB image serves all four |
 | IDs to record | one USB path | one path per board (four) |
 | Heater, thermistor, dock fan wiring | the same eight connections | the same eight connections, two per board |
-| Heater fuse | one 5 A fuse for all eight, about 120 W; at most two heat at a time | one 7.5 A or 10 A fuse per board, about 96 W per pair; all four pairs can heat together |
+| Heater fuse | one 5 A fuse for all eight, about 120 W; at most two heat at a time | one 7.5 A or 10 A fuse per board, about 96 W per pair; two boards (four heaters) heat at a time |
 | Dock fans | 5 V or 24 V, one selector per fan | 24 V only |
 | Dock LEDs | one output per dock, eight outputs | two pixels chained on each of four outputs |
 | If one board fails | all eight hotends stop | one pair stops |
@@ -32,7 +32,7 @@ Both sets use the same eight heater, thermistor and dock-fan connections.
 one firmware image, one LED per dock, and two hotends heating at a time is
 enough. The shipped files, the pin tables and the worked example all use it.
 
-**Choose the Micro 4 set** when you want all four pairs to heat together, a
+**Choose the Micro 4 set** when you want two boards at a time to heat, a
 failed board to cost only one pair of hotends, or four small boards to fit your
 frame better than one large one.
 
@@ -67,9 +67,10 @@ Klipper's `max_power` caps one heater's PWM; it cannot enforce a shared budget.
 So the package uses the **power-aware scheduler** in `02_setup.cfg`
 (`_TCH_HEAT_TICK`): it starts a queued heater only while the estimate stays under
 `variable_max_watts` (100 W), ramps at most two heaters, and holds used tools at
-170 °C between passes. A generated Micro 4 copy instead sets `max_ramping: 8`,
-`max_watts: 400` and `hard_watts: 420`, because each Micro 4 board has its own
-fuse; the shipped Hydra copy stays at two ramps and a 100 W soft budget. Do not
+170 °C between passes. A generated Micro 4 copy instead sets `max_ramping: 4`,
+`max_watts: 200` and `hard_watts: 220`, because each Micro 4 board has its own
+fuse and two boards at a time are allowed; the shipped Hydra copy stays at two
+ramps and a 100 W soft budget. Do not
 raise `variable_max_watts` or heat outside the scheduler on the Hydra without
 confirming the 120 W figure with Pulsar3D. Never bypass or replace the factory
 fuse.

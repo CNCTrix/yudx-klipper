@@ -25,8 +25,8 @@ The `[mcu]` blocks themselves are in [MCU options](../mcu/README.md).
 
 ## Before you wire
 
-1. **Fuse every 24 V branch**, close to the busbar. A 25 A main fuse will not
-   open for a 5 A branch fault.
+1. **Fuse every 24 V branch**, close to the busbar. A 10 A or 15 A main fuse will
+   not open for a 5 A branch fault.
 2. **Use one ground reference.** With a Tool-Lite, either the CAN cable carries
    the ground between the two supplies, or the two negatives are bonded at one
    star point — never both. Ground a cable shield at one end only.
@@ -229,8 +229,8 @@ no daisy-chaining board to board.
 
 | Bus bar | Current rating | Wire gauge (PSU → bus bar) | Notes |
 |---|---|---|---|
-| +24 V feed | ≥ 40 A | 10 AWG | One feed from PSU main fuse |
-| −24 V feed | ≥ 40 A | 10 AWG | Matched to +24 V feed |
+| +24 V feed | ≥ 15 A | 14 AWG | One feed from the PSU main fuse |
+| −24 V feed | ≥ 15 A | 14 AWG | Matched to +24 V feed |
 | +24 V branch (per Micro 4) | 7.5–10 A | 16 AWG | Fused at 7.5 A or 10 A |
 | +24 V branch (Hydra) | 5 A | 16 AWG | Fused at 5 A (factory) |
 | +24 V branch (Tool-Lite CAN) | 1.5–3 A | 18 AWG | Fused at 3 A |
@@ -248,7 +248,7 @@ no daisy-chaining board to board.
 
 | Component | Fuse rating | Fuse location | Wire gauge (branch) |
 |---|---|---|---|
-| PSU main feed (before bus bar) | 25 A breaker or fuse | Before bus bar | 12–10 AWG |
+| PSU main feed (before bus bar) | 10 A (Hydra) or 15 A (Micro 4) | Before bus bar | 14 AWG |
 | Micro 4 #1 (hotends 1+2) | 7.5 A or 10 A | After bus bar, per board | 16 AWG |
 | Micro 4 #2 (hotends 3+4) | 7.5 A or 10 A | After bus bar, per board | 16 AWG |
 | Micro 4 #3 (hotends 5+6) | 7.5 A or 10 A | After bus bar, per board | 16 AWG |
@@ -291,7 +291,7 @@ Use **one** ground reference for the entire build:
 #### Four Micro 4 board array (USB heater boards)
 
 ```
-PSU +24 V ──[25 A main fuse]──> +24 V bus bar ──[7.5–10 A fuse per board]──> each Micro 4 VIN+
+PSU +24 V ──[15 A main fuse]──> +24 V bus bar ──[7.5–10 A fuse per board]──> each Micro 4 VIN+
 PSU −24 V ─────────────────────────> −24 V bus bar ────────────────────────> each Micro 4 VIN−
 
 Host USB ── USB hub ── USB cable ──> each Micro 4 (data only; power from 24 V)
@@ -302,7 +302,7 @@ Each Micro 4 branch: 16 AWG, fused 7.5 A or 10 A at the bus bar.
 #### Hydra single board (USB heater board)
 
 ```
-PSU +24 V ──[25 A main fuse]──> +24 V bus bar ──[5 A fuse]──> Hydra VIN+
+PSU +24 V ──[10 A main fuse]──> +24 V bus bar ──[5 A fuse]──> Hydra VIN+
 PSU −24 V ─────────────────────────> −24 V bus bar ──────────> Hydra VIN−
 
 Host USB ── USB cable ──> Hydra (data only; power from 24 V)
@@ -379,7 +379,7 @@ concurrent-draw profile:
 | Heater fuse topology | One fuse per board (per pair of heaters) | One 5 A fuse for all eight |
 | Heater fuse rating | 7.5 A or 10 A per board | 5 A time-delay, shared |
 | Heater budget per board | ~96–100 W per pair (2 × 48 W) | ~120 W shared (all 8) |
-| Concurrent ramping (scheduler) | All four pairs (up to 8 heaters, 400 W budget) | Max 2 heaters (100 W budget) |
+| Concurrent ramping (scheduler) | Two boards, up to 4 heaters (200 W budget) | Max 2 heaters (100 W budget) |
 | Dock fans | 24 V, on board FAN0/FAN1 | 5 V or 24 V, board selector |
 | Dock LEDs | 2–4 SK6812 per board, on GPIO11 | 1 per output, PE0–PE7 |
 | Board logic draw | ~1.5 W each, ~6 W total | ~5–8 W total |
@@ -395,17 +395,17 @@ concurrent-draw profile:
 | 4 Micro 4 board logic | ~6 W | ~0.25 A | Micro 4 only |
 | Hydra board logic | ~5–8 W | ~0.2–0.3 A | Hydra only |
 | Tool-Lite CAN board | ~19–36 W | ~0.8–1.5 A | Only if carriage board fitted |
-| **YUDX nameplate total** | **~427–445 W** | **~17.8–18.5 A** | Both options, all heaters on |
-| **YUDX scheduler-limited concurrent (Hydra copy)** | **~96–120 W** | **~4–5 A** | Scheduler allows at most 2 heaters ramping |
-| **YUDX scheduler-limited concurrent (Micro 4 copy)** | **up to ~384 W heaters; ~445 W with fans and Tool-Lite** | **up to ~16 A heaters; ~18.5 A total** | All four pairs can ramp together |
+| **YUDX nameplate total (reference only)** | **~427–445 W** | **~17.8–18.5 A** | Both options, all heaters on; not the PSU size |
+| **YUDX scheduler-limited concurrent (Hydra copy)** | **~120 W heaters; ~182 W with fans, logic and Tool-Lite** | **~5 A heaters; ~7.6 A total** | Scheduler allows at most 2 heaters ramping, inside the 5 A fuse |
+| **YUDX scheduler-limited concurrent (Micro 4 copy)** | **~192 W heaters; ~244 W with fans and logic; ~280 W with Tool-Lite** | **~8 A heaters; ~10.2–11.7 A total** | Two boards (four heaters) ramp together |
 
 **The scheduler (`_TCH_HEAT_TICK` in `toolchanger/02_setup.cfg`) allows at most two
 heaters ramping at once on the shipped Hydra copy (~96 W, 100 W soft / 115 W
-hard). The generated Micro 4 copy sets `max_ramping: 8`, `max_watts: 400` and
-`hard_watts: 420`, so all four pairs can ramp together (~384 W maximum heater
-draw, about 4 A per board). Size your PSU for the nameplate total if all eight
-heaters can run together; size for the concurrent draw only if you trust the
-scheduler and want a smaller supply.**
+hard, inside the 5 A shared heater fuse). The generated Micro 4 copy sets
+`max_ramping: 4`, `max_watts: 200` and `hard_watts: 220`, so two boards (four
+heaters) ramp together (~192 W maximum heater draw) and the rest wait their turn.
+Size the added 24 V PSU from the fuse and scheduler ceiling, not the 445 W
+nameplate: 240 W / 10 A for a Hydra, or 360 W / 15 A for four Micro 4 boards.**
 
 ---
 
@@ -425,9 +425,12 @@ board's branch fuse at **7.5 A or 10 A**.
 
 | Your situation | Recommended approach |
 |---|---|
-| Retrofit, existing PSU has spare 24 V capacity (~20 A+) | Feed YUDX boards from existing PSU on their own fused branches |
-| Retrofit, existing PSU is at capacity | Add dedicated 24 V supply for YUDX heater boards; bond negatives at one star point |
-| Retrofit, you will run all 8 heaters simultaneously | Size the dedicated supply at the nameplate (~445 W, ~18.5 A) |
+| Retrofit, existing PSU has spare 24 V capacity (10 A for a Hydra, 15 A for four Micro 4 boards) | Feed YUDX boards from existing PSU on their own fused branches |
+| Retrofit, existing PSU is at capacity | Add one 24 V PSU for YUDX: 240 W / 10 A (Hydra) or 360 W / 15 A (Micro 4, two boards at a time); bond negatives at one star point |
+
+All eight heaters cannot draw together: the Hydra's 5 A fuse caps the heaters at
+~120 W, and the Micro 4 scheduler ramps two boards (four heaters, ~192 W) at a
+time. Do not size the supply from the 445 W nameplate.
 
 **Never parallel the positive outputs of two supplies.** Bond negatives at one
 point only.
@@ -453,35 +456,35 @@ controlled by a relay or SSR on mains voltage, not by the 24 V system.
 
 | Load | DC bed heater | AC bed heater |
 |---|---|---|
-| YUDX 8 hotend heaters (nameplate) | 384 W / 16.0 A | 384 W / 16.0 A |
+| YUDX heater boards, two boards at a time (4 × 48 W + fans + LEDs + logic + Tool-Lite, bounded) | ~244–280 W / ~10.2–11.7 A | ~244–280 W / ~10.2–11.7 A |
 | Bed heater (200–300 W typical) | 200–300 W / 8.3–12.5 A | 0 W / 0 A (mains) |
 | Motors, frame fans, electronics | ~50–100 W / ~2–4 A | ~50–100 W / ~2–4 A |
-| Tool-Lite CAN board | ~19–36 W / ~0.8–1.5 A | ~19–36 W / ~0.8–1.5 A |
-| Micro 4 board logic | ~6 W / ~0.25 A | ~6 W / ~0.25 A |
-| **Complete system total** | **~660–826 W / ~27.5–34.4 A** | **~459–526 W / ~19.1–21.9 A** |
+| **Complete system total** | **~494–680 W / ~20.6–28.3 A** | **~294–380 W / ~12.3–15.8 A** |
 
-**With DC bed heater:** Recommended PSU **800 W–1000 W at 24 V (33–42 A).**
-If your bed heater is larger (e.g., 400 W), move up to 1000 W–1200 W.
+**With DC bed heater:** Allow **~500–700 W at 24 V** for one shared PSU. The
+printer PSU can keep the bed instead, and the YUDX PSU stays at 360 W / 15 A and
+covers the heater boards only.
 
-**With AC bed heater:** Recommended PSU **500 W–600 W at 24 V (21–25 A).**
-The 24 V PSU only needs to cover YUDX heaters + motors + electronics, not the bed.
+**With AC bed heater:** Use **360 W / 15 A at 24 V** for the YUDX heater boards,
+or **~400–480 W** for one shared PSU that also feeds motors and electronics. The
+bed is on mains and draws nothing from the 24 V PSU.
 
 #### Option B: One Pulsar3D Hydra
 
 | Load | DC bed heater | AC bed heater |
 |---|---|---|
-| YUDX 8 hotend heaters (nameplate, shared 5 A fuse) | 384 W / 16.0 A | 384 W / 16.0 A |
+| YUDX Hydra, shared 5 A heater fuse, max 2 heaters ramping (with fans, LEDs, logic, Tool-Lite, bounded) | ~182 W / ~7.6 A | ~182 W / ~7.6 A |
 | Bed heater (200–300 W typical) | 200–300 W / 8.3–12.5 A | 0 W / 0 A (mains) |
 | Motors, frame fans, electronics | ~50–100 W / ~2–4 A | ~50–100 W / ~2–4 A |
-| Tool-Lite CAN board | ~19–36 W / ~0.8–1.5 A | ~19–36 W / ~0.8–1.5 A |
-| Hydra board logic | ~5–8 W / ~0.2–0.3 A | ~5–8 W / ~0.2–0.3 A |
-| **Complete system total** | **~659–818 W / ~27.4–34.1 A** | **~458–518 W / ~19.1–21.6 A** |
+| **Complete system total** | **~432–582 W / ~18.0–24.3 A** | **~232–282 W / ~9.7–11.8 A** |
 
-**With DC bed heater:** Recommended PSU **800 W–1000 W at 24 V (33–42 A).**
-Same as Micro 4 option; the Hydra shares the same heater load, just on one fuse
-instead of four.
+**With DC bed heater:** Allow **~450–600 W at 24 V** for one shared PSU. The
+printer PSU can keep the bed instead, and the YUDX PSU stays at 240 W / 10 A and
+covers the heater board only.
 
-**With AC bed heater:** Recommended PSU **500 W–600 W at 24 V (21–25 A).**
+**With AC bed heater:** Use **240 W / 10 A at 24 V** for the YUDX heater board,
+or **~300–360 W** for one shared PSU that also feeds motors and electronics. The
+bed is on mains and draws nothing from the 24 V PSU.
 
 #### How to choose
 
@@ -489,10 +492,9 @@ instead of four.
 |---|---|
 | Retrofit, existing PSU has spare 24 V capacity | Use existing PSU; add YUDX boards on fused branches |
 | Retrofit, existing PSU is at capacity | Add dedicated 24 V supply for YUDX boards; bond negatives |
-| New build, DC bed heater (200–300 W) | 800 W–1000 W, 24 V |
-| New build, DC bed heater (400 W+) | 1000 W–1200 W, 24 V |
-| New build, AC bed heater (mains-powered) | 500 W–600 W, 24 V |
-| New build, you will run all 8 heaters simultaneously | Size at the top of the range; do not rely on the scheduler alone |
+| New build, AC bed heater (mains-powered) | 240 W / 10 A (Hydra) or 360 W / 15 A (Micro 4) for the heater boards, plus the printer PSU for motors and electronics |
+| New build, DC bed heater (200–300 W) | Add the bed: ~450–600 W (Hydra) or ~500–700 W (Micro 4) for one shared PSU, or keep the printer PSU for the bed |
+| All builds | Size from the fuse and scheduler ceiling, not the 445 W nameplate |
 
 ---
 
@@ -500,9 +502,9 @@ instead of four.
 
 - **Never parallel the positive outputs of two supplies.** Bond negatives at
   one point only.
-- **Every 24 V branch is fused** — one 25 A main before the busbar, one 7.5 A
-  or 10 A per Micro 4 board after it, or one 5 A time-delay fuse for all eight
-  Hydra heaters.
+- **Every 24 V branch is fused** — one 10 A main (Hydra) or 15 A main (Micro 4)
+  before the busbar, one 7.5 A or 10 A per Micro 4 board after it, or one 5 A
+  time-delay fuse for all eight Hydra heaters. The PSU-to-bus feed is 14 AWG.
 - **Measure before you trust.** After the first power-on, run
   `_TCH_POWER_STATUS` with all used tools at target temperature and confirm the
   measured total matches your PSU sizing assumptions. The scheduler estimates
@@ -510,9 +512,11 @@ instead of four.
   (optional but suggested — skip it if you trust the scheduler estimate and stay
   under your fuse rating).
 - **The scheduler is a helper, not a fuse.** It limits concurrent ramps to stay
-  under `variable_max_watts` (100 W on Hydra and own, 400 W in the generated
-  Micro 4 copy), but it does not replace physical fusing. Size fuses and PSU for
-  the nameplate, not the scheduler.
+  under `variable_max_watts` (100 W on Hydra and own, 200 W in the generated
+  Micro 4 copy), but it does not replace physical fusing. Size the PSU from the
+  fuse and scheduler ceiling, not the 445 W nameplate: the Hydra's 5 A fuse and
+  the Micro 4 two-board ramp limit keep the real draw far below all eight
+  heaters on at once.
 
 ---
 
@@ -532,7 +536,10 @@ fuses.
 | **Micro 4 board #2** (2 hotends) | same as #1 | **~112–114W** | **~4.7–4.8A** | 7.5A or 10A |
 | **Micro 4 board #3** (2 hotends) | same as #1 | **~112–114W** | **~4.7–4.8A** | 7.5A or 10A |
 | **Micro 4 board #4** (2 hotends) | same as #1 | **~112–114W** | **~4.7–4.8A** | 7.5A or 10A |
-| **Hydra** (all 8 hotends) | 8 × 48W heaters + dock fans + dock LEDs | **~384–400W** | **~16.0–16.7A** | 5A factory (shared) |
+
+Only two Micro 4 boards ramp at once (the generated scheduler allows four
+heaters), so the four branch rows are per-board limits, not a total.
+| **Hydra** (all 8 hotends, 2 ramping) | 2 × 48W heaters + dock fans + dock LEDs | **~120W heaters; ~182W with Tool-Lite** | **~5.0A heaters; ~7.6A total** | 5A factory (shared) |
 | **Fly Tool-Lite CAN** | extruder motor + parts fan + hotend fan + Omron switch | **~19–36W** | **~0.8–1.5A** | 3A |
 | **USB-to-CAN adapter (U2C)** | pass-through, no power distribution | **~2–5W** | **~0.1–0.2A** | 1A |
 | **USB-to-CAN adapter (UTOC-1)** | pass-through + power distribution | **~2–5W + Tool-Lite power** | **~0.1–0.2A** | 1A (adapter only) |
@@ -570,19 +577,19 @@ Most powered USB hubs have a DC barrel jack (typically 5V or 12V input). If you'
 #### Retrofit vs new build — single 15A AC circuit
 
 **Retrofit (existing printer + YUDX):**
-- Your existing PSU already powers bed, motors, frame fans. Measure its spare 24V capacity.
-- If spare capacity ≥ ~20A: feed YUDX heater boards from existing PSU on their own fused branches. Bond negatives at one star point.
-- If spare capacity < ~20A: add a dedicated 24V PSU for YUDX heater boards only. Bond negatives at one star point. **Never parallel +24V outputs.**
-- The 15A AC circuit feeds both PSUs. Total AC draw = existing PSU draw + YUDX PSU draw. With AC bed heater, YUDX adds ~400W DC (~440W AC). With DC bed, YUDX adds ~800W DC (~890W AC). Either way, well under 15A (1800W).
-- **With AC bed heater 750W–1000W:** adds another 6.3A–8.3A at 120V to the wall circuit. Total retrofit AC draw could reach ~10–13A at 120V — still under 15A but monitor other loads on the same circuit.
+- Your existing PSU already powers bed, motors, frame fans. Measure its spare 24V capacity for the YUDX heater boards: 10A for a Hydra, 15A for four Micro 4 boards.
+- If spare capacity is enough: feed YUDX heater boards from the existing PSU on their own fused branches. Bond negatives at one star point.
+- If spare capacity is too low: add a 24V PSU for YUDX only: **240W / 10A** (Hydra) or **360W / 15A** (four Micro 4 boards, two boards at a time). Bond negatives at one star point. **Never parallel +24V outputs.**
+- The 15A AC circuit feeds both PSUs. At 85% efficiency the added PSU draws about 2.4A (240W) or 3.5A (360W) AC at 120V, and only at its full rating.
+- **With AC bed heater 750W–1000W:** it adds 6.3A–8.3A at 120V. A 1000W bed, a 300W existing printer, the 360W YUDX PSU and a 25W host together are near 15A. Plan for 12A continuous (the 80% rule) and do not share the circuit with other high-draw loads.
 
-**New build (single PSU for everything):**
-- One 24V PSU powers everything: YUDX heaters + bed (if DC) + motors + fans + electronics + Tool-Lite.
-- **With AC bed heater:** 500W–600W 24V PSU is enough (bed on mains). Total AC draw ~600–700W without bed heater; **~1300–1700W with 750W–1000W AC bed heater** — still under 15A (1800W) but getting close with 1000W bed heater.
-- **With DC bed heater (200–300W):** 800W–1000W 24V PSU. Total AC draw ~900–1100W. Still under 15A (1800W).
-- **With DC bed heater (400W+):** 1000W–1200W 24V PSU. Total AC draw ~1100–1300W. Still under 15A but getting close — monitor.
+**New build:**
+- Keep one 24V PSU for the printer (mainboard, motors, frame fans, and a DC bed if fitted), and add the YUDX PSU: **240W / 10A** (Hydra) or **360W / 15A** (four Micro 4 boards, two boards at a time).
+- If one shared 24V PSU feeds everything, add the printer load (~50–100W, plus 200–300W for a DC bed) to the YUDX figure: **~300–360W** (Hydra) or **~420–480W** (Micro 4) with an AC bed; add the bed for a DC bed.
+- **With AC bed heater (750W–1000W):** the bed is on mains; the 24V side stays at the YUDX figure plus printer electronics.
+- **With DC bed heater (200–300W):** the bed joins the printer PSU, not the 360W YUDX PSU.
 
-**Key takeaway:** A single 15A AC circuit is sufficient for either Micro 4 or Hydra builds, with either AC or DC bed heater, as long as you size the 24V PSU correctly and don't run all 8 heaters simultaneously without the scheduler. The wall circuit is rarely the bottleneck — the branch fuses and PSU capacity are. **With a 1000W AC bed heater, you're at ~12.4A at 120V (83% of breaker) — avoid running other high-draw appliances on the same circuit during printing.**
+**Key takeaway:** A 15A AC circuit at 120V gives 1800W; plan for **12A continuous (1440W)**. Size the 24V PSU from the fuse and scheduler ceiling, not the 445W nameplate: 240W / 10A for a Hydra and 360W / 15A for four Micro 4 boards (two boards at a time). **With a 1000W AC bed heater, keep the rest of the circuit under ~2A.**
 
 ---
 
@@ -590,14 +597,16 @@ Most powered USB hubs have a DC barrel jack (typically 5V or 12V input). If you'
 
 This section covers AC wall-outlet draw for **every** mains voltage and plug type you might encounter. All figures assume **85% PSU efficiency** (conservative) — AC draw = DC draw ÷ 0.85, then AC current = AC watts ÷ AC voltage.
 
+**Heater-board note:** the scenario totals below count the heater boards at the full ~445W nameplate. The fuse and scheduler bound the real draw to about 240W (Hydra) or 360W (four Micro 4 boards, two boards at a time), so every row is a conservative upper bound.
+
 ---
 
 #### Per-Component AC Draw (Building Blocks)
 
 | Component | Power Draw | Current at 120V | Current at 240V | Notes |
 |-----------|------------|-----------------|-----------------|-------|
-| Micro-4 board ×4 (2 hotends + 2 fans + 2–4 LEDs each) | ~450W | ~3.5A | **1.8A** | All 4 boards running heaters |
-| Hydra board (8 hotends + fans + LEDs) | ~400W | ~3.3A | **1.7A** | Single board, all 8 heaters |
+| Micro-4 ×4 (two boards at a time, with fans, LEDs, logic) | ~360W | ~3.5A | **1.8A** | 360W / 15A supply; bounded draw ~280W |
+| Hydra (5A shared heater fuse, with fans, LEDs, logic) | ~240W | ~2.4A | **1.2A** | 240W / 10A supply; bounded draw ~182W |
 | DC bed heater (200W) | 200W | 1.7A | 0.8A | Runs from 24V PSU |
 | DC bed heater (300W) | 300W | 2.5A | 1.3A | Runs from 24V PSU |
 | DC bed heater (400W+) | 400W | 3.3A | 1.7A | Runs from 24V PSU |

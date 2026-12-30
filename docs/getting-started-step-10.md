@@ -40,10 +40,10 @@ macro to finish) before sending the next command.
    Compare the estimate with the budget: the shipped Hydra copy ramps at most
    two heaters at a time (`variable_max_ramping: 2`, `variable_max_watts: 100`
    soft / `variable_hard_watts: 115` hard, shared 5 A time-delay fuse). The
-   generated Micro 4 copy sets `variable_max_ramping: 8`,
-   `variable_max_watts: 400` and `variable_hard_watts: 420`, so all four pairs
-   can heat together within the 400 W heater budget (7.5 A or 10 A fuse per
-   board).
+   generated Micro 4 copy sets `variable_max_ramping: 4`,
+   `variable_max_watts: 200` and `variable_hard_watts: 220`, so two boards
+   (four heaters) ramp together within the 200 W heater budget until all are
+   running (7.5 A or 10 A fuse per board).
 5. When finished, cancel any queued heating and turn every tool heater off with
    this Klipper macro:
 

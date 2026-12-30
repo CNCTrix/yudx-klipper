@@ -54,7 +54,8 @@ CARRIAGES = ("tool-lite", "none")
 TOOL_COUNTS = (4, 5, 6, 7, 8)
 
 # heat.test is written for the Hydra's two-ramp cap. A Micro 4 copy has a
-# fuse per board and max_ramping 8, so its third heater starts at once.
+# fuse per board and max_ramping 4 (two boards at a time), so its third heater
+# starts at once and a fifth waits.
 HYDRA_WAIT = """# Two heaters are already ramping (max_ramping = 2), so a third has to wait
 # rather than blow the Hydra's shared heater budget.
 SCHEDULE_HEAT TOOLS=2 TEMP=200
@@ -69,11 +70,25 @@ _TCH_HEAT_TICK
 _TCH_TEST_ASSERT_TEMP TOOL=2 TARGET=200
 _TCH_TEST_ASSERT_QUEUE EXPECTED=0
 """
-MICRO4_HEAT = """# Micro 4 boards have a fuse per pair and max_ramping = 8, so a third heater
-# starts without waiting.
+MICRO4_HEAT = """# Micro 4 boards have a fuse per pair and max_ramping = 4 (two boards at a
+# time), so a third heater starts without waiting.
 SCHEDULE_HEAT TOOLS=2 TEMP=200
 _TCH_HEAT_TICK
 _TCH_TEST_ASSERT_TEMP TOOL=2 TARGET=200
+_TCH_TEST_ASSERT_QUEUE EXPECTED=0
+
+# Three heaters are ramping (tools 0, 1, 2). Two boards (four heaters) are
+# allowed, so tool 4 starts and tool 5 waits.
+SCHEDULE_HEAT TOOLS=4,5 TEMP=205
+_TCH_HEAT_TICK
+_TCH_TEST_ASSERT_TEMP TOOL=4 TARGET=205
+_TCH_TEST_ASSERT_TEMP TOOL=5 TARGET=0
+_TCH_TEST_ASSERT_QUEUE EXPECTED=1
+
+# When one heater finishes, the queued tool is released.
+SET_HEATER_TEMPERATURE HEATER=extruder TARGET=0
+_TCH_HEAT_TICK
+_TCH_TEST_ASSERT_TEMP TOOL=5 TARGET=205
 _TCH_TEST_ASSERT_QUEUE EXPECTED=0
 """
 

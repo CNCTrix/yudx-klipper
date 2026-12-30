@@ -60,8 +60,9 @@ motion to finish before the next one.
    [offset calibration](offset-calibration.md). Never home Z, run QGL / Z tilt
    or bed mesh with a hotend mounted.
 4. Check the heater budget with `_TCH_POWER_STATUS` in the console. It is a
-   read-only Klipper macro: 100 W soft budget on the Hydra and 400 W on the
-   four Micro 4 boards, against the fuse sizes in Step 2 and Step 10.
+   read-only Klipper macro: 100 W soft budget on the Hydra and 200 W on the
+   four Micro 4 boards (two boards at a time), against the fuse sizes in Step 2
+   and Step 10.
 
 When every check matches, continue to the first cold tool change.
 

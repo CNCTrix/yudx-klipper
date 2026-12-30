@@ -16,7 +16,7 @@ two go on each Micro 4 board instead of eight on the Hydra.
 Each heater way has one page:
 
 - [One Pulsar3D Hydra](../board-sets/pulsar3d-hydra/README.md) — one USB board for eight hotends, 5 A fuse, at most two heat at a time.
-- [Four Mellow Fly Micro 4 boards](../board-sets/mellow-micro4-x4/README.md) — same eight connections, two per USB board, one 7.5 A or 10 A fuse each, all four pairs can heat together.
+- [Four Mellow Fly Micro 4 boards](../board-sets/mellow-micro4-x4/README.md) — same eight connections, two per USB board, one 7.5 A or 10 A fuse each, two boards at a time (four heaters) heat together.
 - [Your own outputs](../mcu/README.md#your-own-heater-boards) — your JSON file names your boards and pins.
 
 The machine and these settings come from two projects; see
@@ -34,15 +34,17 @@ The machine and these settings come from two projects; see
 | Hydra | 5 A (factory, shared by all 8 heaters) |
 | Your own outputs | Size the branch fuse from your board's rating |
 
-**Check your PSU.** Add up the heater watts (8 × 48 W = 384 W at nameplate) plus bed,
-motors and fans. Size your PSU for the whole machine — see
+**Check your PSU.** Size the added 24 V PSU from the fuse and scheduler ceiling,
+not the 445 W nameplate (all eight heaters at once): **240 W / 10 A** for a Hydra,
+or **360 W / 15 A** for four Micro 4 boards. See
 [PSU sizing: retrofit vs new build](../wiring/README.md#psu-sizing-retrofit-vs-new-build)
 for full power calculations, including AC vs DC bed heater and worldwide mains voltages.
 
 Power note: the Hydra shares one 5 A fuse across all eight heaters, so the scheduler
-runs at most two heaters at a time. Four Micro 4 boards give each pair its own fuse,
-so all eight can heat at once. With your own outputs, size your supply and fusing to
-feed all eight heaters plus the shared extruder simultaneously.
+runs at most two heaters at a time (~120 W). Four Micro 4 boards give each pair its
+own fuse, and the generated copy runs two boards (four heaters, ~192 W) at a time
+until all are running. With your own outputs, size your supply and fusing for the
+load your scheduler allows.
 
 ## One command
 

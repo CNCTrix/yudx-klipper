@@ -196,7 +196,7 @@ class TheRecordIsWhole(unittest.TestCase):
                     ".github/ISSUE_TEMPLATE/hardware-validation.yml"):
             self.assertFalse((ROOT / rel).exists(), rel + " should be removed")
 
-    def test_micro4_pages_state_the_same_wiring_and_all_pair_heating(self):
+    def test_micro4_pages_state_the_same_wiring_and_two_board_heating(self):
         for entry in ("README.md", "board-sets/mellow-micro4-x4/README.md",
                       "board-sets/pulsar3d-hydra/README.md"):
             page = read(entry)
@@ -204,11 +204,11 @@ class TheRecordIsWhole(unittest.TestCase):
             self.assertNotIn("Why not", page)
             self.assertIn("the same eight", page)
         readme = read("README.md")
-        self.assertIn("all four pairs can heat together", readme)
+        self.assertIn("two boards at a time", readme)
         self.assertIn("one USB image for all four boards", readme)
-        self.assertIn("variable_max_ramping: 8", read("docs/printing.md"))
-        self.assertIn("400W heater budget", read("docs/verify.md"))
-        self.assertIn("`variable_max_ramping` is 8", read("docs/validation.md"))
+        self.assertIn("variable_max_ramping: 4", read("docs/printing.md"))
+        self.assertIn("200W heater budget", read("docs/verify.md"))
+        self.assertIn("`variable_max_ramping` is 4", read("docs/validation.md"))
 
 
 class TheScreenFindsTheTools(unittest.TestCase):

@@ -286,6 +286,7 @@ R182 onward; every entry names its commit(s).
 | R260 | 2026-12-29 | `this entry` | Record the StealthChanger website and DraftShift/BBox-Launchpad review: explain why DraftShift/StealthChanger hooks cannot load on YUDX (Python toolchanger module, per-tool tool/tool_probe/extruder/fan sections, presence sensor, T0 probing) and how BBox-Launchpad supports YUDX and guards probe/leveling commands in Python; add calibration-tool credits; docs and tests only |
 | R261 | 2026-12-29 | `this entry` | Review BBox-Launchpad's Moonraker/Mainsail/Fluidd hooks (`[update_manager]`, iframe `[webcam]`, Mainsail `navi.json`, Nginx `/bbox/`) and record why they do not fit a config-copy package; take its wider guard set as opt-in `optional/level_guards.cfg.example` for `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST`, `SCREWS_TILT_CALCULATE` and `BED_MESH_CALIBRATE`; docs, optional example and tests only |
 | R262 | 2026-12-29 | `this entry` | Take BBox-Launchpad's macro-viable YUDX ideas: add print-time pickup ooze shortfall (`variable_print_unretract_short`, default 1.0 mm), opt-in `BED_MESH_CALIBRATE` auto-park (`variable_park_before_mesh`), single-dock repeat test `TEST_TOOL`, and a unit test for the existing per-tool `max_extrude_cross_section: 5.0`; docs, option example, config and tests |
+| R264 | 2026-12-30 | `this entry` | Correct PSU sizing to the fuse and scheduler ceiling: added 24 V supply 240 W / 10 A (Hydra) or 360 W / 15 A (four Micro 4 boards, two boards at a time), main fuse 10 A / 15 A, 14 AWG feed; Micro 4 generated scheduler set to `max_ramping 4`, `max_watts 200`, `hard_watts 220`; remove the 445 W nameplate and 500-600 W PSU wording from `wiring/README.md`, `docs/start.md`, the Micro 4 README, `configure.py` and the pages that repeated the old values; update `heat.test` Micro 4 case and tests |
 
 ---
 
@@ -2803,3 +2804,24 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
   Python extension and are not copied. Docs, `_TCH_HELP`, validation runbook
   and references updated. Local unit suite: 292 tests pass; nothing ran on
   hardware, so the print-time shortfall still needs a physical latch check.
+
+## R264 — PSU sizing from the fuse and scheduler ceiling (2026-12-30)
+
+- The 445 W / 18.5 A nameplate (all eight heaters on) is not a PSU size. The
+  Hydra's shared 5 A heater fuse caps the heaters at ~120 W (bounded draw
+  ~182 W with fans, logic and Tool-Lite). The generated Micro 4 copy now sets
+  `max_ramping: 4`, `max_watts: 200` and `hard_watts: 220`, so two boards
+  (four heaters, ~192 W) ramp together until all are running; bounded draw is
+  ~244 W with direct wiring and ~280 W with the Tool-Lite.
+- Added 24 V supply: **240 W / 10 A** for a Hydra, **360 W / 15 A** for four
+  Micro 4 boards. Main fuse before the bus bar: 10 A (Hydra) or 15 A (Micro 4);
+  PSU-to-bus feed 14 AWG. `wiring/README.md` scenario tables and the
+  `configure.py` build sheet and BOM use these figures; the 500-600 W and
+  800-1000 W PSU wording and the "size for the nameplate" rule are gone.
+- Docs updated: `README.md`, `docs/start.md`, `wiring/README.md`, both board
+  READMEs, `docs/printing.md`, `docs/verify.md`, `docs/validation.md`,
+  `docs/first-change.md`, `docs/glossary.md`, `docs/interfaces.md`,
+  `docs/getting-started-step-08.md`, `docs/getting-started-step-10.md`,
+  `docs/references.md`, `docs/troubleshooting.md`, `Virtual Testing/README.md`.
+  `heat.test` Micro 4 case checks a fifth heater waits and is released when one
+  finishes. Unit suite: 292 tests pass; no hardware run.

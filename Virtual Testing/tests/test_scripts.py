@@ -1896,7 +1896,7 @@ class FromConfigTests(unittest.TestCase):
         self.assertIn("# Toolchanger side (yudx-klipper)", combined)
         self.assertIn("Pulsar3D Hydra heater board", combined)
         self.assertIn("Fuse, 5 A time-delay", combined)
-        self.assertIn("445 W at 24 V", combined)
+        self.assertIn("240 W / 10 A", combined)
         self.assertIn("wiring and BOM: WIRING_AND_BOM.md (printer side from "
                       "yudx-klipper-config-gen)", sheet)
 

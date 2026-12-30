@@ -56,7 +56,7 @@ talk to the host over USB.
 | Way | Choose it if | What it costs |
 |---|---|---|
 | **One Pulsar3D Hydra** (shipped example) | you want one board, one USB path and the printed default; two heaters heating at a time is enough | one 5 A fuse feeds all eight heaters (about 120 W), so the scheduler limits heat-ups to two at a time; one board failure stops all eight |
-| **Four Mellow Fly Micro 4 boards** | you want all eight hotends to heat together, one 7.5 A or 10 A fuse per pair of heaters (about 96 W per pair), and a failed board to cost one pair only; four small boards may fit your frame better | one USB 2.0 hub for four paths; one USB firmware file flashed to four boards; 24 V dock fans; two dock LEDs chained on each board; four brackets |
+| **Four Mellow Fly Micro 4 boards** | you want all eight hotends hot together, two boards (four heaters) heating at a time, one 7.5 A or 10 A fuse per pair of heaters (about 96 W per pair), and a failed board to cost one pair only; four small boards may fit your frame better | one USB 2.0 hub for four paths; one USB firmware file flashed to four boards; 24 V dock fans; two dock LEDs chained on each board; four brackets |
 | **Your own outputs** | your printer already has the heater, thermistor and fan outputs to spare | no dock LEDs unless you add them; you write the pins |
 
 The eight heater, thermistor and dock-fan connections are the same for one
@@ -73,8 +73,9 @@ tool changer works:
   tool changes can wait for an earlier heater to drop back to idle before the
   next one ramps to print temperature.
 - **Four Micro 4 boards:** each pair of heaters has its own 7.5 A or 10 A fuse
-  (~96 W per pair). All four pairs can heat at full power simultaneously, so
-  rapid tool changes have no power-related waiting.
+  (~96 W per pair). The generated copy ramps two boards at a time (four heaters,
+  ~192 W) until all are running; a waiting heater starts as soon as one
+  finishes.
 - **Your own outputs:** you supply the boards, fuses and wiring. You are
   responsible for making sure the supply can feed all eight heaters and the
   shared extruder at the same time; if it cannot, you will see the same
@@ -135,7 +136,7 @@ These are the parts the two answers move:
 |---|---|---|---|
 | Heater, thermistor, dock fan | the same eight connections on the Hydra | the same eight connections, two per board | the same eight on your boards |
 | Heater fuse | one 5 A fuse for all eight, about 120 W; at most two heat at a time | one 7.5 A or 10 A fuse per board, about 96 W per pair | yours |
-| Concurrent heating | two heaters at a time | all four pairs can heat together | depends on your outputs and scheduler |
+| Concurrent heating | two heaters at a time | two boards (four heaters) at a time | depends on your outputs and scheduler |
 | Dock LEDs | eight outputs on the Hydra | chained pixels, two per board | none until you add them |
 | Firmware image | one Hydra image | one USB image for all four boards | your board's image |
 | Shipped pins | written for the Hydra | written by `configure.py` | from your JSON file |

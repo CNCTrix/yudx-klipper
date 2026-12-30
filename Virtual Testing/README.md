@@ -13,7 +13,7 @@ shape it belongs to. The package itself is identical in all eight.
 Every case runs two scripts: `run.test`, a copy of `yudx.test`, for the macros
 (dock row, tool change, pause and resume, the LED call and its saved colour, the
 power report) and `heat.test` for the heating scheduler (its queue, each layout's ramp cap: two on
-Hydra and all four pairs on Micro 4, and the release of a waiting tool). The runs cover the heater layouts, the carriage
+Hydra and two boards (four heaters) on Micro 4, and the release of a waiting tool). The runs cover the heater layouts, the carriage
 wiring, the tool count, the part fans, the board table, the dock mounting, the
 build area, the motion and eight machine shapes.
 

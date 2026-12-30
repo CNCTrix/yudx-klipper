@@ -53,33 +53,34 @@ LAYOUTS = {
         "leds": "board-sets/mellow-micro4-x4/00_leds.cfg.example",
         "led_layout": "two_in_series",
         "heat": (
-            # Each Micro 4 board has its own fuse, so all four pairs can heat.
+            # Each Micro 4 board has its own fuse. Two boards (four heaters) ramp
+            # at a time, so one 360 W / 15 A 24 V supply covers the whole set.
             (r"(?s)# The eight heater outputs share 120 W \(5 A at 24 V\).*?"
              r"# the first ramp may still start under hard_watts \(115 W, below the fuse\)\.",
              "# Each Micro 4 board has its own fuse and two heaters; max_power is per heater\n"
-             "# and cannot enforce a shared budget. The generated copy lets all four pairs\n"
-             "# ramp together: max_ramping 8, max_watts 400 W (8 x 48 W = 384 W), hard_watts\n"
-             "# 420 W. This estimates live draw from each heater's PWM, counts heaters\n"
+             "# and cannot enforce a shared budget. The generated copy lets two boards\n"
+             "# (four heaters) ramp together: max_ramping 4, max_watts 200 W, hard_watts\n"
+             "# 220 W. This estimates live draw from each heater's PWM, counts heaters\n"
              "# ramping (target > 0, temperature below target - ramp_band), and starts a\n"
              "# queued tool while both the ramp cap (max_ramping) and the watt budget allow\n"
              "# it. A ramp is charged only for what it adds; standby draw is already counted."),
             (r"(?m)^variable_max_ramping:.*$",
-             "variable_max_ramping: 8         # all four pairs can ramp together"),
+             "variable_max_ramping: 4         # two boards (four heaters) ramp together"),
             (r"(?m)^variable_max_watts:.*$",
-             "variable_max_watts: 400         # 400 W heater budget (8 x 48 W = 384 W)"),
+             "variable_max_watts: 200         # 200 W heater budget (4 x 48 W = 192 W)"),
             (r"(?m)^variable_hard_watts:.*$",
-             "variable_hard_watts: 420        # ceiling for the first ramp when holds leave no room under max_watts"),
+             "variable_hard_watts: 220        # ceiling for the first ramp when holds leave no room under max_watts"),
             (r"W budget \(~120 W fuse limit\)",
-             "W budget (four boards, 7.5 A or 10 A fuse per board)"),
+             "W budget (two boards at a time, 7.5 A or 10 A fuse per board)"),
             (r"Hydra's 120 W heater budget",
-             "Micro 4 copy's 400 W heater budget (all four pairs can heat)"),
+             "Micro 4 copy's 200 W heater budget (two boards at a time)"),
             (r"# Heat the initial tool through the scheduler\. A direct\n  # SET_HEATER_TEMPERATURE here would ramp a third heater alongside the two\n  # the scheduler allows \(3 x 48 W = 144 W against a ~120 W budget\)\. Queue\n  # the next tool first, then the initial one with PRIORITY so it lands at\n  # the front and starts on the first tick; TEMPERATURE_WAIT below blocks\n  # until it is actually hot\.",
              "# Heat the initial tool through the scheduler so it follows the copy's\n"
              "  # budget and preheat order. Queue the next tool first, then the initial one\n"
              "  # with PRIORITY so it lands at the front and starts on the first tick;\n"
              "  # TEMPERATURE_WAIT below blocks until it is actually hot."),
             (r"check the 120 W budget",
-             "check the 400 W heater budget and PSU capacity"),
+             "check the 200 W heater budget and PSU capacity"),
             (r"Restore the other targets through the scheduler, inside the 120 W limit\.",
              "Restore the other targets through the scheduler, within the Micro 4 copy's heater budget."),
             (r"Hydra dock LEDs \(8 Neopixel outputs\)\. Lights only the active dock\.",
@@ -267,8 +268,8 @@ def relayout_heat(text, heater_board):
 
     The shipped Hydra copy keeps the shared 120 W (5 A at 24 V) limit and
     two-ramp cap. The generated Micro 4 copy sets one fuse per board and lets
-    all four pairs ramp together (max_ramping 8, max_watts 400, hard_watts
-    420), so the copy says so and does not name a Hydra the builder lacks.
+    two boards (four heaters) ramp together (max_ramping 4, max_watts 200,
+    hard_watts 220), so the copy says so and does not name a Hydra the builder lacks.
     """
     layout = layout_for(heater_board)
     for pattern, replacement in layout["heat"]:
@@ -333,8 +334,8 @@ MICRO4_TOOL_HEAT_NEW = (
     "                               # the pair on one board draws "
     "2 x 48 W = 96 W (~4 A), inside\n"
     "                               # its 7.5 A or 10 A fuse. The scheduler "
-    "can ramp all four\n"
-    "                               # pairs together (max_ramping 8)."
+    "ramps two boards\n"
+    "                               # (four heaters) at a time (max_ramping 4)."
 )
 MICRO4_TOOL_FAN = (
     "# 2-wire 5 V fan: no tachometer. JST-XH 3-pos housing, 2 contacts\n"

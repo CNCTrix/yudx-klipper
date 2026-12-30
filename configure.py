@@ -1281,12 +1281,13 @@ def toolchanger_wiring_lines(args):
         "(Hydra 5 A; each Micro 4 7.5 A or 10 A). Star topology; no daisy "
         "chain from board to board.",
         "- **Heater-board PSU:** the printer-side 24 V PSU in the generator "
-        "section covers the mainboard side only. The heater boards draw about "
-        "445 W at 24 V with all eight heaters on (about 18.5 A). Use one "
-        "larger 24 V PSU for everything, or a separate heater-board PSU sized "
-        "in yudx-klipper (500-600 W with an AC bed, 800-1000 W with a DC bed "
-        "for all loads). Bond the negatives at one star point only. Never "
-        "join the positive outputs of two supplies.",
+        "section covers the mainboard side only. Size the heater-board PSU "
+        "from the fuse and scheduler ceiling, not the 445 W nameplate: add "
+        "240 W / 10 A at 24 V for one Hydra (5 A shared heater fuse), or "
+        "360 W / 15 A for four Micro 4 boards (two boards, four heaters, at "
+        "a time; max_ramping 4, 200 W soft / 220 W hard). The printer PSU "
+        "keeps the bed, motors and electronics. Bond the negatives at one "
+        "star point only. Never join the positive outputs of two supplies.",
         "- **Ground:** one star point at the PSU negative. Ground cable "
         "shields at one end only. Earth the frame and every PSU chassis at the "
         "mains inlet earth.",
@@ -1347,10 +1348,11 @@ def toolchanger_wiring_lines(args):
     lines.append(row("1",
                      "24 V PSU for the heater boards, or a larger shared 24 V "
                      "PSU",
-                     "Heater boards draw about 445 W at 24 V with all eight "
-                     "heaters on",
-                     "Printer-side PSU in the generator section does not "
-                     "include this load"))
+                     "240 W / 10 A (Hydra) or 360 W / 15 A (four Micro 4 "
+                     "boards, two boards at a time); main fuse 10 A or 15 A",
+                     "Sized from the fuse and scheduler ceiling, not the "
+                     "445 W nameplate. Printer-side PSU in the generator "
+                     "section does not include this load"))
     lines.append(row(str(tools), "Dock axial fan, 24 V",
                      "About 0.08 A each",
                      "Heater board FAN outputs (Hydra: 5 V or 24 V selector; "
@@ -1626,10 +1628,10 @@ def write_build_sheet(out, args, style, remaining, argv):
         else:
             add("  Boards: {} Fly Micro-4 (RP2040), USB, one per pair of hotends".format(num_boards))
             add("  Fuse: 7.5A or 10A per board branch (one fuse per board, not shared)")
-            add("  Max simultaneous heaters: all 8 - all four pairs can ramp together (scheduler max_ramping 8)")
+            add("  Max simultaneous heaters: 4 - two Micro 4 boards (four heaters) at a time (scheduler max_ramping 4)")
             add("  Max per board: 2 heaters = ~96W (4A at 24V) - within 7.5A/10A fuse")
-            add("  Max all-at-once: 8 heaters = ~384W (16A at 24V) - ~4A per board, spread over four fuses")
-            add("  Heater budget: 400W soft / 420W hard for all heaters (_TCH_HEAT_TICK scheduler)")
+            add("  Heater ceiling: four heaters ramping = ~192W (8A at 24V); do not run all 8 outside the scheduler")
+            add("  Heater budget: 200W soft / 220W hard for all heaters (_TCH_HEAT_TICK scheduler)")
         add("  USB: one path per board{}".format(
             ", one USB 2.0 hub recommended" if num_boards > 1 else ""))
         add("")
@@ -1642,22 +1644,24 @@ def write_build_sheet(out, args, style, remaining, argv):
         add("  Power: 12-24V input on VIN+/VIN-")
         add("  Power source: UTOC-1 KF128 #1 or separate fused 24V branch")
         add("")
-    add("Total heater power at nameplate (all 8 hotends at once): ~384W (16A at 24V)")
+    add("Heater nameplate (all 8 hotends at once): ~384W (16A at 24V) - reference only, not the PSU size")
     if micro4:
-        add("Typical concurrent draw (all four pairs may heat together, max_ramping 8):")
-        add("  up to ~384W heater draw (16A at 24V) across four fuses; ~4A (96W) per board")
+        add("Typical concurrent draw (two boards at a time, max_ramping 4):")
+        add("  up to ~192W heater draw (8A at 24V); ~280W total with fans and Tool-Lite (11.7A)")
     else:
         add("Typical concurrent draw (scheduler limits to 2 heaters ramping): ~96W (4A at 24V)")
-    add("Estimated total 24V draw (all boards, fans{}): ~427-445W".format(
-        ", Tool-Lite" if board != "none" else ""))
+    add("Bounded YUDX draw at 24V{}: ~182W (Hydra) or ~280W (Micro 4, two boards at a time)".format(
+        " with Tool-Lite" if board != "none" else ""))
     add("")
-    add("PSU sizing guide:")
-    add("  New build, DC bed heater (200-300W): 800W-1000W at 24V (33-42A)")
-    add("  New build, AC bed heater (mains): 500W-600W at 24V (21-25A)")
-    add("  Retrofit: feed from existing PSU if spare 24V capacity (~20A+),")
-    add("          otherwise add dedicated 24V PSU for heater boards")
-    add("  Mains circuit: 15A at 120V covers most builds; use 20A for AC bed 1000W")
-    add("  + chamber 600W + other loads. At 230V, a standard 10A/16A circuit is enough.")
+    add("PSU sizing guide (size from the fuse and scheduler ceiling, not the nameplate):")
+    add("  Hydra: add 240W / 10A at 24V for the YUDX heater board (5A shared heater fuse)")
+    add("  Four Micro 4 boards (two boards at a time): add 360W / 15A at 24V")
+    add("  New build with one shared 24V PSU: add mainboard, motors and frame fans (~50-100W);")
+    add("  add the bed heater (200-300W) if the bed is on 24V")
+    add("  Retrofit: feed from existing PSU if spare 24V capacity (10A Hydra / 15A Micro 4),")
+    add("          otherwise add the dedicated 24V PSU for the heater boards")
+    add("  Mains circuit: 15A at 120V; 360W DC is about 3.5A at 120V AC. Use 20A for a")
+    add("  1000W AC bed plus a 600W chamber heater. At 230V, a 10A/16A circuit is enough.")
     add("")
     if getattr(args, "reused", None) or getattr(args, "from_board", None):
         add("Filled for you, check them once")
