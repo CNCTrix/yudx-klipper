@@ -166,8 +166,9 @@ path, goes on the paper table in [What arrives](parts.md#write-it-down-once).
 ## 5. Write the microSD card and first login
 
 These steps follow Armbian's [Getting Started guide](https://docs.armbian.com/getting-started/).
-The reference host is the Orange Pi 4 Pro (4 GB) with a fixed 5 V 4 A or 5 V 5 A
-USB-C supply (reported not to negotiate USB-C PD) and the Ubuntu Server image
+This section uses the Orange Pi 4 Pro (4 GB) as its example; it is one host
+option among those in the [host list](getting-started.md#host-and-firmware). Use
+a fixed 5 V 4 A or 5 V 5 A USB-C supply (reported not to negotiate USB-C PD) and the Ubuntu Server image
 from the [Orange Pi 4 Pro page](https://www.armbian.com/orange-pi-4-pro/) (vendor
 6.6.98 kernel). Use the card once; after the move in section 6 it stays out.
 
@@ -294,13 +295,14 @@ community guide names the SV08 Max host as a BTT CB1 (H616) too.
 one toolhead (SV08), or the mainboard, toolhead and filament buffer (SV08 Max),
 and one extruder. A full YUDX build asks the same host for more: up to six MCUs
 (mainboard, one Hydra or four Micro 4 boards, and the Tool-Lite on a USB-to-CAN
-adapter), a USB hub, eight `[extruderN]` sections, eight dock fans and dock
-LEDs, the `toolchanger/` macro files and the heat scheduler. No one has measured
-the stock host with that load, and this package does not document it. **Plan a
-stronger host for a YUDX build:** the Orange Pi 4 Pro in section 5 is the
-reference, and the host list in
-[Start here](getting-started.md#host-and-firmware) also has Raspberry Pi 4/5 and
-CM4/CM5.
+adapter), a USB hub, eight hotends (each a heater and thermistor in `[extruderN]`,
+with a dock fan and dock LED), the `toolchanger/` macro files and the heat
+scheduler. There is still one extruder stepper; the toolheads share it. No one
+has measured the stock CB1 host with that load, and this package does not
+document it. **For a full YUDX build, pick a host from the list in
+[Start here](getting-started.md#host-and-firmware):** Raspberry Pi 4/5, BTT
+CB1/CB2, CM4/CM5, Orange Pi 4 Pro or a Linux PC. Section 5 shows the Orange Pi 4
+Pro steps as one option.
 
 The MCU lines below come from Sovol's own configuration files.
 

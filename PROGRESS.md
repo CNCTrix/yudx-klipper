@@ -183,9 +183,9 @@ STM32F446 and RP2040 dictionaries built from that tree.
 - R262 (2026-12-29): added print-time pickup ooze shortfall
   (`variable_print_unretract_short`), BED_MESH_CALIBRATE auto-park option,
   `TEST_TOOL`, and extrusion-cap test; 292 tests pass; CI on `b6a46e1` (run `52467570704`) green.
-- R263 (2026-12-30): docs only — Orange Pi 4 Pro host row (README, getting-started),
-  host-setup sections 5-8 (Armbian card/first login, checks, mainboard CAN, UTOC-3,
-  stock SV08/Max host + MCU load); CI green on `9034016`; no config changed.
+- R263 (2026-12-30): docs only — Orange Pi 4 Pro host row as one option (README,
+  getting-started), host-setup sections 5-8 (Armbian card/first login, checks,
+  mainboard CAN, UTOC-3, stock SV08/Max CB1 caution); CI green on `9034016`.
 - R259 (2026-12-29): 19 config-gen mainboard pin tables (plus Tool-Lite), config-gen
   aliases, `awd_reuses_e` (Octopus Pro, Manta M8P v1.0, Kraken, Spider v1.x/v3.0);
   `09_guards.cfg` wraps `PROBE`, `PROBE_CALIBRATE`, `PROBE_ACCURACY` against a mounted
@@ -265,8 +265,8 @@ CI runs it on every push.
   card/first-login; 6 checks (`modinfo gs_usb can_raw can_dev`, `lsmod`, `ip -details link
   show can0`, `dmesg`; gs_usb.ko fallback, 6.6.98 headers); 7 mainboard CAN node or bridge
   (Klipper CANBUS rules); 8 stock SV08/SV08 Max: stock CB1 host (1 GB) is for the stock
-  printer only; full YUDX (6 MCUs, 8 extruders) needs a stronger host (Orange Pi 4 Pro
-  reference; Pi 4/5, CM4/CM5). Mainboards F103xE (SV08), H750 (Max); load not measured.
+  printer only; full YUDX (6 MCUs, 8 hotends, 1 extruder) needs a listed host (Pi 4/5,
+  CB1/CB2, CM4/CM5, Orange Pi 4 Pro, Linux PC; all options). F103xE, H750; unmeasured.
   Sources: Sovol3d/SV08 + SV08MAX configs and pages, Moffy97 (Max CB1), Mellow UTOC-3.
 - User is adapting the body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus; Omron
   assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would need a path.
