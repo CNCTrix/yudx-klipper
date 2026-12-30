@@ -201,6 +201,7 @@ host, also make a full image copy. Back up the OrcaSlicer profiles too, since th
 | CM4 / CM5 | [MainsailOS / Raspberry Pi OS](https://www.raspberrypi.com/documentation/computers/compute-module.html#flashing-the-compute-module-emmc); eMMC needs the `nRPI_BOOT` jumper and `rpiboot` |
 | Linux PC | Ubuntu/Debian, then [KIAUH](https://github.com/dw-0/kiauh) |
 | Orange Pi 4 Pro | [Armbian](https://www.armbian.com/orange-pi-4-pro/) Ubuntu Server (6.6.98 kernel) on NVMe or eMMC, then [KIAUH](https://github.com/dw-0/kiauh); run the [host checks](host-setup.md#6-host-checks-storage-and-can-modules) first |
+| Stock Sovol SV08 / SV08 Max | Keep the built-in H616 host (BTT CB1); no Orange Pi or Raspberry Pi is needed. See [stock printers](host-setup.md#8-stock-printers-sovol-sv08-and-sv08-max) |
 
 Every heater board is built with `make menuconfig && make` for **USB**, so it
 appears as one `/dev/serial/by-id/` path. The Tool-Lite is built for **CAN**: it

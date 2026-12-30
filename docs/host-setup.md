@@ -282,15 +282,26 @@ A mainboard set as a plain CAN node uses the same `can0` file and the same
 
 ## 8. Stock printers: Sovol SV08 and SV08 Max
 
-Both printers ship with Klipper on a built-in H616 host (1 GB RAM, 8 GB eMMC,
-from Sovol's product pages:
-[SV08](https://www.sovol3d.com/products/sovol-sv08-3d-printer),
-[SV08 Max](https://www.sovol3d.com/products/sovol-sv08-max-3d-printer)). They
-differ in how the boards talk to the host. The MCU lines below come from Sovol's
-own configuration files.
+Both printers ship with Klipper on a built-in host that Sovol lists with 1 GB RAM
+and 8 GB of eMMC: the
+[SV08](https://www.sovol3d.com/products/sovol-sv08-3d-printer) page lists a H616
+CPU, and the
+[SV08 Max](https://www.sovol3d.com/products/sovol-sv08-max-3d-printer) page lists
+1 GB (512 MB + 512 MB) and no CPU line. The SV08 host is a BTT CB1 (H616). A
+community guide names the SV08 Max host as a BTT CB1 (H616) too.
+
+**Keep the stock host.** Neither printer needs an Orange Pi 4 Pro or a Raspberry
+Pi 4 or 5. Both stock hosts already run Klipper and Moonraker, and BTT CB1 and
+CB2 are in the supported host list in [Start here](getting-started.md#host-and-firmware).
+This package adds only Klipper config sections and G-code macros for standard
+Klipper parts (`save_variables`, `delayed_gcode`, `neopixel`, fans, probe,
+extruders). It adds no Klipper host module and no extra axis.
+
+The MCU lines below come from Sovol's own configuration files.
 
 | | Sovol SV08 | Sovol SV08 Max |
 |---|---|---|
+| Host | built-in H616 (BTT CB1), 1 GB RAM, 8 GB eMMC; keep it | built-in BTT CB1 (H616), 1 GB RAM, 8 GB eMMC; keep it |
 | Stock mainboard | `[mcu]` `serial: /dev/ttyACM1` | `[mcu]` `canbus_uuid: 0d1445047cdd` |
 | Stock toolhead | `[mcu extra_mcu]` `serial: /dev/ttyACM0` | `[mcu extra_mcu]` `canbus_uuid: 61755fe321ac` |
 | CAN link | none in the stock config | `can0`, through the mainboard as a USB-to-CAN bridge |
@@ -301,6 +312,22 @@ Sources: stock [SV08
 printer.cfg](https://github.com/Sovol3d/SV08/blob/main/home/sovol/printer_data/config/printer.cfg)
 and [SV08 Max
 printer.cfg](https://github.com/Sovol3d/SV08MAX/blob/main/home/sovol/printer_data/config/printer.cfg).
+
+### Mainboard MCU load
+
+- **Mainboard types:** the SV08 mainboard is an STM32F103xE (the stock config
+  path is `usb-Klipper_stm32f103xe`). The SV08 Max mainboard is an STM32H750
+  (Sovol's flash script passes `usb-katapult_stm32h750xx`).
+- **With a Tool-Lite:** the mainboard takes no new axis, heater, fan or probe.
+  The Tool-Lite carries the extruder, thermistor, fans and probe, so the
+  mainboard's work stays close to stock.
+- **Direct wiring:** the seven carriage signals and the shared extruder, fan and
+  probe pins move to mainboard pins. That needs pin space and a new Klipper
+  firmware on the mainboard, not more motion. Take the pins from the donor
+  config with `configure.py --from-config` or pass `--pin`, then check them
+  against the board pinout.
+- **Not measured:** no one has measured host or mainboard MCU load with this
+  package on either printer. The repository tests check the config only.
 
 ### Sovol SV08
 

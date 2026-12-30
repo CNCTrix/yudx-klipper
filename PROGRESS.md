@@ -183,9 +183,9 @@ STM32F446 and RP2040 dictionaries built from that tree.
 - R262 (2026-12-29): added print-time pickup ooze shortfall
   (`variable_print_unretract_short`), BED_MESH_CALIBRATE auto-park option,
   `TEST_TOOL`, and extrusion-cap test; 292 tests pass; CI on `b6a46e1` (run `52467570704`) green.
-- R263 (2026-12-30): docs only — Orange Pi 4 Pro reference host row (README,
-  getting-started) and host-setup section 5 (NVMe and CAN module checks); CI on
-  `9faefe8` (run `52657728178`) green; no config changed.
+- R263 (2026-12-30): docs only — Orange Pi 4 Pro host row (README, getting-started),
+  host-setup sections 5-8 (Armbian card/first login, checks, mainboard CAN, UTOC-3,
+  stock SV08/Max host + MCU load); CI green on `9034016`; no config changed.
 - R259 (2026-12-29): 19 config-gen mainboard pin tables (plus Tool-Lite), config-gen
   aliases, `awd_reuses_e` (Octopus Pro, Manta M8P v1.0, Kraken, Spider v1.x/v3.0);
   `09_guards.cfg` wraps `PROBE`, `PROBE_CALIBRATE`, `PROBE_ACCURACY` against a mounted
@@ -256,18 +256,18 @@ CI runs it on every push.
 
 ## Open hardware directions (2026-12-29)
 
-- Host plan (spec from another AI, user-relayed 2026-12-30; unchecked): Orange Pi 4 Pro 4 GB,
+- Host plan (another AI spec, user-relayed 2026-12-30; unchecked): Orange Pi 4 Pro 4 GB,
   fixed 5V 4-5A USB-C (no PD), Armbian 6.6.98 Ubuntu Server + KIAUH, Silicon Power P34A60
   128 GB NVMe (Armbian guide: `armbian-install`, `mtd`/`spi`/`emmc`), separate USB-to-CAN
   (U2C / UTOC-1 / UTOC-3). AI-sourced: SPI default, SD DMA freeze, no PD, eMMC boot order
-  not verified. 32 GB eMMC option in docs (AliExpress 3256812613981354; blank, microSD boot
-  needed once; fit unchecked); SM2263XT/Phison claim unverified. Host-setup sections: 5
-  Armbian card/first-login; 6 checks (`modinfo gs_usb can_raw can_dev`, `lsmod`, `ip -details
-  link show can0`, `dmesg`; fallback build gs_usb.ko only, 6.6.98 headers); 7 mainboard CAN
-  node or USB-CAN bridge (Klipper CANBUS rules); 8 stock SV08 (2 USB MCUs, no CAN; adapter
-  for Tool-Lite) and SV08 Max (STM32H750 mainboard USB-CAN bridge; mainboard + toolhead on
-  can0; Tool-Lite joins it; CB1 host). Sources: Sovol3d/SV08 + SV08MAX configs, Sovol pages,
-  Moffy97 recovery notes. UTOC-3: Mellow docs (fixed 120R, 2 USB-A CANBUS* ports, DFU).
+  not verified. 32 GB eMMC option (AliExpress 3256812613981354; blank, one microSD boot;
+  fit unchecked); SM2263XT/Phison claim unverified. Host-setup sections: 5 Armbian
+  card/first-login; 6 checks (`modinfo gs_usb can_raw can_dev`, `lsmod`, `ip -details link
+  show can0`, `dmesg`; gs_usb.ko fallback, 6.6.98 headers); 7 mainboard CAN node or bridge
+  (Klipper CANBUS rules); 8 stock SV08/SV08 Max: keep stock CB1 hosts (no Orange Pi/Pi 4/5
+  needed; package adds only standard Klipper sections + macros), mainboards F103xE (SV08)
+  and H750 (Max), host/MCU load not measured. Sources: Sovol3d/SV08 + SV08MAX configs and
+  product pages, Moffy97 notes (Max CB1). UTOC-3: Mellow docs (fixed 120R, 2 USB-A, DFU).
 - User is adapting the body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus; Omron
   assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would need a path.
 
