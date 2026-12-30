@@ -46,20 +46,9 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
   (`START_PRINT`, `END_PRINT`, `PRINT_START`, `PRINT_END`, `PARK_TOOL`,
   `T0`–`T7`, `CHANGE_TOOL`, `LOAD_FILAMENT`, `UNLOAD_FILAMENT`,
   `PAUSE`/`RESUME` with `07_recovery.cfg`) and the generated
-  `essential_macros.cfg`. R254 gives every Step 4 script its own copyable box
-  with an explanation of how to use it before the box (SSH login, scp both
-  directions, git clone/cd, generate/--list, cp generated files and host cp
-  alternatives, mkdir/tar backup, inspect, convert, check, plus an ini box for
-  the macro include line); no executable script is left inline in prose and
-  no Step 4 command relies on running another hidden command first. R255 moves
-  all remaining option flags and include-line snippets out of Step 4 sentences
-  into tables and standalone `ini` boxes, matching the setup docs' explanation →
-  option table → single command block layout; no script text remains inline in
-  Step 4 prose. R256 restores the other steps' heading hierarchy (main sections,
-  paths, options and operations), expands each explanation before its single
-  script/config box, moves disabled macro names and disabled-block comment
-  syntax into a table and box, and removes config directive or shell syntax
-  from ordinary paragraphs; the docs guard now rejects those too.
+  `essential_macros.cfg`. Every Step 4 script has its own copyable box and an
+  explanation before it; no script, option flag, config directive or shell
+  syntax remains inline in Step 4 prose (R254-R256).
 - Step 5 now has two options in the same step style (R250): add
   `[include toolchanger/*.cfg]` by hand for a new build that installs its own or
   generated `printer.cfg` directly, or use the converted copy where
@@ -290,13 +279,13 @@ CI runs it on every push.
    (`variable_print_unretract_short`), opt-in `BED_MESH_CALIBRATE` auto-park
    (`variable_park_before_mesh`), `TEST_TOOL`, extrusion-cap test; docs, option,
    config, tests. CI green through `9faefe8`; next: physical latch check of the 1.0 mm shortfall.
-2. The Playwright browser suite in `CNCTrix/yudx-klipper-config-gen` cannot run
-   on this machine: Playwright and its browsers are not installed and there is
-   no sudo to install the OS dependencies (prior sandbox: `libglib-2.0.so.0`
-   missing). Unit suite (39 tests) and the 912-bundle matrix pass locally.
-   Retry browser tests in CI or on a host with browser deps; report any limit.
-3. No live printer validation exists; Test 2 needs a Docker host. Physical
-   validation (heat, motion, CAN, fuses, docking, timing) remains the builder's job.
+3. The Playwright browser suite in `CNCTrix/yudx-klipper-config-gen` cannot run
+  on this machine: Playwright and its browsers are not installed and there is
+  no sudo to install the OS dependencies (prior sandbox: `libglib-2.0.so.0`
+  missing). Unit suite (39 tests) and the 912-bundle matrix pass locally.
+  Retry browser tests in CI or on a host with browser deps; report any limit.
+4. No live printer validation exists; Test 2 needs a Docker host. Physical
+  validation (heat, motion, CAN, fuses, docking, timing) remains the builder's job.
 
 ## Sister repo CNCTrix/yudx-klipper-config-gen
 
