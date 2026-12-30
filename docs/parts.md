@@ -23,7 +23,7 @@ and the fusing.
 Every heater board is a USB device. The Tool-Lite is the only board that uses
 CAN, so it is the only board that needs an adapter — unless your mainboard has a
 CAN port of its own, which needs none. [Host
-setup](host-setup.md#3-the-adapter-u2c-or-utoc-1) covers the two adapters.
+setup](host-setup.md#3-the-adapter-u2c-utoc-1-or-utoc-3) covers the adapters.
 
 ## Look at each board before you build
 

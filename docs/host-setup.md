@@ -64,7 +64,7 @@ Three things to know:
   Tool-Lite, the interface name may differ; use whatever `ip link` shows in every
   command on this page.
 
-## 3. The adapter: U2C or UTOC-1
+## 3. The adapter: U2C, UTOC-1 or UTOC-3
 
 An adapter is needed only when a Tool-Lite is fitted, and one adapter serves that
 one board. A mainboard with its own CAN port takes its place, and then you need
@@ -80,6 +80,8 @@ no firmware from Klipper.
   current firmware; the binary is in
   [BTT's U2C repository](https://github.com/bigtreetech/U2C/tree/master/firmware).
   It carries the bus only, so the Tool-Lite takes its 24 V from a fused branch.
+- **Mellow UTOC-3.** A newer Mellow adapter. Use Mellow's own wiring and
+  terminator notes; on the host side it is the same `can0` link as the others.
 - **Never run a board in bridge mode.** In this package the adapter is always
   separate, so no board does the adapter's job.
 
@@ -137,7 +139,9 @@ path, goes on the paper table in [What arrives](parts.md#write-it-down-once).
 Run these once on the host that runs the printer. The reference host is the
 Orange Pi 4 Pro (4 GB) with a fixed 5 V 4 A or 5 V 5 A USB-C supply (reported
 not to negotiate USB-C PD) and [Armbian](https://www.armbian.com/orange-pi-4-pro/)
-Ubuntu Server (vendor 6.6.98 kernel). Pick one storage option:
+Ubuntu Server (vendor 6.6.98 kernel). Armbian's [Getting Started
+guide](https://docs.armbian.com/User-Guide_Getting-Started/) covers writing the
+image, first login and `armbian-config`. Pick one storage option:
 
 - **NVMe:** one Silicon Power P34A60 128 GB SSD in the rear M.2 2280 slot.
   Fast, with space for timelapse videos. Check that it is detected before you
@@ -153,13 +157,15 @@ Boot a temporary microSD card first and run two checks:
 1. **NVMe** (skip with eMMC). `lsblk` must list `/dev/nvme0n1` (about 119.2 G).
    If it is missing, force PCIe Gen1 with `max-link-speed = <1>;` in the PCIe
    device tree node.
-2. **CAN modules.** With the USB-to-CAN adapter plugged in, run
-   `modinfo gs_usb can_raw can_dev`. All three must print details. This applies
-   to a USB-to-CAN adapter and to a mainboard in USB-to-CAN bridge mode: both
-   look like a candleLight adapter to Linux. If `gs_usb` is missing, install the
-   matching 6.6.98 kernel headers through `armbian-config` and compile only that
-   one module. The Tool-Lite uses CAN only, so a serial connection cannot
-   replace this link.
+2. **CAN adapter and modules.** Plug in the USB-to-CAN adapter (BTT U2C,
+   Mellow FLY-UTOC-1 or UTOC-3) and run `modinfo gs_usb can_raw can_dev`. All
+   three must print details. This applies to a USB-to-CAN adapter and to a
+   mainboard in USB-to-CAN bridge mode: both look like a candleLight adapter to
+   Linux. If `gs_usb` is missing, install the matching 6.6.98 kernel headers
+   through `armbian-config` and compile only that one module. Then run
+   `ip link`: it must list `can0`. No `can0` means the adapter is not recognised:
+   check its firmware and the 120 Ω terminator (section 3). The Tool-Lite uses
+   CAN only, so a serial connection cannot replace this link.
 
 When both checks pass, install Klipper with [KIAUH](https://github.com/dw-0/kiauh)
 and copy the system to the NVMe or eMMC: `sudo nand-sata-install`, option 4. With

@@ -102,7 +102,7 @@ the printer mainboard, or end at a small board on the carriage.
 | Way | Choose it if | What it costs |
 |---|---|---|
 | **Direct wiring — nothing on the carriage** | you want the stock YUDX wiring, the fewest parts, and spare fan outputs on your mainboard | seven signals run down the umbilical and take seven mainboard pins; more wires in the drag chain; no CAN at all |
-| **Mellow Fly Tool-Lite CAN** | you want one four-wire harness instead of seven wires, the probe and fans on the carriage, and mainboard pins left free | one more board to buy and flash, plus one CAN link to the host: a USB-to-CAN adapter (BTT U2C or Mellow FLY-UTOC-1), or the CAN port your mainboard already has |
+| **Mellow Fly Tool-Lite CAN** | you want one four-wire harness instead of seven wires, the probe and fans on the carriage, and mainboard pins left free | one more board to buy and flash, plus one CAN link to the host: a USB-to-CAN adapter (BTT U2C or Mellow FLY-UTOC-1/UTOC-3), or the CAN port your mainboard already has |
 
 The Tool-Lite owns the shared extruder stepper, the two toolhead fans and the Z
 probe. With no board, those sit on the printer mainboard. The package calls the
@@ -152,7 +152,7 @@ apply to all six combinations.
 | **Printer mainboard** (motion MCU) | USB to the host, own 24 V supply | X/Y/Z, endstops, bed heater, frame fans |
 | **Heater board(s)** — one Hydra, four Micro 4, or your own | USB to the host | the eight hotend heaters, thermistors and dock fans |
 | **Carriage board — optional** (Mellow Fly Tool-Lite CAN) | CAN, through an adapter or the mainboard's CAN port; 24 V from the printer supply | shared YUDX extruder stepper, hotend fan, part fan, Omron D2F-01 probe |
-| **USB-to-CAN adapter — only with a Tool-Lite** (BTT U2C or Mellow FLY-UTOC-1) | USB to the host, CAN to that board | the one CAN link |
+| **USB-to-CAN adapter — only with a Tool-Lite** (BTT U2C or Mellow FLY-UTOC-1/UTOC-3) | USB to the host, CAN to that board | the one CAN link |
 
 The **host** is the computer running Klipper, not a printer mainboard and not an
 MCU. Every revision is recorded in [CHANGELOG.md](CHANGELOG.md).

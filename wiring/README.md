@@ -186,7 +186,7 @@ one pin and cannot power the Tool-Lite, which needs 12–24 V: use the **KF128
 screw terminals** for it.
 
 Terminals for the U2C, the UTOC-1 and the carriage board are also in
-[Host setup](../docs/host-setup.md#3-the-adapter-u2c-or-utoc-1).
+[Host setup](../docs/host-setup.md#3-the-adapter-u2c-utoc-1-or-utoc-3).
 
 ## Power distribution: bus bars, fusing, and wiring sizing
 

@@ -265,9 +265,9 @@ CI runs it on every push.
   needed; fit unchecked); user says SM2263XT avoids Phison Gen3 lockups, manual names
   Kingston, unverified.
 - Day-one microSD checks: `lsblk` sees /dev/nvme0n1 (fallback PCIe `max-link-speed = <1>;`);
-  `modinfo gs_usb can_raw can_dev`; fallback: build only gs_usb.ko against 6.6.98 headers,
-  no third-party kernel script. Tool-Lite is CAN only; mainboard bridge mode needs gs_usb
-  too. Host row and host-setup section 5 added; not checked on hardware.
+  `modinfo gs_usb can_raw can_dev`, then `ip link` shows can0; fallback: build only gs_usb.ko
+  against 6.6.98 headers, no third-party kernel script. Tool-Lite is CAN only; bridge mode
+  needs gs_usb too. Host row, section 5 (Armbian link, adapter/can0 note), UTOC-3 added.
 - User is adapting the body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus; Omron
   assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would need a path.
 
