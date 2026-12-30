@@ -176,13 +176,11 @@ STM32F446 and RP2040 dictionaries built from that tree.
 - R263 (2026-12-30): docs only — Orange Pi 4 Pro host row as one option (README,
   getting-started), host-setup sections 5-8 (Armbian card/first login, checks,
   mainboard CAN, UTOC-3, stock SV08/Max CB1 caution); CI green on `9034016`.
-- R264 (2026-12-30): correct PSU sizing to the fuse/scheduler ceiling — added
-  24 V supply 240 W / 10 A (Hydra) or 360 W / 15 A (four Micro 4 boards, two
-  boards at a time), main fuse 10 A / 15 A, 14 AWG feed; Micro 4 generated
-  scheduler 4 / 200 / 220; nameplate and 500-600 W wording removed from
-  wiring/README.md, docs/start.md, Micro 4 README, configure.py and the pages
-  that repeated the old 8 / 400 / 420 values; `heat.test` Micro 4 case adds the
-  two-board wait and release; 292 unit tests pass; no hardware run.
+- R264 (2026-12-30): PSU sizing from the fuse/scheduler ceiling: added 24 V
+  supply 240 W / 10 A (Hydra) or 360 W / 15 A (Micro 4, two boards at a time),
+  main fuse 10 A / 15 A, 14 AWG feed; Micro 4 scheduler 4 / 200 / 220; nameplate
+  and 500-600 W wording removed; docs, generator, heat.test and tests follow;
+  292 unit tests pass; no hardware run.
 - R259 (2026-12-29): 19 config-gen mainboard pin tables (plus Tool-Lite), config-gen
   aliases, `awd_reuses_e` (Octopus Pro, Manta M8P v1.0, Kraken, Spider v1.x/v3.0);
   `09_guards.cfg` wraps `PROBE`, `PROBE_CALIBRATE`, `PROBE_ACCURACY` against a mounted
