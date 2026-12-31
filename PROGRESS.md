@@ -180,7 +180,7 @@ STM32F446 and RP2040 dictionaries built from that tree.
   supply 240 W / 10 A (Hydra) or 360 W / 15 A (Micro 4, two boards at a time),
   main fuse 10 A / 15 A, 14 AWG feed; Micro 4 scheduler 4 / 200 / 220; nameplate
   and 500-600 W wording removed; docs, generator, heat.test and tests follow;
-  292 unit tests pass; no hardware run. AC inlet (2026-12-31 Q&A): 16 AWG suits the 10 A fuse in a 10 A C14 module; a 15 A fuse or 14 AWG wire does not raise its rating; 15 A needs a 15 A inlet module. R265 (2026-12-31, docs only): added wiring/option-3-wiring-sheet.md (10 A C14 inlet, 3 L/N/PE AC bus bars, AC load budget ~6.2–7.2 A at 120 V vs 8 A limit, branches to printer, 360 W and 5 V PSUs, 24 V fuses, wire list); wiring/README.md inlet note and link; docs/files.md.
+  292 unit tests pass; no hardware run. AC inlet (2026-12-31 Q&A): 16 AWG suits the 10 A fuse in a 10 A C14 module; a 15 A fuse or 14 AWG wire does not raise its rating; 15 A needs a 15 A inlet module.
 - R259 (2026-12-29): 19 config-gen mainboard pin tables (plus Tool-Lite), config-gen
   aliases, `awd_reuses_e` (Octopus Pro, Manta M8P v1.0, Kraken, Spider v1.x/v3.0);
   `09_guards.cfg` wraps `PROBE`, `PROBE_CALIBRATE`, `PROBE_ACCURACY` against a mounted
