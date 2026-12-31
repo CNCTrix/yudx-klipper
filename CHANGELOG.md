@@ -287,6 +287,7 @@ R182 onward; every entry names its commit(s).
 | R261 | 2026-12-29 | `this entry` | Review BBox-Launchpad's Moonraker/Mainsail/Fluidd hooks (`[update_manager]`, iframe `[webcam]`, Mainsail `navi.json`, Nginx `/bbox/`) and record why they do not fit a config-copy package; take its wider guard set as opt-in `optional/level_guards.cfg.example` for `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST`, `SCREWS_TILT_CALCULATE` and `BED_MESH_CALIBRATE`; docs, optional example and tests only |
 | R262 | 2026-12-29 | `this entry` | Take BBox-Launchpad's macro-viable YUDX ideas: add print-time pickup ooze shortfall (`variable_print_unretract_short`, default 1.0 mm), opt-in `BED_MESH_CALIBRATE` auto-park (`variable_park_before_mesh`), single-dock repeat test `TEST_TOOL`, and a unit test for the existing per-tool `max_extrude_cross_section: 5.0`; docs, option example, config and tests |
 | R264 | 2026-12-30 | `this entry` | Correct PSU sizing to the fuse and scheduler ceiling: added 24 V supply 240 W / 10 A (Hydra) or 360 W / 15 A (four Micro 4 boards, two boards at a time), main fuse 10 A / 15 A, 14 AWG feed; Micro 4 generated scheduler set to `max_ramping 4`, `max_watts 200`, `hard_watts 220`; remove the 445 W nameplate and 500-600 W PSU wording from `wiring/README.md`, `docs/start.md`, the Micro 4 README, `configure.py` and the pages that repeated the old values; update `heat.test` Micro 4 case and tests |
+| R265 | 2026-12-31 | `this entry` | Add the Option 3 wiring sheet (existing printer, four Micro 4 boards, Fly Tool-Lite CAN): C14 10 A inlet check, three L/N/PE AC bus bars, branches to the existing printer PSU, the added 360 W PSU and the 5 V host PSU, AC load budget at 8 A continuous, 24 V fuses and the full wire, pin and quantity list; `wiring/README.md` gets a mains inlet note and a link; docs only |
 
 ---
 
@@ -2825,3 +2826,18 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
   `docs/references.md`, `docs/troubleshooting.md`, `Virtual Testing/README.md`.
   `heat.test` Micro 4 case checks a fifth heater waits and is released when one
   finishes. Unit suite: 292 tests pass; no hardware run.
+
+## R265 — Option 3 wiring sheet (2026-12-31)
+
+- Added `wiring/option-3-wiring-sheet.md`, the complete wire, pin and fuse list
+  for the build called Option 3: an existing printer, four Mellow Fly Micro 4
+  boards and a Fly Tool-Lite CAN (combination 6 in the front-page table). It
+  covers the mains side — a C14 inlet module with a 10 A fuse, three L/N/PE AC
+  bus bars, fused branches to the existing printer PSU, the added 24 V 360 W
+  PSU and the 5 V host PSU — the AC load budget against the 10 A inlet fuse
+  (8 A continuous, about 6.2–7.2 A for the three PSUs), the 24 V fuses and
+  branches, and the full wire list.
+- `wiring/README.md` gets a "Check the mains inlet" note (a 10 A C14 module
+  stays at 10 A; a 15 A fuse or 14 AWG wires do not raise it) and a link to
+  the sheet. `docs/files.md` lists the sheet. No config, macro or script
+  changed; docs only.

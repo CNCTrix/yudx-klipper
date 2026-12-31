@@ -20,6 +20,10 @@ Your heater board's own page has its pins and its fuse:
 
 The `[mcu]` blocks themselves are in [MCU options](../mcu/README.md).
 
+One complete build list — existing printer, four Micro 4 boards and a Fly
+Tool-Lite CAN, with its AC and 24 V wiring — is in the
+[Option 3 wiring sheet](option-3-wiring-sheet.md).
+
 > **Nothing here has run on a printer yet.** Treat this page as a wiring plan,
 > and meter before you power on.
 
@@ -519,6 +523,15 @@ bed is on mains and draws nothing from the 24 V PSU.
   heaters on at once.
 
 ---
+
+### Check the mains inlet
+
+A C14 inlet module with a 10 A fuse and a 16 A switch often has 16 AWG
+factory wires. The 10 A fuse sets the limit for the whole printer: keep the
+total continuous AC current at 8 A or less (about 960 W at 120 V), and keep
+the 10 A fuse. A 15 A fuse or 14 AWG wires do not raise the rating of a 10 A
+inlet or its fuse holder. For 15 A, use a C14 inlet module marked 15 A
+125 V AC with a 15 A fuse holder, a 15 A fuse, 14 AWG wires and a 15 A cord.
 
 ### Single 15A AC circuit — wall outlet limit
 

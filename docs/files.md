@@ -41,6 +41,7 @@ yudx-klipper/
 │       ├── prepare_virtual.py     test copy for virtual Klipper
 │       └── prebuilt_check.py      the same, inside a bundled prebuilt config
 ├── wiring/README.md          power, USB wiring, and the one CAN link
+├── wiring/option-3-wiring-sheet.md  AC and 24 V wire, fuse and pin list for Option 3
 ├── conversion/               converting an existing Klipper printer
 │   ├── README.md             generic procedure
 │   ├── prebuilt-printer.md   worked example: factory toolhead board
