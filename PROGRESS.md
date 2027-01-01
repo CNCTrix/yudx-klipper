@@ -236,11 +236,10 @@ inspect -> convert -> `configure.py --from-config` -> install; CI runs it on eve
   with its own code/docs; yudx-klipper has no active code or doc link to it.
 - **CNCTrix-profile** README: one Hydra or four Micro 4 USB heater boards, Tool-Lite or direct.
 - **next-level** (public, `CNCTrix/next-level`, created 2026-12-28): M0+M1 YUDX platform
-  (spec, rules, catalog, generator). Micro 4 scheduler now matches R264 (max_ramping 4,
-  200 W soft, 220 W hard) and the generated copy rewrites the Hydra 120 W text; AGENTS.md
-  added; CI job `klippy` runs the Hydra and Micro 4 bundles in the Klippy batch test;
-  M1 `WIRING_AND_BOM.md` now covers Hydra, Micro 4 and all six CAN adapters (green on
-  `d10e598`). Not referenced by this package's docs.
+  (spec, rules, catalog, generator, wiring/BOM for Hydra, Micro 4 and all six CAN
+  adapters; `WIRING_AND_BOM.md`). Micro 4 scheduler matches R264 (4 / 200 W / 220 W); CI
+  job `klippy` runs both bundles in the Klippy batch test; green on `d10e598` (AGENTS.md
+  added). Not referenced by this package's docs.
 
 ## External toolchanger review (2026-12-29, R260)
 
