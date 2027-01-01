@@ -24,7 +24,7 @@ Every CNCTrix repository carries the same `G:\Projects` + GitHub rule in `AGENTS
 ## What works now
 
 - `README.md` opens with the two choices (heater board, carriage board), the six
-  combinations, what each choice changes, all 39 installer flags and the order of
+  combinations, what each choice changes, all 40 installer flags and the order of
   operations (ten steps). The front page no longer offers an existing-printer
   shortcut before Start here; the existing-printer path starts at Step 4.
 - `docs/getting-started.md` ("Start here") is the entry page: a 10-step table linking one
@@ -170,6 +170,10 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Verification state
 
+- Audit 2027-01-01: R265 (Option 3 wiring sheet, `9ae0ce7`) was reverted in `82e0529`;
+  the sheet stays in chat only, no stale refs, CI green on `82e0529`. CHANGELOG skips R263
+  (table and body jump R262 -> R264). Local ignored `board-sets/mellow-micro4-x4/generated/`
+  is stale (2/100/115); regenerate before use. 292 unit tests pass locally.
 - R262 (2026-12-29): added print-time pickup ooze shortfall
   (`variable_print_unretract_short`), BED_MESH_CALIBRATE auto-park option,
   `TEST_TOOL`, and extrusion-cap test; 292 tests pass; CI on `b6a46e1` (run `52467570704`) green.
@@ -195,8 +199,6 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Known limits / bugs
 
-- Nothing has run on a physical printer (see above). CI covers no heat, motion, CAN or
-  fuses; KAMP is opt-in and untested.
 - The converter drops the stock extruder driver with its orphaned dependents, refuses a
   conversion that would remove a motion section, and disables third-party macro packs such
   as Demon rather than merging them (R75).
@@ -216,14 +218,12 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 ## Chain check (2026-12-14)
 
-`Virtual Testing/prepare_chain_test.py` runs one real stock config (`examples/sv08`) through
-inspect (`ready`) -> convert -> `configure.py --from-config` -> install; both test files pass.
-CI runs it on every push.
+`Virtual Testing/prepare_chain_test.py` runs one stock config (`examples/sv08`) through
+inspect -> convert -> `configure.py --from-config` -> install; CI runs it on every push.
 
 ## Example snapshots
 
-`Virtual Testing/examples/` holds 18 tracked folders: `sv08/`, `voron2_octopus/`,
-`spider_ab_350/manifest.json`, 14 Voron/Trident configs and three macro-pack folders;
+`Virtual Testing/examples/` holds 18 tracked folders, mostly Voron/Trident configs;
 `SOURCES.md` documents only 3, most of the others have no test reader.
 
 ## Sibling repositories (review 2026-12-15)
@@ -235,6 +235,10 @@ CI runs it on every push.
 - **yudx-config-gen** (separate public repo, archived read-only at R222): its own generator
   with its own code/docs; yudx-klipper has no active code or doc link to it.
 - **CNCTrix-profile** README: one Hydra or four Micro 4 USB heater boards, Tool-Lite or direct.
+- **next-level** (public, `CNCTrix/next-level`, created 2026-12-28): M0+M1 YUDX platform
+  (spec, rules, catalog, generator). Ports the YUDX macros but still carries the pre-R264
+  Micro 4 scheduler (max_ramping 8 / 400 W / 420 W, 120 W template); README says 400 W.
+  Conflicts with the 360 W / 15 A supply. No AGENTS.md yet. Not referenced here.
 
 ## External toolchanger review (2026-12-29, R260)
 
@@ -251,18 +255,14 @@ CI runs it on every push.
 
 ## Open hardware directions (2026-12-29)
 
-- Host plan (another AI spec, user-relayed 2026-12-30; unchecked): Orange Pi 4 Pro 4 GB,
-  fixed 5V 4-5A USB-C (no PD), Armbian 6.6.98 Ubuntu Server + KIAUH, Silicon Power P34A60
-  128 GB NVMe (Armbian guide: `armbian-install`, `mtd`/`spi`/`emmc`), separate USB-to-CAN
-  (U2C / UTOC-1 / UTOC-3). AI-sourced: SPI default, SD DMA freeze, no PD, eMMC boot order
-  not verified. 32 GB eMMC option (AliExpress 3256812613981354; blank, one microSD boot;
-  fit unchecked); SM2263XT/Phison claim unverified. Host-setup sections: 5 Armbian
-  card/first-login; 6 checks (`modinfo gs_usb can_raw can_dev`, `lsmod`, `ip -details link
-  show can0`, `dmesg`; gs_usb.ko fallback, 6.6.98 headers); 7 mainboard CAN node or bridge
-  (Klipper CANBUS rules); 8 SV08/SV08 Max kept out of the intro and host tables; stock
-  host (CB1, 1 GB) must be sized for the YUDX load (6 MCUs, 8 hotends, 1 extruder), not
-  assumed enough; hosts are all options (Orange Pi 4 Pro, Pi 4/5, CB1/CB2, CM4/CM5, PC).
-  Sources: Sovol3d/SV08 + SV08MAX configs and pages, Moffy97, Mellow UTOC-3; unmeasured.
+- Host plan (user-relayed AI spec 2026-12-30; unchecked): Orange Pi 4 Pro 4 GB, fixed
+  5V 4-5A USB-C (no PD), Armbian 6.6.98 + KIAUH, P34A60 128 GB NVMe or 32 GB eMMC
+  (AliExpress 3256812613981354; blank, one microSD boot, fit unchecked; SM2263XT/Phison
+  unverified), separate U2C / UTOC-1 / UTOC-3. AI-sourced: SPI default, SD DMA freeze,
+  no PD, eMMC boot order unverified. Host-setup 5 Armbian card/first login; 6 checks
+  (`modinfo gs_usb can_raw can_dev`, `lsmod`, `ip -details link show can0`, `dmesg`);
+  7 mainboard CAN node or bridge; 8 SV08/SV08 Max; CB1 (1 GB) must be sized for the YUDX
+  load; hosts are all options; sources Sovol3d/SV08 + SV08MAX, Moffy97, Mellow UTOC-3.
 - User is adapting the body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus; Omron
   assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would need a path.
 
