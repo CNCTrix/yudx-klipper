@@ -238,8 +238,9 @@ inspect -> convert -> `configure.py --from-config` -> install; CI runs it on eve
 - **next-level** (public, `CNCTrix/next-level`, created 2026-12-28): M0+M1 YUDX platform
   (spec, rules, catalog, generator). Micro 4 scheduler now matches R264 (max_ramping 4,
   200 W soft, 220 W hard) and the generated copy rewrites the Hydra 120 W text; AGENTS.md
-  added; CI job `klippy` runs the Hydra and Micro 4 bundles in the Klippy batch test
-  (green on `6325e0a`). Not referenced by this package's docs.
+  added; CI job `klippy` runs the Hydra and Micro 4 bundles in the Klippy batch test;
+  M1 `WIRING_AND_BOM.md` now covers Hydra, Micro 4 and all six CAN adapters (green on
+  `d10e598`). Not referenced by this package's docs.
 
 ## External toolchanger review (2026-12-29, R260)
 
