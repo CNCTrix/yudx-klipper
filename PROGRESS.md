@@ -171,9 +171,8 @@ STM32F446 and RP2040 dictionaries built from that tree.
 ## Verification state
 
 - Audit 2027-01-01: R265 (Option 3 wiring sheet, `9ae0ce7`) was reverted in `82e0529`;
-  the sheet stays in chat only, no stale refs, CI green on `82e0529`. CHANGELOG skips R263
-  (table and body jump R262 -> R264). Local ignored `board-sets/mellow-micro4-x4/generated/`
-  is stale (2/100/115); regenerate before use. 292 unit tests pass locally.
+  the sheet stays in chat only, no stale refs, CI green on `82e0529`. R263 entry added to
+  CHANGELOG; stale ignored `board-sets/mellow-micro4-x4/generated/` removed. 292 tests pass.
 - R262 (2026-12-29): added print-time pickup ooze shortfall
   (`variable_print_unretract_short`), BED_MESH_CALIBRATE auto-park option,
   `TEST_TOOL`, and extrusion-cap test; 292 tests pass; CI on `b6a46e1` (run `52467570704`) green.
@@ -236,9 +235,9 @@ inspect -> convert -> `configure.py --from-config` -> install; CI runs it on eve
   with its own code/docs; yudx-klipper has no active code or doc link to it.
 - **CNCTrix-profile** README: one Hydra or four Micro 4 USB heater boards, Tool-Lite or direct.
 - **next-level** (public, `CNCTrix/next-level`, created 2026-12-28): M0+M1 YUDX platform
-  (spec, rules, catalog, generator). Ports the YUDX macros but still carries the pre-R264
-  Micro 4 scheduler (max_ramping 8 / 400 W / 420 W, 120 W template); README says 400 W.
-  Conflicts with the 360 W / 15 A supply. No AGENTS.md yet. Not referenced here.
+  (spec, rules, catalog, generator). Micro 4 scheduler now matches R264 (max_ramping 4,
+  200 W soft, 220 W hard) and the generated copy rewrites the Hydra 120 W text; AGENTS.md
+  added. Not referenced by this package's docs.
 
 ## External toolchanger review (2026-12-29, R260)
 

@@ -286,6 +286,7 @@ R182 onward; every entry names its commit(s).
 | R260 | 2026-12-29 | `this entry` | Record the StealthChanger website and DraftShift/BBox-Launchpad review: explain why DraftShift/StealthChanger hooks cannot load on YUDX (Python toolchanger module, per-tool tool/tool_probe/extruder/fan sections, presence sensor, T0 probing) and how BBox-Launchpad supports YUDX and guards probe/leveling commands in Python; add calibration-tool credits; docs and tests only |
 | R261 | 2026-12-29 | `this entry` | Review BBox-Launchpad's Moonraker/Mainsail/Fluidd hooks (`[update_manager]`, iframe `[webcam]`, Mainsail `navi.json`, Nginx `/bbox/`) and record why they do not fit a config-copy package; take its wider guard set as opt-in `optional/level_guards.cfg.example` for `QUAD_GANTRY_LEVEL`, `Z_TILT_ADJUST`, `SCREWS_TILT_CALCULATE` and `BED_MESH_CALIBRATE`; docs, optional example and tests only |
 | R262 | 2026-12-29 | `this entry` | Take BBox-Launchpad's macro-viable YUDX ideas: add print-time pickup ooze shortfall (`variable_print_unretract_short`, default 1.0 mm), opt-in `BED_MESH_CALIBRATE` auto-park (`variable_park_before_mesh`), single-dock repeat test `TEST_TOOL`, and a unit test for the existing per-tool `max_extrude_cross_section: 5.0`; docs, option example, config and tests |
+| R263 | 2026-12-30 | `this entry` | Document the Orange Pi 4 Pro as one host option: `docs/host-setup.md` sections 5-8 (Armbian microSD write and first login, storage and CAN module checks, mainboard CAN node or bridge, stock SV08 and SV08 Max host notes), keep SV08/SV08 Max out of the intro and host tables, size the host for the YUDX load, mark AI-sourced host details unverified; docs only |
 | R264 | 2026-12-30 | `this entry` | Correct PSU sizing to the fuse and scheduler ceiling: added 24 V supply 240 W / 10 A (Hydra) or 360 W / 15 A (four Micro 4 boards, two boards at a time), main fuse 10 A / 15 A, 14 AWG feed; Micro 4 generated scheduler set to `max_ramping 4`, `max_watts 200`, `hard_watts 220`; remove the 445 W nameplate and 500-600 W PSU wording from `wiring/README.md`, `docs/start.md`, the Micro 4 README, `configure.py` and the pages that repeated the old values; update `heat.test` Micro 4 case and tests |
 
 ---
@@ -2804,6 +2805,22 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
   Python extension and are not copied. Docs, `_TCH_HELP`, validation runbook
   and references updated. Local unit suite: 292 tests pass; nothing ran on
   hardware, so the print-time shortfall still needs a physical latch check.
+
+## R263 — Orange Pi 4 Pro host option and host setup sections 5-8 (2026-12-30)
+
+- Added the Orange Pi 4 Pro as one host option (not the default) in `README.md`
+  and `docs/getting-started.md`; every host stays a choice (Orange Pi 4 Pro,
+  Pi 4/5, CB1/CB2, CM4/CM5, Linux PC). The 1 GB stock CB1 host is not assumed
+  enough for the YUDX load (up to six MCUs, eight hotends, one extruder).
+  AI-sourced details (fixed 5 V 4-5 A USB-C with no PD, Armbian 6.6.98, eMMC
+  boot order, SM2263XT/Phison claim) are marked unverified.
+- `docs/host-setup.md` sections 5-8: 5 Armbian microSD write and first login
+  (plus the 32 GB eMMC option), 6 storage and CAN module checks (`modinfo
+  gs_usb can_raw can_dev`, `lsmod`, `ip -details link show can0`, `dmesg`),
+  7 mainboard CAN node or USB-to-CAN bridge, 8 stock SV08 and SV08 Max host
+  notes (mainboard and toolhead CAN UUIDs quoted from Sovol's public configs,
+  mainboard MCU load, terminators, node count). Docs only; no config, macro or
+  generator change. CI green through `7a5438b`.
 
 ## R264 — PSU sizing from the fuse and scheduler ceiling (2026-12-30)
 
