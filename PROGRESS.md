@@ -172,7 +172,8 @@ STM32F446 and RP2040 dictionaries built from that tree.
 
 - Audit 2027-01-01: R265 (Option 3 wiring sheet, `9ae0ce7`) was reverted in `82e0529`;
   the sheet stays in chat only, no stale refs, CI green on `82e0529`. R263 entry added to
-  CHANGELOG; stale ignored `board-sets/mellow-micro4-x4/generated/` removed. 292 tests pass.
+  CHANGELOG; stale ignored `board-sets/mellow-micro4-x4/generated/` removed. 292 tests
+  pass; CI green on `ea200df`.
 - R262 (2026-12-29): added print-time pickup ooze shortfall
   (`variable_print_unretract_short`), BED_MESH_CALIBRATE auto-park option,
   `TEST_TOOL`, and extrusion-cap test; 292 tests pass; CI on `b6a46e1` (run `52467570704`) green.
@@ -237,7 +238,8 @@ inspect -> convert -> `configure.py --from-config` -> install; CI runs it on eve
 - **next-level** (public, `CNCTrix/next-level`, created 2026-12-28): M0+M1 YUDX platform
   (spec, rules, catalog, generator). Micro 4 scheduler now matches R264 (max_ramping 4,
   200 W soft, 220 W hard) and the generated copy rewrites the Hydra 120 W text; AGENTS.md
-  added. Not referenced by this package's docs.
+  added; its CI is green on `f45cc70` and the Micro 4 bundle passed the WSL Klippy
+  batch test. Not referenced by this package's docs.
 
 ## External toolchanger review (2026-12-29, R260)
 
