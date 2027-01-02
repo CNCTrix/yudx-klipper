@@ -464,6 +464,7 @@ installer is optional: the package also works by hand.
 - [MCU options](mcu/README.md) — the `[mcu]` blocks, your own heater boards, how to find the IDs.
 - [Wiring and power](wiring/README.md) — the schemes, the Tool-Lite, the adapter, fusing and grounding.
 - [Host setup](docs/host-setup.md) — install Katapult, bring `can0` up at 1 Mbit/s for the Tool-Lite, set up the adapter.
+- [Cartographer V4 eddy probe (optional)](docs/cartographer-v4.md) — replace the Omron with a V4 on the Tool-Lite CAN bus: wiring, USB-to-CAN flash, plugin and Klipper setup.
 - [What arrives](docs/parts.md) — the boards each way needs, what to inspect, and the table to fill with IDs.
 - [Recovery](docs/recovery.md) — a board that stops answering, a board with no Katapult, a replaced board, a lost config.
 

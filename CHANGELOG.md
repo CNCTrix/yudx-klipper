@@ -288,6 +288,7 @@ R182 onward; every entry names its commit(s).
 | R262 | 2026-12-29 | `this entry` | Take BBox-Launchpad's macro-viable YUDX ideas: add print-time pickup ooze shortfall (`variable_print_unretract_short`, default 1.0 mm), opt-in `BED_MESH_CALIBRATE` auto-park (`variable_park_before_mesh`), single-dock repeat test `TEST_TOOL`, and a unit test for the existing per-tool `max_extrude_cross_section: 5.0`; docs, option example, config and tests |
 | R263 | 2026-12-30 | `this entry` | Document the Orange Pi 4 Pro as one host option: `docs/host-setup.md` sections 5-8 (Armbian microSD write and first login, storage and CAN module checks, mainboard CAN node or bridge, stock SV08 and SV08 Max host notes), keep SV08/SV08 Max out of the intro and host tables, size the host for the YUDX load, mark AI-sourced host details unverified; docs only |
 | R264 | 2026-12-30 | `this entry` | Correct PSU sizing to the fuse and scheduler ceiling: added 24 V supply 240 W / 10 A (Hydra) or 360 W / 15 A (four Micro 4 boards, two boards at a time), main fuse 10 A / 15 A, 14 AWG feed; Micro 4 generated scheduler set to `max_ramping 4`, `max_watts 200`, `hard_watts 220`; remove the 445 W nameplate and 500-600 W PSU wording from `wiring/README.md`, `docs/start.md`, the Micro 4 README, `configure.py` and the pages that repeated the old values; update `heat.test` Micro 4 case and tests |
+| R265 | 2027-01-02 | `this entry` | Add `docs/cartographer-v4.md`, the optional Cartographer V4 eddy probe in place of the Omron on the Tool-Lite CAN bus: wiring (5 V/GND from the Tool-Lite BLTouch header, CAN_H/CAN_L in parallel, V4 terminator off), V4 USB-to-CAN firmware switch, Cartographer Klipper plugin, UUID lookup, config edits (`[probe]` and `PROBE_CALIBRATE` guard removed, `[mcu cartographer]`, `[cartographer]`, accelerometer, temperature sensor), and calibration; link it from `README.md`, `docs/hardware.md` and `wiring/README.md`; docs only, no config or macro change |
 
 ---
 
@@ -2842,3 +2843,23 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
   `docs/references.md`, `docs/troubleshooting.md`, `Virtual Testing/README.md`.
   `heat.test` Micro 4 case checks a fifth heater waits and is released when one
   finishes. Unit suite: 292 tests pass; no hardware run.
+
+## R265 — Cartographer V4 eddy probe option page (2027-01-02)
+
+- Added `docs/cartographer-v4.md`: the optional Cartographer V4 eddy probe in
+  place of the Omron D2F-01 on a Fly Tool-Lite CAN build. Wiring keeps the
+  existing umbilical: the V4 takes 5 V and GND from the Tool-Lite
+  `Probe/servo/BLTouch` header and joins CAN_H/CAN_L in parallel with the
+  Tool-Lite CAN pair. The UTOC-1 and Tool-Lite terminators stay; the V4
+  terminator stays off (~60 Ω across CAN_H/CAN_L with power off).
+- Setup order: switch the V4 from USB firmware to CAN firmware over USB first
+  (`./fw_update.sh --switch-to-can`, 1,000,000 baud), wire it to CAN, install
+  the Cartographer Klipper plugin, read the probe UUID with `canbus_query.py`,
+  comment out `[probe]` in `00_config.cfg` and the `PROBE_CALIBRATE` guard in
+  `09_guards.cfg`, and add `[mcu cartographer]`, `[cartographer]`, the V4
+  accelerometer, `[temperature_sensor cartographer]` and the Z virtual endstop
+  with `homing_retract_dist: 0`. It also notes the config-gen `--probe
+  cartographer` path and that its serial placeholder becomes `canbus_uuid`.
+- Linked from `README.md` (Reference guides), `docs/hardware.md` (Z probe
+  section) and `wiring/README.md` (Tool-Lite pinout). Docs only: no config,
+  macro or generator change, and no hardware run.

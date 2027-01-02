@@ -264,8 +264,8 @@ inspect -> convert -> `configure.py --from-config` -> install; CI runs it on eve
   `BOOT_ORDER=0xf416` before removing the SD; python-can in `~/klippy-env`; Hydra/Micro 4
   are USB here (only Tool-Lite on can0); names `HOTEND_1_2`..`HOTEND_7_8`/`Hydra`/
   `toolhead`; use `configure.py` or config-gen; add R264 PSU/fuse/USB hub.
-- User is adapting the body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus; Omron
-  assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would need a path.
+- R265 (2027-01-02): optional Cartographer V4 probe page `docs/cartographer-v4.md` (Tool-Lite CAN
+  wiring, BLTouch 5 V, USB-to-CAN flash, plugin, config edits); docs only, not hardware-tested.
 
 ## Exact next step
 

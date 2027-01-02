@@ -143,6 +143,11 @@ separate `Probe` header carries 24 V and `io19` for a powered sensor. `io6` and
 The board has an **onboard 120 Ω** terminator. Together with the adapter's, or
 with the mainboard's, it gives exactly two — do not add a third.
 
+Optional probe: the shipped probe is the Omron on `io22`. A
+[Cartographer V4 eddy probe](../docs/cartographer-v4.md) replaces it on the same
+CAN bus: it takes 5 V and GND from the `Probe/servo` header and joins
+CAN_H/CAN_L in parallel at the Tool-Lite KF terminals. Leave its terminator off.
+
 ### One board, three names
 
 Mellow writes it as **Fly Tool-Lite CAN**, **Fly Lite**, and **Fly Tool-Lite KF
