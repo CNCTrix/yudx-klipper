@@ -291,6 +291,7 @@ R182 onward; every entry names its commit(s).
 | R265 | 2027-01-02 | `this entry` | Add `docs/cartographer-v4.md`, the optional Cartographer V4 eddy probe in place of the Omron on the Tool-Lite CAN bus: wiring (5 V/GND from the Tool-Lite BLTouch header, CAN_H/CAN_L in parallel, V4 terminator off), V4 USB-to-CAN firmware switch, Cartographer Klipper plugin, UUID lookup, config edits (`[probe]` and `PROBE_CALIBRATE` guard removed, `[mcu cartographer]`, `[cartographer]`, accelerometer, temperature sensor), and calibration; link it from `README.md`, `docs/hardware.md` and `wiring/README.md`; docs only, no config or macro change |
 | R266 | 2027-01-02 | `this entry` | Expand `docs/cartographer-v4.md` into full steps: V4 mounts on the shared extruder toolhead (not a hotend tool), where the option fits in the ten steps, required `[bed_mesh] zero_reference_position`, and step-by-step scan calibration (`CARTOGRAPHER_SCAN_CALIBRATE`, `TESTZ`, `ACCEPT`, `SAVE_CONFIG`), optional touch calibration (`CARTOGRAPHER_TOUCH_CALIBRATE`) and Z offset (`SET_GCODE_OFFSET Z_ADJUST`, `Z_OFFSET_APPLY_PROBE`); replace the earlier incorrect `CARTOGRAPHER_CALIBRATE METHOD=manual` command; docs only |
 | R267 | 2027-01-02 | `this entry` | Record that the Cartographer V4 has its own CAN UUID, different from the Tool-Lite UUID: add the commented `[mcu cartographer]` block with `<probe UUID>` to `mcu/toolhead-can.cfg.example`, the two-UUID note to `mcu/README.md`, a `cartographer` row to the `docs/parts.md` ID table, and the own-UUID warning to `docs/cartographer-v4.md`; no personal UUID stored; docs and example only |
+| R268 | 2027-01-02 | `this entry` | Add `optional/cartographer_v4.cfg.example` (optional Cartographer V4 probe template: `[mcu cartographer]` with `__CARTOGRAPHER_CAN_UUID__`, `[cartographer]`, ADXL345 and commented LIS2DW blocks, temperature sensor, and the required edits); sync docs: `docs/files.md`, `docs/cartographer-v4.md`, `docs/glossary.md` (Cartographer V4, `[mcu cartographer]`, `[cartographer]`, template, placeholder), `docs/references.md` credit, `mcu/README.md` and `mcu/toolhead-can.cfg.example` use the same placeholder; template and docs only |
 
 ---
 
@@ -2895,5 +2896,21 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
   `cartographer` row to the fill-in ID table in `docs/parts.md`, and the
   own-UUID warning plus the example link to `docs/cartographer-v4.md`.
 - Docs and example only: no shipped config, macro or generator change, and no
+  hardware run.
+
+## R268 — Cartographer V4 probe template and docs sync (2027-01-02)
+
+- Added `optional/cartographer_v4.cfg.example`: the optional probe sections in
+  one opt-in file (`[mcu cartographer]` with `__CARTOGRAPHER_CAN_UUID__`,
+  `[cartographer]`, `[adxl345]` V4.0/V4.1 and the commented V4.2 `[lis2dw]`
+  block, `[temperature_sensor cartographer]`), with the header steps: flash to
+  CAN first, comment out `[probe]` and the `PROBE_CALIBRATE` guard, install
+  the plugin, measure the offsets.
+- Docs synced: `docs/files.md` (tree and enable note), `docs/cartographer-v4.md`
+  (template path and placeholder), `docs/glossary.md` (Cartographer V4, CAN,
+  UUID, `can0`, `[mcu cartographer]`, `[cartographer]`, guards, template,
+  placeholder), `docs/references.md` (Cartographer3D credit), `mcu/README.md`
+  and `mcu/toolhead-can.cfg.example` (same placeholder).
+- Template and docs only: no shipped config, macro or generator change, and no
   hardware run.
 

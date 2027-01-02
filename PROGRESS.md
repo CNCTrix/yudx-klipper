@@ -264,7 +264,7 @@ inspect -> convert -> `configure.py --from-config` -> install; CI runs it on eve
   `BOOT_ORDER=0xf416` before removing the SD; python-can in `~/klippy-env`; Hydra/Micro 4
   are USB here (only Tool-Lite on can0); names `HOTEND_1_2`..`HOTEND_7_8`/`Hydra`/
   `toolhead`; use `configure.py` or config-gen; add R264 PSU/fuse/USB hub.
-- R265-R267 (2027-01-02): optional Cartographer V4 page `docs/cartographer-v4.md` (CAN wiring, flash, plugin, config, scan/touch/Z-offset steps) plus the probe's own CAN UUID placeholder in `mcu/toolhead-can.cfg.example`, `mcu/README.md`, `docs/parts.md`; docs only, not tested.
+- R265-R268 (2027-01-02): optional Cartographer V4 page `docs/cartographer-v4.md`, probe template `optional/cartographer_v4.cfg.example` (`__CARTOGRAPHER_CAN_UUID__`), own CAN UUID notes in `mcu/` and `docs/parts.md`, glossary/files/references sync; docs only, not tested.
 
 ## Exact next step
 

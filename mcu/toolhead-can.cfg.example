@@ -21,7 +21,7 @@ canbus_uuid: __TOOLHEAD_CAN_UUID__
 # CAN node on the same link, with its own UUID. Uncomment only if a V4 is
 # fitted, and put the probe's own UUID (not the Tool-Lite's) here:
 # [mcu cartographer]
-# canbus_uuid: <probe UUID>
+# canbus_uuid: __CARTOGRAPHER_CAN_UUID__
 
 # Hydra firmware: STM32F446, no bootloader, 8 MHz crystal, communication
 # interface USB (PA11/PA12); flash with make flash FLASH_DEVICE=0483:df11.

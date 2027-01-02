@@ -13,7 +13,8 @@ Every board, section, file, command and setting in this package has a fixed name
 | `Mellow FLY-UTOC-1` | A box that turns USB from the host into CAN, and can pass 24 V to the toolhead board. | Gives the Tool-Lite its CAN link, and its power over the harness. |
 | `BTT U2C` | A USB-to-CAN adapter from another maker. | Same job as the UTOC-1 for the Tool-Lite, without the 24 V feed. |
 | `Katapult` | A small bootloader that runs before Klipper on the boards. | Lets you flash Klipper over USB or CAN without a probe clip. |
-| `Omron D2F-01` | A small microswitch on the bottom of the toolhead, button facing the bed. | It is the Z probe: Z homing, bed leveling and bed mesh, with no hotend loaded. The button touches the bed; the nozzle sits below it, so never probe with a tool mounted. |
+| `Omron D2F-01` | A small microswitch on the bottom of the toolhead, button facing the bed. | It is the shipped Z probe: Z homing, bed leveling and bed mesh, with no hotend loaded. The button touches the bed; the nozzle sits below it, so never probe with a tool mounted. |
+| `Cartographer V4` | An optional eddy-current Z probe on the shared extruder toolhead, in place of the Omron. | Measures the bed with a coil and needs no contact. 5 V only; its own CAN node with its own UUID on the Tool-Lite link. See [Cartographer V4](cartographer-v4.md). |
 | `dock fan` (`dock_fan_tN`) | One 5 V two-wire fan at each dock. | Cools a parked hotend so it does not ooze. It starts when that tool's heater is above 50 °C. |
 | `hotend fan` (`hotend_fan`) | One 24 V fan on the toolhead. | Cools the heatsink of the tool that is mounted now. |
 | `part fan` (`[fan]`) | The print-cooling blower or blowers. | Cools the plastic as it is laid down. Two blowers can share one output. |
@@ -23,11 +24,11 @@ Every board, section, file, command and setting in this package has a fixed name
 
 | Name | What it is | What it does |
 |---|---|---|
-| `CAN` | The two-wire link the Fly Tool-Lite talks over. | Carries commands and data between the host and that one board. It is the only CAN device in this package. |
+| `CAN` | The two-wire link the Fly Tool-Lite talks over. | Carries commands and data between the host and the Tool-Lite, and to an optional Cartographer V4 on the same pair. The Tool-Lite is the only CAN device in the shipped package. |
 | `direct wiring` | The stock YUDX wiring. | The extruder, both toolhead fans and the probe go straight to the printer mainboard, so there is no carriage board and no CAN device. |
-| `UUID` | The unique ID of one board on a CAN link. Only the Fly Tool-Lite has one. | Tells Klipper which board is which. `configure.py` writes it into `[mcu toolhead]`. |
+| `UUID` | The unique ID of one board on a CAN link. The Fly Tool-Lite has one, and an optional Cartographer V4 has its own. | Tells Klipper which board is which. `configure.py` writes the Tool-Lite's into `[mcu toolhead]`. |
 | `USB path` | The `/dev/serial/by-id/...` name of one USB board. | Every heater board has one, and so does the mainboard. `configure.py` writes it into the `[mcu]` block. |
-| `can0` | The name Linux gives the CAN adapter, or the mainboard's own CAN port. | The interface Klipper and `canbus_query.py` use for the Tool-Lite. |
+| `can0` | The name Linux gives the CAN adapter, or the mainboard's own CAN port. | The interface Klipper and `canbus_query.py` use for the Tool-Lite and an optional Cartographer V4. |
 | `Klipper`, `Klippy` | The firmware that reads the config and moves the machine; Klippy is its host process. | Loads the `toolchanger/` macros. The virtual tests ask "does Klippy load this?". |
 | `Moonraker` | The service between Klipper and a browser UI. | Serves Mainsail and Fluidd and runs the optional Spoolman link. |
 | `Mainsail`, `Fluidd` | Two browser interfaces for Klipper. | Show status, and let you pick a spool for a tool. |
@@ -45,6 +46,7 @@ Every board, section, file, command and setting in this package has a fixed name
 | `[mcu]` | The unnamed mainboard of the printer. | Runs the motion system, the bed and the original endstops. |
 | `[mcu Hydra]` | The rear Hydra board. | Runs the heaters, thermistors and dock fans, and reaches the host by USB. `Hydra:` before a pin names this board. |
 | `[mcu toolhead]` | The Fly Tool-Lite on the carriage. | Runs the extruder, the two fans and the probe, and reaches the host over CAN. `toolhead:` before a pin names this board. Delete it for direct wiring. |
+| `[mcu cartographer]` | The optional Cartographer V4 on the same CAN link. | Its `canbus_uuid` is the probe's own UUID, not the Tool-Lite's. Only with the optional probe. |
 | `extra_mcu` | The factory toolhead board of a prebuilt printer. | It is removed in a conversion. The name is an example: yours may differ. |
 | `[extruder]` | The one shared extruder stepper and T0's heater and sensor. | Moves filament for all eight tools. |
 | `extruderN` (`extruder1`..`extruder7`) | The heater and thermistor of tool N. | Heats tool N. It has no stepper of its own. |
@@ -55,7 +57,8 @@ Every board, section, file, command and setting in this package has a fixed name
 | `[controller_fan hydra_fan]` | The Hydra board's own cooling fan. | Runs while any heater is active. |
 | `[filament_motion_sensor filament_tN]` | An optional runout sensor for tool N. | Stops a print when the filament stops moving. Not enabled by default. |
 | `[gcode_button dock_hall_sensor_tN]` | An optional sensor for dock N. | Reports as a button. The macros do not use it for tool detection. |
-| `[probe]` | The Omron switch. | Provides Z homing, leveling and mesh with no hotend loaded. Its `z_offset` is negative because the Omron sits above the T0 nozzle tip. |
+| `[probe]` | The Omron switch (shipped). | Provides Z homing, leveling and mesh with no hotend loaded. Its `z_offset` is negative because the Omron sits above the T0 nozzle tip. Comment it out for a Cartographer V4. |
+| `[cartographer]` | The optional Cartographer V4 probe section. | `mcu: cartographer`; `x_offset` and `y_offset` are the coil centre from the T0 nozzle tip. Replaces `[probe]`; see [Cartographer V4](cartographer-v4.md). |
 | `[save_variables]` | The block that keeps values across restarts. | Only one may exist in a config. |
 | `[delayed_gcode _TOOLCHANGER_CONFIG_CHECK]` | The startup check. | Runs 2 s after a restart and reports every missing section. |
 | `[verify_heater extruderN]` | Klipper's heater safety check for one tool. | Stops the machine when a heater does not respond. |
@@ -76,10 +79,11 @@ Every board, section, file, command and setting in this package has a fixed name
 | `06_maintenance.cfg` | Per-tool settings, LEDs and filament. | Holds `SET_TOOL_PA`, offsets, spools and load/unload. |
 | `07_recovery.cfg` | Pause and crash recovery. | Replaces `PAUSE` and `RESUME` so a mounted tool is docked. |
 | `08_compat.cfg` | Name aliases. | Adds `PRINT_START` and `PRINT_END` for stock configs and slicers. |
-| `09_guards.cfg` | Probe safety guards. | Wraps `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` so they refuse while a tool is mounted; points at the optional leveling and mesh guards. |
+| `09_guards.cfg` | Probe safety guards. | Wraps `PROBE`, `PROBE_CALIBRATE` and `PROBE_ACCURACY` so they refuse while a tool is mounted; points at the optional leveling and mesh guards. Comment out the `PROBE_CALIBRATE` wrapper for a Cartographer V4. |
 | `tool_N.cfg` | One tool's config. | Holds `_VARS_Tn`, the `Tn` command, the heater, the dock fan and the LED. |
 | `printer_snippet.cfg` | The lines to add to `printer.cfg`. | The include line and the notes for the optional parts. |
 | `optional/*.example` | Opt-in files. | Each one ends in `.example` so the wildcard include ignores it. |
+| `optional/cartographer_v4.cfg.example` | The optional Cartographer V4 template: `[mcu cartographer]`, `[cartographer]`, accelerometer and temperature sensor. | Copy it to a `.cfg` file and fill in the probe UUID; it also needs `[probe]` and the `PROBE_CALIBRATE` guard commented out. |
 | `mcu/*.cfg.example` | The two `[mcu]` arrangements: `toolhead-can.cfg.example` and `direct.cfg.example`. | Copy one set of `[mcu]` blocks, or let `configure.py` write them. |
 
 ## 5. Commands and macros
@@ -169,6 +173,7 @@ Every board, section, file, command and setting in this package has a fixed name
 | `__HYDRA_USB_ID__` | The Hydra's USB device path, from `ls /dev/serial/by-id/`. |
 | `__HOTEND_1_2_USB_ID__` … `__HOTEND_7_8_USB_ID__` | The USB device path of each Micro 4 board, one per board. |
 | `__TOOLHEAD_CAN_UUID__` | The Fly Tool-Lite's CAN UUID. |
+| `__CARTOGRAPHER_CAN_UUID__` | The optional Cartographer V4's own CAN UUID (not the Tool-Lite's), from `canbus_query.py can0`. |
 | `__PART_FAN_PIN__` | The part-cooling fan pin. |
 | `__PART_FAN2_PIN__` | A second part-fan pin, for two separate outputs. |
 | `__HOTEND_FAN_PIN__` | The heatsink fan pin. |

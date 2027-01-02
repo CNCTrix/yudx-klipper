@@ -173,21 +173,24 @@ home_xy_position: 150, 150
 
 Set `150, 150` to the centre of your bed.
 
-Add the probe connection and section (the commented block in
-[`mcu/toolhead-can.cfg.example`](../mcu/toolhead-can.cfg.example) shows the same
-thing):
+Add the probe sections. The quick way is to copy the template
+[`optional/cartographer_v4.cfg.example`](../optional/cartographer_v4.cfg.example)
+into the active config folder as `cartographer_v4.cfg` (or add one
+`[include path/to/cartographer_v4.cfg]` line to `printer.cfg`, not both), then
+fill it in. Or paste these sections by hand:
 
 ```ini
 [mcu cartographer]
-canbus_uuid: <probe UUID>
+canbus_uuid: __CARTOGRAPHER_CAN_UUID__
 
 [cartographer]
 mcu: cartographer
-x_offset: <mm>
-y_offset: <mm>
+x_offset: 0.0
+y_offset: 0.0
 verbose: no
 ```
 
+Replace `__CARTOGRAPHER_CAN_UUID__` with the probe's own UUID from section 4.
 `x_offset` and `y_offset` are the distance from the T0 nozzle tip to the centre
 of the probe coil. Measure them on your toolhead; do not copy a default.
 
@@ -209,7 +212,8 @@ i2c_bus: i2c1_PA13_PA14
 i2c_address: 25
 ```
 
-Add the probe temperature sensor:
+Add the probe temperature sensor (the template has both accelerometer options,
+one commented out, and this block):
 
 ```ini
 [temperature_sensor cartographer]

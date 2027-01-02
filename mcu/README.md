@@ -122,10 +122,12 @@ other's block. With both boards wired and Klipper stopped, the same
 
 ```ini
 [mcu cartographer]
-canbus_uuid: <probe UUID>
+canbus_uuid: __CARTOGRAPHER_CAN_UUID__
 ```
 
-The full wiring and setup are in [docs/cartographer-v4.md](../docs/cartographer-v4.md).
+[optional/cartographer_v4.cfg.example](../optional/cartographer_v4.cfg.example)
+holds the full probe template. The full wiring and setup are in
+[docs/cartographer-v4.md](../docs/cartographer-v4.md).
 
 ## Firmware reminders
 
