@@ -46,6 +46,47 @@ The `[mcu]` blocks themselves are in [MCU options](../mcu/README.md).
 | Heater board (Hydra, four Micro 4, or your own) | USB to the host | eight hotend heaters, thermistors, dock fans |
 | Carriage board — optional Fly Tool-Lite CAN | CAN, through an adapter or the mainboard's CAN port; 24 V from the printer supply | shared extruder stepper, two toolhead fans, Z probe |
 | USB-to-CAN adapter — only with a Tool-Lite | USB to the host, CAN to that board | the one CAN link |
+| Optional touchscreen (e.g. Mellow FLY-HDMI 5) | HDMI for picture; USB-C for touch and 5 V 2 A power from a powered hub | KlipperScreen or Mainsail/Fluidd |
+
+## Host power and USB hubs
+
+The host is a Raspberry Pi 5, CB1/CB2, CM4/CM5 or a Linux PC. It needs 5 V power.
+If the mainboard has a Raspberry Pi power header, the host can take its 5 V from
+the mainboard and the 24 V PSU, and no separate host supply is needed:
+
+| Mainboard | Host power header | Notes |
+|---|---|---|
+| Fysetc Spider V3.0 | 2×5 Raspberry Pi header, **5 V 5 A** | The same header carries UART1 TX/RX. Set the board's 5 V jumper to `DC5V` when it runs from 24 V. A 2×5 DuPont cable usually comes in the box. |
+| BTT Octopus V1.1 | Dedicated Raspberry Pi header, 5 V from the board's **8 A** 5 V rail | The 8 A rail is shared with the board, fans and thermistors. Make the 5 V and GND wires yourself. |
+| Other mainboards | No Raspberry Pi power header | Use the host's own 5 V supply. |
+
+- **Raspberry Pi 5:** it needs 5 V at up to 5 A (25 W) with an NVMe HAT. In
+  normal use it draws about 5–15 W; short peaks are higher. The Spider V3.0
+  header matches the 5 A; the Octopus 8 A rail has less spare because other
+  loads share it.
+- **Keep the 5 V wires short and thick** (or use two pins for 5 V and two for
+  GND). Thin jumper wires drop voltage at 2–5 A and cause low-voltage warnings.
+- **Do not connect two 5 V sources to the host at the same time.** If the
+  mainboard powers the Pi through its GPIO header, leave the Pi's USB-C power
+  supply unplugged.
+- **Pi 5 USB current limit:** a Pi 5 powered through its GPIO header cannot
+  detect a 5 A supply, so it limits all four USB ports to 600 mA in total. To
+  use more, add `usb_max_current_enable=1` in `/boot/firmware/config.txt`; the
+  limit then is 1.6 A total across the USB ports. Data-only boards (Micro 4,
+  mainboard, CAN adapter) need almost none of that.
+- **Count the host on the 24 V PSU** when the mainboard provides its power: a
+  Pi 5 with an NVMe HAT takes about 0.4–1.2 A from 24 V after the mainboard
+  regulator (see the optional loads table below).
+- **USB hubs:** heater boards (Hydra, Micro 4) take power from their own 24 V
+  branch, so their USB cables carry data only. Any 4-port USB 2.0 hub works,
+  powered or not. A **bus-powered** hub is enough for data-only boards.
+- **Use a powered hub** (its own **5 V 2 A** supply) when the hub also serves a
+  USB-powered device, such as a Mellow FLY-HDMI 5 touchscreen. That screen
+  takes touch and power through its USB-C port and needs 5 V 2 A; Mellow does
+  not recommend powering it from a computer USB port alone. Its picture goes
+  over a micro-HDMI to HDMI cable from the Pi 5.
+- **Never connect 24 V directly to a 5 V USB hub input.** Use a 5 V USB adapter
+  or a 24 V-to-5 V converter.
 
 ## The two schemes
 
@@ -354,10 +395,10 @@ Host USB ── USB 2.0 hub ── USB cable ──> Micro 4 #1
                             └── USB cable ──> Micro 4 #4
 ```
 
-- **Powered USB 2.0 hub** recommended (bus-powered works but adds no headroom)
+- **Bus-powered USB 2.0 hub is enough:** each Micro 4 takes its power from 24 V, so the hub carries data only. Use a powered hub with its own 5 V supply when it also serves a USB-powered device, such as a touchscreen.
 - **No passive USB splitters** — one port per board
 - **One USB cable per board** (USB-A to USB-C, 0.5–1.5 m, data cable not charge-only)
-- **Hub power (if separate supply):** keep on same 24 V branch as boards
+- **Never connect 24 V directly to a 5 V hub input.**
 - **USB 2.0 limit:** 5 m per cable; four 1 m cables + short host cable well within limit
 
 ### Power-on sequence
@@ -403,6 +444,16 @@ concurrent-draw profile:
 | **YUDX nameplate total (reference only)** | **~427–445 W** | **~17.8–18.5 A** | Both options, all heaters on; not the PSU size |
 | **YUDX scheduler-limited concurrent (Hydra copy)** | **~120 W heaters; ~182 W with fans, logic and Tool-Lite** | **~5 A heaters; ~7.6 A total** | Scheduler allows at most 2 heaters ramping, inside the 5 A fuse |
 | **YUDX scheduler-limited concurrent (Micro 4 copy)** | **~192 W heaters; ~244 W with fans and logic; ~280 W with Tool-Lite** | **~8 A heaters; ~10.2–11.7 A total** | Two boards (four heaters) ramp together |
+
+### Optional host and enclosure loads
+
+These use the same 24 V PSU only when the mainboard powers the host and the
+enclosure fans run from the mainboard fan ports.
+
+| Load | Power | Current at 24 V | Notes |
+|---|---|---|---|
+| Host from the mainboard 5 V Pi header (Pi 5 + NVMe HAT) | ~10–25 W | ~0.4–1.2 A | 5 V 5 A header on Spider V3.0; 5 V from the 8 A rail on Octopus V1.1 |
+| Enclosure fans, 24 V (3–6 fans) | ~10–40 W | ~0.4–1.7 A | Carbon, HEPA and chamber fans on spare fan ports; keep each port under 1 A |
 
 **The scheduler (`_TCH_HEAT_TICK` in `toolchanger/02_setup.cfg`) allows at most two
 heaters ramping at once on the shipped Hydra copy (~96 W, 100 W soft / 115 W
@@ -474,6 +525,12 @@ covers the heater boards only.
 or **~400–480 W** for one shared PSU that also feeds motors and electronics. The
 bed is on mains and draws nothing from the 24 V PSU.
 
+When the shared 24 V PSU also powers a Pi 5 through the mainboard 5 V header
+and 3–6 enclosure fans, add ~20–65 W: choose a **600 W / 25 A** 24 V supply.
+Use a 25 A main fuse and a 10 AWG PSU-to-bus feed; branch fuses stay as listed.
+A 24 V chamber heater (100–300 W) needs its own 24 V supply or an AC heater;
+do not add it to this supply.
+
 #### Option B: One Pulsar3D Hydra
 
 | Load | DC bed heater | AC bed heater |
@@ -499,6 +556,7 @@ bed is on mains and draws nothing from the 24 V PSU.
 | Retrofit, existing PSU is at capacity | Add dedicated 24 V supply for YUDX boards; bond negatives |
 | New build, AC bed heater (mains-powered) | 240 W / 10 A (Hydra) or 360 W / 15 A (Micro 4) for the heater boards, plus the printer PSU for motors and electronics |
 | New build, DC bed heater (200–300 W) | Add the bed: ~450–600 W (Hydra) or ~500–700 W (Micro 4) for one shared PSU, or keep the printer PSU for the bed |
+| New build, AC bed, Micro 4, Pi 5 from the mainboard, 3–6 enclosure fans | 600 W / 25 A for one shared 24 V PSU; 25 A main fuse, 10 AWG feed |
 | All builds | Size from the fuse and scheduler ceiling, not the 445 W nameplate |
 
 ---
@@ -510,6 +568,9 @@ bed is on mains and draws nothing from the 24 V PSU.
 - **Every 24 V branch is fused** — one 10 A main (Hydra) or 15 A main (Micro 4)
   before the busbar, one 7.5 A or 10 A per Micro 4 board after it, or one 5 A
   time-delay fuse for all eight Hydra heaters. The PSU-to-bus feed is 14 AWG.
+  If one shared 24 V PSU also feeds the printer, host and enclosure fans
+  (600 W / 25 A), use a 25 A main fuse and a 10 AWG feed; branches stay as
+  listed.
 - **Measure before you trust.** After the first power-on, run
   `_TCH_POWER_STATUS` with all used tools at target temperature and confirm the
   measured total matches your PSU sizing assumptions. The scheduler estimates

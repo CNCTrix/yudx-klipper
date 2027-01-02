@@ -54,7 +54,9 @@ Yours to supply; no page can measure them for you:
 - **A USB hub for four Micro 4 boards.** Any 4-port USB 2.0 hub works, with or
   without its own 5 V supply: each board runs from its 24 V input and makes its
   own 5 V, so the port carries data only. Plus one USB-A to USB-C data cable per
-  board, 0.5-1.5 m, and one short cable from the hub to the host.
+  board, 0.5-1.5 m, and one short cable from the hub to the host. A powered hub
+  (own 5 V 2 A supply) is needed only when the same hub serves a USB-powered
+  device, such as a Mellow FLY-HDMI 5 touchscreen (5 V 2 A through USB-C).
 - **Power leads cut to your frame.** [The board
   set](../board-sets/mellow-micro4-x4/README.md) gives the connector, gauge and
   fuse for each branch. With a Tool-Lite, add one four-wire CAN and power harness

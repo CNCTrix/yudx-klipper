@@ -292,6 +292,7 @@ R182 onward; every entry names its commit(s).
 | R266 | 2027-01-02 | `this entry` | Expand `docs/cartographer-v4.md` into full steps: V4 mounts on the shared extruder toolhead (not a hotend tool), where the option fits in the ten steps, required `[bed_mesh] zero_reference_position`, and step-by-step scan calibration (`CARTOGRAPHER_SCAN_CALIBRATE`, `TESTZ`, `ACCEPT`, `SAVE_CONFIG`), optional touch calibration (`CARTOGRAPHER_TOUCH_CALIBRATE`) and Z offset (`SET_GCODE_OFFSET Z_ADJUST`, `Z_OFFSET_APPLY_PROBE`); replace the earlier incorrect `CARTOGRAPHER_CALIBRATE METHOD=manual` command; docs only |
 | R267 | 2027-01-02 | `this entry` | Record that the Cartographer V4 has its own CAN UUID, different from the Tool-Lite UUID: add the commented `[mcu cartographer]` block with `<probe UUID>` to `mcu/toolhead-can.cfg.example`, the two-UUID note to `mcu/README.md`, a `cartographer` row to the `docs/parts.md` ID table, and the own-UUID warning to `docs/cartographer-v4.md`; no personal UUID stored; docs and example only |
 | R268 | 2027-01-02 | `this entry` | Add `optional/cartographer_v4.cfg.example` (optional Cartographer V4 probe template: `[mcu cartographer]` with `__CARTOGRAPHER_CAN_UUID__`, `[cartographer]`, ADXL345 and commented LIS2DW blocks, temperature sensor, and the required edits); sync docs: `docs/files.md`, `docs/cartographer-v4.md`, `docs/glossary.md` (Cartographer V4, `[mcu cartographer]`, `[cartographer]`, template, placeholder), `docs/references.md` credit, `mcu/README.md` and `mcu/toolhead-can.cfg.example` use the same placeholder; template and docs only |
+| R269 | 2027-01-02 | `this entry` | Host power and USB hub plan in `wiring/README.md`: Pi 5 power from the mainboard Raspberry Pi header (Spider V3.0 5 V 5 A, Octopus V1.1 5 V from the 8 A rail), Pi 5 USB current note, USB 2.0 hub for the Micro 4 boards (bus-powered is enough; data only) and a powered 5 V 2 A hub for a Mellow FLY-HDMI 5 screen, optional host and enclosure-fan loads in the 24 V sizing and a 600 W / 25 A shared supply rule (25 A main fuse, 10 AWG feed); `docs/parts.md` hub note follows; docs only, no personal build config stored |
 
 ---
 
@@ -2913,4 +2914,26 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
   and `mcu/toolhead-can.cfg.example` (same placeholder).
 - Template and docs only: no shipped config, macro or generator change, and no
   hardware run.
+
+## R269 — Host power, USB hubs and shared 24 V sizing (2027-01-02)
+
+- Added "Host power and USB hubs" to `wiring/README.md`: the mainboard Raspberry
+  Pi header can power a Pi 5 from the 24 V PSU (Fysetc Spider V3.0 2×5 header,
+  5 V 5 A, `DC5V` jumper; BTT Octopus V1.1 dedicated header, 5 V from its 8 A
+  rail). Keep wires short and thick, do not connect two 5 V sources at once,
+  and set `usb_max_current_enable=1` in `/boot/firmware/config.txt` only when
+  the Pi 5 USB ports need more than 600 mA in total (then 1.6 A total).
+- USB hubs: the Micro 4 boards take power from 24 V, so their USB cables carry
+  data only and a bus-powered USB 2.0 hub is enough. A powered hub with its own
+  5 V 2 A supply is needed when the hub also serves a USB-powered touchscreen
+  such as the Mellow FLY-HDMI 5 (HDMI for picture, USB-C for touch and 5 V 2 A).
+  The old "powered hub recommended" note for the four boards and the `docs/parts.md`
+  hub note now match.
+- PSU sizing: added optional host (Pi 5 + NVMe HAT, ~10–25 W, 0.4–1.2 A at
+  24 V) and 24 V enclosure-fan (3–6 fans, ~10–40 W) loads; a shared 24 V PSU
+  with an AC bed, Micro 4 boards, Pi 5 from the mainboard and enclosure fans
+  needs **600 W / 25 A** with a 25 A main fuse and 10 AWG feed. Branch fuses stay
+  as listed. A future 24 V chamber heater needs its own supply or an AC heater.
+- Docs only: no shipped config, macro, pin or generator change; no personal
+  build file added. Unit suite: `test_docs.py` 48 pass; no hardware run.
 
