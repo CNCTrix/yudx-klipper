@@ -4,6 +4,10 @@ This is an option for the Z probe. It replaces the YUDX Omron D2F-01
 microswitch with a Cartographer V4 eddy probe. It applies to a build with the
 Mellow Fly Tool-Lite CAN on the carriage.
 
+The V4 mounts on the **shared extruder toolhead** (the moving carriage), where
+the Omron sits. It is not on a hotend tool. It stays on the toolhead through
+every tool change, so it is always available.
+
 The V4 is a CAN node on the **same CAN bus as the Tool-Lite**. It takes its
 5 V from the Tool-Lite `Probe/servo/BLTouch` header. It joins the CAN pair that
 is already in the umbilical, so no extra wire runs to the host.
@@ -14,6 +18,15 @@ is already in the umbilical, so no extra wire runs to the host.
 >
 > **5 V only.** The Cartographer V4 runs on 5 V. 24 V destroys it. Never use the
 > 24 V `Probe` header or the 24 V KF pins for it.
+
+## Where this fits
+
+- **Section 1 (wiring):** with the power off, with the umbilical.
+- **Sections 2 to 4 (flash, plugin, UUID):** on the printer host, after
+  [Host setup](host-setup.md) brings `can0` up and after Step 3.
+- **Section 5 (config edits):** before Step 6, or in a Step 4 Option B generated
+  `printer.cfg`.
+- **Section 6 (calibration):** after the printer homes, before Step 7.
 
 ## 1. Wiring
 
@@ -203,10 +216,11 @@ min_temp: 5
 max_temp: 105
 ```
 
-Optional, from Cartographer's Klipper Setup page: tune the mesh for the scan
-probe, for example `zero_reference_position` at the bed centre, `speed: 300`,
-`horizontal_move_z: 3`, `probe_count: 20, 20`, `adaptive_margin: 10` and
-`mesh_pps: 0, 0` in `[bed_mesh]`.
+The scan probe needs a bed centre reference. In the existing `[bed_mesh]`
+section (in `printer.cfg` or the generated copy), set `zero_reference_position`
+to the centre of your bed. Cartographer's Klipper Setup page also suggests
+`speed: 300`, `horizontal_move_z: 3`, `probe_count: 20, 20`,
+`adaptive_margin: 10` and `mesh_pps: 0, 0` for a scan probe.
 
 **Using `CNCTrix/yudx-klipper-config-gen` (Step 4 Option B):** pick Cartographer
 as the Z probe (`--probe cartographer`) with endstop XY homing. The generated
@@ -216,31 +230,121 @@ accelerometer and temperature sensor blocks above. Set the measured offsets.
 
 ## 6. Calibrate and test
 
-Follow Cartographer's own calibration pages for
-[scan calibration](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/scan-calibration/),
-[touch calibration](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/touch-calibration/)
-and [Z offset](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/z-offset/).
-For the Z offset, with T0 as the nozzle reference:
+Do this after section 5 and after the printer homes. Send these commands in the
+Mainsail/Fluidd console, one at a time. The commands and order follow
+Cartographer's [Scan Calibration](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/scan-calibration/),
+[Touch Calibration](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/touch-calibration/)
+and [Z Offset](https://docs.cartographer3d.com/cartographer-probe/installation-and-setup/software-configuration/z-offset/)
+pages.
+
+Load T0 for the calibration steps that use the nozzle. The T0 nozzle is the
+Z = 0 reference for the whole toolchanger, the same reference the Omron used.
+Park T0 with `PARK_TOOL` and check `TOOLCHANGER_STATUS` shows `current=T-1`
+before normal Z homing, leveling and meshing.
+
+### 6a. Scan calibration (required)
+
+1. Home X and Y only:
+
+   ```gcode
+   G28 X Y
+   ```
+
+2. Start scan calibration. The toolhead moves to `zero_reference_position`:
+
+   ```gcode
+   CARTOGRAPHER_SCAN_CALIBRATE
+   ```
+
+3. Lower the T0 nozzle to a sheet of paper, or use the Mainsail/Fluidd buttons.
+   Stop when the paper just catches, and keep a small gap under the nozzle:
+
+   ```gcode
+   TESTZ Z=-0.01
+   ```
+
+4. Accept. The nozzle lifts, the toolhead scans, and the model is recorded.
+   Do not touch the bed or gantry:
+
+   ```gcode
+   ACCEPT
+   ```
+
+5. Save. Klipper restarts:
+
+   ```gcode
+   SAVE_CONFIG
+   ```
+
+`G28`, `QUAD_GANTRY_LEVEL` / `Z_TILT_ADJUST` and `BED_MESH_CALIBRATE` now use
+the scan model.
+
+### 6b. Touch calibration (optional)
+
+Do this only if you want the `CARTOGRAPHER_TOUCH_*` commands. YUDX uses `G28` and
+the mesh, which use the scan model, so touch mode is outside this package.
+
+1. Check the nozzle and bed are clean, and that the probe sits 2.6–3 mm above the
+   nozzle. Run `QUAD_GANTRY_LEVEL` or `Z_TILT_ADJUST` first if the printer has
+   it, and home X and Y:
+
+   ```gcode
+   G28 X Y
+   ```
+
+2. Start touch calibration and watch the nozzle. Keep a finger on the emergency
+   stop. The nozzle must touch the bed:
+
+   ```gcode
+   CARTOGRAPHER_TOUCH_CALIBRATE
+   ```
+
+3. Save:
+
+   ```gcode
+   SAVE_CONFIG
+   ```
+
+If the nozzle never touches the bed, see Cartographer's Touch Calibration page
+for the `START=` and `MAX=` options.
+
+### 6c. Z offset (first layer)
+
+Print first-layer squares and adjust live in Mainsail/Fluidd, or with these
+commands (down, then up):
 
 ```gcode
-CARTOGRAPHER_CALIBRATE METHOD=manual
+SET_GCODE_OFFSET Z_ADJUST=-0.01 MOVE=1
 ```
 
-Then save it:
+```gcode
+SET_GCODE_OFFSET Z_ADJUST=+0.01 MOVE=1
+```
+
+When the first layer is right, save it to the probe and restart:
+
+```gcode
+Z_OFFSET_APPLY_PROBE
+```
 
 ```gcode
 SAVE_CONFIG
 ```
 
-Keep the YUDX rules:
+Do not edit `z_offset` by hand.
 
-- Park the tool with `PARK_TOOL` before Z homing, `QUAD_GANTRY_LEVEL` /
-  `Z_TILT_ADJUST` and `BED_MESH_CALIBRATE`. `START_PRINT` still refuses to start
-  while a tool is mounted.
-- Per-tool nozzle offsets still come from the sexball method and
-  `SAVE_TOOL_OFFSET` ([offset calibration](offset-calibration.md)).
-- Probing with a tool mounted is outside this package. The package macros and
-  guards are written for probing with no tool.
+### 6d. YUDX rules (unchanged)
+
+- **Probe with no tool mounted.** The V4 stays on the extruder toolhead, so it
+  works for every tool change. YUDX homes Z, runs QGL / Z tilt and runs the bed
+  mesh with no hotend loaded (`current=T-1`). Park T0 with `PARK_TOOL` after
+  calibration. `START_PRINT` still refuses to start with a tool mounted, and
+  the `PROBE` and `PROBE_ACCURACY` guards still refuse with a tool mounted.
+- **Per-tool offsets stay the same.** Measure the nozzle offsets on the sexball
+  and save them with `SAVE_TOOL_OFFSET`
+  ([offset calibration](offset-calibration.md)).
+- **Probing with a tool mounted is outside this package.** The YUDX macros and
+  the per-tool offset system assume probing with no tool mounted.
 
 After `FIRMWARE_RESTART`, check that `Config Check [OK]` shows and `QUERY_PROBE`
 answers. Then home and run a bed mesh with no tool mounted.

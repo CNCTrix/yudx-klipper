@@ -289,6 +289,7 @@ R182 onward; every entry names its commit(s).
 | R263 | 2026-12-30 | `this entry` | Document the Orange Pi 4 Pro as one host option: `docs/host-setup.md` sections 5-8 (Armbian microSD write and first login, storage and CAN module checks, mainboard CAN node or bridge, stock SV08 and SV08 Max host notes), keep SV08/SV08 Max out of the intro and host tables, size the host for the YUDX load, mark AI-sourced host details unverified; docs only |
 | R264 | 2026-12-30 | `this entry` | Correct PSU sizing to the fuse and scheduler ceiling: added 24 V supply 240 W / 10 A (Hydra) or 360 W / 15 A (four Micro 4 boards, two boards at a time), main fuse 10 A / 15 A, 14 AWG feed; Micro 4 generated scheduler set to `max_ramping 4`, `max_watts 200`, `hard_watts 220`; remove the 445 W nameplate and 500-600 W PSU wording from `wiring/README.md`, `docs/start.md`, the Micro 4 README, `configure.py` and the pages that repeated the old values; update `heat.test` Micro 4 case and tests |
 | R265 | 2027-01-02 | `this entry` | Add `docs/cartographer-v4.md`, the optional Cartographer V4 eddy probe in place of the Omron on the Tool-Lite CAN bus: wiring (5 V/GND from the Tool-Lite BLTouch header, CAN_H/CAN_L in parallel, V4 terminator off), V4 USB-to-CAN firmware switch, Cartographer Klipper plugin, UUID lookup, config edits (`[probe]` and `PROBE_CALIBRATE` guard removed, `[mcu cartographer]`, `[cartographer]`, accelerometer, temperature sensor), and calibration; link it from `README.md`, `docs/hardware.md` and `wiring/README.md`; docs only, no config or macro change |
+| R266 | 2027-01-02 | `this entry` | Expand `docs/cartographer-v4.md` into full steps: V4 mounts on the shared extruder toolhead (not a hotend tool), where the option fits in the ten steps, required `[bed_mesh] zero_reference_position`, and step-by-step scan calibration (`CARTOGRAPHER_SCAN_CALIBRATE`, `TESTZ`, `ACCEPT`, `SAVE_CONFIG`), optional touch calibration (`CARTOGRAPHER_TOUCH_CALIBRATE`) and Z offset (`SET_GCODE_OFFSET Z_ADJUST`, `Z_OFFSET_APPLY_PROBE`); replace the earlier incorrect `CARTOGRAPHER_CALIBRATE METHOD=manual` command; docs only |
 
 ---
 
@@ -2863,3 +2864,21 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
 - Linked from `README.md` (Reference guides), `docs/hardware.md` (Z probe
   section) and `wiring/README.md` (Tool-Lite pinout). Docs only: no config,
   macro or generator change, and no hardware run.
+
+## R266 — Cartographer V4 page as full steps (2027-01-02)
+
+- The V4 mounts on the shared extruder toolhead (the carriage), where the Omron
+  sits. It is not on a hotend tool, so it stays available through every tool
+  change. YUDX homes Z, runs QGL / Z tilt and runs the bed mesh with no tool
+  mounted (`current=T-1`); the page now states this and where the work fits in
+  the ten steps.
+- Section 6 replaced the incorrect `CARTOGRAPHER_CALIBRATE METHOD=manual`
+  command with the current Cartographer steps: scan calibration
+  (`CARTOGRAPHER_SCAN_CALIBRATE`, `TESTZ Z=-0.01`, `ACCEPT`, `SAVE_CONFIG`),
+  optional touch calibration (`CARTOGRAPHER_TOUCH_CALIBRATE`, `SAVE_CONFIG`)
+  and Z offset (`SET_GCODE_OFFSET Z_ADJUST=+0.01 MOVE=1` / `-0.01`,
+  `Z_OFFSET_APPLY_PROBE`, `SAVE_CONFIG`). Calibration that uses the nozzle loads
+  T0 (the Z = 0 reference); park it again with `PARK_TOOL` before normal Z
+  homing, leveling and meshing. `[bed_mesh] zero_reference_position` is now
+  required, not optional.
+- Docs only: no config, macro or generator change, and no hardware run.
