@@ -128,9 +128,10 @@ sudo systemctl stop klipper
 ```
 
 You must see **two** UUIDs: the Tool-Lite (`toolhead`) and the Cartographer
-(`cartographer`). Write the Cartographer UUID down. `canbus_query.py` lists only
-boards that are not yet in `printer.cfg`, so the probe drops off the list after
-you enter its UUID.
+(`cartographer`). The V4 has its own CAN UUID (its STM32G431 chip ID). It is
+**not** the Tool-Lite UUID; do not copy one into the other's block. Write the
+Cartographer UUID down. `canbus_query.py` lists only boards that are not yet in
+`printer.cfg`, so the probe drops off the list after you enter its UUID.
 
 ## 5. Edit the configs
 
@@ -172,7 +173,9 @@ home_xy_position: 150, 150
 
 Set `150, 150` to the centre of your bed.
 
-Add the probe connection and section:
+Add the probe connection and section (the commented block in
+[`mcu/toolhead-can.cfg.example`](../mcu/toolhead-can.cfg.example) shows the same
+thing):
 
 ```ini
 [mcu cartographer]

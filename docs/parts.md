@@ -70,8 +70,9 @@ loose USB cable is the most common way a board stops answering.
 Copy this table into a text file or onto paper and fill it as the IDs are read.
 Write the whole `/dev/serial/by-id/` path for a USB board: it holds the chip's
 serial number, so a reflash keeps it, but a **replaced** board has a new one. The
-Tool-Lite is the only board with a CAN UUID instead of a path. This table is what
-tells you which ID belongs to which hotend.
+Tool-Lite uses a CAN UUID instead of a path. An optional Cartographer V4 eddy
+probe ([Cartographer V4](cartographer-v4.md)) has its own, different CAN UUID.
+This table is what tells you which ID belongs to which board and hotend.
 
 ```text
 Board            Where it sits          ID (USB path or UUID)  Filled into
@@ -80,6 +81,7 @@ HOTEND_3_4       rear, T2 and T3        ________________       00_config.cfg
 HOTEND_5_6       rear, T4 and T5        ________________       00_config.cfg
 HOTEND_7_8       rear, T6 and T7        ________________       00_config.cfg
 toolhead         carriage (Tool-Lite)   ________________       00_config.cfg
+cartographer     carriage (V4, optional) ________________      printer.cfg
 mainboard        frame                  ________________       00_config.cfg
 Hydra            frame (one-Hydra way)  ________________       00_config.cfg
 ```

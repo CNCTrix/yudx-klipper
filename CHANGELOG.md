@@ -290,6 +290,7 @@ R182 onward; every entry names its commit(s).
 | R264 | 2026-12-30 | `this entry` | Correct PSU sizing to the fuse and scheduler ceiling: added 24 V supply 240 W / 10 A (Hydra) or 360 W / 15 A (four Micro 4 boards, two boards at a time), main fuse 10 A / 15 A, 14 AWG feed; Micro 4 generated scheduler set to `max_ramping 4`, `max_watts 200`, `hard_watts 220`; remove the 445 W nameplate and 500-600 W PSU wording from `wiring/README.md`, `docs/start.md`, the Micro 4 README, `configure.py` and the pages that repeated the old values; update `heat.test` Micro 4 case and tests |
 | R265 | 2027-01-02 | `this entry` | Add `docs/cartographer-v4.md`, the optional Cartographer V4 eddy probe in place of the Omron on the Tool-Lite CAN bus: wiring (5 V/GND from the Tool-Lite BLTouch header, CAN_H/CAN_L in parallel, V4 terminator off), V4 USB-to-CAN firmware switch, Cartographer Klipper plugin, UUID lookup, config edits (`[probe]` and `PROBE_CALIBRATE` guard removed, `[mcu cartographer]`, `[cartographer]`, accelerometer, temperature sensor), and calibration; link it from `README.md`, `docs/hardware.md` and `wiring/README.md`; docs only, no config or macro change |
 | R266 | 2027-01-02 | `this entry` | Expand `docs/cartographer-v4.md` into full steps: V4 mounts on the shared extruder toolhead (not a hotend tool), where the option fits in the ten steps, required `[bed_mesh] zero_reference_position`, and step-by-step scan calibration (`CARTOGRAPHER_SCAN_CALIBRATE`, `TESTZ`, `ACCEPT`, `SAVE_CONFIG`), optional touch calibration (`CARTOGRAPHER_TOUCH_CALIBRATE`) and Z offset (`SET_GCODE_OFFSET Z_ADJUST`, `Z_OFFSET_APPLY_PROBE`); replace the earlier incorrect `CARTOGRAPHER_CALIBRATE METHOD=manual` command; docs only |
+| R267 | 2027-01-02 | `this entry` | Record that the Cartographer V4 has its own CAN UUID, different from the Tool-Lite UUID: add the commented `[mcu cartographer]` block with `<probe UUID>` to `mcu/toolhead-can.cfg.example`, the two-UUID note to `mcu/README.md`, a `cartographer` row to the `docs/parts.md` ID table, and the own-UUID warning to `docs/cartographer-v4.md`; no personal UUID stored; docs and example only |
 
 ---
 
@@ -2882,3 +2883,17 @@ changed. Nothing ran on hardware. Local unit suite: 270 tests pass.
   homing, leveling and meshing. `[bed_mesh] zero_reference_position` is now
   required, not optional.
 - Docs only: no config, macro or generator change, and no hardware run.
+
+## R267 — Cartographer V4 CAN UUID (2027-01-02)
+
+- The V4 is its own CAN node and has its own 12-character UUID from its
+  STM32G431 chip. It is not the Tool-Lite UUID, and the repository does not
+  store a personal board UUID: the builder reads both UUIDs with
+  `canbus_query.py can0` and enters them.
+- Added the commented `[mcu cartographer]` / `canbus_uuid: <probe UUID>` block
+  to `mcu/toolhead-can.cfg.example`, the two-UUID section to `mcu/README.md`, a
+  `cartographer` row to the fill-in ID table in `docs/parts.md`, and the
+  own-UUID warning plus the example link to `docs/cartographer-v4.md`.
+- Docs and example only: no shipped config, macro or generator change, and no
+  hardware run.
+

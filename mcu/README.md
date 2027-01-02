@@ -1,10 +1,12 @@
 # MCU connections — USB heater boards, CAN on the carriage
 
 Every heater board is a **USB** device: one Hydra, four Micro 4 boards, or your
-own. The **Mellow Fly Tool-Lite CAN is the only CAN device** in this package, and
-it sits on the carriage. Klipper picks the interface in the MCU firmware at build
-time, so flash each board for the interface it will use before you edit the
-config.
+own. The **Mellow Fly Tool-Lite CAN is the only CAN device** in the shipped
+package, and it sits on the carriage. An optional Cartographer V4 eddy probe
+([docs/cartographer-v4.md](../docs/cartographer-v4.md)) is a second CAN node on
+that same link, with its own UUID. Klipper picks the interface in the MCU
+firmware at build time, so flash each board for the interface it will use before
+you edit the config.
 
 Pick the arrangement that matches your carriage:
 
@@ -107,6 +109,23 @@ link. Then:
 
 Replace `__TOOLHEAD_CAN_UUID__` with the reported 12-character ID. A U2C and a UTOC-1 do the same job here; the UTOC-1 can also power the Tool-Lite over its harness, the U2C cannot. The UTOC-3 adds USB-A ports for STM32 boards without a CAN transceiver; the Tool-Lite does not use them. Explanation of the three adapters: [Host setup, section 3](../docs/host-setup.md#3-the-adapter-u2c-utoc-1-or-utoc-3). Terminals and wiring:
 [wiring/README.md](../wiring/README.md#adapters).
+
+### The Cartographer V4 CAN UUID (optional)
+
+If a Cartographer V4 eddy probe replaces the Omron
+([docs/cartographer-v4.md](../docs/cartographer-v4.md)), it is its own CAN node
+on the same link as the Tool-Lite. It has its own 12-character UUID from its
+STM32G431 chip. It is **not** the Tool-Lite UUID; do not copy one into the
+other's block. With both boards wired and Klipper stopped, the same
+`canbus_query.py can0` command lists both UUIDs. The commented block in
+[toolhead-can.cfg.example](toolhead-can.cfg.example) shows where it goes:
+
+```ini
+[mcu cartographer]
+canbus_uuid: <probe UUID>
+```
+
+The full wiring and setup are in [docs/cartographer-v4.md](../docs/cartographer-v4.md).
 
 ## Firmware reminders
 
