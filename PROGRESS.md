@@ -264,7 +264,7 @@ inspect -> convert -> `configure.py --from-config` -> install; CI runs it on eve
   `BOOT_ORDER=0xf416` before removing the SD; python-can in `~/klippy-env`; Hydra/Micro 4
   are USB here (only Tool-Lite on can0); names `HOTEND_1_2`..`HOTEND_7_8`/`Hydra`/
   `toolhead`; use `configure.py` or config-gen; add R264 PSU/fuse/USB hub.
-- R265-R268 (2027-01-02): optional Cartographer V4 page `docs/cartographer-v4.md`, probe template `optional/cartographer_v4.cfg.example` (`__CARTOGRAPHER_CAN_UUID__`),   own CAN UUID notes in `mcu/` and `docs/parts.md`, glossary/files/references sync; docs only, not tested. Mainboard pick (chat, 2027-01-02, unchecked): Spider V3.0 over Octopus V1.1; its fan ports and spare heater/thermistor inputs cover carbon/HEPA/chamber fans and a later chamber heater, and its Pi header (5 V 5 A) can power a Pi 5.
+- R265-R268 (2027-01-02): optional Cartographer V4 page `docs/cartographer-v4.md`, probe template `optional/cartographer_v4.cfg.example` (`__CARTOGRAPHER_CAN_UUID__`),   own CAN UUID notes in `mcu/` and `docs/parts.md`, glossary/files/references sync; docs only, not tested. Mainboard pick (chat, 2027-01-02, unchecked): Spider V3.0 over Octopus V1.1; its fan ports and spare heater/thermistor inputs cover carbon/HEPA/chamber fans and a later chamber heater, and its Pi header (5 V 5 A) can power a Pi 5. Pi 5 USB plan (chat, unchecked): two bus-powered USB 2.0 hubs for the 4 Micro 4 boards (data only) and mainboard/UTOC-1; a Mellow 5-inch touch screen goes on the Pi 5 and, for the FLY-HDMI 5 (5 V 2 A), on a powered hub.
 
 ## Exact next step
 
