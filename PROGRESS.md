@@ -256,14 +256,14 @@ inspect -> convert -> `configure.py --from-config` -> install; CI runs it on eve
 
 ## Open hardware directions (2026-12-29)
 
-- Host plan (user-relayed AI spec 2026-12-30; unchecked): Orange Pi 4 Pro 4 GB, fixed
-  5V 4-5A USB-C (no PD), Armbian 6.6.98 + KIAUH, P34A60 128 GB NVMe or 32 GB eMMC
-  (AliExpress 3256812613981354; blank, one microSD boot, fit unchecked; SM2263XT/Phison
-  unverified), separate U2C / UTOC-1 / UTOC-3. AI-sourced: SPI default, SD DMA freeze,
-  no PD, eMMC boot order unverified. Host-setup 5 Armbian card/first login; 6 checks
-  (`modinfo gs_usb can_raw can_dev`, `lsmod`, `ip -details link show can0`, `dmesg`);
-  7 mainboard CAN node or bridge; 8 SV08/SV08 Max; CB1 (1 GB) must be sized for the YUDX
-  load; hosts are all options; sources Sovol3d/SV08 + SV08MAX, Moffy97, Mellow UTOC-3.
+- Hosts (user-relayed AI specs; unchecked): Orange Pi 4 Pro 4 GB (Armbian 6.6.98,
+  NVMe/eMMC, U2C/UTOC-1/UTOC-3; host-setup 5-8 cover checks, CAN node/bridge, SV08/SV08
+  Max; CB1 1 GB must be sized); Pi 5 8 GB draft 2027-01-01 (GeekPi N04 HAT, 512 GB NVMe,
+  Pi OS Lite + KIAUH, UTOC-1, Tool-Lite, SV08). Pi 5 draft fixes: current Pi OS (Trixie)
+  first boot is cloud-init `user-data` + `enable_ssh: true`, not `userconf.txt`; set
+  `BOOT_ORDER=0xf416` before removing the SD; python-can in `~/klippy-env`; Hydra/Micro 4
+  are USB here (only Tool-Lite on can0); names `HOTEND_1_2`..`HOTEND_7_8`/`Hydra`/
+  `toolhead`; use `configure.py` or config-gen; add R264 PSU/fuse/USB hub.
 - User is adapting the body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus; Omron
   assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would need a path.
 
