@@ -75,7 +75,6 @@ yudx-klipper/
 │   ├── spoolman_moonraker.conf.example [spoolman] section for moonraker.conf
 │   ├── calibration.cfg.example         Tier 3: hooks for external calibration macros
 │   ├── level_guards.cfg.example        opt-in guards for leveling and mesh commands; parks before mesh
-│   ├── cartographer_v4.cfg.example    optional Cartographer V4 probe sections (see docs/cartographer-v4.md)
 │   ├── m104_m109_override.cfg.example  Tier 3: M104/M109 T overrides
 │   └── orca_tools_order.py             Orca post-processor: writes TOOLS_ORDER
 └── .github/                  CI workflows
@@ -84,9 +83,7 @@ yudx-klipper/
 Files in `optional/` end in `.example` so the wildcard include ignores them.
 Enable one by copying it into the active folder with a `.cfg` extension, or by
 adding one `[include path/to/file.cfg]` to `printer.cfg` — not both, which would
-define the sections twice. `cartographer_v4.cfg.example` also needs the `[probe]`
-block in `00_config.cfg` and the `PROBE_CALIBRATE` guard in `09_guards.cfg`
-commented out first; follow [Cartographer V4](cartographer-v4.md). `spoolman_moonraker.conf.example` goes in
+define the sections twice. `spoolman_moonraker.conf.example` goes in
 **moonraker.conf**, not `printer.cfg`. `07_recovery.cfg` and
 `pause_resume.cfg.example` both define PAUSE/RESUME — enable **only one**.
 

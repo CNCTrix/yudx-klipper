@@ -320,10 +320,6 @@ before flashing. None of these machines has a YUDX build report.
 
 ### Calibration tools and probes
 
-- **Cartographer3D** — Cartographer V4 eddy-current probe, its Klipper plugin and
-  its firmware. The optional probe in [Cartographer V4](cartographer-v4.md) uses
-  these; no files are copied. https://docs.cartographer3d.com/
-  https://github.com/Cartographer3D
 - **zruncho3d / jkutianski** — Nudge multi-axis contact probe. https://github.com/zruncho3d/nudge
 - **hartk** — Sexbolt Z endstop, the base of the Sexball probe. https://github.com/hartk1213/MISC/tree/main/Voron%20Mods/Voron%202-Trident/2.4/Voron2.4_SexBolt_ZEndstop
 - **LDO Motors** — Sexball probe hardware in the Base StealthChanger Kit, and thermistor guidance. https://docs.ldomotors.com/

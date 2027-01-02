@@ -54,9 +54,7 @@ Yours to supply; no page can measure them for you:
 - **A USB hub for four Micro 4 boards.** Any 4-port USB 2.0 hub works, with or
   without its own 5 V supply: each board runs from its 24 V input and makes its
   own 5 V, so the port carries data only. Plus one USB-A to USB-C data cable per
-  board, 0.5-1.5 m, and one short cable from the hub to the host. A powered hub
-  (own 5 V 2 A supply) is needed only when the same hub serves a USB-powered
-  device, such as a Mellow FLY-HDMI 5 touchscreen (5 V 2 A through USB-C).
+  board, 0.5-1.5 m, and one short cable from the hub to the host.
 - **Power leads cut to your frame.** [The board
   set](../board-sets/mellow-micro4-x4/README.md) gives the connector, gauge and
   fuse for each branch. With a Tool-Lite, add one four-wire CAN and power harness
@@ -72,9 +70,8 @@ loose USB cable is the most common way a board stops answering.
 Copy this table into a text file or onto paper and fill it as the IDs are read.
 Write the whole `/dev/serial/by-id/` path for a USB board: it holds the chip's
 serial number, so a reflash keeps it, but a **replaced** board has a new one. The
-Tool-Lite uses a CAN UUID instead of a path. An optional Cartographer V4 eddy
-probe ([Cartographer V4](cartographer-v4.md)) has its own, different CAN UUID.
-This table is what tells you which ID belongs to which board and hotend.
+Tool-Lite is the only board with a CAN UUID instead of a path. This table is what
+tells you which ID belongs to which hotend.
 
 ```text
 Board            Where it sits          ID (USB path or UUID)  Filled into
@@ -83,7 +80,6 @@ HOTEND_3_4       rear, T2 and T3        ________________       00_config.cfg
 HOTEND_5_6       rear, T4 and T5        ________________       00_config.cfg
 HOTEND_7_8       rear, T6 and T7        ________________       00_config.cfg
 toolhead         carriage (Tool-Lite)   ________________       00_config.cfg
-cartographer     carriage (V4, optional) ________________      printer.cfg
 mainboard        frame                  ________________       00_config.cfg
 Hydra            frame (one-Hydra way)  ________________       00_config.cfg
 ```

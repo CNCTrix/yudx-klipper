@@ -82,14 +82,6 @@ negative as `z_offset` (for example `-5`) so QGL, Z tilt and bed mesh can
 descend to the trigger. Then measure the per-tool offsets on the sexball and
 save them with `SAVE_TOOL_OFFSET`.
 
-### Optional: Cartographer V4 eddy probe
-
-The Omron section above applies to the shipped config. A Cartographer V4 can
-replace it on a Fly Tool-Lite CAN build: the V4 takes 5 V from the Tool-Lite
-`Probe/servo/BLTouch` header and joins the Tool-Lite CAN pair in parallel. See
-[Cartographer V4 eddy probe](cartographer-v4.md) for the wiring and setup. Keep
-the no-tool probing rule above, and measure the per-tool offsets on the sexball.
-
 ---
 
 ## How the latch works (and why `min_extrude_temp` is 0)

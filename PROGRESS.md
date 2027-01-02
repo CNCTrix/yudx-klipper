@@ -264,7 +264,8 @@ inspect -> convert -> `configure.py --from-config` -> install; CI runs it on eve
   `BOOT_ORDER=0xf416` before removing the SD; python-can in `~/klippy-env`; Hydra/Micro 4
   are USB here (only Tool-Lite on can0); names `HOTEND_1_2`..`HOTEND_7_8`/`Hydra`/
   `toolhead`; use `configure.py` or config-gen; add R264 PSU/fuse/USB hub.
-- R265-R269 (2027-01-02): Cartographer V4 page/template and UUID notes (docs only, not tested). Build plan (chat, unchecked): Spider V3.0 mainboard; Pi 5 + NVMe powered from its 5 V 5 A Pi header (USB data to Spider); Mellow FLY-HDMI 5 screen on a powered 5 V 2 A hub (micro-HDMI + USB-C); bus-powered USB 2.0 hub for the four Micro 4 boards; AC bed; one shared 24 V PSU 600 W / 25 A (25 A main fuse, 10 AWG feed) for Micro 4 boards, Tool-Lite/UTOC-1, Spider + Pi + enclosure fans; chamber heater needs its own supply or AC later. R269 added host power, hub and optional-load rules to `wiring/README.md` and `docs/parts.md`; `test_docs.py` 48 pass.
+- User is adapting the body for a Cartographer v4 eddy probe on the Tool-Lite CAN bus; Omron
+  assumptions (`[probe]`, `09_guards.cfg`, `START_PRINT`, calibration docs) would need a path.
 
 ## Exact next step
 
